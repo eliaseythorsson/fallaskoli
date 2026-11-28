@@ -29,8 +29,7 @@
 import { esc, fmt, hideTip } from "./dom.js";
 import { RATINGS } from "../core/wordcard.js";
 import { judgeStep } from "../tasks/wordcard.js";
-import { checklistHTML, linksFormHTML, linksFrom } from "./serverask.js";
-import { serverGraderLost } from "../core/servergrader.js";
+import { checklistHTML, linksFormHTML, linksFrom, serverAnswer, SAY } from "./serverask.js";
 
 const text = (s) => fmt(s, { gloss: false });
 
@@ -144,51 +143,39 @@ const KINDS = {
     const lockBoxes = (on) => boxes.forEach((b) => { b.disabled = on; });
     /* Three words, never fewer: "Senda" waits for them (step 5 is not skipped). */
     if (rows) el.addEventListener("input", () => { if (!boxes[0].disabled) send.disabled = !answer(); });
-    const q = ask(step.task);
     let sent = "", first = null, sentWords = [], firstWords = [];
     const say = (html) => {
-      const at = after.querySelector(".wcmsg");
+      const at = after.querySelector(".wcmsg, .servernote");
       if (at) at.innerHTML = html; else after.innerHTML = `<p class="wcmsg">${html}</p>`;
     };
-    const finish = (j, kept) => {
-      settle(step.task, j);
-      if (j.verdict === "notjudged") serverGraderLost();
-      lockBoxes(true);
-      send.parentElement.remove();
-      after.innerHTML = `${ownVerdictHTML(j, step)}
-        <div class="answer"><button type="button" class="go" data-wc="next">${last ? "Ljúka orðakorti →" : "Áfram →"}</button></div>`;
-      const next = /** @type {HTMLButtonElement} */ (after.querySelector("[data-wc=next]"));
-      /* Kept in the pupil's own card (core/wordcard.js): the text that was
-         judged, and for the related words the three words themselves. */
-      next.onclick = () => done({ c: kept ? firstWords : sentWords, t: kept ? first : sent, ok: j.ok === true });
-      next.focus();
-    };
-    send.onclick = async () => {
-      sent = answer() || ""; sentWords = words();
-      if (!sent) { say(rows ? "Skrifaðu þrjú orð." : "Skrifaðu svarið í reitinn."); return; }
-      send.disabled = true; lockBoxes(true);
-      say(`<span class="reading">Les svarið yfir …</span>`);
-      const r = await q.send({ text: sent });
-      if (!r) return;
-      send.disabled = false; lockBoxes(false);
-      if (r.pending === "revise") {
+    /* The waiting, the one revision and the end: the same loop and the same
+       words as a server-graded question in practice (ui/serverask.js). */
+    const sendText = serverAnswer(ask(step.task), {
+      say,
+      revise(html, keep) {
         first = sent; firstWords = sentWords;
-        after.innerHTML = `<div class="why wcwhy">${checklistHTML(r.detail.checklist)}
-          ${r.detail.ask ? `<p class="ask"><b>${esc(r.detail.ask)}</b></p>` : ""}
-          <p class="wcmsg">Þú mátt bæta svarið einu sinni: breyttu því og sendu aftur — eða haltu því eins og það er.</p>
+        after.innerHTML = `<div class="why wcwhy">${html}
           <button type="button" class="ghost" data-wc="keep">Halda svarinu</button></div>`;
-        /** @type {HTMLButtonElement} */ (after.querySelector("[data-wc=keep]")).onclick = () => {
-          const k = q.keep(); if (k) finish(k, true);
-        };
+        /** @type {HTMLButtonElement} */ (after.querySelector("[data-wc=keep]")).onclick = keep;
         boxes[0].focus();
-        return;
-      }
-      if (r.pending) {
-        say(r.verdict === "same" ? "Þetta er sama svarið og áðan. Breyttu því — eða smelltu á <b>Halda svarinu</b>."
-          : "Skrifaðu svarið í reitinn.");
-        return;
-      }
-      finish(r, false);
+      },
+      lock(on) { send.disabled = on; lockBoxes(on); },
+      final(j, kept) {
+        settle(step.task, j);
+        send.parentElement.remove();
+        after.innerHTML = `${ownVerdictHTML(j, step)}
+          <div class="answer"><button type="button" class="go" data-wc="next">${last ? "Ljúka orðakorti →" : "Áfram →"}</button></div>`;
+        const next = /** @type {HTMLButtonElement} */ (after.querySelector("[data-wc=next]"));
+        /* Kept in the pupil's own card (core/wordcard.js): the text that was
+           judged, and for the related words the three words themselves. */
+        next.onclick = () => done({ c: kept ? firstWords : sentWords, t: kept ? first : sent, ok: j.ok === true });
+        next.focus();
+      },
+    });
+    send.onclick = () => {
+      sent = answer() || ""; sentWords = words();
+      if (!sent) { say(rows ? "Skrifaðu þrjú orð." : SAY.empty); return; }
+      sendText({ text: sent });
     };
   },
 };

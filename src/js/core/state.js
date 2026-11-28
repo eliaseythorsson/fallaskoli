@@ -296,6 +296,14 @@ export const chosenPolicy = (S) => ({
 export const effectivePolicy = (S) =>
   createPolicy(S.allowed || null, chosenPolicy(S), { serverGrader: serverGraderUp() });
 
+/** Can this pupil be asked a question the server reads, now? The
+    administrator's switch for them AND a grader that is up and has not
+    failed this visit (core/policy.js `serverGradingOn`, docs/adr/0004). The
+    one answer for every screen: the policy's server-graded types, and the
+    Orðakort's free-text steps (its structured steps otherwise). Not for the
+    switches in Stillingar, which show the types to whoever may change them. */
+export const serverGradingNow = (S) => effectivePolicy(S).serverGrading === true;
+
 /** Key for per-word stats. Homographs are tracked separately by class. */
 export const wordKey = (lemma, cls) => (cls ? `${lemma}|${cls}` : String(lemma));
 

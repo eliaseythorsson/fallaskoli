@@ -6,8 +6,9 @@
    ONCE — after the one revision, or after the first try if there is nothing
    to revise, or as "not judged" when the grader did not answer twice.
 
-   No real type is server-graded yet, so a made-up one stands in, and the
-   server's own text reader with its FAKE plug does the reading
+   A made-up type stands in for the real ones (tests/ordakort-free.test.js,
+   tests/frasogn40.test.js and others test those), and the server's own text
+   reader with its FAKE plug does the reading
    (server/reader.mjs, server/reader-fake.mjs). No network. */
 
 import { test, beforeEach } from "node:test";
@@ -16,7 +17,7 @@ import { blankState, newSession, effectivePolicy, todayKey } from "../src/js/cor
 import { judge, settle, serverGraded, REVISE_XP } from "../src/js/core/answer.js";
 import { entriesOf } from "../src/js/core/wordknowledge.js";
 import { serverQuestion, readWithRetry, serverReader, READ_TRIES } from "../src/js/control/serverask.js";
-import { setServerGrader, serverGraderLost, serverGraderUp, resetServerGrader } from "../src/js/core/servergrader.js";
+import { setServerGrader, serverGraderUp, resetServerGrader } from "../src/js/core/servergrader.js";
 import { enabled } from "../src/js/tasks/registry.js";
 import { blankPolicy } from "../src/js/core/policy.js";
 import { createReader, fault } from "../server/reader.mjs";
@@ -188,10 +189,9 @@ test("grader down twice: not judged, XP for finishing, a seen entry, no right or
   assert.equal((r.S.days[todayKey()] || {}).a || 0, 0);
   assert.equal(r.S.words[WORD], undefined, "no right/wrong record of the word");
   assert.deepEqual(entriesOf(r.S, WORD).map((e) => e.outcome), ["s"]);
-  /* The screen then says the grader is lost (ui/serverask.js); the session
-     goes on without server-graded types. */
-  serverGraderLost();
-  assert.equal(serverGraderUp(), false);
+  /* The question itself says the grader is lost (control/serverask.js, #126):
+     no screen has to remember it. The session goes on without server-graded types. */
+  assert.equal(serverGraderUp(), false, "the grader is lost without the screen saying so");
   assert.equal(enabled(effectivePolicy(r.S), SPEC), false, "left out for the rest of the visit");
   assert.equal(enabled(effectivePolicy(r.S), { id: "meaning", skill: "ordaford", grader: "app" }), true);
   setServerGrader(true);

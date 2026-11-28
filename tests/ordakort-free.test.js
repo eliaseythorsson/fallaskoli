@@ -23,7 +23,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
-import { blankState, newSession } from "../src/js/core/state.js";
+import { blankState, newSession, serverGradingNow } from "../src/js/core/state.js";
 import { settle } from "../src/js/core/answer.js";
 import { seeded } from "../src/js/core/duel.js";
 import { createPolicy } from "../src/js/core/policy.js";
@@ -37,7 +37,7 @@ import { buildCard, REPLACES, linksText, setningTask, tengslTask, eiginTask, SET
   from "../src/js/tasks/wordcard.js";
 import { ordMeaningRead } from "../src/js/tasks/ordaford.js";
 import { typesPolicy } from "../src/js/core/run.js";
-import { setServerGrader, resetServerGrader } from "../src/js/core/servergrader.js";
+import { setServerGrader, resetServerGrader, serverGraderLost } from "../src/js/core/servergrader.js";
 import { claudePlug, claudePlugs } from "../server/reader-claude.mjs";
 import { createReader } from "../server/reader.mjs";
 import { eiginRubric } from "../server/rubric-eigin.mjs";
@@ -267,6 +267,25 @@ test("a session asked for by type (\"Æfa þetta\") has the server-graded types 
     setServerGrader(false);
     assert.equal(enabled(typesPolicy(S, on), typeById("or_tengsl")), false, "not with the grader down");
   } finally { resetServerGrader(); }
+});
+
+test("the card is free text only when the server can read it now; otherwise the structured card (#126)", () => {
+  const S = blankState();
+  try {
+    S.allowed = { serverGrading: true };
+    setServerGrader(true);
+    assert.equal(serverGradingNow(S), true, "switched on, grader up: free text");
+    serverGraderLost();
+    assert.equal(serverGradingNow(S), false, "the grader failed this visit: structured");
+    resetServerGrader();
+    assert.equal(serverGradingNow(S), false, "the grader never came up: structured");
+    setServerGrader(true);
+    S.allowed = { serverGrading: false };
+    assert.equal(serverGradingNow(S), false, "not switched on for this pupil: structured");
+  } finally { resetServerGrader(); }
+  /* The controller asks the one answer, not a switch of its own. */
+  const src = readFileSync(new URL("../src/js/control/session.js", import.meta.url), "utf8");
+  assert.match(src, /const free = !!word && serverGradingNow\(this\.S\);/);
 });
 
 /* ---------- 5. kept on the pupil's own card ------------------------------------- */
