@@ -28,6 +28,8 @@ venv/
 # ── Old ways of keeping history (git does this now) ─────────────────────────
 /_backup/
 /_to_delete/
+# Local leftovers kept for reference (old builds, old test accounts): never committed.
+/_archive/
 *.tgz
 *.orig
 *.tmp

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Snyrtilegri möppur (#144)
+- **Efsta stig geymslunnar heldur aðeins utan um það nauðsynlega.** Smíðaskriftur eru í `scripts/`
+  (`./scripts/build.sh`, `./scripts/build-in-container.sh`, `./scripts/test-together.sh`), smíðagámurinn í
+  `docker/`, Python-pakkalistar í `requirements/` (`build.txt`, `writing.txt`, hvor með sinn læsta lista),
+  tvísmellsskrár eigandans í `mac/`, `WEBSITE.md` í `docs/` og úrtaksskriftur yfirferðarinnar í `tools/audit/`.
+  `Dockerfile` og `fly.toml` eru áfram efst, þar sem Fly.io leitar þeirra.
+- **Fjarlægt** (geymt í sögu git): afhendingarnótan og `dump.py` úr málfræðiyfirferðinni í nóvember,
+  ónotaða `common_words.json` og `tools/content-from-py.py`, sem var til einnar notkunar.
+- `/_archive/` er hunsað af git: þangað fara gamlar smíðar og prófunaraðgangar á tölvu eigandans.
+- Gögnin eru óbreytt; handfestan skráir aðeins breyttar athugasemdir í fjórum efnisskrám og fjórum
+  Python-skrám sem nefna nýju slóðirnar.
+
 ### README styttur (#142)
 - **README.md er nú forsíða verkefnisins:** hvað forritið er, stöðumerki (CI, endursmíði gagna, vefur,
   útgáfa), fljótleg byrjun, smíði, á hverju það byggir með leyfum, skjalaskrá og staða. Ekkert efni

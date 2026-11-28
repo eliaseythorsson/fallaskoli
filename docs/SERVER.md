@@ -81,7 +81,7 @@ You do not need to do anything else with Python. The build finds it by itself.
 
 ```
 cd <the path to the fallaskoli folder>
-./build.sh
+./scripts/build.sh
 ```
 
 This takes a few minutes the first time. **You should see** the line
@@ -198,7 +198,7 @@ the wrong answer is usually the cheaper one:
   to compile them itself, which takes a long time and often fails.
 - **Do not pick an older Ubuntu or Debian.** 24.04 is right. Debian 12 also
   works. Debian 11 and Ubuntu 20.04 carry a Python that is too old, and
-  `./build.sh` in 2.4 will stop and say so.
+  `./scripts/build.sh` in 2.4 will stop and say so.
 
 You get an **IP address** by email, something like `203.0.113.45`. Keep it.
 
@@ -251,7 +251,7 @@ Then, back on the machine:
 
 ```
 cd /opt && apt install -y unzip && unzip fallaskoli-v<version>-src.zip
-mv fallaskoli-v<version> fallaskoli && cd fallaskoli && ./build.sh
+mv fallaskoli-v<version> fallaskoli && cd fallaskoli && ./scripts/build.sh
 ```
 
 The build takes a few minutes. **You should see** `built dist/fallaskoli-v<version>.html`.
@@ -731,7 +731,7 @@ switching it off deletes them all). Both are off by default; read
 **The checker has to be installed** — it is Python, like the build:
 
 ```
-pip install -r requirements.txt -r server/requirements-writing.txt
+pip install -r requirements/build.txt -r requirements/writing.txt
 ```
 
 (in the program's folder; add `--break-system-packages` on a Debian/Ubuntu
@@ -777,12 +777,12 @@ fly deploy --build-target greynir
 and give the machine at least 1 GB (`fly scale memory 1024`). Without the
 target everything else works, and the weekly task is offered unchecked.
 
-That target is pinned like the build container (`Dockerfile.build`): the same
+That target is pinned like the build container (`docker/build.Dockerfile`): the same
 exact Python and Node images on x86_64, and the Python packages installed by
-hash from `requirements-build.txt` together with
-`server/requirements-writing-build.txt`, so the checker reads a text with
+hash from `requirements/build.lock.txt` together with
+`requirements/writing.lock.txt`, so the checker reads a text with
 exactly the parser the data was built with. To move GreynirCorrect, change
-`server/requirements-writing.txt` and `server/requirements-writing-build.txt`
+`requirements/writing.txt` and `requirements/writing.lock.txt`
 together (the hashes come from `pip download`, as the file says);
 `tests/writing.test.js` holds them together.
 
@@ -790,7 +790,7 @@ together (the hashes come from `pip download`, as the file says);
 
 ## Part 5 — upgrading to a new version
 
-On Fly: `./build.sh`, then `fly deploy --ha=false` (`docs/HOSTING.md`).
+On Fly: `./scripts/build.sh`, then `fly deploy --ha=false` (`docs/HOSTING.md`).
 
 On your own machine, with the service file from 2.6:
 
@@ -798,7 +798,7 @@ On your own machine, with the service file from 2.6:
 systemctl stop fallaskoli
 cd /opt && unzip -o fallaskoli-v<version>-src.zip
 rm -rf /opt/fallaskoli && mv /opt/fallaskoli-v<version> /opt/fallaskoli
-cd /opt/fallaskoli && ./build.sh
+cd /opt/fallaskoli && ./scripts/build.sh
 systemctl start fallaskoli
 ```
 
@@ -858,7 +858,7 @@ So that you know what you are putting on the internet, without varnish:
 
 | What you see | What it means |
 |---|---|
-| `Forritsskráin fannst ekki` | `./build.sh` was not run in this folder |
+| `Forritsskráin fannst ekki` | `./scripts/build.sh` was not run in this folder |
 | The page does not load | `systemctl status fallaskoli` — is it `active (running)`? |
 | `502 Bad Gateway` | Caddy is running but the server is not. `systemctl restart fallaskoli` |
 | No padlock in the address bar | The domain does not point at the machine yet. Wait and try `ping` |
@@ -868,9 +868,9 @@ So that you know what you are putting on the internet, without varnish:
 | The projector says *Tengist…* and nothing moves, or the pupils' screens lag a question behind | Something between the browser and the server holds the live round's events back. Caddy and Fly.io do not; another proxy must not buffer `text/event-stream` (4.2) |
 | A live round vanished in the middle of a lesson | The server was restarted (a deploy, a crash, the machine slept). Rounds live in memory only: start a new one |
 | `command not found: node` | Node is not installed, or the window was opened before it was |
-| `permission denied: ./build.sh` | The file lost its right to run (this happens when it is downloaded). Type `chmod +x build.sh` once, then try again |
-| `pip: command not found` | An old copy of `build.sh`. The one in this folder no longer uses that command |
-| `Could not find a version that satisfies the requirement reynir==...` | Python is too old, **not** a broken version number. See 1.2 (your computer) or 2.3 (the server). Do not change `requirements.txt` |
+| `permission denied: ./scripts/build.sh` | The file lost its right to run (this happens when it is downloaded). Type `chmod +x scripts/build.sh` once, then try again |
+| `pip: command not found` | An old copy of `scripts/build.sh`. The one in this folder no longer uses that command |
+| `Could not find a version that satisfies the requirement reynir==...` | Python is too old, **not** a broken version number. See 1.2 (your computer) or 2.3 (the server). Do not change `requirements/build.txt` |
 | `This build needs Python 3.10 or newer` | The same thing, said properly. Install a current Python and open a **new** command window |
 
 And one thing that should be reassuring: **the data is in one folder.** If

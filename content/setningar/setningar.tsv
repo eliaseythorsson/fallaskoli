@@ -1,6 +1,6 @@
 # Setningabankinn
 #
-# Hver lína er ein setning. Greynir greinir hana þegar forritið er smíðað (./build.sh)
+# Hver lína er ein setning. Greynir greinir hana þegar forritið er smíðað (./scripts/build.sh)
 # og allar spurningar um setninguna eru lesnar úr þeirri greiningu. Ekkert málfræðilegt
 # er skrifað hér í höndunum. Setningu sem greinist ekki, eða er of stutt fyrir þyngdina,
 # er hafnað þegar forritið er smíðað. Reglurnar um þyngd og „þörf“ eru í sentences.py

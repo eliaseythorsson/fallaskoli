@@ -1,7 +1,7 @@
 # Fallaskóli on Fly.io — docs/HOSTING.md walks through every line of this.
 #
 # The name on the first line becomes <name>.fly.dev. The GitHub workflow
-# "Set up website (once)" writes it here if you choose another (WEBSITE.md).
+# "Set up website (once)" writes it here if you choose another (docs/WEBSITE.md).
 
 app = "fallaskoli-elias"
 

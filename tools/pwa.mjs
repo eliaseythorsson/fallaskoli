@@ -24,7 +24,7 @@
 
    Everything here is deterministic — same input, same bytes, on any machine
    with the same Node (the PNGs go through Node's own zlib) — so dist/web/ is
-   as reproducible as the HTML (item 80, Dockerfile.build).
+   as reproducible as the HTML (item 80, docker/build.Dockerfile).
 
    No external asset: the icon is drawn here, pixel by pixel, from the tally
    group the board in the Æfa tab already draws (ui/progress.js `tallyGroup`,

@@ -35,12 +35,12 @@ npm run typecheck              # tsc over the // @ts-check modules (docs/TYPES.m
 node tools/build.mjs           # → dist/fallaskoli-v<version>.html
 ```
 
-The full `./build.sh` also regenerates all data with Python (Greynir/BÍN; needs
+The full `./scripts/build.sh` also regenerates all data with Python (Greynir/BÍN; needs
 Python 3.10+, and the grammar libraries only ship x86_64 Linux and macOS wheels).
 Run it whenever you touch a `*.py` file, anything under `content/` or anything
 under `data/`. `python3 pipeline/content_io.py` is the one-second check of `content/`
 on its own (every file read, or the file and line that is wrong). On a Mac, or
-anywhere the result must match CI byte for byte, run `./build-in-container.sh`
+anywhere the result must match CI byte for byte, run `./scripts/build-in-container.sh`
 instead (same arguments; needs Docker): CI's `reproducible` workflow rebuilds the
 data in that container and fails on any difference.
 
@@ -53,12 +53,12 @@ data in that container and fails on any difference.
 - **Do not change `version` in package.json or create tags.** The owner does that
   at release time (the HTML file name and the GitHub release come from it).
   Write your change under `## Unreleased` at the top of `CHANGES.md` instead.
-- **Do not run `./build.sh --accept` to make a failing manifest pass.** The
+- **Do not run `./scripts/build.sh --accept` to make a failing manifest pass.** The
   manifest stopping is the point: a data change must be explained in the PR,
   with the parse-diff it printed.
 - **Do not resolve conflicts in generated files by hand** (`data/*.js`,
   `data/manifest.json`, `data/lexicon.json`, `data/sentences.json`, `data/freq_lemmas.json`).
-  Take main's version and re-run `./build.sh`.
+  Take main's version and re-run `./scripts/build.sh`.
 
 ## Question types: one category, one file
 
@@ -103,9 +103,6 @@ describes the format; each file's header describes its columns in Icelandic.
   Write Icelandic for anything a teacher reads in a header.
 - Moving content must not change the build: the lists and `data/*.js` stay
   byte-identical, and the manifest's only difference is the input files.
-- A branch made before the move that edits `pipeline/sentences.py` or `pipeline/exercises.py`:
-  run `tools/content-from-py.py` on that branch's two files to get its content
-  as `.tsv`, then `./build.sh`.
 - Lesefni and the worked examples stay in `src/js/content/` (the app imports
   them); edit them there.
 - When you are unsure whether an item is natural Icelandic, leave it out; when
@@ -131,12 +128,12 @@ git push && git push --tags      # → GitHub builds it and attaches the HTML
 ```
 
 The website deploys itself: every change to `main` is tested and, if the tests
-pass, sent to Fly.io by `.github/workflows/deploy.yml` (`WEBSITE.md`). So
+pass, sent to Fly.io by `.github/workflows/deploy.yml` (`docs/WEBSITE.md`). So
 merging a PR into `main` puts it online — another reason `main` must always be
 releasable. What runs online is always a commit that exists in git.
 
 The owner works from `~/Projects/fallaskoli` and syncs it with GitHub by
-double-clicking `Update website.command` (pull, then commit and push to `main`).
+double-clicking `mac/Update website.command` (pull, then commit and push to `main`).
 That is the one exception to "nobody commits to `main` directly"; agents still
 use branches and pull requests.
 

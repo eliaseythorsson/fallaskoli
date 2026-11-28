@@ -5,7 +5,7 @@
  * that one line would quietly take a module out of the check while
  * `npm run typecheck` stayed green. These tests stop that, and keep the list
  * in tsconfig.json, the files themselves and docs/TYPES.md saying the same
- * thing. They do not run tsc (that is `npm run typecheck`, in build.sh and in
+ * thing. They do not run tsc (that is `npm run typecheck`, in scripts/build.sh and in
  * .github/workflows/ci.yml); they are quick and need no TypeScript. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -110,5 +110,5 @@ test("CI runs the type check, from the lockfile", () => {
   const wf = read(".github/workflows/ci.yml");
   assert.match(wf, /npm ci\b/);
   assert.match(wf, /npm run typecheck\b/);
-  assert.match(read("build.sh"), /npm run -s typecheck\b/, "build.sh no longer runs the type check");
+  assert.match(read("scripts/build.sh"), /npm run -s typecheck\b/, "scripts/build.sh no longer runs the type check");
 });

@@ -206,7 +206,7 @@ async function textFiles() {
    has to judge is the sentence the two make. It is made here the way the app
    makes it (tasks/frames.js fillFrame): the frame's slot, the word's form
    under the slot's own BÍN mark, out of the built data. A pair the built data
-   does not have (the file was edited and ./build.sh has not run) is shown as
+   does not have (the file was edited and ./scripts/build.sh has not run) is shown as
    written, and says so. */
 export const PAIRS_FILE = "content/setningar/lino-rammar.tsv";
 
@@ -235,7 +235,7 @@ function pairItem(it, cells, data) {
   it.fields.unshift(["orð", cells["orð"]], ["rammi", frame]);
   if (s) { it.level = String(s.lvl); it.levelName = "þyngd"; }
   if (!form) {
-    it.fields.push(["ath.", "parið er ekki í smíðuðu gögnunum; keyrðu ./build.sh"]);
+    it.fields.push(["ath.", "parið er ekki í smíðuðu gögnunum; keyrðu ./scripts/build.sh"]);
     return it;
   }
   const old = s.tok[s.slot].w;

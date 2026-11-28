@@ -1,6 +1,6 @@
 # Putting Fallaskóli on the internet with Fly.io
 
-> **The owner's short version is `WEBSITE.md`**: the app, its disk, the first
+> **The owner's short version is `docs/WEBSITE.md`**: the app, its disk, the first
 > deploy and the administrator account are made by the GitHub workflow *Set up
 > website (once)*, and every change to `main` is deployed by *Deploy website*.
 > This file is the manual way and the reference behind it.
@@ -31,7 +31,7 @@ agreement — it takes five minutes).
 1. Build the program on your own computer, as in `docs/SERVER.md` Part 1:
 
    ```
-   ./build.sh
+   ./scripts/build.sh
    ```
 
    **You should see** `built dist/fallaskoli-v<version>.html` at the end (the version is in `package.json`). Nothing is built
@@ -148,7 +148,7 @@ sign Fly's data processing agreement.
 | Is it up? | open `/health` in a browser |
 | What happened? | `fly logs` |
 | Restart | `fly apps restart fallaskoli-jonsson` |
-| A new version | `./build.sh`, then `fly deploy --ha=false` |
+| A new version | `./scripts/build.sh`, then `fly deploy --ha=false` |
 | Take it offline at once | `fly scale count 0` (and `fly scale count 1` to bring it back) |
 | More than ~150 pupils practising at the same time | `memory = "1gb"` under `[[vm]]` in `fly.toml`, then deploy (`docs/SERVER.md` §4.4) |
 
@@ -238,7 +238,7 @@ All optional except the first two. Set them under `[env]` in `fly.toml`.
 | `"privacy":false` on `/health`, a red warning on the admin page | `FALLASKOLI_CONTROLLER` / `FALLASKOLI_CONTACT` are empty in `fly.toml` |
 | Two machines in `fly status` | It was deployed without `--ha=false`. `fly scale count 1`, then check both show the same users |
 | Everybody has to log in again after upgrading from v6.2 | Expected, once: sessions are stored differently from v6.3 |
-| `Forritsskráin fannst ekki` | `./build.sh` was not run before `fly deploy`, or the version in `package.json` has no matching `fallaskoli-v….html` |
+| `Forritsskráin fannst ekki` | `./scripts/build.sh` was not run before `fly deploy`, or the version in `package.json` has no matching `fallaskoli-v….html` |
 | A user is missing from the leaderboard | In order: they have not switched themselves on (*Aðgangurinn minn*); they are in another group; you took them off; or the row says *í yfirferð* — the server saw a number practice does not produce, and waits for you (*Meira* → *Ljúka yfirferð*) |
 | `Hér þarf boðskóða` | Correct: nobody registers without an invitation |
 

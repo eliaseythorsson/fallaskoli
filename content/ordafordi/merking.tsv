@@ -11,7 +11,7 @@
 #     líkingamáli. Ef Íslendingur gæti hikað, slepptu setningunni.
 #   - Ekki nota „með“ á undan orði um fólk („með íbúa“ getur þýtt „ásamt íbúa“).
 #   - Orðið sjálft þarf að standa í hverri setningu, í hvaða beygingarmynd sem er.
-#     Smíðin (./build.sh) athugar það í BÍN og stoppar ef orðið finnst ekki.
+#     Smíðin (./scripts/build.sh) athugar það í BÍN og stoppar ef orðið finnst ekki.
 #
 # Dálkar:
 #   þyngd       1–5

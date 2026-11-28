@@ -56,7 +56,7 @@ const judgeQueue = (file, verdict) => writeFileSync(file, readFileSync(file, "ut
 /* ---------- outside the build ------------------------------------------------ */
 
 test("the fill-in is outside the build, and only fillin-accept.mjs writes content", () => {
-  for (const f of ["build.sh", "tools/build.mjs", "build-in-container.sh"]) {
+  for (const f of ["scripts/build.sh", "tools/build.mjs", "scripts/build-in-container.sh"]) {
     assert.doesNotMatch(read(f), /fillin|claude-fable|anthropic/i, f);
   }
   for (const f of readdirSync(path.join(root, "pipeline")).filter((x) => x.endsWith(".py"))) {

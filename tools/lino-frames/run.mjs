@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* LÍNO-2 nouns in the noun frames: the authoring pass (issue #21).
  *
- * OUTSIDE THE BUILD. Nothing in build.sh, tools/build.mjs or the app imports
+ * OUTSIDE THE BUILD. Nothing in scripts/build.sh, tools/build.mjs or the app imports
  * or runs this; it writes candidates for a person to review, never data.
  * What it does and the files it writes: tools/lino-frames/README.md.
  *

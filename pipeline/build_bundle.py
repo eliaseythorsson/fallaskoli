@@ -132,7 +132,7 @@ if INO and INO_FORMAT < 2:
     print('  What remains is unverified: a noun definition may still be sitting on a')
     print('  verb of the same spelling (this is the *slá* fault).')
     print()
-    print('  To fix it, once:   node tools/ino.mjs <the ÍNO .xml>  &&  ./build.sh')
+    print('  To fix it, once:   node tools/ino.mjs <the ÍNO .xml>  &&  ./scripts/build.sh')
     print('  ' + '=' * 70)
     print()
 elif ino_rejected:

@@ -1,4 +1,4 @@
-# Puts Fallaskóli on the internet for the first time (WEBSITE.md step 3).
+# Puts Fallaskóli on the internet for the first time (docs/WEBSITE.md step 3).
 #
 # Run it from GitHub: Actions → "Set up website (once)" → Run workflow.
 # It does everything docs/HOSTING.md steps 3–5 do by hand:
@@ -43,7 +43,7 @@ jobs:
       - name: Check the Fly.io key is in place
         run: |
           if [ -z "$FLY_API_TOKEN" ]; then
-            echo "::error title=No Fly.io key::Add the secret FLY_API_TOKEN first (WEBSITE.md step 2), then run this again."
+            echo "::error title=No Fly.io key::Add the secret FLY_API_TOKEN first (docs/WEBSITE.md step 2), then run this again."
             exit 1
           fi
           case "$APP" in

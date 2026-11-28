@@ -534,7 +534,7 @@ async function datasetPanel(app) {
     ? `Innbyggt í forritið: <b>${built.have.toLocaleString("is-IS")}</b> skýringar
        af ${built.total.toLocaleString("is-IS")} orðum
        (${(100 * built.pct).toFixed(1).replace(".", ",")}%), settar inn með
-       <code>./build.sh</code>. Ekki þarf að hlaða neinu upp.`
+       <code>./scripts/build.sh</code>. Ekki þarf að hlaða neinu upp.`
     : "Ekkert gagnasafn er uppsett. Forritið notar handskrifaðar skýringar á meðan.";
 
   const draw = (status, msg = "") => {

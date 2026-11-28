@@ -1,15 +1,15 @@
 # Fallaskóli — the server, as a container.
 #
 # Nothing is BUILT here. The program (fallaskoli-v*.html) is built on your own
-# computer with ./build.sh, where Python and the grammar libraries are; this
+# computer with ./scripts/build.sh, where Python and the grammar libraries are; this
 # image only carries the result. That is why it needs no Python, no npm install
 # and no particular processor: the server uses nothing but Node itself.
 #
-#   ./build.sh          on your computer, first
+#   ./scripts/build.sh          on your computer, first
 #   fly deploy          then this file is used        (docs/HOSTING.md)
 
 # The optional `greynir` target below is built on the build container's own
-# pinned images (Dockerfile.build); they are named here because Docker reads
+# pinned images (docker/build.Dockerfile); they are named here because Docker reads
 # an ARG in a FROM line only from before the first FROM. The plain image does
 # not use them.
 ARG PYTHON_IMAGE=python:3.13.18-slim-bookworm
@@ -43,7 +43,7 @@ COPY tools/version.mjs ./tools/version.mjs
 # text, read (not imported) by tools/pwa.mjs.
 COPY tools/pwa.mjs ./tools/pwa.mjs
 COPY src/sw.js ./src/sw.js
-# The built program (dist/ is git-ignored; ./build.sh makes it). The server
+# The built program (dist/ is git-ignored; ./scripts/build.sh makes it). The server
 # serves the one whose number matches package.json.
 COPY dist/fallaskoli-v*.html ./dist/
 
@@ -76,11 +76,11 @@ CMD ["node", "server/server.mjs"]
 # weekly task unchecked. server/writing.mjs starts server/greynir_worker.py
 # the first time a group with the check on needs it (docs/SERVER.md).
 #
-# Pinned like the build container (Dockerfile.build, item 80), and on the very
+# Pinned like the build container (docker/build.Dockerfile, item 80), and on the very
 # same images: Python 3.13.18 and Node 22.23.4, exact, on x86_64. The Python
 # packages are installed by hash, wheels only — the build's own lock
-# (requirements-build.txt: reynir, islenska, tokenizer and what they pull in)
-# together with the writing check's (server/requirements-writing-build.txt) —
+# (requirements/build.lock.txt: reynir, islenska, tokenizer and what they pull in)
+# together with the writing check's (requirements/writing.lock.txt) —
 # so GreynirCorrect cannot move the grammar libraries, and the checker reads
 # a text with exactly the parser the data was built with.
 # (PYTHON_IMAGE and NODE_IMAGE are declared at the top of this file: Docker
@@ -90,8 +90,8 @@ FROM --platform=linux/amd64 ${NODE_IMAGE} AS greynir-node
 # hadolint ignore=DL3029
 FROM --platform=linux/amd64 ${PYTHON_IMAGE} AS greynir
 COPY --from=greynir-node /usr/local/bin/node /usr/local/bin/node
-COPY requirements-build.txt /tmp/req/requirements-build.txt
-COPY server/requirements-writing-build.txt /tmp/req/requirements-writing-build.txt
+COPY requirements/build.lock.txt /tmp/req/requirements-build.txt
+COPY requirements/writing.lock.txt /tmp/req/requirements-writing-build.txt
 RUN pip install --no-cache-dir --disable-pip-version-check \
       --require-hashes --only-binary=:all: \
       -r /tmp/req/requirements-build.txt -r /tmp/req/requirements-writing-build.txt \

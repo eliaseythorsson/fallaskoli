@@ -16,7 +16,7 @@
  * individual tokens. It is not possible to rebuild the app with different
  * grammar without seeing it.
  *
- *   node tools/manifest.mjs --verify    (the default in build.sh)
+ *   node tools/manifest.mjs --verify    (the default in scripts/build.sh)
  *   node tools/manifest.mjs --accept    (after a reviewed change)
  */
 
@@ -111,7 +111,7 @@ export function sentenceFingerprint(s) {
 
 async function depVersions() {
   const out = {};
-  const req = await readFile(p("requirements.txt"), "utf8");
+  const req = await readFile(p("requirements/build.txt"), "utf8");
   req.split("\n").forEach((l) => {
     const m = /^([a-z0-9_-]+)==(.+)$/i.exec(l.trim());
     if (m) out[m[1]] = m[2];
@@ -268,10 +268,10 @@ This is not a failure — it is a notification. If the change is intended (you
 edited the sentence bank, added words, or upgraded a package on purpose), read
 the list above and accept it with:
 
-    ./build.sh --accept
+    ./scripts/build.sh --accept
 
 If the change is *not* intended, the parser has changed its mind. Pin the package
-version in requirements.txt again, or record a decision in pipeline/parse_overrides.py. Do
+version in requirements/build.txt again, or record a decision in pipeline/parse_overrides.py. Do
 not accept the manifest just to make this stop.
 `);
 process.exit(1);

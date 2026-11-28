@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The self-check's parse: a filled frame, judged as a whole sentence (issue #22).
 
-OUTSIDE THE BUILD. tools/lino-frames/check.mjs runs this; nothing in build.sh
+OUTSIDE THE BUILD. tools/lino-frames/check.mjs runs this; nothing in scripts/build.sh
 does. It makes no data: it reads a list of sentences and says yes or no.
 
     python3 tools/lino-frames/parse_check.py < filled.json > parsed.json
@@ -36,7 +36,7 @@ Output: [{"id", "ok", "why"}] on stdout; `why` is Icelandic, for the owner.
 A NEW SENTENCE (issue #23, tools/lino-frames/fillin.mjs) is an item with
 "kind": "written" and no frame: {"id", "kind", "text", "level", "lemma",
 "slot"}. It has nothing to be compared with, so it goes through the build's
-own checks instead, the ones every bank sentence meets on ./build.sh: the
+own checks instead, the ones every bank sentence meets on ./scripts/build.sh: the
 parse and the guard (annotate), the length its level allows
 (build_sentences.check_lengths) and the numeral predicative
 (check_numeral_predicative). Whether the word stands in it, once, as the app

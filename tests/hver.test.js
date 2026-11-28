@@ -353,12 +353,12 @@ test("who_did.py: the gerandi and the þolandi out of the parse; a key that says
     refused("two words in the noun phrase", /er ekki eitt nafnorð/);
   });
 
-/* Where the grammar libraries are installed (a full ./build.sh; not CI's
+/* Where the grammar libraries are installed (a full ./scripts/build.sh; not CI's
    unit job): the same on real parses, the sentences of the file among them. */
 const hasGreynir = py && runPy("import reynir, islenska").status === 0;
 
 test("who_did.py on Greynir's own parse: the file's key passes, the naive key is refused",
-  { skip: hasGreynir ? false : "Greynir is not installed here (./build.sh runs this check on every item)" }, () => {
+  { skip: hasGreynir ? false : "Greynir is not installed here (./scripts/build.sh runs this check on every item)" }, () => {
     const r = runPy(`
 import json, who_did as W
 out = {}

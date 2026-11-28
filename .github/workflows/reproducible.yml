@@ -1,5 +1,5 @@
-# Item 80: the whole ./build.sh — the data out of BÍN and Greynir included —
-# inside the build container (Dockerfile.build: platform, Python, Node and the
+# Item 80: the whole ./scripts/build.sh — the data out of BÍN and Greynir included —
+# inside the build container (docker/build.Dockerfile: platform, Python, Node and the
 # grammar libraries pinned), and then the proof that it is reproducible: the
 # rebuilt data must be byte for byte what is committed.
 #
@@ -17,10 +17,10 @@ on:
       - "sources/**"
       - "tools/manifest.mjs"
       - "requirements*.txt"
-      - "Dockerfile.build"
-      - "Dockerfile.build.dockerignore"
-      - "build.sh"
-      - "build-in-container.sh"
+      - "docker/build.Dockerfile"
+      - "docker/build.Dockerfile.dockerignore"
+      - "scripts/build.sh"
+      - "scripts/build-in-container.sh"
   workflow_dispatch:
 
 concurrency:
@@ -33,8 +33,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: ./build.sh in the build container
-        run: CHROME_PATH=none ./build-in-container.sh
+      - name: ./scripts/build.sh in the build container
+        run: CHROME_PATH=none ./scripts/build-in-container.sh
       - name: The rebuilt data is what is committed, byte for byte
         run: |
           changed="$(git status --porcelain --untracked-files=no)"

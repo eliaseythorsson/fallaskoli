@@ -23,7 +23,7 @@ text (the Node side discards stderr in any case). The Node side enforces the
 size limit and the timeout and kills this process if it hangs; the size
 check here is a second fence.
 
-Pinned in server/requirements-writing.txt; see docs/SERVER.md.
+Pinned in requirements/writing.txt; see docs/SERVER.md.
 """
 
 import json

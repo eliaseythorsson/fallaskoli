@@ -1,13 +1,13 @@
 /* What the child is actually asked: N tasks of every type, as text.
- *   node _grammar-audit/sample-tasks.mjs [N=8] [difficulty=4]
+ *   node tools/audit/sample-tasks.mjs [N=8] [difficulty=4]
  */
-import { DATA } from "../data/data_bundle.js";
-import { buildLexicon } from "../src/js/core/lexicon.js";
-import { blankState, newSession } from "../src/js/core/state.js";
-import { SKILL_IDS } from "../src/js/core/skills.js";
-import { TASKS, makeView, applyEffects } from "../src/js/tasks/index.js";
-import { describeMark } from "../src/js/core/marks.js";
-import { sentenceText } from "../src/js/tasks/frames.js";
+import { DATA } from "../../data/data_bundle.js";
+import { buildLexicon } from "../../src/js/core/lexicon.js";
+import { blankState, newSession } from "../../src/js/core/state.js";
+import { SKILL_IDS } from "../../src/js/core/skills.js";
+import { TASKS, makeView, applyEffects } from "../../src/js/tasks/index.js";
+import { describeMark } from "../../src/js/core/marks.js";
+import { sentenceText } from "../../src/js/tasks/frames.js";
 
 const N = +(process.argv[2] || 8), D = +(process.argv[3] || 4);
 const lex = buildLexicon(DATA);

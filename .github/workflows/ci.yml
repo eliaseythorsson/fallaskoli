@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          # The exact Node of Dockerfile.build: the icons in dist/web/ go
+          # The exact Node of docker/build.Dockerfile: the icons in dist/web/ go
           # through Node's zlib (tools/pwa.mjs).
           node-version: 22.23.4
           cache: npm
@@ -41,7 +41,7 @@ jobs:
           if [ -n "$bad" ]; then echo "These must not be committed:"; echo "$bad"; exit 1; fi
 
       # The generated data (data/*.js, data/lexicon.json, data/sentences.json …) is
-      # committed. The Python half of ./build.sh regenerates it (the
+      # committed. The Python half of ./scripts/build.sh regenerates it (the
       # `reproducible` job below does exactly that); this checks that what is
       # committed is what was last accepted.
       - name: Data manifest
@@ -56,7 +56,7 @@ jobs:
       - name: Bundle
         run: node tools/build.mjs
 
-      # The real-browser checks from ./build.sh steps 7–8: only from the
+      # The real-browser checks from ./scripts/build.sh steps 7–8: only from the
       # "Run workflow" button (they take most of this job's time). Not
       # required: remove `continue-on-error` once they have passed here.
       - name: Browser test (Chromium)

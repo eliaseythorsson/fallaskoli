@@ -8,7 +8,7 @@
 *.jpg binary
 *.ico binary
 # Large generated data: don't try to show line diffs in PRs, and merge
-# conflicts in them are resolved by re-running ./build.sh, never by hand.
+# conflicts in them are resolved by re-running ./scripts/build.sh, never by hand.
 data/data_bundle.js -diff linguist-generated
 data/ino.json -diff linguist-generated
 data/lexicon.json -diff linguist-generated

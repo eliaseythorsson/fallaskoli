@@ -1,0 +1,5 @@
+# The build image needs one file from this folder; the source itself is
+# mounted when the container runs (scripts/build-in-container.sh). Docker reads this
+# file instead of .dockerignore for docker/build.Dockerfile (BuildKit, Docker 23+).
+*
+!requirements/build.lock.txt

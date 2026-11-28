@@ -1,29 +1,29 @@
 #!/bin/bash
-# Fallaskóli — ./build.sh inside the build container (item 80, Dockerfile.build).
+# Fallaskóli — ./scripts/build.sh inside the build container (item 80, docker/build.Dockerfile).
 #
-# The same build as ./build.sh, but with Python, Node, the grammar libraries
+# The same build as ./scripts/build.sh, but with Python, Node, the grammar libraries
 # and the processor type pinned, so the data comes out byte for byte the same
 # on any computer: a Mac, a Linux machine, GitHub's CI.
 #
-#   ./build-in-container.sh            build and verify
-#   ./build-in-container.sh --accept   accept a reviewed change to the data
-#   CHROME_PATH=none ./build-in-container.sh   the same, without the browser checks
+#   ./scripts/build-in-container.sh            build and verify
+#   ./scripts/build-in-container.sh --accept   accept a reviewed change to the data
+#   CHROME_PATH=none ./scripts/build-in-container.sh   the same, without the browser checks
 #
 # Needs Docker (Docker Desktop on a Mac). The first run builds the image —
 # several minutes, and on an Apple-silicon Mac everything runs under x86_64
-# emulation, so the whole build is slower than ./build.sh. The results land in
-# this folder exactly as with ./build.sh; your own node_modules is not touched
+# emulation, so the whole build is slower than ./scripts/build.sh. The results land in
+# this folder exactly as with ./scripts/build.sh; your own node_modules is not touched
 # (the container gets its own).
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 IMAGE="${FALLASKOLI_BUILD_IMAGE:-fallaskoli-build}"
 
 command -v docker >/dev/null 2>&1 || {
   echo "Docker is needed: https://docs.docker.com/get-docker/ (Docker Desktop on a Mac)." >&2; exit 1; }
 
-echo "── the build container (Dockerfile.build) ──────────────────────────"
-docker build --platform linux/amd64 -f Dockerfile.build -t "$IMAGE" .
+echo "── the build container (docker/build.Dockerfile) ──────────────────────────"
+docker build --platform linux/amd64 -f docker/build.Dockerfile -t "$IMAGE" .
 
 # The date of the source, for anything that writes a date (tools/licenses.mjs
 # keeps the old one when nothing changed). Asked here, where git works even in

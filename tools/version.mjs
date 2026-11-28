@@ -1,7 +1,7 @@
 /* The name of the file the child opens — in ONE place.
  *
  * In v5.4 `fallaskoli-v5.4.html` was written out in six files: build.mjs,
- * browser-test.mjs, server-test.mjs, server.mjs and build.sh. A
+ * browser-test.mjs, server-test.mjs, server.mjs and scripts/build.sh. A
  * version bump meant finding all of them, and in v5.5 one was missed: the build
  * wrote `fallaskoli-v5.5.html`, the browser test looked for `v5.4` and failed
  * with `ERR_FILE_NOT_FOUND`. It cost no data error that time, but it is exactly

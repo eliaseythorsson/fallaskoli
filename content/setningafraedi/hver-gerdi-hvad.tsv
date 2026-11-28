@@ -34,7 +34,7 @@
 #   - Þolmynd með af-lið aðeins þar sem fólk segir hana í raun (bitinn af hundi, handtekinn af
 #     lögreglunni). Ekki „Gras er borðað af hestinum“. Ef þú ert í vafa, slepptu setningunni.
 #
-# Forritið tekur svörin ekki trúanleg. Þegar það er smíðað (./build.sh) greinir Greynir
+# Forritið tekur svörin ekki trúanleg. Þegar það er smíðað (./scripts/build.sh) greinir Greynir
 # hverja setningu, geranda og þolanda er leitað í greiningunni (pipeline/who_did.py), og
 # setningu er HAFNAÐ ef greiningin segir annað en stendur hér. Spurningarnar („Hver beit?“,
 # „Hver var bitinn?“) og einfalda setningin í skýringunni („Kötturinn beit hundinn.“) eru

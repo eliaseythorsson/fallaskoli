@@ -5,7 +5,7 @@ The twenty pages in `src/js/content/lessons.js` were drafted by an AI model
 filled from BÍN when the page is drawn (`src/js/core/lessons.js`). The prose and
 the examples are, and should be read by a teacher before the pages are relied on.
 
-To change a page, edit `src/js/content/lessons.js` and run `./build.sh`. The
+To change a page, edit `src/js/content/lessons.js` and run `./scripts/build.sh`. The
 format is described at the top of `src/js/core/lessons.js`; `npm test` fails if a
 table names a word BÍN does not have.
 

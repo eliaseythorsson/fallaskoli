@@ -5,12 +5,13 @@
 # against BÍN and the government table, runs the tests, and refuses to finish
 # if the data changed since the last accepted build.
 #
-#   ./build.sh            build and verify
-#   ./build.sh --accept   accept a reviewed change to the data (manifest)
+#   ./scripts/build.sh            build and verify
+#   ./scripts/build.sh --accept   accept a reviewed change to the data (manifest)
 #
 # Needs Python 3.10+ (PYTHON=/path/to/python3 to choose one), Node 18+, and
 # for the browser checks a Chromium (CHROME_PATH=/path/to/chrome).
 set -euo pipefail
+cd "$(dirname "$0")/.."   # the repository root, wherever this is run from
 
 ACCEPT=""
 [ "${1:-}" = "--accept" ] && ACCEPT="--accept"
@@ -43,7 +44,7 @@ if [ "$(uname -s)" = "Linux" ] && [ "$(uname -m)" = "aarch64" ]; then
 fi
 PIP_FLAGS=""
 "$PY" -m pip install --help 2>/dev/null | grep -q -- "--break-system-packages" && PIP_FLAGS="--break-system-packages"
-"$PY" -m pip install -r requirements.txt $PIP_FLAGS -q
+"$PY" -m pip install -r requirements/build.txt $PIP_FLAGS -q
 npm ci --no-audit --no-fund --silent 2>/dev/null || npm install --no-audit --no-fund --silent
 
 echo "── 2. frequency list and LÍNO-2 (committed, not fetched) ───────────"
@@ -76,7 +77,7 @@ echo "── 3. data ───────────────────�
 "$PY" pipeline/build_sentences.py   # parse + guard every token      -> data/sentences.json
 "$PY" pipeline/build_bundle.py      # lexicon + sentences + classes + definitions -> data/data_bundle.js
 "$PY" pipeline/build_exercises.py   # content/*/*.tsv, every form looked up in BÍN -> data/exercises.js
-node tools/licenses.mjs    # requirements.txt + package.json -> data/licenses.js
+node tools/licenses.mjs    # requirements/build.txt + package.json -> data/licenses.js
 node tools/coverage.mjs --json | tail -14
 
 echo "── 4. manifest ─────────────────────────────────────────────────────"
