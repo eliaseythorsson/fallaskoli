@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### README styttur (#142)
+- **README.md er nú forsíða verkefnisins:** hvað forritið er, stöðumerki (CI, endursmíði gagna, vefur,
+  útgáfa), fljótleg byrjun, smíði, á hverju það byggir með leyfum, skjalaskrá og staða. Ekkert efni
+  hvarf: lýsingin á keyrslu og smíði er í `docs/BUILDING.md`, hvar hlutirnir eru, gagnalíkanið og
+  þáttunarvörðurinn í `docs/ARCHITECTURE.md`, og „Efnið“ í `docs/CONTENT.md`. Reglurnar um nýjar
+  setningar sem Fable-áfyllingin les orðrétt eru nú sóttar þangað (`tools/lino-frames/fillin-lib.mjs`).
+
 ### Ein saga fyrir hvert orð (#132)
 - **Hvert orð á nú eina sögu, ekki tvær.** Orðaheilsa („veikt orð“), björgunaræfingar, orðasafnið,
   merkin, hve oft orð kemur upp og hve létt spurning þykir lesa nú allt úr færslum orðsins

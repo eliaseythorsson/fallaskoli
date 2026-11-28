@@ -18,7 +18,7 @@
  *   2. prefixText()   the cached system prompt: the instructions, then the
  *                     repository's own rules for writing a sentence, VERBATIM
  *                     (rulesFromRepo: pipeline/sentences.py, the header of
- *                     setningar.tsv, README "Efnið", the plan), then example
+ *                     setningar.tsv, docs/CONTENT.md, the plan), then example
  *                     sentences from the bank. request() is one word's call to
  *                     Fable 5.2; answer() checks what came back.
  *   3. precheck(), judge()
@@ -154,7 +154,7 @@ export const RULE_SOURCES = [
     cut: (t) => between(t, '"""', '"""') },
   { file: "content/setningar/setningar.tsv", what: "the header of the sentence bank, in Icelandic",
     cut: (t) => t.split("\n").filter((l, i, a) => a.slice(0, i + 1).every((x) => x.startsWith("#"))).join("\n") },
-  { file: "README.md", what: 'the README, section "Efnið", on adding sentences',
+  { file: "docs/CONTENT.md", what: 'the content guide (docs/CONTENT.md), on adding sentences',
     cut: (t) => between(t, "**Adding sentences.**", "**A word for one frame.**", true) },
   { file: "docs/DLD-PLAN.md", what: "the plan for this pass (§2 step 4)",
     cut: (t) => between(t, "4. **Fable 5.2 fill-in.**", "5. **Second opinion", true) },
@@ -180,7 +180,7 @@ export function rulesFromRepo(files) {
 
 export const INSTRUCTIONS = `You are writing example sentences for an Icelandic vocabulary program for 10–16-year-olds, many of whom have a developmental language disorder. A native-speaking teacher must be able to show every sentence to a child without hesitating.
 
-The sentences go into the program's sentence bank. Below, VERBATIM from the program's repository, are the rules every sentence in that bank is written by: the format and the rules in pipeline/sentences.py, the header of the bank's file, the README's advice on adding a sentence, and the plan for this pass. Follow them. Then come examples from the bank at each level (þyngd).
+The sentences go into the program's sentence bank. Below, VERBATIM from the program's repository, are the rules every sentence in that bank is written by: the format and the rules in pipeline/sentences.py, the header of the bank's file, the content guide's advice on adding a sentence, and the plan for this pass. Follow them. Then come examples from the bank at each level (þyngd).
 
 In each request you get ONE Icelandic word from LÍNO-2, the list of academic words school texts use: its word class, its dictionary definition, the bank's sentences it already stands in, and how many new sentences to write.
 
