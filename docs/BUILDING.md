@@ -1,0 +1,151 @@
+# Running and building Fallaskóli
+
+The detail behind the README's *Quick start* and *Building*: the three ways the program runs, testing with several pupils, installing it as an app, and every stage of the build.
+
+## Running it
+
+The app is one HTML file, `dist/fallaskoli-v<version>.html` (built by `./build.sh`; not
+committed — every release is a git tag and its file is attached to the release).
+The version is in `package.json` and nowhere else: `tools/version.mjs` reads it
+for every tool that needs the file name, and the documents deliberately name no
+version or test count, which would only go stale. It works three ways, with
+nothing configured — the program looks at where it was loaded from:
+
+| how it is opened | where progress lives |
+|---|---|
+| double-clicked from a folder (`file:`) | this browser, `localStorage` |
+| served by any plain web host — a hosted page, GitHub Pages, Netlify, a folder on a school server | this browser, `localStorage` |
+| served by `server/server.mjs` | on the server, behind a login (see `docs/SERVER.md`) |
+
+**Trying it as four pupils on your own computer:** `./test-together.sh` (or
+double-click `Start test server.command`) starts the server with four test pupils
+and a teacher, and opens one page with all four side by side, each already logged
+in (`tools/quad.mjs`): answer in each, watch the leaderboard, challenge one another
+to duels. `--reset` starts again with four fresh pupils.
+
+**Testing with several people:** `./test-together.sh --lan`
+runs the server for everyone on the same Wi-Fi; `./test-together.sh --internet`
+gives a temporary https address that works from anywhere (needs
+`brew install cloudflared`, no account). Test accounts, passwords and progress live
+in a temporary folder outside the project (made with `mktemp -d`; the script prints
+where, and reuses it next time), never in the repository, the image or the zip.
+`./test-together.sh demo 3` makes demo1–demo3 for trying several accounts yourself; open each on its own
+address (`http://demo1.localhost:8080`, `http://demo2.localhost:8080` …) to stay
+logged in as all of them at once.
+
+**Installing it (v6.14).** Served over http(s), the program can sit on the
+home screen of a phone or a Chromebook and opens without a network. The build
+writes `dist/web/` for this: the same program as `index.html`, with a manifest,
+icons (the board's tally mark in chalk, drawn by `tools/pwa.mjs`) and a service
+worker (`src/sw.js`). Put that folder's contents on any web host;
+`server/server.mjs` serves the same files by itself. The worker caches the
+program and nothing else — never an answer from the server — and when a new
+version is published it says *Ný útgáfa er tilbúin — endurhlaða* instead of
+swapping it under the pupil. On a server the progress lives on the server, so
+offline the program says it has no connection rather than starting a second
+progress in the browser. Opened from a file, none of this happens: no worker,
+no manifest, the same single file.
+
+**What the server adds.** Accounts and groups, a leaderboard inside a group (its
+default metric counts what got *better* this week, not how long the child sat
+there), duels that the server grades, and a teacher's part of Skólastofan for
+the guardian of a group: the class's error patterns, one pupil's skill map,
+homework (*Verkefni*), a weekly class goal, a live round on the projector and
+team duels. The server also counts answers anonymously and, once enough have
+come in, adjusts the difficulty of question types and cells by itself
+(`docs/SERVER.md` §4.3). Every route is in `docs/API.md`, and what each of
+these lets a teacher see is in `docs/PRIVACY.md` §1a–1d.
+
+For one child on several devices the second row is the simplest: put the file
+anywhere on the web and open the same link everywhere. Progress is then kept
+per device; **Stillingar og námsefni → Færa milli tækja** moves it between devices as
+a small JSON file. The server route adds accounts, a leaderboard within a group
+and progress that follows the child automatically and merges between devices.
+`WEBSITE.md` puts it on Fly.io for a few dollars a month and keeps it updated from
+`main` by itself (`docs/HOSTING.md` is the manual way);
+`docs/PRIVACY.md` is what running it for other people's children asks of you.
+
+## Building
+
+```
+./build.sh              # everything: data, tests, bundle, browser checks
+./build.sh --accept     # after a deliberate change to the data
+```
+
+Needs Python 3.10+ with `pip`, Node 20+ (CI and the container use 22), and for the browser checks a Chromium
+(`CHROME_PATH=/path/to/chrome`; they are skipped otherwise). Debian/Ubuntu:
+`apt install -y nodejs npm python3 python3-pip`. The grammar libraries ship
+Linux wheels for x86_64 only.
+
+**The same bytes on any computer (v6.14).** `./build.sh` on your own machine
+uses whatever Python and processor it finds — and with the very same library
+versions, an ARM Linux VM (which compiles the parser from source) parsed one
+token differently from an x86_64 one. The committed data is the x86_64 build.
+To build exactly that anywhere, Mac included, with Docker:
+
+```
+./build-in-container.sh             # = ./build.sh, in the build container
+./build-in-container.sh --accept    # = ./build.sh --accept
+```
+
+`Dockerfile.build` pins the platform (linux/amd64; emulated on an
+Apple-silicon Mac, so slower), Python 3.13.18, Node 22.23.4, and every Python
+package by its hash (`requirements-build.txt` — change it together with
+`requirements.txt`). Your source folder is mounted, so the results land where
+`./build.sh` puts them; your own `node_modules` is not touched. The licence
+list keeps its date while it is unchanged, so a rebuild changes no byte. CI
+(`.github/workflows/reproducible.yml`) runs this on every pull request that
+touches the data or what makes it, and fails if the rebuilt data differs from
+what is committed. Two things the
+container could not check where it was written (no access to Docker Hub): it
+was never built, only read and linted (hadolint), and the image tags carry no
+digest yet — `docker buildx imagetools inspect python:3.13.18-slim-bookworm`
+(and the same for `node:22.23.4-bookworm-slim`) prints the digest to add after
+the tag in `Dockerfile.build`, which makes the pin final.
+
+What the build does, in order:
+
+1. `pipeline/build_freq.py` — the committed frequency list (`sources/freq_raw.txt`, OpenSubtitles)
+   → `data/freq_lemmas.json`, ranked towards school reading: words the hand-written
+   sentences, exercises and definitions use ×3, words on LÍNO-2, the academic word
+   list (`sources/lino2.csv`, read by `pipeline/lino.py`), ×3 (not both), film register
+   (pipeline/vocab_filter.py `SUBTITLE_REGISTER`, and ÍNO's *niðrandi*/*gróft*) ×0.1.
+   It lists the LÍNO-2 lemmas BÍN does not have. Until `sources/lino2.csv` is added the
+   build warns and goes on as if the list were empty (the data is then what it was before).
+2. `pipeline/build_lexicon.py` — every attested lemma's paradigm out of BÍN → `data/lexicon.json`
+   (and, by `pipeline/irregularity.py`, how irregular each paradigm is, `irr` 1–5, and
+   how hard each cell is, `cellh` — the second axis of difficulty)
+   (minus the comparison forms of the adjectives `pipeline/adj_classes.py` lists as not compared).
+   LÍNO-2 words the subtitles never saw come in out of BÍN; every LÍNO-2 word carries
+   its LÍNO rank, `lino` (1 = commonest), and the build lists the entries that did not get in.
+3. `pipeline/build_sentences.py` — every sentence of the bank
+   (`content/setningar/setningar.tsv`, read by `pipeline/sentences.py`) parsed by
+   Greynir and checked by `pipeline/parse_guard.py` → `data/sentences.json`
+4. `pipeline/build_bundle.py` — lexicon + sentences + semantic classes + definitions
+   → `data/data_bundle.js`; `pipeline/build_exercises.py` — the hand-written items in
+   `content/*/*.tsv` (read by `pipeline/exercises.py`), every answer, option and cue
+   looked up in BÍN → `data/exercises.js`. The sentences of „Hver gerði hvað?“
+   (`content/setningafraedi/hver-gerdi-hvad.tsv`) are parsed and guarded here as
+   bank sentences are, and `pipeline/who_did.py` refuses any whose parse does not
+   give the gerandi and the þolandi the file gives. The texts of
+   `content/textar/*.txt` are read by the one reader for texts
+   (`pipeline/content_io.py` `texts`, where every check on the format is) and
+   every sentence of them is parsed and guarded here in the same way
+5. `tools/manifest.mjs` — a fingerprint of all of the above. If anything
+   changed since the last accepted build the build stops and lists the change;
+   `--accept` records it. This is what stops a parser upgrade from quietly
+   changing a grammatical analysis.
+6. `node --test tests/*.test.js` and `npm run typecheck` (tsc over the modules
+   that start with `// @ts-check`; see `docs/TYPES.md`), then `tools/build.mjs` bundles `src/` into
+   the HTML file (and `dist/web/`, the same program as a folder for a web
+   host — see *Installing it* above) and `tools/review.mjs` writes the review
+   page (`dist/review.html`, see docs/CONTENT.md), then `tools/browser-test.mjs`,
+   `tools/tour-test.mjs` (the guided first run) and `tools/server-test.mjs`
+   drive it in a real Chromium.
+
+`node tools/pack.mjs` writes `dist/fallaskoli-v<version>-src.zip` with everything
+the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the
+type check, the bundle and the data manifest on every pull request into main,
+and refuses a commit that contains personal data or a built file;
+`.github/workflows/release.yml` builds a tag and
+attaches the HTML, the zip and the web folder to a release.

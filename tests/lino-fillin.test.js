@@ -96,7 +96,7 @@ test("targets: every class, fewer than 5 sentences the app can show, at least 2 
 test("the prompt: the repository's rules verbatim, in a cached prefix that is the same for every word", () => {
   const files = repoFiles();
   const rules = F.rulesFromRepo(files);
-  assert.deepEqual(rules.map((r) => r.file), ["pipeline/sentences.py", "content/setningar/setningar.tsv", "README.md", "docs/DLD-PLAN.md"]);
+  assert.deepEqual(rules.map((r) => r.file), ["pipeline/sentences.py", "content/setningar/setningar.tsv", "docs/CONTENT.md", "docs/DLD-PLAN.md"]);
   for (const r of rules) assert.ok(files[r.file].includes(r.text), `${r.file}: verbatim`);
   /* the pieces that matter, each from its file */
   assert.match(rules[0].text, /Three rules learned the hard way/);
@@ -121,7 +121,7 @@ test("the prompt: the repository's rules verbatim, in a cached prefix that is th
   assert.match(b.messages[0].content, /Write 2 new sentences\./);
   assert.match(b.messages[0].content, /- Við förum ekki út nema veðrið batni\./);
   /* a marker that moved stops the run instead of sending half the rules */
-  assert.throws(() => F.rulesFromRepo({ ...files, "README.md": "nothing here" }), /README\.md/);
+  assert.throws(() => F.rulesFromRepo({ ...files, "docs/CONTENT.md": "nothing here" }), /docs\/CONTENT\.md/);
 });
 
 test("answer: the sentences, each with a level 1–7, no more than asked; anything else is an error or dropped", () => {
