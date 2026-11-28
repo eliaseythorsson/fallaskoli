@@ -11,7 +11,7 @@
  * file says what each id MEANS for the model, and gives it the ground truth
  * where a step has one: the model story from the server's OWN build data
  * (data/exercises.js `EX.textar`), each sentence with its story-map mark
- * (core/storymap.js), found by the ids the browser sends — `texti` and, for
+ * (content/sogukort/sogukort.tsv, tasks/texts.js), found by the ids the browser sends — `texti` and, for
  * step 4, `setning` (which sentence was taken out). The browser never sends
  * the story or its marks, so what a text is graded against cannot be
  * changed from the page. Step 6 has no source story: the rubric alone.
@@ -21,7 +21,7 @@
  * with a quote — and nothing the pupil sees.
  *
  * From #39 (server/rubric-kjarni.mjs), not written again here: the
- * loader (`textFor`: a text of the build data by its id, of one kind), the
+ * loader (`libraryOf`: the build data's texts, tasks/texts.js), the
  * story's own names, which are not stripped (`namesIn`, the plug's `keep`:
  * a model story's characters are not somebody the pupil knows; the
  * pupil's own names still are), and the copy check (`copyCheck`): in step
@@ -29,10 +29,10 @@
  * copied into the new story fails `ny`, whatever the model says. */
 
 import { EX } from "../data/exercises.js";
-import { STORY_PART_IDS } from "../src/js/core/storymap.js";
+import { STORY_PART_IDS, namesIn } from "../src/js/tasks/texts.js";
 import { HLUTI, HLIDSTAED, EIGIN_SAGA } from "../src/js/tasks/frasogn.js";
 import { ANSWER_RULES, pointLines } from "./rubric-eigin.mjs";
-import { textFor, namesIn, copyCheck } from "./rubric-kjarni.mjs";
+import { libraryOf, copyCheck } from "./rubric-kjarni.mjs";
 
 /** The parts in the model's words (MAIN, Stein & Glenn's story grammar). */
 const PART_NAME = Object.freeze({
@@ -86,8 +86,8 @@ const STORY_SYSTEM = (what, model = false) => `You check a short story written b
   + "or fewer sentences than one; a part is met when the story tells it, however simply.\n\n" + ANSWER_RULES;
 
 /** The story a request is about, by its id alone: a saga of the build data.
-    @param {any[]} textar @param {any} context */
-const storyFor = (textar, context) => textFor(textar, context, "saga");
+    @param {ReturnType<typeof libraryOf>} texts @param {any} context */
+const storyFor = (texts, context) => texts.fromContext(context, "saga");
 
 /** The story, a line per sentence with its part; `gap`: the sentence taken
     out (step 4), shown as the missing part. @param {any} tx @param {number} [gap] */
@@ -113,14 +113,14 @@ const answer = (text, what) => `${what}:\n<answer>\n${text}\n</answer>`;
  * @param {{textar?: any[]}} [ex]  the build's exercises (data/exercises.js)
  */
 export function hlutiRubric(ex = EX) {
-  const textar = ex.textar || [];
+  const texts = libraryOf(ex);
   return {
     kind: HLUTI,
     points: [...STORY_PART_IDS, ...Object.keys(FIT_POINT)],
-    keep: (context) => { const tx = storyFor(textar, context); return tx ? namesIn(tx) : []; },
+    keep: (context) => { const tx = storyFor(texts, context); return tx ? namesIn(tx) : []; },
     /** The prompt for one answer, or null for a story or gap the server does not have. */
     prompt(text, context) {
-      const tx = storyFor(textar, context);
+      const tx = storyFor(texts, context);
       const k = tx ? gapOf(tx, context) : -1;
       if (k < 0) return null;
       const part = tx.s[k].p;
@@ -143,15 +143,15 @@ ${answer(text, "The pupil's text for the gap")}`;
  * @param {{textar?: any[]}} [ex]
  */
 export function hlidstaedRubric(ex = EX) {
-  const textar = ex.textar || [];
+  const texts = libraryOf(ex);
   const points = { ...STORY_POINTS, ...NEW_POINT };
   return {
     kind: HLIDSTAED,
     points: Object.keys(points),
-    keep: (context) => { const tx = storyFor(textar, context); return tx ? namesIn(tx) : []; },
-    check: copyCheck(textar, "saga", "ny"),
+    keep: (context) => { const tx = storyFor(texts, context); return tx ? namesIn(tx) : []; },
+    check: copyCheck(texts, "saga", "ny"),
     prompt(text, context) {
-      const tx = storyFor(textar, context);
+      const tx = storyFor(texts, context);
       if (!tx) return null;
       const user = `The model story, one sentence per line, each marked with its part of the story map. The pupil saw it, with the six parts as icons, and was asked to write a NEW story with the same six parts in the same order, about other characters and another problem:
 ${storyLines(tx)}

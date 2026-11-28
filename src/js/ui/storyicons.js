@@ -1,5 +1,5 @@
 /* The six story-map icons (issue #31): one simple line drawing for each part
-   of core/storymap.js, defined here once and used wherever the program shows
+   of the story map (content/sogukort/sogukort.tsv, tasks/texts.js), defined here once and used wherever the program shows
    a story's parts — the story-map questions of Lesskilningur, the Lesefni
    page, and Frásögn's questions to come (#35, #36, #40).
 
@@ -17,7 +17,7 @@
    its own carries the name as its label (`{ label: true }`), so a screen
    reader says "Vandi" and a mouse shows it on hover. */
 
-import { STORY_PARTS, storyPart } from "../core/storymap.js";
+import { STORY_PARTS, storyPart } from "../tasks/texts.js";
 import { esc } from "./dom.js";
 
 /** The strokes of each icon. */

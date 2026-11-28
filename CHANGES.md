@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Einn lesari fyrir textana, og sögukortið í einni skrá (#128)
+- **Sex hlutar sögukortsins eru nú í einni skrá,** `content/sogukort/sogukort.tsv`: heitið, annað
+  heiti sem má skrifa (kveikja, tilfinning), nafnið sem nemandinn les, þolfallið og spurningin sem
+  hlutinn svarar. Smíðin athugar merki textanna eftir henni og forritið les hana þaðan
+  (`EX.sogukort`). Áður stóð listinn bæði í Python og í JavaScript. Skráin er líka á yfirlitssíðunni
+  (`dist/review.html`), undir „Sögukortið“.
+- Allt sem les textana gerir það gegnum `src/js/tasks/texts.js`: sögur, fræðitextar, setningar,
+  þættir, aðalatriði og spurningar texta. Þetta á við um Lesskilning, Frásögn og yfirlestur þjónsins.
+  `core/storymap.js` er horfin inn í hana. Lögun texta er skráð þar og í `types.d.ts` (`Text`).
+- **Ekkert breytist fyrir nemendur:** gögnin eru endursmíðuð eins, fyrir utan nýja listann
+  (`EX.sogukort`), og `tools/task-snapshot.mjs` finnur 24.588 tilvik eins.
+
 ### Einn skjár fyrir svör sem þjónninn les (#126)
 - Biðin („Les svarið yfir …“), ein lagfæring, „sama svarið og áðan“ og „ekki tókst að lesa
   svarið yfir“ eru nú ein lykkja (`serverAnswer` í `src/js/ui/serverask.js`) sem æfingin og

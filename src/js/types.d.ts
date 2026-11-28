@@ -387,6 +387,43 @@ export interface View {
 }
 
 /** One question type as core/catalogue.js declares it. */
+/** One of the story map's six parts (content/sogukort/sogukort.tsv, tasks/texts.js). */
+export interface StoryPart {
+  readonly id: string;
+  readonly nm: string;
+  readonly also: string | null;
+  readonly acc: string;
+  readonly ask: string;
+}
+
+/** One sentence of a built text (EX.textar, tasks/texts.js). */
+export interface TextSentence {
+  /** the sentence */
+  t: string;
+  /** its mark: a story-map part, aðalatriði, smáatriði or annað */
+  p: string;
+  /** a story's episode (1, 2, 3), from þyngd 3 */
+  e?: number;
+  /** the pronouns in it and what each points at (#33) */
+  ref?: any[];
+  /** the gaps Frásögn step 3 may make in it (#36) */
+  g?: any;
+  /** its words, for a question that taps one */
+  tok?: any[];
+}
+
+/** A built text: a story (saga) or a subject text (fræðitexti), tasks/texts.js. */
+export interface Text {
+  id: string;
+  /** its þyngd */
+  lvl: number;
+  /** "saga" or "fræðitexti" */
+  k: string;
+  s: TextSentence[];
+  /** its questions, each with its kind `k` (aðalatriði, samantekt, kjarni) */
+  q: any[];
+}
+
 export interface CatalogueEntry {
   id: string;
   skill: SkillId;

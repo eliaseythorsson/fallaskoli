@@ -1,0 +1,34 @@
+# Sögukortið: sex hlutar sögu (MAIN)
+#
+# Hlutarnir sex sem sögur í textar/ eru merktar með, í þeirri röð sem þeir koma
+# í sögu. Hér eru þeir skilgreindir einu sinni: smíðin les þessa skrá þegar hún
+# athugar merkin í textunum, og forritið sýnir nemandanum nöfnin og
+# spurningarnar héðan (og táknin sex sem fylgja þeim).
+#
+# Dálkar:
+#   hluti     heiti hlutans, eins og það er skrifað í textaskrá ({vandi})
+#   líka      annað heiti sem má skrifa í textaskrá í staðinn (autt ef ekkert)
+#   nafn      nafnið sem nemandinn les við táknið
+#   þolfall   nafnið með greini í þolfalli: „passar ekki við útkomuna“
+#   spurning  spurningin sem hlutinn svarar
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Issue #128. pipeline/content_io.py reads this file for STORY_PARTS and
+# STORY_MARKS (the marks a text may carry); pipeline/build_exercises.py
+# hands it to the app as EX.sogukort, read by src/js/tasks/texts.js.
+# The order is story order: Frásögn and the summaries rely on it. The six
+# icons are drawn in src/js/ui/storyicons.js, by the id in `hluti`.
+#
+
+hluti	líka	nafn	þolfall	spurning
+aðstæður		Aðstæður	aðstæðurnar	Hver? Hvar? Hvenær?
+vandi	kveikja	Vandi	vandann	Hvað gerist? Hvaða vandi kemur upp?
+markmið		Markmið	markmiðið	Hvað vill persónan?
+tilraun		Tilraun	tilraunina	Hvað gerir persónan?
+útkoma		Útkoma	útkomuna	Hvernig fer?
+viðbrögð	tilfinning	Viðbrögð	viðbrögðin	Hvernig líður persónunni á eftir?

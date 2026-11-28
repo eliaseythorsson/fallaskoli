@@ -6,13 +6,14 @@
  * are the task's (src/js/tasks/lesskilningur.js `sagaRubric`); this file
  * says what each id MEANS for the model, and gives it the ground truth: the
  * story from the server's own build data, each sentence with its story-map
- * mark (core/storymap.js), its episodes, and the summary written with it if
+ * mark (content/sogukort/sogukort.tsv, tasks/texts.js), its episodes, and the summary written with it if
  * there is one. The copy check and the story's own names are rubric-kjarni's. */
 
 import { EX } from "../data/exercises.js";
 import { SAGA_EIGIN } from "../src/js/tasks/lesskilningur.js";
 import { ANSWER_RULES, pointLines } from "./rubric-eigin.mjs";
-import { textFor, namesIn, copyCheck } from "./rubric-kjarni.mjs";
+import { libraryOf, copyCheck } from "./rubric-kjarni.mjs";
+import { namesIn, questionOf } from "../src/js/tasks/texts.js";
 
 /** What each point means. Same ids as `sagaRubric` in tasks/lesskilningur.js. */
 export const POINTS = Object.freeze({
@@ -52,17 +53,17 @@ function storyLines(tx) {
  * @param {{textar?: any[]}} [ex]  the build's exercises (data/exercises.js)
  */
 export function sagaRubric(ex = EX) {
-  const textar = ex.textar || [];
+  const texts = libraryOf(ex);
   return {
     kind: SAGA_EIGIN,
     points: Object.keys(POINTS),
-    keep: (context) => { const tx = textFor(textar, context, "saga"); return tx ? namesIn(tx) : []; },
-    check: copyCheck(textar, "saga"),
+    keep: (context) => { const tx = texts.fromContext(context, "saga"); return tx ? namesIn(tx) : []; },
+    check: copyCheck(texts, "saga"),
     /** The prompt for one answer, or null for a story the server does not have. */
     prompt(text, context) {
-      const tx = textFor(textar, context, "saga");
+      const tx = texts.fromContext(context, "saga");
       if (!tx) return null;
-      const model = tx.q.find((q) => q.k === "samantekt");
+      const model = questionOf(tx, "samantekt");
       const user = `The story, one sentence per line, each marked with its part of the story map:
 ${storyLines(tx)}
 ${model ? `\nA good summary written by the teacher (one of many; the pupil need not match it): ${model.a}\n` : ""}

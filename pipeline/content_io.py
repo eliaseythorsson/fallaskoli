@@ -274,11 +274,25 @@ def groups(rel, key_col, columns):
 TEXT_DIR = "textar"
 TEXT_KINDS = ("saga", "fræðitexti")
 
-# The marks a person may write -> the name the build and the app know the
-# part by. Two story-map parts have two names in the plan (kveikja/vandi,
-# viðbrögð/tilfinning): either may be written, and they are one part.
-STORY_PARTS = ("aðstæður", "vandi", "markmið", "tilraun", "útkoma", "viðbrögð")
-STORY_MARKS = dict([(p, p) for p in STORY_PARTS] + [("kveikja", "vandi"), ("tilfinning", "viðbrögð")])
+# The story map (issue #128): its six parts, defined once in
+# content/sogukort/sogukort.tsv, which the app reads too (EX.sogukort,
+# src/js/tasks/texts.js). STORY_MARKS: the marks a person may write -> the
+# name the build and the app know the part by. Two parts have two names in
+# the plan (kveikja/vandi, viðbrögð/tilfinning): either may be written, and
+# they are one part.
+STORY_MAP_FILE = "sogukort/sogukort.tsv"
+STORY_MAP_COLUMNS = [("hluti", "text"), ("líka", "opt"), ("nafn", "text"), ("þolfall", "text"), ("spurning", "text")]
+
+
+def story_map():
+    """The six parts of content/sogukort/sogukort.tsv, in story order, as the app
+    reads them (EX.sogukort): id, nm, also, acc, ask."""
+    return [{"id": r["hluti"], "nm": r["nafn"], "also": r["líka"], "acc": r["þolfall"], "ask": r["spurning"]}
+            for r in rows(STORY_MAP_FILE, STORY_MAP_COLUMNS)]
+
+
+STORY_PARTS = tuple(p["id"] for p in story_map())
+STORY_MARKS = dict([(p, p) for p in STORY_PARTS] + [(p["also"], p["id"]) for p in story_map() if p["also"]])
 IDEA_MARKS = {"aðalatriði": "aðalatriði", "smáatriði": "smáatriði"}
 OTHER_MARK = "annað"
 QUESTION_MARKS = ("aðalatriði", "samantekt", "kjarni")

@@ -1546,6 +1546,11 @@ def text_items():
 out["textar"] = text_items()
 print("textar: %d" % len(out["textar"]))
 
+# The story map's six parts (issue #128): content/sogukort/sogukort.tsv, the file the
+# texts' marks were checked against above, for the app (src/js/tasks/texts.js).
+out["sogukort"] = CIO.story_map()
+print("sogukort: %d" % len(out["sogukort"]))
+
 # ---------------------------------------------------------------- word lists
 # Words that are ONE word class whatever BÍN entry they are read as, for
 # sorting by word class without a sentence around them.

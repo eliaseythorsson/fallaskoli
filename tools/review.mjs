@@ -41,7 +41,7 @@ import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
-import { STORY_PARTS } from "../src/js/core/storymap.js";
+import { STORY_PARTS } from "../src/js/tasks/texts.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const p = (...x) => path.join(root, ...x);
@@ -60,6 +60,7 @@ export const KINDS = [
   ["ordafordi", "Orðaforði"],
   ["setningafraedi", "Setningafræði"],
   ["textar", "Textar: Lesskilningur"],
+  ["sogukort", "Sögukortið"],
   ["lesefni", "Lesefni"],
   ["synidaemi", "Sýnidæmi"],
 ];
