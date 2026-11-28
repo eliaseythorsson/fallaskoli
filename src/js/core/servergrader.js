@@ -20,14 +20,25 @@
 
 let up = false;
 let lost = false;
+/** The readers the server said it has (#130), or null: it did not say. */
+/** @type {?Set<string>} */
+let kinds = null;
 
 /** Is a server grader available to this visit? */
 export const serverGraderUp = () => up && !lost;
 
-/** What the server said: is its grader up for this pupil? `true` only. */
-export function setServerGrader(/** @type {unknown} */ said) {
+/** What the server said: is its grader up for this pupil (`true` only), and
+    which readers does it have? A server-graded type whose reader
+    (core/catalogue.js `readsAs`) is not among them stays hidden, so a type
+    the server cannot read is left out on its own instead of ending "not
+    judged" and taking every other one with it. Not said: all of them. */
+export function setServerGrader(/** @type {unknown} */ said, /** @type {unknown} */ readers = null) {
   up = said === true;
+  kinds = Array.isArray(readers) ? new Set(readers.filter((k) => typeof k === "string")) : null;
 }
+
+/** Can the server read this reader kind? (Only asked when it is up.) */
+export const serverReads = (/** @type {string} */ kind) => !kinds || kinds.has(kind);
 
 /** The grader failed a question: no more server-graded questions this visit. */
 export function serverGraderLost() {
@@ -38,4 +49,5 @@ export function serverGraderLost() {
 export function resetServerGrader() {
   up = false;
   lost = false;
+  kinds = null;
 }

@@ -82,12 +82,7 @@ import { blankState, newSession } from "../src/js/core/state.js";
 import { nextTask, buildTask, makeView, applyEffects } from "../src/js/tasks/index.js";
 /* #37: Claude reads an explanation in the pupil's own words, when the key is set. */
 import { claudePlugs } from "./reader-claude.mjs";
-import { eiginRubric } from "./rubric-eigin.mjs";
-import { setningRubric } from "./rubric-setning.mjs";
-import { tengslRubric } from "./rubric-tengsl.mjs";
-import { kjarniRubric } from "./rubric-kjarni.mjs";
-import { sagaRubric } from "./rubric-saga.mjs";
-import { frasognRubrics } from "./rubric-frasogn.mjs";
+import { allRubrics } from "./rubrics.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The question types of a category, from the registry — for the patterns an
@@ -1549,9 +1544,7 @@ export function createApp({
   /* #37: the names a plug strips — everyone in the pupil's group. */
   const namesAround = async (u) => (await store.users()).filter((x) => groupOf(x) === groupOf(u))
     .flatMap((x) => [x.name, x.username]).filter((x) => typeof x === "string" && x);
-  createGrading({ plugs: graderPlugs ?? claudePlugs(env, [eiginRubric(lex), setningRubric(lex), tengslRubric(lex),
-    kjarniRubric(), sagaRubric(),
-    ...frasognRubrics()],
+  createGrading({ plugs: graderPlugs ?? claudePlugs(env, allRubrics(lex),
     { logFile: path.join(dataDir, "claude-cost.jsonl") }), ceilingFor, namesFor: namesAround })
     .routes({ on, json, readBody, needUser });
 

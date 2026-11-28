@@ -42,7 +42,7 @@
    ---- the new skills' share (docs/DLD-PLAN.md §5, #19) -------------------------
 
    The skills the DLD plan adds — Námsorð now; Lesskilningur (#30) and
-   Frásögn (#35) by one line each in NEW_SKILLS — share about three of the
+   Frásögn (#35) by `newShare` on their entry in core/skills.js (NEW_SKILLS) — share about three of the
    ten questions between them (NEW_SKILLS_SHARE). That share is set aside
    FIRST, and the rest of the session is shared out by the rule above, so the
    reviews, the patterns and ordinary new material all give a little:
@@ -95,7 +95,7 @@
 
 import { dueEntries } from "./review.js";
 import { activePatterns, focusTypes } from "./diagnosis.js";
-import { SKILL_IDS } from "./skills.js";
+import { SKILLS, SKILL_IDS } from "./skills.js";
 import { QUESTION_TYPES } from "./policy.js";
 
 /** The size of today's session. */
@@ -114,33 +114,17 @@ export const CORE = ["nafnord", "sagnord", "lysingarord", "fornofn", "fallstjorn
 export const NEW_PUPIL = 100;
 
 /** The skills docs/DLD-PLAN.md adds, which share one part of the session
-    (see the head of this file). A new such skill is one more id here. */
-export const NEW_SKILLS = ["namsord", "lesskilningur", "frasogn"];
+    (see the head of this file): those whose entry in core/skills.js says
+    `newShare` (#130). */
+export const NEW_SKILLS = SKILLS.filter((s) => s.newShare).map((s) => s.id);
 /** The part of the session the new skills share: about 3 of 10. */
 export const NEW_SKILLS_SHARE = 0.3;
-/** The most of that share one new skill may take in a session, for a skill
-    with too little to ask to fill it. Lesskilningur has one question type
-    (les_adal, the main idea) on three texts: while Námsorð has no type it
-    was the only new skill that counted and took all three slots — the main
-    idea of every text, every day, the same three questions. One a session
-    is one text a day. The slots it cannot take go back to the rest of the
-    session. Raise it when the skill has more to ask (more texts, #32).
-    A skill not named here may take the whole share.
-    #31: four types now (main idea, vandi/markmið, story map, summary), 19
-    items on five texts: two a session, two different questions, and still
-    one slot of the three for the others. Not three: with five texts the
-    same stories would come back every day.
-    #35: Frásögn, one a session. Its three types work on the same six
-    stories as Lesskilningur; one story a day is what the plan asks for
-    (one whole story in every Frásögn session, DLD-PLAN §5), and two would
-    bring the same six stories back too often.
-    #32: seven types now (the main-idea sentence, details and gist of the
-    subject texts added), on ten texts — six stories, four subject texts:
-    still two. More types on the same few texts means more questions per
-    text, not more texts; and with Frásögn's one, two is the whole share of
-    three. Raise it with the texts (DLD-PLAN §4 asks for about twenty).
+/** The most of that share one new skill may take in a session: its
+    `newMax` in core/skills.js, which says why each is what it is. A new
+    skill with none may take the whole share.
     @type {Readonly<Record<string, number>>} */
-export const NEW_SKILL_MAX = Object.freeze({ lesskilningur: 2, frasogn: 1 });
+export const NEW_SKILL_MAX = Object.freeze(Object.fromEntries(
+  SKILLS.filter((s) => s.newShare && s.newMax != null).map((s) => [s.id, s.newMax])));
 
 /** How many skills `fresh` new questions are spread over. */
 export const freshSpread = (fresh) => Math.max(FRESH_MIN, Math.ceil(Math.max(0, fresh) / FRESH_PER));

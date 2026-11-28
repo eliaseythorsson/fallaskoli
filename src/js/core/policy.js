@@ -26,7 +26,7 @@ import { SKILLS, defaultEnabled } from "./skills.js";
 import { choice, pairs } from "./slicerules.js";
 import { MIN, MAX } from "./difficulty.js";
 import { YEARS, presetContent } from "./curriculum.js";
-import { CATALOGUE, graderOf } from "./catalogue.js";
+import { CATALOGUE, graderOf, readsAs } from "./catalogue.js";
 
 /* ---------- the dimensions ---------------------------------------------- */
 
@@ -190,8 +190,11 @@ export const serverGradingOn = (allowed, serverGrader) =>
  *   catalogue `grader` is "server" is switched off here — and so is invisible
  *   to every caller that asks `type` (sessions, Lota dagsins, duels, live
  *   rounds, the switches).
+ * @param opts.serverReads  (kind) → can the server read this reader kind
+ *   (core/servergrader.js, #130)? A server-graded type it cannot read is off.
  */
-export function createPolicy(allowed, chosen, { serverGrader = false } = {}) {
+export function createPolicy(allowed, chosen,
+  { serverGrader = false, serverReads = /** @type {(kind: string) => boolean} */ ((_kind) => true) } = {}) {
   const A = allowed || blankPolicy();
   const C = chosen || blankPolicy();
 
@@ -199,7 +202,8 @@ export function createPolicy(allowed, chosen, { serverGrader = false } = {}) {
   /** May a question judged by this grader appear? */
   const grader = (/** @type {string} */ g) => (g === "server" ? serverGrading : true);
   const skill = (id) => bothOn(A.skills, C.skills, id);
-  const type = (id) => bothOn(A.types, C.types, id) && grader(graderOf(id));
+  const readable = (id) => graderOf(id) !== "server" || serverReads(readsAs(id));
+  const type = (id) => bothOn(A.types, C.types, id) && grader(graderOf(id)) && readable(id);
   const level = (n) => bothOn(A.levels, C.levels, String(n));
   const attr = (group, key) =>
     bothOn(A.attrs && A.attrs[group], C.attrs && C.attrs[group], key);

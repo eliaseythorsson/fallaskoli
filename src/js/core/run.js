@@ -17,7 +17,7 @@
 
 import { effectivePolicy, chosenPolicy } from "./state.js";
 import { createPolicy, narrowPolicy, openFor } from "./policy.js";
-import { serverGraderUp } from "./servergrader.js";
+import { serverGraderUp, serverReads } from "./servergrader.js";
 import { assignmentPolicy } from "./assignment.js";
 import { activePatterns, focusTypes, runReport } from "./diagnosis.js";
 import { SKILL_IDS } from "./skills.js";
@@ -133,7 +133,7 @@ export function typesPolicy(S, { skills, types, attrs }) {
      asked for by type ("Æfa þetta", a skill-map node) never had a
      server-graded type, even for a pupil switched on. */
   const open = createPolicy(S.allowed || null,
-    openFor(chosenPolicy(S), { skills: skills || [], types }), { serverGrader: serverGraderUp() });
+    openFor(chosenPolicy(S), { skills: skills || [], types }), { serverGrader: serverGraderUp(), serverReads });
   return narrowPolicy(open, { skills, types, attrs });
 }
 

@@ -96,8 +96,8 @@ after(async () => {
 test("only the pupil switched on has the grader up, and may have a text read", async () => {
   const on = client(); await on.login("sol", PW);
   const off = client(); await off.login("mani", PW);
-  assert.deepEqual(await on.grader(), { up: true });
-  assert.deepEqual(await off.grader(), { up: false }, "the default's switch is not lent");
+  assert.deepEqual(await on.grader(), { up: true, kinds: ["fixture"] }, "up, with the readers it has (#130)");
+  assert.deepEqual(await off.grader(), { up: false, kinds: [] }, "the default's switch is not lent");
   await assert.rejects(off.graderRead("fixture", "Hestur er dýr", null), (e) => e.status === 403 && e.data.fault === "off");
   await assert.rejects(client().grader(), (e) => e.status === 401);
   await assert.rejects(on.graderRead("ekki-til", "Hestur er dýr", null), (e) => e.data.fault === "off");

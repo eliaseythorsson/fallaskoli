@@ -52,6 +52,18 @@
                band, and tests/pools.js holds a type to at least 150 at
                every band it declares (critique item 23).
 
+     door      (optional) true for a type that does not follow the level but
+               is unlocked by it: nothing below a þyngd, the same questions
+               from it up (Frásögn steps 3–6, #36, #40). Its second band is a
+               door, not a measure: the placement round counts it as flat
+               (core/placement.js).
+     reads     (a server-graded type only, optional) the reader the server
+               reads it with, when that is another type's (`or_skyring` is
+               read as `or_eigin`). Default: its own id. The server must have
+               a rubric for every server-graded type's reader
+               (tests/grading-rubrics.test.js), and it says which it has, so
+               a type it cannot read stays hidden (#130).
+
    `tags`, `bands` and `renderer` are not notes: tests/registry.test.js builds
    every type at every band and holds each declaration to what was built.
 
@@ -546,7 +558,7 @@ const LIST = [
     ds: "Merking orðs úr lotunni skrifuð með eigin orðum og lesin yfir á þjóninum",
     renderer: "meaning", weight: 6, recall: false, grader: "server",
     tags: [],
-    bands: [1] },
+    bands: [1], reads: "or_eigin" },
   /* #38: the Orðakort's other two free-text steps, also asked in practice
      (DLD-PLAN §1 "The intensive phase": the pupil's own sentence). Server
      grading only. The word is shown: not recall. */
@@ -617,13 +629,13 @@ const LIST = [
     ds: "Veldu tengiorðið sem passar í söguna: af því að, þess vegna, þegar, síðan eða en",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["sogumal"],
-    bands: [1, 3] },
+    bands: [1, 3], door: true },
   { id: "fr_innra", skill: "frasogn",
     nm: "Hvað vildi persónan, hvernig leið henni?",
     ds: "Veldu orðið um hugsanir eða tilfinningar sem passar í söguna: vildi, glöð, fegin …",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["sogumal"],
-    bands: [1, 3] },
+    bands: [1, 3], door: true },
   /* #39 (DLD-PLAN §4, §6): the main idea of a subject text, and a story's
      summary, in the pupil's own words — read on the server against the
      text's marks (server/rubric-kjarni.mjs, server/rubric-saga.mjs). Server
@@ -662,19 +674,19 @@ const LIST = [
     ds: "Einn hluta sögukortsins vantar í sögu: skrifaðu hann, lesið yfir á þjóninum",
     renderer: "meaning", weight: 4, recall: false, grader: "server",
     tags: [],
-    bands: [1, 4] },
+    bands: [1, 4], door: true },
   { id: "fr_hlidstaed", skill: "frasogn",
     nm: "Ný saga með sama sniði",
     ds: "Ný saga með sömu sex hlutum og fyrirmyndin, lesin yfir á þjóninum",
     renderer: "meaning", weight: 3, recall: false, grader: "server",
     tags: [],
-    bands: [1, 5] },
+    bands: [1, 5], door: true },
   { id: "fr_eigin", skill: "frasogn",
     nm: "Þín eigin saga",
     ds: "Eigin saga með sögukortið sem gátlista, lesin yfir á þjóninum",
     renderer: "meaning", weight: 3, recall: false, grader: "server",
     tags: [],
-    bands: [1, 6] },
+    bands: [1, 6], door: true },
 ];
 
 /** What is wrong with a list of declarations, as sentences; empty when
@@ -703,6 +715,10 @@ export function catalogueFaults(list = LIST) {
     if (!Array.isArray(t.bands) || t.bands[0] !== 1 ||
         t.bands.some((b, k) => !Number.isInteger(b) || b < 1 || b > 7 || (k && b <= t.bands[k - 1])))
       faults.push(`${at}: bands must be rising whole numbers from 1 to 7, starting at 1`);
+    if (t.door != null && !(t.door === true && Array.isArray(t.bands) && t.bands.length > 1))
+      faults.push(`${at}: door is true, on a type with a second band (the þyngd that unlocks it)`);
+    if (t.reads != null && !(t.grader === "server" && typeof t.reads === "string" && t.reads))
+      faults.push(`${at}: reads names the reader of a server-graded type`);
   }
   return faults;
 }
@@ -741,3 +757,7 @@ export const isRecall = (id) => !!(BY_ID.get(id) || {}).recall;
 /** Who grades this type; an unknown id is "app".
     @type {(id: string) => "app"|"server"} */
 export const graderOf = (id) => (BY_ID.get(id) || {}).grader || "app";
+
+/** The reader a server-graded type is read with on the server: its own id,
+    or the one its entry `reads`. @type {(id: string) => string} */
+export const readsAs = (id) => (BY_ID.get(id) || {}).reads || id;
