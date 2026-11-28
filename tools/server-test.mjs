@@ -273,10 +273,11 @@ async function closeWindows(page) {
   const a = await mkUser("stiga", "learner");
   const b = await mkUser("stigb", "learner");
   const seed = (xp, badges, words) => {
-    const S = { v: 9, xp, badges: {}, words: {}, days: {}, skills: {},
+    const S = { v: 13, xp, badges: {}, wordKnowledge: {}, days: {}, skills: {},
                 profile: { id: "x", name: "" }, counters: {}, enabled: {}, settings: {} };
     for (let i = 0; i < badges; i++) S.badges["b" + i] = { n: 1, dates: [] };
-    for (let i = 0; i < words; i++) S.words["w" + i + "|kk"] = { c: 1, w: 0 };
+    /* A word met: one right answer (#132: a word's record is its entries). */
+    for (let i = 0; i < words; i++) S.wordKnowledge["w" + i + "|kk"] = { c: 1, w: 0, e: [["2026-03-01", "fill", "r"]] };
     /* Spread over ordinary days of 300 XP. One day of 9,000 is not practice,
        and since v6.3 the server says so: it holds the account off the board
        for the administrator to look at (server/guard.mjs). */

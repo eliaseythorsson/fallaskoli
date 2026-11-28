@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Ein saga fyrir hvert orð (#132)
+- **Hvert orð á nú eina sögu, ekki tvær.** Orðaheilsa („veikt orð“), björgunaræfingar, orðasafnið,
+  merkin, hve oft orð kemur upp og hve létt spurning þykir lesa nú allt úr færslum orðsins
+  (`S.wordKnowledge`), sömu færslum og „lært orð“ og „erfitt orð“ lesa. Áður var önnur saga til hliðar,
+  `S.words`, sem taldi öðruvísi.
+- **Ein spurning er eitt svar um orðið:** beygingartafla um *hestur* telst eitt svar, rétt ef taflan var
+  rétt. Áður taldist hver reitur sér, svo að tíu reita tafla taldist tíu svör. Eftir slæma töflu er því
+  sjaldnar boðin björgunaræfing. Merkingarspurningin og aukasetningin teljast ekki sem svar, eins og
+  í færslunum.
+- Gamla `S.words` er ekki lesin lengur (`STATE_VERSION` 13). Að ákvörðun eigandans er henni sleppt en
+  ekki breytt: hún sagði aldrei hvaða spurning gaf svarið, og aðeins prófunaraðgangar höfðu hana.
+- Eftir hvert svar kallar `settle` einu sinni á `afterAnswer` í `core/wordknowledge.js`, sem skrifar
+  færslurnar, metur hvort orð sé lært (og setur það þá í upprifjun) og hvort það sé orðið erfitt. Hvað
+  er boðið fyrir erfitt orð („Þrjár í röð“) ákveður skjárinn áfram.
+- Ný orð dagsins og lotunnar eru talin úr sömu færslum (`noteNewWords`).
+
 ### Það sem um spurningagerð gildir stendur á henni; þjónninn segir hvað hann getur lesið (#130)
 - **Spurningagerð sem þjónninn á engar matsreglur fyrir kemst ekki lengur á vefinn:**
   `tests/grading-rubrics.test.js` ber saman spurningagerðirnar sem þjónninn les og einn lista

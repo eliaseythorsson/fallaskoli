@@ -20,6 +20,7 @@ import assert from "node:assert/strict";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { blankState, newSession, migrate, todayKey } from "../src/js/core/state.js";
+import { wordRecord } from "../src/js/core/wordknowledge.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
 import { createPolicy } from "../src/js/core/policy.js";
 import { normalise } from "../src/js/core/grading.js";
@@ -227,7 +228,7 @@ test("miss then right: the miss is recorded, diagnosed and queued; the retry add
   assert.equal(S.review.items[0].c, "EFET");
   assert.equal(S.cells.EFET.w, 1);
   assert.equal(S.cells.EFET.c, 0);
-  assert.equal(S.words["stóll|kk"].w, 1);
+  assert.equal(wordRecord(S, "stóll|kk").w, 1);
   assert.ok(S.difficulty.nafnord.h.endsWith("0"), "the difficulty saw a miss");
   /* The second try. */
   assert.equal(r.j2.ok, true);

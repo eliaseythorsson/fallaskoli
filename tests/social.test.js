@@ -16,6 +16,7 @@ import { blankState, migrate, newSession, badgeContext } from "../src/js/core/st
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { collectionSummary } from "../src/js/core/collection.js";
 import { overallNeed } from "../src/js/core/progress.js";
+import { setWord } from "./learner.js";
 
 const { DATA } = await import("../data/data_bundle.js");
 const lex = buildLexicon(DATA);
@@ -366,7 +367,7 @@ test("the alphabet badges count over letters this vocabulary can actually begin 
     const ch = String(w.o).toLowerCase().charAt(0);
     if (seen.has(ch) || !/\p{L}/u.test(ch)) continue;
     seen.add(ch);
-    S.words[`${w.o}|${w.c}`] = { c: 1, w: 0 };
+    setWord(S, `${w.o}|${w.c}`, { c: 1, w: 0 });
   }
   const full = collectionSummary(S, lex);
   assert.equal(full.letters, full.lettersTotal);

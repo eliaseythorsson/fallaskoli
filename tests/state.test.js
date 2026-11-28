@@ -7,6 +7,8 @@ import {
 import { bumpDiff, diffOf, bandOf, initDiff } from "../src/js/core/difficulty.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
 import { overallLevel } from "../src/js/core/progress.js";
+import { setWord } from "./learner.js";
+import { wordRecord, noteWords } from "../src/js/core/wordknowledge.js";
 
 /* State as v4 left it behind. */
 const V4 = {
@@ -70,7 +72,7 @@ test("record skrifar í alla teljara í einu", () => {
   assert.equal(S.skills.sagnord.xp, 14);
   assert.equal(S.skills.sagnord.c, 1);
   assert.equal(S.cells["GM-FH-NT-1P-ET"].c, 1);
-  assert.equal(S.words["lesa|so"].c, 1);
+  assert.equal(wordRecord(S, "lesa|so"), undefined, "the word is counted from its entries, after the question (#132)");
   assert.equal(S.days[todayKey()].a, 1);
   assert.equal(S.run, 1);
   assert.equal(S.lastActive, todayKey());
@@ -85,12 +87,15 @@ test("a word meaning counts XP but not right/wrong", () => {
 });
 
 test("homographs are counted separately", () => {
-  const S = blankState(), sess = newSession(S);
-  record(S, sess, { skill: "nafnord", word: wordKey("ljós", "hk"), ok: true, xp: 5 });
-  record(S, sess, { skill: "lysingarord", word: wordKey("ljós", "lo"), ok: false, xp: 0 });
-  /* `h` is the short history of outcomes (v6.6, core/wordhealth.js). */
-  assert.deepEqual(S.words["ljós|hk"], { c: 1, w: 0, h: "1" });
-  assert.deepEqual(S.words["ljós|lo"], { c: 0, w: 1, h: "0" });
+  const S = blankState();
+  const answer = (typeId, word, ok) => noteWords(S, { typeId, word },
+    { ok, finish: {}, effects: [{ do: "record", word, ok }] }, todayKey());
+  answer("fill", wordKey("ljós", "hk"), true);
+  answer("lo_beyging", wordKey("ljós", "lo"), false);
+  /* `h` is the short history of outcomes (v6.6, core/wordhealth.js), read
+     off the word's entries (#132). */
+  assert.deepEqual(wordRecord(S, "ljós|hk"), { c: 1, w: 0, h: "1" });
+  assert.deepEqual(wordRecord(S, "ljós|lo"), { c: 0, w: 1, h: "0" });
 });
 
 test("each skill's difficulty moves independently of the others", () => {
@@ -137,7 +142,7 @@ test("a day streak counts only days on which the goal was met", () => {
 test("easeFor blends cell, word and skill", () => {
   const S = blankState();
   S.cells.NFET = { c: 20, w: 0 };
-  S.words["hestur|kk"] = { c: 20, w: 0 };
+  setWord(S, "hestur|kk", { c: 20, w: 0 });
   S.skills.nafnord = { xp: 100, c: 40, w: 0 };
   const easy = easeFor(S, { cell: "NFET", word: "hestur|kk", skill: "nafnord" });
   const unknown = easeFor(S, { cell: "EFFTgr", word: "þúfa|kvk", skill: "toluord" });

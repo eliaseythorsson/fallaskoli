@@ -69,5 +69,5 @@ for (const [name, ability] of [["weak", 0.5], ["mid", 0.72], ["strong", 0.9]]) {
   console.log(`a missed cell on a LATER day (${missed} misses): back the next day ${share(back.cell, (x) => x <= 1)}, within 3 days ${share(back.cell, (x) => x <= 3)}, median ${medDays(back.cell)} days`);
   console.log(`the same word in the same cell: back the next day ${share(back.fact, (x) => x <= 1)}, within 3 days ${share(back.fact, (x) => x <= 3)}, within 40 days ${share(back.fact, (x) => x < Infinity)}`);
   const S = all[0].S;
-  console.log("distinct cells met (learner 0):", Object.keys(S.cells).length, "distinct words:", Object.keys(S.words).length);
+  console.log("distinct cells met (learner 0):", Object.keys(S.cells).length, "distinct words:", Object.keys(S.wordKnowledge || {}).length);
 }

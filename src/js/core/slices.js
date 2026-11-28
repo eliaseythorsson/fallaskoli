@@ -130,7 +130,7 @@ import { tourSlice } from "./placement.js";
 import { enabledSlice, policySlice, allowedSlice } from "./policy.js";
 import { settingsSlice } from "./settings.js";
 import { daysSlice, goalSlice, weekGoalSlice, lastActiveSlice } from "./days.js";
-import { wordKnowledgeSlice, wordsSlice, drillsSlice, drillDaysSlice, learningSlice } from "./wordknowledge.js";
+import { wordKnowledgeSlice, drillsSlice, drillDaysSlice, learningSlice } from "./wordknowledge.js";
 import { wordCardsSlice } from "./wordcard.js";
 
 /** @typedef {import("../types").Slice} Slice */
@@ -141,7 +141,9 @@ import { wordCardsSlice } from "./wordcard.js";
 /* 12 (issue #8): word knowledge (core/wordknowledge.js). A copy saved
    before it starts word knowledge empty and the word records without their
    short history (`RESET_BEFORE` there). */
-export const STATE_VERSION = 12;
+/* 13 (issue #132): the word records `words` are read off word knowledge's
+   entries; a saved `words` is no longer loaded (the slice is gone). */
+export const STATE_VERSION = 13;
 
 /** `S.v`: the shape this program saves. A copy of any age is loaded into
     this shape, so a loaded copy always has it. @type {Slice} */
@@ -167,7 +169,6 @@ export const SLICES = [
   bestLevelSlice,
   daysSlice,
   cellsSlice,
-  wordsSlice,
   skillsSlice,
   badgesSlice,
   goalSlice,

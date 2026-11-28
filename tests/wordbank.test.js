@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { blankState, newSession, record, migrate, grantXp } from "../src/js/core/state.js";
+import { wordRecord, noteWords } from "../src/js/core/wordknowledge.js";
 import { HEALTH, DRILL, pushHistory, recentOf, statusOf, weakWords, vocabScore,
          startDrill, drillStep, drillReward, settleDrill, keptAfloat, drillable,
          rescueCount } from "../src/js/core/wordhealth.js";
@@ -18,6 +19,7 @@ import { cleanState } from "../server/guard.mjs";
 import { DRILL_PLAN, DRILL_MEANING_TURN } from "../src/js/tasks/index.js";
 import { meaningPool } from "../src/js/tasks/ordaford.js";
 import { drill } from "./helpers.js";
+import { setWord, setWords } from "./learner.js";
 
 const lex = buildLexicon(DATA);
 
@@ -55,12 +57,14 @@ test("the history keeps the last dozen outcomes", () => {
   assert.equal(r.h.slice(-2), "10");          // i = 18 right, i = 19 wrong
 });
 
-test("record() writes history for counted answers only", () => {
-  const S = blankState(), sess = newSession(S);
-  record(S, sess, { skill: "nafnord", word: "hestur|kk", ok: true, xp: 1 });
-  record(S, sess, { skill: "ordaford", word: "hestur|kk", ok: true, xp: 1, counts: false });
-  record(S, sess, { skill: "nafnord", word: "hestur|kk", ok: false, xp: 0 });
-  assert.equal(S.words["hestur|kk"].h, "10");
+test("a word's history is its judged answers only, one per question (#132)", () => {
+  const S = blankState();
+  const answer = (typeId, ok) => noteWords(S, { typeId, word: "hestur|kk" },
+    { ok, finish: {}, effects: [{ do: "record", word: "hestur|kk", ok: ok !== false }] }, "2026-11-11");
+  answer("fill", true);
+  answer("meaning", null);        // seen, not judged: no outcome
+  answer("fill", false);
+  assert.equal(wordRecord(S, "hestur|kk").h, "10");
 });
 
 test("a word is judged on its recent answers, and old counts fill the gaps", () => {
@@ -85,7 +89,7 @@ test("weak means six answers or more and under a fifth right", () => {
 
 test("weakWords lists the flagged words, worst first", () => {
   const S = blankState();
-  S.words = { "hestur|kk": rec(1, 7), "kona|kvk": rec(0, 8), "fara|so": rec(5, 1) };
+  setWords(S, { "hestur|kk": rec(1, 7), "kona|kvk": rec(0, 8), "fara|so": rec(5, 1) });
   const w = weakWords(S, lex);
   assert.deepEqual(w.map((x) => x.key), ["kona|kvk", "hestur|kk"]);
   assert.ok(w.every((x) => x.drillable));
@@ -132,8 +136,8 @@ test("the reward: base and per right answer, half for a word rescued before, eff
 
 test("settling a drill writes the ledger and says what the badges need", () => {
   const S = blankState();
-  S.words["hestur|kk"] = rec(2, 15);
-  const d = startDrill("hestur|kk", S.words["hestur|kk"]);
+  setWord(S, "hestur|kk", rec(2, 15));
+  const d = startDrill("hestur|kk", wordRecord(S, "hestur|kk"));
   [0, 0, 0, 1, 1, 1, 1, 1, 1, 1].forEach((x) => drillStep(d, !!x));
   assert.equal(d.passed, true);
   const r = settleDrill(S, d, rec(9, 18), "2026-11-11");
@@ -226,11 +230,11 @@ test("the fifth drill question is Orðaforði when the word has a meaning", () =
 
 test("the vocabulary score: found, held well, and nothing for a word in trouble", () => {
   const S = blankState();
-  S.words = {
+  setWords(S, {
     "hestur|kk": rec(5, 0),       // strong: 1 + 2
     "kona|kvk": rec(1, 1),        // new: 1
     "fara|so": rec(0, 8),         // weak: 0
-  };
+  });
   const v = vocabScore(S, lex);
   assert.equal(v.score, 4);
   assert.equal(v.weak, 1);
@@ -242,7 +246,7 @@ test("the vocabulary score: found, held well, and nothing for a word in trouble"
 
 test("health is the share of judged words not in trouble, once twenty are judged", () => {
   const S = blankState();
-  lex.nouns.slice(0, 20).forEach((w, i) => { S.words[`${w.o}|${w.c}`] = i < 15 ? rec(4, 0) : rec(0, 6); });
+  lex.nouns.slice(0, 20).forEach((w, i) => { setWord(S, `${w.o}|${w.c}`, i < 15 ? rec(4, 0) : rec(0, 6)); });
   assert.equal(vocabScore(S, lex).health, 75);
 });
 
@@ -250,8 +254,8 @@ test("the leaderboard has Orðaforði and the scorecard carries it", () => {
   assert.ok(METRICS.some((m) => m.id === "vocab"));
   const a = blankState(), b = blankState();
   a.profile.id = "a"; b.profile.id = "b";
-  a.words = { "hestur|kk": rec(5, 0), "kona|kvk": rec(0, 9) };
-  b.words = { "hestur|kk": rec(1, 1), "kona|kvk": rec(1, 1) };
+  setWords(a, { "hestur|kk": rec(5, 0), "kona|kvk": rec(0, 9) });
+  setWords(b, { "hestur|kk": rec(1, 1), "kona|kvk": rec(1, 1) });
   const cards = [scorecard(a, lex), scorecard(b, lex)];
   assert.equal(cards[0].words, cards[1].words, "both have found two words");
   const r = rank(cards, "vocab");
@@ -286,7 +290,7 @@ test("*vor* the pronoun does not complete the seasons", () => {
 test("a collection earns its set badges", () => {
   const S = blankState();
   ["vor|hk", "sumar|hk", "haust|hk", "vetur|kk", "æfing|kvk", "skapa|so", "meistari|kk"]
-    .forEach((k) => { S.words[k] = rec(1, 0); });
+    .forEach((k) => { setWord(S, k, rec(1, 0)); });
   const ctx = { collection: collectionSummary(S, lex), skillRun: {}, skillCorrect: {}, skillLevel: {},
     time: { hour: 12 } };
   const ids = checkBadges(ctx, {}, {}).map((b) => b.id);
@@ -316,10 +320,11 @@ test("the word-health badges are visible signposts; the set badges are not", () 
 
 /* ---------- saving, merging, the server ---------- */
 
-test("a v6.5 state opens with an empty drill ledger", () => {
+test("a v6.5 state opens with an empty drill ledger, and its old word records are not loaded (#132)", () => {
   const S = migrate({ xp: 10, words: { "hestur|kk": { c: 1, w: 2 } } });
   assert.deepEqual(S.drills, {});
-  assert.deepEqual(S.words["hestur|kk"], { c: 1, w: 2 });
+  assert.equal("words" in S, false);
+  assert.equal(wordRecord(S, "hestur|kk"), undefined);
 });
 
 test("two devices' drills are added together", () => {
@@ -334,12 +339,13 @@ test("two devices' drills are added together", () => {
 
 test("the server keeps a word's history and the drill ledger, and nothing odd", () => {
   const S = blankState();
-  S.words = { "hestur|kk": { c: 1, w: 1, h: "10" }, "kona|kvk": { c: 1, w: 0, h: "<script>" } };
+  setWords(S, { "hestur|kk": { c: 1, w: 1, h: "10" } });
+  S.words = { "kona|kvk": { c: 1, w: 0, h: "<script>" } };   // the old slice (#132): not kept
   S.drills = { "hestur|kk": { p: 1, t: 2, f: 1, last: "2026-11-11", at: 5, extra: "x" } };
   S.drillDays = { "2026-11-11": 1, "nonsense": 4 };
   const C = cleanState(S, { today: new Date("2026-11-11T12:00:00Z") });
-  assert.equal(C.words["hestur|kk"].h, "10");
-  assert.equal(C.words["kona|kvk"].h, undefined);
+  assert.equal(wordRecord(C, "hestur|kk").h, "10");
+  assert.equal("words" in C, false);
   assert.deepEqual(C.drills["hestur|kk"], { p: 1, t: 2, f: 1, last: "2026-11-11", at: 5 });
   assert.deepEqual(C.drillDays, { "2026-11-11": 1 });
 });

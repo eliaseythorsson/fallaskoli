@@ -205,7 +205,10 @@ async function annaPractises() {
   S.byNode["so-tid"] = { n: 9, c: 8, h: "AAAAAAAaA", at };
   S.xp = { ...S.xp, nafnord: 54321 };
   S.cells = { ÞGFFT: { c: 2, w: 5 } };
-  S.words = { "fjörður|kk": { c: 1, w: 4 } };
+  /* Four misses a month apart: a word in trouble, never a hard word (#17),
+     so nothing about it is for anybody but the pupil. */
+  S.wordKnowledge = { "fjörður|kk": { c: 1, w: 4, e: [["2026-01-05", "fill", "w"], ["2026-02-05", "fill", "w"],
+    ["2026-03-05", "fill", "w"], ["2026-04-05", "fill", "w"], ["2026-05-05", "fill", "r"]] } };
   const due = day();
   S.review.items.push({ k: "c:fill|ÞGFFT|fjörður|kk", t: "fill", sk: "nafnord", p: "thf_thgf", c: "ÞGFFT",
     w: "fjörður|kk", i: null, s: 0, due, add: inDays(-1), last: inDays(-1), l: 2, ok: 0 });

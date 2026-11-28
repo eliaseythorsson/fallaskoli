@@ -15,7 +15,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { blankState, newSession, effectivePolicy, todayKey } from "../src/js/core/state.js";
 import { judge, settle, serverGraded, REVISE_XP } from "../src/js/core/answer.js";
-import { entriesOf } from "../src/js/core/wordknowledge.js";
+import { entriesOf, wordRecord } from "../src/js/core/wordknowledge.js";
 import { serverQuestion, readWithRetry, serverReader, READ_TRIES } from "../src/js/control/serverask.js";
 import { setServerGrader, serverGraderUp, resetServerGrader } from "../src/js/core/servergrader.js";
 import { enabled } from "../src/js/tasks/registry.js";
@@ -187,7 +187,8 @@ test("grader down twice: not judged, XP for finishing, a seen entry, no right or
   assert.equal(r.S.xp, 10);
   assert.equal(r.S.totalAnswers, 0, "neither right nor wrong");
   assert.equal((r.S.days[todayKey()] || {}).a || 0, 0);
-  assert.equal(r.S.words[WORD], undefined, "no right/wrong record of the word");
+  const rec = wordRecord(r.S, WORD);
+  assert.deepEqual([rec.c, rec.w, rec.h], [0, 0, undefined], "no right/wrong record of the word");
   assert.deepEqual(entriesOf(r.S, WORD).map((e) => e.outcome), ["s"]);
   /* The question itself says the grader is lost (control/serverask.js, #126):
      no screen has to remember it. The session goes on without server-graded types. */

@@ -7,6 +7,7 @@ import { WORD_TIERS, RARE_MAX_Q, wordTier } from "../src/js/core/rarity.js";
 import { blankState } from "../src/js/core/state.js";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
+import { setWord } from "./learner.js";
 
 const lex = buildLexicon(DATA);
 
@@ -95,9 +96,9 @@ test("secret badges are capped so they cannot flood a session", () => {
 
 test("the collection counts only words that have been seen", () => {
   const S = blankState();
-  S.words["hestur|kk"] = { c: 4, w: 1 };
-  S.words["ljós|hk"] = { c: 1, w: 0 };
-  S.words["ljós|lo"] = { c: 0, w: 2 };
+  setWord(S, "hestur|kk", { c: 4, w: 1 });
+  setWord(S, "ljós|hk", { c: 1, w: 0 });
+  setWord(S, "ljós|lo", { c: 0, w: 2 });
   const groups = collectionByClass(S, lex);
   const kk = groups.find((g) => g.cls === "kk");
   assert.equal(kk.seen, 1);
@@ -112,7 +113,7 @@ test("the collection counts only words that have been seen", () => {
 
 test("a word that has not been seen is nowhere visible", () => {
   const S = blankState();
-  S.words["hestur|kk"] = { c: 1, w: 0 };
+  setWord(S, "hestur|kk", { c: 1, w: 0 });
   const shown = collectionByClass(S, lex).flatMap((g) => g.words.map((w) => w.lemma));
   assert.deepEqual(shown, ["hestur"]);
   assert.ok(lex.byClass.kk.length > 1, "the corpus itself holds more words than are shown");
@@ -121,7 +122,7 @@ test("a word that has not been seen is nowhere visible", () => {
 test("the collection summary feeds the badges", () => {
   const S = blankState();
   /* 100 words, for `coll100`: `coll25` was retired in v6.13 (item 56). */
-  lex.byClass.kk.slice(0, 100).forEach((w) => { S.words[`${w.o}|kk`] = { c: 3, w: 0 }; });
+  lex.byClass.kk.slice(0, 100).forEach((w) => { setWord(S, `${w.o}|kk`, { c: 3, w: 0 }); });
   const sum = collectionSummary(S, lex);
   assert.equal(sum.total, 100);
   assert.equal(sum.byClass.kk, 100);
@@ -154,7 +155,7 @@ test("no word a child uses weekly counts as rare", () => {
   for (const lemma of EVERYDAY) {
     const entry = lex.lemma(lemma).find((w) => ["kk", "kvk", "hk"].includes(w.c));
     assert.ok(entry, `${lemma} is missing from the corpus`);
-    S.words[`${lemma}|${entry.c}`] = { c: 1, w: 0 };
+    setWord(S, `${lemma}|${entry.c}`, { c: 1, w: 0 });
   }
   assert.equal(collectionSummary(S, lex).rare, 0,
     "an everyday word was counted as a rare find");
@@ -172,7 +173,7 @@ test("a genuinely infrequent word still counts", () => {
   const rareWord = lex.byClass.kk.find((w) => w.q < RARE_MAX_Q);
   assert.ok(rareWord, "no word in the corpus is rare enough to earn the badge");
   const S = blankState();
-  S.words[`${rareWord.o}|kk`] = { c: 1, w: 0 };
+  setWord(S, `${rareWord.o}|kk`, { c: 1, w: 0 });
   assert.equal(collectionSummary(S, lex).rare, 1);
   assert.ok(["mjogsjaldgaeft", "sogulegt", "godsagnakennt"]
     .includes(wordTier(rareWord.q).id));
@@ -208,7 +209,7 @@ test("coverage badges ignore a word class with one word in it", () => {
   const S = blankState();
   const gr = lex.byClass.gr;
   if (gr && gr.length && gr.length < COVERAGE_MIN_CLASS) {
-    S.words[`${gr[0].o}|gr`] = { c: 1, w: 0 };
+    setWord(S, `${gr[0].o}|gr`, { c: 1, w: 0 });
     const cov = collectionSummary(S, lex).coverage;
     assert.equal(cov.gr, undefined, "a class that small must not report coverage");
     assert.ok(Object.values(cov).every((p) => p < 0.5),

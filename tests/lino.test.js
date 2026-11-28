@@ -24,6 +24,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LICENSES } from "../data/licenses.js";
+import { setWord } from "./learner.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const FIXTURE = "tests/fixtures/NOT-LINO-test-fixture.csv";
@@ -216,9 +217,9 @@ test("a LÍNO-2 word the subtitles never saw is no rare find; an attested rare w
     assert.equal(isRareScore(attested.q), true);
     /* What the rare-find badges count (badges.js: collection.rare). */
     const S = blankState();
-    S.words["rýmka|so"] = { c: 1, w: 0 };
+    setWord(S, "rýmka|so", { c: 1, w: 0 });
     assert.equal(collectionSummary(S, lex).rare, 0);
-    S.words["ylur|kk"] = { c: 1, w: 0 };
+    setWord(S, "ylur|kk", { c: 1, w: 0 });
     assert.equal(collectionSummary(S, lex).rare, 1);
     /* Every word without a score is a LÍNO-2 word. */
     assert.deepEqual(lex.all.filter((w) => w.q == null && !w.lino).map((w) => w.o), []);

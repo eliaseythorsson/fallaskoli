@@ -23,6 +23,7 @@ import { setSkillLevel } from "../src/js/core/difficulty.js";
 import { addDays, keyFor, openingSize, STALE_DAYS } from "../src/js/core/review.js";
 import { SKILLS } from "../src/js/core/skills.js";
 import { lessonById } from "../src/js/core/lessons.js";
+import { setWords } from "./learner.js";
 
 const NOW = new Date(2026, 10, 16, 12).getTime();
 const TODAY = "2026-11-16";
@@ -328,7 +329,7 @@ test("an opened node: its rule, its patterns, its worst cells and words, its Les
   const S = pupil("no-foll", { answers: "110100" });
   S.diag = { thf_thgf: hot(), ef: cool(), kyn_samraemi: hot() };
   S.cells = { ÞGFFT: { c: 2, w: 5 }, EFFT: { c: 4, w: 1 }, NFET: { c: 9, w: 0 } };
-  S.words = { "hestur|kk": { c: 1, w: 4 } };
+  setWords(S, { "hestur|kk": { c: 1, w: 4 } });
   entry(S, { t: "fill", c: "ÞGFFT", w: "hestur|kk", due: TODAY, l: 3 });
   entry(S, { t: "tbl_no", c: "ÞGFFT", w: "kona|kvk", due: addDays(TODAY, 2), l: 1 });
   entry(S, { t: "fill", c: "EFFT", w: "kona|kvk", due: TODAY, l: 1 });
@@ -424,7 +425,7 @@ test("the teacher's map: the same marks and counts, and nothing the notice does 
   const S = pupil("no-foll", { answers: "1101011101", daysAgo: 3 });
   S.diag = { thf_thgf: hot(), broddar: hot() };
   S.cells = { ÞGFFT: { c: 2, w: 5 } };
-  S.words = { "hestur|kk": { c: 1, w: 4 } };
+  setWords(S, { "hestur|kk": { c: 1, w: 4 } });
   S.xp = { nafnord: 12345 };
   entry(S, { t: "fill", c: "ÞGFFT", w: "hestur|kk", due: TODAY, l: 3 });
   const own = mapOf(S, NOW, effectivePolicy(S));

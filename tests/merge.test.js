@@ -8,6 +8,8 @@ import assert from "node:assert/strict";
 import { mergeStates } from "../src/js/core/merge.js";
 import { serverDriver } from "../src/js/core/server.js";
 import { blankState, migrate } from "../src/js/core/state.js";
+import { setWord } from "./learner.js";
+import { wordRecord } from "../src/js/core/wordknowledge.js";
 
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const day = (a, c, xp, extra = {}) => ({ a, c, xp, ms: a * 1000, nw: 0, sk: {}, g: 10, lg: 1, ...extra });
@@ -16,7 +18,7 @@ function base() {
   const S = blankState();
   S.xp = 100; S.totalAnswers = 10; S.totalCorrect = 8; S.bestRun = 4;
   S.days["2026-11-09"] = day(10, 8, 100, { sk: { nafnord: 8 } });
-  S.words["hestur|kk"] = { c: 3, w: 1 };
+  setWord(S, "hestur|kk", { c: 3, w: 1 });
   S.cells["NFET"] = { c: 5, w: 0 };
   S.skills.nafnord = { xp: 100, c: 8, w: 2, bestRun: 4 };
   S.badges.first = { n: 1, dates: ["2026-11-09"], first: "2026-11-09", last: "2026-11-09" };
@@ -31,14 +33,14 @@ test("work on both devices adds up, in every counter", () => {
   /* the laptop: an evening's work, same day */
   laptop.xp = 400; laptop.totalAnswers = 40; laptop.totalCorrect = 30; laptop.bestRun = 12;
   laptop.days["2026-11-09"] = day(40, 30, 400, { sk: { nafnord: 20, sagnord: 10 } });
-  laptop.words["hestur|kk"] = { c: 6, w: 1 };
-  laptop.words["kona|kvk"] = { c: 2, w: 0 };
+  setWord(laptop, "hestur|kk", { c: 6, w: 1 });
+  setWord(laptop, "kona|kvk", { c: 2, w: 0 });
   laptop.skills.nafnord = { xp: 300, c: 20, w: 5, bestRun: 12 };
 
   /* the phone: three answers the next morning */
   phone.xp = 130; phone.totalAnswers = 13; phone.totalCorrect = 10;
   phone.days["2026-11-10"] = day(3, 2, 30, { sk: { nafnord: 2 } });
-  phone.words["hestur|kk"] = { c: 4, w: 2 };
+  setWord(phone, "hestur|kk", { c: 4, w: 2 });
   phone.cells["NFET"] = { c: 6, w: 1 };
   phone.skills.nafnord = { xp: 130, c: 10, w: 3, bestRun: 4 };
   phone.lastActive = "2026-11-10";
@@ -51,8 +53,10 @@ test("work on both devices adds up, in every counter", () => {
   assert.deepEqual(M.days["2026-11-09"].sk, { nafnord: 20, sagnord: 10 });
   assert.equal(M.days["2026-11-09"].xp, 400);
   assert.equal(M.days["2026-11-10"].xp, 30);
-  assert.deepEqual(M.words["hestur|kk"], { c: 7, w: 2 });
-  assert.deepEqual(M.words["kona|kvk"], { c: 2, w: 0 });
+  /* A word's record is its entries (#132): both devices' answers, once. */
+  const cw = (r) => r && { c: r.c, w: r.w };
+  assert.deepEqual(cw(wordRecord(M, "hestur|kk")), { c: 7, w: 2 });
+  assert.deepEqual(cw(wordRecord(M, "kona|kvk")), { c: 2, w: 0 });
   assert.deepEqual(M.cells["NFET"], { c: 6, w: 1 });
   assert.deepEqual(M.skills.nafnord, { xp: 330, c: 22, w: 6, bestRun: 12 });
   assert.equal(M.lastActive, "2026-11-10");
