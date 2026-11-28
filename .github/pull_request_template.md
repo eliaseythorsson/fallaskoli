@@ -6,7 +6,7 @@
 
 - [ ] `node --test tests/*.test.js` passes
 - [ ] `node tools/build.mjs` builds, and I opened `dist/fallaskoli-v*.html`
-- [ ] If the data changed: `./build.sh --accept` was run and the parse-diff read
+- [ ] If the data changed: `./scripts/build.sh --accept` was run and the parse-diff read
 - [ ] An entry under `## Unreleased` in CHANGES.md
 
 ## Anything the reviewer should look at closely

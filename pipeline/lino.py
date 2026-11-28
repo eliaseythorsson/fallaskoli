@@ -9,7 +9,7 @@
 
 The file is committed as it was downloaded, like the frequency list:
 `sources/lino2.csv` with its checksum `sources/lino2.sha256`, checked by
-build.sh before anything reads it. How to get it is in `MISSING` below.
+scripts/build.sh before anything reads it. How to get it is in `MISSING` below.
 Until it is there the build warns and goes on as if the list were empty:
 the data is then exactly what it was before LÍNO-2.
 
@@ -47,7 +47,7 @@ MISSING = f"""{LINO_CSV} is missing. The build needs LÍNO-2, the Icelandic acad
   3. Record its checksum, from the repository root:
        (cd sources && sha256sum lino2.csv > lino2.sha256)
      (on a Mac: shasum -a 256 lino2.csv > lino2.sha256)
-  4. Run ./build.sh. If the reader does not know a column or word-class name
+  4. Run ./scripts/build.sh. If the reader does not know a column or word-class name
      in the file it stops and says which; add it to COLUMNS or CLASSES in
      pipeline/lino.py.
 """
@@ -158,13 +158,13 @@ def load(path=LINO_CSV, required=False):
 
     Missing file: with `required` a build error that says how to get it;
     without (the build, until the owner has added the file) a one-line note
-    and an empty list (build.sh gives the loud warning), so the build goes on exactly as before LÍNO-2: no
+    and an empty list (scripts/build.sh gives the loud warning), so the build goes on exactly as before LÍNO-2: no
     word lifted, no `lino` rank, the data byte for byte what it was. A file
-    that IS there is read as strictly as ever (and build.sh then requires
+    that IS there is read as strictly as ever (and scripts/build.sh then requires
     its checksum)."""
     if not os.path.exists(path):
         if required: raise LinoError(MISSING)
-        # build.sh has already said it loudly, with the instructions
+        # scripts/build.sh has already said it loudly, with the instructions
         print(f'  LÍNO-2: {path} not found; taken as an empty list '
               f'(python3 pipeline/lino.py says how to add it)', file=sys.stderr)
         return []

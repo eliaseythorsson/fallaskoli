@@ -1,7 +1,7 @@
 /* Every attributive adjective frame with every adjective that may be shown in it. */
-import { DATA } from "../data/data_bundle.js";
-import { buildLexicon } from "../src/js/core/lexicon.js";
-import { frameIndex, fillFrame } from "../src/js/tasks/frames.js";
+import { DATA } from "../../data/data_bundle.js";
+import { buildLexicon } from "../../src/js/core/lexicon.js";
+import { frameIndex, fillFrame } from "../../src/js/tasks/frames.js";
 const lex = buildLexicon(DATA);
 const idx = frameIndex(lex);
 for (const [m, frames] of idx.adj) for (const f of frames) {

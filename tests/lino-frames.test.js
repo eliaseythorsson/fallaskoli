@@ -82,7 +82,7 @@ const LINO = [["regla", ["hk", "kk", "kvk"], 1], ["bylgja", ["hk", "kk", "kvk"],
 /* ---------- outside the build --------------------------------------------- */
 
 test("the pass is outside the build: nothing the build or the app runs names tools/lino-frames", () => {
-  const files = ["build.sh", "tools/build.mjs", "build-in-container.sh", "Dockerfile", "Dockerfile.build"];
+  const files = ["scripts/build.sh", "tools/build.mjs", "scripts/build-in-container.sh", "Dockerfile", "docker/build.Dockerfile"];
   const walk = (d) => readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   files.push(...walk("pipeline").filter((f) => f.endsWith(".py")), ...walk("src").filter((f) => /\.(m?js|html)$/.test(f)),

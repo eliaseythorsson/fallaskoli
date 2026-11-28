@@ -865,7 +865,7 @@ export function renderData(app) {
 
 /* ---------- licences and acknowledgements ---------------------------------
 
-   The list is generated from requirements.txt and package.json
+   The list is generated from requirements/build.txt and package.json
    (tools/licenses.mjs), not written here. A package that joins the build and is
    not named stops the tool — silence about an author must not be able to arise
    from forgetfulness.                                                      */
@@ -888,5 +888,5 @@ function renderLicenses() {
     <h3 class="bgroup">Hugbúnaður sem smíðin notar</h3>
     <div class="licgrid">${LICENSES.packages.map(card).join("")}</div>
     <p class="sub faint">Listinn var smíðaður ${esc(LICENSES.built)} úr
-      requirements.txt og package.json.</p>`;
+      requirements/build.txt og package.json.</p>`;
 }

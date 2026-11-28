@@ -4,7 +4,7 @@
  * up, and then I want to show every licence and thank other people's work by
  * name."*
  *
- * This list is therefore *derived* from requirements.txt and package.json. A
+ * This list is therefore *derived* from requirements/build.txt and package.json. A
  * hand-written list goes wrong the moment a package is added — and then the
  * silence about it is not forgetfulness but a breach. If a package is in the
  * build but not in the table here, this tool stops and says what is missing.
@@ -78,7 +78,7 @@ const DATA_SOURCES = [
     what: "Jafnbreitt letur í svarreitum og töflum. Innbyggt í skrána (latneskt hlutmengi frá Fontsource)." },
 ];
 
-const req = await readFile(p("requirements.txt"), "utf8");
+const req = await readFile(p("requirements/build.txt"), "utf8");
 const pkg = JSON.parse(await readFile(p("package.json"), "utf8"));
 
 const used = [];

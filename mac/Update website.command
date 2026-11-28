@@ -12,7 +12,7 @@
 # The pupils' accounts and progress live on the website's own disk; nothing
 # here touches them. Running this when nothing has changed is harmless.
 set -uo pipefail
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 REPO_URL="https://github.com/eliaseythorsson/fallaskoli"
 
 bold() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -64,7 +64,7 @@ if [ "$(git rev-list --count origin/main..main)" = "0" ]; then
   echo
   green "Everything is up to date."
 else
-  git push -q origin main || stop "Could not send to GitHub. If it asked for a password: run  gh auth login  in Terminal once (see WEBSITE.md), then try again."
+  git push -q origin main || stop "Could not send to GitHub. If it asked for a password: run  gh auth login  in Terminal once (see docs/WEBSITE.md), then try again."
   green "  sent"
   echo
   green "Done. The website updates itself in about 10 minutes."

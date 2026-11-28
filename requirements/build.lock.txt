@@ -1,6 +1,6 @@
-# The build container's Python packages, locked (item 80, Dockerfile.build).
+# The build container's Python packages, locked (item 80, docker/build.Dockerfile).
 #
-# requirements.txt says WHICH grammar libraries the data is built with and is
+# requirements/build.txt says WHICH grammar libraries the data is built with and is
 # what a person installs by hand. This file pins the whole set — the three
 # libraries and everything they pull in — to exact files by their SHA-256, for
 # CPython 3.13 on x86_64 Linux, the platform the committed data was built on.
@@ -13,7 +13,7 @@
 # see the commit "chore: accept the Linux-container parse baseline".
 #
 # Changing a line here is changing the grammar the data is built with: do it
-# together with requirements.txt, run ./build-in-container.sh, and read the
+# together with requirements/build.txt, run ./scripts/build-in-container.sh, and read the
 # parse-diff before `--accept` (CLAUDE.md).
 #
 # Hashes taken from PyPI with `pip download --only-binary=:all:

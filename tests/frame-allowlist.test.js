@@ -105,7 +105,7 @@ test("the data: every pair of the file is on its sentence, and nothing else is",
     want.set(r.cells["rammi"], list);
   }
   const have = lex.sentences.filter((s) => s.al);
-  assert.equal(have.length, want.size, "run ./build.sh: the file and the data disagree");
+  assert.equal(have.length, want.size, "run ./scripts/build.sh: the file and the data disagree");
   for (const s of have) assert.deepEqual(s.al, want.get(s.t).sort(), s.t);
   assert.ok(PAIRS.rows.length >= 10);
 });

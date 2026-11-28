@@ -32,7 +32,7 @@ Download the built file from the [latest release](https://github.com/eliaseythor
 use the [website](https://fallaskoli-elias.fly.dev). To try it as four pupils and a teacher on your own computer, run:
 
 ```sh
-./test-together.sh            # or double-click "Start test server.command"
+./scripts/test-together.sh            # or double-click "mac/Start test server.command"
 ```
 
 The server adds accounts and groups, a leaderboard of improvement, duels, a teacher's view (Skólastofan) and
@@ -47,8 +47,8 @@ npm ci
 node --test tests/*.test.js   # unit tests
 npm run typecheck             # tsc over the // @ts-check modules
 node tools/build.mjs          # → dist/fallaskoli-v<version>.html and dist/web/
-./build.sh                    # everything: data from BÍN and Greynir, tests, bundle, browser checks
-./build-in-container.sh       # the same, byte-identical to CI (needs Docker)
+./scripts/build.sh                    # everything: data from BÍN and Greynir, tests, bundle, browser checks
+./scripts/build-in-container.sh       # the same, byte-identical to CI (needs Docker)
 ```
 
 The generated data in `data/` is committed. A fingerprint (`data/manifest.json`) stops the build whenever an input
@@ -73,6 +73,26 @@ fails on any difference. Every stage is described in `docs/BUILDING.md`.
 
 The full list, with versions, is in `data/licenses.js`, and the app shows it under *Stillingar og námsefni*.
 
+## Repository layout
+
+```
+src/            the app: core/ (pure rules), tasks/ (question builders), ui/, content/
+server/         the optional multi-user server (Node, JSON files on disk)
+pipeline/       the Python half of the build: BÍN, Greynir, the parse guard
+content/        hand-written sentences, exercises and texts (plain TSV/TXT)
+sources/        inputs the build cannot make: frequency list, LÍNO-2, ÍNO
+data/           generated data, committed and fingerprinted (manifest.json)
+tests/          node --test suite
+tools/          build, review page, simulations, audits, authoring passes
+scripts/        build.sh, build-in-container.sh, test-together.sh
+docker/         the pinned build container
+requirements/   Python packages, each with a hash-pinned lock
+docs/           documentation and architecture decisions (docs/adr/)
+mac/            double-click helpers for the owner's Mac
+```
+
+`Dockerfile` and `fly.toml` (the website) stay at the top, where Fly.io looks for them.
+
 ## Documentation
 
 | | |
@@ -84,7 +104,7 @@ The full list, with versions, is in `data/licenses.js`, and the app shows it und
 | `docs/CONTENT.md` | the hand-written content: format, editing, adding sentences, texts, the review page |
 | `docs/SERVER.md`, `docs/API.md` | the optional server and every route |
 | `docs/PRIVACY.md` | what running it for other people's children asks of you |
-| `WEBSITE.md`, `docs/HOSTING.md` | putting it online (Fly.io, kept up to date from `main`) |
+| `docs/WEBSITE.md`, `docs/HOSTING.md` | putting it online (Fly.io, kept up to date from `main`) |
 | `docs/CURRICULUM.md`, `docs/LESEFNI.md` | the program against the national curriculum, and the lesson pages |
 | `docs/DLD-PLAN.md`, `docs/DLD-RESEARCH.md` | vocabulary, comprehension and stories: the plan and its evidence |
 | `docs/adr/` | architecture decisions |

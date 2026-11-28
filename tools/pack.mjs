@@ -16,11 +16,9 @@ const name = `fallaskoli-v${pkg.version.split(".").slice(0, 2).join(".")}`;
 
 /* Not node_modules (npm ci fetches those) and not .git. */
 const INCLUDE = [
-  "build.sh", "requirements.txt", "package.json", "package-lock.json",
-  "README.md", "CHANGES.md", "docs", "src", "tests", "tools", "server",
+  "scripts", "requirements", "docker", "mac", "package.json", "package-lock.json",
+  "README.md", "CHANGES.md", "CLAUDE.md", "CONTEXT.md", "docs", "src", "tests", "tools", "server",
   "Dockerfile", ".dockerignore", "fly.toml",
-  "requirements-build.txt", "Dockerfile.build", "Dockerfile.build.dockerignore",
-  "build-in-container.sh", "test-together.sh",
   /* the Python half of the build (critique item 79), its two fixed sources
      and the generated data; the hand-written content (item 82) is read by
      pipeline/content_io.py */
@@ -44,7 +42,7 @@ for (const f of INCLUDE) {
 await rm(path.join(stage, "server", "data"), { recursive: true, force: true });
 if (missing.length) {
   console.error("MISSING from the zip: " + missing.join(", ") +
-    "\nRun ./build.sh first — a zip with no artefact cannot be tried.");
+    "\nRun ./scripts/build.sh first — a zip with no artefact cannot be tried.");
   process.exit(3);
 }
 

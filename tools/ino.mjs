@@ -725,5 +725,5 @@ missing   ${unmatched.length} vocabulary words still have no ÍNO definition (li
 wrote     ${OUT}  (${(size / 1e6).toFixed(1)} MB)
           ${REPORT}  (what was rejected, and why)
 
-Next: upload it on the Gögn tab, or leave it at data/ino.json and run ./build.sh
+Next: upload it on the Gögn tab, or leave it at data/ino.json and run ./scripts/build.sh
 to bake it into the file the child opens. Both read the same file.`);

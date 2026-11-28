@@ -2210,7 +2210,7 @@ export function createApp({
     try { f = await loadApp(); }
     catch {
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end("Forritsskráin fannst ekki. Keyrðu ./build.sh fyrst.\n" + htmlFile);
+      return res.end("Forritsskráin fannst ekki. Keyrðu ./scripts/build.sh fyrst.\n" + htmlFile);
     }
     const common = {
       ETag: f.etag, "Cache-Control": "no-cache", Vary: "Accept-Encoding",
@@ -2330,7 +2330,7 @@ if (isMain) {
   const users = await app.store.users();
   /* FALLASKOLI_HOST picks the network address to listen on. Unset = every
      address (as before). `127.0.0.1` = this computer only, which is what
-     test-together.sh uses behind a tunnel so nobody can go around it. */
+     scripts/test-together.sh uses behind a tunnel so nobody can go around it. */
   const host = process.env.FALLASKOLI_HOST || undefined;
   app.server.listen(port, host, () => {
     console.log(`Fallaskóli ${VERSION} þjónar á http://localhost:${port}`);

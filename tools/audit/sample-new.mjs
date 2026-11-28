@@ -1,10 +1,10 @@
 /* Prints what the v6.11 question types produce, as text, so a person can
-   read it: node _grammar-audit/sample-new.mjs [per-type] [type-id …] */
-import { DATA } from "../data/data_bundle.js";
-import { buildLexicon } from "../src/js/core/lexicon.js";
-import { blankState, newSession } from "../src/js/core/state.js";
-import { TASKS, makeView } from "../src/js/tasks/index.js";
-import { SKILL_IDS } from "../src/js/core/skills.js";
+   read it: node tools/audit/sample-new.mjs [per-type] [type-id …] */
+import { DATA } from "../../data/data_bundle.js";
+import { buildLexicon } from "../../src/js/core/lexicon.js";
+import { blankState, newSession } from "../../src/js/core/state.js";
+import { TASKS, makeView } from "../../src/js/tasks/index.js";
+import { SKILL_IDS } from "../../src/js/core/skills.js";
 
 const lex = buildLexicon(DATA);
 const per = +(process.argv[2] || 5);

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Fallaskóli — four pupils on one computer (owner feedback, 6.13).
  *
- *   ./test-together.sh            (or double-click "Start test server.command")
- *   ./test-together.sh --reset    the same, with four fresh pupils
+ *   ./scripts/test-together.sh            (or double-click "mac/Start test server.command")
+ *   ./scripts/test-together.sh --reset    the same, with four fresh pupils
  *
  * Starts the real server on this computer only, with four test pupils
  * (Anna, Bjarki, Dísa, Gummi) and a teacher account, and opens one page with
@@ -19,7 +19,7 @@
  * as it is). Each address also works on its own in a tab.
  *
  * Everything the test makes (accounts, password hashes, progress) lives in a
- * temporary folder OUTSIDE the project — the one test-together.sh chose, or a
+ * temporary folder OUTSIDE the project — the one scripts/test-together.sh chose, or a
  * new `mkdtemp`. Nothing is written inside the repository.
  *
  * Only this computer can reach it: every port listens on 127.0.0.1.
@@ -54,9 +54,9 @@ if (Number(process.versions.node.split(".")[0]) < 20)
   fail(`Node ${process.version} is too old. Version 20 or newer is needed (https://nodejs.org).`);
 const { HTML_NAME } = await import(path.join(ROOT, "tools", "version.mjs"));
 if (!fs.existsSync(path.join(ROOT, "dist", HTML_NAME)))
-  fail(`dist/${HTML_NAME} is missing. Run ./build.sh (or node tools/build.mjs) first.`);
+  fail(`dist/${HTML_NAME} is missing. Run ./scripts/build.sh (or node tools/build.mjs) first.`);
 if (!fs.existsSync(path.join(ROOT, "data", "data_bundle.js")))
-  fail("data/data_bundle.js is missing. Run ./build.sh first.");
+  fail("data/data_bundle.js is missing. Run ./scripts/build.sh first.");
 
 /* ---------- the test folder, outside the project -------------------------------- */
 
@@ -204,7 +204,7 @@ function relay(pupil, port) {
 function listen(srv, port, what) {
   return new Promise((resolve) => {
     srv.on("error", (e) => fail(e.code === "EADDRINUSE"
-      ? `port ${port} (${what}) is already in use. Is the test already running in another window? Or choose other ports:  PORT=9080 ./test-together.sh`
+      ? `port ${port} (${what}) is already in use. Is the test already running in another window? Or choose other ports:  PORT=9080 ./scripts/test-together.sh`
       : String(e)));
     srv.listen(port, "127.0.0.1", () => resolve(srv));
   });
@@ -285,7 +285,7 @@ const stop = () => {
   say("\nStoppa…");
   for (const c of children) { try { c.kill(); } catch { /* gone */ } }
   say(`Stopped. The test pupils and their progress are kept in ${QUAD} for next time`);
-  say("(./test-together.sh --reset starts again with four fresh pupils).");
+  say("(./scripts/test-together.sh --reset starts again with four fresh pupils).");
   process.exit(0);
 };
 process.on("SIGINT", stop);
@@ -320,7 +320,7 @@ PUPILS.forEach((p, i) => say(`   ${p.name.padEnd(7)} http://localhost:${PUPIL_PO
 say("");
 say(` Kennari: http://localhost:${BASE}   notandi ${TEACHER.user}   lykilorð ${accounts[TEACHER.user]}`);
 say(` Gögnin (aðgangar, framvinda) eru í ${QUAD}`);
-say(" Byrja upp á nýtt með fjórum nýjum nemendum:  ./test-together.sh --reset");
+say(" Byrja upp á nýtt með fjórum nýjum nemendum:  ./scripts/test-together.sh --reset");
 say(" Stöðva: Ctrl + C");
 say("==================================================================");
 say("");

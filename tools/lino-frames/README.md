@@ -1,7 +1,7 @@
 # LÍNO-2 nouns in the noun frames (issue #21)
 
 The authoring pass of `docs/DLD-PLAN.md` §2, steps 1–2. **Outside the build**:
-nothing in `build.sh`, `tools/build.mjs`, `pipeline/` or the app imports or runs
+nothing in `scripts/build.sh`, `tools/build.mjs`, `pipeline/` or the app imports or runs
 this directory (`tests/lino-frames.test.js` holds that). It reads the built data
 and writes *candidates* to `dist/lino-frames/` (not committed). No candidate
 reaches a pupil until it is a line of `content/setningar/lino-rammar.tsv`, which
@@ -98,7 +98,7 @@ node tools/review.mjs                               # dist/review.html: the queu
 #   … the owner writes já / nei in review/lino-rammar/<keyrsla>/yfirferd.tsv …
 node tools/lino-frames/accept.mjs --by "eigandi, 28.11.2026" --dry-run   # what would happen
 node tools/lino-frames/accept.mjs --by "eigandi, 28.11.2026"             # append to lino-rammar.tsv
-./build.sh                                          # the pairs become data; explain the manifest diff in the PR
+./scripts/build.sh                                          # the pairs become data; explain the manifest diff in the PR
 ```
 
 `check.mjs` reads `dist/lino-frames/candidates.tsv` (`--candidates FILE`) and
@@ -189,7 +189,7 @@ node tools/review.mjs                                               # dist/revie
 #   … the owner writes já / nei in review/lino-setningar/<keyrsla>/yfirferd.tsv …
 node tools/lino-frames/fillin-accept.mjs --by "eigandi, 28.11.2026" --dry-run
 node tools/lino-frames/fillin-accept.mjs --by "eigandi, 28.11.2026"
-./build.sh                                                          # the sentences become data; explain the manifest diff
+./scripts/build.sh                                                          # the sentences become data; explain the manifest diff
 ```
 
 Options of `fillin.mjs`: `--out DIR` (default `review/lino-setningar/<keyrsla>`,

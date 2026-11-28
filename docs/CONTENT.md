@@ -33,7 +33,7 @@ UTF-8*. Then:
 
 ```
 python3 pipeline/content_io.py      # a second: every file read, or the file and line that is wrong
-./build.sh                 # the real check: every form against BÍN, every sentence through Greynir
+./scripts/build.sh                 # the real check: every form against BÍN, every sentence through Greynir
 git diff content/          # one changed line per changed item
 ```
 
@@ -42,7 +42,7 @@ column holds, a word BÍN does not have, a sentence Greynir cannot parse, a
 claim the government table contradicts or — in „Hver gerði hvað?“ — a gerandi
 or þolandi the parse does not give, and names the file and line or the
 sentence. The manifest then stops once more on purpose: read what it lists and
-accept it (`./build.sh --accept`).
+accept it (`./scripts/build.sh --accept`).
 
 **Adding sentences.** Add a line to `content/setningar/setningar.tsv`. The build
 refuses a sentence that does not parse, that is longer than its level allows,
@@ -58,10 +58,10 @@ Then read what the new sentence generates — the build cannot tell
 "Kýrin liggur á borðinu" from Icelandic, and a reader can:
 
 ```
-node _grammar-audit/sample.mjs 6          # every open frame with six nouns in it
-node _grammar-audit/sample-adj.mjs        # every adjective frame with every adjective
-node _grammar-audit/sample-tasks.mjs 8 5  # eight questions of every type, as text
-node _grammar-audit/sample-new.mjs 8      # the v6.11 types, eight of each
+node tools/audit/sample.mjs 6          # every open frame with six nouns in it
+node tools/audit/sample-adj.mjs        # every adjective frame with every adjective
+node tools/audit/sample-tasks.mjs 8 5  # eight questions of every type, as text
+node tools/audit/sample-new.mjs 8      # the v6.11 types, eight of each
 ```
 
 Three things to know when writing one: use the past tense for a transitive
@@ -244,7 +244,7 @@ goes before the owner (`review/lino-setningar/<run>/yfirferd.tsv`, on the review
 page). Only those the owner says yes to are appended to `setningar.tsv`
 (`tools/lino-frames/README.md`, "The fill-in").
 
-**The review page.** `node tools/review.mjs` (also run by `./build.sh`) writes
+**The review page.** `node tools/review.mjs` (also run by `./scripts/build.sh`) writes
 `dist/review.html`: one self-contained page with every hand-written item —
 the files above, the texts, the Lesefni pages and the worked examples — each with its
 answer, explanation, level and file:line. It filters by kind, level, text and

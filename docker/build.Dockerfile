@@ -1,13 +1,13 @@
 # Fallaskóli — the BUILD, as a container (item 80).
 #
 # Not the server (that is `Dockerfile`, which only carries a finished build).
-# This one runs ./build.sh end to end — the data out of BÍN and Greynir, the
+# This one runs ./scripts/build.sh end to end — the data out of BÍN and Greynir, the
 # manifest, the tests, the HTML, the browser checks — in the same environment
 # on any computer, so the data comes out byte for byte the same on the owner's
 # Mac, on another Linux machine and in CI. Use it through the script:
 #
-#   ./build-in-container.sh            # = ./build.sh, inside this container
-#   ./build-in-container.sh --accept   # = ./build.sh --accept
+#   ./scripts/build-in-container.sh            # = ./scripts/build.sh, inside this container
+#   ./scripts/build-in-container.sh --accept   # = ./scripts/build.sh --accept
 #
 # What is pinned, and why each one:
 #
@@ -20,10 +20,10 @@
 #   - PYTHON 3.13.18 and NODE 22.23.4, exact versions: the ones the committed
 #     data and the CI were last built with. Node's zlib writes the icons
 #     (tools/pwa.mjs); Python's dict and set order is fixed by
-#     PYTHONHASHSEED=0 (also set in build.sh).
-#   - The PYTHON PACKAGES by hash (requirements-build.txt: islenska, reynir,
+#     PYTHONHASHSEED=0 (also set in scripts/build.sh).
+#   - The PYTHON PACKAGES by hash (requirements/build.lock.txt: islenska, reynir,
 #     tokenizer and everything they pull in), wheels only — nothing compiled.
-#   - The NODE PACKAGES by package-lock.json (`npm ci`, which build.sh runs).
+#   - The NODE PACKAGES by package-lock.json (`npm ci`, which scripts/build.sh runs).
 #
 # Not pinned, on purpose: Debian's Chromium, used only by the browser checks
 # (tools/browser-test.mjs, tools/server-test.mjs). It tests the HTML; it
@@ -61,7 +61,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # The grammar libraries: exactly these files or nothing.
-COPY requirements-build.txt /tmp/requirements-build.txt
+COPY requirements/build.lock.txt /tmp/requirements-build.txt
 RUN pip install --no-cache-dir --disable-pip-version-check \
       --require-hashes --only-binary=:all: -r /tmp/requirements-build.txt \
  && rm /tmp/requirements-build.txt
@@ -75,7 +75,7 @@ ENV PYTHONHASHSEED=0 \
     HOME=/tmp \
     npm_config_cache=/tmp/.npm
 
-# The source is NOT copied in: build-in-container.sh mounts the working copy
+# The source is NOT copied in: scripts/build-in-container.sh mounts the working copy
 # at /src, so what is built is what is on disk, and the results land there.
 WORKDIR /src
-ENTRYPOINT ["./build.sh"]
+ENTRYPOINT ["./scripts/build.sh"]

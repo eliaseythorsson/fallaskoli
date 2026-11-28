@@ -46,7 +46,7 @@ const cand = (word, frame, extra = {}) => ({ "orð": word, kyn: "", rammi: frame
 /* ---------- outside the build --------------------------------------------- */
 
 test("the self-check is outside the build, and only accept.mjs writes content", () => {
-  for (const f of ["build.sh", "tools/build.mjs", "build-in-container.sh"]) {
+  for (const f of ["scripts/build.sh", "tools/build.mjs", "scripts/build-in-container.sh"]) {
     const text = readFileSync(path.join(root, f), "utf8");
     assert.doesNotMatch(text, /check\.mjs|accept\.mjs|parse_check|claude-fable|anthropic/i, f);
   }

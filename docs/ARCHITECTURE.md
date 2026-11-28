@@ -14,7 +14,7 @@ content/              ALL HAND-WRITTEN CONTENT, one TAB-separated file per list,
                       and frames);
                       REVIEW-NOTES.md, what a native reader should check
 pipeline/             the Python half of the build (critique item 79), run from the
-                      repository root by ./build.sh; the modules import one another
+                      repository root by ./scripts/build.sh; the modules import one another
                       as siblings:
   content_io.py       the reader of content/*.tsv (stdlib only);
                       `python3 pipeline/content_io.py` checks every file in a second
@@ -267,9 +267,19 @@ server/               the optional multi-user server (Node, JSON files on disk):
                       plugs reader-greynir.mjs and reader-fake.mjs),
                       grading.mjs (server-graded questions: the reader's
                       findings for the browser to judge, #48)
-Dockerfile, fly.toml  the server as a container, and where it runs
-Dockerfile.build, build-in-container.sh   the pinned build (docs/BUILDING.md)
-test-together.sh      four test pupils on your own computer, or the server for several testers
+Dockerfile, fly.toml  the server as a container, and where it runs (Fly.io
+                      looks for both at the top of the repository)
+scripts/              build.sh (the full build), build-in-container.sh (the
+                      same in the pinned container, docs/BUILDING.md),
+                      test-together.sh (four test pupils on your own computer,
+                      or the server for several testers)
+docker/               build.Dockerfile and its .dockerignore: the pinned
+                      build container
+requirements/         the Python packages: build.txt (what the data is built
+                      with) and writing.txt (the server's writing check), each
+                      with its hash-pinned .lock.txt
+mac/                  the owner's double-click files: Start test server,
+                      Update website (sync this folder with GitHub)
 .github/workflows/    ci.yml (tests, types, bundle, manifest — on pull requests),
                       reproducible.yml (the data rebuilt in the container),
                       deploy.yml (main → the website), release.yml (a tag → a release)
@@ -279,13 +289,12 @@ tools/                build, version (the file name), manifest, coverage, pack,
                       try-sentences.py, task-snapshot.mjs (what the builders
                       build from fixed seeds — to compare two versions),
                       word-history.mjs (one word in an exported progress, with
-                      the reason for its status; see below) and
+                      the reason for its status; see below),
                       sim/ (simulated pupils; see its README), review.mjs (the review
-                      page), content-from-py.py (moved the content out of
-                      Python; for branches made before)
+                      page), lino-frames/ (the LÍNO-2 authoring passes, outside
+                      the build) and audit/ (scripts that print what the app
+                      generates so a person can read it, docs/CONTENT.md)
 tests/                node --test tests/*.test.js
-_grammar-audit/       the audit's notes, and three scripts that print what the
-                      app generates so a person can read it (docs/CONTENT.md)
 docs/                 HOSTING.md (Fly.io), PRIVACY.md (GDPR: the record, consent,
                       requests, a breach), SERVER.md (your own machine), API.md,
                       DEFINITIONS.md, LESEFNI.md, CURRICULUM.md (the app against the

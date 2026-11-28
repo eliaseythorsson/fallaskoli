@@ -1,7 +1,7 @@
-/* The reproducible build (item 80): the pins that make ./build-in-container.sh
+/* The reproducible build (item 80): the pins that make ./scripts/build-in-container.sh
    give the same bytes everywhere must not drift apart. Docker itself is not
    run here — this checks what can be checked without it: that the lock covers
-   requirements.txt, that the container, the CI and the release agree on the
+   requirements/build.txt, that the container, the CI and the release agree on the
    versions, and that the build writes no date that changes from day to day. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,13 +17,13 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const pins = (text) => Object.fromEntries([...text.matchAll(/^([A-Za-z0-9_.-]+)==([^\s\\]+)/gm)]
   .map((m) => [m[1].toLowerCase().replace(/_/g, "-"), m[2]]));
 
-test("the lock pins every grammar library at requirements.txt's version, each by its hash", () => {
-  const want = pins(read("requirements.txt"));
-  const lock = read("requirements-build.txt");
+test("the lock pins every grammar library at requirements/build.txt's version, each by its hash", () => {
+  const want = pins(read("requirements/build.txt"));
+  const lock = read("requirements/build.lock.txt");
   const have = pins(lock);
   assert.ok(Object.keys(want).length >= 3);
   for (const [name, ver] of Object.entries(want))
-    assert.equal(have[name], ver, `${name}: requirements.txt says ${ver}, the lock ${have[name]}`);
+    assert.equal(have[name], ver, `${name}: requirements/build.txt says ${ver}, the lock ${have[name]}`);
   /* Every requirement in the lock carries a sha256 (pip --require-hashes
      refuses the whole file otherwise, but better to hear it here). */
   const entries = lock.split(/\n(?=[A-Za-z])/).filter((e) => /^[A-Za-z]/.test(e));
@@ -33,7 +33,7 @@ test("the lock pins every grammar library at requirements.txt's version, each by
 });
 
 test("the build container pins the platform, Python, Node and installs only the locked files", () => {
-  const df = read("Dockerfile.build");
+  const df = read("docker/build.Dockerfile");
   const py = /^ARG PYTHON_IMAGE=python:(\d+\.\d+\.\d+)-slim-bookworm/m.exec(df);
   const node = /^ARG NODE_IMAGE=node:(\d+\.\d+\.\d+)-bookworm-slim/m.exec(df);
   assert.ok(py, "Python must be an exact version (X.Y.Z)");
@@ -44,11 +44,11 @@ test("the build container pins the platform, Python, Node and installs only the 
   assert.match(df, /pip install[^\n]*\\\n[^\n]*--require-hashes --only-binary=:all: -r \/tmp\/requirements-build\.txt/);
   assert.match(df, /PYTHONHASHSEED=0/);
   /* The lock is for the Python the image has. */
-  assert.match(read("requirements-build.txt"), new RegExp(`CPython ${py[1].split(".").slice(0, 2).join("\\.")}`));
+  assert.match(read("requirements/build.lock.txt"), new RegExp(`CPython ${py[1].split(".").slice(0, 2).join("\\.")}`));
   /* The image's build context lets the lock in (its own .dockerignore). */
-  const ign = read("Dockerfile.build.dockerignore");
+  const ign = read("docker/build.Dockerfile.dockerignore");
   assert.match(ign, /^\*$/m);
-  assert.match(ign, /^!requirements-build\.txt$/m);
+  assert.match(ign, /^!requirements\/build\.lock\.txt$/m);
   /* The CI and the release run the same Node, so the icons' bytes agree. */
   for (const wf of [".github/workflows/ci.yml", ".github/workflows/release.yml"]) {
     const versions = [...read(wf).matchAll(/node-version:\s*([^\s#]+)/g)].map((m) => m[1]);
@@ -57,11 +57,11 @@ test("the build container pins the platform, Python, Node and installs only the 
   }
   /* Its own workflow since 24 Nov 2026, run when a PR touches the data. */
   const rep = read(".github/workflows/reproducible.yml");
-  assert.match(rep, /\.\/build-in-container\.sh/, "CI must run the container build");
-  for (const p of ["content/**", "pipeline/**", "data/**", "sources/**", "build.sh"])
+  assert.match(rep, /\.\/scripts\/build-in-container\.sh/, "CI must run the container build");
+  for (const p of ["content/**", "pipeline/**", "data/**", "sources/**", "scripts/build.sh"])
     assert.ok(rep.includes(`"${p}"`), `reproducible.yml must run when ${p} changes`);
-  const wrapper = fs.statSync(path.join(ROOT, "build-in-container.sh"));
-  assert.ok(wrapper.mode & 0o100, "build-in-container.sh must be executable");
+  const wrapper = fs.statSync(path.join(ROOT, "scripts/build-in-container.sh"));
+  assert.ok(wrapper.mode & 0o100, "scripts/build-in-container.sh must be executable");
 });
 
 test("the licence list keeps its date when nothing in it changed, so a rebuild is byte-identical", () => {

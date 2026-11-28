@@ -47,13 +47,13 @@ console.log("\n1. data/ino.json — what tools/ino.mjs wrote");
 console.log("\n2. data/data_bundle.js — what pipeline/build_bundle.py attached");
 if (!stopped) {
   const raw = await read(p("data", "data_bundle.js"));
-  if (!raw) { no("no data/data_bundle.js. Run ./build.sh."); stopped = 2; }
+  if (!raw) { no("no data/data_bundle.js. Run ./scripts/build.sh."); stopped = 2; }
   else {
     const n = (raw.match(/"ds":\s*"ino"/g) || []).length;
     if (!n) {
       no("not one word carries an ÍNO definition.");
       console.log("    pipeline/build_bundle.py read data/ino.json and matched nothing. If step 3");
-      console.log("    of ./build.sh printed a tiny number after `ÍNO found:`, that is this.");
+      console.log("    of ./scripts/build.sh printed a tiny number after `ÍNO found:`, that is this.");
       stopped = 2;
     } else ok(`${n.toLocaleString("is-IS")} words carry an ÍNO definition`);
   }
@@ -63,7 +63,7 @@ console.log("\n3. the built file — what the child actually opens");
 if (!stopped) {
   const file = htmlPath();
   const raw = await read(file);
-  if (!raw) { no(`${path.basename(file)} is missing. Run ./build.sh.`); stopped = 3; }
+  if (!raw) { no(`${path.basename(file)} is missing. Run ./scripts/build.sh.`); stopped = 3; }
   else {
     /* Space-tolerant on purpose: pipeline/build_bundle.py writes JSON with no spaces
        after the colons, esbuild re-prints the same object with them. A pattern
@@ -74,8 +74,8 @@ if (!stopped) {
     const bn = (bundle.match(MARK) || []).length;
     if (!n) {
       no(`${path.basename(file)} contains no ÍNO definitions, though the bundle does.`);
-      console.log("    The file is older than the bundle: step 6 of ./build.sh did not run,");
-      console.log("    or it failed. Run ./build.sh again and watch for `built …`.");
+      console.log("    The file is older than the bundle: step 6 of ./scripts/build.sh did not run,");
+      console.log("    or it failed. Run ./scripts/build.sh again and watch for `built …`.");
       stopped = 3;
     } else if (n < bn) {
       no(`${path.basename(file)} has ${n} but the bundle has ${bn} — the file is out of date.`);

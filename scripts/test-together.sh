@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Fallaskóli — try the multi-user version on this computer before it goes on a real server.
 #
-#   ./test-together.sh                  FOUR test pupils on this computer, side by side in one
+#   ./scripts/test-together.sh                  FOUR test pupils on this computer, side by side in one
 #                                       page, each already logged in: answer in each, watch the
 #                                       leaderboard, challenge each other to duels (tools/quad.mjs)
-#   ./test-together.sh --reset          the same, with four fresh pupils
-#   ./test-together.sh --lan            people on the SAME Wi-Fi / network, each on their own device
-#   ./test-together.sh --internet       people ANYWHERE (free https tunnel)
-#   ./test-together.sh tester <name>    make an account for one tester (--lan / --internet)
-#   ./test-together.sh demo [N]         make N ready-made test accounts (demo1, demo2 ...; default 3)
-#   ./test-together.sh admin <...>      any server/admin.mjs command (listi, opna, loka, lykilord ...)
+#   ./scripts/test-together.sh --reset          the same, with four fresh pupils
+#   ./scripts/test-together.sh --lan            people on the SAME Wi-Fi / network, each on their own device
+#   ./scripts/test-together.sh --internet       people ANYWHERE (free https tunnel)
+#   ./scripts/test-together.sh tester <name>    make an account for one tester (--lan / --internet)
+#   ./scripts/test-together.sh demo [N]         make N ready-made test accounts (demo1, demo2 ...; default 3)
+#   ./scripts/test-together.sh admin <...>      any server/admin.mjs command (listi, opna, loka, lykilord ...)
 #
 # The four-pupil mode keeps its own accounts and progress (a "fjorir" folder inside the test
 # folder below), so it never mixes with what testers made in --lan / --internet.
@@ -20,13 +20,13 @@
 # Docker image or the zip, so a careless `git add` cannot pick it up and the
 # real server starts clean. Later runs reuse the same folder (its path is
 # remembered in a small file in the temp directory). Choose your own with
-#   FALLASKOLI_TEST_DIR=/some/folder ./test-together.sh
+#   FALLASKOLI_TEST_DIR=/some/folder ./scripts/test-together.sh
 # Delete the folder to wipe the test completely.
 #
 # Stop with Ctrl + C.
 
 set -u
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 # ---- settings you may change -------------------------------------------------
 PORT="${PORT:-8080}"
@@ -66,8 +66,8 @@ NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$NODE_MAJOR" -ge 20 ] 2>/dev/null || fail "Node $(node --version) is too old. Version 20 or newer is needed (https://nodejs.org)."
 
 HTML="dist/$(node -e 'import("./tools/version.mjs").then(m=>console.log(m.HTML_NAME))')"
-[ -f "$HTML" ] || fail "$HTML is missing. Run ./build.sh first."
-[ -f data/data_bundle.js ] || fail "data/data_bundle.js is missing. Run ./build.sh first."
+[ -f "$HTML" ] || fail "$HTML is missing. Run ./scripts/build.sh first."
+[ -f data/data_bundle.js ] || fail "data/data_bundle.js is missing. Run ./scripts/build.sh first."
 
 mkdir -p "$DATA_DIR"
 chmod 700 "$TEST_DIR" "$DATA_DIR" 2>/dev/null
@@ -77,15 +77,15 @@ has_users() { [ -s "$DATA_DIR/users.json" ] && [ "$(tr -d '[:space:]' < "$DATA_D
 
 # ---- sub-commands ------------------------------------------------------------
 if [ "${1:-}" = "tester" ]; then
-  [ -n "${2:-}" ] || fail "Give a username:  ./test-together.sh tester anna"
+  [ -n "${2:-}" ] || fail "Give a username:  ./scripts/test-together.sh tester anna"
   # Testers are adults answering for themselves (--16). For a child, use:
-  #   ./test-together.sh admin nyr <name> --forsja="Parent's name"
+  #   ./scripts/test-together.sh admin nyr <name> --forsja="Parent's name"
   node server/admin.mjs nyr "$2" --16
   exit $?
 fi
 if [ "${1:-}" = "demo" ]; then
   N="${2:-3}"
-  case "$N" in ''|*[!0-9]*) fail "Give a number:  ./test-together.sh demo 4" ;; esac
+  case "$N" in ''|*[!0-9]*) fail "Give a number:  ./scripts/test-together.sh demo 4" ;; esac
   LIST="$TEST_DIR/demo-accounts.txt"
   touch "$LIST"; chmod 600 "$LIST"
   i=1
@@ -109,7 +109,7 @@ if [ "${1:-}" = "demo" ]; then
   say "To be logged in as several of them at once, give each its own address,"
   say "e.g. http://demo1.localhost:$PORT, http://demo2.localhost:$PORT (Chrome/Firefox),"
   say "or one Safari private window each. A forgotten one gets a new password with:"
-  say "  ./test-together.sh admin lykilord demo1"
+  say "  ./scripts/test-together.sh admin lykilord demo1"
   exit 0
 fi
 if [ "${1:-}" = "admin" ]; then
@@ -143,7 +143,7 @@ fi
 
 # ---- is the port free? -------------------------------------------------------
 if command -v lsof >/dev/null 2>&1 && lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  fail "Port $PORT is already in use (is the server already running in another window?). Stop that one, or run:  PORT=8090 ./test-together.sh"
+  fail "Port $PORT is already in use (is the server already running in another window?). Stop that one, or run:  PORT=8090 ./scripts/test-together.sh"
 fi
 
 # ---- start -------------------------------------------------------------------
@@ -220,13 +220,13 @@ else
   say " They must be on the same Wi-Fi/network as this computer."
   say " If the Mac asks whether 'node' may accept incoming connections: Allow."
   say " This is plain http — use test passwords only. For people elsewhere:"
-  say "   ./test-together.sh --internet"
+  say "   ./scripts/test-together.sh --internet"
 fi
 say ""
 say " Accounts for testers: log in as admin -> Stillingar og námsefni ->"
 say " Umsjón -> Boðskóðar (invitation code), or in a second Terminal:"
-say "   ./test-together.sh tester <name>     one named account"
-say "   ./test-together.sh demo 3            demo1..demo3, passwords saved for you"
+say "   ./scripts/test-together.sh tester <name>     one named account"
+say "   ./scripts/test-together.sh demo 3            demo1..demo3, passwords saved for you"
 say ""
 say " Stop with Ctrl + C."
 say "=================================================================="

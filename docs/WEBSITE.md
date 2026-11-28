@@ -11,7 +11,7 @@ wakes in a second or two on the next visit. Expect **about 2–5 USD a month**
 **How it works once it is set up.**
 
 ```
- your Mac folder  ──  double-click "Update website.command"  ──▶  GitHub
+ your Mac folder  ──  double-click "mac/Update website.command"  ──▶  GitHub
                                                                     │
                                                  tests pass? ───────┤
                                                                     ▼
@@ -75,7 +75,7 @@ name, e.g. `fallaskoli-elias-2`).
 
 | You want to… | Do this |
 |---|---|
-| Put changes from your Mac on the website | Double-click **Update website.command** in the project folder |
+| Put changes from your Mac on the website | Double-click **mac/Update website.command** in the project folder |
 | Get Claude's/GitHub's latest changes into your Mac folder | The same double-click (it does both directions) |
 | See whether an update went through | <https://github.com/eliaseythorsson/fallaskoli/actions> — green ✓ = live |
 | Check the website is up | Open <https://fallaskoli-elias.fly.dev/health> — it should say `"ok":true` |
@@ -88,7 +88,7 @@ The project folder on your Mac is `~/Projects/fallaskoli` (in Finder:
 your home folder → *Projects* → *fallaskoli*). The old folder in *Documents*
 is only an archive.
 
-**If "Update website.command" asks for a GitHub password**, open Terminal once
+**If "mac/Update website.command" asks for a GitHub password**, open Terminal once
 and type `gh auth login`, then choose GitHub.com → HTTPS → *Login with a web
 browser*. After that it never asks again.
 

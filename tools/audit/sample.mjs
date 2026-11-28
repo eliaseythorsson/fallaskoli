@@ -1,10 +1,10 @@
 /* Generated sentences, read by a person: for every open frame, N nouns drawn
  * the way the app draws them (common words first), each in the frame.
- *   node _grammar-audit/sample.mjs [N=5] [seed=1]
+ *   node tools/audit/sample.mjs [N=5] [seed=1]
  */
-import { DATA } from "../data/data_bundle.js";
-import { buildLexicon } from "../src/js/core/lexicon.js";
-import { candidateNouns, fillFrame, substitutable } from "../src/js/tasks/frames.js";
+import { DATA } from "../../data/data_bundle.js";
+import { buildLexicon } from "../../src/js/core/lexicon.js";
+import { candidateNouns, fillFrame, substitutable } from "../../src/js/tasks/frames.js";
 
 const N = +(process.argv[2] || 5);
 let seed = +(process.argv[3] || 1);

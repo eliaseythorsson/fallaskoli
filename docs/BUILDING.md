@@ -4,7 +4,7 @@ The detail behind the README's *Quick start* and *Building*: the three ways the 
 
 ## Running it
 
-The app is one HTML file, `dist/fallaskoli-v<version>.html` (built by `./build.sh`; not
+The app is one HTML file, `dist/fallaskoli-v<version>.html` (built by `./scripts/build.sh`; not
 committed — every release is a git tag and its file is attached to the release).
 The version is in `package.json` and nowhere else: `tools/version.mjs` reads it
 for every tool that needs the file name, and the documents deliberately name no
@@ -17,19 +17,19 @@ nothing configured — the program looks at where it was loaded from:
 | served by any plain web host — a hosted page, GitHub Pages, Netlify, a folder on a school server | this browser, `localStorage` |
 | served by `server/server.mjs` | on the server, behind a login (see `docs/SERVER.md`) |
 
-**Trying it as four pupils on your own computer:** `./test-together.sh` (or
-double-click `Start test server.command`) starts the server with four test pupils
+**Trying it as four pupils on your own computer:** `./scripts/test-together.sh` (or
+double-click `mac/Start test server.command`) starts the server with four test pupils
 and a teacher, and opens one page with all four side by side, each already logged
 in (`tools/quad.mjs`): answer in each, watch the leaderboard, challenge one another
 to duels. `--reset` starts again with four fresh pupils.
 
-**Testing with several people:** `./test-together.sh --lan`
-runs the server for everyone on the same Wi-Fi; `./test-together.sh --internet`
+**Testing with several people:** `./scripts/test-together.sh --lan`
+runs the server for everyone on the same Wi-Fi; `./scripts/test-together.sh --internet`
 gives a temporary https address that works from anywhere (needs
 `brew install cloudflared`, no account). Test accounts, passwords and progress live
 in a temporary folder outside the project (made with `mktemp -d`; the script prints
 where, and reuses it next time), never in the repository, the image or the zip.
-`./test-together.sh demo 3` makes demo1–demo3 for trying several accounts yourself; open each on its own
+`./scripts/test-together.sh demo 3` makes demo1–demo3 for trying several accounts yourself; open each on its own
 address (`http://demo1.localhost:8080`, `http://demo2.localhost:8080` …) to stay
 logged in as all of them at once.
 
@@ -61,15 +61,15 @@ anywhere on the web and open the same link everywhere. Progress is then kept
 per device; **Stillingar og námsefni → Færa milli tækja** moves it between devices as
 a small JSON file. The server route adds accounts, a leaderboard within a group
 and progress that follows the child automatically and merges between devices.
-`WEBSITE.md` puts it on Fly.io for a few dollars a month and keeps it updated from
+`docs/WEBSITE.md` puts it on Fly.io for a few dollars a month and keeps it updated from
 `main` by itself (`docs/HOSTING.md` is the manual way);
 `docs/PRIVACY.md` is what running it for other people's children asks of you.
 
 ## Building
 
 ```
-./build.sh              # everything: data, tests, bundle, browser checks
-./build.sh --accept     # after a deliberate change to the data
+./scripts/build.sh              # everything: data, tests, bundle, browser checks
+./scripts/build.sh --accept     # after a deliberate change to the data
 ```
 
 Needs Python 3.10+ with `pip`, Node 20+ (CI and the container use 22), and for the browser checks a Chromium
@@ -77,22 +77,22 @@ Needs Python 3.10+ with `pip`, Node 20+ (CI and the container use 22), and for t
 `apt install -y nodejs npm python3 python3-pip`. The grammar libraries ship
 Linux wheels for x86_64 only.
 
-**The same bytes on any computer (v6.14).** `./build.sh` on your own machine
+**The same bytes on any computer (v6.14).** `./scripts/build.sh` on your own machine
 uses whatever Python and processor it finds — and with the very same library
 versions, an ARM Linux VM (which compiles the parser from source) parsed one
 token differently from an x86_64 one. The committed data is the x86_64 build.
 To build exactly that anywhere, Mac included, with Docker:
 
 ```
-./build-in-container.sh             # = ./build.sh, in the build container
-./build-in-container.sh --accept    # = ./build.sh --accept
+./scripts/build-in-container.sh             # = ./scripts/build.sh, in the build container
+./scripts/build-in-container.sh --accept    # = ./scripts/build.sh --accept
 ```
 
-`Dockerfile.build` pins the platform (linux/amd64; emulated on an
+`docker/build.Dockerfile` pins the platform (linux/amd64; emulated on an
 Apple-silicon Mac, so slower), Python 3.13.18, Node 22.23.4, and every Python
-package by its hash (`requirements-build.txt` — change it together with
-`requirements.txt`). Your source folder is mounted, so the results land where
-`./build.sh` puts them; your own `node_modules` is not touched. The licence
+package by its hash (`requirements/build.lock.txt` — change it together with
+`requirements/build.txt`). Your source folder is mounted, so the results land where
+`./scripts/build.sh` puts them; your own `node_modules` is not touched. The licence
 list keeps its date while it is unchanged, so a rebuild changes no byte. CI
 (`.github/workflows/reproducible.yml`) runs this on every pull request that
 touches the data or what makes it, and fails if the rebuilt data differs from
@@ -101,7 +101,7 @@ container could not check where it was written (no access to Docker Hub): it
 was never built, only read and linted (hadolint), and the image tags carry no
 digest yet — `docker buildx imagetools inspect python:3.13.18-slim-bookworm`
 (and the same for `node:22.23.4-bookworm-slim`) prints the digest to add after
-the tag in `Dockerfile.build`, which makes the pin final.
+the tag in `docker/build.Dockerfile`, which makes the pin final.
 
 What the build does, in order:
 

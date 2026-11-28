@@ -135,7 +135,7 @@ test("level 6 and 7 are not templates: no noun frame, and two adjective frames t
      ("í heilan mánuð" came back as "í langan mánuð", "Flestir vinir mínir" as
      "Bestir vinir mínir"). So the slots are `none`, and an adjective stands
      right before a noun only where any fitting adjective may. If this list
-     changes, read what the new frame produces: node _grammar-audit/sample-adj.mjs */
+     changes, read what the new frame produces: node tools/audit/sample-adj.mjs */
   const idx = frameIndex(lex);
   const hard = (frames) => [...frames.values()].flat().filter((f) => f.lvl >= 6);
   assert.deepEqual(hard(idx.noun), []);

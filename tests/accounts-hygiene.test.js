@@ -1,7 +1,7 @@
 /* Test accounts stay out of the repository (item 81).
 
    `_prufa/` and `server/data/` hold test users, their password hashes and
-   their progress, and test-together.sh used to write a demo-accounts.txt with
+   their progress, and scripts/test-together.sh used to write a demo-accounts.txt with
    passwords. None of it may ever be tracked by git. These tests ask git itself
    (`git ls-files`), so they fail the day someone runs `git add -f`, and they
    hold the ignore files and the test script to the rule as well. */
@@ -58,12 +58,12 @@ test("the ignore files keep personal data out of git and out of the image", () =
   assert.ok(ignored(".dockerignore", "_prufa"), ".dockerignore lacks _prufa");
 });
 
-test("test-together.sh writes test accounts outside the project", () => {
-  const sh = fs.readFileSync(path.join(ROOT, "test-together.sh"), "utf8");
+test("scripts/test-together.sh writes test accounts outside the project", () => {
+  const sh = fs.readFileSync(path.join(ROOT, "scripts/test-together.sh"), "utf8");
   assert.ok(/mktemp -d/.test(sh), "the test folder should come from mktemp -d");
   /* Executable lines (not the explanatory comments) never name a path inside the project. */
   const code = sh.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
-  assert.ok(!/_prufa/.test(code), "test-together.sh still writes to _prufa/");
+  assert.ok(!/_prufa/.test(code), "scripts/test-together.sh still writes to _prufa/");
   assert.ok(!/\$PWD\/(_prufa|server\/data)/.test(code), "test data must not live under $PWD");
   assert.ok(/inside the project/.test(sh), "the script should refuse a test folder inside the project");
 });
@@ -71,7 +71,7 @@ test("test-together.sh writes test accounts outside the project", () => {
 test("the four-pupil test (tools/quad.mjs) keeps its accounts outside the project too", () => {
   const js = fs.readFileSync(path.join(ROOT, "tools", "quad.mjs"), "utf8");
   assert.ok(/FALLASKOLI_TEST_DIR/.test(js) && /mkdtempSync\(path\.join\(os\.tmpdir\(\)/.test(js),
-    "the test folder should be test-together.sh's or a new mkdtemp in the temp directory");
+    "the test folder should be scripts/test-together.sh's or a new mkdtemp in the temp directory");
   assert.ok(/inside the project/.test(js), "quad.mjs should refuse a test folder inside the project");
   assert.ok(!/_prufa|server\/data/.test(js.split("\n").filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join("\n")),
     "quad.mjs must not write into the project");

@@ -79,7 +79,7 @@ function parse(items) {
     encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, PYTHONHASHSEED: "0", PYTHONDONTWRITEBYTECODE: "1" } });
   if (r.status !== 0) {
     throw new Error(`python3 tools/lino-frames/parse_check.py failed (it needs the build's Python packages, `
-      + `requirements.txt; --parsed FILE uses recorded verdicts instead):\n${r.stderr}`);
+      + `requirements/build.txt; --parsed FILE uses recorded verdicts instead):\n${r.stderr}`);
   }
   return JSON.parse(r.stdout);
 }

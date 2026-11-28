@@ -168,7 +168,7 @@ test("BÍN: every corrected form in the bundled lexicon is the form the lexicon 
 });
 
 /* The build's own refusals, run for real when Python and BÍN are at hand
-   (they are wherever ./build.sh runs). Each bad item below is one way a
+   (they are wherever ./scripts/build.sh runs). Each bad item below is one way a
    hand-written item can be wrong; the build must name every one. */
 const root = fileURLToPath(new URL("..", import.meta.url));
 const py = ["python3", "python"].find((p) =>

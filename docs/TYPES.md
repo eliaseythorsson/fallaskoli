@@ -9,7 +9,7 @@ against them. That is all it does.
 npm run typecheck        # tsc -p tsconfig.json  (writes nothing)
 ```
 
-It runs in `./build.sh` (step 5, after the unit tests) and in CI as a
+It runs in `./scripts/build.sh` (step 5, after the unit tests) and in CI as a
 step of `.github/workflows/ci.yml`. `typescript` is a
 pinned devDependency. It is not in the built file or in the server image.
 

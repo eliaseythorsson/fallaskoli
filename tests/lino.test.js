@@ -143,9 +143,9 @@ test("LÍNO-2 missing: the reader on its own says where to get the file and wher
   assert.match(r.err, /20\.500\.12537\/307/);
   assert.match(r.err, /sources\/lino2\.csv/);
   assert.match(r.err, /lino2\.sha256/);
-  const sh = readFileSync(path.join(root, "build.sh"), "utf8");
-  assert.match(sh, /lino2\.sha256/, "build.sh checks the LÍNO-2 checksum when the file is there");
-  assert.match(sh, /WARNING: LÍNO-2 IS NOT IN THE BUILD/, "build.sh warns when it is not");
+  const sh = readFileSync(path.join(root, "scripts/build.sh"), "utf8");
+  assert.match(sh, /lino2\.sha256/, "scripts/build.sh checks the LÍNO-2 checksum when the file is there");
+  assert.match(sh, /WARNING: LÍNO-2 IS NOT IN THE BUILD/, "scripts/build.sh warns when it is not");
 });
 
 test("LÍNO-2 is in the licence list (CC BY 4.0), the README and the manifest's inputs", () => {

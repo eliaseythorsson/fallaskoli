@@ -9,7 +9,7 @@
 #
 # Parið segir aðeins að MERKINGIN gangi upp. Beygingarmyndin er aldrei skrifuð hér:
 # forritið sækir hana í BÍN, í því falli og þeirri tölu sem ramminn biður um, með eða án
-# greinis. Smíðin (./build.sh) stoppar og nefnir skrá og línu ef
+# greinis. Smíðin (./scripts/build.sh) stoppar og nefnir skrá og línu ef
 #   - ramminn er ekki setning í setningar.tsv, staf fyrir staf, eða tekur engin önnur orð,
 #   - orðið er ekki nafnorð í orðaforðanum eða í BÍN,
 #   - ramminn bindur kynið (lýsingarorð, töluorð eða fornafn í setningunni beygist með

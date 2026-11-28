@@ -62,9 +62,9 @@ exactly that. Nouns the classifier does not know are `abstract`, and only
 
 Read what a need produces before trusting it:
 
-    node _grammar-audit/sample.mjs 6        every open frame with six nouns
-    node _grammar-audit/sample-adj.mjs      every adjective frame, every fit
-    node _grammar-audit/sample-tasks.mjs    the questions themselves, as text
+    node tools/audit/sample.mjs 6        every open frame with six nouns
+    node tools/audit/sample-adj.mjs      every adjective frame, every fit
+    node tools/audit/sample-tasks.mjs    the questions themselves, as text
 
 What reading them taught (v6.5): a verb of lying, standing or waiting wants a
 narrower class than a verb of seeing or talking ("Kýrin liggur á borðinu",
