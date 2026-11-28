@@ -28,3 +28,28 @@ export function giveWords(S, typeId = null, today = "2026-01-05") {
     for (const w of LEARNER_WORDS) enterLearning(S, w, today);
   return S;
 }
+
+/**
+ * Give a word the record {c, w, h} a test wants (#132: a word's record is
+ * worked out from its word entries, core/wordknowledge.js `wordRecord`): the
+ * entries are written so that the record comes out as asked — the answers
+ * before the short history first, then `h` itself, oldest first. Returns `S`.
+ * @param {any} S @param {string} key  a `wordKey`
+ * @param {{c?: number, w?: number, h?: string}} rec
+ */
+export function setWord(S, key, { c = 0, w = 0, h = "" } = {}, day = "2026-01-05", type = "fill") {
+  const ones = [...h].filter((x) => x === "1").length, zeros = h.length - ones;
+  const e = [];
+  for (let k = 0; k < c - ones; k++) e.push([day, type, "r"]);
+  for (let k = 0; k < w - zeros; k++) e.push([day, type, "w"]);
+  for (const x of h) e.push([day, type, x === "1" ? "r" : "w"]);
+  (S.wordKnowledge ||= {})[key] = { c: Math.max(c, ones), w: Math.max(w, zeros), e };
+  return S;
+}
+
+/** The records of several words at once: `setWord` for each. Returns `S`. */
+export function setWords(S, map) {
+  S.wordKnowledge = {};
+  for (const [key, rec] of Object.entries(map)) setWord(S, key, rec || {});
+  return S;
+}

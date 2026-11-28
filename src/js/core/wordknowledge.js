@@ -7,24 +7,25 @@
  * word on one day: which question type, and right, wrong or seen-not-judged.
  *
  * This module is the one place that writes them and the place every reader
- * of a word's state goes through (#42). Besides the entries it owns the two
- * older per-word records, unchanged in shape, and is the only module that
- * touches them in the saved state:
+ * of a word's state goes through (#42). After an answer, core/answer.js
+ * `settle` makes ONE call, `afterAnswer` (#132): the entries, the learned
+ * rule (and the review queue for a learned word), the hard rule. Besides the
+ * entries it owns:
  *
- *   the word records   per word, right and wrong answers counted record by
- *                      record (a table counts every box) and the last dozen
+ *   the word records   per word, right and wrong answers and the last dozen
  *                      outcomes `h` — what word health, the collection, the
- *                      ease and word choice read today
+ *                      ease and word choice read. Since #132 they are WORKED
+ *                      OUT FROM THE ENTRIES (`wordRecord`): one history per
+ *                      word, not two. Until then they were a second history,
+ *                      `S.words`, counted box by box.
  *   the rescue ledger  per word, the rescue drills run on it, and the rescues
  *                      per day
  *
  * Every other module reads them through the functions under "the word
  * records" below (`wordRecord`, `wordRecords`, `wordKeysMet`, `drillRecord`,
- * `drillRecords`, `rescuesOn`) and writes them through `countAnswer` and
- * `noteRescue`; core/merge.js and server/guard.mjs merge and check them
- * through this module's slices. #42 moved the readers here without changing
- * what any of them computes (decision 11: a pure move;
- * tests/wordknowledge-readers.test.js). Word choice behind the view is #45;
+ * `drillRecords`, `rescuesOn`) and writes the ledger through `noteRescue`;
+ * core/merge.js and server/guard.mjs merge and check them through this
+ * module's slices. Word choice behind the view is #45;
  * the rules built on the entries are #10 (learned words), #12 (hard words),
  * #17 and through them #13 and #16; the size warning is #44.
  *
@@ -78,8 +79,9 @@
  *
  * ---- the decisions (owner, 2026-11-24), and how they are kept ------------
  *
- *  1. ONE HISTORY PER WORD, keyed by `wordKey` ("lemma|class") as `S.words`
- *     is: the same lemma in another class is another word (CONTEXT.md).
+ *  1. ONE HISTORY PER WORD, keyed by `wordKey` ("lemma|class"): the same
+ *     lemma in another class is another word (CONTEXT.md). Since #132 it is
+ *     the only one: word health and the rest read it too.
  *
  *  2. ONE ENTRY PER QUESTION PER WORD, by the verdict the pupil sees. A
  *     10-box inflection table is one entry, right only if the table was.
@@ -104,9 +106,9 @@
  *
  *  6. RESET ON UPGRADE. Saved progress older than RESET_BEFORE (the
  *     STATE_VERSION this module arrived in, core/slices.js) starts word
- *     knowledge empty, and `S.words` loses its short history `h` (see
- *     `wordsSlice` at the end of this file), so both start on the same day. XP,
- *     badges, levels and everything else are kept.
+ *     knowledge empty. XP, badges, levels and everything else are kept.
+ *     (#132, owner: the old `S.words` is dropped, not converted — it never
+ *     said which question an answer came from; only test accounts had it.)
  *
  *  7. WHAT COUNTS. Duels and live rounds count: an answer is an answer.
  *     Only a FIRST try is an entry; a second try (core/answer.js
@@ -116,8 +118,9 @@
  *     answer judged neither right nor wrong: it never counts toward learned
  *     or hard, nor in `c`/`w`.
  *
- *  8. ONE PLACE RECORDS: core/answer.js `settle` calls `noteWords` once per
- *     answered question, after the effects are written. Builders stay pure;
+ *  8. ONE PLACE RECORDS: core/answer.js `settle` calls `afterAnswer` (which
+ *     calls `noteWords`) once per answered question, after the effects are
+ *     written. Builders stay pure;
  *     a new question type is recorded without remembering to.
  *
  *  9. THE SLICE (core/slices.js, issue #49): `wordKnowledgeSlice` below —
@@ -144,7 +147,8 @@
  * lists are put together without counting twice what both hold.
  */
 
-import { CATALOGUE_IDS, isRecall } from "./catalogue.js";
+import { CATALOGUE_IDS, isRecall, catalogueEntry } from "./catalogue.js";
+import { queueWord } from "./review.js";
 import { add, num, obj, n, DAY, keys, later, counters, dayStr, isObj, pairs } from "./slicerules.js";
 import { hardReach, levelRecord } from "./difficulty.js";
 
@@ -173,11 +177,11 @@ const OUTCOMES = new Set([RIGHT, WRONG, SEEN]);
 export const ENTRIES_MAX = Infinity;
 
 /** Saved progress older than this STATE_VERSION starts word knowledge empty
-    and `S.words` without its short history (decision 6). core/slices.js
+    (decision 6). core/slices.js
     STATE_VERSION is at least this; tests/wordknowledge.test.js holds it. */
 export const RESET_BEFORE = 12;
 
-/** The most words the server keeps, here and in the word records. */
+/** The most words the server keeps. */
 export const WORDS_MAX = 30000;
 
 /** How many outcomes a word record remembers (`h`), for word health
@@ -373,8 +377,8 @@ export const isJudged = (entry) => !!entry && (entry.outcome === RIGHT || entry.
  * reason cannot drift from the rule.
  *
  *   word health   new · weak · shaky · ok · strong: core/wordhealth.js
- *                 `statusOf`, from the word records, not the entries, on
- *                 purpose (#42, decision 1)
+ *                 `statusOf`, from the word record (`wordRecord`), which is
+ *                 read off the entries (#132)
  *   in learning   learning · learned · put-back: `learningStatus` below,
  *                 from `S.learning` (#12)
  *   learned       learning · learned: `learnedRule` below (#16), from the
@@ -852,6 +856,43 @@ export function noteHard(S, made, today, cardsDone = () => 0) {
   return out;
 }
 
+/* ---------- after an answer: the one call (#132) ---------------------------- */
+
+/**
+ * Everything word knowledge does with one answered question, in its order:
+ * the entries (`noteWords`), the learned rule (`noteLearned`, #16: a word
+ * that has earned it leaves the six and joins the review queue, asked in the
+ * recall type it was last right in), and the hard rule (`noteHard`, #17).
+ * core/answer.js `settle` calls this once per answered question and nothing
+ * else of this module's writing, so the order cannot be got wrong by a caller.
+ *
+ * What the screen needs is handed back: the words met for the first time
+ * (`met`, the day's and the session's new words), the words just learned,
+ * and the words that just became hard — what to offer for them ("Þrjár í
+ * röð") is the screen's to decide (control/drill.js).
+ *
+ * @param {State} S
+ * @param {Task} task
+ * @param {Pick<Judgement, "ok"|"effects"|"finish"> & {retry?: boolean, pending?: Judgement["pending"]}} j
+ * @param {DayKey} today
+ * @param {{ cardsDone?: (word: string) => number }} [opts]  how many times a word's Orðakort has been done
+ * @returns {{ made: {word: string, type: string, outcome: string}[], met: number,
+ *             learned: {word: string, recallType: ?string}[],
+ *             hard: {word: string, times: number, action: "streak"|"learning", why: string}[] }}
+ */
+export function afterAnswer(S, task, j, today, { cardsDone = () => 0 } = {}) {
+  const had = new Set(wordKeysMet(S));
+  const made = noteWords(S, task, j, today);
+  const met = new Set(made.map((m) => m.word).filter((w) => !had.has(w))).size;
+  const learned = noteLearned(S, today);
+  for (const { word, recallType } of learned) {
+    if (!recallType) continue;
+    queueWord(S, { w: word, t: recallType, sk: (catalogueEntry(recallType) || {}).skill || null }, today);
+  }
+  const hard = noteHard(S, made, today, cardsDone);
+  return { made, met, learned, hard };
+}
+
 /**
  * The words that would enter next, in the order they would: see CHOOSING
  * above. Pure. `lex` is the pupil's lexicon (core/lexicon.js).
@@ -923,44 +964,50 @@ export function fillLearning(S, lex, { level, today, ready = () => true }) {
  * the saved record itself, as the modules that read them always had it: a
  * reader must not change it. */
 
-/** @type {(S: any) => Record<string, WordStat>} */
-const recordsOf = (S) => (S && S.words) || {};
 /** @type {(S: any) => Record<string, DrillRecord>} */
 const ledgerOf = (S) => (S && S.drills) || {};
 
-/** A word's record {c, w, h}, or undefined for a word never answered.
+/* ---------- the word records, worked out from the entries (#132) ----------
+ *
+ * Word health, the collection, the ease of a question and word choice read a
+ * word as a record {c, w, h}: right and wrong answers, and the last dozen
+ * outcomes, oldest first ("1" right, "0" wrong). Until #132 that was a second
+ * history, `S.words`, counted record by record (a table counted every box).
+ * Now it is read off the word's entries: one per question (decision 2), "seen"
+ * in neither count nor `h`. A word with a history is a word the pupil has met. */
+
+/** The record of one history. @param {WordHistory} hist @returns {WordStat} */
+function recordOf(hist) {
+  let h = "";
+  for (let k = hist.e.length - 1; k >= 0 && h.length < RECENT_KEEP; k--) {
+    const o = hist.e[k][2];
+    if (o === RIGHT) h = "1" + h; else if (o === WRONG) h = "0" + h;
+  }
+  return h ? { c: num(hist.c), w: num(hist.w), h } : { c: num(hist.c), w: num(hist.w) };
+}
+
+/** A word's record {c, w, h}, or undefined for a word never met.
     @param {State} S @param {string} word  a `wordKey` @returns {WordStat | undefined} */
-export const wordRecord = (S, word) => recordsOf(S)[word];
+export const wordRecord = (S, word) => {
+  const hist = bookOf(S)[word];
+  return hist && Array.isArray(hist.e) ? recordOf(hist) : undefined;
+};
 
 /** Every word record, as [word, record] pairs in the saved order.
     @param {State} S @returns {[string, WordStat][]} */
-export const wordRecords = (S) => Object.entries(recordsOf(S));
+export const wordRecords = (S) => Object.entries(bookOf(S))
+  .filter(([, hist]) => hist && Array.isArray(hist.e)).map(([k, hist]) => [k, recordOf(hist)]);
 
-/** Every word with a record: the words this pupil has met.
+/** Every word with a history: the words this pupil has met.
     @param {State} S @returns {string[]} */
-export const wordKeysMet = (S) => Object.keys(recordsOf(S));
+export const wordKeysMet = (S) => Object.keys(bookOf(S));
 
-/** Append one outcome to a word record's short history. Changes `rec`.
+/** Append one outcome to a record's short history (for a record built by
+    hand, as a test builds one). Changes `rec`.
     @param {Partial<WordStat>} rec @param {boolean} ok */
 export function pushHistory(rec, ok) {
   rec.h = ((rec.h || "") + (ok ? "1" : "0")).slice(-RECENT_KEEP);
   return rec;
-}
-
-/**
- * Count one record of an answer (core/state.js `record`): right or wrong for
- * the word, and — when it `counts` — one more outcome in its short history
- * (the meaning question is not an outcome). Changes the word records.
- * @param {State} S @param {string} word @param {boolean} ok @param {boolean} counts
- * @returns {boolean} whether this was the first record of the word
- */
-export function countAnswer(S, word, ok, counts) {
-  const words = recordsOf(S);
-  const first = !words[word];
-  const w = (words[word] ||= { c: 0, w: 0 });
-  if (ok) w.c++; else w.w++;
-  if (counts) pushHistory(w, ok);
-  return first;
 }
 
 /** A word's rescue record {p, t, f, last, at}, or undefined for a word
@@ -1194,82 +1241,11 @@ export const learningSlice = {
   ownText: false,
 };
 
-/* ---------- the slices of the word records (issues #50, #42) ---------------
- * The word records and the rescue ledger as slices of the saved state
- * (core/slices.js), so core/merge.js and server/guard.mjs merge and check
- * them through this module. Moved here unchanged from core/wordhealth.js
- * (#42), where #50 had put them. */
-
-/* Word classes a per-word key may legitimately carry. This is the lexicon's
-   own set; anything else is a key nothing can look up. */
-const WORD_CLASSES = new Set([
-  "kk", "kvk", "hk", "lo", "so", "fn", "pfn", "gr", "to", "rt",
-  "ao", "fs", "st", "uh", "nhm",
-]);
-
-/**
- * Drop per-word keys that no lookup can resolve: older builds filed nouns
- * under Greynir's short code (`vindur|no`), a class the lexicon does not know.
- * Removed rather than repaired (the gender is not in the key); only the ease
- * history is lost.
- */
-function cleanWordKeys(words) {
-  const out = {};
-  for (const [k, v] of Object.entries(words || {})) {
-    const cls = String(k).split("|")[1];
-    if (cls && !WORD_CLASSES.has(cls)) continue;
-    out[k] = v;
-  }
-  return out;
-}
-
-/* Issue #8, decision 6: progress saved before word knowledge
-   (core/wordknowledge.js) existed loses each word's short history `h`, so
-   that word health and word knowledge start on the same day. The counts
-   `c`/`w` stay: they are the collection, the ease and the leaderboard's
-   Orðaforði. */
-function withoutHistory(words) {
-  const out = {};
-  for (const [k, v] of Object.entries(words)) {
-    if (v && typeof v === "object" && !Array.isArray(v)) { const { h: _, ...rest } = v; out[k] = rest; }
-    else out[k] = v;
-  }
-  return out;
-}
-
-/** The word records, saved as `words`: per word key ("hestur|kk") right, wrong and the last dozen
-    outcomes, {c, w, h}. @type {Slice} */
-export const wordsSlice = {
-  key: "words",
-  blank: () => ({}),
-  migrate: (raw, whole) => (num(obj(whole).v) < RESET_BEFORE
-    ? withoutHistory(cleanWordKeys(raw)) : cleanWordKeys(raw)),
-  merge(B, L, R) {
-    const out = {};
-    for (const k of keys(L, R)) {
-      const l = obj(L)[k], r = obj(R)[k];
-      out[k] = !l ? r : !r && !obj(B)[k] ? l : counters(obj(B)[k], l, r, ["c", "w"]);
-      /* A word's last dozen outcomes (`h`) follow whichever device answered it
-         since `base`; a device that did not touch the word must not put its
-         older history over the other's (found by tests/state-property.test.js). */
-      const b = obj(B)[k];
-      if (l && r && b && typeof r.h === "string"
-          && num(l.c) + num(l.w) === num(b.c) + num(b.w)) out[k].h = r.h;
-    }
-    return out;
-  },
-  clean(value) {
-    const out = {};
-    for (const [k, v] of pairs(value, WORDS_MAX)) {
-      if (!isObj(v)) continue;
-      out[k] = { c: n(v.c), w: n(v.w) };
-      /* A word's last dozen outcomes (v6.6): ones and zeros and nothing else. */
-      if (typeof v.h === "string" && /^[01]{1,12}$/.test(v.h)) out[k].h = v.h;
-    }
-    return out;
-  },
-  ownText: false,
-};
+/* ---------- the slices of the rescue ledger (issues #50, #42) ---------------
+ * The rescue ledger as slices of the saved state (core/slices.js), so
+ * core/merge.js and server/guard.mjs merge and check it through this module.
+ * (The word records' own slice, `words`, went in #132: they are read off the
+ * entries now.) */
 
 /** The rescue ledger, saved as `drills`: per word {p: rescues, t: drills started and finished, f: drills
     endured without passing, last: date, at: the word's answer count when the

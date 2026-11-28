@@ -139,7 +139,6 @@ export interface State {
   bestLevel: number;
   days: Record<DayKey, DayRecord>;
   cells: Record<string, RightWrong>;
-  words: Record<string, WordStat>;
   skills: Record<SkillId, SkillStat>;
   badges: Record<string, any>;
   goal: number;

@@ -40,7 +40,8 @@ import { RENDER } from "../src/js/ui/render.js";
 import "../src/js/ui/render-more.js";
 import "../src/js/ui/hver.js";
 
-import { OWN_WORD_TYPES, giveWords } from "./learner.js";
+import { OWN_WORD_TYPES, giveWords, setWord } from "./learner.js";
+import { wordRecord } from "../src/js/core/wordknowledge.js";
 const lex = buildLexicon(DATA);
 
 /* ---------- pupils ------------------------------------------------------- */
@@ -630,7 +631,7 @@ test("a pupil with a history, a run and a day streak earns the old XP, type by t
     if (["table", "parse", "meaning", "villur", "smidja"].includes(t.type)) continue;
     /* Some history for this very cell and word, so all three buckets weigh in. */
     if (t.cell) pupil.S.cells[t.cell] = { c: 5, w: 2 };
-    if (t.word) pupil.S.words[t.word] = { c: 2, w: 4 };
+    if (t.word) setWord(pupil.S, t.word, { c: 2, w: 4 });
     const j = judge(t, rightResponse(t), pupil);
     assert.equal(j.xp, oldXp(pupil.S, t), `${t.typeId}: xp`);
     withHistory += j.xp;
@@ -684,7 +685,7 @@ test("a table: every cell's XP and the bonus are what recording cell by cell gav
       const a = seasonedPupil(), b = seasonedPupil();
       b.sess.startedAt = a.sess.startedAt;
       for (const p of [a, b]) {
-        p.S.words[t.word] = { c: 1, w: 3 };
+        setWord(p.S, t.word, { c: 1, w: 3 });
         /* The ninth answer of the day is in: this table is the tenth, and the
            day streak grows with its own tally — the bonus is multiplied by
            the streak as it stands AFTER that. */
@@ -709,9 +710,10 @@ test("a table: every cell's XP and the bonus are what recording cell by cell gav
       const { review: none, byType: noTypes, byNode: noNodes, wordKnowledge: noWords, ...was } = a.S;
       /* And word knowledge (issue #8, core/wordknowledge.js): ONE entry for
          the whole table, right only when every cell was. */
-      assert.deepEqual(noWords, {});
-      assert.deepEqual(wordKnowledge, { [t.word]: { c: j.ok ? 1 : 0, w: j.ok ? 0 : 1,
-        e: [[todayKey(), t.typeId, j.ok ? "r" : "w"]] } }, `${t.title}: word knowledge after a table`);
+      const before = setWord({}, t.word, { c: 1, w: 3 }).wordKnowledge[t.word];
+      assert.deepEqual(noWords, { [t.word]: before });
+      assert.deepEqual(wordKnowledge, { [t.word]: { c: before.c + (j.ok ? 1 : 0), w: before.w + (j.ok ? 0 : 1),
+        e: [...before.e, [todayKey(), t.typeId, j.ok ? "r" : "w"]] } }, `${t.title}: word knowledge after a table`);
       assert.deepEqual(none.items, []);
       /* And the answer by curriculum node, for the nodes that are one feature
          of their types (item 83, core/skillmap.js): at most one answer per
@@ -829,7 +831,9 @@ test("the bonus sentence: judged and settled by the same path", () => {
   assert.equal(S.xp, BONUS_XP);
   assert.equal(S.counters.meanings, 1);
   assert.equal(S.totalAnswers, 0);
-  assert.equal(S.words["hestur|kk"].c, 1);
+  /* Not an answer about the word: the bonus sentence makes no word entry
+     (core/wordknowledge.js decision 7), and a word's record is its entries (#132). */
+  assert.equal(wordRecord(S, "hestur|kk"), undefined);
   /* The same sentence does not earn twice. */
   assert.equal(judgeBonus(t, text, pupil).pending, true);
 });

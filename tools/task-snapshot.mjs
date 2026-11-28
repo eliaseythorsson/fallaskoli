@@ -96,6 +96,12 @@ async function take() {
   const T = await import(R + "/src/js/tasks/index.js");
   /* #12/#13: the words in learning. A tree from before #12 has none. */
   const WK = await import(R + "/src/js/core/wordknowledge.js");
+  /* A worn pupil's word: its counts, in the shape the tree reads (#132: a
+     word's record is its entries; before, `S.words`). */
+  const wordWith = (S, key, c, w) => {
+    if (!WK.afterAnswer) { S.words[key] = { c, w }; return; }
+    S.wordKnowledge[key] = { c, w, e: [...Array(c).fill(["2026-01-05", "fill", "r"]), ...Array(w).fill(["2026-01-05", "fill", "w"])] };
+  };
   const { seeded, duelTasks, DUEL_TOPICS } = DU;
   const lex = buildLexicon(DATA);
   const dlex = buildLexicon(DATA, { hide: new Set(DATA.blocked || []) });
@@ -132,7 +138,7 @@ async function take() {
     SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
     if (worn) {
       SKILL_IDS.forEach((id) => { S.skills[id].xp = skillNeed(1 + ri(7)); });
-      for (let k = 0; k < 400; k++) { const w = lex.all[ri(lex.all.length)]; S.words[ST.wordKey(w.o, w.c)] = { c: ri(7), w: ri(5) }; }
+      for (let k = 0; k < 400; k++) { const w = lex.all[ri(lex.all.length)]; wordWith(S, ST.wordKey(w.o, w.c), ri(7), ri(5)); }
       const marks = [];
       for (let k = 0; k < 60; k++) marks.push(...Object.keys(lex.all[ri(lex.all.length)].forms || {}));
       marks.forEach((m) => { if (g() < 0.5) S.cells[m] = { c: ri(6), w: ri(6) }; });

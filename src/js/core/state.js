@@ -17,7 +17,7 @@ import { overallLevel, skillLevel, easeOf } from "./progress.js";
 import { visitLevels } from "./difficulty.js";
 import { timeContext, mondayOf, weekKeys, isBreakWeek, prevKey } from "./calendar.js";
 import { checkDayEnd } from "./badges.js";
-import { wordRecord, countAnswer } from "./wordknowledge.js";
+import { wordRecord } from "./wordknowledge.js";
 import { blankSlices, migrateSlices, STATE_VERSION } from "./slices.js";
 import { cleanWeekGoal, WEEK_GOAL_DEFAULT, WEEK_GOAL_MIN, WEEK_GOAL_MAX } from "./days.js";
 import { masteryOf } from "./mastery.js";
@@ -320,6 +320,16 @@ export function easeFor(S, { cell, word, skill }) {
   return easeOf(buckets);
 }
 
+/** Words met for the first time by one answered question (core/answer.js
+    `settle`, from core/wordknowledge.js `afterAnswer`): the session's and the
+    day's new words. @param {State} S @param {Session} sess @param {number} met */
+export function noteNewWords(S, sess, met) {
+  if (!(met > 0)) return;
+  if (sess) sess.newWords = (sess.newWords || 0) + met;
+  const day = dayRec(S);
+  day.nw = (day.nw || 0) + met;
+}
+
 /**
  * Write one answer into the state. Single entry point, so every exercise
  * type updates the same counters in the same way.
@@ -350,14 +360,10 @@ export function record(S, sess, {
   if (tally) { S.totalAnswers++; if (ok) S.totalCorrect++; }
 
   if (cell) { const c = (S.cells[cell] ||= { c: 0, w: 0 }); ok ? c.c++ : c.w++; }
-  /* The word's record (core/wordknowledge.js `countAnswer`): right or wrong,
-     and the last dozen outcomes (`h`), so a word is judged on how it is going
-     now rather than on its whole life (core/wordhealth.js). An answer that
-     does not count — the meaning question — is not an outcome. */
-  if (word && countAnswer(S, word, ok, counts)) {
-    sess.newWords = (sess.newWords || 0) + 1;
-    day.nw = (day.nw || 0) + 1;
-  }
+  /* The word is not counted here: its record is its word entries, one per
+     question, written once the question is settled (core/wordknowledge.js
+     `afterAnswer`, #132), and the words met for the first time are counted
+     then (`noteNewWords`). */
 
   /* The multi-skill badges need to know which skills have had a *correct*
      answer, in the session and on the day record. Counted here, at the one place

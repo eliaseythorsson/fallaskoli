@@ -138,15 +138,15 @@ import { gradeForm, normalise, stripAccents, judge as judgeText } from "./gradin
 import { verdictOf, SLIP_XP, RETRY_XP } from "./leniency.js";
 import { diagnose } from "./diagnosis.js";
 import { computeXp, dayMult, easeOf } from "./progress.js";
-import { record, tallyAnswer, dayRec, dayStreak, todayKey, answerShape, wordKey } from "./state.js";
+import { record, tallyAnswer, dayRec, dayStreak, todayKey, answerShape, wordKey, noteNewWords } from "./state.js";
 import { bumpDiff, bandOf } from "./difficulty.js";
 import { noteTypeAnswer } from "./mastery.js";
 import { noteNodeAnswer, partsOf } from "./skillmap.js";
-import { noteReview, queueWord } from "./review.js";
+import { noteReview } from "./review.js";
 import { noteReviewsPassed } from "./mending.js";
-import { noteWords, noteLearned, noteHard } from "./wordknowledge.js";
+import { afterAnswer, wordRecord } from "./wordknowledge.js";
 import { cardOf } from "./wordcard.js";
-import { catalogueEntry, graderOf } from "./catalogue.js";
+import { graderOf } from "./catalogue.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Session} Session */
@@ -165,17 +165,21 @@ import { catalogueEntry, graderOf } from "./catalogue.js";
  * would the ease be after the records decided so far?" without writing them.
  *
  * A table is why the second half exists. Its cells were recorded one at a
- * time, and each record moved the word's and the skill's tallies, so the
+ * time, and each record moved the cell's and the skill's tallies, so the
  * fifth cell was worth a little less than the first. `note` keeps those
  * tallies beside the state instead of in it.
  */
 function historyOf(pupil) {
   const S = pupil && pupil.S;
-  const delta = { cells: {}, words: {}, skills: {} };
+  const delta = { cells: {}, skills: {} };
   const bucket = (kind, key) => {
     if (!key) return null;
-    const base = (S && S[kind] && S[kind][key]) || null;
-    const d = delta[kind][key];
+    /* A word's record is its entries (core/wordknowledge.js, #132): one per
+       question, written after the question is settled — so the boxes of a
+       table do not move it while the table is scored. */
+    const base = kind === "words" ? (S ? wordRecord(S, key) || null : null)
+      : (S && S[kind] && S[kind][key]) || null;
+    const d = delta[kind] && delta[kind][key];
     /* `easeFor` skips a bucket that does not exist; one with no answers in
        it weighs nothing (`mastery`: conf 0), so the two are the same. */
     if (!base && !d) return null;
@@ -199,7 +203,7 @@ function historyOf(pupil) {
     },
     /** One counted record, as `record()` will tally it. */
     note({ cell, word, skill, ok }) {
-      [["cells", cell], ["words", word], ["skills", skill]].forEach(([kind, key]) => {
+      [["cells", cell], ["skills", skill]].forEach(([kind, key]) => {
         if (!key) return;
         const d = (delta[kind][key] ||= { c: 0, w: 0 });
         ok ? d.c++ : d.w++;
@@ -1568,26 +1572,18 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      (core/mending.js). A duel's answers count too: a due entry answered
      right is a review passed wherever it happens. */
   noteReviewsPassed(S, review.passed.length + review.done.length, todayKey());
-  /* Word knowledge (core/wordknowledge.js, issue #8): one entry per word the
-     question was about. Here, once per answered question; a second try and
-     the bonus sentence returned above (no `finish`), so only a first try is
-     an entry. A duel's and a live round's answers count. */
-  const made = noteWords(S, task, j, todayKey());
-  /* The learned rule (#16, core/wordknowledge.js `noteLearned`): a word in
-     learning that has now earned it leaves the six and joins the review
-     queue, asked in the recall type it was last right in. Here, because the
-     entries just written are all the rule reads. The new word comes in at
-     the next session start, after its Orðakort (#15). */
-  const learned = noteLearned(S, todayKey());
-  for (const { word, recallType } of learned) {
-    if (!recallType) continue;
-    queueWord(S, { w: word, t: recallType, sk: (catalogueEntry(recallType) || {}).skill || null }, todayKey());
-  }
-  /* Hard words (#17, core/wordknowledge.js `noteHard`): a wrong answer that
-     makes a word hard. The second time and after, the word goes back to
-     the intensive phase here, its Orðakort owed again; the first time,
-     `hard` tells the screen to offer "Þrjár í röð" on it (control/drill.js). */
-  const hard = noteHard(S, made, todayKey(), (w) => { const c = cardOf(S, w); return c ? c.n : 0; });
+  /* Word knowledge (core/wordknowledge.js `afterAnswer`, #8, #132): one
+     entry per word the question was about, then the learned rule (a word
+     that has earned it joins the review queue; the new word comes in at the
+     next session start, after its Orðakort) and the hard rule (the second
+     time and after, the word goes back to the intensive phase; the first
+     time, `hard` tells the screen to offer "Þrjár í röð"). Here, once per
+     answered question; a second try and the bonus sentence returned above
+     (no `finish`), so only a first try is an entry. A duel's and a live
+     round's answers count. */
+  const { met, learned, hard } = afterAnswer(S, task, j, todayKey(),
+    { cardsDone: (w) => { const c = cardOf(S, w); return c ? c.n : 0; } });
+  noteNewWords(S, sess, met);
   /** @type {Record<string, any>} */
   const out = { ...j.finish, findings: j.findings, review };
   if (learned.length) out.learned = learned.map((x) => x.word);

@@ -24,6 +24,7 @@ import { SKILL_IDS } from "../src/js/core/skills.js";
 import { seeded } from "../src/js/core/duel.js";
 import { skillNeed } from "../src/js/core/progress.js";
 import { giveWords } from "./learner.js";
+import { noteWords } from "../src/js/core/wordknowledge.js";
 
 export const seedsOf = (n, base = 0) => Array.from({ length: n }, (_, k) => base + k + 1);
 
@@ -71,8 +72,11 @@ export function workOn(lex, S, seed, n) {
   const sess = newSession(S);
   for (let i = 0; i < n; i++) {
     const w = lex.nouns[ri(lex.nouns.length)];
+    const word = `${w.o}|${w.c}`, ok = g() < 0.65;
     record(S, sess, { skill: SKILL_IDS[ri(SKILL_IDS.length)], cell: CELLS[ri(CELLS.length)],
-      word: `${w.o}|${w.c}`, ok: g() < 0.65, xp: 5 + ri(10), counts: true });
+      word, ok, xp: 5 + ri(10), counts: true });
+    /* The word's history (#132: its record is its entries), as `settle` writes it. */
+    noteWords(S, { typeId: "fill", word }, { ok, finish: {}, effects: [{ do: "record", word, ok }] }, dkey(new Date()));
   }
   if (g() < 0.3) grantXp(S, 5 + ri(20));
   if (g() < 0.5) S.counters.meanings = (S.counters.meanings || 0) + 1 + ri(3);

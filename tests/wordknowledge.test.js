@@ -9,8 +9,8 @@
  *   3. duels and live rounds count; a second try and the bonus sentence do not;
  *      the meaning question is "seen, not judged";
  *   4. the type id is stored, recall is looked up in the catalogue;
- *   5. migrate: an older copy starts word knowledge empty and `S.words`
- *      without its short history; XP, badges and levels are kept;
+ *   5. migrate: an older copy starts word knowledge empty, and its old word
+ *      records (`S.words`) are not loaded (#132); XP, badges and levels are kept;
  *   6. merge (two devices answer about the same word) and the server's check;
  *   7. the pupil's export holds it and erasing the account removes it.
  */
@@ -34,7 +34,7 @@ import { duelTasks } from "../src/js/core/duel.js";
 import {
   noteWords, entriesFor, entriesOf, totalsOf, wordsWithHistory, isRecallEntry, isJudged,
   sanitiseWordKnowledge, mergeWordKnowledge, cleanWordKnowledge, wordKnowledgeSlice,
-  RIGHT, WRONG, SEEN, ENTRIES_MAX, RESET_BEFORE,
+  RIGHT, WRONG, SEEN, ENTRIES_MAX, RESET_BEFORE, wordRecord,
 } from "../src/js/core/wordknowledge.js";
 import { cleanState } from "../server/guard.mjs";
 import { createApp } from "../server/server.mjs";
@@ -273,7 +273,7 @@ test("STATE_VERSION was bumped for word knowledge", () => {
   assert.deepEqual(blankState().wordKnowledge, {});
 });
 
-test("an older copy: word records reset; XP, badges, levels and the rest kept", () => {
+test("an older copy: word knowledge reset, old word records dropped; XP, badges, levels and the rest kept", () => {
   const old = {
     v: 11, xp: 4200, bestLevel: 7,
     skills: { nafnord: { xp: 900, c: 80, w: 20, bestRun: 9 } },
@@ -287,8 +287,10 @@ test("an older copy: word records reset; XP, badges, levels and the rest kept", 
   const S = migrate(structuredClone(old));
   assert.equal(S.v, STATE_VERSION);
   assert.deepEqual(S.wordKnowledge, {}, "word knowledge starts empty");
-  assert.deepEqual(S.words, { "hestur|kk": { c: 5, w: 2 }, "fara|so": { c: 1, w: 0 } },
-    "the short history `h` is dropped, the counts are kept");
+  /* #132 (owner): the old word records are not loaded; a word's record is
+     its entries from now on. */
+  assert.equal("words" in S, false, "the old word records are dropped");
+  assert.equal(wordRecord(S, "hestur|kk"), undefined);
   assert.equal(S.xp, 4200);
   assert.equal(S.bestLevel, 7);
   assert.deepEqual(S.skills.nafnord, old.skills.nafnord);
@@ -302,15 +304,14 @@ test("an older copy: word records reset; XP, badges, levels and the rest kept", 
   answer(ctx, t, rightResponse(t));
   const again = migrate(structuredClone(S));
   assert.deepEqual(again.wordKnowledge, S.wordKnowledge);
-  assert.deepEqual(again.words, S.words);
-  assert.ok(again.words[t.word].h, "a new answer's short history is kept on the next load");
+  assert.ok(wordRecord(again, t.word).h, "a new answer's short history is kept on the next load");
 });
 
 test("a copy with no version at all is an old copy", () => {
   const S = migrate({ xp: 10, words: { "hestur|kk": { c: 1, w: 0, h: "1" } },
     wordKnowledge: { "hestur|kk": { c: 1, w: 0, e: [["2026-11-01", "fill", "r"]] } } });
   assert.deepEqual(S.wordKnowledge, {});
-  assert.deepEqual(S.words, { "hestur|kk": { c: 1, w: 0 } });
+  assert.equal("words" in S, false);
 });
 
 test("migrate rebuilds a current copy entry by entry, and never throws", () => {

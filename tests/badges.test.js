@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { BADGES, checkBadges, noteAccidents } from "../src/js/core/badges.js";
 import { SKILLS, SKILL_IDS } from "../src/js/core/skills.js";
 import { blankState, newSession, record, badgeContext } from "../src/js/core/state.js";
+import { setWord } from "./learner.js";
 
 test("there are many badges and every id is unique", () => {
   assert.ok(BADGES.length >= 100, `only ${BADGES.length} badges`);
@@ -193,13 +194,13 @@ test("one word in all four cases: right answers only, and never from a whole tab
 test("the goldfish: the first miss on a word that had gone right five times", () => {
   const S = blankState(), sess = newSession(S);
   const cur = { word: "hestur|kk", cell: "NFET", changes: 2 };
-  S.words["hestur|kk"] = { c: 5, w: 1 };
+  setWord(S, "hestur|kk", { c: 5, w: 1 });
   assert.deepEqual(noteAccidents(S, sess, cur, { correct: false }), { goldfish: true, pickChanges: 2 });
-  S.words["hestur|kk"] = { c: 4, w: 1 };
+  setWord(S, "hestur|kk", { c: 4, w: 1 });
   assert.equal(noteAccidents(S, sess, cur, { correct: false }).goldfish, false, "four right is not enough");
-  S.words["hestur|kk"] = { c: 9, w: 2 };
+  setWord(S, "hestur|kk", { c: 9, w: 2 });
   assert.equal(noteAccidents(S, sess, cur, { correct: false }).goldfish, false, "not the first miss");
-  S.words["hestur|kk"] = { c: 5, w: 1 };
+  setWord(S, "hestur|kk", { c: 5, w: 1 });
   assert.equal(noteAccidents(S, sess, cur, { correct: true }).goldfish, false, "a right answer");
   assert.equal(noteAccidents(S, sess, { cell: "NFET" }, { correct: false }).goldfish, false, "no word");
   assert.deepEqual(noteAccidents(S, sess, null, { correct: null }), { goldfish: false, pickChanges: 0 });

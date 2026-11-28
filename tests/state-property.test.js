@@ -24,6 +24,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { wordRecord, wordRecords } from "../src/js/core/wordknowledge.js";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { mergeStates } from "../src/js/core/merge.js";
@@ -48,7 +49,7 @@ function twoDevices(seed) {
 function sums(S) {
   const o = { xp: S.xp, answers: S.totalAnswers, correct: S.totalCorrect };
   for (const [k, d] of Object.entries(S.days)) { o[`day ${k} a`] = d.a; o[`day ${k} c`] = d.c; o[`day ${k} xp`] = d.xp; }
-  for (const [k, w] of Object.entries(S.words)) { o[`word ${k} c`] = w.c; o[`word ${k} w`] = w.w; }
+  for (const [k, w] of wordRecords(S)) { o[`word ${k} c`] = w.c; o[`word ${k} w`] = w.w; }
   for (const [k, w] of Object.entries(S.cells)) { o[`cell ${k} c`] = w.c; o[`cell ${k} w`] = w.w; }
   for (const [k, w] of Object.entries(S.skills)) { o[`skill ${k} xp`] = w.xp; o[`skill ${k} c`] = w.c; o[`skill ${k} w`] = w.w; }
   return o;
@@ -64,7 +65,6 @@ const expected = (base, a, b) => {
 const chosen = (S) => {
   const o = copy(S);
   delete o.run;                                  // this device's streak of right answers
-  Object.values(o.words).forEach((w) => { delete w.h; });   // a word's last dozen, whichever side answered last
   return o;
 };
 
@@ -86,7 +86,7 @@ test("merge: a device with nothing new takes the other state whole, so a second 
     assert.equal(canon(chosen(mergeStates(base, base, b))), canon(chosen(b)), `seed ${seed}: this device had nothing new`);
     /* a word this device did not answer keeps the other device's last dozen */
     const m = mergeStates(base, base, b);
-    for (const [k, w] of Object.entries(b.words)) assert.equal(m.words[k].h, w.h, `seed ${seed}: ${k}`);
+    for (const [k, w] of wordRecords(b)) assert.equal(wordRecord(m, k).h, w.h, `seed ${seed}: ${k}`);
     const M = mergeStates(base, a, b);
     assert.equal(canon(mergeStates(M, M, M)), canon(M), `seed ${seed}: merging a merged state with itself`);
     assert.equal(canon(mergeStates(M, M, null)), canon(M));

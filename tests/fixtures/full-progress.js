@@ -43,11 +43,6 @@ export function fullProgress() {
       "GM-FH-NT-1P-ET": { c: 2, w: 3 },
       "ÞGFFT": { c: 7, w: 2 },
     },
-    words: {
-      "sætur|lo": { c: 1, w: 0, h: "1" },
-      "piltur|kk": { c: 1, w: 1, h: "01" },
-      "hugsa|so": { c: 1, w: 4, h: "00010" },
-    },
     skills: {
       nafnord: skill(352, 28, 21, 3), lysingarord: skill(118, 8, 3, 2), sagnord: skill(140, 12, 9, 4),
       fornofn: skill(40, 4, 1, 3), toluord: skill(16, 2, 0, 2), obeygjanleg: skill(24, 3, 1, 2),

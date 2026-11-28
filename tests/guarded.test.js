@@ -6,7 +6,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createClock, IDLE_MS, MAX_PER_ANSWER, fmtDuration } from "../src/js/core/timing.js";
 import { scorecard, rank, METRICS } from "../src/js/core/leaderboard.js";
-import { blankState, record, newSession } from "../src/js/core/state.js";
+import { blankState, record, newSession, noteNewWords, todayKey } from "../src/js/core/state.js";
+import { afterAnswer } from "../src/js/core/wordknowledge.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { readMark } from "../src/js/core/marks.js";
 import { glossify, abbr, markHTML, ABBR, term } from "../src/js/core/glossary.js";
@@ -124,14 +125,21 @@ test("fmtDuration reads as human language", () => {
 
 /* ---------- the day record holds time and new words --------------------- */
 
-test("record writes time and new words into the day record", () => {
+test("record writes time; a word met for the first time is a new word of the day", () => {
   const S = blankState();
   const sess = newSession(S);
+  /* #132: new words are counted from word knowledge, once a question is
+     settled (core/wordknowledge.js `afterAnswer`, core/state.js `noteNewWords`). */
+  const answer = () => afterAnswer(S, { typeId: "fill", word: "hestur|kk" },
+    { ok: true, finish: {}, effects: [{ do: "record", word: "hestur|kk", ok: true }] }, todayKey()).met;
   record(S, sess, { skill: "nafnord", word: "hestur|kk", ok: true, xp: 5, ms: 4000 });
+  noteNewWords(S, sess, answer());
   const day = Object.values(S.days)[0];
   assert.strictEqual(day.ms, 4000);
   assert.strictEqual(day.nw, 1, "the first time on a word should count as a new word");
+  assert.strictEqual(sess.newWords, 1);
   record(S, sess, { skill: "nafnord", word: "hestur|kk", ok: true, xp: 5, ms: 1000 });
+  noteNewWords(S, sess, answer());
   assert.strictEqual(day.ms, 5000);
   assert.strictEqual(day.nw, 1, "the same word again is not new");
 });

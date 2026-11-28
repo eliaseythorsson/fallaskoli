@@ -31,7 +31,7 @@ import { pickTargeted } from "../src/js/core/diagnosis.js";
 import { wordsOf } from "../src/js/core/wordknowledge.js";
 import { TASKS, typeById, nextTask, buildTask, drillTask, DRILL_PLAN, makeView, withView, applyEffects, FX }
   from "../src/js/tasks/index.js";
-import { giveWords } from "./learner.js";
+import { giveWords, setWord } from "./learner.js";
 import { STEP3_FROM } from "../src/js/tasks/frasogn.js";
 import { UNLOCKED_BY_THYNGD as UNLOCKED } from "../src/js/core/placement.js";
 
@@ -65,7 +65,7 @@ function pupil(band, seed = 1) {
   SKILL_IDS.forEach((id) => { S.enabled[id] = true; S.skills[id].xp = skillNeed(1 + ri(6)); });
   for (let k = 0; k < 300; k++) {
     const w = lex.all[ri(lex.all.length)];
-    S.words[wordKey(w.o, w.c)] = { c: ri(7), w: ri(5) };
+    setWord(S, wordKey(w.o, w.c), { c: ri(7), w: ri(5) });
     if (k < 40) Object.keys(w.forms || {}).forEach((m) => { S.cells[m] = { c: ri(6), w: ri(6) }; });
   }
   const sess = newSession(S);

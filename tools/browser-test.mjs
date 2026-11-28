@@ -1448,7 +1448,7 @@ ok(mine.offer === "Kynnast nýju orði", `Orðin mín does not offer the next wo
 ok(!/DLD|málþroska/i.test(mine.text), "the word pane names DLD");
 
 const shownWords = await page.$$eval(".chip.word", (els) => els.map((e) => e.textContent.trim()));
-const knownWords = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.words).length);
+const knownWords = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.wordKnowledge || {}).length);
 ok(shownWords.length <= knownWords,
   `${shownWords.length} words shown but only ${knownWords} met — unseen words are leaking out`);
 
@@ -1866,8 +1866,12 @@ await page.setViewport({ width: 1100, height: 900 });
   const seeded = await page.evaluate(() => {
     const A = window.FALLASKOLI;
     A.drill = null; A.drillOffer = null; A.drillDone = null;
-    A.S.words["hestur|kk"] = { c: 1, w: 6, h: "0001000" };
-    A.S.words["kona|kvk"] = { c: 0, w: 8, h: "00000000" };
+    /* A word's record is its entries (#132): a month between misses, so
+       neither word is a hard word as well as a weak one. */
+    const entries = (h) => [...h].map((x, k) => [`2026-0${1 + (k % 9)}-0${1 + (k % 9)}`, "fill", x === "1" ? "r" : "w"])
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    A.S.wordKnowledge["hestur|kk"] = { c: 1, w: 6, e: entries("0001000") };
+    A.S.wordKnowledge["kona|kvk"] = { c: 0, w: 8, e: entries("00000000") };
     delete (A.S.drills || {})["hestur|kk"];
     return { xp: A.S.xp };
   });

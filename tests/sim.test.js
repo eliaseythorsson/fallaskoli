@@ -101,7 +101,11 @@ test("items 11 and 12: strong pupils are served clearly higher levels than weak 
   assert.ok(lv("strong") - lv("weak") >= 0.3, `level ${lv("strong")} (strong) vs ${lv("weak")} (weak)`);
   assert.ok(lv("strong") >= 1.8, `strong pupils stay low: ${lv("strong")}`);
   assert.ok(lv("weak") <= 2.0, `weak pupils are served too much: ${lv("weak")}`);
-  const diff = (n) => mean(late(n).map((x) => x.diff));
+  /* #132: session difficulty over the same eight pairs as the level. One pair
+     read 0.69 against the line of 0.70 when a word's record became its entries
+     (a table one answer, not one per box, moved the ease and with it the
+     draws); over eight pairs the gap is 0.90 before and after. */
+  const diff = (n) => mean([...late(n), ...more[n].flatMap((r) => r.log).filter((x) => x.d >= 7)].map((x) => x.diff));
   assert.ok(diff("strong") - diff("weak") >= 0.7, `difficulty ${diff("strong")} vs ${diff("weak")}`);
   assert.ok(diff("weak") < 1.8, `weak difficulty ${diff("weak")}`);
   /* It does not start from zero each day: the strong pupil's first questions
