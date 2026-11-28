@@ -30,7 +30,7 @@ function ctx(diff = 2) {
   Object.keys(sess.diff).forEach((k) => { sess.diff[k] = diff; });
   const all = {};
   SKILL_IDS.forEach((id) => { all[id] = true; });
-  return { lex, S, sess, forcedNoun: null, run: {},
+  return { lex, S, sess, run: {},
     policy: createPolicy(null, { skills: all, types: {}, levels: {}, attrs: {}, safeVocab: null }) };
 }
 const words = (t) => t.toLowerCase().match(/___|[\p{L}]+/gu);

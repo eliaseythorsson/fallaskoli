@@ -33,7 +33,7 @@ function run(mutate, n = 900) {
   /* Every skill on, so that only what the test switches off is off. */
   SKILLS.forEach((s) => { S.enabled[s.id] = true; });
   mutate(S);
-  const ctx = { lex, S, sess: newSession(S), forcedNoun: null };
+  const ctx = { lex, S, sess: newSession(S) };
   const out = [];
   for (let i = 0; i < n; i++) {
     const t = ask(ctx);
@@ -224,7 +224,7 @@ test("the ceiling wins over the child's switches, in real questions", () => {
 test("an impossible policy produces no question rather than a wrong one", () => {
   const S = blankState();
   SKILLS.forEach((s) => { S.enabled[s.id] = false; });
-  const ctx = { lex, S, sess: newSession(S), forcedNoun: null };
+  const ctx = { lex, S, sess: newSession(S) };
   assert.equal(ask(ctx), null);
 });
 

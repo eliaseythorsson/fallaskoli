@@ -175,7 +175,7 @@ test("what a question tests, and what a session aimed at a pattern draws from", 
   assert.deepEqual(huntPreferFor(["thf_thgf", "kyn_samraemi", "v2"]), ["fall", "samræmi"]);
 });
 
-const ctxFor = (S) => ({ lex, S, sess: newSession(S), forcedNoun: null });
+const ctxFor = (S) => ({ lex, S, sess: newSession(S) });
 
 test("a session on one skill draws only that skill's questions", () => {
   const S = blankState();

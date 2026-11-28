@@ -9,16 +9,15 @@ const { DATA } = await import(R + "/data/data_bundle.js");
 const { buildLexicon } = await import(R + "/src/js/core/lexicon.js");
 const ST = await import(R + "/src/js/core/state.js");
 const { SKILL_IDS, SKILLS } = await import(R + "/src/js/core/skills.js");
-const { TASKS, nextTask, makeView, withView, applyEffects, planOpening, nextOpening, scheduleReask, nextReask } = await import(R + "/src/js/tasks/index.js");
+const { TASKS, applyEffects, planOpening, scheduleReask, nextQuestion } = await import(R + "/src/js/tasks/index.js");
+const RUN = await import(R + "/src/js/core/run.js");
 const RV = await import(R + "/src/js/core/review.js");
 const WK = await import(R + "/src/js/core/wordknowledge.js");
-const { narrowPolicy } = await import(R + "/src/js/core/policy.js");
 const DG = await import(R + "/src/js/core/diagnosis.js");
 const PR = await import(R + "/src/js/core/progress.js");
 const AN = await import(R + "/src/js/core/answer.js");
 const { RETRY_XP } = await import(R + "/src/js/core/leniency.js");
 const DF = await import(R + "/src/js/core/difficulty.js");
-const { maxOf } = await import(R + "/src/js/core/mix.js");
 const lex = buildLexicon(DATA);
 
 // seeded rng for the learner; the builders are handed Math.random, as in app.js
@@ -43,7 +42,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
   /* `setup(S)`: the pupil's own choices before the first day, e.g. question
      types switched off (tests/wordknowledge-readers.test.js). */
   if (setup) setup(S);
-  const app = { lex, S, sess: null, forcedNoun: null, policy: null, mix: null, run: null, huntPrefer: null };
+  const app = { lex, S, sess: null, policy: null };
   const log = []; const dayXp = []; const lvlByDay = [];
   const cellN = {}; // exposures per cell -> learning
   let nulls = 0, ms = 0;
@@ -54,32 +53,21 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
     /* `activeDays(d)` false: the pupil does not turn up (a weekend, a cold). */
     const sessions = !activeDays || activeDays(d) ? perDay : 0;
     for (let r = 0; r < sessions; r++) {
-      const run = { topic, n: size, i: 0, items: [], focus: null, review: [], reask: [] };
-      app.run = run;
       // as app.startRun: six words in learning (#12), preferred in ordinary practice (#13)
       WK.fillLearning(S, lex, { level: WK.learningLevel(S), today: ST.todayKey() });
-      // as app.startRun: the session opens with up to three due reviews (core/review.js)
-      const skillsOnly = () => narrowPolicy(ST.effectivePolicy(S), { skills: SKILL_IDS.includes(topic) ? [topic] : null, types: null });
-      if (review) run.review = planOpening(S, ST.todayKey(), size, skillsOnly(), null);
+      // as app.startRun: the record, opening with up to three due reviews (core/review.js)
+      // `review: false`: no review queue at all, for a before/after comparison (tests/sim.test.js)
+      let run = RUN.newRun(S, topic, size, null, review ? {} : { review: false }, null,
+        (x) => planOpening(S, ST.todayKey(), x.n, RUN.reviewPolicy(S, x), x.focus), Date.now());
       for (let i = 0; i < size; i++) {
-        const P = ST.effectivePolicy(S);
-        app.policy = narrowPolicy(P, { skills: SKILL_IDS.includes(topic) ? [topic] : null, types: null });
         // as app.next: the ranges each skill's level may move in (v6.13), from the whole policy
-        if (DF.applyRanges) DF.applyRanges(app.sess, DF.levelRanges(P, TASKS, lex.sentences));
-        const ids = DG.activePatterns(S, 3).map((p) => p.id);
-        const counts = {}; run.items.forEach((it) => { counts[it.type] = (counts[it.type] || 0) + 1; });
-        if (app.forcedNoun && (counts.fill || 0) + 1 > maxOf("fill", size)) app.forcedNoun = null;
+        if (DF.applyRanges) DF.applyRanges(app.sess, DF.levelRanges(ST.effectivePolicy(S), TASKS, lex.sentences));
         const t0 = performance.now();
-        // as app.pickTask: pure builders, the effects of the one question that is shown
-        const view = makeView({ S, sess: app.sess, policy: app.policy, forcedNoun: app.forcedNoun,
-          mix: { n: size, counts }, inRun: true, huntPrefer: DG.huntPreferFor(ids), learning: WK.wordsInLearning(S) });
-        const effects = new Map();
-        const build = () => { const b = nextTask(lex, view, appRng); if (!b) return null; effects.set(b.task, b.effects); return b.task; };
-        // as app.pickTask: a due review first, then a noun whose turn has come, then the rest
-        const rv = withView(view, { policy: skillsOnly(), mix: null, learning: null });
-        const due = review ? (nextOpening(lex, rv, appRng, run) || nextReask(lex, rv, appRng, run, (counts.fill || 0) + 1 <= maxOf("fill", size))) : null;
-        const t = due ? due.task : app.forcedNoun ? build() : DG.pickTargeted(build, ids, { p: 0.4, tries: 5, rnd: appRng });
-        if (t) applyEffects(app, due ? due.effects : effects.get(t));
+        // the session's real chooser (tasks/session.js, #124), as control/session.js calls it
+        const q = nextQuestion({ lex, S, sess: app.sess, run, rng: appRng });
+        run = q.run; app.policy = q.policy;
+        const t = q.task;
+        if (t) applyEffects(app, q.effects);
         ms += performance.now() - t0;
         if (!t) { nulls++; break; }
         // answer model
@@ -101,7 +89,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
           findings = j.findings || [];
           const ch0 = DG.chancesIn(t);
           if (!ok && judged && !findings.length && ch0.length) findings = [{ p: ch0[Math.floor(rnd() * ch0.length)] }];
-          if (!ok && t.type === "fill" && !t.noRepeat) { if (review) scheduleReask(run, t, appRng); else app.forcedNoun = t.n; }
+          if (!ok && review) scheduleReask(run, t, appRng);
         } else {
         ok = judged ? rnd() < p : true;
         const ease = ST.easeFor ? ST.easeFor(S, { cell: t.cell, word: t.word, skill: t.skill }) : 0.5;
@@ -118,9 +106,8 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
         if (rewards && !ok && judged && AN.RETRY_TYPES[t.type] && AN.RETRY_TYPES[t.type](t) && rnd() < 0.7 && rnd() < Math.min(0.9, p + 0.25))
           ST.grantXp(S, Math.max(1, Math.round(full * RETRY_XP)));
         DF.bumpDiff(app.sess, S, t.skill, ok);
-        // v6.13: the noun comes back 3–5 questions on (tasks/review.js), not at once;
-        // `review: false` keeps the old rule, for a before/after comparison
-        if (!ok && t.type === "fill" && !t.noRepeat) { if (review) scheduleReask(run, t, appRng); else app.forcedNoun = t.n; }
+        // v6.13: the noun comes back 3–5 questions on (tasks/review.js)
+        if (!ok && review) scheduleReask(run, t, appRng);
         // as core/answer.js `settle`: the answer goes to the review queue. A table that
         // went wrong is given its first cell as the one missed.
         if (review && judged) {

@@ -146,7 +146,7 @@ test("building the three changes nothing; showing one applies its effects", () =
   const three = streakTasks(lex, view(pp), seeded(5), "ef", { typeId: "fill" });
   assert.ok(three);
   assert.equal(JSON.stringify(pp.S) + JSON.stringify(pp.sess), before);
-  const ctx = { ...pp, forcedNoun: null };
+  const ctx = { ...pp };
   applyEffects(ctx, three[0].effects);       // as app.js does when it is shown
   assert.ok(Array.isArray(three[0].effects));
 });

@@ -2,16 +2,18 @@
 
    A builder is pure: build(lex, view, rng) → { task, effects } (tasks/view.js).
    The tests mostly want what the app wants — the question, shown — so these
-   helpers do what `app.pickTask` does: make the view, build, and apply the
+   helpers do what a builder's caller does: make the view, build, and apply the
    effects of the task to the test's own little context
-   ({ lex, S, sess, forcedNoun, policy?, run?, mix?, huntPrefer? }).
+   ({ lex, S, sess, policy?, run?, mix?, huntPrefer? }).
 
    Tests of purity itself (tests/purity.test.js) call the builders directly. */
 
 import { beforeEach } from "node:test";
 import { seeded } from "../src/js/core/duel.js";
-import { effectivePolicy } from "../src/js/core/state.js";
-import { nextTask, drillTask, makeView, applyEffects } from "../src/js/tasks/index.js";
+import { effectivePolicy, todayKey } from "../src/js/core/state.js";
+import { newRun, reviewPolicy, countAnswer, TOPIC } from "../src/js/core/run.js";
+import { nextTask, drillTask, makeView, applyEffects, nextQuestion, planOpening, scheduleReask }
+  from "../src/js/tasks/index.js";
 
 /** The test suite's random source: seeded, so a run is the same every time.
     A statistical assertion ("this type shows up more than 40 times in 2,500
@@ -33,7 +35,7 @@ export const seededRng = (n = SUITE_SEED) => seeded(n);
     context, as the app keeps it. */
 export const viewOf = (ctx, extra = {}) => makeView({
   S: ctx.S, sess: ctx.sess, policy: (ctx.policy ||= effectivePolicy(ctx.S)),
-  forcedNoun: ctx.forcedNoun, mix: ctx.mix, inRun: !!ctx.run, huntPrefer: ctx.huntPrefer,
+  mix: ctx.mix, inRun: !!ctx.run, huntPrefer: ctx.huntPrefer,
   ...extra,
 });
 
@@ -47,6 +49,48 @@ export function show(ctx, build, random = rng, ...more) {
 
 /** The next question of a session, shown. */
 export const ask = (ctx, random = rng) => show(ctx, nextTask, random);
+
+/**
+ * A practice session through the real chooser (tasks/session.js
+ * `nextQuestion`, issue #124), started as the session controller starts one
+ * (core/run.js `newRun`, the opening reviews from tasks/review.js
+ * `planOpening`). The tests call THIS instead of re-creating the session.
+ *
+ *   topic    a skill id or a core/run.js TOPIC (default: mixed)
+ *   n        questions
+ *   focus    pattern ids, for a session aimed at them
+ *   opts     newRun's options ({ review, types, skills, attrs, assignment … })
+ *   plan     a Lota dagsins plan (core/today.js `planToday`), or null
+ *   today    the day ("YYYY-MM-DD"); default the clock's
+ *   answer   (task, i) → true | false | null: how the pupil answers. A wrong
+ *            cloze's noun is planned to come back, as its renderer does.
+ *   after    (task, ok, run, i) → void, called after each answer is counted
+ *
+ * Returns { tasks, run }: the questions asked, and the record at the end.
+ */
+export function practise({ lex, S, sess, topic = TOPIC.MIXED, n = 10, focus = null, opts = {}, plan = null,
+  today = null, random = rng, answer = () => true, after = null }) {
+  const day = today || todayKey();
+  let run = newRun(S, topic, n, focus, opts, plan,
+    (r) => planOpening(S, day, r.n, reviewPolicy(S, r), r.focus), 0);
+  const host = { S, sess };
+  const tasks = [];
+  while (run.i < run.n) {
+    const q = nextQuestion({ lex, S, sess, run, rng: random, today: day });
+    run = q.run;
+    if (!q.task) break;
+    applyEffects(host, q.effects);
+    const t = q.task;
+    t.inRun = true;
+    const i = run.i;
+    const ok = answer(t, i);
+    if (ok === false) scheduleReask(run, t, random);
+    countAnswer(run, t, ok, [], []);
+    tasks.push(t);
+    if (after) after(t, ok, run, i);
+  }
+  return { tasks, run };
+}
 
 /** One question of a rescue drill, shown. */
 export const drill = (ctx, entry, turn, random = rng) => show(ctx, drillTask, random, entry, turn);

@@ -62,7 +62,7 @@ function markForCount(view, task) {
  * — how long since a table and since a meaning question, and the words it
  * has met (tasks/shared.js `wordWeight` makes them rarer for a while).
  */
-function shown(type, b, after = []) {
+function shown(type, b) {
   if (!b) return null;
   const { task } = b;
   task.typeId = type.id;
@@ -72,7 +72,6 @@ function shown(type, b, after = []) {
     FX.since(type.id.startsWith("tbl"), type.id === "meaning"),
     ...(words.length ? [FX.seen(words)] : []),
     FX.last(task),
-    ...after,
   ]);
 }
 
@@ -112,16 +111,6 @@ export function buildTask(lex, view, rng, typeId) {
  */
 export function nextTask(lex, view, rng) {
   const { sess } = view;
-  /* A noun waiting to be asked again (a wrong cloze) has its turn now,
-     whatever comes out — in the cloze if a sentence accepts it, and otherwise
-     it is let go. */
-  const retry = view.retryWord();
-  const after = retry ? [FX.clearForcedNoun()] : [];
-  if (retry) {
-    const b = buildSpaced(lex, view, rng, typeById("fill"), withView(view, { typeId: "fill" }));
-    if (b) { b.task.typeId = "fill"; return built(b.task, [...b.effects, FX.last(b.task), ...after]); }
-    view = withView(view, { mustAsk: null });
-  }
   const P = view.policy;
   /* `ready` (tasks/registry.js): a type that can build nothing for this
      pupil takes no share of the choice. */
@@ -166,7 +155,7 @@ export function nextTask(lex, view, rng) {
     }, rng);
     if (tried.has(choice.id) && tried.size < avail.length) continue;
     tried.add(choice.id);
-    const b = shown(choice, buildSpaced(lex, view, rng, choice), after);
+    const b = shown(choice, buildSpaced(lex, view, rng, choice));
     if (b) { markForCount(view, b.task); return b; }
   }
 
@@ -176,7 +165,7 @@ export function nextTask(lex, view, rng) {
     const b = buildSpaced(lex, view, rng, t);
     if (b) {
       b.task.typeId = t.id; markForCount(view, b.task);
-      return built(b.task, [...b.effects, FX.last(b.task), ...after]);
+      return built(b.task, [...b.effects, FX.last(b.task)]);
     }
   }
   return null;

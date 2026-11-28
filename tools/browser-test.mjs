@@ -534,8 +534,8 @@ ok(worstQueue <= 6, `${worstQueue} badge windows opened for one answer`);   // a
  * it, and one that has both article forms — and waiting for the engine to draw
  * one is how a test comes to fail on one seed in three. (It did: seed 1 went
  * ninety questions without an accented noun cloze.) So the word is chosen and
- * the engine is asked for it: `app.forcedNoun` is the mechanism the program
- * already uses to bring a missed word back in a different sentence.
+ * the engine is asked for it: the session's `run.reask` is the mechanism the
+ * program uses to bring a missed word back in a different sentence (#124).
  *
  * *bíll* carries an í in every one of its sixteen forms and has all four cases
  * in both articles, so one word serves all three checks and the checks say the
@@ -546,7 +546,7 @@ async function forceNounCloze() {
   for (let i = 0; i < 80; i++) {
     const hit = await page.evaluate((lemma) => {
       const app = window.FALLASKOLI;
-      app.forcedNoun = app.lex.lookup(lemma, "kk");
+      if (app.run) app.run.reask = [{ at: app.run.i, w: lemma + "|kk", c: null, avoid: null }];
       /* At the top noun level the cloze draws from the rarer words and never
          takes *bíll* (0 in 30 at level 6, 18 in 30 at level 2). Where the
          long session above leaves that level depends on the seed — it moved
@@ -2520,12 +2520,10 @@ await page.setViewport({ width: 1100, height: 900 });
     const said = await page.evaluate(() => ({
       text: document.querySelector("#verdict .verdict").textContent,
       reask: window.FALLASKOLI.run.reask.map((x) => ({ at: x.at, w: x.w })),
-      forced: !!window.FALLASKOLI.forcedNoun,
       queued: window.FALLASKOLI.S.review.items.some((e) => e.w === "bíll|kk" && e.s === 0),
     }));
     ok(!/Næst kemur sama orð/.test(said.text), "the verdict still promises the same word next");
     ok(/Orðið kemur aftur seinna í lotunni\./.test(said.text), "the verdict does not say the word comes back later");
-    ok(!said.forced, "the missed noun is still set to be the very next question");
     ok(said.reask.length === 1 && said.reask[0].at - missed.i >= 3 && said.reask[0].at - missed.i <= 5,
       "the missed noun is not planned 3–5 questions on: " + JSON.stringify(said.reask) + " after " + missed.i);
     ok(said.queued, "the missed cloze is not in the review queue");

@@ -343,7 +343,6 @@ export type BuildEffect =
   | { op: "exSeen"; key: string }
   | { op: "seen"; words: string[] }
   | { op: "since"; table: boolean; meaning: boolean }
-  | { op: "clearForcedNoun" }
   | { op: "frame"; key: string };
 
 /** What a builder may look at (tasks/view.js `makeView`). */
@@ -378,7 +377,6 @@ export interface View {
   /** A strict `mustAsk` word of a class not in `classes`. */
   cannotAsk(classes?: readonly string[] | null): boolean;
   /** The non-strict `mustAsk` word (a cloze asked again), or null. */
-  retryWord(): any;
   /** A weight multiplier for a sentence by its words: 0 for the word the
       last question asked in this type (#10), otherwise 1. */
   wordBoost(wordKeys?: readonly (string | null)[]): number;

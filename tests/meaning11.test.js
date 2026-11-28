@@ -209,7 +209,7 @@ test("or_merking: every word at þyngd 3 and above is on LÍNO-2", () => {
 
 test("or_merking: never the same word twice in a row", () => {
   const base = freshView(1);
-  const host = { S: base.S, sess: base.sess, forcedNoun: null };
+  const host = { S: base.S, sess: base.sess };
   const rng = seeded(77);
   let last = null;
   for (let k = 0; k < 400; k++) {
@@ -235,7 +235,7 @@ test("in a session the graded meaning question comes several times as often as e
      that shifts the stream (#35) left 27 against a mean of 15 by chance. */
   for (let seed = 0; seed < 600; seed++) {
     const base = freshView([1, 3, 4][seed % 3]);
-    const host = { S: base.S, sess: base.sess, forcedNoun: null };
+    const host = { S: base.S, sess: base.sess };
     const rng = seeded(9100 + seed);
     const mix = {};
     for (let i = 0; i < 10; i++) {

@@ -40,3 +40,4 @@ export { drillTask, patternTask, streakTasks, wordStreakTasks, DRILL_PLAN, DRILL
 export { makeView, withView } from "./view.js";
 export { applyEffects, built, FX } from "./effects.js";
 export { reviewTask, planOpening, nextOpening, scheduleReask, nextReask } from "./review.js";
+export { nextQuestion } from "./session.js";

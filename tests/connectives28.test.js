@@ -232,7 +232,7 @@ test("a review gets its item or its cell; an item shown is remembered and not as
 
     /* what the session has seen is not asked until the rest has been */
     const view = freshView(1);
-    const host = { S: view.S, sess: view.sess, forcedNoun: null };
+    const host = { S: view.S, sess: view.sess };
     const asked = [];
     for (let k = 0; k < Math.min(items.length, 40); k++) {
       const b = build(lex, freshView(1, { sess: host.sess, S: host.S }), seeded(100 + k));

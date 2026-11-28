@@ -87,7 +87,7 @@ export function fsPrepNoun(lex, view, rng) {
     const p = s.tok[i - 1];
     return !!p && p.c === "forsetning" && !!p.pg && !headsTimePhrase(lex, s, i - 1);
   };
-  const t = nounCloze(lex, view, rng, { noun: view.retryWord(), only });
+  const t = nounCloze(lex, view, rng, { only });
   if (!t || !only(t.s, t.i)) return null;
   const p = t.s.tok[t.i - 1].w.toLowerCase();
   return built({

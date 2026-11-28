@@ -99,7 +99,6 @@ const app = {
   S: blankState(),
   sess: null,
   cur: null,
-  forcedNoun: null,
 
   /* ---- calibration (item 17, core/calibration.js) ----
      `cal` is the table the server published, cleaned — or null: no server,
@@ -175,7 +174,7 @@ const app = {
 
   /**
    * Forget the cached curriculum policy. It is worked out once and kept here
-   * for the views the builders are given (`pickTask`, the drill in `next`);
+   * for the views the builders are given (the session's, the drill in `next`);
    * whoever changes a switch says so, or the change would not show until the
    * page is reloaded.
    */

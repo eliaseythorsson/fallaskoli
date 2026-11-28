@@ -26,7 +26,7 @@ function ctxWith(overrides = {}) {
   const S = blankState();
   SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
   Object.assign(S, overrides.S || {});
-  return { lex, S, sess: newSession(S), forcedNoun: null, ...overrides };
+  return { lex, S, sess: newSession(S), ...overrides };
 }
 
 /** Every invariant a question must satisfy before a child sees it. */
@@ -110,7 +110,7 @@ test("a switched-off skill never appears", () => {
   const S = blankState();
   SKILL_IDS.forEach((id) => { S.enabled[id] = false; });
   S.enabled.nafnord = true;
-  const ctx = { lex, S, sess: newSession(S), forcedNoun: null };
+  const ctx = { lex, S, sess: newSession(S) };
   for (let i = 0; i < 400; i++) {
     const t = ask(ctx);
     assert.equal(t.skill, "nafnord", `${t.typeId} slapp í gegn`);
@@ -120,7 +120,7 @@ test("a switched-off skill never appears", () => {
 test("syntax is off by default (year 9)", () => {
   const S = blankState();
   assert.equal(S.enabled.setningafraedi, false);
-  const ctx = { lex, S, sess: newSession(S), forcedNoun: null };
+  const ctx = { lex, S, sess: newSession(S) };
   for (let i = 0; i < 300; i++)
     assert.notEqual(ask(ctx).type, "syntax");
 });

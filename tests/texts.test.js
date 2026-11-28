@@ -346,7 +346,7 @@ test("les_adal: the whole text, the question as written, one right answer among 
 
 test("les_adal: a text is remembered when it is shown, and a review brings back the one it names", () => {
   const spec = typeById("les_adal");
-  const ctx = { S: freshView(1).S, sess: { exSeen: [] }, forcedNoun: null };
+  const ctx = { S: freshView(1).S, sess: { exSeen: [] } };
   const b = spec.build(lex, freshView(1), () => 0.5);
   const fx = b.effects.filter((e) => e.op === "exSeen");
   assert.equal(fx.length, 1);

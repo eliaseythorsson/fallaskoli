@@ -1,5 +1,20 @@
 # Changes
 
+## Unreleased
+
+### Næsta spurning í lotu: eitt fall sem prófin kalla líka á (#124)
+- **Ekkert breytist fyrir nemendur:** sömu spurningar í sömu röð. 54 lotur með föstum teningum
+  (blandaðar, hver flokkur, Villurnar mínar, Lota dagsins, nýr nemandi og nemandi með sögu) koma eins út
+  fyrir og eftir, og `tools/task-snapshot.mjs` finnur 24.588 tilvik eins.
+- Hvaða spurning kemur næst í lotu ákveður nú eitt hreint fall, `nextQuestion` í
+  `src/js/tasks/session.js`. Það les framvinduna og lotuna en breytir engu; það skilar spurningunni,
+  áhrifum hennar og lotunni eftir hana. `control/session.js` teiknar aðeins það sem fallið segir.
+- Sjö prófaskrár og hermirinn (`tools/sim/sim.mjs`) bjuggu til sína eigin eftirlíkingu af valinu, og
+  eftirlíkingarnar höfðu fjarlægst raunverulega valið. Þær eru farnar: prófin kalla á `practise` í
+  `tests/helpers.js`, sem kallar á raunverulega fallið. Ný próf í `tests/next-question.test.js`.
+- `app.forcedNoun` er farið. Forritið hafði ekki sett það síðan atriði 19 (nafnorðið kemur aftur
+  gegnum `run.reask`); vafraprófið notar nú `run.reask` til að fá nafnorð sem það þarf.
+
 ## v6.16.0
 
 ### Frásögn, skref 4–6: nemandinn skrifar, þjónninn les yfir (#40)

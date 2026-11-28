@@ -27,7 +27,7 @@ function ctxAt(diff) {
   SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
   const sess = newSession(S);
   SKILL_IDS.forEach((id) => { sess.diff[id] = diff; });
-  return { lex, S, sess, forcedNoun: null };
+  return { lex, S, sess };
 }
 
 /* ---------- the vocabulary ---------------------------------------------- */

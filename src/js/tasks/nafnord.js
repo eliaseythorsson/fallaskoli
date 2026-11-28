@@ -22,7 +22,7 @@ import { pick, wpick, shuffle, askable, bandFor, forcedCell, cellWeight, cellEas
 
 /* ================= Cloze — noun (± adjective) =========================== */
 
-export const taskFill = (lex, view, rng) => fillWith(lex, view, rng, view.retryWord());
+export const taskFill = (lex, view, rng) => fillWith(lex, view, rng, null);
 
 /** The cloze, asking about `noun` if one is given. */
 function fillWith(lex, view, rng, noun) {

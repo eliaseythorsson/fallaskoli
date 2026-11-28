@@ -147,7 +147,7 @@ test("the verb types ask the moods and voices the map credits them with, and no 
   const policy = { ...P, type: (id) => ["verb", "verbslot", "tbl_so"].includes(id) };
   const sess = newSession(S);
   sess.diff.sagnord = 5;
-  const ctx = { lex, S, sess, forcedNoun: null, policy };
+  const ctx = { lex, S, sess, policy };
   for (let i = 0; i < 400; i++) {
     const t = ask(ctx);
     if (!t) continue;
@@ -295,7 +295,7 @@ for (const year of YEARS) {
     const S = blankState();
     applyPreset({ skills: S.enabled, types: S.policy.types, levels: S.policy.levels }, year);
     const want = presetContent(year);
-    const ctx = { lex, S, sess: newSession(S), forcedNoun: null };
+    const ctx = { lex, S, sess: newSession(S) };
     const skills = new Set(), seen = new Set();
     let made = 0;
     for (let i = 0; i < 500; i++) {

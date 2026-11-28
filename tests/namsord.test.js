@@ -7,7 +7,7 @@
    is about a skill that has none: it is shown and switched on, and nothing
    plans a question of it. The share itself is tested with a stand-in skill
    that has types, through `planToday`'s `newSkills`, and run through the
-   builders the way control/session.js `pickTask` does, mix rule and all. */
+   real session chooser (tasks/session.js `nextQuestion`), mix rule and all. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -28,7 +28,9 @@ import { setSkillLevel } from "../src/js/core/difficulty.js";
 import { lessonFor, lessonById } from "../src/js/core/lessons.js";
 import { mixReport } from "../src/js/core/mix.js";
 import { seeded } from "../src/js/core/duel.js";
-import { TASKS, typeById, enabled, nextTask, makeView, withView } from "../src/js/tasks/index.js";
+import { practise } from "./helpers.js";
+import { TOPIC } from "../src/js/core/run.js";
+import { TASKS, typeById, enabled } from "../src/js/tasks/index.js";
 import { topics } from "../src/js/ui/session.js";
 import { targetOptionsHTML } from "../src/js/ui/teacher.js";
 
@@ -190,7 +192,7 @@ test("a new skill switched off, or with every type off, takes no share", () => {
 
 /* ---------- the mix rule still holds ------------------------------------------------ */
 
-test("a Lota dagsins with the new skills' share keeps the mix rule (as control/session.js builds it)", () => {
+test("a Lota dagsins with the new skills' share keeps the mix rule (the real session)", () => {
   const lex = buildLexicon(DATA);
   for (const [o, seed] of [[{}, 3], [{ active: ["thf_thgf"] }, 5], [{}, 8], [{ active: ["tid"] }, 13]]) {
     const S = pupil(o);
@@ -198,19 +200,14 @@ test("a Lota dagsins with the new skills' share keeps the mix rule (as control/s
     Object.keys(sess.diff).forEach((k) => { sess.diff[k] = 3; });
     const plan = planToday(S, ALL, D0, { canType: canType(ALL), newSkills: STAND_IN });
     assert.equal(plan.counts.newSkill, 3);
-    const rng = seeded(seed);
-    const types = [];
-    for (const slot of plan.slots) {
-      const counts = {};
-      types.forEach((x) => { counts[x] = (counts[x] || 0) + 1; });
-      const view = makeView({ S, sess, policy: ALL, today: D0, inRun: true, mix: { n: plan.n, counts } });
-      const narrowed = slot.kind === "pattern" ? null : narrowPolicy(ALL, { skills: [slot.skill] });
-      const b = nextTask(lex, narrowed ? withView(view, { policy: narrowed }) : view, rng)
-        || nextTask(lex, view, rng);
-      assert.ok(b, `nothing built for ${JSON.stringify(slot)}`);
-      if (slot.kind === "new" && STAND_IN.includes(slot.skill)) assert.equal(b.task.skill, "ordaford");
-      types.push(b.task.typeId);
-    }
+    /* The session as control/session.js runs it (tasks/session.js `nextQuestion`). */
+    const { tasks } = practise({ lex, S, sess, topic: TOPIC.TODAY, n: plan.n, plan, today: D0, random: seeded(seed) });
+    assert.equal(tasks.length, plan.n);
+    tasks.forEach((t, k) => {
+      const slot = plan.slots[k];
+      if (slot.kind === "new" && STAND_IN.includes(slot.skill)) assert.equal(t.skill, "ordaford");
+    });
+    const types = tasks.map((t) => t.typeId);
     const rep = mixReport(types);
     assert.deepEqual(rep.over, [], `over the cap: ${JSON.stringify(rep.counts)}`);
     assert.ok(rep.kinds >= 3, `only ${rep.kinds} kinds: ${JSON.stringify(rep.counts)}`);

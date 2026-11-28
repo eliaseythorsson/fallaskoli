@@ -18,7 +18,7 @@ const lex = buildLexicon(DATA);
 function onlyContext(id) {
   const S = blankState();
   SKILL_IDS.forEach((x) => { S.enabled[x] = x === id; });
-  return { lex, S, sess: newSession(S), forcedNoun: null };
+  return { lex, S, sess: newSession(S) };
 }
 
 for (const s of SKILLS) {
