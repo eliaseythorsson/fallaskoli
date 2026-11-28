@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Einn skjár fyrir svör sem þjónninn les (#126)
+- Biðin („Les svarið yfir …“), ein lagfæring, „sama svarið og áðan“ og „ekki tókst að lesa
+  svarið yfir“ eru nú ein lykkja (`serverAnswer` í `src/js/ui/serverask.js`) sem æfingin og
+  Orðakortið nota bæði, með sömu orðum. Hvor skjár á aðeins svarreitinn sinn og síðasta skrefið.
+- Orðakortið segir nú líka „Svarið var lesið yfir“ fyrir ofan gátlistann, eins og æfingin.
+- Þegar þjónninn svarar ekki slekkur spurningin sjálf (`serverQuestion`) á spurningum sem þjónninn
+  les það sem eftir er heimsóknar; enginn skjár þarf að muna það.
+- Eitt svar við „má lesa yfir fyrir þennan nemanda núna?“: `serverGradingNow` í `core/state.js`.
+  Orðakortið notar það: sé þjónninn niðri, eða hafi hann brugðist í heimsókninni, fær nemandinn
+  valspurningarnar í stað frjáls texta. (Þannig var það í raun þegar; nú er það nefnt og prófað.)
+
 ### Næsta spurning í lotu: eitt fall sem prófin kalla líka á (#124)
 - **Ekkert breytist fyrir nemendur:** sömu spurningar í sömu röð. 54 lotur með föstum teningum
   (blandaðar, hver flokkur, Villurnar mínar, Lota dagsins, nýr nemandi og nemandi með sögu) koma eins út

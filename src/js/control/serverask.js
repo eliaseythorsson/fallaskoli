@@ -21,9 +21,10 @@
  *
  * ---- when the grader does not answer (owner's decision 4) ----------------
  * Every reading is tried twice: one automatic retry. If the second try fails
- * too, `judge` is handed the fault and the question ends as "not judged".
- * The caller then leaves server-graded types out for the rest of the visit
- * (core/servergrader.js `serverGraderLost`). The browser's own patience is
+ * too, `judge` is handed the fault and the question ends as "not judged",
+ * and server-graded types are left out for the rest of the visit
+ * (core/servergrader.js `serverGraderLost`) — here, so that no screen that
+ * asks such a question can forget it (#126). The browser's own patience is
  * `READ_PATIENCE_MS` per try (`serverReader`), so the pupil waits at most
  * twice that, and is never stuck.
  *
@@ -33,6 +34,7 @@
  * (server/reader.mjs, server/reader-fake.mjs). It may throw: that is a fault. */
 
 import { judge } from "../core/answer.js";
+import { serverGraderLost } from "../core/servergrader.js";
 
 /** @typedef {import("../types").Task} Task */
 /** @typedef {import("../types").Judgement} Judgement */
@@ -95,9 +97,10 @@ export const noReader = /** @type {Read} */ (async () => ({ fault: "off" }));
 
 /**
  * @param {Task} task  a server-graded task (core/answer.js `serverGraded`)
- * @param {{ read?: Read, pupil?: any, judgeFn?: typeof judge }} [opts]
+ * @param {{ read?: Read, pupil?: any, judgeFn?: typeof judge, lost?: () => void }} [opts]
+ *   `lost`: what "not judged" does to the visit (default `serverGraderLost`)
  */
-export function serverQuestion(task, { read = noReader, pupil = null, judgeFn = judge } = {}) {
+export function serverQuestion(task, { read = noReader, pupil = null, judgeFn = judge, lost = serverGraderLost } = {}) {
   /** "answer" → "reading" → ("revise" → "reading" →) "done" */
   let phase = "answer";
   /** @type {?string} */ let first = null;
@@ -137,5 +140,9 @@ export function serverQuestion(task, { read = noReader, pupil = null, judgeFn = 
   };
 
   /** @param {Judgement} j */
-  function end(j) { phase = "done"; return j; }
+  function end(j) {
+    phase = "done";
+    if (j.verdict === "notjudged") lost();
+    return j;
+  }
 }

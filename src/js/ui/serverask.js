@@ -1,8 +1,7 @@
-/* The screen's part of a server-graded question (issue #48).
+/* The screen's part of a server-graded question (issue #48; one loop, #126).
  *
- * A renderer collects the answer and calls `judge` as for any question. For a
- * server-graded task that says `pending: "server"`, and `conclude`
- * (ui/render.js) hands it here instead of settling it:
+ * `serverAnswer` is the loop every screen with a server-graded answer uses —
+ * the practice card and the Orðakort's free-text steps (ui/wordcard.js):
  *
  *   1. "Les svarið yfir …" — the box and the button are locked while the
  *      server reads (control/serverask.js: one automatic retry, the browser's
@@ -10,18 +9,21 @@
  *   2. The first reading, with something left to do: the checklist and the
  *      ONE follow-up question. The box opens again; the pupil revises once
  *      and sends it the same way — or keeps the answer as it is.
- *   3. The final judgement goes back to `conclude` (`done`), which settles it
- *      once and calls `app.finish`. The verdict is drawn here, the same for
- *      every server-graded question: the checklist, the XP for finishing and
- *      revising, or "not judged" — after which server-graded questions are
- *      left out for the rest of the visit (core/servergrader.js).
+ *   3. The final judgement goes to the screen once, to be settled and drawn.
+ *      "Not judged" also leaves server-graded questions out for the rest of
+ *      the visit — control/serverask.js does that, not the screen.
  *
- * The question the pupil has moved away from (skipped, the session ended)
- * while the server was reading is dropped when the reading arrives: nothing is
- * settled for it, as for any question left unanswered. */
+ * The words of 1 and 2 are here (`SAY`, `reviseHTML`), the same on every
+ * screen. A screen supplies only where they go, and its own final step.
+ *
+ * On the practice card (`awaitServer`) a renderer collects the answer and
+ * calls `judge` as for any question; a server-graded task says
+ * `pending: "server"`, and `conclude` (ui/render.js) hands it here instead of
+ * settling it. The question the pupil has moved away from (skipped, the
+ * session ended) while the server was reading is dropped when the reading
+ * arrives: nothing is settled for it, as for any question left unanswered. */
 
 import { serverQuestion, noReader } from "../control/serverask.js";
-import { serverGraderLost } from "../core/servergrader.js";
 import { $, fmt, esc } from "./dom.js";
 import { linksText, LINK_WORD_LEN, LINK_HOW_LEN } from "../tasks/wordcard.js";
 import { storyIconHTML } from "./storyicons.js";
@@ -86,60 +88,101 @@ export function serverVerdictHTML(j) {
     <p class="streakline">${why} Enter fyrir næstu.</p></div>`;
 }
 
-function reviseHTML(j) {
+/* ---------- the one loop, on any screen (#126) ----------------------------- */
+
+/** What the pupil is told while the server reads, and between readings: the
+    same words on every screen that has a server-graded answer. */
+export const SAY = Object.freeze({
+  reading: `<span class="reading">Les svarið yfir …</span>`,
+  empty: "Skrifaðu svarið í reitinn.",
+  same: SAME_AGAIN,
+  revise: "Þú mátt bæta svarið einu sinni: breyttu því og sendu aftur — eða haltu því eins og það er.",
+});
+
+/** The first reading, with something left to do: the checklist, the ONE
+    follow-up question and what the pupil may do now. */
+export function reviseHTML(j) {
   const d = j.detail || {};
-  return `<div class="verdict neutral revise">
-    <h3>Svarið var lesið yfir</h3>
+  return `<h3>Svarið var lesið yfir</h3>
     ${checklistHTML(d.checklist)}
     ${d.ask ? `<p class="ask"><b>${fmt(d.ask)}</b></p>` : ""}
-    <p id="servernote">Þú mátt bæta svarið einu sinni: breyttu því og sendu aftur — eða haltu því eins og það er.</p></div>`;
+    <p class="servernote">${SAY.revise}</p>`;
 }
 
 /**
- * A server-graded answer that `judge` sent to the server. `done(j)` settles
- * the final judgement (ui/render.js `conclude`) and is called once.
+ * A server-graded answer on a screen: the practice card (`awaitServer`
+ * below) and the Orðakort's free-text step (ui/wordcard.js). The waiting,
+ * the one revision, "the same answer again" and the end are here, once; a
+ * screen says only where things go:
+ *
+ *   ui.say(html)          a short line: reading, or why nothing happened
+ *   ui.revise(html, keep) the first reading (`reviseHTML`) and a "Halda
+ *                         svarinu" button that calls `keep()`
+ *   ui.lock(on)           the boxes and buttons, while the server reads
+ *   ui.final(j, kept)     the final judgement, once: settle and draw it
+ *   ui.here()             optional: is the screen still on this question?
+ *
+ * `q` is control/serverask.js `serverQuestion`, which also leaves
+ * server-graded questions out for the rest of the visit when the grader
+ * did not answer. Returns `send(response)` for the screen's button.
+ */
+export function serverAnswer(q, ui) {
+  const show = (/** @type {any} */ r, kept) => {
+    if (r.pending === "revise") {
+      ui.revise(reviseHTML(r), () => { const k = q.keep(); if (k) show(k, true); });
+      return;
+    }
+    if (r.pending) { ui.say(r.verdict === "same" ? SAY.same : SAY.empty); return; }
+    ui.lock(true);
+    ui.final(r, kept);
+  };
+  return async (/** @type {any} */ response) => {
+    if (q.phase === "reading" || q.phase === "done") return;
+    ui.say(SAY.reading);
+    ui.lock(true);
+    const r = await q.send(response);
+    if (!r || (ui.here && !ui.here())) return;
+    ui.lock(false);
+    show(r, false);
+  };
+}
+
+/**
+ * A server-graded answer on the practice card, that `judge` sent to the
+ * server. `done(j)` settles the final judgement (ui/render.js `conclude`)
+ * and is called once.
  */
 export async function awaitServer(app, task, j, done) {
-  let q = asks.get(task);
-  if (!q) {
-    q = serverQuestion(task, { read: app.serverRead || noReader, pupil: app });
-    asks.set(task, q);
+  let send = asks.get(task);
+  if (!send) {
+    const q = serverQuestion(task, { read: app.serverRead || noReader, pupil: app });
+    send = serverAnswer(q, {
+      say(html) {
+        const note = document.querySelector("#verdict .servernote");
+        if (note) note.innerHTML = html;
+        else $("verdict").innerHTML = `<div class="verdict neutral"><p>${html}</p></div>`;
+      },
+      revise(html, keep) {
+        $("verdict").innerHTML = `<div class="verdict neutral revise">${html}</div>`;
+        /* Beside the button, as "Sýna svarið" of a second try (ui/render.js). */
+        const go = $("check");
+        if (go && !$("keepanswer")) go.insertAdjacentHTML("afterend",
+          `<button type="button" class="ghost" id="keepanswer">Halda svarinu</button>`);
+        $("keepanswer").onclick = keep;
+        const note = document.querySelector("#verdict .servernote");
+        if (note) note.id = "servernote";
+        const box = document.querySelector("#task textarea, #task input[type=text]");
+        if (box) { box.setAttribute("aria-describedby", "servernote"); box.focus(); }
+      },
+      lock,
+      final(jf) {
+        const keep = $("keepanswer");
+        if (keep) keep.remove();
+        done(jf);
+      },
+      here: () => app.cur === task,
+    });
+    asks.set(task, send);
   }
-  if (q.phase === "reading" || q.phase === "done") return;
-  const note = $("servernote");
-  const waiting = `<span class="reading">Les svarið yfir …</span>`;
-  if (note) note.innerHTML = waiting;
-  else $("verdict").innerHTML = `<div class="verdict neutral"><p>${waiting}</p></div>`;
-  lock(true);
-  const r = await q.send(j.given);
-  if (app.cur !== task || !r) return;
-  lock(false);
-  show(app, task, q, r, done);
+  await send(j.given);
 }
-
-function show(app, task, q, r, done) {
-  if (r.pending === "revise") {
-    $("verdict").innerHTML = reviseHTML(r);
-    /* Beside the button, as "Sýna svarið" of a second try (ui/render.js). */
-    const go = $("check");
-    if (go && !$("keepanswer")) go.insertAdjacentHTML("afterend",
-      `<button type="button" class="ghost" id="keepanswer">Halda svarinu</button>`);
-    $("keepanswer").onclick = () => { const k = q.keep(); if (k) show(app, task, q, k, done); };
-    const box = document.querySelector("#task textarea, #task input[type=text]");
-    if (box) { box.setAttribute("aria-describedby", "servernote"); box.focus(); }
-    return;
-  }
-  if (r.pending) {
-    const msg = r.verdict === "same" ? SAME_AGAIN : "Skrifaðu svarið í reitinn.";
-    const note = $("servernote");
-    if (note) note.innerHTML = msg;
-    else $("verdict").innerHTML = `<div class="verdict neutral"><p>${msg}</p></div>`;
-    return;
-  }
-  lock(true);
-  const keep = $("keepanswer");
-  if (keep) keep.remove();
-  if (r.verdict === "notjudged") serverGraderLost();
-  done(r);
-}
-

@@ -10,7 +10,7 @@
    the program goes on calling `app.startRun(…)`, `app.run` and so on as
    before. */
 
-import { todayKey, effectivePolicy, newSession } from "../core/state.js";
+import { todayKey, effectivePolicy, newSession, serverGradingNow } from "../core/state.js";
 import { applyEffects, planOpening, scheduleReask, nextQuestion, typeById, enabled, TASKS } from "../tasks/index.js";
 import { planToday } from "../core/today.js";
 import { visitLevels } from "../core/difficulty.js";
@@ -157,8 +157,9 @@ export function sessionControl() {
          switch, and a grader that is up), steps 3–5 are free text read by
          the server: the explanation, my sentence, three related words. The
          card asks the policy's switch, not the types' own: the card is not
-         optional, and step 5 is never skipped. */
-      const free = !!word && effectivePolicy(this.S).serverGrading === true;
+         optional, and step 5 is never skipped. With the grader down, or
+         lost this visit, the card is the structured one (#126). */
+      const free = !!word && serverGradingNow(this.S);
       const card = word ? buildCard(this.lex, word, { free }) : null;
       if (!card) { then(); return; }
       this.cardOpen = true;
