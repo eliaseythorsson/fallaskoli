@@ -263,7 +263,7 @@ function client() {
 
 test("over HTTP: a classmate's name never leaves the server, findings come back, the cost is logged", async () => {
   const sol = client(); await sol.login("sol", PW);
-  assert.deepEqual(await sol.grader(), { up: true });
+  assert.deepEqual(await sol.grader(), { up: true, kinds: [EIGIN] });
   const task = eiginTask(lex.lookup("breyting", "kvk"));
   const S = blankState(); const sess = newSession(S);
   const j = await serverQuestion(task, { read: serverReader(sol), pupil: { S, sess } }).send({ text: right.text });

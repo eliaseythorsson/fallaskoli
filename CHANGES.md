@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Það sem um spurningagerð gildir stendur á henni; þjónninn segir hvað hann getur lesið (#130)
+- **Spurningagerð sem þjónninn á engar matsreglur fyrir kemst ekki lengur á vefinn:**
+  `tests/grading-rubrics.test.js` ber saman spurningagerðirnar sem þjónninn les og einn lista
+  þjónsins yfir matsreglur (`server/rubrics.mjs`).
+- Ef það gerist samt segir þjónninn hvaða gerðir hann getur lesið (`GET /grader` → `kinds`). Þá fellur
+  aðeins sú gerð niður sem hann getur ekki lesið. Áður lauk spurningunni sem „ekki lesin yfir“ og
+  slökkt var á öllum slíkum spurningum það sem eftir var heimsóknar, án skilaboða.
+- `door: true` á spurningagerð í `core/catalogue.js` segir að þyngd opni hana (Frásögn, skref 3–6).
+  Áður stóð það í sérlista í `core/placement.js`. `reads` segir hvaða matsreglur þjónninn les hana
+  eftir, þegar þær eru annarrar gerðar (`or_skyring` er lesin sem `or_eigin`).
+- `newShare` og `newMax` á færni í `core/skills.js` segja hvaða færni deilir „nýja“ hlutanum af
+  Lotu dagsins og hve mikið hver má taka. Rökin fyrir tölunum standa nú við færnina. Áður var þetta í
+  sérlistum í `core/today.js`.
+- Tengsl spurningagerðar við hnúta námskrárinnar og villumynstur standa áfram þar sem kennari les þau:
+  þau eru kennslufræðilegar ákvarðanir en ekki tvítekning.
+- Ekkert breytist fyrir nemendur.
+
 ### Einn lesari fyrir textana, og sögukortið í einni skrá (#128)
 - **Sex hlutar sögukortsins eru nú í einni skrá,** `content/sogukort/sogukort.tsv`: heitið, annað
   heiti sem má skrifa (kveikja, tilfinning), nafnið sem nemandinn les, þolfallið og spurningin sem

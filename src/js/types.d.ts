@@ -437,6 +437,10 @@ export interface CatalogueEntry {
   grader: "app" | "server";
   tags: string[];
   bands: number[];
+  /** unlocked by þyngd, not following it (Frásögn steps 3–6) */
+  door?: true;
+  /** a server-graded type read with another type's reader */
+  reads?: string;
 }
 
 /** A catalogue entry joined with its builder (tasks/registry.js). */

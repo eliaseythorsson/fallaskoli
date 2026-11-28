@@ -210,7 +210,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch } = {}) {
 
     /** The ceiling that applies to ME. Every logged-in user may ask. */
     myPolicy: () => call("GET", "/policy"),
-    /** Is the server's grader up for me (#48)? `{ up }`. */
+    /** Is the server's grader up for me (#48), and which readers has it (#130)? `{ up, kinds }`. */
     grader: () => call("GET", "/grader"),
     /** Have my answer read by the server's grader: `{ findings }`, or an
         Error whose `data.fault` says why not (control/serverask.js). */

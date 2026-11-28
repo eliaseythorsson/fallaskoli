@@ -1,9 +1,10 @@
 /* The server's grader: a pupil's answer to a server-graded question, read
  * (issue #48; docs/adr/0002, 0003, 0004).
  *
- *   GET  /grader                          anybody logged in: { up } — is a
- *                                         grader here AND server grading on
- *                                         for me? The app asks once when it
+ *   GET  /grader                          anybody logged in: { up, kinds } —
+ *                                         is a grader here AND server grading
+ *                                         on for me, and which readers does
+ *                                         it have? The app asks once when it
  *                                         opens (core/servergrader.js).
  *   POST /grader/read { kind, text, context }
  *                                         → { findings }  or, refused,
@@ -78,7 +79,10 @@ export function createGrading({ plugs = {}, ceilingFor, namesFor = async () => [
     on("GET", "/grader", async (req, res) => {
       const u = await needUser(req, res);
       if (!u) return;
-      return json(res, 200, { up: await onFor(u) });
+      /* `kinds`: the readers it has (#130). A server-graded type whose reader
+         is not among them stays hidden in the app (core/servergrader.js). */
+      const up = await onFor(u);
+      return json(res, 200, { up, kinds: up ? kinds : [] });
     });
 
     on("POST", "/grader/read", async (req, res) => {

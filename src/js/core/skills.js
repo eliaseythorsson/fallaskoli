@@ -13,6 +13,13 @@
    familiar, and the two categories of year 10 last. `placementTwice`: asked a
    second time, because that is where most of the practice will be.
 
+   `newShare`: one of the skills docs/DLD-PLAN.md adds, which share about
+   three of Lota dagsins' ten questions between them (core/today.js
+   NEW_SKILLS). `newMax`: the most of that share the skill may take in one
+   session, for a skill with too little to ask to fill it; without it the
+   skill may take the whole share. The slots it cannot take go back to the
+   rest of the session. Why each is what it is stands at its entry (#130).
+
    What else a skill needs — a lesson page, curriculum nodes, error patterns,
    skill-map nodes, a builders file — is listed by
    tests/skills-checklist.test.js, which names the file to fill in. */
@@ -57,19 +64,36 @@ export const SKILLS = [
      question types are those about a word in learning; the first are being
      built (#11, #14, #15). Until one is filed here the skill has none, and
      everything that plans questions passes it by (`skillHasTypes`). */
-  { id: "namsord",      nm: "Námsorð",          cur: "8.b", ico: "🌱", placement: 13,
+  { id: "namsord",      nm: "Námsorð",          cur: "8.b", ico: "🌱", placement: 13, newShare: true,
     ds: "Orðin sem þú ert að læra: merking og notkun" },
   /* Issue #30 (docs/DLD-PLAN.md §4): reading short stories and subject texts
      (content/textar/). For every year, so year 8 and on by default. Last in
      the placement round: it is the one question there with a text to read. */
-  { id: "lesskilningur", nm: "Lesskilningur",   cur: "8.b", ico: "📖", placement: 14,
+  /* newMax 2. Lesskilningur had one question type (les_adal, the main idea)
+     on three texts: while Námsorð had no type it was the only new skill that
+     counted and took all three slots — the main idea of every text, every
+     day, the same three questions. One a session was one text a day.
+     #31: four types now (main idea, vandi/markmið, story map, summary), 19
+     items on five texts: two a session, two different questions, and still
+     one slot of the three for the others. Not three: with five texts the
+     same stories would come back every day.
+     #32: seven types now (the main-idea sentence, details and gist of the
+     subject texts added), on ten texts — six stories, four subject texts:
+     still two. More types on the same few texts means more questions per
+     text, not more texts; and with Frásögn's one, two is the whole share of
+     three. Raise it with the texts (DLD-PLAN §4 asks for about twenty). */
+  { id: "lesskilningur", nm: "Lesskilningur",   cur: "8.b", ico: "📖", placement: 14, newShare: true, newMax: 2,
     ds: "Að finna aðalatriðið í stuttum sögum og fræðitextum" },
   /* Issue #35 (docs/DLD-PLAN.md §5): telling stories with MAIN's six icons
      — first ordering a story and finding what is missing, on the stories of
      content/textar/. For every year, so year 8 and on by default; last in
      the placement round, where its types (none follows the band) are not
      asked. */
-  { id: "frasogn",      nm: "Frásögn",          cur: "8.b", ico: "🧩", placement: 15,
+  /* newMax 1 (#35). Its types work on the same six stories as Lesskilningur;
+     one story a day is what the plan asks for (one whole story in every
+     Frásögn session, DLD-PLAN §5), and two would bring the same six stories
+     back too often. */
+  { id: "frasogn",      nm: "Frásögn",          cur: "8.b", ico: "🧩", placement: 15, newShare: true, newMax: 1,
     ds: "Að byggja upp sögu: röð atburða og hlutar sögukortsins" },
 ];
 

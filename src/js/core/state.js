@@ -12,7 +12,7 @@
 import { SKILL_IDS } from "./skills.js";
 import { skillHasTypes } from "./catalogue.js";
 import { createPolicy } from "./policy.js";
-import { serverGraderUp } from "./servergrader.js";
+import { serverGraderUp, serverReads } from "./servergrader.js";
 import { overallLevel, skillLevel, easeOf } from "./progress.js";
 import { visitLevels } from "./difficulty.js";
 import { timeContext, mondayOf, weekKeys, isBreakWeek, prevKey } from "./calendar.js";
@@ -294,7 +294,7 @@ export const chosenPolicy = (S) => ({
 /** Ceiling AND choice, ready to be asked questions. Server-graded types
     also need the server's grader up for this visit (core/servergrader.js). */
 export const effectivePolicy = (S) =>
-  createPolicy(S.allowed || null, chosenPolicy(S), { serverGrader: serverGraderUp() });
+  createPolicy(S.allowed || null, chosenPolicy(S), { serverGrader: serverGraderUp(), serverReads });
 
 /** Can this pupil be asked a question the server reads, now? The
     administrator's switch for them AND a grader that is up and has not

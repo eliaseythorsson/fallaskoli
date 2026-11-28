@@ -692,7 +692,7 @@ async function init() {
        whether its grader is up. Until it says yes, they do not exist. */
     if (app.S.allowed && app.S.allowed.serverGrading === true) {
       const g = await app.server.grader().catch(() => null);
-      setServerGrader(!!g && g.up === true);
+      setServerGrader(!!g && g.up === true, g && g.kinds);
       app.serverRead = serverReader(app.server);
     }
     app.calInfo = cal && typeof cal === "object" && cal.on === true ? cal : null;
