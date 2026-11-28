@@ -1,8 +1,8 @@
 /* Issue #31: MAIN's story map (docs/DLD-PLAN.md §4).
 
-   - the six parts and their icons are defined once (core/storymap.js,
-     ui/storyicons.js), with the same ids as the text format's marks
-     (pipeline/content_io.py STORY_PARTS);
+   - the six parts are defined once (content/sogukort/sogukort.tsv, #128), read by
+     the build (pipeline/content_io.py) and by the app (EX.sogukort,
+     tasks/texts.js); the icons are ui/storyicons.js;
    - the text format's episodes (= 1. þáttur) and summary questions
      (? [samantekt] with + / - [brot] lines) are read, and every mark that
      does not point at the story stops the build with the FILE AND THE LINE;
@@ -22,7 +22,7 @@ import { judge } from "../src/js/core/answer.js";
 import { tagsOf, patternById } from "../src/js/core/diagnosis.js";
 import { CATALOGUE_IDS, catalogueEntry } from "../src/js/core/catalogue.js";
 import { nodeById, presetContent } from "../src/js/core/curriculum.js";
-import { STORY_PARTS, STORY_PART_IDS, breakNote, storyPart } from "../src/js/core/storymap.js";
+import { STORY_PARTS, STORY_PART_IDS, breakNote, storyPart } from "../src/js/tasks/texts.js";
 import { storyIconHTML, storyPartHTML, storyMapHTML, ICON_PARTS } from "../src/js/ui/storyicons.js";
 import { lessonFor } from "../src/js/core/lessons.js";
 import { typeById } from "../src/js/tasks/index.js";
@@ -38,11 +38,13 @@ const STORIES = EX.textar.filter((t) => t.k === "saga");
 
 /* ---------- the six parts, defined once ----------------------------------------- */
 
-test("the six parts are the text format's marks, in the same order", () => {
-  const py = readFileSync(path.join(root, "pipeline/content_io.py"), "utf8");
-  const m = /^STORY_PARTS = \(([^)]*)\)/m.exec(py);
-  assert.ok(m, "STORY_PARTS in pipeline/content_io.py");
-  assert.deepEqual(STORY_PART_IDS, [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+test("the six parts are the ones of content/sogukort/sogukort.tsv, in its order", () => {
+  /* The one file the build and the app both read (#128): the app's list is
+     the file's, as the build handed it over. */
+  const lines = readFileSync(path.join(root, "content/sogukort/sogukort.tsv"), "utf8").split("\n")
+    .filter((l) => l.trim() && !l.startsWith("#")).slice(1).map((l) => l.split("\t"));
+  assert.deepEqual(STORY_PARTS.map((p) => [p.id, p.also || "", p.nm, p.acc, p.ask]), lines);
+  assert.deepEqual(STORY_PART_IDS, ["aðstæður", "vandi", "markmið", "tilraun", "útkoma", "viðbrögð"]);
   assert.deepEqual(STORY_PARTS.map((p) => p.also).filter(Boolean), ["kveikja", "tilfinning"]);
   for (const p of STORY_PARTS) assert.ok(p.nm && p.acc && p.ask.endsWith("?"), p.id);
 });

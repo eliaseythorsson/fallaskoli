@@ -12,7 +12,8 @@
  * data/exercises.js the browser has) by the id the browser sends; the
  * browser never sends the text or its marks.
  *
- * Also here, shared with rubric-saga.mjs, the two things a text adds:
+ * The text itself is read through tasks/texts.js (#128). Also here, shared
+ * with rubric-saga.mjs and rubric-frasogn.mjs, the two things a text adds:
  *   - THE COPY CHECK (`copyCheck`): a whole sentence of the text, or a run
  *     of COPY_RUN of its words, copied into the answer is not the pupil's own
  *     words, whatever the model says. Decided here, on the text as the pupil
@@ -24,19 +25,12 @@
 
 import { EX } from "../data/exercises.js";
 import { KJARNI_EIGIN } from "../src/js/tasks/lesskilningur.js";
+import { textLibrary, namesIn, sentencesOf, questionOf } from "../src/js/tasks/texts.js";
 import { ANSWER_RULES, pointLines } from "./rubric-eigin.mjs";
 
-/** The text a request is about, by its id alone, if it is of `kind`.
-    @param {any[]} textar @param {any} context @param {string} kind */
-export function textFor(textar, context, kind) {
-  const id = context && typeof context.texti === "string" ? context.texti : "";
-  const tx = id ? textar.find((t) => t.id === id) : null;
-  return tx && tx.k === kind ? tx : null;
-}
-
-/** Words with a capital letter in the text: its names, and the first word of
-    each sentence (common words, harmless to keep). @param {any} tx */
-export const namesIn = (tx) => [...new Set(tx.s.flatMap((s) => s.t.match(/\p{Lu}\p{L}*/gu) || []))];
+/** The texts a rubric reads: the build data's, or a test's (tasks/texts.js).
+    @param {{textar?: any[]}} ex */
+export const libraryOf = (ex) => textLibrary(ex.textar || []);
 
 /** How many words of the text in a row, copied, are no longer the pupil's
     own; and the shortest sentence that counts when copied whole. */
@@ -79,11 +73,11 @@ export function copiedPart(answer, sentences) {
 
 /**
  * The rubric's `check`: the copy check on the `eigin` point (see the header).
- * @param {any[]} textar @param {string} kind
+ * @param {ReturnType<typeof textLibrary>} texts @param {string} kind
  */
-export const copyCheck = (textar, kind, point = "eigin") => (findings, text, context) => {
-  const tx = textFor(textar, context, kind);
-  const copied = tx ? copiedPart(text, tx.s.map((s) => s.t)) : null;
+export const copyCheck = (texts, kind, point = "eigin") => (findings, text, context) => {
+  const tx = texts.fromContext(context, kind);
+  const copied = tx ? copiedPart(text, sentencesOf(tx)) : null;
   if (!copied) return findings;
   return [...findings.filter((f) => f.point !== point), { point, met: false, quote: copied }];
 };
@@ -110,17 +104,17 @@ const SYSTEM = `You check a short answer written by an Icelandic pupil aged 12 t
  * @param {{textar?: any[]}} [ex]  the build's exercises (data/exercises.js)
  */
 export function kjarniRubric(ex = EX) {
-  const textar = ex.textar || [];
+  const texts = libraryOf(ex);
   return {
     kind: KJARNI_EIGIN,
     points: Object.keys(POINTS),
-    keep: (context) => { const tx = textFor(textar, context, "fræðitexti"); return tx ? namesIn(tx) : []; },
-    check: copyCheck(textar, "fræðitexti"),
+    keep: (context) => { const tx = texts.fromContext(context, "fræðitexti"); return tx ? namesIn(tx) : []; },
+    check: copyCheck(texts, "fræðitexti"),
     /** The prompt for one answer, or null for a text the server does not have. */
     prompt(text, context) {
-      const tx = textFor(textar, context, "fræðitexti");
+      const tx = texts.fromContext(context, "fræðitexti");
       if (!tx) return null;
-      const gist = tx.q.find((q) => q.k === "kjarni");
+      const gist = questionOf(tx, "kjarni");
       const user = `The text, one sentence per line, each marked by the teacher:
 ${tx.s.map((s) => `[${MARK[s.p] || "detail"}] ${s.t}`).join("\n")}
 ${gist ? `\nA good gist written by the teacher (one of many; the pupil need not match it): ${gist.a}\n` : ""}

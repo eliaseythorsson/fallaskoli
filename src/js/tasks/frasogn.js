@@ -58,10 +58,9 @@
    With nine stories none of the types follows the band further (bands: [1],
    as tasks/lesskilningur.js `FEW`); the policy's levels still apply. */
 
-import { EX } from "../../../data/exercises.js";
 import { built, FX } from "./effects.js";
 import { pick, shuffle, levelFor, itemsForBand, forcedItem, cellWanted, bandFor } from "./shared.js";
-import { STORY_PART_IDS, storyPart } from "../core/storymap.js";
+import { STORY_PART_IDS, storyPart, TEXTS } from "./texts.js";
 
 /** @typedef {import("../types").View} View */
 
@@ -70,7 +69,7 @@ const SKILL = "frasogn";
 const FEW = 80;   /* 40 until #36: two more stories gave fr_setning 59 items */
 
 /** The stories: every saga of content/textar/, whole (all its episodes). */
-const STORIES = (EX.textar || []).filter((tx) => tx.k === "saga");
+const STORIES = TEXTS.stories;
 
 /** The story as it is shown when the question is answered: each sentence
     and its part, in order. @type {(tx: any) => { t: string, p: string }[]} */

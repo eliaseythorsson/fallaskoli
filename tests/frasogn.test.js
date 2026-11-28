@@ -19,7 +19,7 @@ import { CATALOGUE_IDS, catalogueEntry } from "../src/js/core/catalogue.js";
 import { nodeById, presetContent } from "../src/js/core/curriculum.js";
 import { NODE_PATTERNS } from "../src/js/core/skillmap.js";
 import { skillById, defaultEnabled } from "../src/js/core/skills.js";
-import { STORY_PART_IDS } from "../src/js/core/storymap.js";
+import { STORY_PART_IDS } from "../src/js/tasks/texts.js";
 import { lessonFor } from "../src/js/core/lessons.js";
 import { NEW_SKILLS, NEW_SKILL_MAX, planToday } from "../src/js/core/today.js";
 import { createPolicy, presetPolicy } from "../src/js/core/policy.js";

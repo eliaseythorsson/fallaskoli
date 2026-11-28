@@ -5,18 +5,11 @@
                 text, one right answer among three or four
 
    The texts are hand-written, one plain-text file each in content/textar/
-   (README.md, "Efnið", describes the format). The build reads them with the
-   one reader (pipeline/content_io.py `texts`), parses every sentence with
-   Greynir and hands them over as `EX.textar`:
+   (README.md, "Efnið", describes the format). The build checks them and
+   hands them over as `EX.textar`; everything here reads them through
+   tasks/texts.js (#128), which describes a built text.
 
-     { id, lvl, k: "saga" | "fræðitexti", orð: [target words],
-       s: [{ t, tok, cl?, ph?, ku?,        the sentence, as the bank holds one
-             p,                            its story-map or main-idea part
-             ref?: [{ i, to: [sentence, first token, last token] }] }],
-                                           a pronoun (token i) and its referent
-       q: [{ k: "aðalatriði", q, a, w: [wrong …], why }] }
-
-   The story map (issue #31) — MAIN's six parts, core/storymap.js, with the
+   The story map (issue #31) — MAIN's six parts, tasks/texts.js, with the
    icons of ui/storyicons.js — gives three more:
 
      les_hluti       which sentence is the vandi, or the markmið — the
@@ -58,22 +51,22 @@
 
      les_visun       which word a pronoun points at: tap it in the text */
 
-import { EX } from "../../../data/exercises.js";
 import { built, FX } from "./effects.js";
 import { pick, shuffle, levelFor, itemsForBand, forcedItem, cellWanted } from "./shared.js";
-import { STORY_PART_IDS, storyPart, breakNote } from "../core/storymap.js";
+import { STORY_PART_IDS, storyPart, breakNote, TEXTS, isStory, sentencesOf, episodesOf, questionOf, mainIdeaAt }
+  from "./texts.js";
 
 /** @typedef {import("../types").View} View */
 
 /** Every main-idea question, with its text. The key is the text's file name
     and the question's place in it: stable while the file keeps its name. */
-const MAIN_IDEA = (EX.textar || []).flatMap((tx) => tx.q
+const MAIN_IDEA = TEXTS.all.flatMap((tx) => tx.q
   .map((q, n) => ({ tx, q, n, lvl: tx.lvl, key: `les:${tx.id}#${n}` }))
   .filter((x) => x.q.k === "aðalatriði"));
 
 /** The cell is the kind of text: a story is read for what happened, a
     subject text for what it says. */
-const mainIdeaCell = (x) => "adal:" + (x.tx.k === "saga" ? "saga" : "fraedi");
+const mainIdeaCell = (x) => "adal:" + (isStory(x.tx) ? "saga" : "fraedi");
 
 /** What is the text mainly about? The whole text is shown, then the question
     as it was written, with its answers shuffled.
@@ -87,12 +80,12 @@ export function taskMainIdea(lex, view, rng) {
   const x = want ? MAIN_IDEA.find((y) => y.key === want)
     : pick(itemsForBand(view, "lesskilningur", mine, (y) => y.key), rng);
   if (!x) return null;
-  const story = x.tx.k === "saga";
+  const story = isStory(x.tx);
   return built({
     type: "choice", skill: "lesskilningur", i: -1,
     /* `text`: the sentences of the text, drawn as one paragraph above the
        question (ui/render-more.js) */
-    text: x.tx.s.map((s) => s.t), kind: x.tx.k,
+    text: sentencesOf(x.tx), kind: x.tx.k,
     title: story ? "Um hvað er sagan?" : "Um hvað er textinn?",
     question: x.q.q,
     options: shuffle([x.q.a, ...x.q.w], rng), answer: x.q.a, why: x.q.why,
@@ -113,10 +106,7 @@ const FEW = 24;   /* 12 until #36 and #33: their four stories gave les_hluti 17 
 /** The stories, each cut into its episodes: [{ tx, ep (1–3, or 0 for a
     story without episodes), s: [{ s, k }] (the sentence and its place in the
     whole text) }]. */
-const EPISODES = (EX.textar || []).filter((tx) => tx.k === "saga").flatMap((tx) => {
-  const eps = [...new Set(tx.s.map((s) => s.e || 0))];
-  return eps.map((ep) => ({ tx, ep, s: tx.s.map((s, k) => ({ s, k })).filter((x) => (x.s.e || 0) === ep) }));
-});
+const EPISODES = TEXTS.stories.flatMap((tx) => episodesOf(tx).map((e) => ({ tx, ...e })));
 
 /** The sentences before an episode: what a pupil reads first, so that the
     second episode is not read without the first. */
@@ -194,7 +184,7 @@ export function taskStoryMap(lex, view, rng) {
 }
 
 /** The summary that follows the map: the summary questions of the stories. */
-const SUMMARY = (EX.textar || []).filter((tx) => tx.k === "saga").flatMap((tx) => tx.q
+const SUMMARY = TEXTS.stories.flatMap((tx) => tx.q
   .map((q, n) => ({ tx, q, n, lvl: tx.lvl, key: `les:${tx.id}#${n}` }))
   .filter((x) => x.q.k === "samantekt"));
 
@@ -207,7 +197,7 @@ export function taskSummary(lex, view, rng) {
   if (!x) return null;
   return built({
     type: "choice", skill: "lesskilningur", i: -1,
-    text: x.tx.s.map((s) => s.t), kind: "saga",
+    text: sentencesOf(x.tx), kind: "saga",
     title: "Samantekt sögunnar", question: x.q.q,
     options: shuffle([x.q.a, ...x.q.w], rng), answer: x.q.a, why: x.q.why,
     /* what each wrong summary breaks, as the text file says */
@@ -226,12 +216,12 @@ export function taskSummary(lex, view, rng) {
    narrow, nor too broad, nor wrong. The answers are the marks of the file;
    the reader (pipeline/content_io.py) has checked them. */
 
-const SUBJECT = (EX.textar || []).filter((tx) => tx.k === "fræðitexti");
+const SUBJECT = TEXTS.subjectTexts;
 
 /** The text as a `tap` question's sentence: each SENTENCE is one token to
     tap. `still`: the token that is shown marked and cannot be tapped. */
 const tappableText = (tx, still = -1) => ({
-  t: tx.s.map((s) => s.t).join(" "),
+  t: sentencesOf(tx).join(" "),
   tok: tx.s.map((s, j) => (j === still ? { w: s.t, still: true } : { w: s.t })),
 });
 
@@ -261,7 +251,7 @@ const COUNT_FEM = { 2: "tvær", 3: "þrjár", 4: "fjórar" };
 export function taskMainSentence(lex, view, rng) {
   const x = pickItem(view, rng, MAIN_SENTENCE, "adalsetning");
   if (!x) return null;
-  const at = x.tx.s.findIndex((s) => s.p === "aðalatriði");
+  const at = mainIdeaAt(x.tx);
   const where = at === x.tx.s.length - 1 ? "Hér stendur það aftast og dregur textann saman."
     : at === 0 ? "Hér stendur það fremst."
     : `Hér stendur það í ${ORDINAL_DAT[at]} setningunni.`;
@@ -283,7 +273,7 @@ export function taskMainSentence(lex, view, rng) {
 export function taskDetails(lex, view, rng) {
   const x = pickItem(view, rng, DETAILS, "smaatridi");
   if (!x) return null;
-  const main = x.tx.s.findIndex((s) => s.p === "aðalatriði");
+  const main = mainIdeaAt(x.tx);
   const targets = x.tx.s.map((s, j) => (s.p === "smáatriði" ? j : -1)).filter((j) => j >= 0);
   const n = COUNT_FEM[targets.length] || String(targets.length);
   return built({
@@ -315,7 +305,7 @@ export function taskGist(lex, view, rng) {
   x.q.w.forEach((w, k) => { whyNot[w] = GIST_WHY_NOT[x.q.br[k]]; });
   return built({
     type: "choice", skill: "lesskilningur", i: -1,
-    text: x.tx.s.map((s) => s.t), kind: x.tx.k,
+    text: sentencesOf(x.tx), kind: x.tx.k,
     title: "Besta samantektin",
     question: x.q.q,
     options: shuffle([x.q.a, ...x.q.w], rng), answer: x.q.a, why: x.q.why, whyNot,
@@ -376,7 +366,7 @@ export const sagaRubric = () => ({
 const OWN_GIST = SUBJECT.map((tx) => ({ tx, lvl: tx.lvl, key: `les:${tx.id}:eigin` }));
 /** Stories of a paragraph or more (þyngd 2 and up): a story of two or three
     sentences is retold by copying it. */
-const OWN_SUMMARY = (EX.textar || []).filter((tx) => tx.k === "saga" && tx.lvl >= 2)
+const OWN_SUMMARY = TEXTS.stories.filter((tx) => tx.lvl >= 2)
   .map((tx) => ({ tx, lvl: tx.lvl, key: `les:${tx.id}:endursogn` }));
 
 /** A question read on the server: the text above, a box below (the
@@ -385,7 +375,7 @@ function ownWords(view, x, { typeId, rubric, prompt, base, cell, after }) {
   return built({
     type: "meaning", typeId, grader: "server", skill: "lesskilningur", i: -1,
     n: null, word: null,
-    text: x.tx.s.map((s) => s.t), kind: x.tx.k,
+    text: sentencesOf(x.tx), kind: x.tx.k,
     prompt,
     /* What the server is told: which text — never the text, never its marks. */
     read: { kind: typeId, context: { texti: x.tx.id } },
@@ -401,7 +391,7 @@ function ownWords(view, x, { typeId, rubric, prompt, base, cell, after }) {
 export function taskOwnGist(lex, view, rng) {
   const x = pickItem(view, rng, OWN_GIST, "kjarni:eigin");
   if (!x) return null;
-  const main = x.tx.s.find((s) => s.p === "aðalatriði");
+  const main = x.tx.s[mainIdeaAt(x.tx)];
   return ownWords(view, x, {
     typeId: KJARNI_EIGIN, rubric: kjarniRubric(), base: 10, cell: "kjarni:eigin",
     prompt: {
@@ -420,7 +410,7 @@ export function taskOwnSummary(lex, view, rng) {
   const x = pickItem(view, rng, OWN_SUMMARY, "samantekt:eigin");
   if (!x) return null;
   /* The summary written with the story, if it has one (`? [samantekt]`). */
-  const model = x.tx.q.find((q) => q.k === "samantekt");
+  const model = questionOf(x.tx, "samantekt");
   return ownWords(view, x, {
     typeId: SAGA_EIGIN, rubric: sagaRubric(), base: 12, cell: "samantekt:eigin",
     prompt: {
@@ -463,7 +453,7 @@ export function taskOwnSummary(lex, view, rng) {
 /** From this þyngd the options agree with the pronoun (`same`). */
 export const SAME_FROM = 2;
 
-const VISUN = (EX.textar || []).flatMap((tx) => tx.s.flatMap((s, si) => {
+const VISUN = TEXTS.all.flatMap((tx) => tx.s.flatMap((s, si) => {
   const seen = new Set();
   return (s.ref || []).flatMap((r) => {
     const to = r.to.join(".");

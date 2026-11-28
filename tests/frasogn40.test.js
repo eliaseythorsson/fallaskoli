@@ -27,7 +27,7 @@ import { createPolicy, presetPolicy } from "../src/js/core/policy.js";
 import { levelRanges } from "../src/js/core/difficulty.js";
 import { placementTypes, UNLOCKED_BY_THYNGD } from "../src/js/core/placement.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
-import { STORY_PART_IDS } from "../src/js/core/storymap.js";
+import { STORY_PART_IDS } from "../src/js/tasks/texts.js";
 import { seeded } from "../src/js/core/duel.js";
 import { TASKS, typeById, enabled } from "../src/js/tasks/index.js";
 import { serverQuestion } from "../src/js/control/serverask.js";

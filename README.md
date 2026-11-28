@@ -262,10 +262,10 @@ src/js/core/review.js the review queue: every wrong answer goes in with a
                       forced). Also what is one entry, the cap, the expiry
                       and the merge between devices — each choice explained
                       at the top of the file
-src/js/core/storymap.js  the story map (#31): MAIN's six parts of a story,
-                      their names and the question each answers, defined once
-                      for Lesskilningur and Frásögn; ui/storyicons.js draws
-                      their six icons
+src/js/tasks/texts.js  the one reader of the texts and the story map (#128):
+                      stories, subject texts, sentences, episodes, the main
+                      idea; MAIN's six parts of a story, defined once in
+                      content/sogukort/sogukort.tsv; ui/storyicons.js draws their icons
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
                       patterns, then new material spread over several skills
@@ -513,6 +513,7 @@ content/malbeiting/sameina.tsv      pairs for Sameina og skipta: two short sente
 content/lysingarord/ …/ordafordi/   exercise items and frames, by category
 content/setningafraedi/             „Hver gerði hvað?“: sentences with who did what to whom
 content/textar/*.txt                the texts of Lesskilningur (its stories also Frásögn's): one short story or subject text per file
+content/sogukort/sogukort.tsv       the story map's six parts, their names and questions: read by the build and the app (#128)
 content/REVIEW-NOTES.md             what a native reader should check first
 ```
 

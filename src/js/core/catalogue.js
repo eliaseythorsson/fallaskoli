@@ -514,7 +514,7 @@ const LIST = [
     renderer: "meaning", weight: 4, recall: false, grader: "server",
     tags: [],
     bands: [1] },
-  /* #31: the story map — MAIN's six parts (core/storymap.js) and their
+  /* #31: the story map — MAIN's six parts (content/sogukort/sogukort.tsv, tasks/texts.js) and their
      icons (ui/storyicons.js), marked in the text files. Few stories yet, so
      none follows the band (tasks/lesskilningur.js `FEW`). */
   { id: "les_hluti", skill: "lesskilningur",
