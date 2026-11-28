@@ -46,7 +46,6 @@ test("strict mustAsk of a class the builder asks: that word, and no number drawn
   assert.equal(v.askedWord(NOUNS), hestur);
   assert.equal(v.askedWord(), hestur, "any class when none is named");
   assert.equal(v.cannotAsk(NOUNS), false);
-  assert.equal(v.retryWord(), null, "a strict word is not a word to retry");
 });
 
 test("strict mustAsk of another class (a drill word of the wrong class): null", () => {
@@ -61,20 +60,18 @@ test("strict mustAsk of another class (a drill word of the wrong class): null", 
   assert.equal(v.cannotAsk(), false, "no classes named: any class will do");
 });
 
-test("non-strict mustAsk (the cloze asked again): pickWord carries on as usual", () => {
+test("a non-strict mustAsk is ignored: pickWord carries on as usual (#124: nothing sets one)", () => {
   const v = view({ mustAsk: { word: hestur, strict: false } });
   const plain = view();
   for (let seed = 1; seed <= 10; seed++)
     assert.equal(v.pickWord(lex, pool, "nafnord", seeded(seed), NOUNS),
       plain.pickWord(lex, pool, "nafnord", seeded(seed), NOUNS));
-  assert.equal(v.retryWord(), hestur, "the cloze finds it here");
   assert.equal(v.askedWord(), null);
   assert.equal(v.cannotAsk([]), false);
 });
 
-test("the hosts' names make the one mustAsk: drillWord strict, forcedNoun not", () => {
+test("the drill's name makes the one mustAsk: drillWord strict", () => {
   assert.deepEqual({ ...view({ drillWord: hestur }).mustAsk }, { word: hestur, strict: true });
-  assert.deepEqual({ ...view({ forcedNoun: hestur }).mustAsk }, { word: hestur, strict: false });
   assert.equal(view().mustAsk, null);
   assert.ok(Object.isFrozen(view({ drillWord: hestur }).mustAsk));
 });

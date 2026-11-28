@@ -26,7 +26,7 @@
         one with a history
      B  duels: every topic × 30 seeds × three levels, 20 questions each
      C  practice sessions of 15 as tasks/next.js chooses them, mixed and per
-        category, with a noun waiting for another cloze now and then
+        category
      D  rescue drills: four words of every class, ten turns
      E  reviews (tasks/review.js): a question of every type asked again,
         cell first and word first, with its sentence avoided (#45)
@@ -163,17 +163,17 @@ async function take() {
         for (const x of list) if (g() < 0.3) sess.exSeen.push(x.t, x.t + (x.gloss ?? x.w ?? x.noun ?? ""));
       sess.sinceTable = ri(7); sess.sinceMeaning = ri(4);
     }
-    return { lex, S, sess, forcedNoun: null, policy: fullPolicy() };
+    return { lex, S, sess, policy: fullPolicy() };
   }
   /* Not `S.vocab` (gone since #10) nor `sess.lastAsked` (new in #10), so
      that a tree from before #10 and one after compare on the rest. */
   const stateOf = (c) => h({ ex: c.sess.exSeen || [], seen: c.sess.seen,
-    st: c.sess.sinceTable, sm: c.sess.sinceMeaning, fn: c.forcedNoun ? c.forcedNoun.o : null });
+    st: c.sess.sinceTable, sm: c.sess.sinceMeaning });
 
   /* ---- the two ways of asking ---- */
   const withSeed = (rng, f) => { const real = Math.random; Math.random = rng; try { return f(); } finally { Math.random = real; } };
   const viewOf = (c) => T.makeView({ S: c.S, sess: c.sess, policy: c.policy, today,
-    forcedNoun: c.forcedNoun, mix: c.mix || null, inRun: !!c.run, huntPrefer: c.huntPrefer || null,
+    mix: c.mix || null, inRun: !!c.run, huntPrefer: c.huntPrefer || null,
     /* #13: as control/session.js passes them in ordinary practice (C); a
        drill (D) and a review (E) are handed them too, and must ignore them. */
     learning: c.learn && WK.wordsInLearning ? WK.wordsInLearning(c.S) : null });
@@ -186,11 +186,7 @@ async function take() {
   } : {
     type: (spec, c, rng) => land(c, spec.build(lex, viewOf(c), rng)),
     next: (c, rng) => land(c, T.nextTask(lex, viewOf(c), rng)),
-    drill: (c, w, turn, rng) => {
-      const b = T.drillTask(lex, viewOf(c), rng, w, turn);
-      c.forcedNoun = null;                       // as app.next does around a drill
-      return land(c, b);
-    },
+    drill: (c, w, turn, rng) => land(c, T.drillTask(lex, viewOf(c), rng, w, turn)),
     duel: (d) => duelTasks(dlex, d, { nextTask: T.nextTask, makeView: T.makeView, applyEffects: T.applyEffects,
       blankState: ST.blankState, newSession: ST.newSession, createPolicy }),
   };
@@ -219,7 +215,6 @@ async function take() {
     const counts = {};
     for (let i = 0; i < 15; i++) {
       c.mix = { n: 15, counts: { ...counts } };
-      if (i % 5 === 3) c.forcedNoun = lex.nouns[(seed * 13 + i) % 200];
       const t = api.next(c, rng);
       put(`C|${topic || "blandad"}|${seed}|${i}`, t, c);
       if (!t) break;
@@ -234,7 +229,6 @@ async function take() {
       const c = host(seed + 80, 3, seed === 2);
       c.learn = true;
       c.policy = old ? undefined : ST.effectivePolicy(c.S);     // a drill runs under the child's own policy
-      if (turn === 6) c.forcedNoun = lex.nouns[5];
       put(`D|${cls}|${w.o}|${turn}|${seed}`, api.drill(c, w, turn, seeded(555 + turn * 3 + seed)), c);
     }
   }

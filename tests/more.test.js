@@ -11,7 +11,7 @@ import { EX } from "../data/exercises.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { blankState, newSession } from "../src/js/core/state.js";
 import { TASKS, typeById } from "../src/js/tasks/index.js";
-import { ask, show } from "./helpers.js";
+import { show, practise } from "./helpers.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
 import { skillHasTypes } from "../src/js/core/catalogue.js";
 import { QUESTION_TYPES, createPolicy, narrowPolicy } from "../src/js/core/policy.js";
@@ -32,7 +32,7 @@ function ctxFor(skill = null, diff = 2, typeId = "") {
   SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
   const sess = newSession(S);
   Object.keys(sess.diff).forEach((k) => { sess.diff[k] = diff; });
-  const ctx = { lex, S, sess, forcedNoun: null, run: {} };
+  const ctx = { lex, S, sess, run: {} };
   const all = {};
   SKILL_IDS.forEach((id) => { all[id] = true; });
   const P = createPolicy(null, { skills: all, types: {}, levels: {}, attrs: {}, safeVocab: null });
@@ -106,20 +106,12 @@ test("every category offers at least three kinds of question", () => {
   }
 });
 
-/** A session of `n` questions as app.pickTask runs it. */
+/** A session of `n` questions on one skill, through the real chooser
+    (tests/helpers.js `practise`): no opening reviews, every answer right. */
 function session(skill, n) {
   const ctx = ctxFor(skill, 2);
-  const types = [];
-  for (let k = 0; k < n; k++) {
-    const counts = {};
-    types.forEach((x) => { counts[x] = (counts[x] || 0) + 1; });
-    ctx.mix = { n, counts };
-    const t = ask(ctx);
-    ctx.mix = null;
-    if (!t) break;
-    types.push(t.typeId);
-  }
-  return types;
+  return practise({ lex, S: ctx.S, sess: ctx.sess, topic: skill, n, opts: { review: false } })
+    .tasks.map((t) => t.typeId);
 }
 
 test("the mix rule holds in every category: three kinds or more, none over its share", () => {

@@ -39,7 +39,7 @@ function ctxFor(pupil, diff) {
   Object.keys(pupil.sess.diff).forEach((k) => { pupil.sess.diff[k] = diff; });
   const all = {};
   SKILL_IDS.forEach((id) => { all[id] = true; });
-  return { lex, S: pupil.S, sess: pupil.sess, forcedNoun: null, run: {},
+  return { lex, S: pupil.S, sess: pupil.sess, run: {},
     policy: createPolicy(null, { skills: all, types: {}, levels: {}, attrs: {}, safeVocab: null }) };
 }
 

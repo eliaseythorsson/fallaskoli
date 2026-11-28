@@ -24,7 +24,7 @@ const lex = buildLexicon(DATA);
 
 const ctx = () => {
   const S = blankState();
-  return { lex, S, sess: newSession(S), forcedNoun: null };
+  return { lex, S, sess: newSession(S) };
 };
 
 /** The marks a word can honestly be asked about: those whose surface form has

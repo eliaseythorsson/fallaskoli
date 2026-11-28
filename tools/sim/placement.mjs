@@ -65,7 +65,7 @@ export function simulatePlacement({ ability, seed = 1, year = null, now = 1_800_
   applyRanges(sess, ranges);
   const types = placementTypes(TASKS, P);
   let st = startPlacement({ skills: Object.keys(types), ranges, year });
-  const ctx = { lex, S, sess, forcedNoun: null };
+  const ctx = { lex, S, sess };
   const asked = [];
   for (let guard = 0; guard < 60; guard++) {
     const q = placementQuestion(st);

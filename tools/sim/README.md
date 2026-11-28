@@ -21,13 +21,16 @@ Run from anywhere with Node 18+; nothing here writes to the project.
 (and `setup(S)`, called once on the blank state: the pupil's own choices, such as question types switched off).
 The pupil answers right with probability `ability − 0.04·(level−1) − a penalty for tables and
 production + learn·(times this cell was met)`. It is a model: read the output as sizes, not decimals.
-It replaces `Date` with a fake clock to move through days, and mirrors `app.pickTask` / `app.finish`
-by hand — if those change, update `sim.mjs` with them.
+It replaces `Date` with a fake clock to move through days. The next question is chosen by the
+program's own `nextQuestion` (`src/js/tasks/session.js`, #124), so the choice cannot drift from the
+app's; what happens after an answer still mirrors `app.finish` by hand — if that changes, update
+`sim.mjs` with it.
 
 v6.13, the review queue (`core/review.js`): the simulated session opens with up to three due entries
-and brings a missed cloze noun back three to five questions on, exactly as `app.pickTask` does
-(both call `tasks/review.js`), and every judged answer is written to the queue. `simulate({ review: false })`
-runs the old rule (no queue; the missed noun is the very next question) for a before/after comparison.
+and brings a missed cloze noun back three to five questions on (`tasks/session.js` calls
+`tasks/review.js`), and every judged answer is written to the queue. `simulate({ review: false })`
+runs with no queue at all (no opening reviews, no noun brought back, nothing written to the queue)
+for a before/after comparison.
 `mixed.mjs` prints how soon a miss returns in questions, and — the figure the queue is for — on which
 DAY: the share of missed cells, and of missed word-and-cell pairs, that are asked again the next day.
 Measured when the queue went in (8 pupils × 40 days × 20 questions, three abilities — weak / mid / strong):
@@ -45,7 +48,7 @@ The weak pupil misses about ten questions a day and a session opens with three r
 miss can come back the next day; the queue asks the freshest first (see the top of `core/review.js`).
 
 v6.13: the builders are pure (`build(lex, view, rng)` → `{ task, effects }`), and `sim.mjs` applies the
-effects of the one question it shows, as `app.pickTask` does. Until #10 `burn.mjs` checked that as many
+effects of the one question it shows, as `tasks/session.js` `nextQuestion` does. Until #10 `burn.mjs` checked that as many
 vocabulary items were marked asked as were shown; #10 removed the mark (`S.vocab`) with the wait of days
 it served, and `burn.mjs` now counts the vocabulary questions and their words. `spacing.mjs` measures the
 rule that replaced the wait: never the same word in the same type twice in a row.

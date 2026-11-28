@@ -318,7 +318,7 @@ function duelHost(duel, deps) {
      pupils carries neither, and is built exactly as before. */
   const base = createPolicy(duel.allowed || null, S.policy);
   return {
-    S, sess, forcedNoun: null,
+    S, sess,
     policy: Array.isArray(duel.types) && duel.types.length
       ? narrowPolicy(base, { types: duel.types }) : base,
     /* The day is part of the view; a duel has none of its own. A fixed one,
@@ -341,7 +341,7 @@ export function duelPlan(lex, duel, deps) {
   const rng = seeded(duel.seed);
   const out = [];
   for (let k = 0; k < duel.n * 3 && out.length < duel.n; k++) {
-    const b = nextTask(lex, makeView({ S, sess, policy, today, forcedNoun: host.forcedNoun }), rng);
+    const b = nextTask(lex, makeView({ S, sess, policy, today }), rng);
     if (!b) break;
     /* Taken, whether or not it is kept: a question with no right answer has
        no place in a duel, but it has been drawn and must not come again. */

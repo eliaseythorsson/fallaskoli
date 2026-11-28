@@ -11,10 +11,8 @@
    before. */
 
 import { todayKey, effectivePolicy, newSession } from "../core/state.js";
-import { nextTask, makeView, withView, applyEffects, planOpening, nextOpening,
-  scheduleReask, nextReask, typeById, enabled, TASKS } from "../tasks/index.js";
+import { applyEffects, planOpening, scheduleReask, nextQuestion, typeById, enabled, TASKS } from "../tasks/index.js";
 import { planToday } from "../core/today.js";
-import { narrowPolicy } from "../core/policy.js";
 import { visitLevels } from "../core/difficulty.js";
 import { fillLearning, wordsInLearning, learningLevel, nextToLearn, owesCard, LEARNING_SIZE } from "../core/wordknowledge.js";
 import { cardDone, cardOf, saveCard, addToCard } from "../core/wordcard.js";
@@ -22,8 +20,6 @@ import { buildCard, revisitCard } from "../tasks/wordcard.js";
 import { settle } from "../core/answer.js";
 import { serverQuestion, noReader } from "./serverask.js";
 import { openWordCard, openRevisit } from "../ui/wordcard.js";
-import { maxOf } from "../core/mix.js";
-import { activePatterns, huntPreferFor, focusTypes, pickTargeted } from "../core/diagnosis.js";
 import { SKILL_IDS } from "../core/skills.js";
 import { scopeOf } from "../core/assignment.js";
 import { lessonById, lessonPractice, practiceSkills, PRACTICE_SIZE } from "../core/lessons.js";
@@ -228,7 +224,6 @@ export function sessionControl() {
     startRun(topic, n, focus = null, opts = {}) {
       if (this.duelRun || this.liveRun) { this.openView("practice"); return; }
       this.drill = null; this.drillOffer = null; this.drillDone = null;
-      this.forcedNoun = null;
       this.runDone = null;
       /* A tab left open overnight: today is a new visit, and each skill starts
          half a step below where it was left (core/difficulty.js). */
@@ -275,97 +270,18 @@ export function sessionControl() {
     },
 
     /**
-     * The next question of a session. Questions that test one of the child's
-     * error patterns are preferred: a few candidates are built and the first
-     * that tests one is kept — most of the time in a session aimed at them,
-     * now and then in any other.
-     *
-     * The builders are pure (tasks/view.js): building a candidate changes
-     * nothing, and each comes with the effects of showing it. Only the one that
-     * IS shown has its effects applied — so a vocabulary item is marked as asked
-     * when the child meets it, not each time it was a candidate (until v6.13
-     * every discarded candidate locked its item for a week).
+     * The next question of a session: tasks/session.js `nextQuestion`
+     * decides (issue #124); this draws it. The placement round of the first
+     * run asks what its staircase says (item 84, ui/tour.js).
      */
     pickTask() {
-      const r = this.run;
-      /* Item 84: the placement round asks what its staircase says (ui/tour.js). */
-      if (r.placement) return this.tour.pick();
-      this.policy = this.runPolicy();
-      const ids = r.focus || activePatterns(this.S, 3).map((p) => p.id);
-      /* v6.11: the mix rule (core/mix.js) sees what the session has had. */
-      const counts = RUN.mixCounts(r);
-      /* The same noun again after a wrong cloze — unless the session has had
-         its share of clozes. */
-      if (this.forcedNoun && (counts.fill || 0) + 1 > maxOf("fill", r.n)) this.forcedNoun = null;
-      const view = makeView({
-        S: this.S, sess: this.sess, policy: this.policy, forcedNoun: this.forcedNoun,
-        mix: { n: r.n, counts }, inRun: true, huntPrefer: huntPreferFor(ids),
-        cal: this.viewCal(),
-        /* #13: ordinary practice — and only it — prefers the words in
-           learning (tasks/view.js). The review queue below clears it. */
-        learning: wordsInLearning(this.S),
-      });
-      const effects = new Map();
-      /* Owner feedback 6.14: never the same question twice in a row. A node
-         of the skill map at a low þyngd has few sentences, and a review of
-         the question just missed could be drawn next. A candidate equal to
-         the last question shown is built again (a few times) instead. */
-      const last = r.lastSig || null;
-      const buildIn = (v) => () => {
-        for (let k = 0; k < 6; k++) {
-          const b = nextTask(this.lex, v, rng);
-          if (!b) return null;
-          if (last && RUN.questionSig(b.task) === last && k < 5) continue;
-          effects.set(b.task, b.effects);
-          return b.task;
-        }
-        return null;
-      };
-      const shownTask = (t) => { if (t) r.lastSig = RUN.questionSig(t); return t; };
-      const build = buildIn(view);
-      /* v6.13, the review queue. A session opens with up to three entries that
-         are due; and the noun of a cloze missed earlier in the session comes
-         back when its turn has come. Both are ordinary questions built by the
-         ordinary builders (tasks/review.js) and are outside the mix rule: there
-         are at most three of the first, and the second is held to the share of
-         clozes a session may have. */
-      const rv = withView(view, { policy: this.reviewPolicy(), mix: null, learning: null });
-      let due = nextOpening(this.lex, rv, rng, r)
-        || nextReask(this.lex, rv, rng, r, (counts.fill || 0) + 1 <= maxOf("fill", r.n));
-      if (due && last && RUN.questionSig(due.task) === last) due = null;
-      if (due) {
-        applyEffects(this, due.effects);
-        if (r.plan) due.task.today = "review";
-        return shownTask(due.task);
-      }
-      /* Today's session (item 21): the next slot of the plan. A pattern slot
-         is drawn from the pattern's own question types and must test it; a
-         slot of new material comes from one of the least-practised skills and
-         is not aimed at anything. Either falls back to the plain mix of what
-         is switched on, so the session is always its ten questions long. A
-         missed cloze's noun coming back (above) takes a turn without using a
-         slot; the plan's last slot is then the one not reached. */
-      if (r.plan && !this.forcedNoun) {
-        const slot = r.plan.shift() || { kind: "new", skill: null };
-        let t = null;
-        if (slot.kind === "pattern") {
-          const pv = withView(view, {
-            policy: narrowPolicy(this.policy, { types: [...focusTypes([slot.p])] }),
-            huntPrefer: huntPreferFor([slot.p]),
-          });
-          t = pickTargeted(buildIn(pv), [slot.p], { p: 1, tries: 8, rnd: rng });
-          if (t && !t.targeted) t = null;
-        } else if (slot.skill) {
-          t = buildIn(withView(view, { policy: narrowPolicy(this.policy, { skills: [slot.skill] }) }))();
-        }
-        t ||= build();
-        if (t) { applyEffects(this, effects.get(t)); t.today = t.targeted && slot.kind === "pattern" ? "pattern" : "new"; }
-        return shownTask(t);
-      }
-      const t = this.forcedNoun ? build()
-        : pickTargeted(build, ids, { p: r.focus ? 0.85 : 0.4, tries: r.focus ? 8 : 5, rnd: rng });
-      if (t) applyEffects(this, effects.get(t));
-      return shownTask(t);
+      if (this.run.placement) return this.tour.pick();
+      const out = nextQuestion({ lex: this.lex, S: this.S, sess: this.sess, run: this.run, rng,
+        cal: this.viewCal() });
+      this.run = out.run;
+      this.policy = out.policy;
+      applyEffects(this, out.effects);
+      return out.task;
     },
 
     /**

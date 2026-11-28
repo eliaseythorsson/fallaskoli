@@ -22,8 +22,6 @@
      { op: "seen", words }           lemmas the session has now met
      { op: "since", table, meaning } the gaps between tables and between
                                      meaning questions (tasks/next.js)
-     { op: "clearForcedNoun" }       the noun waiting to be asked again has
-                                     had its turn
      { op: "frame", key }            this bank sentence carried a question:
                                      not again this session, and one more in
                                      the pupil's tally (S.frames)            */
@@ -42,7 +40,6 @@ export const FX = {
   exSeen: (key) => ({ op: "exSeen", key }),
   seen: (words) => ({ op: "seen", words }),
   since: (table, meaning) => ({ op: "since", table: !!table, meaning: !!meaning }),
-  clearForcedNoun: () => ({ op: "clearForcedNoun" }),
   frame: (key) => ({ op: "frame", key }),
 };
 
@@ -51,7 +48,7 @@ export const built = (task, effects = []) => ({ task, effects });
 
 /**
  * Apply the effects of the ONE task that is shown.
- * @param host  whoever holds the state: { S, sess, forcedNoun } — the app, or
+ * @param host  whoever holds the state: { S, sess } — the app, or
  *              the private state a duel is built against.
  */
 export function applyEffects(host, effects) {
@@ -74,9 +71,6 @@ export function applyEffects(host, effects) {
       case "since":
         host.sess.sinceTable = e.table ? 0 : host.sess.sinceTable + 1;
         host.sess.sinceMeaning = e.meaning ? 0 : host.sess.sinceMeaning + 1;
-        break;
-      case "clearForcedNoun":
-        host.forcedNoun = null;
         break;
       case "frame": {
         /* critique item 24: a sentence carries one question a session, and

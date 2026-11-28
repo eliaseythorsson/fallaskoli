@@ -23,7 +23,7 @@ const lex = buildLexicon(DATA);
 const ctxWith = () => {
   const S = blankState();
   SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
-  return { lex, S, sess: newSession(S), forcedNoun: null };
+  return { lex, S, sess: newSession(S) };
 };
 /* Every form any word in the vocabulary has. */
 const ALL_FORMS = new Set();

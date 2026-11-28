@@ -3,8 +3,8 @@
    The planner says what each of the ten questions is about: the due reviews
    first, then the active error patterns, then new material, about 3 / 4 / 3,
    bending when a source is empty — and always inside the curriculum policy.
-   The last test runs a plan through the builders the way control/session.js `pickTask`
-   does, so a plan is not only a list of good intentions. */
+   The last test runs a plan through the real session chooser (tasks/session.js `nextQuestion`)
+   so a plan is not only a list of good intentions. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -14,11 +14,12 @@ import { blankState, newSession } from "../src/js/core/state.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
 import { createPolicy, narrowPolicy, presetPolicy } from "../src/js/core/policy.js";
 import { keyFor, addDays, dueEntries } from "../src/js/core/review.js";
-import { activePatterns, focusTypes, huntPreferFor, pickTargeted, targets } from "../src/js/core/diagnosis.js";
-import { planToday as planWithNewSkills, shares, freshSkills, todayLine, TODAY_SIZE, CORE, NEW_PUPIL, FRESH_PER, freshSpread,
-  NEW_SKILLS, NEW_SKILLS_SHARE, NEW_SKILL_MAX } from "../src/js/core/today.js";
-import { typeById, enabled, nextTask, makeView, withView, nextOpening } from "../src/js/tasks/index.js";
+import { activePatterns, targets } from "../src/js/core/diagnosis.js";
+import { planToday as planWithNewSkills, shares, freshSkills, todayLine, TODAY_SIZE, CORE, NEW_PUPIL, FRESH_PER, freshSpread, NEW_SKILLS, NEW_SKILLS_SHARE, NEW_SKILL_MAX } from "../src/js/core/today.js";
+import { typeById, enabled } from "../src/js/tasks/index.js";
 import { seeded } from "../src/js/core/duel.js";
+import { practise } from "./helpers.js";
+import { TOPIC } from "../src/js/core/run.js";
 
 const D0 = "2026-11-16";
 /* The tests here are about the base rule (reviews, patterns, new material),
@@ -188,30 +189,19 @@ test("a plan runs: reviews, then questions that test the pattern, then new mater
   Object.keys(sess.diff).forEach((k) => { sess.diff[k] = 3; });
   const plan = planToday(S, POLICY, D0, { canType: canType(POLICY) });
   assert.deepEqual(tally(plan), [3, 4, 3]);
-  const rng = seeded(21);
-  const view = makeView({ S, sess, policy: POLICY, today: D0, inRun: true });
-  const run = { review: plan.reviews.slice() };
-  const asked = [];
-  /* as control/session.js pickTask: the opening first, then one slot per question */
-  for (let b; (b = nextOpening(lex, view, rng, run));) asked.push({ kind: "review", task: b.task });
-  assert.equal(asked.length, 3, "the session did not open with its three reviews");
-  assert.ok(asked.every((x) => x.task.review), "an opening question is not a review");
-  for (const slot of plan.slots.filter((x) => x.kind !== "review")) {
-    let t = null;
-    if (slot.kind === "pattern") {
-      const pv = withView(view, { policy: narrowPolicy(POLICY, { types: [...focusTypes([slot.p])] }),
-        huntPrefer: huntPreferFor([slot.p]) });
-      t = pickTargeted(() => { const b = nextTask(lex, pv, rng); return b && b.task; }, [slot.p], { p: 1, tries: 8, rnd: rng });
-      assert.ok(t && targets(t, [slot.p]), `a pattern slot did not test ${slot.p}: ${t && t.typeId}`);
-    } else {
-      const sv = withView(view, { policy: narrowPolicy(POLICY, { skills: [slot.skill] }) });
-      const b = nextTask(lex, sv, rng);
-      t = b && b.task;
-      assert.ok(t, "nothing new could be built in " + slot.skill);
-    }
-    asked.push({ kind: slot.kind, task: t });
-  }
-  assert.deepEqual(asked.map((x) => x.kind), kinds(plan));
+  /* The session as control/session.js runs it: tasks/session.js `nextQuestion`,
+     every answer right (so no missed noun takes a turn). */
+  const { tasks } = practise({ lex, S, sess, topic: TOPIC.TODAY, n: plan.n, plan, today: D0, random: seeded(21) });
+  assert.equal(tasks.length, plan.n);
+  const opening = tasks.slice(0, 3);
+  assert.ok(opening.every((t) => t.review && t.today === "review"), "the session did not open with its three reviews");
+  tasks.forEach((t, k) => {
+    const slot = plan.slots[k];
+    if (slot.kind === "pattern") assert.ok(t.today === "pattern" && targets(t, [slot.p]),
+      `a pattern slot did not test ${slot.p}: ${t.typeId}`);
+    if (slot.kind === "new") assert.equal(t.today, "new");
+  });
+  assert.deepEqual(tasks.map((t) => t.today), kinds(plan));
 });
 
 /* ---------- review of v6.13, S6: a new pupil's first session -------------------- */

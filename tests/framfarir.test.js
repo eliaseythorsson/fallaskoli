@@ -60,7 +60,7 @@ test("hundreds of right answers through the real path raise the week's XP, not F
   const S = blankState();
   SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
   const sess = newSession(S);
-  const ctx = { lex, S, sess, forcedNoun: null };
+  const ctx = { lex, S, sess };
   const today = todayKey();
   let answered = 0;
   for (let i = 0; i < 400 && answered < 300; i++) {

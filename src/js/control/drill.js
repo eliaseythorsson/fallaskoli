@@ -55,7 +55,6 @@ export function drillControl() {
       this.policy = null;
       this.drillOffer = null;
       this.drillDone = null;
-      this.forcedNoun = null;
       if (this.openView) this.openView("practice");
       this.next();
     },
@@ -100,8 +99,6 @@ export function drillControl() {
         const b = drillTask(this.lex, makeView({
           S: this.S, sess: this.sess, policy: (this.policy ||= effectivePolicy(this.S)), inRun: !!this.run,
         }), rng, this.drill.entry, this.drill.turn++);
-        /* A noun left waiting by a cloze has no say in a drill, or after it. */
-        this.forcedNoun = null;
         if (b) {
           applyEffects(this, b.effects);
           this.cur = b.task;

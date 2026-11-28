@@ -124,20 +124,17 @@ test("the same state and the same seed give the same task, every time", () => {
   assert.ok(two.size > 3);
 });
 
-test("choosing the next question is pure too, with a noun waiting or without", () => {
+test("choosing the next question is pure too", () => {
   const p = pupil(3, 3);
   const before = copy(p);
   deepFreeze(p.S); deepFreeze(p.sess);
-  const noun = lex.lookup("hestur", "kk");
   for (let seed = 0; seed < 60; seed++) {
-    const v = view(p, { inRun: true, mix: { n: 10, counts: { fill: 1 } }, forcedNoun: seed % 4 ? null : noun });
+    const v = view(p, { inRun: true, mix: { n: 10, counts: { fill: 1 } } });
     const a = nextTask(lex, v, seeded(seed));
     const b = nextTask(lex, v, seeded(seed));
     assert.ok(a, "no question");
     assert.deepEqual(plain(a), plain(b), `seed ${seed}`);
     assert.ok(Object.isFrozen(v), "the view itself is frozen");
-    /* a noun that was waiting has had its turn, whatever came out */
-    assert.equal(a.effects.some((e) => e.op === "clearForcedNoun"), seed % 4 === 0);
   }
   assert.deepEqual(copy(p), before);
 });
@@ -215,7 +212,7 @@ test("a hand-written item is remembered when it is shown, and at most forty of t
     applyEffects(p, b.effects);
     assert.deepEqual(p.sess.exSeen, [fx[0].key]);
   }
-  const host = { S: blankState(), sess: { exSeen: [] }, forcedNoun: null };
+  const host = { S: blankState(), sess: { exSeen: [] } };
   for (let k = 0; k < 55; k++) applyEffects(host, [FX.exSeen("k" + k)]);
   assert.equal(host.sess.exSeen.length, 40);
   assert.equal(host.sess.exSeen[0], "k15");
@@ -238,18 +235,7 @@ test("the session learns what it has met only from the question that is shown", 
   assert.deepEqual(p.sess.seen, [...seen0, b.task.w.o]);
 });
 
-test("a noun waiting for another cloze is let go by the question that takes its turn", () => {
-  const p = pupil(2, 9);
-  const host = { S: p.S, sess: p.sess, forcedNoun: lex.lookup("hestur", "kk") };
-  const b = nextTask(lex, view(p, { forcedNoun: host.forcedNoun }), seeded(3));
-  assert.ok(b);
-  assert.equal(host.forcedNoun.o, "hestur", "not while the question is only built");
-  applyEffects(host, b.effects);
-  assert.equal(host.forcedNoun, null);
-  if (b.task.type === "fill") assert.equal(b.task.n.o, "hestur");
-});
-
-test("candidates that are thrown away use nothing up (the session as app.pickTask runs it)", () => {
+test("candidates that are thrown away use nothing up (as tasks/session.js `nextQuestion` builds its candidates)", () => {
   /* What the app does: several candidates through pickTargeted, the effects
      of the one it returns. Until #10 this counted the vocabulary marks (the
      simulation behind critique item 4 found 461 marks for at most 273
@@ -324,14 +310,14 @@ test("a builder without a random source fails at once instead of finding its own
   assert.throws(() => nextTask(lex, view(p)), TypeError);
 });
 
-test("the word asked again after a wrong answer is never swapped for a fixed sentence's own noun", () => {
+test("a given noun is never swapped for a fixed sentence's own noun", () => {
   /* v6.13: a sentence that takes no other noun ("Þið komið of seint í
-     tímann aftur.") was asked with its own noun, and the waiting word was
-     let go unasked. */
+     tímann aftur.") was asked with its own noun, and the word given was
+     let go unasked. The cloze of a rescue drill is given its noun. */
   const fn = lex.lookup("hestur", "kk");
   for (let k = 1; k <= 300; k++) {
     const p = pupil(2, k);
-    const b = typeById("fill").build(lex, view(p, { forcedNoun: fn }), seeded(k));
+    const b = typeById("fill").drill(lex, view(p, { mustAsk: { word: fn, strict: true } }), seeded(k), fn);
     if (b) assert.equal(b.task.n.o, "hestur", `seed ${k}: "${b.task.s.t}" asks ${b.task.n.o}`);
   }
 });

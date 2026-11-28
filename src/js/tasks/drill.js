@@ -73,7 +73,7 @@ export function drillTask(lex, view, rng, entry, turn = 0) {
     if (dv.repeatsLast({ ...task, typeId: id })) continue;
     task.typeId = id;
     task.drill = true;
-    return built(task, [...b.effects, FX.last(task), FX.clearForcedNoun()]);
+    return built(task, [...b.effects, FX.last(task)]);
   }
   return null;
 }

@@ -26,14 +26,10 @@ import { chancesIn } from "../src/js/core/diagnosis.js";
 import { mergeStates } from "../src/js/core/merge.js";
 import { maxOf } from "../src/js/core/mix.js";
 import { cleanState } from "../server/guard.mjs";
-import {
-  INTERVALS, REVIEW_MAX, STATS_MAX, STALE_DAYS, OPENING_MAX, REASK_GAP,
-  noteReview, readAnswer, keyFor, dueEntries, dueCount, openingSize, openingReviews,
-  entryByKey, tidyReview, queuePattern, addDays, daysBetween, dayOf, reaskAt, blankReview, sanitiseReview,
-  mergeReview, patternReviewStats, skillReviewStats, reviewSummary, reviewLine,
-} from "../src/js/core/review.js";
-import { TASKS, typeById, nextTask, makeView, withView, applyEffects,
-  reviewTask, planOpening, nextOpening, scheduleReask, nextReask } from "../src/js/tasks/index.js";
+import { practise } from "./helpers.js";
+import { TOPIC } from "../src/js/core/run.js";
+import { INTERVALS, REVIEW_MAX, STATS_MAX, STALE_DAYS, OPENING_MAX, REASK_GAP, noteReview, readAnswer, keyFor, dueEntries, dueCount, openingSize, openingReviews, entryByKey, tidyReview, queuePattern, addDays, daysBetween, dayOf, reaskAt, blankReview, sanitiseReview, mergeReview, patternReviewStats, skillReviewStats, reviewSummary, reviewLine } from "../src/js/core/review.js";
+import { TASKS, typeById, makeView, applyEffects, reviewTask, planOpening, scheduleReask, nextReask } from "../src/js/tasks/index.js";
 import { substitutable, acceptsNoun, slotFrame, repeatsNoun } from "../src/js/tasks/frames.js";
 
 const lex = buildLexicon(DATA);
@@ -516,31 +512,18 @@ test("building a review changes nothing; the same seed builds the same review", 
  * 5. A session: it opens with what is due; a missed noun comes back later
  * ====================================================================== */
 
-/** A session as control/session.js `pickTask` runs it, with `answer(task, i)` → right? */
+/** A session through the real chooser (tests/helpers.js `practise`, tasks/session.js
+    `nextQuestion`), with `answer(task, i)` → right? Each answer goes into the queue
+    as core/answer.js `settle` puts it there. */
 function session(p, n, answer, { today = D0, rng = seeded(77), topic = null, focus = null } = {}) {
-  const policy = topic ? narrowPolicy(POLICY, { skills: [topic], types: null }) : POLICY;
-  const run = { n, i: 0, items: [], review: planOpening(p.S, today, n, policy, focus), reask: [] };
-  const host = { S: p.S, sess: p.sess, forcedNoun: null };
   const asked = [];
-  while (run.i < n) {
-    const counts = {};
-    run.items.forEach((it) => { counts[it.type] = (counts[it.type] || 0) + 1; });
-    const v = makeView({ S: p.S, sess: p.sess, policy, today, mix: { n, counts }, inRun: true });
-    const rv = withView(v, { mix: null });
-    const b = nextOpening(lex, rv, rng, run)
-      || nextReask(lex, rv, rng, run, (counts.fill || 0) + 1 <= maxOf("fill", n))
-      || nextTask(lex, v, rng);
-    assert.ok(b, "the session ran dry");
-    applyEffects(host, b.effects);
-    const t = b.task;
-    const ok = answer(t, run.i);
-    if (!ok) scheduleReask(run, t, rng);
-    const recs = t.type === "table" ? t.cells.map((c, k) => ({ cell: c.m, word: t.word, ok: ok || k > 0 })) : [];
-    noteReview(p.S, t, J(ok, { recs }), today);
-    run.items.push({ type: t.typeId || t.type });
-    asked.push({ t, ok, i: run.i });
-    run.i++;
-  }
+  practise({ lex, S: p.S, sess: p.sess, topic: topic || TOPIC.MIXED, n, focus, today, random: rng, answer,
+    after: (t, ok, run, i) => {
+      const recs = t.type === "table" ? t.cells.map((c, k) => ({ cell: c.m, word: t.word, ok: ok || k > 0 })) : [];
+      noteReview(p.S, t, J(ok, { recs }), today);
+      asked.push({ t, ok, i });
+    } });
+  assert.equal(asked.length, n, "the session ran dry");
   return asked;
 }
 
@@ -713,7 +696,7 @@ test("item 20: to_samr and to_flt are remembered by the session only, and wait f
   for (const id of ["to_samr", "to_flt"]) {
     const spec = typeById(id);
     const p = pupil(3);
-    const host = { S: p.S, sess: p.sess, forcedNoun: null };
+    const host = { S: p.S, sess: p.sess };
     const pool = id === "to_samr" ? EX.numeralAgree : EX.pluralOnly;
     const shown = [];
     for (let seed = 0; seed < 30; seed++) {
@@ -741,7 +724,7 @@ test("item 20: to_samr and to_flt are remembered by the session only, and wait f
 
 test("item 20: every numeral item can be reached at þyngd 1, whatever a frequency rank would say", () => {
   const p = pupil(1);
-  const host = { S: p.S, sess: p.sess, forcedNoun: null };
+  const host = { S: p.S, sess: p.sess };
   const seen = new Set();
   for (let seed = 0; seed < EX.pluralOnly.length; seed++) {
     const b = typeById("to_flt").build(lex, view(p), seeded(seed));

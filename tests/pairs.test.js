@@ -26,7 +26,7 @@ function ctx(diff = 3) {
   const all = {};
   SKILL_IDS.forEach((id) => { all[id] = true; });
   const policy = createPolicy(null, { skills: all, types: {}, levels: {}, attrs: {}, safeVocab: null });
-  return { lex, S, sess, forcedNoun: null, run: {}, policy };
+  return { lex, S, sess, run: {}, policy };
 }
 const BUILDERS = { fs_hreyf: fsMotion, ob_fsao: obAdvPrep, fn_aftur: fnReflex };
 const many = (build, n = 150) => {

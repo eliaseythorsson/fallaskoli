@@ -37,7 +37,7 @@ function ctx(diff = 3) {
   Object.keys(sess.diff).forEach((k) => { sess.diff[k] = diff; });
   const all = {};
   SKILL_IDS.forEach((id) => { all[id] = true; });
-  return { lex, S, sess, forcedNoun: null,
+  return { lex, S, sess,
     policy: createPolicy(null, { skills: all, types: {}, levels: {}, attrs: {}, safeVocab: null }) };
 }
 const KVOLD = { o: "kvöld", c: "hk", r: 10, forms: {} };
@@ -134,7 +134,7 @@ function breaches(log) {
 }
 
 test("no two consecutive questions share both word and type: seeded sessions, every skill and each alone", () => {
-  /* tools/sim/sim.mjs runs the session as app.pickTask does — opening
+  /* tools/sim/sim.mjs runs the session through tasks/session.js `nextQuestion` — opening
      reviews, a missed cloze's noun three to five questions on, pattern
      targeting — and answers through core/answer.js `judge` and `settle`.
      Mixed: 6 pupils × 3 days × 2 sessions of 12. Each skill alone, where a

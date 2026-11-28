@@ -46,7 +46,7 @@ function pupil(words = LEARNER_WORDS, band = 3) {
   for (const w of words) assert.ok(enterLearning(S, w, "2026-11-20"), w);
   const sess = newSession(S);
   Object.keys(sess.diff).forEach((k) => { sess.diff[k] = band; });
-  return { lex, S, sess, forcedNoun: null };
+  return { lex, S, sess };
 }
 const viewOf = (p, extra = {}) => makeView({ S: p.S, sess: p.sess, policy: POLICY, today: TODAY, typeId: "or_eyda", ...extra });
 const build = (p, seed = 1, extra = {}) => recallGap(lex, viewOf(p, extra), seeded(seed));

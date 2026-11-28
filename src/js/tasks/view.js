@@ -68,16 +68,13 @@
                                 (tasks/drill.js) and for a review that asks
                                 for a word (tasks/review.js). A builder that
                                 cannot ask about it returns null.
-                 strict: false  this word if it fits, otherwise carry on:
-                                the noun a pupil just got wrong in a cloze,
-                                asked again in the next cloze whose sentence
-                                accepts it (the host's `forcedNoun`). Only
-                                the cloze looks for it (`retryWord`); if no
-                                sentence takes it, tasks/next.js lets it go
-                                and builds as if there were none.
-                 `makeView` still takes the hosts' names for the two —
-                 `drillWord` (strict) and `forcedNoun` (not strict) — and
-                 turns them into this one field.
+                 strict: false  is no longer set by the program: the noun a
+                                pupil got wrong in a cloze comes back through
+                                the session's `run.reask` (tasks/review.js,
+                                #124 removed the old `forcedNoun`). A
+                                non-strict word is ignored by every method.
+                 `makeView` also takes `drillWord`, the drill's name for a
+                 strict word.
 
    The methods below are called on the view (`view.pickWord(…)`), never
    detached from it: they read the view they are called on (`this`), so a
@@ -125,10 +122,6 @@
          one whose class is not in `classes`? `cannotAsk([])` is true for
          any strict word: for builders that ask about no lexicon word at all.
          A builder checks it first and returns null, before it draws.
-
-     retryWord()
-         The non-strict `mustAsk` word (the cloze's noun asked again), or
-         null.
 
      pickWord(lex, pool, skill, rng, classes, wider)
      pickByWord(lex, items, wordOf, skill, rng, factor, wider)
@@ -239,12 +232,6 @@ function cannotAsk(classes = null) {
   return !!(m && m.strict && classes && !classes.includes(m.word.c));
 }
 
-/** @this {any} */
-function retryWord() {
-  const m = this.mustAsk;
-  return m && !m.strict ? m.word : null;
-}
-
 /** @this {any} @param {string|null|undefined} key */
 function justAsked(key) {
   const last = this.sess && this.sess.lastAsked;
@@ -329,18 +316,17 @@ function wordBoost(wordKeys) {
   return wordKeys && wordKeys.some((k) => this.justAsked(k)) ? 0 : 1;
 }
 
-const METHODS = { askedWord, cannotAsk, retryWord, pickByWord, pickWord, wordBoost, justAsked, repeatsLast,
+const METHODS = { askedWord, cannotAsk, pickByWord, pickWord, wordBoost, justAsked, repeatsLast,
   inLearning, preferLearning };
 
 /** The one `mustAsk` of what a host passes. */
-function mustAskOf(mustAsk, drillWord, forcedNoun) {
+function mustAskOf(mustAsk, drillWord) {
   if (mustAsk) return Object.freeze({ word: mustAsk.word, strict: !!mustAsk.strict });
   if (drillWord) return Object.freeze({ word: drillWord, strict: true });
-  if (forcedNoun) return Object.freeze({ word: forcedNoun, strict: false });
   return null;
 }
 
-export function makeView({ S, sess, policy = null, today = null, mustAsk = null, forcedNoun = null,
+export function makeView({ S, sess, policy = null, today = null, mustAsk = null,
   drillWord = null, typeId = null, mix = null, inRun = false, huntPrefer = null, force = null, cal = null,
   learning = null }) {
   return Object.freeze({
@@ -348,7 +334,7 @@ export function makeView({ S, sess, policy = null, today = null, mustAsk = null,
     policy: policy || effectivePolicy(S),
     today: today || todayKey(),
     typeId: typeId || null,
-    mustAsk: mustAskOf(mustAsk, drillWord, forcedNoun),
+    mustAsk: mustAskOf(mustAsk, drillWord),
     mix: mix || null,
     inRun: !!inRun,
     huntPrefer: huntPrefer || [],

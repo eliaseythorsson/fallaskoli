@@ -1,20 +1,20 @@
 /* "Æfa þetta" on a Lesefni page (critique item 41): five questions on
    exactly the question types of that page, read off the curriculum nodes.
    The session is built here the way the session controller builds it
-   (practiceLesson → startRun → runPolicy → pickTask), so what the button asks is tested, not
+   (practiceLesson → startRun → tasks/session.js nextQuestion), so what the button asks is tested, not
    only the table it reads. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
-import { blankState, newSession, chosenPolicy } from "../src/js/core/state.js";
-import { createPolicy, narrowPolicy, openFor, featuresOf, TYPE_IDS, blankPolicy } from "../src/js/core/policy.js";
+import { blankState, newSession } from "../src/js/core/state.js";
+import { openFor, featuresOf, TYPE_IDS, blankPolicy } from "../src/js/core/policy.js";
 import { LESSONS, lessonPractice, practiceSkills, READING_ONLY, PRACTICE_SIZE } from "../src/js/core/lessons.js";
 import { NODES } from "../src/js/core/curriculum.js";
 import { TASKS } from "../src/js/tasks/index.js";
 import { seeded } from "../src/js/core/duel.js";
-import { ask } from "./helpers.js";
+import { practise } from "./helpers.js";
 import { runPolicy } from "../src/js/core/run.js";
 
 const lex = buildLexicon(DATA);
@@ -25,19 +25,15 @@ function policyFor(S, p) {
   return runPolicy(S, { types: p.types, skills: practiceSkills(p, TASKS), attrs: p.attrs });
 }
 
-/** The questions of one page's session for a new pupil: `n` of them. */
+/** The questions of one page's session for a new pupil: `n` of them, through
+    the real chooser (tests/helpers.js `practise`), started as practiceLesson
+    starts it. */
 function session(id, n = PRACTICE_SIZE, S = blankState(), seed = 11) {
   const p = lessonPractice(id);
-  const ctx = { lex, S, sess: newSession(S), policy: policyFor(S, p), run: true, mix: { n, counts: {} } };
-  const rnd = seeded(seed);
-  const out = [];
-  for (let k = 0; k < n; k++) {
-    const t = ask(ctx, rnd);
-    if (!t) break;
-    out.push(t);
-    ctx.mix.counts[t.typeId] = (ctx.mix.counts[t.typeId] || 0) + 1;
-  }
-  return { p, tasks: out };
+  const page = LESSONS.find((l) => l.id === id);
+  const { tasks } = practise({ lex, S, sess: newSession(S), topic: page.skill, n, random: seeded(seed),
+    opts: { review: false, types: p.types, attrs: p.attrs, skills: practiceSkills(p, TASKS), lesson: id } });
+  return { p, tasks };
 }
 
 const marksOf = (t) => [t.m, t.cell, t.t && t.t.m, ...(t.cells || []).map((c) => c.m)]
@@ -132,17 +128,12 @@ test("Kyn og tala nafnorða asks only about nouns, from the map and from its pag
   const fromPage = lessonPractice("kyn-tala");
   for (const p of [fromMap, fromPage]) {
     assert.deepEqual(p.attrs.ofl, ["nafnorð"]);
-    const P = policyFor(S, p);
-    const ctx = { lex, S, sess: newSession(S), policy: P, run: true, mix: { n: 40, counts: {} } };
-    const rnd = seeded(7);
-    let seen = 0;
-    for (let k = 0; k < 40; k++) {
-      const t = ask(ctx, rnd);
-      if (!t) break;
-      seen++;
+    const { tasks } = practise({ lex, S, sess: newSession(S), topic: "greining", n: 40, random: seeded(7),
+      opts: { review: false, types: p.types, attrs: p.attrs, skills: practiceSkills(p, TASKS) } });
+    for (const t of tasks) {
       assert.equal(t.typeId, "parse");
       assert.equal(t.t.c, "nafnorð", `asked about ${t.t.w} (${t.t.c})`);
     }
-    assert.ok(seen >= 30, `only ${seen} questions`);
+    assert.ok(tasks.length >= 30, `only ${tasks.length} questions`);
   }
 });

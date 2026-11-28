@@ -13,7 +13,7 @@
    child has had the CHANCE to make the error (a question that tests it) and
    how often they made it. The rate, not the count, is what the summary of a
    session reports, and what decides which patterns are "active". Active
-   patterns are fed back into the choice of questions (control/session.js `pickTask`):
+   patterns are fed back into the choice of questions (tasks/session.js `nextQuestion`):
    a question that tests one of them is preferred, so what goes wrong comes
    back until it stops going wrong.
 

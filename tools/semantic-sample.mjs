@@ -101,7 +101,7 @@ export function sample(n = 300, seed = 1, { kinds = ["cloze", "cloze", "table", 
     const sess = newSession(S);
     const d = 1 + Math.floor(rng() * 6);
     SKILL_IDS.forEach((x) => { sess.diff[x] = d; });
-    const host = { S, sess, forcedNoun: null };
+    const host = { S, sess };
     const b = typeById(id).build(lex, makeView(host), rng);
     if (!b) continue;
     const text = asText(b.task);
