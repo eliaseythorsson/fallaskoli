@@ -647,33 +647,55 @@ test("and 200 with a profile when somebody is", async () => {
   assert.equal(r.me.profile.id, "u1");
 });
 
-/* #44: /health and /heilsa say how big the largest progress file is and what
-   share of MAX_STATE_BYTES that is — counts only, nothing that names a pupil. */
-test("/health reports the largest progress size and its share of the limit, with no pupil in it", async () => {
+/* #155: /health answers anybody, so it says the server is well and nothing
+   about who uses it — no counts, no progress size. */
+test("/health and /heilsa carry no counts", async () => {
+  await makeUser("talinn");
+  for (const p of ["/health", "/heilsa"]) {
+    const h = await (await fetch(base + p)).json();
+    assert.deepEqual(Object.keys(h).sort(), ["dataset", "google", "ok", "privacy", "version"], p);
+  }
+});
+
+/* #44, behind the administrator since #155: /admin/health says how many
+   accounts there are, how big the largest progress file is and what share of
+   MAX_STATE_BYTES that is — counts only, nothing that names a pupil. */
+test("/admin/health reports the counts and the largest progress size, to the administrator only", async () => {
   const { MAX_STATE_BYTES } = await import("../server/guard.mjs");
+  await makeUser("heilsuumsjon", "admin");
   const big = await makeUser("storipupil");
   const small = await makeUser("litilpupil");
+  const admin = client();
+  await admin("POST", "/auth/login", { username: "heilsuumsjon", password: "lykilordid-mitt" });
+  const pupil = client();
+  await pupil("POST", "/auth/login", { username: "litilpupil", password: "lykilordid-mitt" });
+  assert.equal((await pupil("GET", "/admin/health")).status, 403);
+  assert.equal((await client()("GET", "/admin/health")).status, 401);
+
   const bigState = { ...blankState(), xp: 7 };
   await app.store.putState(small.id, { ...blankState(), xp: 1 });
   await app.store.putState(big.id, bigState);
   const bytes = (s) => Buffer.byteLength(JSON.stringify(s));
   const want = Math.max(bytes(bigState), bytes({ ...blankState(), xp: 1 }));
+  const first = (await admin("GET", "/admin/health")).data;
+  const users = await app.store.users();
+  assert.equal(first.users, users.length);
+  assert.equal(first.active, users.filter((u) => u.status === "active").length);
+  assert.equal(first.pending, users.filter((u) => u.status === "pending").length);
   /* the biggest file in the test data is whatever the other tests left, so
      check it is at least ours, and that the share is the size over the limit. */
-  const h = (await (await fetch(base + "/health")).json()).progress;
+  const h = first.progress;
   assert.equal(h.maxBytes, MAX_STATE_BYTES);
   assert.ok(h.largestBytes >= want, "the largest is at least this pupil's");
   assert.equal(h.share, Math.round(h.largestBytes / MAX_STATE_BYTES * 1000) / 1000);
 
-  /* it follows the file: a bigger one becomes the largest, and /heilsa agrees */
+  /* it follows the file: a bigger one becomes the largest */
   const before = h.largestBytes;
   const filler = blankState();
   filler.wordKnowledge = {};
   for (let i = 0; i < 400; i++) filler.wordKnowledge["orð" + i + "|kk"] = { c: 1, w: 0, e: [["2026-01-01", "fill", "r"]] };
   await app.store.putState(big.id, filler);
-  const a = (await (await fetch(base + "/health")).json()).progress;
-  const b = (await (await fetch(base + "/heilsa")).json()).progress;
-  assert.deepEqual(a, b);
+  const a = (await admin("GET", "/admin/health")).data.progress;
   assert.ok(a.largestBytes >= bytes(filler));
   assert.ok(a.largestBytes > before);
 

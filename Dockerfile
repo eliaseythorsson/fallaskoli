@@ -65,8 +65,9 @@ CMD ["node", "server/server.mjs"]
 # Optional (critique item 46): the same server WITH the writing check.
 #
 #   docker build --target greynir -t fallaskoli:greynir .
-#   fly deploy --build-target greynir          (and a VM with ≥ 1 GB: the
-#                                               checker alone holds ~400 MB)
+#
+# fly.toml builds this target (`target = "greynir"` under [build]) on a 1 GB
+# machine: the checker alone holds ~400 MB.
 #
 # GreynirCorrect (`reynir-correct`) and the libraries under it ship Linux
 # wheels for glibc only — none for Alpine's musl — so this target is Debian

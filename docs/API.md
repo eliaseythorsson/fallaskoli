@@ -907,8 +907,13 @@ site is refused with 403 before any route sees it.
 ## Health
 
 ```
-GET /health   -> { ok, version, users, active, pending, dataset, google, privacy }
-GET /heilsa   -> the same (the original name, kept so existing monitoring works)
+GET /health         -> { ok, version, dataset, google, privacy }
+GET /heilsa         -> the same (the original name, kept so existing monitoring works)
+GET /admin/health   -> { users, active, pending, progress }       canAdminUsers
 ```
 
-Requires no session; it exposes counts, not people.
+`/health` requires no session, so it says whether the server is well and
+nothing about who uses it: no counts (#155). `/admin/health` has the counts —
+how many accounts, how many active and waiting — and `progress`, the largest
+progress file against the limit (`{ largestBytes, maxBytes, share }`, #44); no
+name and no id.

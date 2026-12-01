@@ -68,8 +68,8 @@
  * whole progress file is 943 KB, 45% of the limit, of which word knowledge
  * is 670 KB; it grows about 5 KB a day. Such a pupil reaches the limit in
  * roughly two years, a typical pupil in many more. The test fails when a
- * heavy year comes within 50% of the limit, and /health and /heilsa report
- * the largest progress file and its share of the limit (`progress`), so the
+ * heavy year comes within 50% of the limit, and /admin/health reports the
+ * largest progress file and its share of the limit (`progress`), so the
  * owner sees it coming long before saving fails.
  *
  * What to do when the share nears 0.5: lower ENTRIES_MAX, which changes

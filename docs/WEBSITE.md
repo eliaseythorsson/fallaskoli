@@ -5,8 +5,9 @@ knowledge. (The long, technical version is `docs/HOSTING.md`; you do not need it
 
 **What it costs.** Fly.io bills by the second while the server is awake. With
 the settings in `fly.toml` the server sleeps when nobody is practising and
-wakes in a second or two on the next visit. Expect **about 2–5 USD a month**
-(even awake day and night it is about 4 USD). A payment card is required.
+wakes in a second or two on the next visit. Expect **about 3–7 USD a month**
+(even awake day and night it is about 7 USD: the machine has 1 GB for the
+writing check, `docs/HOSTING.md`). A payment card is required.
 
 **How it works once it is set up.**
 
@@ -34,7 +35,7 @@ website's own disk and are never touched by an update.
    account is easiest).
 2. When asked, add a payment card. (Billing → Payment methods, if it does not ask.)
 
-### 2. Give GitHub the key to Fly.io
+### 2. Give GitHub the key to Fly.io and your password
 
 1. Open <https://fly.io/dashboard/personal/tokens>.
 2. Create a token: name it `github`, leave the type as an **organization**
@@ -42,6 +43,16 @@ website's own disk and are never touched by an update.
    (it starts with `FlyV1`). It is shown only once.
 3. Open <https://github.com/eliaseythorsson/fallaskoli/settings/secrets/actions/new>.
 4. **Name:** `FLY_API_TOKEN` — **Secret:** paste the text — press *Add secret*.
+5. Choose the password for your own administrator account: long and your own,
+   for example four or five words that have nothing to do with each other
+   (at least ten characters, and not only digits). Write it down or keep it in
+   your password manager first — GitHub never shows a secret again.
+6. Open the same page again
+   (<https://github.com/eliaseythorsson/fallaskoli/settings/secrets/actions/new>).
+   **Name:** `ADMIN_PASSWORD` — **Secret:** your password — press *Add secret*.
+
+The setup in step 3 gives this password to your account without ever printing
+it: the run's log is public, and the password is not in it.
 
 ### 3. Press the button that builds the website
 
@@ -49,11 +60,28 @@ website's own disk and are never touched by an update.
 2. Press **Run workflow** (on the right). Leave the two boxes as they are
    (website name `fallaskoli-elias`, username `elias`) unless you want
    something else, and press the green **Run workflow**.
-3. Wait about 10 minutes. Refresh the page; when the run has a green ✓, click it,
-   click **setup**, and open the step **4. Your administrator account**.
-   It shows your website address, username and **password**.
-4. **Write the password down.** Then delete the run so the password is not kept
-   on GitHub: the **⋯** menu at the top right of the run → *Delete workflow run*.
+3. Wait about 10 minutes. Refresh the page; when the run has a green ✓, your
+   website is online. You log in with the username (`elias`) and the password
+   you saved as `ADMIN_PASSWORD`.
+4. Swap the Fly.io key for one that can do less. The key from step 2 can do
+   anything in your whole Fly.io account; from now on GitHub only needs to
+   update this one website. In Terminal (with the Fly tool installed,
+   <https://fly.io/docs/flyctl/install/>, and `fly auth login` done once):
+
+   ```
+   fly tokens create deploy -a fallaskoli-elias
+   ```
+
+   Copy the text it prints (it starts with `FlyV1`), open
+   <https://github.com/eliaseythorsson/fallaskoli/settings/secrets/actions>,
+   press the pencil beside `FLY_API_TOKEN`, paste it in place of the old one
+   and press *Update secret*. Then delete the token named `github` at
+   <https://fly.io/dashboard/personal/tokens>. (Or ask Claude to walk you
+   through it.)
+
+Running the setup again is harmless: it keeps what exists, and it makes no
+second administrator once there is an account. It still needs the secret
+`ADMIN_PASSWORD` to be there, so leave it in place.
 
 If it stops with a red ✗, click the step with the ✗: the last lines say what is
 wrong in plain words (most often: the name is taken — run it again with another

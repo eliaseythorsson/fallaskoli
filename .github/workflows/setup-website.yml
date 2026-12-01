@@ -5,9 +5,13 @@
 #   1. creates the app on Fly.io (if it is not there yet),
 #   2. creates its disk, where the accounts and progress are kept,
 #   3. builds the program and sends it up,
-#   4. creates your administrator account and prints its password ONCE.
+#   4. creates your administrator account, with the password you chose and
+#      saved as the GitHub secret ADMIN_PASSWORD (docs/WEBSITE.md step 2).
+# The password is never printed: this log is public. It goes to the server on
+# standard input, not on a command line.
 # Running it again is safe: whatever already exists is left alone, and no
-# second administrator is made if anybody has an account already.
+# second administrator is made if anybody has an account already (the server
+# itself is asked, over `flyctl ssh console`; /health shows no counts).
 #
 # After this, "Deploy website" (deploy.yml) keeps it up to date by itself.
 name: Set up website (once)
@@ -40,10 +44,18 @@ jobs:
       APP: ${{ inputs.website_name }}
       ADMIN: ${{ inputs.admin_username }}
     steps:
-      - name: Check the Fly.io key is in place
+      # ADMIN_PASSWORD is given only to the three steps below that need it, not
+      # to the job: npm packages and tests never see it.
+      - name: Check the Fly.io key and your password are in place
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           if [ -z "$FLY_API_TOKEN" ]; then
             echo "::error title=No Fly.io key::Add the secret FLY_API_TOKEN first (docs/WEBSITE.md step 2), then run this again."
+            exit 1
+          fi
+          if [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error title=No administrator password::Add the secret ADMIN_PASSWORD first (docs/WEBSITE.md step 2), then run this again."
             exit 1
           fi
           case "$APP" in
@@ -54,7 +66,23 @@ jobs:
           esac
 
       - uses: actions/checkout@v4
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Check your password is long enough
+        # The server's own rule (server/auth.mjs passwordProblem), before anything
+        # is created. It prints the rule that failed, never the password.
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          node --input-type=module -e '
+            import { passwordProblem } from "./server/auth.mjs";
+            const problem = passwordProblem(process.env.ADMIN_PASSWORD);
+            if (problem) {
+              console.log("::error title=The password in ADMIN_PASSWORD is too weak::" + problem + " Change the secret (docs/WEBSITE.md step 2), then run this again.");
+              process.exit(1);
+            }'
+
+      # v1.6, pinned to its commit: a moved tag cannot change what runs here.
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
 
       - name: 1. The app
         run: |
@@ -107,7 +135,6 @@ jobs:
         run: flyctl deploy --remote-only --ha=false -a "$APP"
 
       - name: 3. Wait until it answers
-        id: health
         run: |
           URL="https://$APP.fly.dev"
           for _ in $(seq 1 30); do
@@ -117,39 +144,41 @@ jobs:
           done
           echo "$body"
           case "$body" in *'"ok":true'*) ;; *) echo "::error::$URL/health did not answer"; exit 1;; esac
-          users="$(echo "$body" | jq '.users')"
-          echo "users=$users" >> "$GITHUB_OUTPUT"
+
+      - name: 4. Are there accounts already?
+        id: accounts
+        # Asked of the server itself: `fjoldi` prints the number of accounts and
+        # nothing else, so no username ends up in this public log.
+        run: |
+          n="$(flyctl ssh console -a "$APP" -C "node server/admin.mjs fjoldi" | tr -d '\r' | grep -E '^[0-9]+$' | tail -1 || true)"
+          case "$n" in
+            ''|*[!0-9]*) echo "::error::Could not ask the server how many accounts it has"; exit 1;;
+          esac
+          echo "There are $n accounts."
+          echo "users=$n" >> "$GITHUB_OUTPUT"
 
       - name: 4. Your administrator account
-        if: steps.health.outputs.users == '0'
+        if: steps.accounts.outputs.users == '0'
+        # The password goes in on standard input (printf is part of the shell,
+        # so it is not a process anybody can list) and is never printed.
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          out="$(flyctl ssh console -a "$APP" -C "node server/admin.mjs nyr $ADMIN --umsjon")"
-          pw="$(printf '%s\n' "$out" | sed -n 's/^Lykilorð: *//p' | tr -d '\r')"
-          [ -n "$pw" ] || { echo "$out"; echo "::error::Could not create the administrator"; exit 1; }
+          printf '%s\n' "$ADMIN_PASSWORD" | flyctl ssh console -a "$APP" -C "node server/admin.mjs nyr $ADMIN --umsjon --lesa-lykilord" \
+            || { echo "::error::Could not create the administrator (the lines above say why)"; exit 1; }
           # The running server reads accounts at start; restart so it sees this one.
           flyctl apps restart "$APP"
-          echo ""
-          echo "=================================================================="
-          echo "  YOUR LOGIN — write the password down now, it is not shown again"
-          echo ""
-          echo "  Website:   https://$APP.fly.dev"
-          echo "  Username:  $ADMIN"
-          echo "  Password:  $pw"
-          echo "=================================================================="
-          echo ""
-          echo "When it is written down, delete this run (the ⋯ menu at the top"
-          echo "right of this page → Delete workflow run), so the password is not"
-          echo "kept here."
 
       - name: Done
         run: |
           {
             echo "### ✅ Fallaskóli is online: https://$APP.fly.dev"
-            if [ "${{ steps.health.outputs.users }}" = "0" ]; then
-              echo "Your username is **$ADMIN**. The password is in the log of step **4. Your administrator account** above — open it, write it down, then delete this run."
+            if [ "${{ steps.accounts.outputs.users }}" = "0" ]; then
+              echo "Log in as **$ADMIN** with the password you saved as the secret ADMIN_PASSWORD."
             else
               echo "Accounts already existed, so no new administrator was made."
             fi
             echo ""
+            echo "Next: replace the secret FLY_API_TOKEN with a deploy token for this app only (docs/WEBSITE.md step 3)."
             echo "From now on the website updates itself whenever main changes (workflow **Deploy website**)."
           } >> "$GITHUB_STEP_SUMMARY"

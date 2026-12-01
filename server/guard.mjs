@@ -30,12 +30,13 @@ export const MAX_STATE_BYTES = 2 * 1024 * 1024;
 
 /**
  * The size of the largest progress file and its share of MAX_STATE_BYTES, for
- * /health (#44). Word knowledge keeps every entry (core/wordknowledge.js
- * ENTRIES_MAX), so a pupil's file only grows; this is how the owner hears of it
- * years before saving would start to fail. Bytes as the browser sends them
- * (the JSON of the state), which is what `readBody(req, MAX_STATE_BYTES)`
- * limits. Counts only: no id, no name. The size of a state is worked out once
- * per revision, so a health check every few seconds costs nothing.
+ * /admin/health (#44; on the public /health until #155). Word knowledge keeps
+ * every entry (core/wordknowledge.js ENTRIES_MAX), so a pupil's file only
+ * grows; this is how the owner hears of it years before saving would start to
+ * fail. Bytes as the browser sends them (the JSON of the state), which is
+ * what `readBody(req, MAX_STATE_BYTES)` limits. Counts only: no id, no name.
+ * The size of a state is worked out once per revision, so asking often costs
+ * nothing.
  * Takes the store, not the states: reading progress is counted per place in
  * server/ (tests/owntext.test.js), and this is one more place, kept here.
  * @param {{ allStates: () => Promise<{id:string, rev:number, state:object}[]> }} store
