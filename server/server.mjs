@@ -2143,23 +2143,31 @@ export function createApp({
   /* --- health, the privacy notice and the program itself --- */
 
   /* Health check. `/heilsa` is the original name and stays for anything already
-     pointed at it. Counts, not people. */
+     pointed at it. Anybody may ask, so it says whether the server is well and
+     nothing about who uses it: no counts (#155). The counts are on
+     /admin/health, for the administrator. */
+  on("GET", "/health", async (req, res) => json(res, 200, {
+    ok: true,
+    version: VERSION,
+    dataset: (await store.datasetStatus()).uploaded === true,
+    google: google.enabled,
+    /* false until FALLASKOLI_CONTROLLER and FALLASKOLI_CONTACT are set: a
+       privacy notice with nobody's name on it is not one. */
+    privacy: privacy.ready,
+  }));
+
+  /* What /health said before #155, for the administrator only: how many
+     accounts, and the largest progress file against MAX_STATE_BYTES (#44) —
+     counts, no name, no id. */
   const largestProgress = progressSizeWatch(store);
-  on("GET", "/health", async (req, res) => {
+  on("GET", "/admin/health", async (req, res) => {
+    if (!(await needAdmin(req, res, "canAdminUsers"))) return;
     const users = await store.users();
     return json(res, 200, {
-      ok: true,
-      version: VERSION,
       users: users.length,
       active: users.filter((u) => u.status === "active").length,
       pending: users.filter((u) => u.status === "pending").length,
-      dataset: (await store.datasetStatus()).uploaded === true,
-      /* #44: the largest progress file against MAX_STATE_BYTES; no name, no id. */
       progress: await largestProgress(),
-      google: google.enabled,
-      /* false until FALLASKOLI_CONTROLLER and FALLASKOLI_CONTACT are set: a
-         privacy notice with nobody's name on it is not one. */
-      privacy: privacy.ready,
     });
   });
 

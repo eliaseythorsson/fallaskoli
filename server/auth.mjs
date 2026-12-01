@@ -59,9 +59,18 @@ export const hashToken = (token) =>
   crypto.createHash("sha256").update(String(token)).digest("hex");
 
 /* Readable secrets: words a child can read aloud down the phone to a parent.
-   Four words out of 64 give 24 bits — little on its own, but the throttle
-   below lets only a handful of guesses through per quarter of an hour. Used
-   for generated passwords (four words) and invite codes (three and a number). */
+
+   A generated password is five words out of these 64 and a four-digit number:
+   5 × 6 bits + log2(9000) ≈ 43 bits (PASSWORD_BITS; tests/accounts.test.js
+   holds it at 40 or more). That is enough even for somebody who has a copy of
+   `users.json` and tries scrypt hashes offline, not only for the login form,
+   whose throttle below lets a handful of guesses through per quarter of an
+   hour. A longer list would mean words a child stumbles over; one more word and
+   a number keep it something you can say aloud.
+
+   Invite codes stay three words and a number (about 28 bits): a code works
+   for a few days and a set number of people, is checked through the same
+   throttle, and is worth nothing once used — nobody can guess it offline. */
 export const WORDS = `hestur fjall alda gluggi kaffi bátur sæti lampi refur máfur
   steinn bryggja vetur sumar himinn tunga skógur mosi lauf greni fura elgur
   kanna diskur skeið gaffall panna ofn stigi hurð gólf loft veggur speki
@@ -70,7 +79,14 @@ export const WORDS = `hestur fjall alda gluggi kaffi bátur sæti lampi refur m�
   sól stjarna`.trim().split(/\s+/);
 
 const pick = () => WORDS[crypto.randomInt(WORDS.length)];
-export const makePassword = () => [pick(), pick(), pick(), pick()].join("-");
+const PASSWORD_WORDS = 5;
+const PASSWORD_NUMBER = [1000, 10000]; // four digits, never a leading zero to mishear
+export const PASSWORD_BITS = PASSWORD_WORDS * Math.log2(WORDS.length)
+  + Math.log2(PASSWORD_NUMBER[1] - PASSWORD_NUMBER[0]);
+export const makePassword = () => [
+  ...Array.from({ length: PASSWORD_WORDS }, pick),
+  String(crypto.randomInt(...PASSWORD_NUMBER)),
+].join("-");
 export const makeInviteCode = () =>
   [pick(), pick(), pick(), String(crypto.randomInt(100, 1000))].join("-");
 

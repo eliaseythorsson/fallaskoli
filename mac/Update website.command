@@ -39,12 +39,30 @@ if [ "$branch" != "main" ]; then
 fi
 
 bold "1. Your changes in this folder"
-if [ -n "$(git status --porcelain)" ]; then
-  git status --short
+# Only files git already knows are sent without asking. A NEW file goes to the
+# public GitHub only when you say so: a file that lands in this folder by
+# accident — a list of pupils, a backup, a test with real names — must never
+# be published by a double-click.
+new_files="$(git ls-files --others --exclude-standard)"
+if [ -n "$new_files" ]; then
+  echo "  New files that have never been sent to GitHub:"
+  printf '%s\n' "$new_files" | sed 's/^/    /'
+  echo
+  echo "  Everything sent to GitHub is public. Send these new files too?"
+  read -r -p "  Type yes to send them, or press Enter to leave them out: " answer
+  if [ "$answer" = "yes" ]; then
+    git add -A
+    green "  the new files will be sent"
+  else
+    echo "  left out: the new files stay in this folder and are not sent"
+  fi
+fi
+git add -u
+if ! git diff --cached --quiet; then
+  git diff --cached --stat
   echo
   read -r -p "In a few words, what did you change? (Enter = 'Changes from my Mac') " msg
   [ -n "$msg" ] || msg="Changes from my Mac"
-  git add -A
   git commit -q -m "$msg" || stop "Could not save the changes."
   green "  saved: $msg"
 else

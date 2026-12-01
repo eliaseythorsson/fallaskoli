@@ -1,5 +1,5 @@
 export const LICENSES={
- "built": "2026-11-24",
+ "built": "2026-11-30",
  "app": {
   "nm": "Fallaskóli",
   "lic": "engin markaðssetning, engin gjaldtaka"
@@ -46,6 +46,16 @@ export const LICENSES={
    "kind": "node"
   },
   {
+   "nm": "puppeteer-core",
+   "who": "Google LLC",
+   "lic": "Apache-2.0",
+   "url": "https://github.com/puppeteer/puppeteer",
+   "what": "Stýring á Chrome í vafraprófunum. Fylgir ekki afurðinni.",
+   "id": "puppeteer-core",
+   "ver": "25.19.0",
+   "kind": "node"
+  },
+  {
    "nm": "TypeScript",
    "who": "Microsoft Corp.",
    "lic": "Apache-2.0",
@@ -53,16 +63,6 @@ export const LICENSES={
    "what": "Villuleit í kóðanum við smíði. Fylgir ekki afurðinni.",
    "id": "typescript",
    "ver": "7.0.2",
-   "kind": "node"
-  },
-  {
-   "nm": "puppeteer-core",
-   "who": "Google LLC",
-   "lic": "Apache-2.0",
-   "url": "https://github.com/puppeteer/puppeteer",
-   "what": "Stýring á Chrome í vafraprófunum. Fylgir ekki afurðinni.",
-   "id": "puppeteer-core",
-   "ver": "25.7.0",
    "kind": "node"
   }
  ],

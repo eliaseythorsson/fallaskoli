@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Öryggi og útgáfuleiðin fyrir fyrstu uppsetningu (#155)
+- **Lykilorð umsjónarmanns birtist hvergi.** „Set up website (once)“ prentaði nýja lykilorðið í
+  opinbera keyrsluskrá á GitHub. Nú velur eigandinn lykilorðið sjálfur og geymir það sem GitHub-leyndarmálið
+  `ADMIN_PASSWORD`; vinnuflæðið sendir það á staðalinntak `admin.mjs nyr … --umsjon --lesa-lykilord`
+  (nýr rofi, aðeins fyrir þetta eina tilvik) og stöðvast með skýrri villu ef það vantar eða er of veikt.
+  Sjálfgefið býr `admin.mjs` enn til lykilorðið.
+- **Uppsetningin spyr þjóninn sjálfan hvort aðgangar séu til** (`admin.mjs fjoldi`, yfir `flyctl ssh console`)
+  og býr umsjónarmanninn til aðeins einu sinni, þótt hún sé keyrð aftur.
+- **`/health` sýnir engar tölur lengur:** aðeins `ok`, `version`, `dataset`, `google` og `privacy`. Fjöldi
+  aðganga og stærsta framvinduskráin (#44) eru á `/admin/health`, aðeins fyrir umsjónarmann.
+- **Lengri lykilorð:** fimm orð og fjögurra stafa tala, um 43 bitar (áður fjögur orð, 24 bitar), enn hægt að
+  lesa upphátt. Boðskóðar eru óbreyttir (þeir gilda stutt, takmarkað oft og verða ónýtir við notkun).
+- **flyctl-aðgerðin er fest við commit** (v1.6) í báðum vinnuflæðum. `docs/WEBSITE.md` segir hvernig
+  eigandinn skiptir `FLY_API_TOKEN` út fyrir lykil sem gildir aðeins fyrir vefinn
+  (`fly tokens create deploy -a fallaskoli-elias`).
+- **Afrit af gagnadisknum fyrir hverja útgáfu:** „Deploy website“ tekur skyndimynd af `fallaskoli_data` og
+  bíður eftir henni; takist hún ekki fer ekkert í loftið.
+- **`mac/Update website.command` sendir ekki nýjar skrár óvart.** Breytingar á skrám sem git þekkir fara
+  upp eins og áður; nýjar skrár eru taldar upp og fara aðeins ef eigandinn skrifar `yes`.
+- **Vefurinn keyrir með ritunaryfirlestrinum:** `fly.toml` smíðar `greynir`-markið á 1 GB vél (þjónninn um
+  230 MB og Greynir um 380 MB, mælt). Biðtími heilsuprófs eftir ræsingu er 45 s (var 15 s); vélin sefur
+  áfram þegar enginn æfir.
+- `puppeteer-core` er orðið þróunarpakki (25.19.0), svo `npm audit --omit=dev` finnur ekkert. Handfestan
+  skráir aðeins nýju útgáfuna af pakkanum; `data/licenses.js` er endursmíðuð.
+
 ### Snyrtilegri möppur (#144)
 - **Efsta stig geymslunnar heldur aðeins utan um það nauðsynlega.** Smíðaskriftur eru í `scripts/`
   (`./scripts/build.sh`, `./scripts/build-in-container.sh`, `./scripts/test-together.sh`), smíðagámurinn í

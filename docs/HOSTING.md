@@ -13,9 +13,16 @@ to do if you do not.
 survives restarts, it is the cheapest for something this small: you pay for one
 small machine by the second and 15 US cents a month for the disk. With the
 settings in `fly.toml` the machine sleeps when nobody is practising, so a
-family's use costs well under the always-on price of about **4 USD a month**
-(512 MB machine ≈ 3.70, 1 GB disk 0.15; European regions can be slightly more —
+family's use costs well under the always-on price of about **7 USD a month**
+(1 GB machine ≈ 6.70, 1 GB disk 0.15; European regions can be slightly more —
 check <https://fly.io/pricing>). There is no free tier; a payment card is needed.
+
+**Why 1 GB.** `fly.toml` builds the image with the writing check (the
+`greynir` target of the `Dockerfile`, critique item 46): GreynirCorrect reads
+pupils' own texts. Its worker holds about 380 MB once started and the server
+about 230 MB — measured for #155 — which is more than 512 MB together. Without
+the writing check (delete the `target` line under `[build]`), 512 MB
+(≈ 3.70 USD always on) is enough for a family or a couple of classes.
 
 **What you give up.** Fly.io is an American company. The data stays in
 Amsterdam, but that makes Fly a processor outside the EEA in the legal sense.
@@ -148,9 +155,9 @@ sign Fly's data processing agreement.
 | Is it up? | open `/health` in a browser |
 | What happened? | `fly logs` |
 | Restart | `fly apps restart fallaskoli-jonsson` |
-| A new version | `./scripts/build.sh`, then `fly deploy --ha=false` |
+| A new version | `./scripts/build.sh`, then a snapshot of the disk (`fly volumes list` for its id, `fly volumes snapshots create <id>`), then `fly deploy --ha=false` — *Deploy website* does all three by itself |
 | Take it offline at once | `fly scale count 0` (and `fly scale count 1` to bring it back) |
-| More than ~150 pupils practising at the same time | `memory = "1gb"` under `[[vm]]` in `fly.toml`, then deploy (`docs/SERVER.md` §4.4) |
+| More than ~150 pupils practising at the same time | `memory = "2gb"` under `[[vm]]` in `fly.toml`, then deploy (1 GB holds the writing check and about 150 at once, `docs/SERVER.md` §4.4) |
 
 **A new version does not touch the data.** The disk is separate from the
 program; `fly deploy` replaces the program only. (This is the step that needed
@@ -179,8 +186,11 @@ or two while the machine wakes. To keep it awake always, change two lines in
 
 Two kinds, and you want both.
 
-1. **Fly's daily snapshot of the disk** — automatic, kept 30 days
-   (`snapshot_retention` in `fly.toml`). It protects against a mistake. Restore:
+1. **Fly's snapshots of the disk** — one every day, automatic, and one more
+   just before every deploy (*Deploy website* takes it and deploys nothing if
+   it fails), each kept 30 days (`snapshot_retention` in `fly.toml`). They
+   protect against a mistake, and the one from before a deploy undoes exactly
+   what that deploy did to the data. Restore:
    `fly volumes snapshots list <volume-id>`, then
    `fly volumes create fallaskoli_data --snapshot-id <id> --region ams` and
    deploy. It does not protect against losing the Fly account.
