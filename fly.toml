@@ -69,7 +69,7 @@ swap_size_mb = 512
 #
 # The worker grows as it reads texts: about 470 MB after a few hundred before
 # #134; since #134, which adds a plain Greynir parser for the veto, about
-# 420 MB once started and about 540 MB after 500 texts (measured 3 Dec 2026).
+# 420 MB once started and about 540 MB after 500 texts (measured 2 Dec 2026).
 # With the server at its peak that is about 910 MB of the 1 GB, so the
 # machine has 512 MB of swap: a busy moment is slower, not killed. If the log
 # shows the machine swapping often, give it 2 GB instead. (`swap_size_mb` is

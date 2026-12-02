@@ -26,7 +26,7 @@ bank | Ég er að leita að lykli.
 bank | Ég er að leita að lyklum.
     P_VeraAð «er að leita» → leita  dropped: style
 bank | Bækurnar voru út um allt.
-    P_DIR_LOC «út um allt» → úti  dropped: motion
+    P_DIR_LOC «út um allt» → úti  dropped: idiom
 bank | Ég veit ekkert um hestana.
     N4NN-END «hestana» → hestanna  dropped: same-word
 bank | Mamma spurði mig um hestana.
@@ -36,7 +36,7 @@ bank | Við fórum að skoða hestana.
 bank | Við gengum framhjá kirkjunni.
     C002 (whole sentence) → fram hjá  SHOWN
 bank | Allir krakkarnir fóru út í frímínútum.
-    P_DIR_LOC «út í frímínútum» → úti  dropped: motion
+    P_DIR_LOC «út í frímínútum» → úti  dropped: time
 bank | Mamma vill að ég taki til í herberginu mínu.
     BEYGVILLA «vill» → vil  dropped: same-word
 bank | Þegar ég var lítill fannst mér alltaf skemmtilegast að horfa á hestana á sumrin.
@@ -345,3 +345,13 @@ at the word | Við vorum út í garðinum.
     P_DIR_LOC «út í garðinum» → úti  SHOWN
 at the word | Krakkarnir eru út á skólalóðinni.
     P_DIR_LOC «út á skólalóðinni» → úti  SHOWN
+at the word | Krakkarnir hlupu út í snjónum allan daginn.
+    P_DIR_LOC «út í snjónum» → úti  SHOWN
+at the word | Hann hljóp út á túninu.
+    P_DIR_LOC «út á túninu» → úti  SHOWN
+at the word | Við fórum út í garðinum.
+    P_DIR_LOC «út í garðinum» → úti  SHOWN
+at the word | Hann var að hlaupa út í garðinum.
+    P_DIR_LOC «út í garðinum» → úti  SHOWN
+at the word | Ég horfði á fuglana út í garðinum.
+    P_DIR_LOC «á fuglana út» → úti  SHOWN

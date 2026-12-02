@@ -33,8 +33,9 @@ const FALSE = [
     facts: word("leyft", ["leyfa|GM-SAGNB", "leyfa|LHÞT-SB-HK-NFET", "leyfður|FSB-HK-NFET"], ["leifa"], "leyfa", [269, 0]) }],
   ["…svo að grasið sprytti.", "same-word", { code: "W001/w", quote: "sprytti", suggest: "spretti",
     facts: word("sprytti", ["spretta|GM-VH-ÞT-1P-ET", "spretta|GM-VH-ÞT-3P-ET"], ["spretta"], "spretta", [0, 0]) }],
-  ["Allir krakkarnir fóru út í frímínútum.", "motion", { code: "P_DIR_LOC", quote: "út í frímínútum", suggest: "úti", facts: { verb: "fara" } }],
-  ["Bækurnar voru út um allt.", "motion", { code: "P_DIR_LOC", quote: "út um allt", suggest: "úti", facts: { verb: "vera" } }],
+  ["Allir krakkarnir fóru út í frímínútum.", "time", { code: "P_DIR_LOC", quote: "út í frímínútum", suggest: "úti", facts: null }],
+  ["Við förum út á hádeginu.", "time", { code: "P_DIR_LOC", quote: "út á hádeginu", suggest: "úti", facts: null }],
+  ["Bækurnar voru út um allt.", "idiom", { code: "P_DIR_LOC", quote: "út um allt", suggest: "úti", facts: null }],
   ["Mamma vill að ég taki til…", "same-word", { code: "BEYGVILLA", quote: "vill", suggest: "vil",
     facts: word("vill", ["vilja|GM-FH-NT-3P-ET", "villa|GM-BH-ST"], ["vil", "vilja"], "vilja", [12, 0]) }],
   ["Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.", "no-parse", { code: "E001",
@@ -68,10 +69,9 @@ const TRUE = [
   ["Ég kem á morgun ef ég hafi tíma.", { code: "P_MOOD_COND", quote: "hafi", suggest: "hef",
     facts: word("hafi", ["hafa|GM-VH-NT-1P-ET"], ["hafa"], "hafa") }],
   ["(no facts at all: as GreynirCorrect said it)", { code: "X", quote: "orð", suggest: "orðið" }],
-  /* *út* after a verb of rest, or with no verb known. */
-  ["Við vorum út í garðinum.", { code: "P_DIR_LOC", quote: "út í garðinum", suggest: "úti", facts: { verb: "vera" } }],
-  ["Krakkarnir eru út á skólalóðinni.", { code: "P_DIR_LOC", quote: "út á skólalóðinni", suggest: "úti", facts: { verb: null } }],
-  ["(P_DIR_LOC without facts)", { code: "P_DIR_LOC", quote: "út í garði", suggest: "úti" }],
+  /* *út* before a place in the dative, whatever the verb. */
+  ...["út í garðinum", "út á skólalóðinni", "út í snjónum", "út á túninu", "út í frímínútumm"]
+    .map((q) => [q, { code: "P_DIR_LOC", quote: q, suggest: "úti" }]),
   /* The 3rd person plural is the infinitive's form: a singular subject before
      it is a real agreement error, not an infinitive. */
   ...[["Hún lesa bókina.", "lesa", "les", ["hún"]], ["Strákurinn tala mikið.", "tala", "talar", ["strákurinn"]],
@@ -119,7 +119,7 @@ test("veto: a pattern remark (P_…) is never dropped for what is known of one w
 test("veto: the worker parses for exactly the codes the veto reads a parse for", async () => {
   const py = await fs.readFile(path.join(HERE, "..", "server", "greynir_worker.py"), "utf8");
   const list = (name) => [...(new RegExp(`^${name} = \\(([^)]*)\\)`, "m").exec(py)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(list("PARSE_ALSO"), ["P_DIR_LOC"], "the one pattern code whose remark the veto drops for its verb");
+  assert.match(py, /return not \(code\.startswith\("P_"\) or code in PARSE_NEVER\)/, "no parse for a pattern code");
   for (const code of Object.keys(NOT_SHOWN))
     assert.ok(code.startsWith("P_") || list("PARSE_NEVER").includes(code), `${code} is never shown: no parse for it`);
 });
@@ -158,7 +158,6 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       "Ég gleymdi lyklunum svo að ég komst ekki inn.",
       "Ekki gera grín að litla bróður þínum.",
       "Bækurnar voru út um allt.",
-      "Hann hljóp út í garðinn.",
     ]) assert.deepEqual(await check(text), [], text);
     for (const [text, at] of [
       ["Mér langar að fara í sund.", "Mér"],
@@ -173,6 +172,11 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       ["Hundurinn hlaupa hratt.", "hlaupa"],
       ["Við vorum út í garðinum.", "út"],
       ["Krakkarnir eru út á skólalóðinni.", "út"],
+      ["Krakkarnir hlupu út í snjónum allan daginn.", "út"],
+      ["Hann hljóp út á túninu.", "út"],
+      ["Við fórum út í garðinum.", "út"],
+      ["Hann var að hlaupa út í garðinum.", "út"],
+      ["Ég horfði á fuglana út í garðinum.", "út"],
     ]) {
       const notes = await check(text);
       assert.ok(notes.some((n) => n.start !== null && text.slice(n.start, n.end).includes(at)), `${text}: ${at}`);

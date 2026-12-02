@@ -8,8 +8,8 @@
   sýnir að orð nemandans er rétt: *Ég sá hestana* („hestanna“), *Mamma vill* („vil“), *grasið sprytti*
   („spretti“), *yrði leyft að* („leift“). „Tókst ekki að þátta setningu“ (E001, t.d. *hvor öðrum*) er aldrei
   sýnt, ekki heldur stílráð (*er að leita*) né viðtengingarháttur á eftir *svo að*. *Út*/*úti* fellur aðeins
-  niður á eftir hreyfisögn (*fóru út í frímínútum*) og í *út um allt*; *Við vorum út í garðinum* fær áfram
-  athugasemd. Sían bætir engu við og breytir engu; hún sleppir aðeins.
+  niður á undan tíma (*fóru út í frímínútum*, stuttur listi nafnorða) og í *út um allt*; *Við vorum út í
+  garðinum* og *Hann hljóp út á túninu* fá áfram athugasemd. Sían bætir engu við og breytir engu; hún sleppir aðeins.
 - **Prófsafn:** `node tools/greynir-corpus.mjs` keyrir GreynirCorrect yfir allar setningar bankans, lesefnið,
   Villuveiðar (bæði réttar og með villunni) og verkefni Ritunar vikunnar og skrifar
   `tests/fixtures/greynir-corpus.txt`. Af 41 athugasemd á réttum texta stendur ein eftir (GreynirCorrect vill

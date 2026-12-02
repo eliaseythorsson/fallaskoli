@@ -15,8 +15,7 @@
  * whether every word of the suggestion is in BÍN, the lemma a plain Greynir
  * parse of the pupil's own (uncorrected) sentence gives the word, and how
  * often the n-gram model has seen the word and the suggestion between the
- * same two neighbours; for P_DIR_LOC, the verb before it. The facts are
- * dropped here: nothing of them leaves the server.
+ * same two neighbours. The facts are dropped here: nothing of them leaves the server.
  *
  * Measured on Fallaskóli's own text by tools/greynir-corpus.mjs; its report,
  * tests/fixtures/greynir-corpus.txt, lists every remark on known-correct text
@@ -37,20 +36,19 @@ export const NOT_SHOWN = Object.freeze({
 });
 
 /* *út* or *úti* (P_DIR_LOC): GreynirCorrect asks for *úti* before a place
-   (*Við vorum út í garðinum* → *úti*), and is right after a verb of rest. It
-   does not look at the verb, so it also flags motion (*fóru út í
-   frímínútum*), which is the very difference Fallaskóli teaches. The remark
-   is dropped after a verb of motion, and in *út um allt* ("everywhere"). A
-   brake, not a rule of grammar: a verb not listed keeps the remark. */
+   in the dative (*Við vorum út í garðinum*, *Hann hljóp út á túninu*), and
+   is right, whatever the verb. It is wrong when what follows is a time, not
+   a place (*fóru út í frímínútum*: out, at break time), and in *út um allt*
+   ("everywhere"). Only those are dropped: a short list of time nouns after
+   *út í* / *út á*, not a rule of grammar, so a noun not listed keeps the
+   remark. */
 const DIRECTION = "P_DIR_LOC";
-export const MOTION_VERBS = Object.freeze(new Set([
-  "fara", "koma", "ganga", "hlaupa", "labba", "rölta", "skokka", "hjóla", "keyra", "aka",
-  "fljúga", "synda", "sigla", "ríða", "stökkva", "hoppa", "skríða", "flýja", "þjóta", "æða",
-  "skjótast", "komast", "flytja", "flytjast", "senda", "henda", "kasta", "sparka", "draga",
-  "bera", "setja", "leggja", "hella", "detta", "falla", "renna", "hrapa", "streyma", "fleygja",
-  "skutla", "skreppa", "stíga", "teyma", "reka", "elta", "fylgja", "líta", "horfa", "kíkja",
-]));
-const DIRECTION_IDIOMS = [/^út um allt\b/i];
+export const TIME_NOUNS = Object.freeze([
+  "frímínútum", "frímínútunum", "hádeginu", "hádegishléinu", "hádegismatnum", "hléinu",
+  "matarhléinu", "matartímanum", "kaffitímanum", "nestistímanum",
+]);
+const EVERYWHERE = /^út um allt(?!\p{L})/iu;
+const AT_A_TIME = new RegExp(`^út [íá] (?:${TIME_NOUNS.join("|")})(?!\\p{L})`, "iu");
 
 /** Codes whose remark is about number agreement of a finite verb. */
 const NUMBER_AGREEMENT = new Set(["P_NT_ÍTölu"]);
@@ -68,7 +66,8 @@ const lemmaOf = (form) => String(form).split("|")[0];
 /**
  * Why a remark is not shown, or null when it is.
  *   "no-parse" | "style"  — the code (NOT_SHOWN)
- *   "motion"        *út* after a verb of motion, or in *út um allt*
+ *   "time"          *út í* / *út á* before a time (*út í frímínútum*)
+ *   "idiom"         *út um allt*
  *   "no-change"     the suggestion is what the pupil wrote
  *   "not-a-word"    the suggestion is not a BÍN form (*leift* would be one)
  *   "infinitive"    number agreement asked of a word that can be an
@@ -89,8 +88,8 @@ export function vetoReason(f) {
   const code = typeof f?.code === "string" ? f.code : "";
   if (Object.hasOwn(NOT_SHOWN, code)) return NOT_SHOWN[code];
   if (code === DIRECTION) {
-    if (typeof f.quote === "string" && DIRECTION_IDIOMS.some((re) => re.test(f.quote))) return "motion";
-    return MOTION_VERBS.has(f.facts?.verb) ? "motion" : null;
+    const q = typeof f.quote === "string" ? f.quote : "";
+    return AT_A_TIME.test(q) ? "time" : EVERYWHERE.test(q) ? "idiom" : null;
   }
   const sugg = typeof f.suggest === "string" ? f.suggest.trim() : "";
   if (sugg && typeof f.quote === "string" && sugg === f.quote.trim()) return "no-change";

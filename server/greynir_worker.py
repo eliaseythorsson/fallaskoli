@@ -73,17 +73,15 @@ VERSIONS = ("reynir-correct", "reynir", "islenska", "tokenizer", "icegrams")
 
 # A plain parse costs about as much as GreynirCorrect's own, so it is made
 # only where the veto (server/greynir-veto.mjs) reads it: a remark on one
-# word with a spelling code (not a pattern code, P_…, whose remark the veto
-# never drops for what is known of one word), and P_DIR_LOC, for its verb.
-# E001 is never shown, whatever the facts. tests/greynir-veto.test.js holds
-# these two lists to the veto's.
-PARSE_ALSO = ("P_DIR_LOC",)
+# word with a spelling code, not a pattern code (P_…, whose remark the veto
+# never drops for what is known of one word). E001 is never shown, whatever
+# the facts. tests/greynir-veto.test.js holds this list to the veto's.
 PARSE_NEVER = ("E001",)
 
 
 def wants_parse(code):
     code = code or ""
-    return code in PARSE_ALSO or not (code.startswith("P_") or code in PARSE_NEVER)
+    return not (code.startswith("P_") or code in PARSE_NEVER)
 
 
 class Facts:
@@ -168,9 +166,8 @@ class Sentence:
 
 
 def word_facts(facts, sent, a):
-    """What the veto needs to know about a remark, or None.
+    """What the veto needs to know about a remark on ONE word, or None.
 
-    For a remark on ONE word:
     word        the pupil's word as written
     forms       its BÍN readings, ["lemma|mark", …]
     before      the (at most two) words before it in its sentence, lower case
@@ -181,27 +178,16 @@ def word_facts(facts, sent, a):
                 word, or None (no parse, not found, or not asked: wants_parse)
     ngram       [word, suggestion] counted between the same two neighbours
                 (a one-word suggestion only)
-    For P_DIR_LOC, whatever its length:
-    verb        the lemma of the last verb before the remark in the plain
-                parse, or None
     """
-    out = {}
-    if a.code in PARSE_ALSO:
-        hit = sent.terminal(a.start)
-        verb = None
-        if hit:
-            terms, at = hit
-            verb = next((t.lemma for t in reversed(terms[:at]) if t.category == "so"), None)
-        out["verb"] = verb
     word = sent.word(a.start) if a.start == a.end else None
     if not word or " " in word:
-        return out or None
+        return None
     forms = facts.forms(word)
     sugg = a.suggest if isinstance(a.suggest, str) else ""
     words = sugg.split()
     one = len(words) == 1
     before = [sent.word(k) for k in range(max(0, a.start - 2), a.start)]
-    out.update({
+    out = {
         "word": word,
         "forms": ["%s|%s" % f for f in forms][:40],
         "before": [w.lower() for w in before if w],
@@ -209,7 +195,7 @@ def word_facts(facts, sent, a):
         "known": all(facts.forms(w) for w in words) if words else None,
         "parsed": None,
         "ngram": None,
-    })
+    }
     if forms and wants_parse(a.code):
         hit = sent.terminal(a.start)
         if hit:

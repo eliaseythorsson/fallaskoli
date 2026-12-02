@@ -37,7 +37,8 @@ export const REPORT = path.join(ROOT, "tests", "fixtures", "greynir-corpus.txt")
 
 /** Errors GreynirCorrect catches that a veto rule must never drop, with the
     wrong word: the 3rd person plural reads like an infinitive (the
-    "infinitive" rule), and *út* after a verb of rest (the "motion" rule). */
+    "infinitive" rule), and *út* before a place, after any verb (the "time"
+    rule may only drop *út í* before a time). */
 export const MUST_FLAG = [
   ["Hún lesa bókina.", "lesa"],
   ["Strákurinn tala mikið.", "tala"],
@@ -46,6 +47,11 @@ export const MUST_FLAG = [
   ["Hundurinn hlaupa hratt.", "hlaupa"],
   ["Við vorum út í garðinum.", "út"],
   ["Krakkarnir eru út á skólalóðinni.", "út"],
+  ["Krakkarnir hlupu út í snjónum allan daginn.", "út"],
+  ["Hann hljóp út á túninu.", "út"],
+  ["Við fórum út í garðinum.", "út"],
+  ["Hann var að hlaupa út í garðinum.", "út"],
+  ["Ég horfði á fuglana út í garðinum.", "út"],
 ];
 
 /** Where the i-th token of `toks` starts in `t` (tokens in order). */
