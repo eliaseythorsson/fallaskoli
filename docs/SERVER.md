@@ -744,7 +744,7 @@ How it runs, so you know what to expect from the machine:
 - `server/writing.mjs` (through the text reader, `server/reader.mjs`, and its
   GreynirCorrect plug, `server/reader-greynir.mjs`) starts **one** Python process, `server/greynir_worker.py`,
   the first time a group with the check on needs it, and keeps it. It holds
-  about **470 MB** of memory (up to about 580 MB after a few hundred texts)
+  about **420 MB** of memory once started (about 540 MB after 500 texts)
   and takes a few seconds to start; after that a text takes a fraction of a
   second.
 - Not every remark reaches the pupil. GreynirCorrect also marks correct

@@ -3,20 +3,24 @@
 ## Unreleased
 
 ### Yfirlesturinn þegir frekar en að segja rétta íslensku ranga (#134)
-- **Síða á athugasemdir GreynirCorrect** (`server/greynir-veto.mjs`) áður en nemandi sér þær. Athugasemd
+- **Sía á athugasemdir GreynirCorrect** (`server/greynir-veto.mjs`) áður en nemandi sér þær. Athugasemd
   fellur niður þegar BÍN, venjuleg Greynir-þáttun á setningu nemandans (óleiðréttri) eða n-gramma-líkanið
   sýnir að orð nemandans er rétt: *Ég sá hestana* („hestanna“), *Mamma vill* („vil“), *grasið sprytti*
   („spretti“), *yrði leyft að* („leift“). „Tókst ekki að þátta setningu“ (E001, t.d. *hvor öðrum*) er aldrei
-  sýnt, ekki heldur stílráð (*er að leita*), viðtengingarháttur á eftir *svo að* né *út*/*úti*, sem
-  GreynirCorrect getur ekki greint rétt. Sían bætir engu við og breytir engu; hún sleppir aðeins.
+  sýnt, ekki heldur stílráð (*er að leita*) né viðtengingarháttur á eftir *svo að*. *Út*/*úti* fellur aðeins
+  niður á eftir hreyfisögn (*fóru út í frímínútum*) og í *út um allt*; *Við vorum út í garðinum* fær áfram
+  athugasemd. Sían bætir engu við og breytir engu; hún sleppir aðeins.
 - **Prófsafn:** `node tools/greynir-corpus.mjs` keyrir GreynirCorrect yfir allar setningar bankans, lesefnið,
   Villuveiðar (bæði réttar og með villunni) og verkefni Ritunar vikunnar og skrifar
-  `tests/fixtures/greynir-corpus.txt`. Af 41 athugasemd á réttum texta stendur ein eftir (GreynirCorrect vill skrifa
-  *fram hjá* fyrir *framhjá*). Villuveiðavillur sem gripnar eru á réttu orði: 64 af 134, jafnmargar og án
-  síunnar; 17 sem aðeins fengu E001 fá nú enga athugasemd. `tests/greynir-corpus.test.js` stöðvast þegar
+  `tests/fixtures/greynir-corpus.txt`. Af 41 athugasemd á réttum texta stendur ein eftir (GreynirCorrect vill
+  skrifa *fram hjá* fyrir *framhjá*). Villuveiðavillur sem gripnar eru á réttu orði: 64 af 134, jafnmargar og
+  án síunnar; 17 sem aðeins fengu E001 fá nú enga athugasemd. Villur sem sían má aldrei fella (*Hún lesa
+  bókina*, *Við vorum út í garðinum* …) eru í safninu líka. `tests/greynir-corpus.test.js` stöðvast þegar
   skýrslan breytist (aðeins þar sem reynir-correct er uppsett).
 - Starfsmaðurinn sendir `quote` með hverri staðsettri athugasemd, svo að tilvitnanaprófið í
-  `server/reader.mjs` nær líka til Greynis. Hann notar um 100 MB meira minni (um 470 MB í byrjun).
+  `server/reader.mjs` nær líka til Greynis. Hann þáttar hverja setningu í mesta lagi einu sinni og notar
+  n-gramma-líkan GreynirCorrect sjálfs; hann notar um 40–70 MB meira minni en áður, og vélin á Fly.io fær
+  512 MB skiptiminni (`swap_size_mb`).
 
 ### CI og gámurinn: sömu varnir á `main`, fest útgáfa alls (#173)
 - **Sömu varnir á hverri sendingu á `main`.** Athugunin á persónugögnum og byggðum skrám

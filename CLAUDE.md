@@ -110,6 +110,11 @@ describes the format; each file's header describes its columns in Icelandic.
   `content/REVIEW-NOTES.md` with `Leita:` phrases from the item. The review page
   (`node tools/review.mjs` → `dist/review.html`) shows the note beside the item,
   and `tests/review-page.test.js` fails if a phrase stops finding one.
+- A content PR can change the GreynirCorrect corpus report
+  (`tests/fixtures/greynir-corpus.txt`): a new sentence GreynirCorrect flags shows
+  up there. `tests/greynir-corpus.test.js` runs only where reynir-correct is
+  installed (not in CI), so run `node tools/greynir-corpus.mjs --check` locally
+  before such a PR.
 
 ## Files many branches touch
 

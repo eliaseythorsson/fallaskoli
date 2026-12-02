@@ -8,6 +8,8 @@ app = "fallaskoli-elias"
 # Where the machine stands. Amsterdam: inside the EEA, and close to Iceland.
 # Other EEA choices: "arn" (Stockholm), "fra" (Frankfurt), "cdg" (Paris).
 primary_region = "ams"
+# Swap for the writing check's worker: see the note above [[vm]] (#134).
+swap_size_mb = 512
 
 # The image WITH the writing check (GreynirCorrect): the `greynir` target of
 # the Dockerfile, which is why the machine below has 1 GB.
@@ -60,12 +62,18 @@ primary_region = "ams"
 #
 # 1 GB because of the writing check: the server holds about 230 MB and the
 # Greynir worker about 380 MB once started (measured, #155) — more than 512 MB
-# together. Since #134 the worker also holds a plain Greynir and the n-gram
-# model for the veto: about 470 MB once started, up to about 580 MB after a few
-# hundred texts (470 MB before). Beside the worker, 1 GB leaves the server room for about 150
-# pupils practising at the same time (375 MB at its peak, docs/SERVER.md §4.4,
-# tools/load-test.mjs). Without the writing check (no `target` under [build])
-# 512 MB is enough for a family or a couple of classes.
+# together. The server peaks at about 375 MB with 150 pupils practising at the
+# same time (docs/SERVER.md §4.4, tools/load-test.mjs). Without the writing
+# check (no `target` under [build]) 512 MB is enough for a family or a couple
+# of classes.
+#
+# The worker grows as it reads texts: about 470 MB after a few hundred before
+# #134; since #134, which adds a plain Greynir parser for the veto, about
+# 420 MB once started and about 540 MB after 500 texts (measured 3 Dec 2026).
+# With the server at its peak that is about 910 MB of the 1 GB, so the
+# machine has 512 MB of swap: a busy moment is slower, not killed. If the log
+# shows the machine swapping often, give it 2 GB instead. (`swap_size_mb` is
+# at the top of this file: Fly reads it only there.)
 [[vm]]
   size = "shared-cpu-1x"
   memory = "1gb"
