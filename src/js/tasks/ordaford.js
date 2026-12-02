@@ -279,7 +279,9 @@ export function ordMeaning(lex, view, rng) {
             used: build_exercises.py takes them from BÍN, EX.formation)
      ni     -inn → -ni: the quality            forvitinn – forvitni */
 let FORM_CACHE = null;
-function formationPairs(lex) {
+/** The pairs each kind asks about, { neg, agent, ing, lega, ni } (also read
+    by tests/examples.test.js: an example must not be one of them). */
+export function formationPairs(lex) {
   if (FORM_CACHE && FORM_CACHE.lex === lex) return FORM_CACHE;
   const neg = [], agent = [], ing = [], lega = [], ni = [];
   for (const w of lex.adjectives) {
@@ -362,7 +364,9 @@ export function ordFormation(lex, view, rng) {
      question is filed under and shown with. */
   const entry = x.lexTo === false ? x.from : x.to;
   return built({
-    type: "gap", skill: "ordaford", mode: "free", s: null, i: -1, prompt: text[0],
+    /* `kind` chooses the worked example (core/examples.js, issue #146): an
+       andheiti example does not show how to make a doer of a verb. */
+    type: "gap", skill: "ordaford", mode: "free", kind, s: null, i: -1, prompt: text[0],
     cue: null, answers, m: null, paradigm: null,
     title: "Orðmyndun", hint: null, tip: text[1],
     why: `${text[2]}${entry.d ? ` *${entry.o}*: ${entry.d}` : ""}`
