@@ -766,9 +766,10 @@ Settings (environment variables, all optional):
 | `FALLASKOLI_WRITING_WORKER` | `server/greynir_worker.py` | the worker script |
 | `FALLASKOLI_WRITING_TIMEOUT_MS` | `8000` | per text, at most 60000 |
 
-**On Fly.io (or any container host)** the default image is the small Alpine
-one, without Python: GreynirCorrect ships no wheels for Alpine. The
-Dockerfile has a second target with it:
+**On Fly.io (or any container host)** the default image is Debian slim with
+Node only, without Python: Python and GreynirCorrect add several hundred MB,
+and the checker holds ~400 MB of memory when it runs. The Dockerfile has a
+second target with them:
 
 ```
 fly deploy --build-target greynir

@@ -35,6 +35,10 @@
 # both together, in this file and in Dockerfile (tests/writing.test.js holds
 # them equal); `docker buildx imagetools inspect <image>:<tag>` prints the
 # digest of a tag (the first "Digest:" line, the multi-platform index).
+# The Node digest is the last build of 22.23.4-bookworm-slim (5 Nov 2026); the
+# 22.23 line has moved on to 22.23.5 since, so that build is no longer rebuilt.
+# It stays: Node's version is part of what the icons' bytes depend on
+# (tools/pwa.mjs), and moving to a newer one is a change of its own.
 
 ARG PYTHON_IMAGE=python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
 ARG NODE_IMAGE=node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d

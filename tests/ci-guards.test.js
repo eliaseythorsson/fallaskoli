@@ -91,9 +91,11 @@ test("the personal-data guard refuses accounts, progress and built files", () =>
     "server/data/users.json", "_prufa/progress/a.json", "dist/fallaskoli-v6.16.html",
     "fallaskoli-v6.12.0.html", "src/fallaskoli-v6.1.html", "_backup/x", "_to_delete/y", "_archive/z",
     ".env", "server/.env", "store.sqlite", "x.sqlite3", "progress.db",
-  ]).length, 13);
+    ".env.local", ".env.production", "server/.env.local", ".env.example",
+  ]).length, 17);
   assert.deepEqual(forbidden(["server/server.mjs", "data/lexicon.json", "docs/SERVER.md",
-    "src/js/core/store.js", "server/store.mjs", ".env.example.md", "tests/data/x.json"]), []);
+    "src/js/core/store.js", "server/store.mjs", "docs/env.md", "server/dotenv.mjs",
+    "tests/data/x.json", "src/.envelope.js"]), []);
   /* What is committed now passes. */
   const files = tracked();
   if (files) assert.deepEqual(forbidden(files), []);

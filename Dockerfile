@@ -75,12 +75,11 @@ CMD ["node", "server/server.mjs"]
 # fly.toml builds this target (`target = "greynir"` under [build]) on a 1 GB
 # machine: the checker alone holds ~400 MB.
 #
-# GreynirCorrect (`reynir-correct`) and the libraries under it ship Linux
-# wheels for glibc only — none for Alpine's musl — so this target is Debian
-# slim with Python, and the image is several hundred MB larger. That is why
-# it is a separate target and not the default: a server whose teachers never
-# switch the check on does not need it, and without it the app offers the
-# weekly task unchecked. server/writing.mjs starts server/greynir_worker.py
+# This target adds Python, GreynirCorrect (`reynir-correct`) and the grammar
+# libraries under it: the image is several hundred MB larger, and the checker
+# holds ~400 MB of memory while it runs. That is why it is a separate target
+# and not the default: a server whose teachers never switch the check on does
+# not need it, and without it the app offers the weekly task unchecked. server/writing.mjs starts server/greynir_worker.py
 # the first time a group with the check on needs it (docs/SERVER.md).
 #
 # Pinned like the build container (docker/build.Dockerfile, item 80), and on the very

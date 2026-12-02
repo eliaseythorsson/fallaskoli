@@ -1,5 +1,7 @@
 /* What must never be in a commit: accounts, password hashes and children's
- * progress (server/data/, _prufa/, database files, .env), and built files
+ * progress (server/data/, _prufa/, database files, .env and every .env.*,
+ * as .gitignore has it — .env.example included: none is wanted, and if one
+ * ever is, it is let in here and in .gitignore together), and built files
  * (dist/, a fallaskoli-v*.html anywhere, the old history folders).
  *
  * .gitignore keeps them out of `git add`; this catches what got past it
@@ -13,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export const FORBIDDEN =
-  /^(server\/data\/|_prufa\/|dist\/|_backup\/|_to_delete\/|_archive\/)|(^|\/)fallaskoli-v[0-9.]+\.html$|\.env$|\.(sqlite3?|db)$/;
+  /^(server\/data\/|_prufa\/|dist\/|_backup\/|_to_delete\/|_archive\/)|(^|\/)fallaskoli-v[0-9.]+\.html$|\.env$|(^|\/)\.env\.[^/]+$|\.(sqlite3?|db)$/;
 
 /** The paths among `files` that must not be committed. */
 export function forbidden(files) {
