@@ -91,6 +91,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const typesOfSkill = (id) => new Set(TASKS.filter((t) => t.skill === id || (t.anyOf || []).includes(id)).map((t) => t.id));
 import { htmlPath, VERSION } from "../tools/version.mjs";
 import { pwaFiles, typeOf as pwaType, ICONS as PWA_ICONS } from "../tools/pwa.mjs";
+import { accepts, precompress, sendStatic } from "./static.mjs";
 
 export const DEFAULT_GROUP = "default";
 export const MAX_ADMINS = 2;
@@ -188,10 +189,6 @@ export function createApp({
     ...(req && forwardedProto(req) === "https"
       ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } : {}),
   });
-
-  const accepts = (req, enc) =>
-    new RegExp("(^|[,\\s])" + enc + "(\\s*;|\\s*,|\\s*$)", "i")
-      .test(String(req?.headers["accept-encoding"] || ""));
 
   const json = (res, code, body, headers = {}) => {
     const req = res.req;
@@ -2179,15 +2176,19 @@ export function createApp({
   on("GET", "/heilsa", (req, res, ctx) =>
     routes.find((r) => r.pattern === "/health").fn(req, res, ctx));
 
-  const page = (req, res, html, csp) => {
-    let buf = Buffer.from(html, "utf8");
-    const extra = {};
-    if (accepts(req, "gzip")) { buf = zlib.gzipSync(buf); extra["Content-Encoding"] = "gzip"; extra["Vary"] = "Accept-Encoding"; }
-    res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8", "Content-Length": buf.length,
-      "Cache-Control": "no-cache", ...securityHeaders(req, csp), ...extra,
+  /* A page that is the same for every visitor: compressed on its first
+     visit, kept for the next ones (server/static.mjs). */
+  const pages = new Map();
+  const page = async (req, res, html, csp) => {
+    let entry = pages.get(html);
+    if (!entry) {
+      pages.clear(); entry = precompress(Buffer.from(html, "utf8")); pages.set(html, entry);
+      entry.ready.catch(() => pages.delete(html));
+    }
+    await entry.gzipReady;
+    return sendStatic(req, res, entry, {
+      "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ...securityHeaders(req, csp),
     });
-    res.end(buf);
   };
 
   on("GET", "/personuvernd", async (req, res) => page(req, res, privacyPage(privacy), CSP_PAGE));
@@ -2195,27 +2196,24 @@ export function createApp({
     res.writeHead(302, { Location: "/personuvernd" }); res.end();
   });
 
-  /* The program is one file of 4.7 MB, almost all of it the vocabulary — text
-     that compresses to a fifth. It used to go out whole, uncompressed, on every
-     visit. It is now compressed ONCE, when first asked for, and a browser that
+  /* The program is one file of 8 MB, almost all of it the vocabulary — text
+     that compresses to a sixth. It is compressed ONCE, when the server starts
+     (`warm`, called below in start-up; server/static.mjs), and a browser that
      already has this build gets a 304 and nothing else (`ETag`). `no-cache`
      stays: the browser must still ASK, so nobody is left on an old version
-     after an upgrade. */
+     after an upgrade. A new file on disk (a rebuild) is compressed afresh. */
   let appFile = null;
   async function loadApp() {
     const st = await fs.stat(htmlFile);
     const stamp = st.mtimeMs + ":" + st.size;
-    if (appFile && appFile.stamp === stamp) return appFile;
-    const raw = await fs.readFile(htmlFile);
-    appFile = {
-      stamp, raw,
-      etag: '"' + crypto.createHash("sha256").update(raw).digest("hex").slice(0, 20) + '"',
-      gzip: zlib.gzipSync(raw, { level: 9 }),
-      br: zlib.brotliCompressSync(raw, {
-        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9,
-                  [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }),
-    };
-    return appFile;
+    if (!appFile || appFile.stamp !== stamp) {
+      const entry = fs.readFile(htmlFile).then((raw) => Object.assign(precompress(raw), { stamp }));
+      appFile = { stamp, entry };
+      /* A failed read or a failed compression is tried again on the next request. */
+      const forget = () => { if (appFile?.entry === entry) appFile = null; };
+      entry.then((f) => f.ready.catch(forget), forget);
+    }
+    return appFile.entry;
   }
 
   async function serveApp(req, res) {
@@ -2225,20 +2223,10 @@ export function createApp({
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
       return res.end("Forritsskráin fannst ekki. Keyrðu ./scripts/build.sh fyrst.\n" + htmlFile);
     }
-    const common = {
-      ETag: f.etag, "Cache-Control": "no-cache", Vary: "Accept-Encoding",
+    return sendStatic(req, res, f, {
+      "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache",
       ...securityHeaders(req, CSP_APP),
-    };
-    if (String(req.headers["if-none-match"] || "").includes(f.etag)) {
-      res.writeHead(304, common); return res.end();
-    }
-    const [body, enc] = accepts(req, "br") ? [f.br, "br"]
-      : accepts(req, "gzip") ? [f.gzip, "gzip"] : [f.raw, null];
-    res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8", "Content-Length": body.length,
-      ...(enc ? { "Content-Encoding": enc } : {}), ...common,
     });
-    res.end(body);
   }
 
   /* Item 54: the manifest, the icons and the service worker (tools/pwa.mjs),
@@ -2337,7 +2325,9 @@ export function createApp({
 
   /* Item 46: the GreynirCorrect worker goes with the server. */
   server.on("close", () => writing.checker.stop());
-  return { server, store, handler, lex, google, privacy, sweep, calibration, live, writing };
+  /** Starts compressing the program now, so the first visitor does not wait for it. */
+  const warm = () => loadApp();
+  return { server, store, handler, lex, google, privacy, sweep, calibration, live, writing, warm };
 }
 
 /* ---------- start-up when this file is run directly ---------- */
@@ -2362,6 +2352,11 @@ if (isMain) {
   const log = createLog();
   exitOnCrash({ log });
   const app = createApp({ dataDir, log });
+  /* The program is compressed now, beside the rest of start-up, not when the
+     first visitor asks (#159): one line when it is done, sizes and time. */
+  app.warm().then((f) => f.ready.then(() => log("precompressed", {
+    bytes: f.raw.length, gzip: f.gzip.length, br: f.br.length, ms: f.ms })))
+    .catch((e) => log("error", { area: "precompress", ...errorFields(e) }));
   await app.store.init();
   const users = await app.store.users();
   /* FALLASKOLI_HOST picks the network address to listen on. Unset = every

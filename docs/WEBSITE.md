@@ -147,6 +147,7 @@ Each line is a short record in braces. The part after `"evt":` says what it is:
 | `evt` | What it means |
 |---|---|
 | `start` | The server started. `dataWritable` and `privacyReady` should both be `true`; `greynir` says whether the writing check can run. |
+| `precompressed` | The program has been compressed for sending, a second or two after `start`: its size (`bytes`), compressed sizes (`gzip`, `br`) and how long that took (`ms`). Until then visitors get the gzip copy, which is ready first. |
 | `error` | Something failed while answering. `route` is which kind of page, `message` what went wrong, `id` the request id the browser was given. One failure, one line. |
 | `crash` | Something failed outside any request. The server stops on purpose and Fly starts it again within seconds. One now and then is not a worry; many in a row are: ask Claude, and paste the line. |
 | `greynir` | The writing check's helper started, became ready (`ms` = how long it took), was stopped after a slow text, or crashed. |
