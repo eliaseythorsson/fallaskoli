@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Íslenskt málfræðiforrit — ein skrá, engin þjónusta nauðsynleg.",
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node tools/test.mjs",
+    "test:all": "node tools/test.mjs --all",
     "build": "node tools/build.mjs",
     "browser": "node tools/browser-test.mjs",
     "pack": "node tools/pack.mjs",
