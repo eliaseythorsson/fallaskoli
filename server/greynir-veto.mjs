@@ -11,11 +11,12 @@
  *
  * What it knows about a remark comes from the worker (server/greynir_worker.py,
  * `word_facts`), for a remark on one word: the word as written, its BÍN
- * readings, the lemmas of a one-word suggestion, whether every word of the
- * suggestion is in BÍN, the lemma a plain Greynir parse of the pupil's own
- * (uncorrected) sentence gives the word, and how often the n-gram model has
- * seen the word and the suggestion between the same two neighbours. The
- * facts are dropped here: nothing of them leaves the server.
+ * readings, the words before it, the lemmas of a one-word suggestion,
+ * whether every word of the suggestion is in BÍN, the lemma a plain Greynir
+ * parse of the pupil's own (uncorrected) sentence gives the word, and how
+ * often the n-gram model has seen the word and the suggestion between the
+ * same two neighbours; for P_DIR_LOC, the verb before it. The facts are
+ * dropped here: nothing of them leaves the server.
  *
  * Measured on Fallaskóli's own text by tools/greynir-corpus.mjs; its report,
  * tests/fixtures/greynir-corpus.txt, lists every remark on known-correct text
@@ -33,11 +34,23 @@ export const NOT_SHOWN = Object.freeze({
      result (*svo að ég komst ekki inn*); GreynirCorrect cannot tell the two
      apart and flags every result clause in the bank. */
   P_MOOD_PURP: "style",
-  /* *út* or *úti*: GreynirCorrect flags *fóru út í frímínútum* and *út um allt*;
-     it cannot tell motion from rest, which is the very thing Fallaskóli
-     teaches. */
-  P_DIR_LOC: "unsure",
 });
+
+/* *út* or *úti* (P_DIR_LOC): GreynirCorrect asks for *úti* before a place
+   (*Við vorum út í garðinum* → *úti*), and is right after a verb of rest. It
+   does not look at the verb, so it also flags motion (*fóru út í
+   frímínútum*), which is the very difference Fallaskóli teaches. The remark
+   is dropped after a verb of motion, and in *út um allt* ("everywhere"). A
+   brake, not a rule of grammar: a verb not listed keeps the remark. */
+const DIRECTION = "P_DIR_LOC";
+export const MOTION_VERBS = Object.freeze(new Set([
+  "fara", "koma", "ganga", "hlaupa", "labba", "rölta", "skokka", "hjóla", "keyra", "aka",
+  "fljúga", "synda", "sigla", "ríða", "stökkva", "hoppa", "skríða", "flýja", "þjóta", "æða",
+  "skjótast", "komast", "flytja", "flytjast", "senda", "henda", "kasta", "sparka", "draga",
+  "bera", "setja", "leggja", "hella", "detta", "falla", "renna", "hrapa", "streyma", "fleygja",
+  "skutla", "skreppa", "stíga", "teyma", "reka", "elta", "fylgja", "líta", "horfa", "kíkja",
+]));
+const DIRECTION_IDIOMS = [/^út um allt\b/i];
 
 /** Codes whose remark is about number agreement of a finite verb. */
 const NUMBER_AGREEMENT = new Set(["P_NT_ÍTölu"]);
@@ -54,11 +67,15 @@ const lemmaOf = (form) => String(form).split("|")[0];
 
 /**
  * Why a remark is not shown, or null when it is.
- *   "no-parse" | "style" | "unsure"  — the code (NOT_SHOWN)
+ *   "no-parse" | "style"  — the code (NOT_SHOWN)
+ *   "motion"        *út* after a verb of motion, or in *út um allt*
  *   "no-change"     the suggestion is what the pupil wrote
  *   "not-a-word"    the suggestion is not a BÍN form (*leift* would be one)
  *   "infinitive"    number agreement asked of a word that can be an
- *                   infinitive (*Ekki gera grín að …*)
+ *                   infinitive and opens its sentence, alone or after *ekki*
+ *                   (*Ekki gera grín að …*). Anywhere else the same form is
+ *                   the 3rd person plural, and the remark stands (*Hún lesa
+ *                   bókina*).
  *   "same-word"     the pupil's word is a BÍN form of the suggestion's own
  *                   lemma, and a plain parse of the pupil's sentence reads it
  *                   as that lemma (*Ég sá hestana*, *Mamma vill*, *grasið sprytti*)
@@ -71,13 +88,19 @@ const lemmaOf = (form) => String(form).split("|")[0];
 export function vetoReason(f) {
   const code = typeof f?.code === "string" ? f.code : "";
   if (Object.hasOwn(NOT_SHOWN, code)) return NOT_SHOWN[code];
+  if (code === DIRECTION) {
+    if (typeof f.quote === "string" && DIRECTION_IDIOMS.some((re) => re.test(f.quote))) return "motion";
+    return MOTION_VERBS.has(f.facts?.verb) ? "motion" : null;
+  }
   const sugg = typeof f.suggest === "string" ? f.suggest.trim() : "";
   if (sugg && typeof f.quote === "string" && sugg === f.quote.trim()) return "no-change";
   const x = f.facts;
   if (!x || typeof x !== "object") return null;
   if (sugg && x.known === false) return "not-a-word";
   const forms = Array.isArray(x.forms) ? x.forms.map(String) : [];
-  if (NUMBER_AGREEMENT.has(code) && forms.some((m) => /\|GM-NH$/.test(m))) return "infinitive";
+  const before = Array.isArray(x.before) ? x.before.map(String) : null;
+  if (NUMBER_AGREEMENT.has(code) && forms.some((m) => /\|GM-NH$/.test(m))
+    && before && (before.length === 0 || (before.length === 1 && before[0] === "ekki"))) return "infinitive";
   if (isPattern(code) || !forms.length || typeof x.parsed !== "string") return null;
   /* The parse reads the pupil's word as one of the word's own lemmas. */
   if (!forms.some((m) => lemmaOf(m) === x.parsed)) return null;

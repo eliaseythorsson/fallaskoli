@@ -9,11 +9,12 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
+import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { veto, vetoReason, NOT_SHOWN } from "../server/greynir-veto.mjs";
 import { createChecker } from "../server/writing.mjs";
-import { cleanAnnotations } from "../src/js/core/writing.js";
+import { cleanAnnotations, WRITING } from "../src/js/core/writing.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FAKE = path.join(HERE, "fixtures", "fake-writing-worker.mjs");
@@ -21,8 +22,8 @@ let alive;
 before(() => { alive = setInterval(() => {}, 1000); });
 after(() => clearInterval(alive));
 
-const word = (w, forms, suggest, parsed, ngram = null, known = true) =>
-  ({ word: w, forms, suggest, known, parsed, ngram });
+const word = (w, forms, suggest, parsed, ngram = null, known = true, before = ["x"]) =>
+  ({ word: w, forms, before, suggest, known, parsed, ngram });
 
 /* Correct Icelandic that GreynirCorrect flags: every one is dropped, and why. */
 const FALSE = [
@@ -32,7 +33,8 @@ const FALSE = [
     facts: word("leyft", ["leyfa|GM-SAGNB", "leyfa|LHÞT-SB-HK-NFET", "leyfður|FSB-HK-NFET"], ["leifa"], "leyfa", [269, 0]) }],
   ["…svo að grasið sprytti.", "same-word", { code: "W001/w", quote: "sprytti", suggest: "spretti",
     facts: word("sprytti", ["spretta|GM-VH-ÞT-1P-ET", "spretta|GM-VH-ÞT-3P-ET"], ["spretta"], "spretta", [0, 0]) }],
-  ["Allir krakkarnir fóru út í frímínútum.", "unsure", { code: "P_DIR_LOC", quote: "út í frímínútum", suggest: "úti", facts: null }],
+  ["Allir krakkarnir fóru út í frímínútum.", "motion", { code: "P_DIR_LOC", quote: "út í frímínútum", suggest: "úti", facts: { verb: "fara" } }],
+  ["Bækurnar voru út um allt.", "motion", { code: "P_DIR_LOC", quote: "út um allt", suggest: "úti", facts: { verb: "vera" } }],
   ["Mamma vill að ég taki til…", "same-word", { code: "BEYGVILLA", quote: "vill", suggest: "vil",
     facts: word("vill", ["vilja|GM-FH-NT-3P-ET", "villa|GM-BH-ST"], ["vil", "vilja"], "vilja", [12, 0]) }],
   ["Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.", "no-parse", { code: "E001",
@@ -41,7 +43,9 @@ const FALSE = [
   ["Ég gleymdi lyklunum svo að ég komst ekki inn.", "style", { code: "P_MOOD_PURP", quote: "komst", suggest: "kæmist",
     facts: word("komst", ["komast|MM-FH-ÞT-1P-ET"], ["komast"], null) }],
   ["Ekki gera grín að litla bróður þínum.", "infinitive", { code: "P_NT_ÍTölu", quote: "gera", suggest: "gerir",
-    facts: word("gera", ["ger|FVB-HK-NFET", "gera|GM-FH-NT-3P-FT", "gera|GM-NH"], ["ger", "gera"], "ger", [8, 0]) }],
+    facts: word("gera", ["ger|FVB-HK-NFET", "gera|GM-FH-NT-3P-FT", "gera|GM-NH"], ["ger", "gera"], null, [8, 0], true, ["ekki"]) }],
+  ["Gera allir þetta?", "infinitive", { code: "P_NT_ÍTölu", quote: "Gera", suggest: "Gerir",
+    facts: word("Gera", ["gera|GM-FH-NT-3P-FT", "gera|GM-NH"], ["gera"], null, null, true, []) }],
   ["…lagður hinum megin við fjörðinn.", "no-change", { code: "S005", quote: "hinum megin", suggest: "hinum megin", facts: null }],
   ["(a suggestion that is no word)", "not-a-word", { code: "S004", quote: "hestana", suggest: "hestannna",
     facts: word("hestana", ["hestur|ÞFFTgr"], [], "hestur", [0, 0], false) }],
@@ -64,6 +68,17 @@ const TRUE = [
   ["Ég kem á morgun ef ég hafi tíma.", { code: "P_MOOD_COND", quote: "hafi", suggest: "hef",
     facts: word("hafi", ["hafa|GM-VH-NT-1P-ET"], ["hafa"], "hafa") }],
   ["(no facts at all: as GreynirCorrect said it)", { code: "X", quote: "orð", suggest: "orðið" }],
+  /* *út* after a verb of rest, or with no verb known. */
+  ["Við vorum út í garðinum.", { code: "P_DIR_LOC", quote: "út í garðinum", suggest: "úti", facts: { verb: "vera" } }],
+  ["Krakkarnir eru út á skólalóðinni.", { code: "P_DIR_LOC", quote: "út á skólalóðinni", suggest: "úti", facts: { verb: null } }],
+  ["(P_DIR_LOC without facts)", { code: "P_DIR_LOC", quote: "út í garði", suggest: "úti" }],
+  /* The 3rd person plural is the infinitive's form: a singular subject before
+     it is a real agreement error, not an infinitive. */
+  ...[["Hún lesa bókina.", "lesa", "les", ["hún"]], ["Strákurinn tala mikið.", "tala", "talar", ["strákurinn"]],
+    ["Hún borða matinn sinn.", "borða", "borðar", ["hún"]], ["Kennarinn segja okkur sögu.", "segja", "segir", ["kennarinn"]],
+    ["Hundurinn hlaupa hratt.", "hlaupa", "hleypur", ["hundurinn"]], ["Ekki hún gera það.", "gera", "gerir", ["ekki", "hún"]]]
+    .map(([t, w, sg, before]) => [t, { code: "P_NT_ÍTölu", quote: w, suggest: sg,
+      facts: word(w, [`${w}|GM-FH-NT-3P-FT`, `${w}|GM-NH`], [w], null, null, true, before) }]),
 ];
 
 test("veto: each correct sentence GreynirCorrect flags is let through without its remark", () => {
@@ -101,6 +116,14 @@ test("veto: a pattern remark (P_…) is never dropped for what is known of one w
   for (const code of Object.keys(NOT_SHOWN)) assert.ok(vetoReason({ code }), code);
 });
 
+test("veto: the worker parses for exactly the codes the veto reads a parse for", async () => {
+  const py = await fs.readFile(path.join(HERE, "..", "server", "greynir_worker.py"), "utf8");
+  const list = (name) => [...(new RegExp(`^${name} = \\(([^)]*)\\)`, "m").exec(py)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(list("PARSE_ALSO"), ["P_DIR_LOC"], "the one pattern code whose remark the veto drops for its verb");
+  for (const code of Object.keys(NOT_SHOWN))
+    assert.ok(code.startsWith("P_") || list("PARSE_NEVER").includes(code), `${code} is never shown: no parse for it`);
+});
+
 test("veto: the Greynir plug applies it to what the worker answers", async () => {
   const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 2000 });
   try {
@@ -134,6 +157,8 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       "Ég er að leita að lykli.",
       "Ég gleymdi lyklunum svo að ég komst ekki inn.",
       "Ekki gera grín að litla bróður þínum.",
+      "Bækurnar voru út um allt.",
+      "Hann hljóp út í garðinn.",
     ]) assert.deepEqual(await check(text), [], text);
     for (const [text, at] of [
       ["Mér langar að fara í sund.", "Mér"],
@@ -141,9 +166,25 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       ["Mamma leifði mér að vaka lengur.", "leifði"],
       ["Við gengum inn í hellirinn með vasaljós.", "hellirinn"],
       ["Hún fór til læknirs í morgun.", "læknirs"],
+      ["Hún lesa bókina.", "lesa"],
+      ["Strákurinn tala mikið.", "tala"],
+      ["Hún borða matinn sinn.", "borða"],
+      ["Kennarinn segja okkur sögu.", "segja"],
+      ["Hundurinn hlaupa hratt.", "hlaupa"],
+      ["Við vorum út í garðinum.", "út"],
+      ["Krakkarnir eru út á skólalóðinni.", "út"],
     ]) {
       const notes = await check(text);
       assert.ok(notes.some((n) => n.start !== null && text.slice(n.start, n.end).includes(at)), `${text}: ${at}`);
     }
+    /* One plain parse per sentence, and none for pattern codes: thirteen
+       remarks in 400 characters stay well inside Ritun's budget (about
+       0.3 s without the veto's facts; a parse per remark took up to 8.6 s on
+       a shared CPU). */
+    const long = "Mamma vill að ég komi heim. ".repeat(14).slice(0, WRITING.maxChars).trim();
+    await check(long);
+    const t0 = Date.now();
+    await check(long);
+    assert.ok(Date.now() - t0 < WRITING.timeoutMs / 4, `took ${Date.now() - t0} ms`);
   } finally { ck.stop(); }
 });
