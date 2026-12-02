@@ -18,7 +18,12 @@ import { CAL, cleanTable, typeShift } from "../src/js/core/calibration.js";
 import { SAMPLE, cleanSample } from "../src/js/core/classifiercheck.js";
 
 const DAY = 86400000;
-const T0 = Date.parse("2026-11-17T09:00:00Z");
+/* The simulated week ends today at 09:00 UTC. GET /calibration runs the
+   weekly job on the real clock, so a fixed date would make a run due once
+   the calendar moved past it. */
+const T0 = Math.floor(Date.now() / DAY) * DAY - 7 * DAY + 9 * 3600000;
+/** The UTC day of a moment, as the server writes it. */
+const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
 const open = [];
 
 /** A server of its own, in a folder of its own. */
@@ -166,7 +171,7 @@ test("the counts name nobody; today's allowance does, for a day, and goes with t
   assert.deepEqual([r.counted, r.records, r.collect], [2, 3, true]);
 
   const text = await fs.readFile(path.join(dir, "calibration.json"), "utf8");
-  for (const secret of [u.id, "sigga", "Sigga", "hbekkur8", "8. bekkur", "2026-11-17"])
+  for (const secret of [u.id, "sigga", "Sigga", "hbekkur8", "8. bekkur", dayOf(T0)])
     assert.ok(!text.includes(secret), `calibration.json contains ${secret}`);
   const c = JSON.parse(text);
   assert.deepEqual(c.counts.types, { "fill|3": [1, 1], "tbl_no|3": [0, 1] });
@@ -177,7 +182,7 @@ test("the counts name nobody; today's allowance does, for a day, and goes with t
 
   /* the allowance: the account, today */
   const q = await readJSON(dir, "calibration-quota.json");
-  assert.equal(q.day, "2026-11-17");
+  assert.equal(q.day, dayOf(T0));
   assert.deepEqual(Object.keys(q.by), [u.id]);
   assert.deepEqual([q.by[u.id].q, q.by[u.id].recs], [2, 3]);
 
@@ -185,7 +190,7 @@ test("the counts name nobody; today's allowance does, for a day, and goes with t
   const other = await addUser(app, "onnur");
   await app.calibration.accept(other, { events: [ev("fill", 3, true)] }, T0 + DAY);
   const q2 = await readJSON(dir, "calibration-quota.json");
-  assert.equal(q2.day, "2026-11-18");
+  assert.equal(q2.day, dayOf(T0 + DAY));
   assert.deepEqual(Object.keys(q2.by), [other.id], "yesterday's allowances are gone");
 
   /* erasing the account takes it out at once; the anonymous counts stay */
