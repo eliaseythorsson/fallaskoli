@@ -5,6 +5,9 @@
 #
 # About ten minutes, so it runs only for a pull request that touches the data
 # or what makes it (the paths below), and from the "Run workflow" button.
+# tests/ci-guards.test.js fails if a path below matches no file in the
+# repository (after #144 moved requirements*.txt into requirements/, the old
+# name matched nothing and a library bump no longer ran this).
 name: Reproducible data
 
 on:
@@ -16,12 +19,19 @@ on:
       - "data/**"
       - "sources/**"
       - "tools/manifest.mjs"
-      - "requirements*.txt"
+      - "tools/licenses.mjs"      # writes data/licenses.js, from the two below
+      - "requirements/build.txt"
+      - "requirements/build.lock.txt"
+      - "package.json"
       - "docker/build.Dockerfile"
       - "docker/build.Dockerfile.dockerignore"
       - "scripts/build.sh"
       - "scripts/build-in-container.sh"
+      - ".github/workflows/reproducible.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: reproducible-${{ github.ref }}
@@ -32,15 +42,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # If it fails, the run's summary names the stage and every failing test
+      # (annotations), so the cause can be read without opening the log.
       - name: ./scripts/build.sh in the build container
-        run: CHROME_PATH=none ./scripts/build-in-container.sh
+        run: |
+          set -o pipefail
+          if CHROME_PATH=none ./scripts/build-in-container.sh 2>&1 | tee "$RUNNER_TEMP/build.log"; then exit 0; fi
+          stage="$(grep -E '^── [0-9]+\. ' "$RUNNER_TEMP/build.log" | tail -1 | sed 's/^── //; s/ ─.*$//')"
+          echo "::error title=build.sh failed::in stage ${stage:-before the first stage} (the log's last lines say why)"
+          # node --test prints TAP here (no terminal): "not ok N - name", then its location.
+          awk '/^ *not ok [0-9]+ - / { sub(/^ *not ok [0-9]+ - /, ""); name = $0; next }
+               name != "" && /^ *location: / { f = $0; sub(/^ *location: .\/src\//, "", f); sub(/:[0-9]+:[0-9]+.$/, "", f)
+                 print "::error file=" f ",title=Test failed in the container::" name; name = "" }' "$RUNNER_TEMP/build.log" | head -20
+          exit 1
       - name: The rebuilt data is what is committed, byte for byte
         run: |
           changed="$(git status --porcelain --untracked-files=no)"
           if [ -n "$changed" ]; then
             echo "The build in the pinned container does not reproduce the committed files:"
             echo "$changed"
+            # One annotation per file, so the run's summary names them.
+            git diff --name-only | while read -r f; do
+              echo "::error file=$f,title=Not reproduced::$f differs after the rebuild in the container ($(git diff --shortstat -- "$f" | sed 's/^ *//'))"
+            done
             git diff --stat
             git diff -- data/manifest.json data/licenses.js | head -80
             exit 1

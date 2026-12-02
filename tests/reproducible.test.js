@@ -49,8 +49,9 @@ test("the build container pins the platform, Python, Node and installs only the 
   const ign = read("docker/build.Dockerfile.dockerignore");
   assert.match(ign, /^\*$/m);
   assert.match(ign, /^!requirements\/build\.lock\.txt$/m);
-  /* The CI and the release run the same Node, so the icons' bytes agree. */
-  for (const wf of [".github/workflows/ci.yml", ".github/workflows/release.yml"]) {
+  /* The CI (through its guards action) and the release run the same Node, so
+     the icons' bytes agree. */
+  for (const wf of [".github/actions/guards/action.yml", ".github/workflows/release.yml"]) {
     const versions = [...read(wf).matchAll(/node-version:\s*([^\s#]+)/g)].map((m) => m[1]);
     assert.ok(versions.length >= 1, wf);
     for (const v of versions) assert.equal(v, node[1], `${wf} runs Node ${v}, the build container ${node[1]}`);

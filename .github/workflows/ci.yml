@@ -3,7 +3,8 @@
 #
 # Actions minutes cost money, so (24 Nov 2026):
 #   - no run on a plain push: a branch is checked when its PR is opened, and
-#     main is checked by deploy.yml, which runs the tests before deploying;
+#     main is checked by deploy.yml, which runs the same guards
+#     (.github/actions/guards) on every push to main before deploying;
 #   - the type check is a step here, not a workflow of its own (every job is
 #     billed at least one minute);
 #   - the three real-browser checks (informational, never blocking) run only
@@ -17,6 +18,9 @@ on:
     branches: [main]
   workflow_dispatch:      # the "Run workflow" button: also runs the browser checks
 
+permissions:
+  contents: read
+
 # A newer push to the same branch makes the older run pointless.
 concurrency:
   group: ci-${{ github.ref }}
@@ -26,32 +30,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          # The exact Node of docker/build.Dockerfile: the icons in dist/web/ go
-          # through Node's zlib (tools/pwa.mjs).
-          node-version: 22.23.4
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-
-      - name: No personal data or built files in the commit
-        run: |
-          bad=$(git ls-files | grep -E '^(server/data/|_prufa/|dist/|_backup/|_to_delete/)|(^|/)fallaskoli-v[0-9.]+\.html$|\.env$' || true)
-          if [ -n "$bad" ]; then echo "These must not be committed:"; echo "$bad"; exit 1; fi
-
-      # The generated data (data/*.js, data/lexicon.json, data/sentences.json …) is
-      # committed. The Python half of ./scripts/build.sh regenerates it (the
-      # `reproducible` job below does exactly that); this checks that what is
-      # committed is what was last accepted.
-      - name: Data manifest
-        run: node tools/manifest.mjs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # No personal data or built files, the data manifest, the type check —
+      # the same list deploy.yml runs on main. It also installs Node and the
+      # packages.
+      - uses: ./.github/actions/guards
 
       - name: Unit tests
         run: node --test tests/*.test.js
-
-      - name: Type check (tsc --noEmit, docs/TYPES.md)
-        run: npm run typecheck
 
       - name: Bundle
         run: node tools/build.mjs
@@ -72,7 +58,7 @@ jobs:
         continue-on-error: true
         run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node tools/server-test.mjs
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: github.event_name == 'workflow_dispatch'
         with:
           name: fallaskoli-html

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### CI og gámurinn: sömu varnir á `main`, fest útgáfa alls (#173)
+- **Sömu varnir á hverri sendingu á `main`.** Athugunin á persónugögnum og byggðum skrám
+  (`tools/guard-commit.mjs`), gagnaskráin (`tools/manifest.mjs`) og tegundaprófið eru nú ein aðgerð,
+  `.github/actions/guards`, sem bæði `ci.yml` (hver beiðni um sameiningu) og `deploy.yml` (hver sending á
+  `main`, líka beint úr „Update website.command“) keyra, á undan öllu öðru og hvort sem vefurinn er
+  uppsettur eða ekki. Skrá undir `server/data/` stöðvar því sendinguna áður en nokkuð fer á netið.
+- **„Reproducible data“ keyrir aftur þegar málfræðisöfnin breytast.** Slóðasían nefndi enn
+  `requirements*.txt` eftir að skrárnar fluttust í `requirements/` (#144). Nú nefnir hún
+  `requirements/build.txt`, `requirements/build.lock.txt`, `tools/licenses.mjs`, `package.json` og
+  vinnuflæðið sjálft, og próf bilar ef sía í einhverju vinnuflæði nær ekki í neina skrá.
+- **Allt fest:** `actions/*` eftir commit-SHA með útgáfuna í athugasemd (eins og flyctl), `permissions`
+  efst í hverju vinnuflæði, og Node- og Python-myndirnar eftir digest í báðum Dockerfile-skránum. Venjulega
+  myndin (`plain`) notar nú sömu föstu Node-mynd (Debian slim) og annað, ekki fljótandi `node:22-alpine`.
+- Dauðar línur farnar úr `.gitignore` (`!.env.example`) og `.dockerignore`; `* 2`-mynstrin skýrð
+  (afrit sem Finder býr til).
 ### Forritið er þjappað einu sinni, við ræsingu þjónsins (#159)
 - **Fyrsti gestur eftir ræsingu bíður ekki eftir þjöppun.** Forritið (8 MB) var þjappað (gzip og Brotli,
   um tvær sekúndur af örgjörvatíma) þegar fyrsti gesturinn bað um það, einmitt þegar vél sem vaknaði var

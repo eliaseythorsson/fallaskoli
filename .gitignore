@@ -15,7 +15,6 @@
 *.db
 .env
 .env.*
-!.env.example
 
 # ── Dependencies and caches ─────────────────────────────────────────────────
 node_modules/
@@ -42,6 +41,7 @@ Icon?
 *.swp
 .idea/
 .vscode/
-# Copies a file-sync service leaves behind ("package 2.json", "index 2.js").
+# Finder duplicates: macOS Finder (and iCloud Drive syncing the folder) names a
+# copy "package 2.json", "index 2.js" or "src 2". They are never meant to be committed.
 * 2.*
 * 2

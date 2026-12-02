@@ -476,7 +476,8 @@ test("the image: the default stays the plain one; the `greynir` target carries t
   const df = await fs.readFile(path.join(root, "Dockerfile"), "utf8");
   const froms = df.split("\n").filter((l) => /^FROM /.test(l));
   assert.equal(froms.at(-1).trim(), "FROM plain", "the last stage — what is built by default — is the plain image");
-  assert.match(froms[0], /node:22-alpine AS plain/);
+  /* The plain stage is on the pinned Node too (#173), not a floating tag. */
+  assert.match(froms[0], /^FROM \$\{NODE_IMAGE\} AS plain$/);
   const g = df.slice(df.indexOf("AS greynir"));
   assert.match(g, /COPY server\/greynir_worker\.py/);
   /* Installed by hash, wheels only, the build's lock with the writing check's
