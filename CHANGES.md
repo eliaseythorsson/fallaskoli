@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Villur þjónsins sjást í `fly logs`, án persónuupplýsinga (#161)
+- **Ein JSON-lína á hverja villu:** tími, leiðarmynstur (ekki slóðin sjálf), staða, heiti villunnar,
+  skilaboð, staflarakning og stutt beiðnaauðkenni, sem fer líka til vafrans í hausnum `X-Request-Id`.
+  Aldrei notandanafn, auðkenni, gælunafn, framvinda, svör né fyrirspurnarstrengur: áður var öll `req.url`
+  skrifuð við 500-villu og hún getur borið OAuth-kóða eða boðskóða. Skráarheiti framvindu (með auðkenni
+  notanda) og bútar úr ólæsilegu JSON eru klipptir úr skilaboðunum (`server/log.mjs`).
+- **Óhöndluð villa eða höfnun utan beiðni** er skrifuð og þjónninn hættir með villukóða, svo Fly ræsi hann
+  aftur, í stað þess að halda áfram í óvissu ástandi.
+- **Greynir-hjálparinn** skráir ræsingu, hve lengi hann var að verða tilbúinn, hrun, stöðvun eftir of
+  hægan texta og endurræsingu: aðeins tölur og tíma, aldrei texta.
+- **Ræsingarlína:** útgáfa, smíð (tætigildi forritsskrárinnar), hvort hægt sé að skrifa í gagnamöppuna,
+  hvort Greynir sé til og hvort persónuverndaryfirlýsingin sé tilbúin.
+- **Fjöldi 5xx-svara** frá ræsingu er á `/admin/health` (`errors5xx`), ekki á opinbera `/health`.
+- `docs/WEBSITE.md`, „Reading the log“: hvernig eigandinn les annálinn.
+
 ### Öryggi og útgáfuleiðin fyrir fyrstu uppsetningu (#155)
 - **Lykilorð umsjónarmanns birtist hvergi.** „Set up website (once)“ prentaði nýja lykilorðið í
   opinbera keyrsluskrá á GitHub. Nú velur eigandinn lykilorðið sjálfur og geymir það sem GitHub-leyndarmálið

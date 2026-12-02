@@ -217,6 +217,23 @@ test("the checker: a text past the timeout is refused and the worker restarted f
   ck.stop();
 });
 
+test("the checker logs start, ready time, kill, crash and restart, never a text (#161)", async () => {
+  const lines = [];
+  const log = (evt, f) => lines.push(JSON.stringify({ evt, ...f }));
+  const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 300, log });
+  await ck.check("Ég fór í skólan.");
+  await assert.rejects(ck.check("SOFÐU vel."), (e) => e.code === "timeout");
+  await ck.check("Hæ.");
+  await assert.rejects(ck.check("HRUNDU."), (e) => e.code === "failed");
+  ck.stop();
+  const events = lines.map((l) => JSON.parse(l).event);
+  assert.deepEqual(events, ["start", "ready", "killed", "restart", "ready", "crash"]);
+  const ready = JSON.parse(lines[1]);
+  assert.equal(typeof ready.ms, "number");
+  assert.equal(JSON.parse(lines[5]).crashes, 1);
+  for (const l of lines) assert.ok(!/skólan|SOFÐU|HRUNDU|Hæ/.test(l), "a text reached the log: " + l);
+});
+
 test("the checker: more than maxQueue texts at once are turned away, not queued for ever", async () => {
   const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 400, maxQueue: 2 });
   await ck.check("Hæ.");

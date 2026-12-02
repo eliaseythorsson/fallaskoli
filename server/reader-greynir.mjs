@@ -14,9 +14,12 @@
  *     that runs away cannot hold the next pupil's text hostage — and the
  *     next text starts a fresh one;
  *   - the text goes over a pipe; the worker's stderr is thrown away, so
- *     nothing it prints can carry a text into a log. */
+ *     nothing it prints can carry a text into a log.
+ * What it does tell the log (#161, server/log.mjs): a start, how long the
+ * worker took to be ready, and a crash or a kill — counts and durations,
+ * never a text. */
 
-import { spawn } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fault } from "./reader.mjs";
@@ -33,9 +36,11 @@ const LINE_MAX = 1 << 20;         // a line longer than this from the worker is 
  */
 export function greynirPlug({
   command = "python3", args = [path.join(HERE, "greynir_worker.py")],
-  startMs = START_MS, off = false,
+  startMs = START_MS, off = false, log = () => {},
 } = {}) {
   let child = null, ready = null, state = off ? "off" : "idle", failedAt = 0;
+  let starts = 0, crashes = 0, startedAt = 0, readyAt = 0;
+  const failStart = (why) => log("greynir", { event: "start-failed", why, ms: Date.now() - startedAt, starts });
   let buf = "", seq = 0;
   const pending = new Map();      // id -> { resolve, reject }
 
@@ -58,6 +63,8 @@ export function greynirPlug({
     if (state === "failed" && Date.now() - failedAt < RETRY_MS) return Promise.reject(fault("unavailable"));
     if (ready) return ready;
     state = "starting";
+    starts++; startedAt = Date.now(); readyAt = 0;
+    log("greynir", { event: starts > 1 ? "restart" : "start", starts, crashes });
     ready = new Promise((resolve, reject) => {
       let c;
       try {
@@ -68,17 +75,19 @@ export function greynirPlug({
           env: { PATH: process.env.PATH || "/usr/bin:/bin", PYTHONIOENCODING: "utf-8",
             PYTHONDONTWRITEBYTECODE: "1", HOME: process.env.HOME || "/tmp" },
         });
-      } catch { kill("failed"); reject(fault("unavailable")); return; }
+      } catch { failStart("spawn"); kill("failed"); reject(fault("unavailable")); return; }
       child = c;
       /* The worker must never keep the server (or a test) alive by itself. */
       c.unref(); c.stdin.unref?.(); c.stdout.unref?.();
-      const startTimer = setTimeout(() => { if (state === "starting") { kill("failed"); reject(fault("unavailable")); } }, startMs);
+      const startTimer = setTimeout(() => { if (state === "starting") { failStart("timeout"); kill("failed"); reject(fault("unavailable")); } }, startMs);
       startTimer.unref?.();
-      c.on("error", () => { clearTimeout(startTimer); if (child === c) kill("failed"); reject(fault("unavailable")); });
+      c.on("error", () => { clearTimeout(startTimer); if (child === c) { failStart("spawn"); kill("failed"); } reject(fault("unavailable")); });
       c.on("exit", () => {
         clearTimeout(startTimer);
         if (child !== c) return;
         const wasStarting = state === "starting";
+        if (wasStarting) failStart("exit");
+        else { crashes++; log("greynir", { event: "crash", upMs: Date.now() - readyAt, crashes }); }
         kill(wasStarting ? "failed" : "idle");
         if (wasStarting) reject(fault("unavailable"));
       });
@@ -87,7 +96,7 @@ export function greynirPlug({
       c.stdout.on("data", (chunk) => {
         if (child !== c) return;
         buf += chunk;
-        if (buf.length > LINE_MAX) { kill("idle"); return; }
+        if (buf.length > LINE_MAX) { log("greynir", { event: "killed", why: "line-too-long" }); kill("idle"); return; }
         let nl;
         while ((nl = buf.indexOf("\n")) >= 0) {
           const line = buf.slice(0, nl); buf = buf.slice(nl + 1);
@@ -95,8 +104,10 @@ export function greynirPlug({
           try { msg = JSON.parse(line); } catch { continue; }
           if (state === "starting" && "ready" in msg) {
             clearTimeout(startTimer);
-            if (msg.ready === true) { state = "ready"; resolve(); }
-            else { kill("failed"); reject(fault("unavailable")); }
+            if (msg.ready === true) {
+              state = "ready"; readyAt = Date.now(); resolve();
+              log("greynir", { event: "ready", ms: readyAt - startedAt, starts });
+            } else { failStart("not-ready"); kill("failed"); reject(fault("unavailable")); }
             continue;
           }
           const p = pending.get(msg.id);
@@ -123,6 +134,7 @@ export function greynirPlug({
       signal?.addEventListener("abort", () => {
         if (!pending.delete(id)) return;
         reject(fault("timeout"));
+        log("greynir", { event: "killed", why: "timeout", upMs: Date.now() - readyAt });
         kill("idle");
       }, { once: true });
       try { child.stdin.write(JSON.stringify({ id, text }) + "\n"); }
@@ -139,5 +151,15 @@ export function greynirPlug({
     /** Is it up (true), down (false), or not known yet (null)? */
     available() { return state === "ready" ? true : state === "off" || state === "failed" ? false : null; },
     stop() { if (state !== "off") kill("idle"); },
+    /** For the start-up line: can this Python find GreynirCorrect at all?
+        Looks the package up without loading it (seconds, not 400 MB). */
+    probe() {
+      if (state === "off") return Promise.resolve(false);
+      return new Promise((resolve) => {
+        execFile(command, ["-c", "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('reynir_correct') else 1)"],
+          { timeout: 10_000, env: { PATH: process.env.PATH || "/usr/bin:/bin" } },
+          (err) => resolve(!err));
+      });
+    },
   };
 }
