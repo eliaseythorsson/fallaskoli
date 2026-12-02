@@ -128,3 +128,29 @@ browser*. After that it never asks again.
 | The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, or ask Claude. |
 | You lost your own administrator password | Ask Claude: it is one command (`docs/HOSTING.md` step 5, `lykilord`). |
 | You want your own address (e.g. fallaskoli.is) | Possible at any time; ask Claude (`docs/HOSTING.md`, "Your own domain"). |
+| Someone says "it said there was an error" | Read the log (below). Every answer from the server carries a short code, its *request id*; the error line has the same one. |
+
+### Reading the log
+
+The server writes one line for each thing worth knowing, and nothing about who
+was using it: no names, no usernames, no progress, no answers, no web
+addresses with codes in them. Two ways to read it:
+
+- **In the browser:** <https://fly.io/dashboard> → *fallaskoli-elias* →
+  *Monitoring*. The newest lines are at the bottom.
+- **In Terminal:** `fly logs -a fallaskoli-elias` shows lines as they come
+  (Ctrl-C stops it). To see only errors:
+  `fly logs -a fallaskoli-elias | grep '"evt":"error"'`.
+
+Each line is a short record in braces. The part after `"evt":` says what it is:
+
+| `evt` | What it means |
+|---|---|
+| `start` | The server started. `dataWritable` and `privacyReady` should both be `true`; `greynir` says whether the writing check can run. |
+| `error` | Something failed while answering. `route` is which kind of page, `message` what went wrong, `id` the request id the browser was given. One failure, one line. |
+| `crash` | Something failed outside any request. The server stops on purpose and Fly starts it again within seconds. One now and then is not a worry; many in a row are: ask Claude, and paste the line. |
+| `greynir` | The writing check's helper started, became ready (`ms` = how long it took), was stopped after a slow text, or crashed. |
+
+How many errors there have been since the last start is on `/admin/health`
+(`errors5xx`), when you are logged in as administrator. When you ask Claude
+about an error, paste the whole line: it holds nothing private.
