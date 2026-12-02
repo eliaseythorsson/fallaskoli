@@ -23,6 +23,24 @@ export const serverMode = () =>
    the tab is closed. Larger ones rely on the unsaved copy (storage/unsaved.js). */
 const KEEPALIVE_MAX = 60000;
 
+/** `X-State-Writes: id@rev,…` → `[{ id, rev }]`: the last writes the server
+    stored for this state, by the ids their pages gave them. */
+export function parseWrites(h) {
+  if (!h) return [];
+  return String(h).split(",").map((x) => /^([A-Za-z0-9_-]+)@(\d+)$/.exec(x.trim()))
+    .filter(Boolean).map((m) => ({ id: m[1], rev: Number(m[2]) }));
+}
+
+/** A fresh name for one write: random, about nobody. */
+export function newWriteId() {
+  const c = globalThis.crypto;
+  if (c && c.getRandomValues) {
+    const b = c.getRandomValues(new Uint8Array(9));
+    return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 18);
+}
+
 /**
  * `onBuild(build)` is told the build the server says it runs (`X-Build`, the
  * served program's hash) on every answer that carries one: a deploy is seen
@@ -55,11 +73,12 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     const rev = num(head("x-state-rev"));
     /* The state format the server holds (#157); null from a server before it. */
     const format = num(head("x-state-version"));
+    const writes = parseWrites(head("x-state-writes"));
     if (!r.ok) {
       throw Object.assign(new Error((data && data.error) || "Villa " + r.status),
-        { status: r.status, data, rev, format });
+        { status: r.status, data, rev, format, writes });
     }
-    return { data, rev, format };
+    return { data, rev, format, writes };
   }
   const call = async (method, p, body) => (await send(method, p, body)).data;
   const enc = encodeURIComponent;
@@ -106,14 +125,18 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
        holds, and `serverDriver` below merges and tries again. */
     async getStateRec(id) {
       try {
-        const { data, rev, format } = await send("GET", `/state/${enc(id)}`);
-        return { state: data, rev: rev ?? 0, format: format ?? (data && data.v) ?? null };
+        const { data, rev, format, writes } = await send("GET", `/state/${enc(id)}`);
+        return { state: data, rev: rev ?? 0, format: format ?? (data && data.v) ?? null, writes };
       } catch (e) { if (e.status === 404) return null; throw e; }
     },
     async getState(id) { const rec = await this.getStateRec(id); return rec ? rec.state : null; },
-    async putState(id, state, rev = null) {
-      const { data, rev: now } = await send("PUT", `/state/${enc(id)}`, state,
-        rev == null ? null : { "If-Match": `"${rev}"` });
+    /** `writeId`: this write's own name (#157), so that a write whose answer
+        never came back can be recognised later (`serverDriver`). */
+    async putState(id, state, rev = null, writeId = null) {
+      const { data, rev: now } = await send("PUT", `/state/${enc(id)}`, state, {
+        ...(rev == null ? {} : { "If-Match": `"${rev}"` }),
+        ...(writeId ? { "X-Write-Id": writeId } : {}),
+      });
       return { ok: true, rev: now ?? (data && data.rev) ?? null };
     },
 
@@ -274,6 +297,28 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
   /* A copy kept by a newer page (the server went back a version) is left
      alone for a page that can read it (`recoverUnsaved`). */
   const newerCopy = (key) => { const k = unsaved && unsaved.load(key); return !!k && newerThanMe(k.state); };
+  /* #157: writes sent since `base` whose answer never came back — they may
+     have landed — each with its own id (`X-Write-Id`), newest last; and the
+     ids given to states kept on the device, so the write that later sends
+     one goes out under the same id. */
+  let sent = [];                   // [{ wid, text, state }]
+  let named = [];                  // [{ wid, text }]
+  const idFor = (text) => {
+    const hit = sent.find((x) => x.text === text) || named.find((x) => x.text === text);
+    if (hit) return hit.wid;
+    const wid = newWriteId();
+    named = [...named, { wid, text }].slice(-2);
+    return wid;
+  };
+  /** Which of `list` ({wid, state}) did the server store last, by `writes`? */
+  const landed = (list, writes) => {
+    let best = null;
+    for (const c of list) {
+      const w = (writes || []).find((x) => x.id === c.wid);
+      if (w && (!best || w.rev > best.rev)) best = { rev: w.rev, state: c.state };
+    }
+    return best;
+  };
   const driver = {
     name: "server",
     /** Is the stored state newer than this page? Then it never writes. */
@@ -289,25 +334,37 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
     },
     async set(key, value) {
       if (driver.newer) return "newer";
-      const sent = snap(value);
-      let next = sent, merged = false;
+      const first = snap(value);
+      let next = first, merged = false;
       /* A handful of tries: each one loses only to a write that landed in the
          same moment, and two devices do not keep that up. */
       for (let i = 0; i < 4; i++) {
+        const text = JSON.stringify(next);
+        const wid = idFor(text);
+        const mine = { wid, text, state: next };
+        sent = [...sent.filter((x) => x.wid !== wid), mine].slice(-3);
         try {
-          const r = await server.putState(key, next, rev);
-          rev = r.rev; base = next;
-          if (merged && onMerged) onMerged(next, sent);
+          const r = await server.putState(key, next, rev, wid);
+          rev = r.rev; base = next; sent = []; named = [];
+          if (merged && onMerged) onMerged(next, first);
           return true;
         } catch (e) {
           /* The server's version rule: this page is older than what it holds. */
           if (e && e.status === 426) { driver.newer = true; return "newer"; }
           const theirs = e && e.status === 409 && e.data ? e.data.state : null;
+          /* No answer at all: it may still have landed; `sent` remembers it. */
           if (!theirs) return false;
+          sent = sent.filter((x) => x !== mine);
           /* Written meanwhile by a newer page: merging it here would drop what
              this page does not know. `base` stays what this page's answers
              are counted from, so the new page can merge them. */
           if (newerThanMe(theirs)) { driver.newer = true; return "newer"; }
+          /* One of this page's own writes landed although its answer was lost:
+             that, not `base`, is what this page and the server have in common,
+             or its answers would be added a second time. */
+          const own = landed(sent, e.writes);
+          if (own) base = own.state;
+          sent = [];
           next = merge(base, next, theirs);
           base = snap(theirs); rev = e.data.rev;
           merged = true;
@@ -317,10 +374,16 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
     },
     /** Keep `value` on the device until the server confirms it: with the base
         it is counted from, in this page's format (`normalize`, the program's
-        migrate), so that base and progress are always alike. */
+        migrate), so that base and progress are always alike — and with the
+        ids of the writes that may already have carried it or an earlier
+        state there (`recoverUnsaved`). */
     keep(key, value) {
       if (!unsaved || newerCopy(key)) return;
-      unsaved.keep(key, { state: snap(value), base: base == null ? null : normalize(snap(base)), rev });
+      const state = snap(value), text = JSON.stringify(state);
+      const wid = idFor(text);
+      const also = sent.filter((x) => x.text !== text).slice(-1).map((x) => ({ wid: x.wid, state: x.state }));
+      unsaved.keep(key, { state, base: base == null ? null : normalize(snap(base)), rev, wid,
+        ...(also.length ? { sent: also } : {}) });
     },
     /** The server has it all: the copy on the device goes. */
     forget(key) { if (unsaved && !newerCopy(key)) unsaved.clear(key); },
@@ -344,6 +407,9 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
  *                                     has not moved, since the copy may be
  *                                     from an older page that lacked a slice
  *
+ * `writes` are the server's last write ids (`X-State-Writes`): if one of the
+ * copy's own writes is among them, what it carried is the base instead.
+ *
  * `migrate` brings base and copy into this page's format first; they were
  * made by one page, so they are alike. A copy kept without its base (a full
  * device) is taken as it is if the server has not moved, and otherwise
@@ -351,11 +417,20 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
  *
  * @returns {{ state: object|null, from: "none"|"newer"|"same"|"merged" }}
  */
-export function recoverUnsaved(kept, remote, remoteRev, { merge = mergeStates, migrate = migrateState,
-  version = STATE_VERSION } = {}) {
+export function recoverUnsaved(kept, remote, remoteRev, { writes = [], merge = mergeStates,
+  migrate = migrateState, version = STATE_VERSION } = {}) {
   if (!kept || !kept.state) return { state: remote, from: "none" };
   if (typeof kept.state.v === "number" && kept.state.v > version) return { state: remote, from: "newer" };
   if (!remote) return { state: migrate(kept.state), from: "same" };
+  /* A write of this copy (or of an earlier state it kept beside it) that
+     landed although its answer never came back — a tab closed during the
+     write: what it carried is the base, or its answers would count twice. */
+  let own = null;
+  for (const c of [{ wid: kept.wid, state: kept.state }, ...(Array.isArray(kept.sent) ? kept.sent : [])]) {
+    const w = c && c.wid && c.state ? writes.find((x) => x.id === c.wid) : null;
+    if (w && (!own || w.rev > own.rev)) own = { rev: w.rev, state: c.state };
+  }
+  if (own) return { state: merge(migrate(own.state), migrate(kept.state), remote), from: "merged" };
   /* With its base, always the merge: even when the server has not moved, the
      copy may come from an older page that did not know every slice, and the
      merge keeps what only the server's copy has. */
@@ -379,7 +454,7 @@ export function recoverUnsaved(kept, remote, remoteRev, { merge = mergeStates, m
  */
 export async function liftLocalState(server, profileId, localState) {
   const remote = await server.getStateRec(profileId);
-  if (remote) return { state: remote.state, rev: remote.rev, lifted: false };
+  if (remote) return { state: remote.state, rev: remote.rev, writes: remote.writes || [], lifted: false };
   if (!localState || !(localState.xp > 0 || Object.keys(localState.badges || {}).length))
     return { state: null, rev: null, lifted: false };
   const r = await server.putState(profileId, localState);

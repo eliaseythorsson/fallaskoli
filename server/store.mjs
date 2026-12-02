@@ -146,6 +146,8 @@ export function createStore(root) {
   const samplesFile = smallFile(file.samples, { list: [], seen: 0 });
   const writingFile = smallFile(file.writing, []);
 
+  /* How many write ids are kept with a state (`putState`, #157). */
+  const WRITE_IDS = 8;
   const safeId = (id) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(id));
   const statePath = (id) => path.join(dir.states, id + ".json");
 
@@ -155,7 +157,8 @@ export function createStore(root) {
   const unwrap = (raw) => {
     if (!raw || typeof raw !== "object") return null;
     if (typeof raw.rev === "number" && raw.state && typeof raw.state === "object")
-      return { rev: raw.rev, at: raw.at || null, state: raw.state };
+      return { rev: raw.rev, at: raw.at || null, state: raw.state, ...(Array.isArray(raw.w)
+        ? { w: raw.w.filter((x) => x && typeof x.id === "string" && typeof x.rev === "number") } : {}) };
     return { rev: 0, at: null, state: raw };
   };
 
@@ -211,20 +214,27 @@ export function createStore(root) {
      * Write a state. With `expectRev`, the write only happens if the stored
      * revision is still that one; otherwise nothing is written and the caller
      * gets what IS stored, to merge with (core/merge.js).
-     * @returns {{ok:true, rev:number} | {ok:false, rev:number, state:object}}
+     *
+     * `writeId` (#157) is the page's own name for this write. The last few are
+     * kept with the state (`w`: `[{ id, rev }]`), so a page whose write landed
+     * but whose answer never came back (the tab closed, the network dropped)
+     * can tell — and does not merge its own answers in a second time.
+     * @returns {{ok:true, rev:number, w:Array} | {ok:false, rev:number, state:object, w:Array}}
      */
-    async putState(id, value, { expectRev = null } = {}) {
+    async putState(id, value, { expectRev = null, writeId = null } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
       return serial(async () => {
         const m = await loadStates();
         const cur = m.get(String(id)) || null;
         const curRev = cur ? cur.rev : 0;
+        const w = cur && Array.isArray(cur.w) ? cur.w : [];
         if (expectRev != null && cur && Number(expectRev) !== curRev)
-          return { ok: false, rev: curRev, state: cur.state };
-        const rec = { rev: curRev + 1, at: new Date().toISOString(), state: value };
+          return { ok: false, rev: curRev, state: cur.state, w };
+        const rec = { rev: curRev + 1, at: new Date().toISOString(), state: value,
+          w: writeId ? [...w, { id: String(writeId), rev: curRev + 1 }].slice(-WRITE_IDS) : w };
         await writeJSON(statePath(id), rec);
         m.set(String(id), deepFreeze(clone(rec)));
-        return { ok: true, rev: rec.rev };
+        return { ok: true, rev: rec.rev, w: rec.w };
       });
     },
     async deleteState(id) {

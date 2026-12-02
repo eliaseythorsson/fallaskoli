@@ -169,7 +169,9 @@
   (eftir 1, 2, 4, 8, 15 og síðan 30 s), og þar til þjónninn staðfestir hana geymir vafrinn nýjustu framvinduna,
   fyrir hvern aðgang (`src/js/storage/unsaved.js`). Sé flipanum lokað á meðan er afritið sameinað því sem
   þjónninn geymir við næstu opnun, með sömu þríhliða sameiningu og milli tækja, svo ekkert tvítelst.
-  Afritið hverfur þegar þjónninn hefur staðfest og við útskráningu.
+  Afritið hverfur þegar þjónninn hefur staðfest og við útskráningu. Hver vistun ber eigið auðkenni
+  (`X-Write-Id`) og þjónninn man síðustu átta, svo vistun sem komst til skila en svarið við henni týndist
+  (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
 - **Ekkert sést nema það vari.** Fyrstu mínútuna segir forritið ekkert; eftir það birtist ein lágstemmd lína,
   „Svörin þín eru geymd í tækinu og verða vistuð um leið og samband næst.“, sem hverfur við fyrstu vistun.
   Villusvar (5xx) frá þjóni sem er að endurræsa er ekki lengur tekið sem „enginn þjónn hér“ (sem hefði hafið

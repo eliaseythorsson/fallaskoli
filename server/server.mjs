@@ -734,8 +734,10 @@ export function createApp({
   const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
   /* With the revision, the state format held and the build running (#157):
      the page uses them to tell a deploy and a newer state (core/server.js). */
-  const revHeaders = (rev, state) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
-    "X-State-Version": String(formatOf(state)), ...(servedBuild ? { "X-Build": servedBuild } : {}) });
+  const revHeaders = (rev, state, w = null) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
+    "X-State-Version": String(formatOf(state)), ...(servedBuild ? { "X-Build": servedBuild } : {}),
+    /* The last writes' own ids (storage putState): random, named by the page. */
+    ...(w && w.length ? { "X-State-Writes": w.map((x) => `${x.id}@${x.rev}`).join(",") } : {}) });
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
@@ -745,7 +747,7 @@ export function createApp({
     if (!rec) return json(res, 404, { error: "Ekkert ástand." });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
-    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state), revHeaders(rec.rev, rec.state));
+    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state), revHeaders(rec.rev, rec.state, rec.w));
   });
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
@@ -786,12 +788,13 @@ export function createApp({
         revHeaders(before.rev, before.state));
     }
     if (u.id !== id) keepOwnText(clean, before ? before.state : null);
-    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null });
+    const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
+    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null });
     if (!out.ok) {
       return json(res, 409, {
         error: "Framvindan breyttist í öðru tæki.", rev: out.rev,
         state: u.id === id ? out.state : withoutOwnText(out.state),
-      }, revHeaders(out.rev, out.state));
+      }, revHeaders(out.rev, out.state, out.w));
     }
 
     /* PLAUSIBILITY last, and only for the child's own writes. The state is
@@ -809,7 +812,7 @@ export function createApp({
         await audit("kerfi", "sett í yfirferð", id, why);
       }
     }
-    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean));
+    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean, out.w));
   });
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {

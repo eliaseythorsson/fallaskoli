@@ -100,10 +100,10 @@ retention sweep use. An administrator cannot delete their own account.
 
 ```
 GET    /state/:id   -> 200 the whole state            + X-State-Rev: <n>
-                                                      + X-State-Version, X-Build
+                                                      + X-State-Version, X-Build, X-State-Writes
                     -> 404 no state yet
                     -> 403 not yours
-PUT    /state/:id   <- the whole state  [If-Match: "<n>"]
+PUT    /state/:id   <- the whole state  [If-Match: "<n>"]  [X-Write-Id: <8–32 of A-Za-z0-9_->]
                     -> 200 { ok: true, rev }          + X-State-Rev
                     -> 409 { error, rev, state }      somebody else wrote since revision n
                     -> 426 { error, stateVersion }    the state sent is in an older format
@@ -144,6 +144,13 @@ it — and one `state-refused` line goes to the log with the two versions and
 nothing about the pupil. A state as old as the stored one, or newer, is
 accepted as before; the merges between devices (409) are unchanged.
 `docs/ARCHITECTURE.md`, "Deploys and the version rule", explains why.
+
+**Write ids (#157).** A page names each write (`X-Write-Id`, random). The
+server keeps the last eight with the state and lists them on every state
+answer, 409 included (`X-State-Writes: id@rev,…`). A page whose write landed
+but whose answer was lost — the tab closed, the network dropped — sees its own
+id there and counts its answers from what that write carried, not from its
+older base, so nothing is merged in twice.
 
 ## Leaderboard, roster and rarity
 

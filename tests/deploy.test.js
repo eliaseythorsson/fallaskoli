@@ -73,26 +73,31 @@ function manualClock() {
     switch that makes every request fail the way a fetch to a restarting
     server does (a TypeError with no status). */
 function fakeServer(initial, { format = STATE_VERSION } = {}) {
-  let state = copy(initial), rev = 1;
+  let state = copy(initial), rev = 1, w = [];
   const puts = [];
   const self = {
     down: false,
+    /* The write is stored, but its answer never reaches the page. */
+    loseAnswer: false,
+    get writes() { return w; },
     get held() { return state; },
     get rev() { return rev; },
     puts,
     elsewhere(next) { state = copy(next); rev++; },
     async getStateRec() {
       if (self.down) throw new TypeError("fetch failed");
-      return { state: copy(state), rev, format: state.v };
+      return { state: copy(state), rev, format: state.v, writes: copy(w) };
     },
-    async putState(id, next, ifMatch) {
+    async putState(id, next, ifMatch, wid = null) {
       if (self.down) throw new TypeError("fetch failed");
-      puts.push({ ifMatch, v: next.v });
+      puts.push({ ifMatch, v: next.v, wid });
       if ((next.v ?? 0) < (state.v ?? 0))
         throw Object.assign(new Error("426"), { status: 426, data: { stateVersion: state.v } });
       if (ifMatch != null && ifMatch !== rev)
-        throw Object.assign(new Error("409"), { status: 409, data: { state: copy(state), rev } });
+        throw Object.assign(new Error("409"), { status: 409, data: { state: copy(state), rev }, writes: copy(w) });
       state = copy({ ...next, v: Math.max(next.v ?? 0, format) }); rev++;
+      if (wid) w = [...w, { id: wid, rev }].slice(-8);
+      if (self.loseAnswer) throw new TypeError("network changed");
       return { ok: true, rev };
     },
   };
@@ -217,6 +222,48 @@ test("the tab is closed during the outage and opened after it: the answers are k
   await s2.save("u1", migrate(state), { immediate: true });
   assert.equal(server.held.xp, 180);
   assert.equal(createUnsaved(storage).load("u1"), null, "the copy stayed after the server confirmed it");
+});
+
+test("a write that landed but whose answer was lost is not counted twice", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const d = serverDriver(server);
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock });
+  const S = await d.get("u1");
+  /* The answer to this write is lost on the way back… */
+  server.loseAnswer = true;
+  answer(S); await store.save("u1", S, { immediate: true });
+  assert.equal(server.held.xp, 110, "the write did land");
+  server.loseAnswer = false;
+  /* …so the page tries again from the old revision: 409, and the merge must
+     know that the server already has its first answer. */
+  answer(S); store.save("u1", S);
+  await clock.advance(5000);
+  assert.equal(server.held.xp, 120, "the first answer was added a second time");
+  assert.equal(server.held.totalAnswers, start().totalAnswers + 2);
+});
+
+test("the tab closed while its last write was on the way: the copy is not merged in twice", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d1 = serverDriver(server, { unsaved: createUnsaved(storage), normalize: migrate });
+  const s1 = createStore(d1, { key: (id) => id, retry: true, timers: clock });
+  const S = await d1.get("u1");
+  answer(S); s1.save("u1", S);
+  /* pagehide: the copy is kept, then the write goes (keepalive) and lands —
+     but the page is gone before the answer comes back. */
+  server.loseAnswer = true;
+  s1.stash(); await s1.flush();
+  assert.equal(server.held.xp, 110);
+  /* The laptop writes after it. */
+  server.loseAnswer = false;
+  const laptop = copy(server.held); laptop.xp += 50; server.elsewhere(laptop);
+
+  const d2 = serverDriver(server, { unsaved: createUnsaved(storage), normalize: migrate });
+  const remote = await d2.get("u1");
+  const { state } = recoverUnsaved(createUnsaved(storage).load("u1"), remote, server.rev, { writes: server.writes });
+  assert.equal(state.xp, 160, "the closed tab's answer was counted twice (or the laptop's lost)");
 });
 
 test("an unsaved copy whose server has not moved is taken as it is", () => {
@@ -443,6 +490,26 @@ test("the version rule does not touch two devices on the same build: still 409 w
   assert.equal(newer.status, 200);
 });
 
+test("the server keeps the last eight write ids with the state and names them back", async () => {
+  const { user, call } = await pupil("audkenni");
+  let rev = Number((await call("PUT", `/state/${user.id}`, start(), { "X-Write-Id": "skrif00001" })).headers.get("x-state-rev"));
+  for (let i = 2; i <= 10; i++) {
+    const r = await call("PUT", `/state/${user.id}`, start(), { "If-Match": `"${rev}"`, "X-Write-Id": "skrif" + String(i).padStart(5, "0") });
+    rev = Number(r.headers.get("x-state-rev"));
+  }
+  const get = await call("GET", `/state/${user.id}`);
+  const list = get.headers.get("x-state-writes").split(",");
+  assert.equal(list.length, 8);
+  assert.equal(list.at(-1), `skrif00010@${rev}`);
+  /* A stale write's 409 names them too: that is when the page needs them. */
+  const stale = await call("PUT", `/state/${user.id}`, start(), { "If-Match": `"${rev - 1}"` });
+  assert.equal(stale.status, 409);
+  assert.match(stale.headers.get("x-state-writes"), /skrif00010@/);
+  /* What is not an id is not kept. */
+  await call("PUT", `/state/${user.id}`, start(), { "If-Match": `"${rev}"`, "X-Write-Id": "<b>x</b>" });
+  assert.doesNotMatch((await call("GET", `/state/${user.id}`)).headers.get("x-state-writes"), /</);
+});
+
 /* ---------- the page reads it ---------- */
 
 test("the page's client reads 426, and a server mid-restart is not a plain web host", async () => {
@@ -467,9 +534,11 @@ test("the page's client reads 426, and a server mid-restart is not a plain web h
   /* The build the server names is passed on, so the page can look for it. */
   const seen = [];
   const c2 = createServer("", { fetchImpl: async () => resp(200, { v: 1 }, "application/json",
-    { "x-state-rev": "4", "x-build": "abc123def456", "x-state-version": "13" }), onBuild: (b) => seen.push(b) });
+    { "x-state-rev": "4", "x-build": "abc123def456", "x-state-version": "13", "x-state-writes": "aaaaaaaa@3,bbbbbbbb@4" }),
+    onBuild: (b) => seen.push(b) });
   const rec = await c2.getStateRec("u");
   assert.equal(rec.rev, 4);
+  assert.deepEqual(rec.writes, [{ id: "aaaaaaaa", rev: 3 }, { id: "bbbbbbbb", rev: 4 }]);
   assert.equal(rec.format, 13);
   assert.deepEqual(seen, ["abc123def456"]);
 });

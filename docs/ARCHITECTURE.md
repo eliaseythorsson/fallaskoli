@@ -349,7 +349,11 @@ There is one server, so every deploy restarts it and nothing answers for
   copy into what the server holds with the ordinary three-way merge
   (`recoverUnsaved` in `src/js/core/server.js`): the copy carries the base it
   is counted from, in the same format, so the other device's work and this
-  device's answers are both kept and nothing is counted twice.
+  device's answers are both kept and nothing is counted twice. Each write
+  carries its own id (`X-Write-Id`), and the server names its last eight back:
+  a write that landed after its page closed, or whose answer was lost, is
+  recognised by its id, and what it carried becomes the base — so it is not
+  merged in a second time (the same holds in the 409 merge of an open page).
 - **Silence unless it lasts.** Nothing is shown while saving fails; after a
   minute one quiet line says the answers are kept on the device
   (`src/js/ui/saving.js`), and it goes at the first write that succeeds. A

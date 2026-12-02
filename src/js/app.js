@@ -682,14 +682,14 @@ async function init() {
        server. Progress made before the server existed sits in the former and
        should reach the latter, once and never the other way round. */
     const legacy = await localStore.load("local");
-    const { state, rev, lifted } = await liftLocalState(
+    const { state, rev, writes, lifted } = await liftLocalState(
       app.server, app.profile.id, legacy ? migrate(legacy) : null);
     app.liftedLocal = lifted;
     driver.prime(state, rev);
     /* #157: answers an earlier visit could not save (the server was away,
        or the tab closed first) are merged in — never written over the
        server's state, never the server's over them. */
-    loaded = recoverUnsaved(createUnsaved().load(app.profile.id), state, rev).state;
+    loaded = recoverUnsaved(createUnsaved().load(app.profile.id), state, rev, { writes }).state;
     /* The stored state is newer than this page: nothing is written from here
        (core/server.js), and the new version is fetched. */
     if (driver.newer && updater) updater.upgrade();
