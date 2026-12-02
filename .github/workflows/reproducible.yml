@@ -5,6 +5,9 @@
 #
 # About ten minutes, so it runs only for a pull request that touches the data
 # or what makes it (the paths below), and from the "Run workflow" button.
+# tests/ci-guards.test.js fails if a path below matches no file in the
+# repository (after #144 moved requirements*.txt into requirements/, the old
+# name matched nothing and a library bump no longer ran this).
 name: Reproducible data
 
 on:
@@ -16,12 +19,19 @@ on:
       - "data/**"
       - "sources/**"
       - "tools/manifest.mjs"
-      - "requirements*.txt"
+      - "tools/licenses.mjs"      # writes data/licenses.js, from the two below
+      - "requirements/build.txt"
+      - "requirements/build.lock.txt"
+      - "package.json"
       - "docker/build.Dockerfile"
       - "docker/build.Dockerfile.dockerignore"
       - "scripts/build.sh"
       - "scripts/build-in-container.sh"
+      - ".github/workflows/reproducible.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: reproducible-${{ github.ref }}
@@ -32,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: ./scripts/build.sh in the build container
         run: CHROME_PATH=none ./scripts/build-in-container.sh
       - name: The rebuilt data is what is committed, byte for byte
