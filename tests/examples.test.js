@@ -15,6 +15,7 @@ import { blankState, migrate } from "../src/js/core/state.js";
 import { mergeStates } from "../src/js/core/merge.js";
 import { cleanState } from "../server/guard.mjs";
 import { EX } from "../data/exercises.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 
@@ -234,7 +235,7 @@ const ONE_EXAMPLE = {
   tbl_fn: "fornöfn and the greinir *hinn*: the same table",
 };
 
-test("every kind a question type asks has a worked example of its own", async () => {
+test("every kind a question type asks has a worked example of its own", slow(), async () => {
   const faults = [];
   for (const id of TYPE_IDS) {
     const kinds = [...(await kindsOf(id, 6)).keys()];
