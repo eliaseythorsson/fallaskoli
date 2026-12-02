@@ -26,7 +26,7 @@ bank | Ég er að leita að lykli.
 bank | Ég er að leita að lyklum.
     P_VeraAð «er að leita» → leita  dropped: style
 bank | Bækurnar voru út um allt.
-    P_DIR_LOC «út um allt» → úti  dropped: unsure
+    P_DIR_LOC «út um allt» → úti  dropped: motion
 bank | Ég veit ekkert um hestana.
     N4NN-END «hestana» → hestanna  dropped: same-word
 bank | Mamma spurði mig um hestana.
@@ -36,7 +36,7 @@ bank | Við fórum að skoða hestana.
 bank | Við gengum framhjá kirkjunni.
     C002 (whole sentence) → fram hjá  SHOWN
 bank | Allir krakkarnir fóru út í frímínútum.
-    P_DIR_LOC «út í frímínútum» → úti  dropped: unsure
+    P_DIR_LOC «út í frímínútum» → úti  dropped: motion
 bank | Mamma vill að ég taki til í herberginu mínu.
     BEYGVILLA «vill» → vil  dropped: same-word
 bank | Þegar ég var lítill fannst mér alltaf skemmtilegast að horfa á hestana á sumrin.
@@ -329,3 +329,19 @@ elsewhere | Afhverju komstu ekki í gær?
     C002 (whole sentence) → Af hverju  SHOWN
 elsewhere | Leiknum var frestað útaf veðrinu.
     C002 (whole sentence) → út af  SHOWN
+
+## Errors that must stay flagged (tools/greynir-corpus.mjs MUST_FLAG)
+at the word | Hún lesa bókina.
+    P_NT_ÍTölu «lesa» → les  SHOWN
+at the word | Strákurinn tala mikið.
+    P_NT_ÍTölu «tala» → talar  SHOWN
+at the word | Hún borða matinn sinn.
+    P_NT_ÍTölu «borða» → borðar  SHOWN
+at the word | Kennarinn segja okkur sögu.
+    P_NT_ÍTölu «segja» → segir  SHOWN
+at the word | Hundurinn hlaupa hratt.
+    P_NT_ÍTölu «hlaupa» → hleypur  SHOWN
+at the word | Við vorum út í garðinum.
+    P_DIR_LOC «út í garðinum» → úti  SHOWN
+at the word | Krakkarnir eru út á skólalóðinni.
+    P_DIR_LOC «út á skólalóðinni» → úti  SHOWN

@@ -13,7 +13,9 @@
  * about every remark, and writes down:
  *   - every remark on correct text, and the rule that drops it, or SHOWN;
  *   - for each Villuveiðar item with the error, whether a remark falls on the
- *     wrong word, before the veto and after it.
+ *     wrong word, before the veto and after it;
+ *   - the same for MUST_FLAG below: errors a veto rule once dropped by
+ *     mistake, which must stay flagged at the word.
  * A bump of reynir-correct (requirements/writing.txt), a new rule in the
  * veto, or a new sentence GreynirCorrect stumbles on all show up as a change
  * in that file, to be read like the build's parse-diff.
@@ -33,6 +35,19 @@ import { TOPICS, WRITING } from "../src/js/core/writing.js";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const REPORT = path.join(ROOT, "tests", "fixtures", "greynir-corpus.txt");
 
+/** Errors GreynirCorrect catches that a veto rule must never drop, with the
+    wrong word: the 3rd person plural reads like an infinitive (the
+    "infinitive" rule), and *út* after a verb of rest (the "motion" rule). */
+export const MUST_FLAG = [
+  ["Hún lesa bókina.", "lesa"],
+  ["Strákurinn tala mikið.", "tala"],
+  ["Hún borða matinn sinn.", "borða"],
+  ["Kennarinn segja okkur sögu.", "segja"],
+  ["Hundurinn hlaupa hratt.", "hlaupa"],
+  ["Við vorum út í garðinum.", "út"],
+  ["Krakkarnir eru út á skólalóðinni.", "út"],
+];
+
 /** Where the i-th token of `toks` starts in `t` (tokens in order). */
 function tokenAt(t, toks, i) {
   let pos = 0;
@@ -47,8 +62,8 @@ function tokenAt(t, toks, i) {
 
 /**
  * Every text, in a fixed order:
- *   { src: "bank" | "text" | "hunt" | "topic" | "hunt-wrong", text, span? }
- * `span` ([start, end)) is the wrong word of a "hunt-wrong" text.
+ *   { src: "bank" | "text" | "hunt" | "topic" | "hunt-wrong" | "must-flag", text, span? }
+ * `span` ([start, end)) is the wrong word of a "hunt-wrong" or "must-flag" text.
  */
 export async function corpus() {
   const sentences = JSON.parse(await fs.readFile(path.join(ROOT, "data", "sentences.json"), "utf8"));
@@ -64,6 +79,10 @@ export async function corpus() {
     const wrong = String(h.w).replace(/^\*/, "");
     out.push({ src: "hunt-wrong", text: h.t.slice(0, at) + wrong + h.t.slice(at + h.toks[h.i].length),
       span: [at, at + wrong.length], right: h.t });
+  }
+  for (const [text, w] of MUST_FLAG) {
+    const at = text.indexOf(w);
+    out.push({ src: "must-flag", text, span: [at, at + w.length] });
   }
   return out;
 }
@@ -96,8 +115,9 @@ function line(f, why) {
 
 /** The report, as text. Deterministic for one set of versions and content. */
 export function report({ versions, read }) {
-  const right = read.filter((x) => x.src !== "hunt-wrong");
+  const right = read.filter((x) => x.src !== "hunt-wrong" && x.src !== "must-flag");
   const wrong = read.filter((x) => x.src === "hunt-wrong");
+  const must = read.filter((x) => x.src === "must-flag");
   const byCode = new Map();
   const body = [];
   let raw = 0, shown = 0;
@@ -147,8 +167,18 @@ export function report({ versions, read }) {
     "## Villuveiðar with the error in (before → after the veto)",
     ...hunt,
     "",
+    "## Errors that must stay flagged (tools/greynir-corpus.mjs MUST_FLAG)",
+    ...must.flatMap((x) => {
+      const b = where(x.findings, x.span), a = where(x.findings.filter((f) => !vetoReason(f)), x.span);
+      return [`${b === a ? a : `${b} → ${a}`} | ${x.text}`, ...x.findings.map((f) => line(f, vetoReason(f)))];
+    }),
+    "",
   ].join("\n");
 }
+
+/** The MUST_FLAG texts with no shown remark at their word (should be none). */
+export const mustFlagMissed = (read) => read.filter((x) => x.src === "must-flag"
+  && !x.findings.some((f) => !vetoReason(f) && onWord(f, x.span))).map((x) => x.text);
 
 /** The summary numbers a test checks: items caught at the word before and after. */
 export function caughtAtWord(read) {

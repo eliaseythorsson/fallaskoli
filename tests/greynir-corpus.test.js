@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
-import { corpus, readAll, report, caughtAtWord, REPORT } from "../tools/greynir-corpus.mjs";
+import { corpus, readAll, report, caughtAtWord, mustFlagMissed, REPORT } from "../tools/greynir-corpus.mjs";
 
 const HAVE_GC = (() => {
   try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
@@ -23,6 +23,7 @@ test("the corpus: every text Fallaskóli knows to be correct, and Villuveiðar b
   assert.equal(right.length, wrong.length);
   assert.ok(items.filter((x) => x.src === "bank").length > 1000);
   assert.ok(items.some((x) => x.src === "text") && items.some((x) => x.src === "topic"));
+  for (const x of items.filter((i) => i.src === "must-flag")) assert.ok(x.span[0] >= 0, x.text);
   for (const x of wrong) {
     assert.notEqual(x.text, x.right, "the error is in: " + x.right);
     assert.equal(x.text.slice(0, x.span[0]), x.right.slice(0, x.span[0]), "the wrong word is where the right one was");
@@ -33,6 +34,7 @@ test("the corpus report is unchanged, and the veto costs no catch at the wrong w
   const run = await readAll(await corpus());
   const { before, after } = caughtAtWord(run.read);
   assert.equal(after, before, "a Villuveiðar error GreynirCorrect caught at the word is no longer shown");
+  assert.deepEqual(mustFlagMissed(run.read), [], "an error that must stay flagged is not");
   assert.equal(report(run), await fs.readFile(REPORT, "utf8"),
     "tests/fixtures/greynir-corpus.txt changed: run `node tools/greynir-corpus.mjs --check` to see how, and accept it by running the tool without --check");
 });
