@@ -29,14 +29,15 @@
 # (tools/browser-test.mjs, tools/server-test.mjs). It tests the HTML; it
 # writes none of it.
 #
-# One more step makes the pin complete: the image tags below can in principle
-# be re-pushed. To fix them for good, add the digest after the tag
-# (`docker buildx imagetools inspect python:3.13.18-slim-bookworm` prints it),
-# e.g. `python:3.13.18-slim-bookworm@sha256:…`. That was not possible where
-# this file was written (no access to Docker Hub); README.md ("Building") says so.
+# The images are pinned by digest as well as by tag: a tag can be re-pushed (the
+# Debian base under it is rebuilt every few weeks), a digest cannot. The tag is
+# kept beside it so a reader sees the version. To move to a newer image, change
+# both together, in this file and in Dockerfile (tests/writing.test.js holds
+# them equal); `docker buildx imagetools inspect <image>:<tag>` prints the
+# digest of a tag (the first "Digest:" line, the multi-platform index).
 
-ARG PYTHON_IMAGE=python:3.13.18-slim-bookworm
-ARG NODE_IMAGE=node:22.23.4-bookworm-slim
+ARG PYTHON_IMAGE=python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+ARG NODE_IMAGE=node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d
 
 # The platform is the point of the pin (see above), so it is on FROM.
 # hadolint ignore=DL3029

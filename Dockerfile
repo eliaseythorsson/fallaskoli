@@ -8,14 +8,16 @@
 #   ./scripts/build.sh          on your computer, first
 #   fly deploy          then this file is used        (docs/HOSTING.md)
 
-# The optional `greynir` target below is built on the build container's own
-# pinned images (docker/build.Dockerfile); they are named here because Docker reads
-# an ARG in a FROM line only from before the first FROM. The plain image does
-# not use them.
-ARG PYTHON_IMAGE=python:3.13.18-slim-bookworm
-ARG NODE_IMAGE=node:22.23.4-bookworm-slim
+# Every stage is built on the build container's own pinned images
+# (docker/build.Dockerfile): the exact Node and Python versions, each by digest,
+# so a re-pushed tag cannot change what is deployed. They are named here
+# because Docker reads an ARG in a FROM line only from before the first FROM.
+ARG PYTHON_IMAGE=python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+ARG NODE_IMAGE=node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d
 
-FROM node:22-alpine AS plain
+# The plain image is Debian slim, like the `greynir` target that is built on
+# it: one Node, the same one the data and the tests were built with.
+FROM ${NODE_IMAGE} AS plain
 
 WORKDIR /app
 
@@ -54,10 +56,14 @@ ENV NODE_ENV=production \
     FALLASKOLI_UID=1000 \
     FALLASKOLI_GID=1000
 
-# The process STARTS as root for one reason — a freshly attached volume belongs
-# to root — takes ownership of /data for uid 1000 (the image's `node` user) and
-# gives root up before it reads a single request. See `dropPrivileges` in
-# server/server.mjs.
+# No `USER node` here, on purpose. The process STARTS as root for one reason —
+# a freshly attached Fly volume is mounted at /data owned by root, and a
+# non-root process could not write to it — takes ownership of /data for uid
+# 1000 (the image's `node` user) and gives root up before it reads a single
+# request: `dropPrivileges` in server/privs.mjs, called first thing by
+# server/server.mjs (and by admin.mjs and backup.mjs, run over
+# `flyctl ssh console` as root). A `USER node` line would make that first
+# start fail on an empty volume.
 EXPOSE 8080
 CMD ["node", "server/server.mjs"]
 
