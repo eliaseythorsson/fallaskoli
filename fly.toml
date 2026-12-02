@@ -60,7 +60,9 @@ primary_region = "ams"
 #
 # 1 GB because of the writing check: the server holds about 230 MB and the
 # Greynir worker about 380 MB once started (measured, #155) — more than 512 MB
-# together. Beside the worker, 1 GB leaves the server room for about 150
+# together. Since #134 the worker also holds a plain Greynir and the n-gram
+# model for the veto: about 470 MB once started, up to about 580 MB after a few
+# hundred texts (470 MB before). Beside the worker, 1 GB leaves the server room for about 150
 # pupils practising at the same time (375 MB at its peak, docs/SERVER.md §4.4,
 # tools/load-test.mjs). Without the writing check (no `target` under [build])
 # 512 MB is enough for a family or a couple of classes.

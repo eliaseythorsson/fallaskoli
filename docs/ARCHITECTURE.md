@@ -264,7 +264,9 @@ server/               the optional multi-user server (Node, JSON files on disk):
                       teamduel.mjs, privs.mjs (give up root), writing.mjs
                       (Ritun vikunnar), reader.mjs (the text reader: limits,
                       timeout, forgetting, the quote check, for every plug;
-                      plugs reader-greynir.mjs and reader-fake.mjs),
+                      plugs reader-greynir.mjs and reader-fake.mjs;
+                      greynir-veto.mjs drops GreynirCorrect's remarks on
+                      correct Icelandic, measured by tools/greynir-corpus.mjs),
                       grading.mjs (server-graded questions: the reader's
                       findings for the browser to judge, #48)
 Dockerfile, fly.toml  the server as a container, and where it runs (Fly.io

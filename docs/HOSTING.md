@@ -20,7 +20,10 @@ check <https://fly.io/pricing>). There is no free tier; a payment card is needed
 **Why 1 GB.** `fly.toml` builds the image with the writing check (the
 `greynir` target of the `Dockerfile`, critique item 46): GreynirCorrect reads
 pupils' own texts. Its worker holds about 380 MB once started and the server
-about 230 MB — measured for #155 — which is more than 512 MB together. Without
+about 230 MB — measured for #155 — which is more than 512 MB together. Since
+#134 the worker also parses the pupil's sentence without corrections, to veto
+remarks on correct Icelandic: about 470 MB once started, up to about 580 MB
+after a few hundred texts. Without
 the writing check (delete the `target` line under `[build]`), 512 MB
 (≈ 3.70 USD always on) is enough for a family or a couple of classes.
 
