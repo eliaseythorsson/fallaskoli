@@ -120,10 +120,35 @@ are tab-separated, and the texts are one `.txt` file each. A teacher or a native
 reading code. The build checks every form against BÍN and every sentence through Greynir. The format and how to edit
 and add to it are in `docs/CONTENT.md`.
 
+## How it is made
+
+The owner decides what is built and reviews what is made. The code is written by AI coding agents (Claude,
+Anthropic) to the rules in [`CONTRIBUTING.md`](CONTRIBUTING.md): one GitHub issue, one branch, one pull request, and CI must pass
+before a pull request is merged. The rest is held by mechanisms:
+
+- **Data.** [`data/manifest.json`](data/manifest.json) stops the build when an input or a parser changes an analysis,
+  and CI rebuilds the data in a pinned container and fails on any difference.
+- **The parse guard.** [`pipeline/parse_guard.py`](pipeline/parse_guard.py) stops the build on a mark BÍN does not
+  have or a case that contradicts the government table, and marks every feature the surface form leaves open, so it
+  is never asked about. *A wrong question is worse than no question.*
+- **Architecture tests.** [`tests/tasks/purity.test.js`](tests/tasks/purity.test.js) freezes the state a question builder sees and
+  takes away the global random generator; [`tests/tasks/registry.test.js`](tests/tasks/registry.test.js) checks every question
+  type against what it builds; [`tests/build/skills-checklist.test.js`](tests/build/skills-checklist.test.js) names each file a new
+  skill still needs.
+- **Refactors.** [`tools/task-snapshot.mjs`](tools/task-snapshot.mjs) builds every question type from fixed seeds
+  before and after a change and compares the two.
+- **Decisions.** The ones that shape the program are recorded in [`docs/adr/`](docs/adr/).
+- **Privacy.** It is built into the server: a pupil's own text is shown only to the pupil
+  ([ADR 0003](docs/adr/0003-pupils-own-text-only-for-the-pupil.md)), server grading is off until an administrator
+  switches it on ([ADR 0004](docs/adr/0004-server-grading-off-unless-switched-on.md)), names are replaced before a
+  pupil's answer is sent to Claude, and the public `/health` says nothing about who uses the server. The
+  rest is in [`docs/PRIVACY.md`](docs/PRIVACY.md).
+
 ## Status
 
-Fallaskóli is in active development. `main` is always releasable: every merge is tested and deployed to the website
-automatically, and releases are tags whose built file is attached on GitHub. Progress and changes are tracked in
+Fallaskóli is in active development. `main` is always releasable, and releases are tags whose built file is attached
+on GitHub. Once the website is set up ([#156](https://github.com/eliaseythorsson/fallaskoli/issues/156)), every merge
+to `main` is tested and deployed to it automatically. Progress and changes are tracked in
 [Issues](https://github.com/eliaseythorsson/fallaskoli/issues) and `CHANGES.md`.
 
 ## Licence

@@ -606,6 +606,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Nýtt próf** smíðar allar spurningagerðir á öllum þyngdum og bregst ef gerð sem þær spyrja um á ekki
   sitt eigið dæmi. Gerðir sem enn vantar eru á lista (`KNOWN_GAPS` í `tests/content/worked-examples.test.js`), sem #149 tæmir.
 
+### README: hvernig Fallaskóli er gerður (#182)
+- Nýr kafli, „How it is made“: eigandinn ákveður hvað er smíðað og fer yfir það; gervigreindarforrit (Claude)
+  skrifa kóðann eftir reglunum í `CONTRIBUTING.md`. Kaflinn vísar á það sem heldur verkinu réttu: fingrafar gagnanna
+  (`data/manifest.json`), þáttunarvörðinn, prófin sem gæta byggingarinnar, `tools/task-snapshot.mjs`, ákvarðanaskrárnar
+  í `docs/adr/` og persónuverndina í þjóninum.
+- „Status“ segir nú að vefurinn uppfærist sjálfkrafa við hverja sameiningu þegar hann hefur verið settur upp (#156).
+
 ### Villur þjónsins sjást í `fly logs`, án persónuupplýsinga (#161)
 - **Ein JSON-lína á hverja villu:** tími, leiðarmynstur (ekki slóðin sjálf), staða, heiti villunnar,
   skilaboð, staflarakning og stutt beiðnaauðkenni, sem fer líka til vafrans í hausnum `X-Request-Id`.
