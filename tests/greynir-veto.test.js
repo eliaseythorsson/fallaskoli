@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { veto, vetoReason, NOT_SHOWN } from "../server/greynir-veto.mjs";
 import { createChecker } from "../server/writing.mjs";
 import { cleanAnnotations, WRITING } from "../src/js/core/writing.js";
+import { slow } from "./slow.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FAKE = path.join(HERE, "fixtures", "fake-writing-worker.mjs");
@@ -143,7 +144,7 @@ const HAVE_GC = (() => {
   catch { return false; }
 })();
 
-test("GreynirCorrect: the issue's false positives reach no pupil, and real errors still do", { skip: !HAVE_GC && "reynir-correct is not installed", timeout: 300000 }, async () => {
+test("GreynirCorrect: the issue's false positives reach no pupil, and real errors still do", slow({ skip: !HAVE_GC && "reynir-correct is not installed", timeout: 300000 }), async () => {
   const ck = createChecker({ timeoutMs: 30000 });
   const check = async (text) => cleanAnnotations((await ck.check(text)).annotations, text);
   try {
