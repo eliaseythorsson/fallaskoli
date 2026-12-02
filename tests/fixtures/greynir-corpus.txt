@@ -1,0 +1,357 @@
+# GreynirCorrect over Fallaskóli's own text (#134).
+# Written by tools/greynir-corpus.mjs; do not edit. tests/greynir-corpus.test.js holds it.
+# reynir-correct 4.2.0, reynir 3.8.0, islenska 1.3.2, tokenizer 3.6.4, icegrams 2.3.0
+
+## Summary
+correct texts: 1363 (bank 1131, reading texts 84, Villuveiðar 134, Ritun prompts 14)
+remarks on correct text: 41 from GreynirCorrect, 1 shown after the veto
+    BEYGVILLA: 2 → 0
+    C002: 1 → 1
+    E001: 7 → 0
+    EY4EI: 1 → 0
+    N4NN-END: 5 → 0
+    P_DIR_LOC: 2 → 0
+    P_MOOD_PURP: 18 → 0
+    P_NT_ÍTölu: 1 → 0
+    P_VeraAð: 2 → 0
+    S005: 1 → 0
+    W001/w: 1 → 0
+Villuveiðar with the error in (134): remark at the wrong word 64 → 64, only elsewhere 19 → 2, none 51 → 68
+
+## Remarks on correct text
+bank | Ég sá hestana í gær.
+    N4NN-END «hestana» → hestanna  dropped: same-word
+bank | Ég er að leita að lykli.
+    P_VeraAð «er að leita» → leita  dropped: style
+bank | Ég er að leita að lyklum.
+    P_VeraAð «er að leita» → leita  dropped: style
+bank | Bækurnar voru út um allt.
+    P_DIR_LOC «út um allt» → úti  dropped: idiom
+bank | Ég veit ekkert um hestana.
+    N4NN-END «hestana» → hestanna  dropped: same-word
+bank | Mamma spurði mig um hestana.
+    N4NN-END «hestana» → hestanna  dropped: same-word
+bank | Við fórum að skoða hestana.
+    N4NN-END «hestana» → hestanna  dropped: same-word
+bank | Við gengum framhjá kirkjunni.
+    C002 (whole sentence) → fram hjá  SHOWN
+bank | Allir krakkarnir fóru út í frímínútum.
+    P_DIR_LOC «út í frímínútum» → úti  dropped: time
+bank | Mamma vill að ég taki til í herberginu mínu.
+    BEYGVILLA «vill» → vil  dropped: same-word
+bank | Þegar ég var lítill fannst mér alltaf skemmtilegast að horfa á hestana á sumrin.
+    N4NN-END «hestana» → hestanna  dropped: same-word
+bank | Afi sagði okkur að bærinn þar sem hann ólst upp hefði verið yfirgefinn þegar vegurinn var lagður hinum megin við fjörðinn.
+    S005 «hinum megin» → hinum megin  dropped: no-change
+bank | Kennarinn sagði að þeim sem skiluðu verkefninu á réttum tíma yrði leyft að velja sér efni í næstu ritgerð.
+    EY4EI «leyft» → leift  dropped: corpus
+bank | Bóndinn sagði að ef sumarið yrði þurrt þyrfti hann að vökva túnin á hverjum degi svo að grasið sprytti.
+    W001/w «sprytti» → spretti  dropped: same-word
+bank | Ég gleymdi lyklunum svo að ég komst ekki inn.
+    P_MOOD_PURP «komst» → kæmist  dropped: style
+bank | Snjórinn var djúpur svo að bíllinn sat fastur.
+    P_MOOD_PURP «sat» → sæti  dropped: style
+bank | Strætó kom of seint svo að ég náði ekki fyrsta tímanum.
+    P_MOOD_PURP «náði» → næði  dropped: style
+bank | Ég svaf illa í nótt svo að ég er syfjaður í dag.
+    P_MOOD_PURP «er» → sé  dropped: style
+bank | Hundurinn gelti alla nóttina svo að enginn gat sofið.
+    P_MOOD_PURP «gat» → gæti  dropped: style
+bank | Það var hált úti svo að margir duttu á leiðinni í skólann.
+    P_MOOD_PURP «duttu» → dyttu  dropped: style
+bank | Vegurinn var lokaður svo að við urðum að snúa við.
+    P_MOOD_PURP «urðum» → yrðum  dropped: style
+bank | Bókin var uppseld svo að ég fékk hana ekki.
+    P_MOOD_PURP «fékk» → fengi  dropped: style
+bank | Kennarinn var veikur svo að tíminn féll niður.
+    P_MOOD_PURP «féll» → félli  dropped: style
+bank | Glugginn stóð opinn svo að það var kalt í stofunni.
+    P_MOOD_PURP «var» → væri  dropped: style
+bank | Ég gleymdi nestinu heima svo að ég var svangur allan daginn.
+    P_MOOD_PURP «var» → væri  dropped: style
+bank | Veðrið var vont svo að við vorum inni allan daginn.
+    P_MOOD_PURP «vorum» → værum  dropped: style
+bank | Rafmagnið fór af svo að við gátum ekki horft á myndina.
+    P_MOOD_PURP «gátum» → gætum  dropped: style
+bank | Það snjóaði mikið í nótt svo að jörðin er hvít.
+    P_MOOD_PURP «er» → sé  dropped: style
+bank | Mamma keyrði okkur svo að við þurftum ekki að ganga.
+    P_MOOD_PURP «þurftum» → þyrftum  dropped: style
+bank | Ég æfði mig vel svo að mér gekk vel í prófinu.
+    P_MOOD_PURP «gekk» → gengi  dropped: style
+bank | Brúin var lokuð svo að við fórum aðra leið.
+    P_MOOD_PURP «fórum» → færum  dropped: style
+bank | Taskan var þung svo að ég gat varla borið hana.
+    P_MOOD_PURP «gat» → gæti  dropped: style
+hunt | Mamma vill að ég taki til í herberginu.
+    BEYGVILLA «vill» → vil  dropped: same-word
+hunt | Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.
+    E001 «Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.»  dropped: no-parse
+hunt | Anna og Sigga sakna hvor annarrar.
+    E001 «Anna og Sigga sakna hvor annarrar.»  dropped: no-parse
+hunt | Vinirnir tveir treysta hvor öðrum.
+    E001 «Vinirnir tveir treysta hvor öðrum.»  dropped: no-parse
+hunt | Viltu rétta mér höndina?
+    E001 «Viltu rétta mér höndina?»  dropped: no-parse
+hunt | Ekki gera grín að litla bróður þínum.
+    P_NT_ÍTölu «gera» → gerir  dropped: infinitive
+hunt | Að sjálfsögðu máttu koma með.
+    E001 «Að sjálfsögðu máttu koma með.»  dropped: no-parse
+hunt | Fyrst þú ert búinn að læra máttu fara út.
+    E001 «Fyrst þú ert búinn að læra máttu fara út.»  dropped: no-parse
+hunt | Viltu sýna mér myndirnar?
+    E001 «Viltu sýna mér myndirnar?»  dropped: no-parse
+
+## Villuveiðar with the error in (before → after the veto)
+at the word | Mér langar í nýjan síma.
+    P_WRONG_CASE_þgf_þf «Mér» → Mig  SHOWN
+at the word | Mér vantar blýant og strokleður.
+    P_WRONG_CASE_þgf_þf «Mér» → Mig  SHOWN
+at the word | Henni langar að fara í sund eftir skóla.
+    P_WRONG_CASE_þgf_þf «Henni» → Hana  SHOWN
+at the word | Honum vantar nýja fótboltaskó.
+    P_WRONG_CASE_þgf_þf «Honum» → Hann  SHOWN
+at the word | Þér vantar bara meiri æfingu.
+    P_WRONG_CASE_nf_þf «Þér» → Yður  SHOWN
+at the word | Mér dreymdi skrýtinn draum í nótt.
+    P_WRONG_CASE_þgf_þf «Mér» → Mig  SHOWN
+elsewhere → missed | Mér minnir að prófið sé á föstudaginn.
+    E001 «Mér minnir að prófið sé á föstudaginn.»  dropped: no-parse
+elsewhere → missed | Mér grunar að hann hafi gleymt þessu.
+    E001 «Mér grunar að hann hafi gleymt þessu.»  dropped: no-parse
+at the word | Mér klæjar í nefið.
+    P_WRONG_CASE_þgf_þf «Mér» → Mig  SHOWN
+at the word | Strákunum langar að spila fótbolta í frímínútunum.
+    P_WRONG_CASE_þgf_þf «Strákunum» → Strákana  SHOWN
+at the word | Krökkunum vantar fleiri bolta.
+    P_WRONG_CASE_þgf_þf «Krökkunum» → Krakkana  SHOWN
+at the word | Stelpunni langaði mest í ís.
+    P_WRONG_CASE_þgf_þf «Stelpunni» → Stelpuna  SHOWN
+at the word | Honum hlakkar mikið til jólanna.
+    P_WRONG_CASE_þgf_nf «Honum» → Hann  SHOWN
+at the word | Henni kvíðir fyrir prófinu á morgun.
+    P_WRONG_CASE_þgf_nf «Henni» → Hún  SHOWN
+at the word | Mér hlakkar til sumarsins.
+    P_WRONG_CASE_þgf_nf «Mér» → Ég  SHOWN
+at the word | Mig hlakkar svo til að fara í ferðalagið.
+    P_WRONG_CASE_þf_nf «Mig» → Ég  SHOWN
+elsewhere → missed | Mér syfjar alltaf eftir matinn.
+    E001 «Mér syfjar alltaf eftir matinn.»  dropped: no-parse
+at the word | Henni dreymdi að hún gæti flogið.
+    P_WRONG_CASE_þgf_þf «Henni» → Hana  SHOWN
+at the word | Ég vill fá að vita svarið.
+    P_wrong_person «Ég vill» → Ég vil  SHOWN
+    S005 «vill» → vil  SHOWN
+at the word | Ég vill ekki fara heim strax.
+    P_wrong_person «Ég vill» → Ég vil  SHOWN
+    S005 «vill» → vil  SHOWN
+at the word | Mamma veit að ég vill frekar vera heima.
+    P_wrong_person «ég vill» → ég vil  SHOWN
+    S005 «vill» → vil  dropped: same-word
+at the word | Kóngurinn sendi bréf til drottningu Danmerkur.
+    P_NT_FsMeðFallstjórn «drottningu Danmerkur» → drottningar Danmerkur  SHOWN
+missed | Gatan var breikkuð vegna aukningu á umferð.
+missed | Leiknum var frestað vegna rigningu.
+at the word | Ég missti af myndinni vegna æfingunnar.
+    EFINGU «æfingunnar» → æfingarinnar  SHOWN
+at the word | Skólinn þarf fleiri stofur vegna fjölgun nemenda.
+    P_NT_FsMeðFallstjórn «fjölgun nemenda» → fjölgunar nemenda  SHOWN
+missed | Skólanum var lokað vegna bilun í hitakerfinu.
+at the word | Við komumst ekki til Akureyri vegna veðurs.
+    P_NT_FsMeðFallstjórn «Akureyri vegna veðurs» → Akureyrar vegna veðurs  SHOWN
+at the word | Hún gerði þetta allt án hjálp.
+    P_NT_FsMeðFallstjórn «hjálp» → hjálpar  SHOWN
+at the word | Hún fór til læknirs í morgun.
+    S002 «læknirs» → læknis  SHOWN
+elsewhere → missed | Ég sakna þig mjög mikið.
+    E001 «Ég sakna þig mjög mikið.»  dropped: no-parse
+elsewhere → missed | Hún saknar hann á hverjum degi.
+    E001 «Hún saknar hann á hverjum degi.»  dropped: no-parse
+at the word | Ég kem á morgun ef ég hafi tíma.
+    P_MOOD_COND «hafi» → hef  SHOWN
+at the word | Við förum í fjallgöngu ef veðrið sé gott.
+    P_MOOD_COND «sé» → er  SHOWN
+at the word | Láttu mig vita ef hann komi ekki.
+    P_MOOD_COND «komi» → kemur  SHOWN
+at the word | Ef þú viljir get ég hjálpað þér.
+    P_MOOD_COND «viljir» → vilt  SHOWN
+at the word | Hann fór út að hjóla þótt það var rigning.
+    P_MOOD_ACK «var» → væri  SHOWN
+at the word | Hún mætti í skólann þó að hún var lasin.
+    P_MOOD_ACK «var» → væri  SHOWN
+missed | Ég vona að þú kemur í afmælið mitt.
+missed | Ég held að hann er heima.
+elsewhere → missed | Mamma vill að ég tek til í herberginu.
+    BEYGVILLA «vill» → vil  dropped: same-word
+missed | Jón og Gunnar hjálpuðu hvorum öðrum með verkefnið.
+missed | Anna og Sigga sakna hvorrar annarrar.
+missed | Vinirnir tveir treysta hvorum öðrum.
+missed | Tvíburarnir töluðu við hvorn annan allt kvöldið.
+missed | Systurnar tvær horfðu á hvora aðra og hlógu.
+missed | Hver ykkar tveggja á þessa úlpu?
+elsewhere → missed | Hvorugt strákanna mundi eftir lyklunum.
+    E001 «Hvorugt strákanna mundi eftir lyklunum.»  dropped: no-parse
+at the word | Hvorugur þeirra vildu byrja.
+    P_NT_ÍTölu «vildu» → vildi  SHOWN
+at the word | Hvorugt liðið skoruðu í fyrri hálfleik.
+    P_NT_ÍTölu «skoruðu» → skoraði  SHOWN
+missed | Í gær var strítt henni í skólanum.
+missed | Um kvöldið var boðið mér í mat hjá ömmu.
+missed | Svo var sagt okkur að bíða fyrir utan.
+elsewhere → missed | Eftir leikinn var hrósað honum fyrir markið.
+    E001 «Eftir leikinn var hrósað honum fyrir markið.»  dropped: no-parse
+missed | Í morgun var skammað hana fyrir að koma of seint.
+missed | Ég keypti tvær buxur á útsölunni.
+missed | Á ganginum eru þrjár dyr.
+missed | Amma á tvö gleraugu.
+missed | Í skúffunni eru tvö skæri.
+missed | Hljómsveitin hélt tvo tónleika um helgina.
+missed | Liðið vann þrjú verðlaun á mótinu.
+missed | Við höfum haldið fjögur jól í þessu húsi.
+at the word | Tveir læknirar vinna á heilsugæslunni.
+    S004 «læknirar» → læknarar  SHOWN
+at the word | Ég á tíma hjá læknirnum á morgun.
+    S002 «læknirnum» → lækninum  SHOWN
+at the word | Við gengum inn í hellirinn með vasaljós.
+    URE «hellirinn» → hellinn  SHOWN
+at the word | Það eru margir hellirar á Íslandi.
+    URE «hellirar» → hellar  SHOWN
+at the word | Fæturnar á mér eru ískaldir.
+    E001 «Fæturnar á mér eru ískaldir.»  dropped: no-parse
+    KVK4KK «Fæturnar» → Fæturna  SHOWN
+at the word | Ég þvoði mér um fæturnar eftir leikinn.
+    KVK4KK «fæturnar» → fæturna  SHOWN
+at the word | Fingurnar voru alveg frosnir eftir snjókastið.
+    E001 «Fingurnar voru alveg frosnir eftir snjókastið.»  dropped: no-parse
+    S002 «Fingurnar» → Fingurna  SHOWN
+    W001/w «snjókastið» → snjókasti  dropped: same-word
+at the word | Veturnar á Íslandi eru langir og dimmir.
+    E001 «Veturnar á Íslandi eru langir og dimmir.»  dropped: no-parse
+    BEYGVILLA «Veturnar» → Veturna  SHOWN
+at the word | Kúin stóð úti á túni.
+    BEYGVILLA «Kúin» → Kýrin  SHOWN
+missed | Þetta er stærsta kú sem ég hef séð.
+at the word | Talvan mín er orðin mjög hæg.
+    BEYGVILLA «Talvan» → Tölvan  SHOWN
+at the word | Það er ný talva í stofunni okkar.
+    W001/w «talva» → tala  SHOWN
+at the word | Viltu rétta mér hendina?
+    E001 «Viltu rétta mér hendina?»  dropped: no-parse
+    U001 «hendina»  SHOWN
+at the word | Hendin á mér er bólgin.
+    S004 «Hendin» → Hendi  SHOWN
+elsewhere → missed | Hann dróg sleðann upp brekkuna.
+    E001 «Hann dróg sleðann upp brekkuna.»  dropped: no-parse
+at the word | Hún hlóg að brandaranum.
+    S004 «hlóg» → hló  SHOWN
+missed | Þjálfarinn réði því hverjir fengu að byrja.
+at the word | Ég kvíddi mikið fyrir prófinu.
+    S004 «kvíddi» → kvaddi  SHOWN
+missed | Keyptu mjólk á leiðinni heim.
+at the word | Ég fór í bíó með systir minni.
+    P_NT_FsMeðFallstjórn «systir minni» → systur minni  SHOWN
+missed | Hann hitti bróðir sinn í bænum.
+missed | Hún líkist móðir sinni mjög mikið.
+at the word | Þau fóru í heimsókn til dóttir sinnar.
+    P_NT_FsMeðFallstjórn «dóttir sinnar» → dóttur sinnar  SHOWN
+at the word | Þetta er bíll föðurs míns.
+    BEYGVILLA «föðurs» → föður  SHOWN
+at the word | Hún fékk góðar einkannir í vor.
+    BEYGVILLA «einkannir» → einkunnir  SHOWN
+missed | Það eru þrjár hurðar á bílskúrnum.
+at the word | Ég leitaði af símanum mínum í allan dag.
+    P_WRONG_PREP_AF «af» → að  SHOWN
+missed | Krakkarnir hlógu af brandaranum.
+at the word | Ekki gera grín af litla bróður þínum.
+    P_NT_ÍTölu «gera» → gerir  dropped: infinitive
+    P_WRONG_PREP_AF «af» → að  SHOWN
+missed | Ég er mjög stolt að systur minni.
+missed | Hún hefur mjög gaman að tónlist.
+missed | Við komumst af því að búðin var lokuð.
+at the word | Hann móðgaðist af ástæðulausu.
+    P_afað «af ástæðulausu» → að ástæðulausu  SHOWN
+missed | Af mínu mati er þetta besta bókin.
+missed | Það er nóg að mat handa öllum.
+missed | Kennarinn spurði mig af þessu í gær.
+at the word | Þetta er af mörgu leyti góð hugmynd.
+    P_afað «af mörgu leyti» → að mörgu leyti  SHOWN
+missed | Margir urðu vitni af atvikinu.
+elsewhere → missed | Af sjálfsögðu máttu koma með.
+    E001 «Af sjálfsögðu máttu koma með.»  dropped: no-parse
+at the word | Ég dáist af henni fyrir þetta.
+    P_WRONG_PREP_AF «af» → að  SHOWN
+missed | Ég veit ekki ef hún kemur í kvöld.
+missed | Spyrðu kennarann ef við megum fara út.
+missed | Hann er stærri enn ég.
+elsewhere → missed | Ertu en að bíða eftir strætó?
+    E001 «Ertu en að bíða eftir strætó?»  dropped: no-parse
+elsewhere → missed | Víst þú ert búinn að læra máttu fara út.
+    E001 «Víst þú ert búinn að læra máttu fara út.»  dropped: no-parse
+missed | Við skulum fara heim víst það er farið að rigna.
+elsewhere → missed | Ég á hvorki hund eða kött.
+    E001 «Ég á hvorki hund eða kött.»  dropped: no-parse
+elsewhere → missed | Hún borðar hvorki fisk eða kjöt.
+    E001 «Hún borðar hvorki fisk eða kjöt.»  dropped: no-parse
+at the word | Þetta er strákurinn sem að ég sagði þér frá.
+    P_NT_Að/w «að»  SHOWN
+at the word | Láttu mig vita þegar að þú ert komin heim.
+    P_NT_Að/w «að»  SHOWN
+missed | Ég tíndi símanum mínum í gær.
+at the word | Mamma leifði mér að vaka lengur.
+    W001/w «leifði» → leyfði  SHOWN
+elsewhere → missed | Viltu sína mér myndirnar?
+    E001 «Viltu sína mér myndirnar?»  dropped: no-parse
+at the word | Ég á þrjú systkyni.
+    S004 «systkyni» → systkini  SHOWN
+at the word | Leikurinn birjar klukkan átta.
+    S004 «birjar» → byrjar  SHOWN
+missed | Hann skyldi ekki spurninguna.
+at the word | Bókinn sem ég las var mjög spennandi.
+    NN4N-END «Bókinn» → Bókin  SHOWN
+missed | Systir mín er mjög fyndinn.
+missed | Bróðir minn er dálítið feimin.
+missed | Hún er kominn heim úr skólanum.
+missed | Morguninn var kaldur og bjartur.
+elsewhere → missed | Enginn stelpa í bekknum æfir handbolta.
+    E001 «Enginn stelpa í bekknum æfir handbolta.»  dropped: no-parse
+missed | Jón og Anna eru bæði mjög þreyttir eftir ferðina.
+missed | Strákurinn og stelpan voru glaðir að sjá okkur.
+missed | Ég heyrði eitthvað hljóð úti í garði.
+at the word | Ég sá eitthvern mann fyrir utan húsið.
+    EKKIORD «eitthvern» → einhvern  SHOWN
+at the word | Það komu eitthverjir krakkar í heimsókn.
+    S001 «eitthverjir» → einhverjir  SHOWN
+missed | Ég þori það ekki.
+elsewhere → missed | Ég nenni það ekki núna.
+    E001 «Ég nenni það ekki núna.»  dropped: no-parse
+missed | Ég hef ekkert spáð í því.
+elsewhere | Afhverju komstu ekki í gær?
+    C002 (whole sentence) → Af hverju  SHOWN
+elsewhere | Leiknum var frestað útaf veðrinu.
+    C002 (whole sentence) → út af  SHOWN
+
+## Errors that must stay flagged (tools/greynir-corpus.mjs MUST_FLAG)
+at the word | Hún lesa bókina.
+    P_NT_ÍTölu «lesa» → les  SHOWN
+at the word | Strákurinn tala mikið.
+    P_NT_ÍTölu «tala» → talar  SHOWN
+at the word | Hún borða matinn sinn.
+    P_NT_ÍTölu «borða» → borðar  SHOWN
+at the word | Kennarinn segja okkur sögu.
+    P_NT_ÍTölu «segja» → segir  SHOWN
+at the word | Hundurinn hlaupa hratt.
+    P_NT_ÍTölu «hlaupa» → hleypur  SHOWN
+at the word | Við vorum út í garðinum.
+    P_DIR_LOC «út í garðinum» → úti  SHOWN
+at the word | Krakkarnir eru út á skólalóðinni.
+    P_DIR_LOC «út á skólalóðinni» → úti  SHOWN
+at the word | Krakkarnir hlupu út í snjónum allan daginn.
+    P_DIR_LOC «út í snjónum» → úti  SHOWN
+at the word | Hann hljóp út á túninu.
+    P_DIR_LOC «út á túninu» → úti  SHOWN
+at the word | Við fórum út í garðinum.
+    P_DIR_LOC «út í garðinum» → úti  SHOWN
+at the word | Hann var að hlaupa út í garðinum.
+    P_DIR_LOC «út í garðinum» → úti  SHOWN
+at the word | Ég horfði á fuglana út í garðinum.
+    P_DIR_LOC «á fuglana út» → úti  SHOWN

@@ -744,8 +744,20 @@ How it runs, so you know what to expect from the machine:
 - `server/writing.mjs` (through the text reader, `server/reader.mjs`, and its
   GreynirCorrect plug, `server/reader-greynir.mjs`) starts **one** Python process, `server/greynir_worker.py`,
   the first time a group with the check on needs it, and keeps it. It holds
-  about **400 MB** of memory and takes a few seconds to start; after that a text
-  takes a fraction of a second. On a small VPS give the machine 1 GB.
+  about **420 MB** of memory once started (about 540 MB after 500 texts)
+  and takes a few seconds to start; after that a text takes a fraction of a
+  second.
+- Not every remark reaches the pupil. GreynirCorrect also marks correct
+  Icelandic as wrong now and then (*Ég sá hestana*, *svo að ég komst ekki
+  inn*, any sentence it cannot parse), so `server/greynir-veto.mjs` drops a
+  remark when BÍN, a plain Greynir parse of the pupil's own sentence or the
+  n-gram model shows the pupil's word is right; it never adds or changes one.
+  `node tools/greynir-corpus.mjs` runs GreynirCorrect over all of
+  Fallaskóli's own text and writes `tests/fixtures/greynir-corpus.txt`: every
+  remark on correct text and the rule that drops it, and how many Villuveiðar
+  errors are caught at the word. Run it after moving `reynir-correct`, and
+  read the change like the build's parse-diff (`tests/greynir-corpus.test.js`
+  fails until it is accepted). On a small VPS give the machine 1 GB.
 - Every text has a strict limit: 600 characters, 8 seconds. A text that takes
   longer gets "tók of langan tíma", and the worker is killed and started
   again for the next one, so one odd text cannot hold up the class. At most

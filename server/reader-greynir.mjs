@@ -23,6 +23,7 @@ import { spawn, execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fault } from "./reader.mjs";
+import { veto as vetoed } from "./greynir-veto.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const START_MS = 90_000;          // loading GreynirCorrect the first time
@@ -30,16 +31,19 @@ const RETRY_MS = 5 * 60_000;      // after a failed start, before trying again
 const LINE_MAX = 1 << 20;         // a line longer than this from the worker is a fault
 
 /**
- * The worker, as a plug. Findings are GreynirCorrect's annotations as they
- * come ({ start, end, code, msg, detail, suggest }); the answer also carries
- * `sentences`.
+ * The worker, as a plug. Findings are GreynirCorrect's annotations
+ * ({ start, end, quote, code, msg, detail, suggest }) that the veto
+ * (server/greynir-veto.mjs, #134) lets through; the answer also carries
+ * `sentences`. `veto: false` hands over every annotation with the worker's
+ * `facts`, for tools/greynir-corpus.mjs only.
  */
 export function greynirPlug({
   command = "python3", args = [path.join(HERE, "greynir_worker.py")],
-  startMs = START_MS, off = false, log = () => {},
+  startMs = START_MS, off = false, log = () => {}, veto = true,
 } = {}) {
   let child = null, ready = null, state = off ? "off" : "idle", failedAt = 0;
   let starts = 0, crashes = 0, startedAt = 0, readyAt = 0;
+  let versions = null;
   const failStart = (why) => log("greynir", { event: "start-failed", why, ms: Date.now() - startedAt, starts });
   let buf = "", seq = 0;
   const pending = new Map();      // id -> { resolve, reject }
@@ -105,7 +109,7 @@ export function greynirPlug({
           if (state === "starting" && "ready" in msg) {
             clearTimeout(startTimer);
             if (msg.ready === true) {
-              state = "ready"; readyAt = Date.now(); resolve();
+              state = "ready"; readyAt = Date.now(); versions = msg.versions || null; resolve();
               log("greynir", { event: "ready", ms: readyAt - startedAt, starts });
             } else { failStart("not-ready"); kill("failed"); reject(fault("unavailable")); }
             continue;
@@ -114,8 +118,10 @@ export function greynirPlug({
           if (!p) continue;
           pending.delete(msg.id);
           if (msg.error) p.reject(fault("failed"));
-          else p.resolve({ sentences: Number(msg.sentences) || 0,
-            findings: Array.isArray(msg.annotations) ? msg.annotations : [] });
+          else {
+            const all = Array.isArray(msg.annotations) ? msg.annotations : [];
+            p.resolve({ sentences: Number(msg.sentences) || 0, findings: veto ? vetoed(all) : all });
+          }
         }
       });
     });
@@ -146,6 +152,8 @@ export function greynirPlug({
     start, read,
     /** "off" | "idle" | "starting" | "ready" | "failed" */
     get state() { return state; },
+    /** The worker's package versions, once it is ready (the corpus report names them). */
+    get versions() { return versions; },
     /** Start the worker in the background if it is not running. */
     warm() { if (state === "idle" || (state === "failed" && Date.now() - failedAt >= RETRY_MS)) start().catch(() => {}); },
     /** Is it up (true), down (false), or not known yet (null)? */
