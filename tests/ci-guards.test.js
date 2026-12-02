@@ -101,7 +101,9 @@ test("the personal-data guard refuses accounts, progress and built files", () =>
   if (files) assert.deepEqual(forbidden(files), []);
 });
 
-test("the guard, run as CI runs it, fails on a commit with a file under server/data/", () => {
+test("the guard, run as CI runs it, fails on a commit with a file under server/data/", (t) => {
+  /* The build container (docker/build.Dockerfile) has no git; CI's runner does. */
+  if (spawnSync("git", ["--version"]).status !== 0) return t.skip("no git here");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fallaskoli-guard-"));
   const git = (...a) => spawnSync("git", a, { cwd: dir, encoding: "utf8" });
   const guard = () => spawnSync(process.execPath, [path.join(ROOT, "tools/guard-commit.mjs")], { cwd: dir, encoding: "utf8" });
