@@ -147,7 +147,9 @@ export function taskStoryPart(lex, view, rng) {
   const answer = x.s.find((y) => y.s.p === x.part).s.t;
   return built({
     type: "choice", skill: "lesskilningur", i: -1,
-    text: before(x), kind: "saga", part: x.part, sentOpts: true,
+    /* `kind` is the kind of text, as on every reading question; the part
+       asked chooses the worked example (core/examples.js, issue #149) */
+    text: before(x), kind: "saga", part: x.part, exampleKind: x.part, sentOpts: true,
     title: a.title, question: a.q.replace("{ep}", inEpisode(x)),
     /* the sentences in the story's order: the options ARE the story */
     options, answer, why: a.why,

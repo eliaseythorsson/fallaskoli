@@ -16,7 +16,7 @@ import { agreementNote, normalise } from "../core/grading.js";
 import { judge, settle, parseRows, judgeSyntax, judgeRetry, retryAllowed, hideAnswer } from "../core/answer.js";
 import { runMult, dayMult } from "../core/progress.js";
 import { dayStreak, todayKey } from "../core/state.js";
-import { firstMeeting, markTypeSeen } from "../core/examples.js";
+import { firstMeeting, markTypeSeen, exampleKind } from "../core/examples.js";
 import { skillName } from "../core/skills.js";
 import { conjugationNoteFor } from "../tasks/explain.js";
 import { reportButtonHTML } from "./reports.js";
@@ -65,7 +65,7 @@ function showExample(app) {
   if (!examples.has(t)) {
     const ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
     examples.set(t, ex);
-    if (ex) markTypeSeen(app.S, t.typeId, todayKey(), t.kind || null);
+    if (ex) markTypeSeen(app.S, t.typeId, todayKey(), exampleKind(t));
     /* Item 17: a card that opens with its worked example is a first meeting,
        answered with a model beside it — not a measure of how hard the type
        is, so it is not offered to the count (app.js `noteAnswer`). */

@@ -11,6 +11,11 @@
    time "Sá sem *kaupir* er ___" comes. Every other type is met once, under
    its id. `seenKey` says which.
 
+   The kind is the question's `kind`, unless it carries `exampleKind`: a
+   type whose `kind` already says something else (les_hluti: the text is a
+   saga) names the kind of its example there (issue #149: vandi, markmið).
+   `exampleKind` says which.
+
    Who sees one: anybody meeting a type for the first time, including a pupil
    with progress from before this existed (they meet each example once).
    Not in a duel — a duel is timed and the same for both sides.
@@ -43,6 +48,10 @@ export function seenKey(typeId, kind = null) {
   return kind && ex && ex.byKind && ex.byKind[kind] ? `${typeId}:${kind}` : typeId;
 }
 
+/** The kind a question's worked example is chosen by: `exampleKind` where
+    the task's `kind` means something else, else its `kind`. */
+export const exampleKind = (task) => (task && (task.exampleKind || task.kind)) || null;
+
 /** Has this pupil met this type (this kind of it) before? */
 export const hasSeenType = (S, typeId, kind = null) =>
   !!(S && isObj(S.seenTypes) && S.seenTypes[seenKey(typeId, kind)]);
@@ -55,7 +64,7 @@ export const hasSeenType = (S, typeId, kind = null) =>
 export function firstMeeting(S, task) {
   if (!task || task.duel) return null;
   const id = task.typeId;
-  const kind = task.kind || null;
+  const kind = exampleKind(task);
   if (!id || hasSeenType(S, id, kind)) return null;
   return exampleFor(id, kind);
 }

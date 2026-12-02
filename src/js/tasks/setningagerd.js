@@ -155,7 +155,8 @@ export function clFind(lex, view, rng) {
   const targets = [];
   for (let j = span.from; j <= span.to; j++) if (!PUNCT.has(s.tok[j].w)) targets.push(j);
   return built({
-    type: "tap", skill: "setningagerd", s, cls: span.kind, targets, whole: true,
+    /* `kind`: the clause, which chooses the worked example (issue #149) */
+    type: "tap", skill: "setningagerd", s, cls: span.kind, kind: span.kind, targets, whole: true,
     title: `Finndu ${span.kind}una`,
     question: `Smelltu á **öll orðin** í ${span.kind}unni.`,
     base: 14, lvl: s.lvl, cell: "gerd:finna-" + span.kind, word: null, tags: ["clause"],
@@ -172,7 +173,7 @@ export function clStart(lex, view, rng) {
     .map((t) => t.w), rng).filter((w, k, a) => a.indexOf(w) === k).slice(0, 3);
   if (others.length < 2) return null;
   return built({
-    type: "choice", skill: "setningagerd", s, i: -1, span,
+    type: "choice", skill: "setningagerd", s, i: -1, span, kind: span.kind,
     title: "Hvar hefst setningin?", question: `Á hvaða orði hefst ${span.kind}in?`,
     options: shuffle([first.w, ...others], rng), answer: first.w,
     why: span.kind === "aukasetning"
