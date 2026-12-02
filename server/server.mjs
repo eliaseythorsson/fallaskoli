@@ -2181,7 +2181,10 @@ export function createApp({
   const pages = new Map();
   const page = async (req, res, html, csp) => {
     let entry = pages.get(html);
-    if (!entry) { pages.clear(); entry = precompress(Buffer.from(html, "utf8")); pages.set(html, entry); }
+    if (!entry) {
+      pages.clear(); entry = precompress(Buffer.from(html, "utf8")); pages.set(html, entry);
+      entry.ready.catch(() => pages.delete(html));
+    }
     await entry.gzipReady;
     return sendStatic(req, res, entry, {
       "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ...securityHeaders(req, csp),
@@ -2206,7 +2209,9 @@ export function createApp({
     if (!appFile || appFile.stamp !== stamp) {
       const entry = fs.readFile(htmlFile).then((raw) => Object.assign(precompress(raw), { stamp }));
       appFile = { stamp, entry };
-      entry.catch(() => { if (appFile?.entry === entry) appFile = null; });
+      /* A failed read or a failed compression is tried again on the next request. */
+      const forget = () => { if (appFile?.entry === entry) appFile = null; };
+      entry.then((f) => f.ready.catch(forget), forget);
     }
     return appFile.entry;
   }

@@ -17,10 +17,20 @@
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 
-/** Does the request's Accept-Encoding name `enc`? */
-export const accepts = (req, enc) =>
-  new RegExp("(^|[,\\s])" + enc + "(\\s*;|\\s*,|\\s*$)", "i")
-    .test(String(req?.headers["accept-encoding"] || ""));
+/** Does the request's Accept-Encoding allow `enc`? `enc;q=0` refuses it;
+    `*` stands for every encoding the header does not name (RFC 9110 12.5.3). */
+export function accepts(req, enc) {
+  let star = null;
+  for (const part of String(req?.headers["accept-encoding"] || "").split(",")) {
+    const [name, ...params] = part.split(";").map((x) => x.trim().toLowerCase());
+    const qp = params.find((p) => /^q\s*=/.test(p));
+    const q = qp ? Number(qp.replace(/^q\s*=\s*/, "")) : 1;
+    const ok = !(q <= 0) && !Number.isNaN(q);
+    if (name === enc.toLowerCase()) return ok;
+    if (name === "*") star = ok;
+  }
+  return star === true;
+}
 
 const run = (fn, raw, opts) => new Promise((resolve, reject) =>
   zlib[fn](raw, opts, (err, out) => (err ? reject(err) : resolve(out))));
@@ -59,7 +69,10 @@ export function precompress(raw) {
  */
 export async function sendStatic(req, res, entry, headers) {
   const common = { ETag: entry.etag, Vary: "Accept-Encoding", ...headers };
-  if (String(req.headers["if-none-match"] || "").includes(entry.etag.slice(2))) {
+  /* `*` or any list naming this content's hash: the strong form an earlier
+     version of this server sent (`"…"`) still matches. */
+  const inm = String(req.headers["if-none-match"] || "").trim();
+  if (inm === "*" || inm.includes(entry.etag.slice(2))) {
     res.writeHead(304, common);
     return res.end();
   }

@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { createApp } from "../server/server.mjs";
-import { precompress, sendStatic } from "../server/static.mjs";
+import { accepts, precompress, sendStatic } from "../server/static.mjs";
 
 let base, dir, app, html, text;
 
@@ -110,6 +110,7 @@ test("a browser that has this build gets a 304; Vary: Accept-Encoding on both an
       assert.equal(again.headers.etag, etag);
     }
     assert.equal((await get(pathname, { "If-None-Match": '"something-else"' })).status, 200);
+    assert.equal((await get(pathname, { "If-None-Match": "*" })).status, 304, pathname + " *");
   }
 });
 
@@ -122,11 +123,12 @@ test("a request that comes before Brotli is done is answered at once with gzip, 
     writeHead(code, headers) { got.code = code; got.headers = headers; },
     end(body) { got.body = body; },
   };
-  if (!entry.br) {
-    await sendStatic({ headers: { "accept-encoding": "br, gzip" } }, res, entry, {});
-    assert.equal(got.headers["Content-Encoding"], "gzip");
-    assert.equal(got.body, entry.gzip, "not the buffer that was made at start");
-  }
+  /* Brotli starts only after gzip is done, in the thread pool, and its
+     callback cannot have run before this synchronous line. */
+  assert.equal(entry.br, null);
+  await sendStatic({ headers: { "accept-encoding": "br, gzip" } }, res, entry, {});
+  assert.equal(got.headers["Content-Encoding"], "gzip");
+  assert.equal(got.body, entry.gzip, "not the buffer that was made at start");
   await entry.ready;
   await sendStatic({ headers: { "accept-encoding": "br, gzip" } }, res, entry, {});
   assert.equal(got.headers["Content-Encoding"], "br");
@@ -141,4 +143,33 @@ test("a new build on disk is compressed afresh, and the old ETag no longer match
   assert.equal(after.status, 200);
   assert.match(zlib.gunzipSync(after.body).toString(), /ný útgáfa/);
   await fs.writeFile(html, text);
+});
+
+test("Accept-Encoding: q=0 refuses an encoding, `*` stands for the ones not named", async () => {
+  const ae = (v) => ({ headers: { "accept-encoding": v } });
+  assert.equal(accepts(ae("gzip, deflate, br"), "br"), true);
+  assert.equal(accepts(ae("br;q=0, gzip"), "br"), false);
+  assert.equal(accepts(ae("br;q=0, gzip"), "gzip"), true);
+  assert.equal(accepts(ae("gzip;q=0"), "gzip"), false);
+  assert.equal(accepts(ae("gzip; q=0.000"), "gzip"), false);
+  assert.equal(accepts(ae("GZIP;Q=0.5"), "gzip"), true);
+  assert.equal(accepts(ae("*"), "br"), true);
+  assert.equal(accepts(ae("*;q=0"), "gzip"), false);
+  assert.equal(accepts(ae("gzip, *;q=0"), "br"), false);
+  assert.equal(accepts(ae("br;q=0, *"), "br"), false, "a named q=0 is not undone by *");
+  assert.equal(accepts(ae("xbr"), "br"), false);
+  assert.equal(accepts(ae(""), "gzip"), false);
+  assert.equal(accepts({ headers: {} }, "gzip"), false);
+
+  const entry = precompress(Buffer.from(text));
+  await entry.ready;
+  const send = async (v) => {
+    const got = {};
+    await sendStatic(ae(v), { writeHead: (c, h) => { got.h = h; }, end: () => {} }, entry, {});
+    return got.h["Content-Encoding"] || "identity";
+  };
+  assert.equal(await send("br;q=0, gzip"), "gzip");
+  assert.equal(await send("gzip;q=0, br"), "br");
+  assert.equal(await send("gzip;q=0"), "identity");
+  assert.equal(await send("br;q=0, gzip;q=0, *"), "identity");
 });
