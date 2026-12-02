@@ -8,7 +8,9 @@
  * the first run, with a badge window open, or with text being typed.
  *
  * Pure: the page collects the moment (ui/pwa.js `momentOf`) and this judges it.
- *
+ */
+
+/**
  * @typedef {object} Moment
  * @property {boolean} busy    a question, a session, a drill, a duel, a live
  *                             round, the first run or the writing box is open
