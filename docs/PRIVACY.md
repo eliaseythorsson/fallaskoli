@@ -62,6 +62,14 @@ What it does **not** do, and you should know:
   the backups you download are encrypted by you.
 - **A child who edits their own progress plausibly is not caught.** Implausible
   numbers are held off the board for you to look at; that is all.
+- **Unsaved progress waits in the browser (#157).** When the server cannot be
+  reached (a deploy restarts it for 10–30 s), the pupil's latest progress is
+  kept in that browser's storage, under the account's id, until the server
+  confirms it; logging out removes it. It is the same progress the open page
+  already holds, and nothing is sent anywhere else
+  (`src/js/storage/unsaved.js`). On a computer several pupils share, a pupil
+  who logs out while the server is away leaves it there for their own next
+  login; nobody else's login reads it.
 
 ---
 

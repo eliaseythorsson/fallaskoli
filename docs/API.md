@@ -100,11 +100,14 @@ retention sweep use. An administrator cannot delete their own account.
 
 ```
 GET    /state/:id   -> 200 the whole state            + X-State-Rev: <n>
+                                                      + X-State-Version, X-Build
                     -> 404 no state yet
                     -> 403 not yours
 PUT    /state/:id   <- the whole state  [If-Match: "<n>"]
                     -> 200 { ok: true, rev }          + X-State-Rev
                     -> 409 { error, rev, state }      somebody else wrote since revision n
+                    -> 426 { error, stateVersion }    the state sent is in an older format
+                                                      than the one stored (#157)
                     -> 413 larger than 2 MB
 DELETE /state/:id                                     -> 204
 ```
@@ -129,8 +132,18 @@ practice does not produce (4,000 XP in a day; XP rising without a day to account
 for it; a day from last spring growing) is still stored, but its owner gets
 `review` set and is left off the board until an administrator clears it.
 
-`migrate()` in `core/state.js` makes sure older states are not lost, so the
-server does not need to know about versions.
+`migrate()` in `core/state.js` makes sure older states are not lost.
+
+**The version rule (#157).** Every answer about a state carries
+`X-State-Version` (the format the stored state is in, its `v`, which is
+`STATE_VERSION` in `src/js/core/slices.js`) and `X-Build` (the served
+program's hash, as in the `start` line of the log). A `PUT` whose state has an
+older `v` than the stored one is refused with **426** before anything else —
+no state in the body, so a page from before this rule does not try to merge
+it — and one `state-refused` line goes to the log with the two versions and
+nothing about the pupil. A state as old as the stored one, or newer, is
+accepted as before; the merges between devices (409) are unchanged.
+`docs/ARCHITECTURE.md`, "Deploys and the version rule", explains why.
 
 ## Leaderboard, roster and rarity
 

@@ -204,6 +204,11 @@ src/js/core/slices.js the saved state as one list of slices, each with its
 src/js/core/merge.js, server.js, social.js, leaderboard.js  progress from two
                       devices put together, the program's one view of the
                       server, and what pupils see of each other
+src/js/core/safemoment.js  when a new version may be taken (#157; see
+                      "Deploys and the version rule")
+src/js/storage/       where progress is saved: index.js (the store: debounce,
+                      retry, freeze), unsaved.js (what the server has not
+                      confirmed yet, kept in the browser)
 src/js/tasks/         the question builders, one file per category:
                       nafnord.js, lysingarord.js, sagnord.js, fornofn.js,
                       toluord.js, obeygjanleg.js, greining.js, fallstjorn.js,
@@ -329,6 +334,66 @@ because a ten-box table is ten records but one entry. The file is read as the
 app reads it, so progress saved before word knowledge shows no entries. The
 export holds a child's progress: keep it off shared folders and delete it when
 the question is answered.
+
+## Deploys and the version rule
+
+There is one server, so every deploy restarts it and nothing answers for
+10–30 s. The pupil should notice nothing but the new version (#157):
+
+- **Nothing unsaved is lost.** A write that fails is not dropped: the store
+  (`src/js/storage/index.js`) keeps the latest progress pending and tries
+  again by itself (1, 2, 4, 8, 15, then every 30 s), and until the server
+  confirms it the progress is also kept in the browser, per account
+  (`src/js/storage/unsaved.js`, written on a failure, while failing, and on
+  `pagehide`; removed on confirmation and at logout). The next load merges that
+  copy into what the server holds with the ordinary three-way merge
+  (`recoverUnsaved` in `src/js/core/server.js`): the copy carries the base it
+  is counted from, in the same format, so the other device's work and this
+  device's answers are both kept and nothing is counted twice.
+- **Silence unless it lasts.** Nothing is shown while saving fails; after a
+  minute one quiet line says the answers are kept on the device
+  (`src/js/ui/saving.js`), and it goes at the first write that succeeds. A
+  restarting server answers `/auth/me` with a 5xx; that is a server that is
+  away, never "no server here".
+- **A new version at a safe moment.** A waiting service worker is taken by
+  itself when the moment is safe (`src/js/core/safemoment.js`): the picker on
+  the Æfa tab with nothing open, or the page out of sight between sessions —
+  never during a question, a session, a drill, a duel, a live round, the first
+  run, a badge window or typed text. The page looks for the new worker as soon
+  as a state answer names a new `X-Build`. The old button appears only on a
+  page that found no safe moment for half an hour (`createUpdater` in
+  `src/js/ui/pwa.js`).
+
+**The version rule.** Every slice of the state is rebuilt field by field when
+it is loaded or merged (`src/js/core/slices.js`), so a page from an older build
+that writes after a newer one has written would drop every slice and field it
+does not know. Three rules stop that, all keyed on `STATE_VERSION`, the state's
+`v`:
+
+1. **The page does not write over a newer state.** When the server's state is
+   newer than the page — seen when it is fetched, in a 409, or in the server's
+   426 — the driver (`serverDriver`) answers "newer" without a request, the
+   store stops sending and keeps everything on the device, and the page fetches
+   the new version and takes it at the next safe moment. A merge into the
+   older format never happens.
+2. **The server refuses it too.** `PUT /state` with an older `v` than the
+   stored one is answered 426 (docs/API.md). The server always stores its own
+   format (`cleanState` migrates), so once a new build has written a pupil's
+   state, every older page is refused for that pupil.
+3. **The new page merges what the old one kept.** The old page keeps its
+   answers with a base it made with its own `migrate`, so base and answers
+   both lack the same newer slices; the new page migrates both and merges them
+   into the stored state, and the newer slices come through untouched.
+
+What still works as before: two devices on the same build merge on 409; a
+page as old as the stored state may write (a device that was offline syncs);
+a newer page may write over an older state. **What this asks of a change:**
+bump `STATE_VERSION` whenever a slice is added or a field of one changes in a
+way an older `migrate` would drop — the rule protects only what the number
+says. If a deploy is ever rolled back past a bump, pages of the older build
+are refused for every pupil a newer build wrote: their answers wait on their
+devices, nothing is overwritten, and they are saved when the newer build is
+deployed again. `fly logs | grep state-refused` shows it happening.
 
 ## The data model, briefly
 
