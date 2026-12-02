@@ -14,11 +14,13 @@ and warmed up (loading takes a few seconds and ~400 MB; that is why it is one
 process kept running rather than one per text), or {"ready": false} and an
 exit if the package is not installed.
 
-`start`/`end` are CHARACTER offsets into the text as sent, [start, end), worked
-out from the tokens' original text; a remark that cannot be placed gets null
-for both and is still returned. A placed remark also carries `quote`, the
-text it points at (text[start:end]), so that server/reader.mjs's quote check
-holds this plug to the pupil's words as it holds every other.
+`start`/`end` are offsets into the text as sent, [start, end), worked out
+from the tokens' original text and counted in UTF-16 code units, as the
+browser and Node count them (`utf16` below; #171); a remark that cannot be
+placed gets null for both and is still returned. A placed remark also carries
+`quote`, the text it points at, so that server/reader.mjs's quote check holds
+this plug to the pupil's words as it holds every other: in JavaScript,
+text.slice(start, end) === quote.
 
 A remark may also carry `facts` (`word_facts` below): what BÍN, a plain
 Greynir parse of the pupil's own sentence and the n-gram model say about the
@@ -38,7 +40,7 @@ import json
 import sys
 from importlib import metadata
 
-MAX_CHARS = 2000  # the server's own limit is lower (core/writing.js WRITING.maxChars)
+MAX_CHARS = 2000  # the server's own limit is lower (core/writing.js WRITING.maxChars; UTF-16 units, never fewer than code points)
 
 
 def place(text, sentences):
@@ -60,6 +62,22 @@ def place(text, sentences):
             pos = at + len(core)
         spans.append(row)
     return spans
+
+
+def utf16(text, i):
+    """Code-point offset `i` into `text` as a UTF-16 offset, or None for None.
+
+    Python indexes a str by code point; JavaScript (Node's quote check, the
+    browser's slice and setSelectionRange in ui/writing.js) by UTF-16 code
+    unit. Every character outside the Basic Multilingual Plane, an emoji or a
+    letter such as U+10400, is one code point but two units, so an offset
+    sent unconverted lands one unit early for each such character before it
+    (#171). Everything inside the worker stays in code points; only what is
+    sent goes through here. "surrogatepass" counts a lone surrogate (which
+    JSON can carry) as the one unit it is in JavaScript."""
+    if i is None:
+        return None
+    return len(text[:i].encode("utf-16-le", "surrogatepass")) // 2
 
 
 def short(x, n):
@@ -222,7 +240,7 @@ def check(check_with_stats, text, facts=None):
             if start is None or end is None or end <= start:
                 start = end = None
             note = {
-                "start": start, "end": end,
+                "start": utf16(text, start), "end": utf16(text, end),
                 "code": short(a.code, 40),
                 "msg": short(a.text, 300),
                 "detail": short(a.detail, 400),
