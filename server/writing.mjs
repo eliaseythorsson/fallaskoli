@@ -51,6 +51,7 @@ import { WRITING, cleanText, cleanAnnotations, topicFor } from "../src/js/core/w
 import { weekKey } from "../src/js/core/social.js";
 import { createReader, fault } from "./reader.mjs";
 import { greynirPlug } from "./reader-greynir.mjs";
+import { createLog } from "./log.mjs";
 
 /**
  * Ritun's checker: the text reader with the GreynirCorrect plug.
@@ -59,9 +60,9 @@ import { greynirPlug } from "./reader-greynir.mjs";
  * Error whose `code` is "off", "unavailable", "busy", "timeout" or "failed".
  */
 export function createChecker({
-  command, args, timeoutMs = WRITING.timeoutMs, startMs, maxQueue = 4, off = false,
+  command, args, timeoutMs = WRITING.timeoutMs, startMs, maxQueue = 4, off = false, log,
 } = {}) {
-  const greynir = greynirPlug({ command, args, startMs, off });
+  const greynir = greynirPlug({ command, args, startMs, off, log });
   const reader = createReader({ plugs: { greynir }, maxChars: WRITING.maxChars, maxQueue, timeoutMs });
   const read = (text) => reader.read("greynir", text);
   return {
@@ -70,6 +71,7 @@ export function createChecker({
     warm: greynir.warm,
     available: greynir.available,
     stop: greynir.stop,
+    probe: greynir.probe,
     read,
     async check(text) {
       const out = await read(text);
@@ -80,11 +82,11 @@ export function createChecker({
 }
 
 /** The checker as this server's environment configures it. */
-export function checkerFromEnv(env = process.env) {
+export function checkerFromEnv(env = process.env, log = undefined) {
   const off = String(env.FALLASKOLI_WRITING || "").toLowerCase() === "off";
   const t = Number(env.FALLASKOLI_WRITING_TIMEOUT_MS);
   return createChecker({
-    off,
+    off, log,
     command: env.FALLASKOLI_WRITING_PYTHON || "python3",
     ...(env.FALLASKOLI_WRITING_WORKER ? { args: [env.FALLASKOLI_WRITING_WORKER] } : {}),
     timeoutMs: t > 0 ? Math.min(t, 60_000) : WRITING.timeoutMs,
@@ -114,8 +116,8 @@ export function pruneKept(list, now = Date.now()) {
   });
 }
 
-export function createWriting({ store, groupOf, groupsNow, audit, env = process.env, checker = null }) {
-  const ck = checker || checkerFromEnv(env);
+export function createWriting({ store, groupOf, groupsNow, audit, env = process.env, checker = null, log = createLog() }) {
+  const ck = checker || checkerFromEnv(env, log);
   /* Per account, the checks of the last hour (in memory: a restart forgives). */
   const recent = new Map();
   const allowed = (id, now = Date.now()) => {
@@ -172,7 +174,7 @@ export function createWriting({ store, groupOf, groupsNow, audit, env = process.
         if (code === "timeout") return json(res, 504, { error: "Yfirlesturinn tók of langan tíma. Reyndu aftur, eða styttu textann." });
         if (code === "busy") return json(res, 503, { busy: true, error: "Margir eru að láta lesa yfir núna. Reyndu aftur eftir smástund." });
         /* Logged by its kind only: never the text. */
-        console.error("yfirlestur:", code || "villa");
+        log("writing", { event: "unavailable", code: code || "failed" });
         return json(res, 503, { unavailable: true, error: "Yfirlestur er ekki í boði á þessum þjóni núna." });
       }
       const annotations = cleanAnnotations(out.findings, text);
