@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Forritið er þjappað einu sinni, við ræsingu þjónsins (#159)
+- **Fyrsti gestur eftir ræsingu bíður ekki eftir þjöppun.** Forritið (8 MB) var þjappað (gzip og Brotli,
+  um tvær sekúndur af örgjörvatíma) þegar fyrsti gesturinn bað um það, einmitt þegar vél sem vaknaði var
+  að svara honum, og á meðan svaraði þjónninn engu öðru. Nú hefst þjöppunin við ræsingu, utan aðalþráðarins;
+  gzip er tilbúið fyrst og er sent þar til Brotli er tilbúið. Mælt hér: fyrsta bæti forritsins eftir
+  ræsingu kom eftir 1,1–1,9 s, nú eftir um 0,22 s (`server/static.mjs`).
+- **Persónuverndaryfirlýsingin** (`/personuvernd`) er líka þjöppuð einu sinni í stað þess að vera þjöppuð
+  við hverja heimsókn, og fær `ETag` og 304 eins og forritið. `Vary: Accept-Encoding` fylgir báðum, líka 304.
+- `ETag` forritsins er nú veikt (`W/"…"`): bætin eru ólík eftir þjöppun en efnið það sama.
+- **Ræsingarlínan `precompressed`** í `fly logs`: stærð forritsins, stærð þjöppuðu útgáfnanna og hve
+  lengi þjöppunin tók (`docs/WEBSITE.md`).
 ### Sýnidæmi við hverja gerð spurningar; Orðmyndun lagfærð (#146)
 - **Orðmyndun opnar með dæmi af sömu gerð og spurningin.** Áður kom andheitisdæmið (*heppinn – óheppinn*)
   á undan hverri fyrstu spurningu, líka „Sá sem *kaupir* er ___“. Nú segir hver spurning hvaða gerð hún er
