@@ -1,0 +1,40 @@
+# The checks every commit on main must pass, in one place (#173): ci.yml runs
+# them on every pull request, deploy.yml on every push to main (a merge, or a
+# push from "mac/Update website.command") before anything is deployed. One list,
+# so the two cannot drift.
+#
+# Quick on purpose (no browser checks): together about a minute. It also sets up
+# Node and installs the packages, so the steps after it can use both.
+# Needs the repository checked out first (actions/checkout).
+name: Guards
+description: No personal data or built files, the data manifest, the type check.
+
+runs:
+  using: composite
+  steps:
+    # First, before anything is installed: it needs only git and Node.
+    - name: No personal data or built files in the commit
+      shell: bash
+      run: node tools/guard-commit.mjs
+
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        # The exact Node of docker/build.Dockerfile: the icons in dist/web/ go
+        # through Node's zlib (tools/pwa.mjs).
+        node-version: 22.23.4
+        cache: npm
+    - name: Install
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    # The generated data (data/*.js, data/lexicon.json, data/sentences.json …) is
+    # committed. The Python half of ./scripts/build.sh regenerates it
+    # (reproducible.yml does exactly that); this checks that what is committed
+    # is what was last accepted.
+    - name: Data manifest
+      shell: bash
+      run: node tools/manifest.mjs
+
+    - name: Type check (tsc --noEmit, docs/TYPES.md)
+      shell: bash
+      run: npm run typecheck

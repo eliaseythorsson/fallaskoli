@@ -107,7 +107,10 @@ test("CI runs the type check, from the lockfile", () => {
   /* Since 24 Nov 2026 the type check is a step of ci.yml (a workflow of its
      own cost a billed minute per run). `npm ci` so the pinned typescript is
      the one used. */
-  const wf = read(".github/workflows/ci.yml");
+  /* Since #173 it is one of the guards (.github/actions/guards), which ci.yml
+     and deploy.yml both run. */
+  assert.match(read(".github/workflows/ci.yml"), /uses: \.\/\.github\/actions\/guards/);
+  const wf = read(".github/actions/guards/action.yml");
   assert.match(wf, /npm ci\b/);
   assert.match(wf, /npm run typecheck\b/);
   assert.match(read("scripts/build.sh"), /npm run -s typecheck\b/, "scripts/build.sh no longer runs the type check");

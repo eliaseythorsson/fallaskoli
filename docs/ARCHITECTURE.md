@@ -283,6 +283,7 @@ mac/                  the owner's double-click files: Start test server,
 .github/workflows/    ci.yml (tests, types, bundle, manifest — on pull requests),
                       reproducible.yml (the data rebuilt in the container),
                       deploy.yml (main → the website), release.yml (a tag → a release)
+.github/actions/      guards/ (personal data, manifest, types: ci.yml and deploy.yml)
 tools/                build, version (the file name), manifest, coverage, pack,
                       pwa (manifest and icons), ÍNO converter, tests in
                       Chromium (browser-test, server-test), load-test,

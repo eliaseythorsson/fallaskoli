@@ -96,12 +96,11 @@ package by its hash (`requirements/build.lock.txt` — change it together with
 list keeps its date while it is unchanged, so a rebuild changes no byte. CI
 (`.github/workflows/reproducible.yml`) runs this on every pull request that
 touches the data or what makes it, and fails if the rebuilt data differs from
-what is committed. Two things the
-container could not check where it was written (no access to Docker Hub): it
-was never built, only read and linted (hadolint), and the image tags carry no
-digest yet — `docker buildx imagetools inspect python:3.13.18-slim-bookworm`
-(and the same for `node:22.23.4-bookworm-slim`) prints the digest to add after
-the tag in `docker/build.Dockerfile`, which makes the pin final.
+what is committed. The Python and Node images are pinned by digest as well as
+by tag, in `docker/build.Dockerfile` and in `Dockerfile` alike (a tag can be
+re-pushed; a digest cannot). To move to a newer image, change both files
+together; `docker buildx imagetools inspect node:22.23.4-bookworm-slim` prints
+a tag's digest.
 
 What the build does, in order:
 
@@ -146,6 +145,9 @@ What the build does, in order:
 `node tools/pack.mjs` writes `dist/fallaskoli-v<version>-src.zip` with everything
 the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the
 type check, the bundle and the data manifest on every pull request into main,
-and refuses a commit that contains personal data or a built file;
+and refuses a commit that contains personal data or a built file
+(`tools/guard-commit.mjs`). The guards — personal data, manifest, type check —
+are one composite action, `.github/actions/guards/action.yml`, which
+`deploy.yml` also runs on every push to main before anything is deployed;
 `.github/workflows/release.yml` builds a tag and
 attaches the HTML, the zip and the web folder to a release.
