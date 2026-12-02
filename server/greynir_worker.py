@@ -71,18 +71,40 @@ def short(x, n):
 # name, so that a report says which versions it was made with.
 VERSIONS = ("reynir-correct", "reynir", "islenska", "tokenizer", "icegrams")
 
+# A plain parse costs about as much as GreynirCorrect's own, so it is made
+# only where the veto (server/greynir-veto.mjs) reads it: a remark on one
+# word with a spelling code (not a pattern code, P_…, whose remark the veto
+# never drops for what is known of one word), and P_DIR_LOC, for its verb.
+# E001 is never shown, whatever the facts. tests/greynir-veto.test.js holds
+# these two lists to the veto's.
+PARSE_ALSO = ("P_DIR_LOC",)
+PARSE_NEVER = ("E001",)
+
+
+def wants_parse(code):
+    code = code or ""
+    return code in PARSE_ALSO or not (code.startswith("P_") or code in PARSE_NEVER)
+
 
 class Facts:
     """BÍN, a plain Greynir (no corrections: it parses what the pupil wrote)
-    and the n-gram model, loaded once with the worker."""
+    and the n-gram model, loaded once with the worker. The n-gram model is
+    the one GreynirCorrect has already loaded, when it can be reached."""
 
     def __init__(self):
-        from icegrams import Ngrams
         from islenska import Bin
         from reynir import Greynir
         self.bin = Bin()
         self.greynir = Greynir()
-        self.ngrams = Ngrams()
+        self.ngrams = None
+        try:
+            from reynir_correct.spelling import Corrector
+            self.ngrams = getattr(Corrector, "_NGRAMS", None)
+        except Exception:  # another version of GreynirCorrect: load our own
+            self.ngrams = None
+        if self.ngrams is None:
+            from icegrams import Ngrams
+            self.ngrams = Ngrams()
 
     def forms(self, word):
         """The BÍN entries of one word form: [(lemma, mark)], [] if none."""
@@ -91,69 +113,111 @@ class Facts:
         _, ms = self.bin.lookup(word, at_sentence_start=True)
         return sorted({(m.ord, m.mark) for m in ms})
 
-    def parsed_lemma(self, sentence, word, nth):
-        """The lemma a plain parse of `sentence` gives the `nth` (0-based)
-        token that reads `word`, or None: no parse, or no such terminal."""
+    def parse(self, sentence):
+        """The terminals of a plain parse of `sentence`, or None: no parse."""
         try:
             parse = self.greynir.parse_single(sentence)
         except Exception:  # a parse that throws accepts nothing
             return None
         if parse is None or parse.tree is None:
             return None
-        seen = 0
-        for t in parse.terminals or []:
-            if t.text == word:
-                if seen == nth:
-                    return t.lemma
-                seen += 1
-        return None
+        return list(parse.terminals or [])
 
     def count(self, *words):
         return int(self.ngrams.freq(*words)) if all(words) else 0
 
 
-def word_facts(facts, text, row, a):
-    """What the veto needs to know about a remark on ONE word, or None.
+def nth_terminal(terminals, word, nth):
+    """The index of the `nth` (0-based) terminal that reads `word`, or None."""
+    seen = 0
+    for i, t in enumerate(terminals or []):
+        if t.text == word:
+            if seen == nth:
+                return i
+            seen += 1
+    return None
 
+
+class Sentence:
+    """One sentence of the text: its token spans, and its plain parse, made
+    at most once and only when a remark needs it."""
+
+    def __init__(self, facts, text, row):
+        self.facts, self.text, self.row = facts, text, row
+        self._terminals = False
+
+    def word(self, i):
+        r = self.row[i] if 0 <= i < len(self.row) else None
+        return self.text[r[0]:r[1]] if r else None
+
+    def terminals(self):
+        if self._terminals is False:
+            placed = [r for r in self.row if r]
+            self._terminals = self.facts.parse(self.text[placed[0][0]:placed[-1][1]]) if placed else None
+        return self._terminals
+
+    def terminal(self, i):
+        """Where token i is among the parse's terminals, or None."""
+        word = self.word(i)
+        terms = self.terminals()
+        if not word or terms is None:
+            return None
+        nth = sum(1 for k in range(i) if self.word(k) == word)
+        at = nth_terminal(terms, word, nth)
+        return None if at is None else (terms, at)
+
+
+def word_facts(facts, sent, a):
+    """What the veto needs to know about a remark, or None.
+
+    For a remark on ONE word:
     word        the pupil's word as written
     forms       its BÍN readings, ["lemma|mark", …]
+    before      the (at most two) words before it in its sentence, lower case
     suggest     the BÍN lemmas of a one-word suggestion ([] if not a BÍN
                 form), or None for none / several words
     known       every word of the suggestion is a BÍN form
     parsed      the lemma a plain parse of the pupil's sentence gives the
-                word, or None (no parse, or the word not found in it)
+                word, or None (no parse, not found, or not asked: wants_parse)
     ngram       [word, suggestion] counted between the same two neighbours
                 (a one-word suggestion only)
+    For P_DIR_LOC, whatever its length:
+    verb        the lemma of the last verb before the remark in the plain
+                parse, or None
     """
-    if a.start != a.end or not (0 <= a.start < len(row)) or not row[a.start]:
-        return None
-    at, to = row[a.start]
-    word = text[at:to]
+    out = {}
+    if a.code in PARSE_ALSO:
+        hit = sent.terminal(a.start)
+        verb = None
+        if hit:
+            terms, at = hit
+            verb = next((t.lemma for t in reversed(terms[:at]) if t.category == "so"), None)
+        out["verb"] = verb
+    word = sent.word(a.start) if a.start == a.end else None
     if not word or " " in word:
-        return None
+        return out or None
     forms = facts.forms(word)
     sugg = a.suggest if isinstance(a.suggest, str) else ""
     words = sugg.split()
     one = len(words) == 1
-    out = {
+    before = [sent.word(k) for k in range(max(0, a.start - 2), a.start)]
+    out.update({
         "word": word,
         "forms": ["%s|%s" % f for f in forms][:40],
+        "before": [w.lower() for w in before if w],
         "suggest": sorted({lem for lem, _ in facts.forms(words[0])}) if one else None,
         "known": all(facts.forms(w) for w in words) if words else None,
         "parsed": None,
         "ngram": None,
-    }
-    placed = [r for r in row if r]
-    if forms and placed:
-        sentence = text[placed[0][0]:placed[-1][1]]
-        nth = sum(1 for r in row[:a.start] if r and text[r[0]:r[1]] == word)
-        out["parsed"] = facts.parsed_lemma(sentence, word, nth)
+    })
+    if forms and wants_parse(a.code):
+        hit = sent.terminal(a.start)
+        if hit:
+            out["parsed"] = hit[0][hit[1]].lemma
     if one:
-        prev = row[a.start - 1] if a.start > 0 else None
-        nxt = row[a.start + 1] if a.start + 1 < len(row) else None
-        ctx = [text[r[0]:r[1]] for r in (prev, nxt)] if prev and nxt else None
-        if ctx:
-            out["ngram"] = [facts.count(ctx[0], word, ctx[1]), facts.count(ctx[0], words[0], ctx[1])]
+        prev, nxt = sent.word(a.start - 1) if a.start > 0 else None, sent.word(a.start + 1)
+        if prev and nxt:
+            out["ngram"] = [facts.count(prev, word, nxt), facts.count(prev, words[0], nxt)]
     return out
 
 
@@ -163,6 +227,7 @@ def check(check_with_stats, text, facts=None):
     spans = place(text, sentences)
     notes = []
     for s, row in zip(sentences, spans):
+        sent = Sentence(facts, text, row) if facts is not None else None
         for a in s.annotations:
             first = row[a.start] if 0 <= a.start < len(row) else None
             last = row[a.end] if 0 <= a.end < len(row) else None
@@ -179,8 +244,8 @@ def check(check_with_stats, text, facts=None):
             }
             if start is not None:
                 note["quote"] = text[start:end]
-            if facts is not None:
-                note["facts"] = word_facts(facts, text, row, a)
+            if sent is not None:
+                note["facts"] = word_facts(facts, sent, a)
             notes.append(note)
     return {"sentences": len(sentences), "annotations": notes}
 
@@ -205,7 +270,7 @@ def main():
         from reynir_correct import check_with_stats
         check_with_stats("Ég er hér.")  # load and warm up before saying ready
         facts = Facts()
-        facts.parsed_lemma("Ég er hér.", "hér", 0)
+        facts.parse("Ég er hér.")
     except Exception as e:  # not installed, or broken: say so and stop
         say({"ready": False, "error": type(e).__name__})
         return 3
