@@ -21,9 +21,6 @@ _backup
 _to_delete
 _archive
 mac
-# Older builds (they now live in dist/ and in git tags). Only the current one
-# is served; the server picks it by the version in package.json.
-
 # Test data from scripts/test-together.sh (testers, passwords, progress).
 _prufa
 
