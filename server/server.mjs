@@ -54,6 +54,7 @@ import { createWriting } from "./writing.mjs";
 import { createGrading } from "./grading.mjs";
 import { seal, passphraseProblem } from "./backup.mjs";
 import { dropPrivileges } from "./privs.mjs";
+import { createLog, requestId, errorFields, exitOnCrash } from "./log.mjs";
 
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
@@ -108,6 +109,8 @@ export function createApp({
      null: Claude when ANTHROPIC_API_KEY is set (#37), else none. The tests
      hand in the fake plug. */
   graderPlugs = null,
+  /* Where the one-line JSON events go (server/log.mjs, #161). */
+  log = createLog(),
 } = {}) {
   const store = createStore(dataDir);
   const lex = buildLexicon(DATA);
@@ -234,7 +237,7 @@ export function createApp({
       itself: retention, the plausibility guard). Ids only — see store.mjs. */
   const audit = (by, act, target = null, note = null) =>
     store.appendAudit({ by, act, ...(target ? { target } : {}), ...(note ? { note } : {}) })
-      .catch((e) => console.error("atburðaskrá:", e.message));
+      .catch((e) => log("error", { area: "audit", ...errorFields(e) }));
 
   /* ---------- groups ---------- */
 
@@ -1493,7 +1496,7 @@ export function createApp({
    * teacher keeps texts. GET /writing, POST /writing/check, GET + POST
    * /teacher/writing. Everything — the Python worker, the limits, the
    * timeout, what is kept — is in server/writing.mjs. */
-  const writing = createWriting({ store, groupOf, groupsNow, audit, env });
+  const writing = createWriting({ store, groupOf, groupsNow, audit, env, log });
   writing.routes({ on, json, readBody, needUser, needTeacher });
 
   /* --- the curriculum ceiling ------------------------------------------
@@ -2168,6 +2171,8 @@ export function createApp({
       active: users.filter((u) => u.status === "active").length,
       pending: users.filter((u) => u.status === "pending").length,
       progress: await largestProgress(),
+      /* Answers with a 5xx status since this process started (#161). */
+      errors5xx: serverErrors,
     });
   });
 
@@ -2282,10 +2287,10 @@ export function createApp({
     for (const r of routes) {
       if (r.method !== req.method) continue;
       if (typeof r.pattern === "string") {
-        if (r.pattern === url.pathname) return r.fn(req, res, { url, params: [] });
+        if (r.pattern === url.pathname) { req.route = r.pattern; return r.fn(req, res, { url, params: [] }); }
       } else {
         const m = url.pathname.match(r.pattern);
-        if (m) return r.fn(req, res, { url, params: m.slice(1) });
+        if (m) { req.route = String(r.pattern); return r.fn(req, res, { url, params: m.slice(1) }); }
       }
     }
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
@@ -2298,7 +2303,12 @@ export function createApp({
     return json(res, 404, { error: "Engin slík slóð." });
   };
 
+  /* Every answer carries a request id; a 5xx is counted (on /admin/health). */
+  let serverErrors = 0;
   const server = http.createServer((req, res) => {
+    const id = requestId();
+    res.setHeader("X-Request-Id", id);
+    res.on("finish", () => { if (res.statusCode >= 500) serverErrors++; });
     handler(req, res).catch((e) => {
       /* What the user can act on goes to the user; everything else goes to the
          log, because it can contain paths and internal detail. */
@@ -2307,7 +2317,11 @@ export function createApp({
            the answer can be delivered, and closing the socket under a client that
            is still writing turns the 413 into ECONNRESET (macOS: errno -54). */
         return json(res, e.status || 400, { error: e.message });
-      console.error("villa:", req.method, req.url, e && e.message);
+      /* One line, by route pattern — never req.url, which can carry an OAuth
+         code, an invitation code or a user id (server/log.mjs). */
+      let route = req.route;
+      if (!route) try { route = new URL(req.url, "http://x").pathname; } catch { route = "?"; }
+      log("error", { id, method: req.method, route, status: 500, ...errorFields(e) });
       if (!res.headersSent) json(res, 500, { error: "Eitthvað fór úrskeiðis á þjóninum." });
       else res.end();
     });
@@ -2328,12 +2342,26 @@ export function createApp({
 
 /* ---------- start-up when this file is run directly ---------- */
 
+/** The start-up line's facts: version, build (the served program's hash),
+    whether the data folder can be written, Greynir and the privacy notice. */
+async function startupFacts({ dataDir, app }) {
+  const build = await fs.readFile(htmlPath())
+    .then((b) => crypto.createHash("sha256").update(b).digest("hex").slice(0, 12), () => "missing");
+  const writable = await fs.access(dataDir, fs.constants.W_OK).then(() => true, () => false);
+  const greynir = await app.writing.checker.probe().catch(() => false);
+  return { version: VERSION, build, dataWritable: writable, greynir, privacyReady: app.privacy.ready };
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMain) {
   const port = Number(process.env.PORT || 8080);
   const dataDir = process.env.FALLASKOLI_DATA || path.join(HERE, "data");
   const ranAs = await dropPrivileges(dataDir);
-  const app = createApp({ dataDir });
+  /* An unhandled rejection or exception: logged, and the process exits so
+     that Fly starts it again (server/log.mjs). */
+  const log = createLog();
+  exitOnCrash({ log });
+  const app = createApp({ dataDir, log });
   await app.store.init();
   const users = await app.store.users();
   /* FALLASKOLI_HOST picks the network address to listen on. Unset = every
@@ -2360,15 +2388,19 @@ if (isMain) {
 
   const tidy = () => app.sweep().then((r) => {
     if (r.erased.length) console.log(`  varðveisla: ${r.erased.length} aðgangi/aðgöngum eytt`);
-  }).catch((e) => console.error("varðveisla:", e.message));
+  }).catch((e) => log("error", { area: "retention", ...errorFields(e) }));
   /* The calibration table is worked out again when a week has passed
      (server/calibrate.mjs `run` — it does nothing when it is not due). It
      also runs when a browser asks for the table; this is for a server
      nobody visits for a while. */
   const calibrate = () => app.calibration.run().then((r) => {
     if (r && r.changes.length) console.log(`  kvörðun: ${r.changes.length} gildi breyttust`);
-  }).catch((e) => console.error("kvörðun:", e.message));
+  }).catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
   tidy(); calibrate();
+
+  /* One line for `fly logs` at every start: what runs, and whether it can
+     work — no counts of anybody (#161). */
+  startupFacts({ dataDir, app }).then((f) => log("start", f));
   setInterval(() => { tidy(); calibrate(); }, 12 * 3600000).unref();
 
   /* Asked to stop (a deploy, a machine going to sleep): finish what is being
