@@ -40,7 +40,7 @@ import {
   makePassword, makeInviteCode,
   googleConfig, googleAuthUrl, googleExchange,
 } from "./auth.mjs";
-import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch } from "./guard.mjs";
+import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch, formatOf } from "./guard.mjs";
 import { withoutOwnText, keepOwnText } from "../src/js/core/slices.js";
 import { privacyConfig, privacyPage, CONSENT_AGE, PRIVACY_VERSION } from "./privacy.mjs";
 import { createCalibration } from "./calibrate.mjs";
@@ -732,7 +732,10 @@ export function createApp({
   /* --- state --- */
 
   const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
-  const revHeaders = (rev) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"` });
+  /* With the revision, the state format held and the build running (#157):
+     the page uses them to tell a deploy and a newer state (core/server.js). */
+  const revHeaders = (rev, state) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
+    "X-State-Version": String(formatOf(state)), ...(servedBuild ? { "X-Build": servedBuild } : {}) });
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
@@ -742,7 +745,7 @@ export function createApp({
     if (!rec) return json(res, 404, { error: "Ekkert ástand." });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
-    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state), revHeaders(rec.rev));
+    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state), revHeaders(rec.rev, rec.state));
   });
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
@@ -754,7 +757,8 @@ export function createApp({
 
     /* SHAPE first (server/guard.mjs): what is stored is a state rebuilt field
        by field, never the bytes that arrived. */
-    const clean = cleanState(await readBody(req, MAX_STATE_BYTES));
+    const body = await readBody(req, MAX_STATE_BYTES);
+    const clean = cleanState(body);
     if (!clean) return json(res, 400, { error: "Ástandið vantar." });
     /* The curriculum ceiling is cached inside the state so the program obeys it
        with no network — and it therefore comes back up with the state, written
@@ -772,13 +776,22 @@ export function createApp({
     const before = await store.stateRec(id);
     /* Somebody else's write (an administrator's) can neither replace nor
        erase the pupil's own text: what is stored stays. */
+    /* The version rule (#157): a page older than the stored state would drop
+       what it does not know. Refused before anything else, with no state in
+       the answer (a page from before #157 reads a body with a state as a 409
+       to merge); the page fetches the new version (ui/pwa.js). */
+    if (before && formatOf(body) < formatOf(before.state)) {
+      log("state-refused", { sent: formatOf(body), stored: formatOf(before.state) });
+      return json(res, 426, { error: "Ný útgáfa af forritinu er til.", stateVersion: formatOf(before.state) },
+        revHeaders(before.rev, before.state));
+    }
     if (u.id !== id) keepOwnText(clean, before ? before.state : null);
     const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null });
     if (!out.ok) {
       return json(res, 409, {
         error: "Framvindan breyttist í öðru tæki.", rev: out.rev,
         state: u.id === id ? out.state : withoutOwnText(out.state),
-      }, revHeaders(out.rev));
+      }, revHeaders(out.rev, out.state));
     }
 
     /* PLAUSIBILITY last, and only for the child's own writes. The state is
@@ -796,7 +809,7 @@ export function createApp({
         await audit("kerfi", "sett í yfirferð", id, why);
       }
     }
-    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev));
+    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean));
   });
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
@@ -2203,11 +2216,14 @@ export function createApp({
      stays: the browser must still ASK, so nobody is left on an old version
      after an upgrade. A new file on disk (a rebuild) is compressed afresh. */
   let appFile = null;
+  /* The served program's hash, as in the start-up line: `X-Build` (#157). */
+  let servedBuild = null;
   async function loadApp() {
     const st = await fs.stat(htmlFile);
     const stamp = st.mtimeMs + ":" + st.size;
     if (!appFile || appFile.stamp !== stamp) {
       const entry = fs.readFile(htmlFile).then((raw) => Object.assign(precompress(raw), { stamp }));
+      entry.then((f) => { servedBuild = f.etag.slice(3, 15); }, () => {});
       appFile = { stamp, entry };
       /* A failed read or a failed compression is tried again on the next request. */
       const forget = () => { if (appFile?.entry === entry) appFile = null; };
