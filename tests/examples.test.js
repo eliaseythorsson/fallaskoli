@@ -9,11 +9,12 @@ import assert from "node:assert/strict";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { EXAMPLES, exampleFor, firstMeeting, markTypeSeen, hasSeenType, cleanSeenTypes,
-  mergeSeenTypes, seenKey } from "../src/js/core/examples.js";
+  mergeSeenTypes, seenKey, exampleKind } from "../src/js/core/examples.js";
 import { TYPE_IDS } from "../src/js/core/policy.js";
 import { blankState, migrate } from "../src/js/core/state.js";
 import { mergeStates } from "../src/js/core/merge.js";
 import { cleanState } from "../server/guard.mjs";
+import { EX } from "../data/exercises.js";
 
 const lex = buildLexicon(DATA);
 
@@ -121,7 +122,8 @@ async function kindsOf(id, n) {
   for (let band = 1; band <= 7; band++) {
     for (let s = 0; s < n; s++) {
       const b = typeById(id).build(poolLex(), freshView(band), seeded(146000 + 1000 * band + s));
-      if (b && b.task.kind != null) kinds.set(b.task.kind, [...(kinds.get(b.task.kind) || []), b.task]);
+      const k = b && exampleKind(b.task);
+      if (k != null) kinds.set(k, [...(kinds.get(k) || []), b.task]);
     }
   }
   return kinds;
@@ -144,9 +146,9 @@ test("Orðmyndun: each of its five kinds opens with an example of that kind", as
   assert.match(exampleFor("or_myndun", "ing").a, /(ing|un)$/);
   assert.match(exampleFor("or_myndun", "lega").a, /lega$/);
   assert.match(exampleFor("or_myndun", "ni").a, /ni$/);
-  /* The andheiti example is the one it was. */
-  assert.match(exampleFor("or_myndun", "neg").q, /andheiti orðsins \*heppinn\*/);
-  assert.equal(exampleFor("or_myndun", "neg").a, "óheppinn");
+  /* The andheiti example is one no question asks (#149: it was *heppinn*). */
+  assert.match(exampleFor("or_myndun", "neg").q, /andheiti orðsins \*stundvís\*/);
+  assert.equal(exampleFor("or_myndun", "neg").a, "óstundvís");
   /* Each example opens the way its kind's questions open. */
   const first = (p) => p.split(" ")[0];
   for (const [k, list] of kinds) {
@@ -155,10 +157,9 @@ test("Orðmyndun: each of its five kinds opens with an example of that kind", as
 });
 
 /* An Orðmyndun example that is also one of its kind's questions gives that
-   question away. Kept for #149, which replaces it: */
-const EXAMPLE_IS_A_QUESTION = {
-  "or_myndun:neg": "heppinn – óheppinn, the andheiti example from before #146",
-};
+   question away. None is (#149 replaced *heppinn – óheppinn*); an entry
+   here would have to say why. */
+const EXAMPLE_IS_A_QUESTION = {};
 
 test("Orðmyndun: no example is one of the questions of its kind", async () => {
   const { formationPairs } = await import("../src/js/tasks/ordaford.js");
@@ -224,19 +225,10 @@ test("kinds met merge across devices, on the earlier day, and pass the server's 
 
 /* Every question type, built at every þyngd: each kind it asks has a worked
    example of its own. A type that asks several kinds without saying so in
-   `kind` is not seen here; those, and the kinds still introduced by another
-   kind's example, are listed — issue #149 empties the list. */
-const KNOWN_GAPS = {
-  or_heiti: "andheiti; also samheiti (not yet a kind of its own)",
-  /* or_myndun's kinds all have examples; its andheiti example is still one
-     of the questions (EXAMPLE_IS_A_QUESTION above). */
-  gr_smella: "nafnorð; also sagnir, fornöfn, forsetningar, lýsingarorð, atviksorð, töluorð (not yet kinds)",
-  ob_smella: "forsetningar; also atviksorð, samtengingar (not yet kinds)",
-  les_hluti: "vandinn; also markmiðið (not yet a kind)",
-  les_adal: "saga; fræðitexti has no example of its own",
-  gerd_finna: "aukasetning; also nafnháttarsetning (not yet a kind)",
-  gerd_upphaf: "aukasetning; also nafnháttarsetning (not yet a kind)",
-};
+   `kind` (or `exampleKind`) is not seen here; those, and the kinds still
+   introduced by another kind's example, would be listed. #149 emptied the
+   list: an entry here must say why. */
+const KNOWN_GAPS = {};
 /* Kinds that are the same method with a small variation: one example
    serves them all, on purpose (issue #149). */
 const ONE_EXAMPLE = {
@@ -261,4 +253,94 @@ test("every kind a question type asks has a worked example of its own", async ()
     if (kinded && missing.length) faults.push(`${id}: no worked example for the kind(s) ${missing.join(", ")} (content/examples.js byKind)`);
   }
   assert.deepEqual(faults, []);
+});
+
+/* ---- Issue #149: the other kinds ------------------------------------------ */
+
+test("each kind of the types of #149 opens with an example of that kind, worded as its questions are", async () => {
+  const WANT = {
+    or_heiti: ["andheiti", "samheiti"],
+    gr_smella: ["atviksorð", "fornafn", "forsetning", "lýsingarorð", "nafnorð", "sagnorð", "töluorð"],
+    ob_smella: ["atviksorð", "forsetning", "samtenging"],
+    les_hluti: ["markmið", "vandi"],
+    les_adal: ["fræðitexti", "saga"],
+    gerd_finna: ["aukasetning", "nafnháttarsetning"],
+    gerd_upphaf: ["aukasetning", "nafnháttarsetning"],
+  };
+  for (const [id, want] of Object.entries(WANT)) {
+    const kinds = await kindsOf(id, 12);
+    /* Every kind it asks is one of these (a rare one, töluorð, may not come
+       up in this many builds), and each of these has its example. */
+    assert.deepEqual([...kinds.keys()].filter((k) => !want.includes(k)), [], `${id}: asks a kind not listed here`);
+    assert.ok(kinds.size >= 2, `${id}: asks only ${[...kinds.keys()]}`);
+    assert.deepEqual(Object.keys(EXAMPLES[id].byKind).sort(), want, `${id}: the kinds with an example`);
+    for (const [k, tasks] of kinds) {
+      const ex = EXAMPLES[id].byKind[k];
+      assert.ok(ex, `${id}: no worked example for the kind ${k}`);
+      assert.equal(firstMeeting(blankState(), { ...tasks[0], typeId: id }), ex, `${id}:${k}: the first question does not open with it`);
+      /* The example asks what the question asks: the question's own words
+         (bold dropped), up to the sentence or the text it is about. */
+      const ask = (t) => (t.question || "").replace(/\*\*/g, "").replace(/ Smelltu aftur.*$/, "")
+        .replace(/ í \d\. þætti/, "").replace(/ í setningunni\.$/, "").replace(/\s*\*.*$/, "").replace(/[.?]$/, "");
+      assert.ok(tasks.some((t) => ex.q.replace(/\*\*/g, "").includes(ask(t))),
+        `${id}:${k}: the example does not ask "${ask(tasks[0])}": ${ex.q}`);
+    }
+    /* The type's own example is the first kind's, for a question with none. */
+    assert.ok(Object.values(EXAMPLES[id].byKind).some((x) => x.q === EXAMPLES[id].q), `${id}: its top example is none of its kinds'`);
+  }
+});
+
+/* The text an example is about: its *italic* run (the sentence, or the text
+   of a reading question), cut into sentences. */
+const exampleSentences = (ex) => {
+  const runs = [...ex.q.matchAll(/(?<!\*)\*([^*]+)\*(?!\*)/g)].map((m) => m[1]);
+  const text = runs.sort((a, b) => b.length - a.length)[0] || "";
+  return text.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+};
+const norm = (x) => x.toLowerCase().replace(/[^a-záéíóúýþæöð ]/g, "").replace(/\s+/g, " ").trim();
+
+test("Andheiti and samheiti: no example word is one the question asks in its kind", () => {
+  /* or_heiti asks a word of a pair (EX.antonyms) or a group (EX.synonyms)
+     and its partner; an example on either would answer a real question. */
+  const ant = new Set(Object.values(EX.antonyms).flat(2).map((w) => w.o));
+  const syn = new Set(Object.values(EX.synonyms).flat(2).map((w) => w.o));
+  const list = { andheiti: ant, samheiti: syn };
+  const faults = [];
+  for (const [kind, ex] of Object.entries(EXAMPLES.or_heiti.byKind)) {
+    const words = [...ex.q.matchAll(/(?<!\*)\*([^*]+)\*(?!\*)/g)].flatMap((m) => m[1].split(" · "));
+    for (const w of new Set([...words, ex.a])) if (list[kind].has(w)) faults.push(`or_heiti:${kind}: ${w} is asked in ${kind}`);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test("click, clause and reading examples: no example sentence is one the questions are asked on", async () => {
+  const { TEXTS } = await import("../src/js/tasks/texts.js");
+  const bank = new Set(lex.sentences.map((s) => norm(s.t || s.tok.map((t) => t.w).join(" "))));
+  const texts = new Set(TEXTS.all.flatMap((tx) => tx.s.map((s) => norm(s.t))));
+  const faults = [];
+  for (const id of ["gr_smella", "ob_smella", "gerd_finna", "gerd_upphaf"])
+    for (const [kind, ex] of Object.entries(EXAMPLES[id].byKind)) {
+      const ss = exampleSentences(ex);
+      assert.ok(ss.length >= 1, `${id}:${kind}: no sentence in the example`);
+      for (const x of ss) if (bank.has(norm(x))) faults.push(`${id}:${kind}: "${x}" is a sentence of the bank`);
+    }
+  for (const id of ["les_adal", "les_hluti"])
+    for (const [kind, ex] of Object.entries(EXAMPLES[id].byKind)) {
+      const ss = exampleSentences(ex);
+      assert.ok(ss.length >= 2, `${id}:${kind}: no text in the example`);
+      for (const x of ss) if (texts.has(norm(x))) faults.push(`${id}:${kind}: "${x}" is a sentence of content/textar/`);
+    }
+  assert.deepEqual(faults, []);
+});
+
+test("les_hluti keeps `kind` for the kind of text and chooses its example by the part asked", async () => {
+  const kinds = await kindsOf("les_hluti", 12);
+  for (const [part, tasks] of kinds) for (const t of tasks) {
+    assert.equal(t.kind, "saga");
+    assert.equal(t.exampleKind, t.part);
+    assert.equal(exampleKind(t), part);
+  }
+  assert.equal(seenKey("les_hluti", "markmið"), "les_hluti:markmið");
+  assert.equal(exampleKind({ kind: "saga" }), "saga");
+  assert.equal(exampleKind({}), null);
 });
