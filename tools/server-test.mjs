@@ -1430,19 +1430,76 @@ async function closeWindows(page) {
   ok(await S.page.evaluate(() => !!window.FALLASKOLI.server && window.FALLASKOLI.profile?.name === "heima"),
     "after the network came back the pupil was not on the server again");
 
-  /* A new version is published. The open program is NOT swapped under the
-     pupil: it offers it, and only the click reloads into it. */
+  /* #157: a deploy mid-session. The server goes away while the pupil is
+     answering and comes back within the minute: the answers reach it by
+     themselves, and nothing at all is shown meanwhile. */
+  const heimaId = onServer.id;
+  const serverXp = async () => (await papp.store.state(heimaId))?.xp;
+  const waitServerXp = async (want, ms) => {
+    for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 500)))
+      if (await serverXp() === want) return true;
+    return false;
+  };
+  const xp0 = await S.page.evaluate(() => window.FALLASKOLI.S.xp);
+  await down();
+  await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 7; return A.save(true); });
+  await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 5; A.save(); });
+  await new Promise((r) => setTimeout(r, 6000));
+  ok(!(await S.page.$("#savebar")), "a short outage showed the pupil something");
+  ok(await S.page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("fallaskoli.unsaved."))),
+    "during the outage the unsaved answers were not kept on the device");
+  await up(port);
+  ok(await waitServerXp(xp0 + 12, 40000), "after the server came back an answer was missing: " + await serverXp());
+  ok(!(await S.page.$("#savebar")), "the quiet line is there after the server came back");
+  ok(await S.page.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith("fallaskoli.unsaved."))),
+    "the unsaved copy stayed after the server confirmed it");
+
+  /* …and the tab is closed during the outage, then opened after it. */
+  await down();
+  await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 9; return A.save(true); });
+  const S2page = await S.ctx.newPage();
+  await S.page.close({ runBeforeUnload: false });
+  await up(port);
+  S.page = S2page;
+  S.page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
+  await S.page.goto(PB + "/", { waitUntil: "domcontentloaded" });
+  await startPractice(S.page, 30000);
+  ok(await waitServerXp(xp0 + 21, 20000), "an answer given before the tab was closed in the outage is lost: " + await serverXp());
+
+  /* A new version is published while the pupil is in a question. It is NOT
+     swapped under them; when they are back on the picker it is taken by
+     itself, with no button pressed (#157). */
   await fs.appendFile(phtml, "\n<!-- ny-utgafa -->\n");
   const isNew = () => S.page.evaluate(() => [...document.childNodes].some((n) => n.nodeType === 8 && /ny-utgafa/.test(n.data)));
   await S.page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-  await S.page.waitForSelector("#update-go", { visible: true, timeout: 60000 });
-  ok((await S.page.$eval("#update-go", (b) => b.textContent)) === "Ný útgáfa er tilbúin — endurhlaða",
-    "the offer of the new version reads otherwise");
-  ok(!(await isNew()), "the new version arrived before the pupil asked for it");
-  await Promise.all([S.page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }), S.page.click("#update-go")]);
+  await S.page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !!r.waiting), { timeout: 60000 });
+  await new Promise((r) => setTimeout(r, 6000));
+  ok(!(await isNew()) && await S.page.evaluate(() => !!window.FALLASKOLI.cur),
+    "the new version was taken in the middle of a question");
+  ok(!(await S.page.$("#update-go")), "the button was shown although a safe moment will come");
+  await closeWindows(S.page);
+  await Promise.all([
+    S.page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }),
+    S.page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.runDone = null; A.cur = null; A.next(); }),
+  ]);
   await startPractice(S.page, 30000);
-  ok(await isNew(), "after the click the page is still the old version");
+  ok(await isNew(), "back on the picker, the page did not take the new version");
   ok(!(await S.page.$("#update-go")), "the offer is still there after updating");
+
+  /* The version rule (#157): the stored state is in a newer format than this
+     page. The page's next save is refused, the stored state stays whole, and
+     the answer is kept on the device for the newer page. */
+  const { STATE_VERSION } = await import("../src/js/core/slices.js");
+  const newerState = { ...(await papp.store.state(heimaId)), v: STATE_VERSION + 1, fromTheFuture: { keep: 1 } };
+  await papp.store.putState(heimaId, newerState);
+  await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 3; return A.save(true); });
+  await new Promise((r) => setTimeout(r, 1500));
+  const after426 = await papp.store.state(heimaId);
+  ok(after426.v === STATE_VERSION + 1 && after426.fromTheFuture?.keep === 1,
+    "an older page wrote over a newer state: " + JSON.stringify({ v: after426.v, f: after426.fromTheFuture }));
+  ok(await S.page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("fallaskoli.unsaved."))),
+    "the refused answer was not kept on the device");
+  await papp.store.putState(heimaId, { ...after426, v: STATE_VERSION });
   const caches2 = await cached(S.page);
   ok(caches2.length === 6 && new Set(caches2.map((x) => x.split(" ")[0])).size === 1,
     "the old version's cache was not cleared: " + caches2.join(" | "));

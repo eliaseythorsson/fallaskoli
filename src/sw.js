@@ -11,15 +11,16 @@
    not answer it and does not keep it, the browser goes to the network as if
    there were no worker. Pupils' data is never in this cache.
 
-   How a new version arrives, never silently:
+   How a new version arrives, never under a pupil mid-question:
      1. The page registers this file on every visit; the browser compares it
         byte for byte with the one it has. BUILD below is a hash of the exact
         program served (tools/pwa.mjs), so a new program is a new worker.
      2. The new worker fills its own cache next to the old one and WAITS.
-        The page sees it waiting and shows "Ný útgáfa er tilbúin — endurhlaða"
-        (src/js/ui/pwa.js). Nothing changes under a pupil mid-question.
-     3. The pupil presses it: the page asks the worker to take over
-        ("skip-waiting"), the page reloads into the new version, and the old
+        The page sees it waiting and looks for a safe moment — the picker,
+        nothing open (src/js/core/safemoment.js, src/js/ui/pwa.js). A page
+        with none for half an hour shows "Ný útgáfa er tilbúin — endurhlaða".
+     3. At that moment (or at the press) the page saves, asks the worker to
+        take over ("skip-waiting"), reloads into the new version, and the old
         cache is deleted.
    The first visit has no old worker, so the first one takes over at once
    (clients.claim) — that is what makes the very next reload work offline.

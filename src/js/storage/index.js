@@ -35,24 +35,96 @@ export function pickDriver() {
   return memoryDriver();
 }
 
+/** How long the store waits before trying a failed write again: quickly at
+    first (a deploy is over in 10–30 s), then every 30 s. */
+export const RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000, 30000];
+
+const realTimers = {
+  setTimeout: (fn, ms) => setTimeout(fn, ms),
+  clearTimeout: (id) => clearTimeout(id),
+  now: () => Date.now(),
+};
+
 /**
  * Debounced writer so a fast run of answers does not hammer storage.
  * `flush()` forces a write; call it before the page can go away.
+ *
+ * Writes go one at a time, in order. With `retry` (the server driver, #157) a
+ * write that fails is not dropped:
+ *
+ *   - the latest progress stays pending and is tried again by itself, with
+ *     the backoff of RETRY_DELAYS — a deploy restarts the server for 10–30 s;
+ *   - while it is unconfirmed it is also kept on the device (`driver.keep`,
+ *     storage/unsaved.js), so closing the tab loses nothing; `stash()` does
+ *     the same at once, for `pagehide`;
+ *   - `onStatus({ unsaved, since })` says when saving started failing and
+ *     when it works again (ui/saving.js decides what, if anything, to show);
+ *   - a driver that answers "newer" (core/server.js: this page is older than
+ *     the stored state) freezes the store: nothing more is sent, everything
+ *     is kept on the device, and `onNewer()` is called once.
  */
-export function createStore(driver = pickDriver(), { key = keyFor } = {}) {
+export function createStore(driver = pickDriver(), { key = keyFor, retry = false, onStatus = null,
+  onNewer = null, timers = realTimers } = {}) {
   /* The key is not always the same. In browser storage it needs a prefix so
      that two programs on one domain do not tread on each other; on a server the
      key IS the user's id and a prefix would only break the path. That is why it
      is a setting rather than a constant. */
   let timer = null, pending = null, pendingKey = null;
+  let inflight = null;                  // { k, v } being written now
+  let chain = Promise.resolve();
+  let since = null, tries = 0, frozen = false;
 
-  const flush = async () => {
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (pending == null) return;
+  const status = () => { if (onStatus) onStatus({ unsaved: since != null || frozen, since }); };
+  const stash = () => {
+    const u = pending != null ? { k: pendingKey, v: pending } : inflight;
+    if (u && driver.keep) driver.keep(u.k, u.v);
+  };
+  const schedule = (ms) => {
+    if (timer) timers.clearTimeout(timer);
+    timer = timers.setTimeout(flush, ms);
+  };
+
+  async function write() {
+    if (pending == null || frozen) return;
     const [k, v] = [pendingKey, pending];
     pending = null; pendingKey = null;
-    await driver.set(k, v);
-  };
+    inflight = { k, v };
+    let r;
+    try { r = await driver.set(k, v); } catch { r = false; }
+    inflight = null;
+    const requeue = () => { if (pending == null) { pending = v; pendingKey = k; } };
+    if (r === "newer") {
+      frozen = true;
+      requeue(); stash(); status();
+      if (onNewer) onNewer();
+      return;
+    }
+    if (r === false && retry) {
+      requeue();
+      if (since == null) since = timers.now();
+      stash(); status();
+      schedule(RETRY_DELAYS[Math.min(tries++, RETRY_DELAYS.length - 1)]);
+      return;
+    }
+    /* Confirmed. The copy on the device goes, unless a newer answer is
+       already waiting — then it is the one kept. */
+    if (r !== false && retry) {
+      if (pending != null) stash(); else if (driver.forget) driver.forget(k);
+      if (since != null) { since = null; tries = 0; status(); }
+    }
+  }
+
+  /* One write at a time. With none under way the write starts at once, in
+     this very call: browser storage is then written before `flush()`
+     returns, which `beforeunload` and the browser checks rely on. */
+  let running = 0;
+  const go = () => write().finally(() => { running--; });
+  function flush() {
+    if (timer) { timers.clearTimeout(timer); timer = null; }
+    running++;
+    chain = running === 1 ? go() : chain.then(go, go);
+    return chain;
+  }
 
   return {
     driver: driver.name,
@@ -60,11 +132,20 @@ export function createStore(driver = pickDriver(), { key = keyFor } = {}) {
     save(profile, state, { immediate = false } = {}) {
       pendingKey = key(profile);
       pending = state;
+      /* Not confirmed for a while, or never from this page: every answer is
+         kept on the device as it comes. */
+      if (frozen || since != null) stash();
+      if (frozen) return Promise.resolve();
       if (immediate) return flush();
-      if (!timer) timer = setTimeout(flush, 600);
+      /* Failing: the backoff's timer stands; an answer does not hurry it. */
+      if (!timer) timer = timers.setTimeout(flush, 600);
       return Promise.resolve();
     },
     flush,
+    /** Keep whatever is unconfirmed on the device now (`pagehide`). */
+    stash,
+    /** Has the server got everything? (false while failing or frozen) */
+    get saved() { return pending == null && inflight == null && since == null && !frozen; },
     async clear(profile) { await driver.remove(key(profile)); },
     /** Whole-state export for moving between devices before there is a server. */
     exportJSON: (state) => JSON.stringify(state, null, 2),

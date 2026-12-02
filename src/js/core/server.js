@@ -12,17 +12,30 @@
  */
 
 import { mergeStates } from "./merge.js";
+import { STATE_VERSION } from "./slices.js";
+import { migrate as migrateState } from "./state.js";
 
 export const serverMode = () =>
   typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 
-export function createServer(base = "", { fetchImpl = globalThis.fetch } = {}) {
+/* A state write small enough for `keepalive` (the browser's limit is 64 KB
+   for everything a page sends while it goes away): it can then finish after
+   the tab is closed. Larger ones rely on the unsaved copy (storage/unsaved.js). */
+const KEEPALIVE_MAX = 60000;
+
+/**
+ * `onBuild(build)` is told the build the server says it runs (`X-Build`, the
+ * served program's hash) on every answer that carries one: a deploy is seen
+ * at the next save, not an hour later (ui/pwa.js `createUpdater`).
+ */
+export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild = null } = {}) {
   const url = (p) => `${String(base).replace(/\/$/, "")}${p}`;
 
   /** One request. Returns `{ data, rev }`; `rev` is the state's revision when
       the server sent one (`X-State-Rev`), otherwise null. */
   async function send(method, p, body, headers = null) {
     const h = { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(headers || {}) };
+    const text = body === undefined ? undefined : JSON.stringify(body);
     const r = await fetchImpl(url(p), {
       method,
       /* The access token lives in an HttpOnly cookie that javascript cannot
@@ -30,17 +43,23 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch } = {}) {
          allowed. */
       credentials: "include",
       headers: Object.keys(h).length ? h : undefined,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: text,
+      ...(method === "PUT" && text && text.length < KEEPALIVE_MAX ? { keepalive: true } : {}),
     });
-    if (r.status === 204) return { data: null, rev: null };
+    const head = (n) => (r.headers && r.headers.get ? r.headers.get(n) : null);
+    const build = head("x-build");
+    if (build && onBuild) onBuild(build);
+    if (r.status === 204) return { data: null, rev: null, format: null };
     const data = await r.json().catch(() => null);
-    const raw = r.headers && r.headers.get ? r.headers.get("x-state-rev") : null;
-    const rev = raw == null || raw === "" ? null : Number(raw);
+    const num = (x) => (x == null || x === "" ? null : Number(x));
+    const rev = num(head("x-state-rev"));
+    /* The state format the server holds (#157); null from a server before it. */
+    const format = num(head("x-state-version"));
     if (!r.ok) {
       throw Object.assign(new Error((data && data.error) || "Villa " + r.status),
-        { status: r.status, data, rev });
+        { status: r.status, data, rev, format });
     }
-    return { data, rev };
+    return { data, rev, format };
   }
   const call = async (method, p, body) => (await send(method, p, body)).data;
   const enc = encodeURIComponent;
@@ -60,6 +79,11 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch } = {}) {
       try {
         r = await fetchImpl(url("/auth/me"), { credentials: "include" });
       } catch { return { server: false, offline: true }; }
+      /* A 5xx is a server that is there but away: restarting for a deploy
+         (Fly's proxy answers 502/503 with a page of its own), or waking.
+         Taking it for a plain web host would start a separate progress in
+         this browser (#157). A plain host answers 404. */
+      if (r.status >= 500) return { server: false, offline: true };
       const type = r.headers && r.headers.get ? (r.headers.get("content-type") || "") : "";
       if (!type.includes("application/json")) return { server: false };
       const data = await r.json().catch(() => null);
@@ -82,8 +106,8 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch } = {}) {
        holds, and `serverDriver` below merges and tries again. */
     async getStateRec(id) {
       try {
-        const { data, rev } = await send("GET", `/state/${enc(id)}`);
-        return { state: data, rev: rev ?? 0 };
+        const { data, rev, format } = await send("GET", `/state/${enc(id)}`);
+        return { state: data, rev: rev ?? 0, format: format ?? (data && data.v) ?? null };
       } catch (e) { if (e.status === 404) return null; throw e; }
     },
     async getState(id) { const rec = await this.getStateRec(id); return rec ? rec.state : null; },
@@ -229,21 +253,42 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch } = {}) {
  * device got there first, it merges three ways (core/merge.js), writes the
  * result, and tells the program through `onMerged(merged, sent)` so the
  * screen can catch up with what the other device did.
+ *
+ * #157 — the version rule. Every slice is rebuilt field by field when it is
+ * loaded or merged (core/slices.js), so a page that is older than the stored
+ * state would drop what it does not know if it wrote. It does not write: once
+ * the stored state is seen to be newer than `version` (this page's
+ * STATE_VERSION) — when it is fetched, in a 409, or from the server's own
+ * refusal (426) — `set` answers "newer" without a request, and the program
+ * fetches the new version (ui/pwa.js). Its answers meanwhile are kept on the
+ * device (`keep`, storage/unsaved.js) for the new page to merge in.
+ *
+ * `set` answers true (the server has it), false (not now: try again) or
+ * "newer" (never from this page).
  */
-export function serverDriver(server, { merge = mergeStates, onMerged = null } = {}) {
+export function serverDriver(server, { merge = mergeStates, onMerged = null, version = STATE_VERSION,
+  unsaved = null, normalize = (x) => x } = {}) {
   let rev = null, base = null;
   const snap = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)));
-  return {
+  const newerThanMe = (s) => !!s && typeof s.v === "number" && s.v > version;
+  /* A copy kept by a newer page (the server went back a version) is left
+     alone for a page that can read it (`recoverUnsaved`). */
+  const newerCopy = (key) => { const k = unsaved && unsaved.load(key); return !!k && newerThanMe(k.state); };
+  const driver = {
     name: "server",
+    /** Is the stored state newer than this page? Then it never writes. */
+    newer: false,
     /** Tell the driver what the server holds, when it was fetched elsewhere. */
-    prime(state, r) { base = snap(state); rev = r ?? null; },
+    prime(state, r) { base = snap(state); rev = r ?? null; if (newerThanMe(state)) driver.newer = true; },
     async get(key) {
       const rec = await server.getStateRec(key);
       if (!rec) { base = null; rev = null; return null; }
       base = snap(rec.state); rev = rec.rev;
+      if (newerThanMe(rec.state) || (typeof rec.format === "number" && rec.format > version)) driver.newer = true;
       return rec.state;
     },
     async set(key, value) {
+      if (driver.newer) return "newer";
       const sent = snap(value);
       let next = sent, merged = false;
       /* A handful of tries: each one loses only to a write that landed in the
@@ -255,8 +300,14 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null } = 
           if (merged && onMerged) onMerged(next, sent);
           return true;
         } catch (e) {
+          /* The server's version rule: this page is older than what it holds. */
+          if (e && e.status === 426) { driver.newer = true; return "newer"; }
           const theirs = e && e.status === 409 && e.data ? e.data.state : null;
           if (!theirs) return false;
+          /* Written meanwhile by a newer page: merging it here would drop what
+             this page does not know. `base` stays what this page's answers
+             are counted from, so the new page can merge them. */
+          if (newerThanMe(theirs)) { driver.newer = true; return "newer"; }
           next = merge(base, next, theirs);
           base = snap(theirs); rev = e.data.rev;
           merged = true;
@@ -264,8 +315,54 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null } = 
       }
       return false;
     },
+    /** Keep `value` on the device until the server confirms it: with the base
+        it is counted from, in this page's format (`normalize`, the program's
+        migrate), so that base and progress are always alike. */
+    keep(key, value) {
+      if (!unsaved || newerCopy(key)) return;
+      unsaved.keep(key, { state: snap(value), base: base == null ? null : normalize(snap(base)), rev });
+    },
+    /** The server has it all: the copy on the device goes. */
+    forget(key) { if (unsaved && !newerCopy(key)) unsaved.clear(key); },
     async remove() { /* progress is never deleted from the server by the app */ },
   };
+  return driver;
+}
+
+/**
+ * The unsaved copy of an earlier visit (storage/unsaved.js), put together with
+ * what the server holds now (#157) — through the ordinary three-way merge,
+ * never by overwriting either:
+ *
+ *   - no copy                      → the server's state
+ *   - a copy newer than this page  → the server's state; the copy is left for
+ *                                     a page that can read it
+ *   - nothing on the server        → the copy
+ *   - otherwise                    → merge(base, copy, server): this device's
+ *                                     answers since base, added to what the
+ *                                     server holds now — also when the server
+ *                                     has not moved, since the copy may be
+ *                                     from an older page that lacked a slice
+ *
+ * `migrate` brings base and copy into this page's format first; they were
+ * made by one page, so they are alike. A copy kept without its base (a full
+ * device) is taken as it is if the server has not moved, and otherwise
+ * counted against the server's state: this device's numbers win.
+ *
+ * @returns {{ state: object|null, from: "none"|"newer"|"same"|"merged" }}
+ */
+export function recoverUnsaved(kept, remote, remoteRev, { merge = mergeStates, migrate = migrateState,
+  version = STATE_VERSION } = {}) {
+  if (!kept || !kept.state) return { state: remote, from: "none" };
+  if (typeof kept.state.v === "number" && kept.state.v > version) return { state: remote, from: "newer" };
+  if (!remote) return { state: migrate(kept.state), from: "same" };
+  /* With its base, always the merge: even when the server has not moved, the
+     copy may come from an older page that did not know every slice, and the
+     merge keeps what only the server's copy has. */
+  if (kept.base) return { state: merge(migrate(kept.base), migrate(kept.state), remote), from: "merged" };
+  if (kept.rev != null && kept.rev === remoteRev && kept.state.v === remote.v)
+    return { state: migrate(kept.state), from: "same" };
+  return { state: merge(remote, migrate(kept.state), remote), from: "merged" };
 }
 
 /**
