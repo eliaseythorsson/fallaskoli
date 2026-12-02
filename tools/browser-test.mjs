@@ -2678,11 +2678,14 @@ await page.setViewport({ width: 1100, height: 900 });
          first meeting: once, on the streak's own card, and the type is met
          afterwards. The rule card before it does not count as a meeting. */
       const exType = await page.evaluate(() => { const A = window.FALLASKOLI;
-        const id = A.streak.queue[0].task.typeId; if (A.S.seenTypes) delete A.S.seenTypes[id]; return id; });
+        /* met per type, or per kind (#146): "typeId" or "typeId:kind" */
+        const id = A.streak.queue[0].task.typeId;
+        for (const k of Object.keys(A.S.seenTypes || {})) if (k === id || k.startsWith(id + ":")) delete A.S.seenTypes[k];
+        return id; });
       await tap("#streakbegin");
       const ex = await page.evaluate(() => { const A = window.FALLASKOLI;
         return { n: document.querySelectorAll("#task .workedex").length, streak: !!A.cur.streak,
-          typeId: A.cur.typeId, met: !!(A.S.seenTypes && A.S.seenTypes[A.cur.typeId]),
+          typeId: A.cur.typeId, met: Object.keys(A.S.seenTypes || {}).some((k) => k === A.cur.typeId || k.startsWith(A.cur.typeId + ":")),
           bar: (document.querySelector("#runbar .streakrun .runcount") || {}).textContent || "" }; });
       ok(ex.typeId === exType && ex.streak && ex.n === (EXAMPLE_TYPES.has(exType) ? 1 : 0) && ex.met === EXAMPLE_TYPES.has(exType)
         && ex.bar.trim() === "1/3",

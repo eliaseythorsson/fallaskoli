@@ -300,11 +300,51 @@ export const EXAMPLES = {
     how: "Hvað er hægt að lesa? Aðeins *blaðið* passar við sögnina *les*.",
     forms: ["blað|hk|ÞFETgr=blaðið", "skór|kk|ÞFETgr=skóinn", "stóll|kk|ÞFETgr=stólinn"],
   },
+  /* Issue #146: Orðmyndun asks five kinds, and the andheiti example did not
+     show how to make a doer of a verb. One example per kind (the question's
+     `kind`, tasks/ordaford.js). The words are not ones the kind's own
+     questions ask (*þjálfari*, *sýning*, *skoðun* and *feimni* are not in
+     their lists), so an example does not answer a real question; the
+     adverbs are every *-legur* in the lexicon, so *vinalega* can be one.
+     *sendandi* and *feimni* are not in the lexicon and are not listed in
+     `forms`; both are BÍN's nominative singular. */
   or_myndun: {
     q: "Skrifaðu andheiti orðsins *heppinn*.",
     a: "óheppinn",
     how: "Forskeytið *ó-* snýr merkingunni við: *heppinn, óheppinn*.",
     forms: ["heppinn|lo|FSB-KK-NFET=heppinn", "óheppinn|lo|FSB-KK-NFET=óheppinn"],
+    byKind: {
+      neg: {
+        q: "Skrifaðu andheiti orðsins *heppinn*.",
+        a: "óheppinn",
+        how: "Forskeytið *ó-* snýr merkingunni við: *heppinn, óheppinn*.",
+        forms: ["heppinn|lo|FSB-KK-NFET=heppinn", "óheppinn|lo|FSB-KK-NFET=óheppinn"],
+      },
+      agent: {
+        q: "Sá sem *þjálfar* er ___ (nafnorð).",
+        a: "þjálfari",
+        how: "Viðskeytið *-ari* myndar nafnorð um þann sem gerir eitthvað: *þjálfa – þjálfari*. Sumar sagnir taka *-andi* í staðinn: *senda – sendandi*.",
+        forms: ["þjálfa|so|GM-FH-NT-3P-ET=þjálfar", "þjálfari|kk|NFET=þjálfari"],
+      },
+      ing: {
+        q: "Myndaðu nafnorð af sögninni *sýna*.",
+        a: "sýning",
+        how: "Viðskeytin *-ing* og *-un* mynda nafnorð af sögnum. Taktu *-a* af sögninni og bættu viðskeytinu við: *sýna – sýning*, *skoða – skoðun*.",
+        forms: ["sýning|kvk|NFET=sýning", "skoðun|kvk|NFET=skoðun"],
+      },
+      lega: {
+        q: "Myndaðu **atviksorð** af lýsingarorðinu *vinalegur*.",
+        a: "vinalega",
+        how: "Taktu *-ur* af lýsingarorðinu og settu *-a* í staðinn: *vinalegur – vinalega*. Atviksorðið segir hvernig eitthvað er gert: *Hún brosti vinalega.*",
+        forms: ["vinalegur|lo|FSB-KK-NFET=vinalegur", "vinalega|ao|OBEYGJANLEGT=vinalega"],
+      },
+      ni: {
+        q: "Myndaðu **nafnorð** af lýsingarorðinu *feiminn*.",
+        a: "feimni",
+        how: "Taktu *-inn* af lýsingarorðinu og settu *-ni* í staðinn: *feiminn – feimni*. Nafnorðið er heiti eiginleikans: sá sem er feiminn finnur fyrir feimni.",
+        forms: ["feiminn|lo|FSB-KK-NFET=feiminn"],
+      },
+    },
   },
   /* The word is not one a pupil can have in learning (*hestur* is not on
      LÍNO-2), so the example never gives a real question away. */
@@ -506,6 +546,13 @@ export const EXAMPLES = {
     forms: ["hundur|kk|NFETgr=hundurinn", "hundur|kk|ÞFETgr=hundinn", "köttur|kk|NFETgr=kötturinn",
       "köttur|kk|ÞGFETgr=kettinum", "bíta|so|GM-FH-ÞT-3P-ET=beit"],
     byKind: {
+      þolmynd: {
+        q: "*Hundurinn var bitinn af kettinum.* Hver beit?",
+        a: "Kötturinn",
+        how: "*var bitinn* er þolmynd. Þá er frumlagið, *Hundurinn*, sá sem varð fyrir því. Sá sem gerði það stendur á eftir *af*: *af kettinum*. Í germynd: *Kötturinn beit hundinn.*",
+        forms: ["hundur|kk|NFETgr=hundurinn", "hundur|kk|ÞFETgr=hundinn", "köttur|kk|NFETgr=kötturinn",
+          "köttur|kk|ÞGFETgr=kettinum", "bíta|so|GM-FH-ÞT-3P-ET=beit"],
+      },
       tilvísun: {
         q: "*Strákurinn sem hundurinn elti datt.* Hver datt?",
         a: "Strákurinn",

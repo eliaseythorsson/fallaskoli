@@ -2,8 +2,14 @@
 
    The first time a pupil meets a type of question, its card opens with one
    example done for them (content/examples.js). `S.seenTypes` is
-   { typeId: day } — the day the type was first shown. It only ever grows: a
+   { key: day } — the day the type was first shown. It only ever grows: a
    type met on either device is met (core/merge.js), on the earlier day.
+
+   A type whose examples come per kind (`byKind`: umritun, Orðmyndun …) is
+   met per kind, under "typeId:kind" (issue #146): a pupil who has met the
+   andheiti questions of Orðmyndun still gets the doer example the first
+   time "Sá sem *kaupir* er ___" comes. Every other type is met once, under
+   its id. `seenKey` says which.
 
    Who sees one: anybody meeting a type for the first time, including a pupil
    with progress from before this existed (they meet each example once).
@@ -30,39 +36,56 @@ export function exampleFor(typeId, kind = null) {
   return (kind && ex.byKind && ex.byKind[kind]) || ex;
 }
 
-/** Has this pupil met this type before? */
-export const hasSeenType = (S, typeId) => !!(S && isObj(S.seenTypes) && S.seenTypes[typeId]);
+/** The key a question is met under: "typeId:kind" when the type has an
+    example of that kind of its own, else the type's id. */
+export function seenKey(typeId, kind = null) {
+  const ex = (KNOWN.has(typeId) && EXAMPLES[typeId]) || null;
+  return kind && ex && ex.byKind && ex.byKind[kind] ? `${typeId}:${kind}` : typeId;
+}
+
+/** Has this pupil met this type (this kind of it) before? */
+export const hasSeenType = (S, typeId, kind = null) =>
+  !!(S && isObj(S.seenTypes) && S.seenTypes[seenKey(typeId, kind)]);
 
 /**
  * Should this question open with its worked example? Only for a type with an
- * example that this pupil has not met, and never in a duel.
+ * example that this pupil has not met — of this kind, for a type whose
+ * examples come per kind — and never in a duel.
  */
 export function firstMeeting(S, task) {
   if (!task || task.duel) return null;
   const id = task.typeId;
-  if (!id || hasSeenType(S, id)) return null;
-  return exampleFor(id, task.kind || null);
+  const kind = task.kind || null;
+  if (!id || hasSeenType(S, id, kind)) return null;
+  return exampleFor(id, kind);
 }
 
-/** Write down that the pupil has met this type (today). True if it is new. */
-export function markTypeSeen(S, typeId, day) {
+/** Write down that the pupil has met this type, or this kind of it (today).
+    True if it is new. */
+export function markTypeSeen(S, typeId, day, kind = null) {
   if (!S || !KNOWN.has(typeId) || !DAY.test(String(day))) return false;
   const seen = isObj(S.seenTypes) ? S.seenTypes : (S.seenTypes = {});
-  if (seen[typeId]) return false;
-  seen[typeId] = day;
+  const key = seenKey(typeId, kind);
+  if (seen[key]) return false;
+  seen[key] = day;
   return true;
 }
 
-/** `S.seenTypes` as it may be trusted: known types, one day each. Bounded by
-    the number of question types. Used by `migrate` and the server's guard. */
+/* Every key a pupil can have met: each type, and each kind with an example
+   of its own. Bounded by the examples. */
+const SEEN_KEYS = TYPE_IDS.flatMap((id) => [id,
+  ...Object.keys((EXAMPLES[id] && EXAMPLES[id].byKind) || {}).map((k) => `${id}:${k}`)]);
+
+/** `S.seenTypes` as it may be trusted: known types and kinds, one day each.
+    Used by `migrate` and the server's guard. */
 export function cleanSeenTypes(raw) {
   const out = {};
   if (!isObj(raw)) return out;
-  for (const id of TYPE_IDS) if (typeof raw[id] === "string" && DAY.test(raw[id])) out[id] = raw[id];
+  for (const key of SEEN_KEYS) if (typeof raw[key] === "string" && DAY.test(raw[key])) out[key] = raw[key];
   return out;
 }
 
-/** Two devices: the union, each type on the earlier day. */
+/** Two devices: the union, each type (or kind) on the earlier day. */
 export function mergeSeenTypes(local, remote) {
   const L = cleanSeenTypes(local), R = cleanSeenTypes(remote);
   const out = { ...R };
@@ -71,7 +94,7 @@ export function mergeSeenTypes(local, remote) {
 }
 
 /* ---------- the slice (issue #50) -------------------------------------------
- * `S.seenTypes`, the question types met, { typeId: day } (item 41), as a slice of the saved state (core/slices.js): moved here from
+ * `S.seenTypes`, the question types (and kinds, #146) met, { key: day } (item 41), as a slice of the saved state (core/slices.js): moved here from
  * core/state.js `migrate`, core/merge.js `mergeStates` and server/guard.mjs
  * `cleanState`, unchanged. */
 
@@ -82,7 +105,7 @@ export const seenTypesSlice = {
   migrate: (raw) => cleanSeenTypes(raw),
   /* Met on either device is met, on the earlier day. */
   merge: (base, local, remote) => mergeSeenTypes(local, remote),
-  /* Known types only, one day each, not after tomorrow. */
+  /* Known types and kinds only, one day each, not after tomorrow. */
   clean: (value, { limit }) => Object.fromEntries(Object.entries(cleanSeenTypes(value))
     .filter(([, d]) => d <= limit)),
   ownText: false,

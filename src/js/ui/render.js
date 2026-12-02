@@ -65,7 +65,7 @@ function showExample(app) {
   if (!examples.has(t)) {
     const ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
     examples.set(t, ex);
-    if (ex) markTypeSeen(app.S, t.typeId, todayKey());
+    if (ex) markTypeSeen(app.S, t.typeId, todayKey(), t.kind || null);
     /* Item 17: a card that opens with its worked example is a first meeting,
        answered with a model beside it — not a measure of how hard the type
        is, so it is not offered to the count (app.js `noteAnswer`). */

@@ -362,7 +362,9 @@ export function ordFormation(lex, view, rng) {
      question is filed under and shown with. */
   const entry = x.lexTo === false ? x.from : x.to;
   return built({
-    type: "gap", skill: "ordaford", mode: "free", s: null, i: -1, prompt: text[0],
+    /* `kind` chooses the worked example (core/examples.js, issue #146): an
+       andheiti example does not show how to make a doer of a verb. */
+    type: "gap", skill: "ordaford", mode: "free", kind, s: null, i: -1, prompt: text[0],
     cue: null, answers, m: null, paradigm: null,
     title: "Orðmyndun", hint: null, tip: text[1],
     why: `${text[2]}${entry.d ? ` *${entry.o}*: ${entry.d}` : ""}`

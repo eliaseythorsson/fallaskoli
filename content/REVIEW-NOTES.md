@@ -244,6 +244,18 @@ sögunnar), svo að merkingin ein á að skera úr. Þetta ætti að skoða sér
   hvers vísar fornafnið? Smelltu á orðið.*, svarið *„honum“ vísar til: Gunnar*
   og reglan *Til hvers vísar fornafnið?* í `src/js/core/diagnosis.js`.
 
+## Orðmyndun: eitt sýnidæmi við hverja gerð spurningar (#146)
+Leita: `Sá sem *þjálfar* er`, `af sögninni *sýna*`, `lýsingarorðinu *vinalegur*`, `lýsingarorðinu *feiminn*`
+Úr: feat/146-worked-examples (#146)
+
+Fjögur ný sýnidæmi í `src/js/content/examples.js`, eitt við hverja gerð
+orðmyndunar (andheitisdæmið með *heppinn* er óbreytt): *þjálfa – þjálfari*
+(og *senda – sendandi*), *sýna – sýning* (og *skoða – skoðun*), *vinalegur –
+vinalega* með setningunni *Hún brosti vinalega.*, og *feiminn – feimni* með
+*Nafnorðið er heiti eiginleikans: sá sem er feiminn finnur fyrir feimni.* Eru
+dæmin og skýringarnar eðlilegar og auðskildar? Er „Taktu *-a* af sögninni og
+bættu viðskeytinu við“ nógu nákvæmt?
+
 # Utan síðunnar
 
 Texti sem er ekki á yfirlitssíðunni. Skráin er nefnd við hvert atriði.

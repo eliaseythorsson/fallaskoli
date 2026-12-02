@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Sýnidæmi við hverja gerð spurningar; Orðmyndun lagfærð (#146)
+- **Orðmyndun opnar með dæmi af sömu gerð og spurningin.** Áður kom andheitisdæmið (*heppinn – óheppinn*)
+  á undan hverri fyrstu spurningu, líka „Sá sem *kaupir* er ___“. Nú segir hver spurning hvaða gerð hún er
+  og hver gerð á sitt dæmi: *þjálfa – þjálfari*, *sýna – sýning*, *vinalegur – vinalega* og
+  *feiminn – feimni*; andheitisdæmið er óbreytt. Nýju dæmin eru í `content/REVIEW-NOTES.md` til yfirlestrar.
+- **Það sem nemandinn hefur séð er skráð eftir gerð** hjá spurningagerðum sem hafa dæmi fyrir hverja gerð
+  (Orðmyndun, Umritun, Sameina og skipta, Hver gerði hvað?), undir `tegund:gerð` í `seenTypes`. Nemandi
+  sem hefur séð eina gerð fær samt dæmið þegar önnur gerð kemur í fyrsta sinn. Skráin sameinast milli tækja
+  (fyrri dagurinn gildir) og þjónninn tekur aðeins við þekktum gerðum.
+- **Nýtt próf** smíðar allar spurningagerðir á öllum þyngdum og bregst ef gerð sem þær spyrja um á ekki
+  sitt eigið dæmi. Gerðir sem enn vantar eru á lista (`KNOWN_GAPS` í `tests/examples.test.js`), sem #149 tæmir.
+
 ### Villur þjónsins sjást í `fly logs`, án persónuupplýsinga (#161)
 - **Ein JSON-lína á hverja villu:** tími, leiðarmynstur (ekki slóðin sjálf), staða, heiti villunnar,
   skilaboð, staflarakning og stutt beiðnaauðkenni, sem fer líka til vafrans í hausnum `X-Request-Id`.
