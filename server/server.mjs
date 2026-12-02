@@ -2082,7 +2082,7 @@ export function createApp({
    * GET /admin/classifier/samples.json, DELETE /admin/classifier/samples. */
   const calibration = createCalibration({
     store, env, lex, cellMarks: Object.values(DATA.lex.orders || {}).flat(),
-    audit, groupOf, consentOk,
+    audit, groupOf, consentOk, log,
   });
   calibration.routes({ on, json, readBody, needUser, needAdmin, needTeacher, sendFile });
 

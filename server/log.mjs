@@ -22,10 +22,17 @@ export const requestId = () => crypto.randomBytes(6).toString("base64url");
 
 /* Two ways a message can carry what it must not: a file error names the file,
    and a pupil's progress file is `states/<user id>.json` (server/store.mjs);
-   and JSON.parse quotes the start of what it could not read. Both are cut out. */
+   and JSON.parse quotes the text it could not read (a damaged users.json or
+   progress file reaches here through store.readJSON). Node 22's shapes:
+     Unexpected token 'G', "{"nickname": Gunna}" is not valid JSON
+     Unexpected token 'X', ..."tir","b": Xyz, "c":""... is not valid JSON
+   so everything from "Unexpected token" to the LAST "is not valid JSON" goes,
+   quotes and all (greedy: the text itself may contain those words). Its other messages ("Unterminated string in JSON at position 18",
+   "Expected ':' after property name…", "Unexpected end of JSON input") give
+   a position, never text (tests/server-log.test.js holds each). */
 export const scrub = (s) => String(s)
   .replace(/(states[\\/])[^\s'"\\/]+/g, "$1…")
-  .replace(/"(?:[^"\\]|\\.)*" is not valid JSON/g, "… is not valid JSON");
+  .replace(/Unexpected token [\s\S]* is not valid JSON/g, "Unexpected token … is not valid JSON");
 
 /** What is logged about an error: its kind, its message and where it was thrown. */
 export function errorFields(e) {
@@ -46,9 +53,6 @@ export function createLog({ write = null, now = () => new Date() } = {}) {
     (loud ? process.stderr : process.stdout).write(line + "\n");
   };
 }
-
-/** Logs nothing: the default where a log is optional (the Greynir plug in tests). */
-export const quiet = () => {};
 
 /**
  * An unhandled rejection or an uncaught exception leaves the process in a

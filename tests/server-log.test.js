@@ -85,17 +85,35 @@ test("a thrown handler is one JSON line with the request id, and no personal dat
     assert.ok(!(field in e), `the log line has the state field ${field}`);
 });
 
-test("an error message cannot carry a user id through a file name, nor a piece of JSON", () => {
-  const got = [];
-  const log = createLog({ write: (l) => got.push(l) });
+test("an error message cannot carry a user id through a file name", () => {
   const enoent = new Error("ENOENT: no such file or directory, open '/data/states/u_8f3k2.json'");
-  let bad;
-  try { JSON.parse('{"nickname":"Sérstakt-gælunafn"'); } catch (e) { bad = e; }
-  log("error", errorFields(enoent));
-  log("error", errorFields(bad));
-  assert.ok(!got[0].includes("u_8f3k2"), got[0]);
-  assert.match(got[0], /states\//);
-  assert.ok(!got[1].includes("gælunafn"), got[1]);
+  const f = errorFields(enoent);
+  assert.ok(!JSON.stringify(f).includes("u_8f3k2"), JSON.stringify(f));
+  assert.match(f.message, /states\//);
+});
+
+test("no JSON.parse message carries the text it could not read", () => {
+  const long = '{"a":"' + "x".repeat(60) + 'Gunnudottir","b": Leyndo, "c":"' + "y".repeat(60) + '"}';
+  const inputs = [
+    '{"nickname": Gunna}',                 // Unexpected token 'G', "{"nickname": Gunna}" is not valid JSON
+    long,                                  // V8 shortens it: ..."…Leyndo…"... is not valid JSON
+    '"Gunna',                              // Unterminated string in JSON at position …
+    '{"nickname" "Gunna"}',                // Expected ':' after property name in JSON at position …
+    '{"Gunna":1,}',                        // Expected double-quoted property name …
+    '{"n":"Gu\u0001nna"}',                 // Bad control character in string literal …
+    '{"n":"Gunna"} Leyndo',                // Unexpected non-whitespace character after JSON …
+    '{"n":"Gunna", "m": Leyndo is not valid JSON}', // the text names the words the scrub looks for
+  ];
+  let snippets = 0;
+  for (const input of inputs) {
+    let err;
+    try { JSON.parse(input); } catch (e) { err = e; }
+    assert.ok(err, "parsed: " + input);
+    if (/Gunna|Leyndo/.test(err.message)) snippets++;
+    const line = JSON.stringify(errorFields(err));
+    assert.ok(!/Gunna|Leyndo|nickname/.test(line), `the input reached the log: ${line}`);
+  }
+  assert.ok(snippets >= 3, "the inputs no longer make V8 quote them; this test proves nothing");
 });
 
 test("5xx answers are counted on /admin/health, not on /health", async () => {
@@ -138,7 +156,10 @@ test("an unhandled rejection is logged, then the process exits non-zero", () => 
 
 test("no console call in the server prints a URL, a body or a username", async () => {
   /* The request loop used to print req.url on a 500 (#170): an OAuth code, an
-     invitation code or a user id could reach the log that way. */
+     invitation code or a user id could reach the log that way. A tripwire, not
+     a proof: it reads the source with a regular expression, so it sees only
+     single-statement calls in server.mjs and only these names. The tests
+     above, which read the lines a failure really writes, are the check. */
   const src = await fs.readFile(new URL("../server/server.mjs", import.meta.url), "utf8");
   for (const m of src.matchAll(/console\.(log|error|warn)\(([^;]*)\);/g)) {
     assert.ok(!/req\.url|username|body|nickname|\.name\b/.test(m[2]),

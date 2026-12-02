@@ -152,5 +152,8 @@ Each line is a short record in braces. The part after `"evt":` says what it is:
 | `greynir` | The writing check's helper started, became ready (`ms` = how long it took), was stopped after a slow text, or crashed. |
 
 How many errors there have been since the last start is on `/admin/health`
-(`errors5xx`), when you are logged in as administrator. When you ask Claude
+(`errors5xx`), when you are logged in as administrator. It counts every answer
+the server could not give, including the writing check's "too many at once,
+try again" (busy) and "took too long" answers: a few of those on a busy
+afternoon are normal; a number that keeps climbing on a quiet day is not. When you ask Claude
 about an error, paste the whole line: it holds nothing private.

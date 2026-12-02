@@ -70,6 +70,7 @@ import { utcDay as dayOf } from "../src/js/core/calendar.js";
 import { SAMPLE, cleanSample, agreement } from "../src/js/core/classifiercheck.js";
 import { TASKS } from "../src/js/tasks/registry.js";
 import { CALIBRATION_NOTICE } from "./privacy.mjs";
+import { createLog, errorFields } from "./log.mjs";
 
 const OFF = new Set(["0", "off", "false", "nei", "no"]);
 
@@ -117,7 +118,7 @@ const add = (map, key, ok) => {
  *   random     for the sample; a test passes its own
  */
 export function createCalibration({ store, env = process.env, lex, cellMarks, audit, groupOf, consentOk,
-  random = Math.random }) {
+  random = Math.random, log = createLog() }) {
   const cfg = calibrationConfig(env);
   const typeIds = new Set(TASKS.map((t) => t.id));
   const marks = new Set(cellMarks);
@@ -332,7 +333,7 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
     on("GET", "/calibration", async (req, res) => {
       const u = await needUser(req, res);
       if (!u) return;
-      await run().catch((e) => console.error("kvörðun:", e.message));
+      await run().catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
       return json(res, 200, {
         on: cfg.on, table: await table(),
         collect: counted(u), samples: await sampled(u),
