@@ -127,7 +127,7 @@ test("reader: the text is written to no file and no log, on every path", async (
   }
   assert.ok(!said.some((s) => s.includes("LEYNDARTEXTI")), "the text reached a log");
   /* And no file: the reader and its plugs import nothing that writes one, and log nothing. */
-  for (const f of ["server/reader.mjs", "server/reader-greynir.mjs", "server/reader-fake.mjs"]) {
+  for (const f of ["server/reader.mjs", "server/reader-greynir.mjs", "server/greynir-veto.mjs", "server/reader-fake.mjs"]) {
     const src = fs.readFileSync(path.join(ROOT, f), "utf8");
     assert.ok(!/from\s+["'](node:)?fs(\/promises)?["']/.test(src), `${f} imports fs`);
     assert.ok(!/\bconsole\./.test(src), `${f} logs`);

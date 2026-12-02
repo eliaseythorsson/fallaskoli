@@ -1,7 +1,8 @@
 /* A stand-in for server/greynir_worker.py in tests (tests/writing.test.js):
    the same line protocol, no Python. Remarks on the word "skólan"; a text
    containing "SOFÐU" is never answered (the timeout), "HRUNDU" kills the
-   worker (a crash). Run with node, as FALLASKOLI_WRITING_PYTHON=node. */
+   worker (a crash). "hestana" gets the remark the real worker makes on
+   *Ég sá hestana*, facts and all, which the veto drops (#134). Run with node, as FALLASKOLI_WRITING_PYTHON=node. */
 import readline from "node:readline";
 
 process.stdout.write(JSON.stringify({ ready: true }) + "\n");
@@ -19,6 +20,10 @@ rl.on("line", (line) => {
       msg: "Stafsetningarvilla: 'skólan' -> 'skólann'", detail: null, suggest: "skólann" });
     at = text.indexOf("skólan", at + 1);
   }
+  const h = text.indexOf("hestana");
+  if (h >= 0) annotations.push({ start: h, end: h + 7, quote: "hestana", code: "N4NN-END",
+    msg: "Stafsetningarvilla: 'hestana' -> 'hestanna'", detail: null, suggest: "hestanna",
+    facts: { word: "hestana", forms: ["hestur|ÞFFTgr"], suggest: ["hestur"], known: true, parsed: "hestur", ngram: [0, 0] } });
   annotations.push({ start: 9999, end: 10000, code: "X", msg: "utan textans" });
   process.stdout.write(JSON.stringify({ id: req.id, sentences: text.split(". ").length, annotations }) + "\n");
 });
