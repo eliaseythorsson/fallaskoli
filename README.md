@@ -44,7 +44,7 @@ You need Node 20+ (CI uses 22) and Python 3.10+. The grammar libraries ship whee
 
 ```sh
 npm ci
-node --test tests/*.test.js   # unit tests
+npm test                      # unit tests, the quick run (npm run test:all: every test, as CI)
 npm run typecheck             # tsc over the // @ts-check modules
 node tools/build.mjs          # → dist/fallaskoli-v<version>.html and dist/web/
 ./scripts/build.sh                    # everything: data from BÍN and Greynir, tests, bundle, browser checks

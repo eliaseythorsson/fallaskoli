@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Fljótlegri prófakeyrsla: `npm test` og `npm run test:all` (#160)
+- **`npm test` er nú fljótlega keyrslan** fyrir hverja PR-beiðni: hún sleppir 54 prófum sem eru merkt
+  `slow()` (`tests/slow.js`): yfirferðum yfir heila banka og tölfræði yfir þúsundir spurninga, hvert 2 s
+  eða meira. Á tveggja kjarna vél, sem annað var keyrt á um leið: um 4 mín. í stað 14 (öll
+  1.998 prófin í `npm run test:all`: tæpar 7 mín., því tvær skrár eru keyrðar samtímis).
+- **`npm run test:all`** keyrir öll prófin. CI, `deploy.yml`, `release.yml` og `./scripts/build.sh` keyra
+  áfram `node --test tests/*.test.js`, þar sem engu er sleppt; `tests/quick-run.test.js` gætir þess.
+- `tools/test.mjs` keyrir að minnsta kosti tvær prófaskrár samtímis og nefnir eftir fljótlega keyrslu
+  hvert ómerkt próf sem tók 5 s eða meira.
+- **Álagsprófið** (`tools/load-test.mjs`) beið allt að 45 s eftir kennara sem átti ekkert eftir;
+  `tests/load-test.test.js` tekur nú um 8 s í stað 32.
+- Réttar tölur um fjölda prófa og tíma í `CLAUDE.md` og `docs/BUILDING.md`.
+
 ### Kynningin bendir á alla flipana (#148)
 - **Einn bendill á hvern flipa, í sömu röð og fliparnir:** Færnikort, Æfa, Lesefni, Merki og framvinda,
   Skólastofan og Stillingar. Hver bendill er dreginn utan um flipann sjálfan og hlutinn hans er opinn á bak
