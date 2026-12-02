@@ -1544,14 +1544,21 @@ async function closeWindows(page) {
   if (!haveGC) {
     console.log("  (item 46: reynir-correct is not installed here — the read-over round trip was not run)");
   } else {
-    await P.page.type("#wr-text", "Mér langar að fara í sund. Ég á hund. Hann heitir Snati.");
+    /* An emoji before the remark, and "Mér" twice: the mark must be the
+       second one, in UTF-16 units as the browser counts (#171). */
+    const wtext = "Ég á hund 🐶. Mér finnst gaman. Mér langar að fara í sund.";
+    await P.page.type("#wr-text", wtext);
     await P.page.click("#wr-check");
     await P.page.waitForSelector(".wrnote mark", { timeout: 90000 })
       .catch(() => ok(false, "item 46: no remark came back from GreynirCorrect"));
     const mark = await P.page.$eval(".wrnote mark", (e) => e.textContent).catch(() => null);
     ok(mark === "Mér", `item 46: GreynirCorrect should mark "Mér" (langa takes the accusative): ${mark}`);
+    const quote = await P.page.$eval(".wrnote .wrquote", (e) => e.textContent).catch(() => null);
+    ok(quote === "Mér langar að fara í sund.", `#171: the remark is shown in the wrong sentence: ${quote}`);
     await P.page.click("#wr-fix");
     await P.page.keyboard.type("Mig");
+    const fixed = await P.page.$eval("#wr-text", (e) => e.value);
+    ok(fixed === wtext.replace("Mér langar", "Mig langar"), `#171: "Laga í textanum" selected the wrong stretch: ${fixed}`);
     await P.page.waitForFunction(() => /lagaðir 1/.test(document.getElementById("wr-notes").innerText), { timeout: 5000 })
       .catch(() => ok(false, "item 46: fixing the remark was not noticed"));
     ok((await app.store.writing()).length === 0, "item 46: a text was stored with keeping off");
