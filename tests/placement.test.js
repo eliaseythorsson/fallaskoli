@@ -37,6 +37,7 @@ import { simulatePlacement, meanLevel } from "../tools/sim/placement.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { TEXT, PLACEMENT_TOPIC } from "../src/js/ui/tour.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const T0 = 1_800_000_000_000;
@@ -349,7 +350,7 @@ const cohort = (ability, yearSaid) =>
   Array.from({ length: PUPILS }, (_, s) => simulatePlacement({ ability, seed: 4000 + 7919 * s, year: yearSaid, now: T0 }));
 
 for (const said of [8, null]) {
-  test(`a weak, a middle and a strong pupil are placed at clearly different levels (${said ? said + ". bekkur" : "no year said"})`, () => {
+  test(`a weak, a middle and a strong pupil are placed at clearly different levels (${said ? said + ". bekkur" : "no year said"})`, slow(), () => {
     const runs = Object.fromEntries(Object.entries(ABILITY).map(([k, a]) => [k, cohort(a, said)]));
     const lvl = Object.fromEntries(Object.entries(runs).map(([k, rs]) => [k, mean(rs.map(meanLevel))]));
     const gen = Object.fromEntries(Object.entries(runs).map(([k, rs]) => [k, mean(rs.map((r) => r.result.general))]));
@@ -460,7 +461,7 @@ test("the suggestion stays under the administrator's ceiling, and with nothing t
   assert.equal(suggestYear(none, { chosen: 9 }), 9);
 });
 
-test("simulated: the weak pupil is kept at the year they said; the strong one is sometimes offered the next, never two up", () => {
+test("simulated: the weak pupil is kept at the year they said; the strong one is sometimes offered the next, never two up", slow(), () => {
   const weak = cohort(ABILITY.weak, 8), strong = cohort(ABILITY.strong, 8);
   /* A pupil who gets half right would need ten of thirteen by luck. */
   const lucky = weak.filter((r) => r.suggested !== 8).length;

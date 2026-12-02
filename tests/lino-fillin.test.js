@@ -32,6 +32,7 @@ import * as F from "../tools/lino-frames/fillin-lib.mjs";
 import { collect, queueNote, fillinNote, attachNotes } from "../tools/review.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
+import { slow } from "./slow.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const FX = path.join(root, "tools/lino-frames/fixtures/fillin");
@@ -207,7 +208,7 @@ test("parse_check.py, a written sentence: the recording is what the build's chec
 
 /* ---------- the command, with recorded answers ----------------------------------------------- */
 
-test("fillin.mjs --fake --parsed: the batch folder, every survivor in the queue, the counts, and no call", () => {
+test("fillin.mjs --fake --parsed: the batch folder, every survivor in the queue, the counts, and no call", slow(), () => {
   const out = path.join(tmp(), "b");
   const r = fakeRun(out);
   assert.equal(r.status, 0, r.stderr);
@@ -272,7 +273,7 @@ function judgedBatch(verdict) {
   return { out, to };
 }
 
-test("fillin-accept.mjs: nothing is decided until every line has já or nei; a fake batch never reaches content", () => {
+test("fillin-accept.mjs: nothing is decided until every line has já or nei; a fake batch never reaches content", slow(), () => {
   const out = path.join(tmp(), "b");
   assert.equal(fakeRun(out).status, 0);
   judgeQueue(path.join(out, "yfirferd.tsv"), (l) => (l.includes("Svefn") ? "kannski" : l.includes("hluti") ? "já" : ""));
@@ -292,7 +293,7 @@ test("fillin-accept.mjs: nothing is decided until every line has já or nei; a f
   assert.equal(cli("fillin-accept.mjs", "--batch", o2, "--by", "prófun", "--to", to, "--dry-run").status, 0);
 });
 
-test("fillin-accept.mjs: the yes sentences are appended in lines the build's reader takes, once; the counts after", () => {
+test("fillin-accept.mjs: the yes sentences are appended in lines the build's reader takes, once; the counts after", slow(), () => {
   const { out, to } = judgedBatch((l) => (l.includes("heldur brosti") ? "nei" : "já"));
   const r = cli("fillin-accept.mjs", "--batch", out, "--by", "eigandi, 28.11.2026", "--to", to);
   /* one nei in ten is 10%, over the 5% threshold: the yes ones go in, and the batch says redo */
@@ -333,7 +334,7 @@ test("fillin-accept.mjs: the yes sentences are appended in lines the build's rea
   assert.equal(readFileSync(to, "utf8").length, read("content/setningar/setningar.tsv").length + added.length);
 });
 
-test("fillin-accept.mjs: all yes passes; a sentence edited in the queue is refused", () => {
+test("fillin-accept.mjs: all yes passes; a sentence edited in the queue is refused", slow(), () => {
   const { out, to } = judgedBatch(() => "já");
   const r = cli("fillin-accept.mjs", "--batch", out, "--by", "eigandi", "--to", to);
   assert.equal(r.status, 0, r.stderr);

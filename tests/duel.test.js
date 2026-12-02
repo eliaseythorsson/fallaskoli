@@ -24,6 +24,7 @@ import { createApp } from "../server/server.mjs";
 import { cleanState } from "../server/guard.mjs";
 import { mergeStates } from "../src/js/core/merge.js";
 import { rightResponse, wrongResponse } from "./helpers.js";
+import { slow } from "./slow.js";
 
 const H = 3600000;
 const deps = { nextTask, buildTask, makeView, applyEffects, blankState, newSession, createPolicy };
@@ -189,7 +190,7 @@ test("every word and sentence belongs to one player in a duel, about half each, 
   assert.equal(halfOf(1, keys[0]), halfOf(1, keys[0]));
 });
 
-test("item 63: the two players get different questions of the same types, levels and cells", () => {
+test("item 63: the two players get different questions of the same types, levels and cells", slow(), () => {
   /* Every topic, at a beginner's level and a strong pupil's. Each line of
      each player's duel is held against the plan. */
   let lines = 0, exact = 0, near = 0, typeOnly = 0, overlap = 0, safe = 0;
@@ -263,7 +264,7 @@ test("item 63: a line that cannot be had exactly takes the same kind of cell", (
   assert.equal(new Set(kinds).size, kinds.length, "six kinds of cell, six families");
 });
 
-test("item 63: where the same cell means the same answer, the two players' cells are their own", () => {
+test("item 63: where the same cell means the same answer, the two players' cells are their own", slow(), () => {
   /* Measured, type by type, at a beginner's level and a middling one. Take
      two DIFFERENT questions of the type:
        same   how often they have the same right answer when they share a cell
@@ -378,7 +379,7 @@ test("item 62: only an answer in a known shape is judged", () => {
   assert.equal(clean.picks.fl, "nafnorð");
 });
 
-test("item 62: a duel's answers are graded from the questions, for every topic", () => {
+test("item 62: a duel's answers are graded from the questions, for every topic", slow(), () => {
   for (const t of DUEL_TOPICS) {
     const tasks = sideOfDuel(duel({ topic: t.id, n: 20, seed: 1234, level: 3 }), "b");
     /* As they arrive: through JSON. */
@@ -424,7 +425,7 @@ test("item 62: nothing a browser sends can make the grading fail or count twice"
   assert.equal(gradeDuel(tasks, right, () => ({ ok: true, pending: true })).c, 0);
 });
 
-test("item 63: the first player's right answers are of no use to the second", () => {
+test("item 63: the first player's right answers are of no use to the second", slow(), () => {
   /* What the critique feared: A answers, and tells B. Now A's answers are
      answers to other questions. */
   let got = 0, of = 0;
@@ -542,7 +543,7 @@ const built = (start) => duelTasks(duelLex, { ...start.data.duel, seed: start.da
 const answersFor = (tasks, right) => tasks.map((t, i) => (i < right ? rightResponse(t) : wrongResponse(t)));
 const mineOf = async (who, id) => (await who.c("GET", "/duels")).data.duels.find((d) => d.id === id);
 
-test("server: a challenge, two sets of answers graded by the server, one winner", async () => {
+test("server: a challenge, two sets of answers graded by the server, one winner", slow(), async () => {
   const anna = await person("anna"), bjorn = await person("bjorn");
   const list = await anna.c("GET", "/duels");
   assert.equal(list.status, 200);

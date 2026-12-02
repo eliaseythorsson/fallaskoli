@@ -22,6 +22,7 @@ import { seeded } from "../src/js/core/duel.js";
 import { hardnessWeight, hardReach, HARD_FLOOR, HARD_MIN, HARD_MAX } from "../src/js/core/difficulty.js";
 import { typeById, makeView } from "../src/js/tasks/index.js";
 import { wordWeight, wordEase, cellEase, axisLevel } from "../src/js/tasks/shared.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const irr = (lemma, cls) => {
@@ -196,7 +197,7 @@ const wordOf = (t) => t.v || t.n || t.w;
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const meanIrr = (tasks) => mean(tasks.map((t) => wordOf(t).irr));
 
-test("at þyngd 1 the words served are clearly more regular than at þyngd 5", () => {
+test("at þyngd 1 the words served are clearly more regular than at þyngd 5", slow(), () => {
   /* The types that choose their word freely. (The cloze, `fill`, takes most
      of its nouns from the sentence, so the level moves it less; it is held
      to the direction only.) */
@@ -213,7 +214,7 @@ test("at þyngd 1 the words served are clearly more regular than at þyngd 5", (
   }
 });
 
-test("the share of hard words (4–5) grows with the level, and of regular ones (1) falls", () => {
+test("the share of hard words (4–5) grows with the level, and of regular ones (1) falls", slow(), () => {
   const share = (tasks, ok) => tasks.filter((t) => ok(wordOf(t).irr)).length / tasks.length;
   for (const id of ["verb", "tbl_no"]) {
     const a = serve(id, 1, 500), b = serve(id, 5, 500);
@@ -222,7 +223,7 @@ test("the share of hard words (4–5) grows with the level, and of regular ones 
   }
 });
 
-test("no class of word disappears at any level", () => {
+test("no class of word disappears at any level", slow(), () => {
   /* In what is served … */
   for (const id of ["verb", "tbl_no"]) {
     for (const level of [1, 3, 7]) {
@@ -252,7 +253,7 @@ test("no class of word disappears at any level", () => {
   }
 });
 
-test("no cell disappears at any level, and the easy cells lead at a low one", () => {
+test("no cell disappears at any level, and the easy cells lead at a low one", slow(), () => {
   /* The noun table: all four columns at every level. */
   for (const level of [1, 3, 5]) {
     const cols = new Map();

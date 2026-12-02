@@ -22,12 +22,13 @@ import { blankState, newSession } from "../src/js/core/state.js";
 import { nextTask, buildTask, makeView, applyEffects } from "../src/js/tasks/index.js";
 import { createPolicy } from "../src/js/core/policy.js";
 import { skillNeed } from "../src/js/core/progress.js";
+import { slow } from "./slow.js";
 
 const H = 3600000, DAY = 86400000;
 
 /* ---------- the rules ------------------------------------------------------- */
 
-test("a class is split into two teams of equal strength", () => {
+test("a class is split into two teams of equal strength", slow(), () => {
   const pupils = [9, 8, 7, 6, 5, 4, 3, 2].map((level, i) => ({ id: "p" + i, level }));
   const { a, b } = splitTeams(pupils, 1);
   assert.equal(a.length, 4);

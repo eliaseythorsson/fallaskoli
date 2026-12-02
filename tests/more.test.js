@@ -22,6 +22,7 @@ import { bonusVerdict } from "../src/js/ui/render-more.js";
 import { impersonalItems } from "../src/js/tasks/fallstjorn.js";
 import { giveWords } from "./learner.js";
 import { UNLOCKED_BY_THYNGD } from "../src/js/core/placement.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const NEW = TASKS.filter((t) => t.build && !["fill", "verbslot", "verb", "parse", "revform", "govern", "indecl",
@@ -70,7 +71,7 @@ function checkNew(t, id) {
   }
 }
 
-test("every new question type can be built, and every task it builds is intact", () => {
+test("every new question type can be built, and every task it builds is intact", slow(), () => {
   for (const spec of NEW) {
     let built = 0;
     for (let k = 0; k < 60; k++) {

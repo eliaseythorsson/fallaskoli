@@ -38,6 +38,7 @@ import { rightResponse, wrongResponse } from "./helpers.js";
 import { seedsOf, pupilAt, forAll } from "./property.js";
 import { OWN_WORD_TYPES } from "./learner.js";
 import { UNLOCKED_BY_THYNGD } from "../src/js/core/placement.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const SEEDS = seedsOf(30);
@@ -292,7 +293,7 @@ const cellOf = (t) => (t.type === "table" ? (t.cells[0] || {}).m : t.cell);
 const IGNORES_FORCE = new Set(["parse", "govern", "indecl", "fn_stad", "ob_smella", "ob_fsao",
   "gr_smella", "fs_hreyf", "fs_sogn", "fs_operson", "or_heiti", "or_myndun"]);
 
-test("view.force: a type that reads the hook builds the cell asked, or nothing", () => {
+test("view.force: a type that reads the hook builds the cell asked, or nothing", slow(), () => {
   let asked = 0;
   const some = cases.filter((c) => !IGNORES_FORCE.has(c.type) && cellOf(c.task) && c.seed <= 8);
   forAll(some, (c) => {
@@ -324,7 +325,7 @@ test("view.force with a word: a type's drill builds that word or nothing", () =>
   assert.ok(asked > 40, `${asked} forced builds`);
 });
 
-test("a review of any type is the cell and the word asked, or nothing", () => {
+test("a review of any type is the cell and the word asked, or nothing", slow(), () => {
   let reviewed = 0;
   const some = cases.filter((c) => cellOf(c.task) && c.seed <= 5);
   forAll(some, (c) => {

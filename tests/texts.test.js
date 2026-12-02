@@ -37,6 +37,7 @@ import { freshView, poolLex, buildFresh } from "./pools.js";
 import { collect } from "../tools/review.mjs";
 import { EXAMPLES } from "../src/js/content/examples.js";
 import { LESSONS } from "../src/js/content/lessons.js";
+import { slow } from "./slow.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const lex = poolLex();
@@ -134,7 +135,7 @@ test("a good text: the marks, the words, the referent's place, the question", { 
   assert.deepEqual(many.text.setningar[1].refs, [{ at: 0, ref: "Jón og Sara", to: [0, 0, 3] }, { at: 2, ref: "hundinn", to: [0, 4, 1] }]);
 });
 
-test("every mistake stops with the file and the line", { skip: py ? false : "no Python 3" }, () => {
+test("every mistake stops with the file and the line", slow({ skip: py ? false : "no Python 3" }), () => {
   const at = (body, line, re, o) => {
     const { err } = readOne(body, o);
     assert.ok(err, "read without complaint:\n" + body);

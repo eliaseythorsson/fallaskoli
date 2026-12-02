@@ -28,6 +28,7 @@ import { seeded } from "../src/js/core/duel.js";
 import { migrate } from "../src/js/core/state.js";
 import { cleanState, suspicion } from "../server/guard.mjs";
 import { EX } from "../data/exercises.js";
+import { slow } from "./slow.js";
 
 /* What a pupil who got it wrong says. Mostly the shared helper's; a syntax
    question needs a real token to point at (the screen never offers another). */
@@ -75,7 +76,7 @@ test("sessions never run dry, and the simulated pupils answer as modelled", () =
   assert.ok(acc("strong") > 0.75 && acc("strong") < 0.97, `strong pupils: ${acc("strong")} right`);
 });
 
-test("items 11 and 12: strong pupils are served clearly higher levels than weak ones", () => {
+test("items 11 and 12: strong pupils are served clearly higher levels than weak ones", slow(), () => {
   /* Measured (2 pupils × 14 days): after the first week the strong pupils'
      questions average level 2.3 and the weak ones' 1.6; session difficulty
      2.3 against 1.1. */
@@ -205,7 +206,7 @@ test("item 23: exact repeats in single-topic sessions stay under a ceiling per c
 });
 
 /* ---- the level curve (item 60): one session on four days a week --------- */
-test("item 60: the level curve reaches level 5 in the window progress.js promises", () => {
+test("item 60: the level curve reaches level 5 in the window progress.js promises", slow(), () => {
   /* progress.js: level 5 after about 18 sessions, 4.6 weeks (typical). Three
      pupils at 72%, one session of ten on four days of every seven, 50 days. */
   const on = new Set([0, 1, 3, 4]);

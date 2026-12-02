@@ -27,6 +27,7 @@ import { makeView } from "../src/js/tasks/index.js";
 import { candidateNouns, substitutable, fillFrame, repeatsNoun } from "../src/js/tasks/frames.js";
 import { adjectiveHelperLemma, adjectiveGenders, adjectiveHelperForm } from "../src/js/core/helpers.js";
 import { sample, seeded } from "../tools/semantic-sample.mjs";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const noun = (o) => lex.nouns.find((w) => w.o === o);
@@ -73,7 +74,7 @@ const KNOWN_BAD = [
 
 const hit = (text) => KNOWN_BAD.find((bad) => (typeof bad === "string" ? text.includes(bad) : bad.test(text)));
 
-test("the sampler: no known-bad output in 2,400 generated questions", () => {
+test("the sampler: no known-bad output in 2,400 generated questions", slow(), () => {
   const seen = { cloze: 0, table: 0, analysis: 0 };
   const bad = [];
   for (const seed of [1, 2, 3, 7, 30, 2026]) {

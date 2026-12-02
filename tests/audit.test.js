@@ -19,6 +19,7 @@ import { phrase, wantsHelper } from "../src/js/core/helpers.js";
 import { parseRows } from "../src/js/ui/render.js";
 import { readMark } from "../src/js/core/marks.js";
 import { TERMS } from "../src/js/core/glossary.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 
@@ -75,7 +76,7 @@ test("the commonest nouns are not the ones that look like function words", () =>
 
 /* ---------- verbs --------------------------------------------------------- */
 
-test("the middle voice is asked only of a verb that has one in use", () => {
+test("the middle voice is asked only of a verb that has one in use", slow(), () => {
   assert.equal(lex.lookup("hitta", "so").mm, 1);
   assert.equal(lex.lookup("gera", "so").mm, 1);
   assert.ok(!lex.lookup("hlakka", "so").mm, "hlakkast");

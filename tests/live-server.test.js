@@ -15,6 +15,7 @@ import { createApp } from "../server/server.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
 import { judge } from "../src/js/core/answer.js";
 import { LIVE } from "../src/js/core/live.js";
+import { slow } from "./slow.js";
 
 const PW = "lykilordid-mitt";
 const day = () => new Date().toISOString().slice(0, 10);
@@ -441,7 +442,7 @@ test("the teacher ends a round; the board shows the questions there were", async
 
 /* ---------- the limits, on a server of their own ---------- */
 
-test("the limits: pupils per round, streams per pupil, streams in all, rounds in all", async () => {
+test("the limits: pupils per round, streams per pupil, streams in all, rounds in all", slow(), async () => {
   const S = await startApp({ clock, limits: { maxPupils: 1, perUser: 1, maxStreams: 2, maxRounds: 1 } });
   try {
     await makeUser(S, "kennari-a", { role: "guardian", consent: undefined });

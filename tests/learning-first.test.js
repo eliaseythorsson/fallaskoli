@@ -24,6 +24,7 @@ import { LEARNING_SHARE } from "../src/js/tasks/view.js";
 import { topByRank, shareForLevel, tokenKey } from "../src/js/tasks/shared.js";
 import { nextTask, buildTask, typeById, makeView, withView, applyEffects, drillTask, reviewTask, DRILL_PLAN }
   from "../src/js/tasks/index.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const TODAY = "2026-11-27";
@@ -110,7 +111,7 @@ test("a pool without a word in learning draws exactly as before", () => {
 
 /* ---------- ordinary practice: about one in three ------------------------ */
 
-test("over 2,400 practice questions, 30–40% of those that could be about a word in learning are", () => {
+test("over 2,400 practice questions, 30–40% of those that could be about a word in learning are", slow(), () => {
   const p = pupil(1);
   fillLearning(p.S, lex, { level: 1, today: TODAY });
   const L = wordsInLearning(p.S);
@@ -219,7 +220,7 @@ function someWordOf(id, p) {
 }
 
 for (const id of ["parse", "govern"]) {
-  test(`${id}: sentences with a word in learning are preferred, about one in three`, () => {
+  test(`${id}: sentences with a word in learning are preferred, about one in three`, id === "parse" ? slow() : {}, () => {
     const p = pupil(3);
     const w = someWordOf(id, p);
     const count = (v) => {
@@ -239,7 +240,7 @@ for (const id of ["parse", "govern"]) {
   });
 }
 
-test("a token of a sentence: the parse question is about the word in learning, not another in its sentence", () => {
+test("a token of a sentence: the parse question is about the word in learning, not another in its sentence", slow(), () => {
   const p = pupil(3);
   const w = someWordOf("parse", p);
   const v = view(p, { learning: [w] });
