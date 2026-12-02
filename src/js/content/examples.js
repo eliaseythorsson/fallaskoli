@@ -302,12 +302,13 @@ export const EXAMPLES = {
   },
   /* Issue #146: Orðmyndun asks five kinds, and the andheiti example did not
      show how to make a doer of a verb. One example per kind (the question's
-     `kind`, tasks/ordaford.js). The words are not ones the kind's own
-     questions ask (*þjálfari*, *sýning*, *skoðun* and *feimni* are not in
-     their lists), so an example does not answer a real question; the
-     adverbs are every *-legur* in the lexicon, so *vinalega* can be one.
-     *sendandi* and *feimni* are not in the lexicon and are not listed in
-     `forms`; both are BÍN's nominative singular. */
+     `kind`, tasks/ordaford.js). The four new ones use words that are not in
+     their kind's question list (*þjálfari*, *sýning*, *skoðun*, *feimni*, and
+     *hlýlegur*, which is not in the lexicon), so they answer no real
+     question (tests/examples.test.js). The andheiti example, *heppinn –
+     óheppinn*, still is one of its kind's questions; #149 replaces it.
+     *sendandi*, *feimni*, *hlýlegur* and *hlýlega* are not in the lexicon and
+     are not listed in `forms`; each was checked in BÍN. */
   or_myndun: {
     q: "Skrifaðu andheiti orðsins *heppinn*.",
     a: "óheppinn",
@@ -333,10 +334,10 @@ export const EXAMPLES = {
         forms: ["sýning|kvk|NFET=sýning", "skoðun|kvk|NFET=skoðun"],
       },
       lega: {
-        q: "Myndaðu **atviksorð** af lýsingarorðinu *vinalegur*.",
-        a: "vinalega",
-        how: "Taktu *-ur* af lýsingarorðinu og settu *-a* í staðinn: *vinalegur – vinalega*. Atviksorðið segir hvernig eitthvað er gert: *Hún brosti vinalega.*",
-        forms: ["vinalegur|lo|FSB-KK-NFET=vinalegur", "vinalega|ao|OBEYGJANLEGT=vinalega"],
+        q: "Myndaðu **atviksorð** af lýsingarorðinu *hlýlegur*.",
+        a: "hlýlega",
+        how: "Taktu *-ur* af lýsingarorðinu og settu *-a* í staðinn: *hlýlegur – hlýlega*. Atviksorðið segir hvernig eitthvað er gert: *Hún brosti hlýlega.*",
+        forms: ["brosa|so|GM-FH-ÞT-3P-ET=brosti"],
       },
       ni: {
         q: "Myndaðu **nafnorð** af lýsingarorðinu *feiminn*.",

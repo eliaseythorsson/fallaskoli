@@ -154,6 +154,28 @@ test("Orðmyndun: each of its five kinds opens with an example of that kind", as
   }
 });
 
+/* An Orðmyndun example that is also one of its kind's questions gives that
+   question away. Kept for #149, which replaces it: */
+const EXAMPLE_IS_A_QUESTION = {
+  "or_myndun:neg": "heppinn – óheppinn, the andheiti example from before #146",
+};
+
+test("Orðmyndun: no example is one of the questions of its kind", async () => {
+  const { formationPairs } = await import("../src/js/tasks/ordaford.js");
+  const { poolLex } = await import("./pools.js");
+  const F = formationPairs(poolLex());
+  const faults = [];
+  for (const [kind, ex] of Object.entries(EXAMPLES.or_myndun.byKind)) {
+    assert.ok(Array.isArray(F[kind]) && F[kind].length > 0, `no question list for the kind ${kind}`);
+    const word = [...ex.q.matchAll(/(?<!\*)\*([^*]+)\*(?!\*)/g)].map((m) => m[1]).pop();
+    const asked = F[kind].some((y) => y.from.o === word || y.to.o === ex.a);
+    const key = `or_myndun:${kind}`;
+    if (asked && !EXAMPLE_IS_A_QUESTION[key]) faults.push(`${key}: ${word} – ${ex.a} is one of its kind's questions`);
+    if (!asked && EXAMPLE_IS_A_QUESTION[key]) faults.push(`${key}: no longer a question — take it off EXAMPLE_IS_A_QUESTION`);
+  }
+  assert.deepEqual(faults, []);
+});
+
 test("a type whose examples come per kind is met per kind", () => {
   const S = blankState();
   assert.equal(seenKey("or_myndun", "neg"), "or_myndun:neg");
@@ -206,6 +228,8 @@ test("kinds met merge across devices, on the earlier day, and pass the server's 
    kind's example, are listed — issue #149 empties the list. */
 const KNOWN_GAPS = {
   or_heiti: "andheiti; also samheiti (not yet a kind of its own)",
+  /* or_myndun's kinds all have examples; its andheiti example is still one
+     of the questions (EXAMPLE_IS_A_QUESTION above). */
   gr_smella: "nafnorð; also sagnir, fornöfn, forsetningar, lýsingarorð, atviksorð, töluorð (not yet kinds)",
   ob_smella: "forsetningar; also atviksorð, samtengingar (not yet kinds)",
   les_hluti: "vandinn; also markmiðið (not yet a kind)",
