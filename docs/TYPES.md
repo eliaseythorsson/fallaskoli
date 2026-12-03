@@ -39,7 +39,8 @@ pinned devDependency. It is not in the built file or in the server image.
   ```
 
 - **`tests/typecheck.test.js`** fails if a listed module loses its
-  `// @ts-check`, if one of the thirteen modules below leaves the list, if a
+  `// @ts-check`, if a module item 74 first put under the check (its
+  `REQUIRED` list) leaves the list, if a
   module carries the pragma without being listed, if a checked module uses
   `@ts-nocheck` or `@ts-ignore`, if a type tag sits in a plain `/* */`
   comment (where tsc ignores it), if any code imports `types` at run time,

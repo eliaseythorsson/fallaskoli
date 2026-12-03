@@ -102,7 +102,7 @@ builder or a builder has no declaration.
 
 Every hand-written sentence, exercise item, frame and Villuveiðar item is in
 `content/<category>/*.tsv` (critique item 82), one item per line, so that a
-teacher or a native reader can read and correct it. README.md, "Efnið",
+teacher or a native reader can read and correct it. `docs/CONTENT.md`
 describes the format; each file's header describes its columns in Icelandic.
 
 - Add or change content in the `.tsv` file, never as a literal in Python.
@@ -137,8 +137,8 @@ the PR if you had to restructure one of them.
 ```
 # on main, with everything for the release merged
 # 1. set "version" in package.json, rename "## Unreleased" in CHANGES.md
-git commit -am "Release v6.13.0"
-git tag -a v6.13.0 -m "v6.13.0"
+git commit -am "Release vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"
 git push && git push --tags      # → GitHub builds it and attaches the HTML
 ```
 
@@ -164,4 +164,4 @@ The five default labels: needs-triage, needs-info, ready-for-agent, ready-for-hu
 
 ### Domain docs
 
-Single-context: `CONTEXT.md` and `docs/adr/` at the root, created when first needed. See `docs/agents/domain.md`.
+Single-context: `CONTEXT.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.

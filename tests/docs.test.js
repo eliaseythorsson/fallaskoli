@@ -17,14 +17,28 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DOCS = ["README.md", "CLAUDE.md", ...fs.readdirSync(path.join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => "docs/" + f)];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
-test("no document names a built file with a version, or counts tests", () => {
+/* "513 tests", "1,967 tests", "500+ tests", "500+ unit tests". */
+const TEST_COUNT = /\b\d[\d,.]*\+?\s+(unit\s+)?tests\b/i;
+const VERSIONED_FILE = /fallaskoli-v\d+\.\d+/;
+
+function staleLines(f, text) {
   const bad = [];
-  for (const f of DOCS) {
-    read(f).split("\n").forEach((line, i) => {
-      if (/fallaskoli-v\d+\.\d+/.test(line)) bad.push(`${f}:${i + 1} names a versioned file: ${line.trim().slice(0, 80)}`);
-      if (/\b\d[\d,.]*\s+(unit\s+)?tests\b/i.test(line)) bad.push(`${f}:${i + 1} states a test count: ${line.trim().slice(0, 80)}`);
-    });
-  }
+  text.split("\n").forEach((line, i) => {
+    if (VERSIONED_FILE.test(line)) bad.push(`${f}:${i + 1} names a versioned file: ${line.trim().slice(0, 80)}`);
+    if (TEST_COUNT.test(line)) bad.push(`${f}:${i + 1} states a test count: ${line.trim().slice(0, 80)}`);
+  });
+  return bad;
+}
+
+test("the stale-count check catches the forms a count has been written in", () => {
+  for (const s of ["node --test   # 500+ tests, ~30 s", "the suite had 513 tests", "1,967 tests pass", "500+ unit tests"])
+    assert.equal(staleLines("CLAUDE.md", s).length, 1, s);
+  for (const s of ["the tests pass", "about two thousand tests", "`tests/docs.test.js`"])
+    assert.deepEqual(staleLines("CLAUDE.md", s), [], s);
+});
+
+test("no document names a built file with a version, or counts tests", () => {
+  const bad = DOCS.flatMap((f) => staleLines(f, read(f)));
   assert.deepEqual(bad, []);
 });
 

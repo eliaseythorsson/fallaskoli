@@ -36,6 +36,7 @@ for (const T of TASKS) {
     else if (t.type === "clause") console.log(`  ${t.s.t} → «${sentenceText(t.s.tok.slice(t.span.from, t.span.to + 1))}» = ${t.answer}`);
     else if (t.type === "govern") console.log(`  ${mark(t.s, t.i)} → ${t.fall}`);
     else if (t.type === "indecl") console.log(`  ${mark(t.s, t.i)} → ${t.answer}`);
-    else if (t.type === "meaning") console.log(`  ${t.n.o}: ${t.n.d}`);
+    /* Server-graded written answers have no word (n: null) or no gloss: show what is asked. */
+    else if (t.type === "meaning") console.log(t.n && t.n.d ? `  ${t.n.o}: ${t.n.d}` : `  [${t.typeId}] ${t.n ? t.n.o + ": " : ""}${(t.prompt && t.prompt.question) || JSON.stringify(t.read && t.read.context)}`);
   }
 }

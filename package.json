@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Íslenskt málfræðiforrit — ein skrá, engin þjónusta nauðsynleg.",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node tools/test.mjs",
     "test:all": "node tools/test.mjs --all",

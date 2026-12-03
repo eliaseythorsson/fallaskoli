@@ -1,6 +1,6 @@
 """GreynirCorrect for the server's writing check (v6.13, critique item 46).
 
-A long-lived worker that server/writing.mjs starts on demand and talks to over
+A long-lived worker that server/reader-greynir.mjs starts on demand and talks to over
 stdin/stdout, one JSON object per line:
 
     in:   {"id": 7, "text": "Mér langar að fara í sund."}
