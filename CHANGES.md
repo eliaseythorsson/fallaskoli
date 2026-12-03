@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Skjölin segja ástæðuna, ekki söguna (#233)
+- `docs/*.md` og `CLAUDE.md` vísa ekki lengur í „critique item N“, „item N“ eða ákvarðanir „with the
+  owner“, heldur segja hvað hluturinn er eða hvers vegna. `docs/CURRICULUM.md` heldur númerunum 27 og 28:
+  þau eru heiti tveggja verkhluta í `item`-reit hnútanna í `src/js/core/curriculum.js`, og skjalið segir
+  nú hvað þau merkja.
+- `docs/WEBSITE.md` og `mac/Update website.command` segja ekki lengur „Ask Claude“, heldur hvaða skipun
+  leysir málið; nýr kafli í `docs/WEBSITE.md`, „If "Update website" stops“, fer yfir þrjú tilvik þar sem
+  tvísmellurinn stöðvast.
+- Úreltar slóðir: `content/REVIEW-NOTES.md` vísar í `content/sogukort/sogukort.tsv` í stað
+  `src/js/core/storymap.js`, sem er ekki lengur til; endurheimtardæmið í `docs/HOSTING.md` notar `<app>`.
+- `CONTEXT.md`: hlutverkið `"learner"` á þjóninum er undantekning frá „avoid learner“ (vistað gildi).
+- Athugasemdir í kóðanum (`src/`, `server/`, `pipeline/`, `tools/`, `tests/`) segja ástæðuna í stað
+  útgáfumerkja eins og „(v6.7)“ eða „v6.10:“ (sérstök PR). Aðeins athugasemdir breytast; strengir, heiti
+  prófa og gögnin eru óbreytt.
+
 ### Manifestið nefnir ÍNO og `pipeline/phrases.py` sem inntak smíðarinnar (#240)
 - `tools/manifest.mjs` telur nú með í inntaki (`INPUTS`) tvær skrár sem smíðin les en manifestið
   nefndi ekki: `sources/islensk_nutimamalsordabok_2026-02.xml` (`pipeline/build_freq.py` les

@@ -1,4 +1,4 @@
-/* The new question types and the mix rule, against the real data.
+/* The gap, choice, tap and sort question types and the mix rule, against the real data.
    A wrong question is worse than no question: every task the builders make
    across many attempts is inspected, and every session of every category is
    checked against the rule (≥3 kinds, none over ~40%, tables ≤30%,

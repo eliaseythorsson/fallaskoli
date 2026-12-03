@@ -427,7 +427,7 @@ src/js/tasks/lesskilningur.js.
 Úr: feat/31-story-map (atriði 31)
 
 Texti sem forritið býr til í spurningum um sögukortið
-(src/js/tasks/lesskilningur.js, src/js/core/storymap.js) og er því ekki á
+(src/js/tasks/lesskilningur.js, content/sogukort/sogukort.tsv) og er því ekki á
 yfirlitssíðunni: fyrirsagnirnar *Hvar er vandinn?*, *Hvar er markmiðið?*,
 *Sögukortið* og *Samantekt sögunnar*; spurningarnar *Í hvaða setningu kemur
 vandinn fram?*, *Í hvaða setningu í 2. þætti kemur markmiðið fram?*, *Hér er

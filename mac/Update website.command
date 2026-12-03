@@ -34,7 +34,7 @@ if [ "$branch" != "main" ]; then
     bold "Switching this folder back to main (it was on '$branch')"
     git switch -q main || stop "Could not switch to main."
   else
-    stop "This folder is on the branch '$branch' (not main) and has unsaved changes. Ask Claude to sort it out — nothing was changed."
+    stop "This folder is on the branch '$branch' (not main) and has unsaved changes. Nothing was changed. To bring them to main, follow docs/WEBSITE.md, \"If Update website stops\": in Terminal, in this folder, type  n=\$(git stash list | wc -l); git stash push -u -m update-website && [ \"\$(git stash list | wc -l)\" -gt \"\$n\" ] && git switch main && git stash pop  — then double-click this again."
   fi
 fi
 
@@ -72,7 +72,7 @@ fi
 bold "2. Changes from GitHub"
 if ! git pull -q --rebase origin main; then
   git rebase --abort >/dev/null 2>&1
-  stop "Your changes and the ones on GitHub touch the same lines. Nothing was lost and nothing was sent. Ask Claude to merge them."
+  stop "Your changes and the ones on GitHub touch the same lines. Nothing was lost and nothing was sent. To merge them, type  git pull --rebase origin main  in Terminal in this folder and follow docs/WEBSITE.md, \"If Update website stops\"."
 fi
 green "  this folder now has everything that is on GitHub"
 
@@ -82,7 +82,7 @@ if [ "$(git rev-list --count origin/main..main)" != "0" ]; then
   # error would stop the website from updating, so look for one here first.
   if [ -d node_modules ] && command -v npm >/dev/null; then
     echo "  checking the code with ESLint (npm run lint) …"
-    npm run -s lint || stop "ESLint found problems (listed above), so nothing was sent: the website would not have updated. Your changes are saved in this folder. Ask Claude to fix them."
+    npm run -s lint || stop "ESLint found problems (listed above), so nothing was sent: the website would not have updated. Your changes are saved in this folder. Type  npm run lint -- --fix  in Terminal in this folder (it mends most of them; the rest are listed with file and line), then double-click this again."
     green "  ESLint: no problems"
   else
     echo "  (ESLint not checked: node_modules is missing here — run  npm ci  once to check before sending."

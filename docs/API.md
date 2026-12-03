@@ -187,7 +187,7 @@ GET /badges/stats                                     -> { users, qualified, bad
                                                            minUsers, minDays }
 ```
 
-The default metric is `framfarir` (v6.14, item 58): what got better this week
+The default metric is `framfarir` (v6.14): what got better this week
 — `3 ×` the different error patterns mended since Monday, plus the reviews
 passed since Monday, at most 6 counted per day (`core/mending.js`
 `weekGains`, which explains the rule). Every other metric grows with time
@@ -339,7 +339,7 @@ handicap.
 
 ## The teacher: the class's patterns and assignments (v6.14)
 
-Items 37 and 65. A **teacher** is a user with the `canTeach` right: a
+A **teacher** is a user with the `canTeach` right: a
 `guardian` for **their own group only**, the `admin` for any group. Every
 `/teacher/…` route takes `?group=<id>` (default: the caller's own group) and
 answers 401 to nobody, 403 to a learner, 403 to a guardian asking about
@@ -379,10 +379,10 @@ by `;`, UTF-8 with a byte-order mark, and a nickname a spreadsheet would run as
 a formula is prefixed with `'`.
 
 `map` is one pupil's skill map as their teacher gets it (`core/skillmap.js`
-`teacherMap`, critique item 83): `{ teacher: true, cats, totals, next, loose,
+`teacherMap`): `{ teacher: true, cats, totals, next, loose,
 details }`. `cats` are the categories, each with `groups: [ { year, nodes } ]`;
 a node is `{ id, nm, year, cat, lesson, on, locked, mastery, due, waiting,
-active, needsWork }` — `mastery` is the mark of item 44 (`level` 0–4, `label`,
+active, needsWork }` — `mastery` is the mastery mark (`core/mastery.js`; `level` 0–4, `label`,
 `n`, `right`, `band` …), `due`/`waiting` count the node's entries in the review
 queue, `active` lists its error patterns that are "algengt núna". `details`
 maps a node id to `{ patterns, cells, grid }`: the figures of the node's
@@ -412,9 +412,9 @@ the patterns the assignment's material tests, ordered as above.
 Which result counts: until the pupil has done the whole assignment, the latest
 attempt that got at least as far; after that, a later complete attempt only if
 it has a higher share right. The browser sends one result when a session on the
-assignment ends, finished or not (`control/session.js endRun`). Like a duel's result it is
+assignment ends, finished or not (`control/session.js endRun`). Unlike a duel's result, which the server grades from the answers (`core/duel.js`), it is
 the browser's word: the server checks the numbers are possible, not that they
-are true (item 62 is about duels; homework is not a contest).
+are true.
 
 Setting and deleting an assignment is written to the audit trail; looking at
 the table is not. Erasing a user removes their results; an assignment a
@@ -423,7 +423,7 @@ its assignments. All of it is in the backup.
 
 ## The second-language mode, set by the teacher (v6.14)
 
-Item 45. The mode itself is `src/js/core/profile.js` (`secondLanguage`): word
+The mode itself is `src/js/core/profile.js` (`secondLanguage`): word
 glosses, a gentler level ramp, the generated error hunts, reading aloud. A pupil
 switches it on under Stillingar (`settings.secondLanguage`, in the state); the
 group's teacher (`needTeacher`) can switch it on for a pupil of their own group.
@@ -442,7 +442,7 @@ Kept as `l2: true` on the account (absent when off) and sent to the pupil in
 
 ## Ritun vikunnar: the pupil's own sentences (v6.14)
 
-Item 46. Once a week, "Skrifaðu þrjár setningar um …" on the week's topic
+Once a week, "Skrifaðu þrjár setningar um …" on the week's topic
 (`src/js/core/writing.js`: `topicFor`, the limits `WRITING`). Where the group's
 teacher has switched it on, the text is read over by GreynirCorrect in a Python
 worker the server keeps (`server/greynir_worker.py`, started by
@@ -495,7 +495,7 @@ question ends "not judged" (`src/js/control/serverask.js`).
 
 ## The class goal (v6.14)
 
-Item 59. A weekly target the whole group reaches together, set by its teacher
+A weekly target the whole group reaches together, set by its teacher
 (the same `needTeacher` rule as above), with one shared bar in Skólastofan
 and one badge, `soc_classgoal` *Saman í mark*, for every learner of the group
 when it is met. Code: `src/js/core/classgoal.js` (the rules, shared with the
@@ -541,7 +541,7 @@ the browser's word.
 
 ## A live class round (v6.14)
 
-Item 64. A teacher (`needTeacher`, as above) starts a round on the projector;
+A teacher (`needTeacher`, as above) starts a round on the projector;
 the learners of the group join on their own devices and answer the same
 questions against one clock. Everything is in `server/live.mjs`; the rules —
 the questions, the score, what each screen is sent — in `src/js/core/live.js`.
@@ -574,7 +574,7 @@ the round is made, from a fresh seed: a duel's **plan** (`duelPlan`) on the
 material — the same builders, the filtered vocabulary, a blank pupil — at the
 mean level of the group's learners in it, inside the server's default ceiling.
 **Every pupil gets the same questions**: this is the one place where that is
-right (item 63) — everybody answers at the same moment, in the same room, and
+right — everybody answers at the same moment, in the same room, and
 the board after each question is about one question the class can talk about.
 
 **The events.** Each screen opens one `EventSource`. Every message is
@@ -659,7 +659,7 @@ a whisper across the table.
 
 ## Team duels (v6.14)
 
-Item 67. Half a class against the other half, or one class against another,
+Half a class against the other half, or one class against another,
 built on the duel (above): one plan from the duel's seed, each pupil's own
 questions of the plan's weight from their own key (`duelTasks` with the team
 as the side, so the two teams draw from the two halves of the vocabulary), the
@@ -721,7 +721,7 @@ result; the backup holds the file.
 
 ## Calibration from real answers, and the answer sample (v6.14)
 
-Items 17 and 38. `server/calibrate.mjs` holds the routes; the arithmetic is
+`server/calibrate.mjs` holds the routes; the arithmetic is
 `src/js/core/calibration.js` and the classifier check
 `src/js/core/classifiercheck.js`.
 
@@ -806,7 +806,7 @@ note? }`; a `change` is `{ k: "type", id, band, from, to, n, p, base }` or
 kept. `classifier` is `{ kept, cap, offered, groupsOn, n, disagree, rate,
 ambiguous, byPattern: [ { p, name, n, disagree, ambiguous, rate } ], byKind }`.
 
-A **sample** (item 38) is `{ t, w, m, typed, right, p, conj? }`: the question
+A **sample** is `{ t, w, m, typed, right, p, conj? }`: the question
 type, the word as `lemma|class`, the cell asked for, the wrong form typed, the
 form expected, the pattern ids the classifier gave, and for a verb its
 conjugation. It is kept only if the account's group has `samples: true`
@@ -904,7 +904,7 @@ direction: the administrator can hide somebody, and cannot show somebody who
 has not chosen to be shown.
 
 The data set goes up in **one** PUT with the whole map, and its status comes back
-from **one** GET. That is the owner's requirement, verbatim.
+from **one** GET: one button, used once, and no request per word.
 
 ## Retention
 
@@ -920,7 +920,7 @@ GET /personuvernd   -> the notice, in Icelandic (a self-contained page)
 GET /privacy        -> 302 to it
 ```
 
-## Installing the program (v6.14, item 54)
+## Installing the program (v6.14)
 
 ```
 GET /manifest.webmanifest    -> the web app manifest

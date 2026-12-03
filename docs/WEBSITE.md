@@ -79,8 +79,7 @@ it: the run's log is public, and the password is not in it.
    <https://github.com/eliaseythorsson/fallaskoli/settings/secrets/actions>,
    press the pencil beside `FLY_API_TOKEN`, paste it in place of the old one
    and press *Update secret*. Then delete the token named `github` at
-   <https://fly.io/dashboard/personal/tokens>. (Or ask Claude to walk you
-   through it.)
+   <https://fly.io/dashboard/personal/tokens>.
 
 Running the setup again is harmless: it keeps what exists, and it makes no
 second administrator once there is an account. It still needs the secret
@@ -169,8 +168,7 @@ green, with a note saying which secret is missing.
    þjóninum, er geymt hjá Cloudflare, Inc. innan Evrópusambandsins og eytt
    innan 30 daga.“* A new processor is something families should hear about:
    decide whether to move `PRIVACY_VERSION` in `server/privacy.mjs` and send
-   them a message (`docs/PRIVACY.md` §3, "If you change the notice"). Ask
-   Claude to make the change if you like.
+   them a message (`docs/PRIVACY.md` §3, "If you change the notice").
 
 To restore from one: download the file from the bucket (click it → *Download*)
 and follow "Your own encrypted copy" under *Backups* in `docs/HOSTING.md`, with
@@ -208,11 +206,42 @@ browser*. After that it never asks again.
 
 | What you see | What to do |
 |---|---|
-| A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Ask Claude to look at the failed run. |
-| The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, or ask Claude. |
-| You lost your own administrator password | Ask Claude: it is one command (`docs/HOSTING.md` step 5, `lykilord`). |
-| You want your own address (e.g. fallaskoli.is) | Possible at any time; ask Claude (`docs/HOSTING.md`, "Your own domain"). |
+| A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Click the ✗, then the red step: its log names the check or test that failed. The same checks run on your Mac with `npm test` and `npm run lint` (`CLAUDE.md`, "Checks before every PR"). |
+| The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, and read the log (below). |
+| You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. It prints one line, *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again (`docs/HOSTING.md` step 5). |
+| You want your own address (e.g. fallaskoli.is) | Possible at any time: `docs/HOSTING.md`, "Your own domain". |
 | Someone says "it said there was an error" | Read the log (below). Every answer from the server carries a short code, its *request id*; the error line has the same one. |
+
+### If "Update website" stops
+
+`mac/Update website.command` stops, and changes nothing, in three cases. Each
+fix is typed in Terminal, in the project folder (`cd ~/Projects/fallaskoli`);
+double-click the file again afterwards.
+
+- **"on the branch '…' (not main) and has unsaved changes".** Carry the
+  changes, new files included, over to main:
+
+  ```
+  n=$(git stash list | wc -l); git stash push -u -m update-website && [ "$(git stash list | wc -l)" -gt "$n" ] && git switch main && git stash pop
+  ```
+
+  It switches and brings the changes back only if it really put them aside
+  (a plain `git stash` skips new files, and when it has nothing to save,
+  `git stash pop` would bring back an older, unrelated stash). If
+  `git stash pop` reports a conflict, the changes are still kept
+  (`git stash list`): mend the files it names as in the next point, then
+  `git add` them and `git stash drop`.
+- **"Your changes and the ones on GitHub touch the same lines".** Your
+  changes are saved in this folder. Type `git pull --rebase origin main`; git
+  names the files in conflict. In each, a conflict is marked by three lines:
+  `<<<<<<<`, `=======` and `>>>>>>>`. During this kind of pull the part above
+  `=======` (marked `HEAD`) is GitHub's version and the part below it is
+  yours. Keep the right text and delete the three marker lines, then type
+  `git add <file>` for each and `GIT_EDITOR=true git rebase --continue`.
+  `git rebase --abort` goes back to where you were before the pull.
+- **"ESLint found problems".** `npm run lint -- --fix` mends most of them
+  (spacing, quotes); the rest are listed with file and line, and
+  `npm run lint` shows whether any are left.
 
 ### Reading the log
 
@@ -233,12 +262,12 @@ Each line is a short record in braces. The part after `"evt":` says what it is:
 | `start` | The server started. `dataWritable` and `privacyReady` should both be `true`; `greynir` says whether the writing check can run. |
 | `precompressed` | The program has been compressed for sending, a second or two after `start`: its size (`bytes`), compressed sizes (`gzip`, `br`) and how long that took (`ms`). Until then visitors get the gzip copy, which is ready first. |
 | `error` | Something failed while answering. `route` is which kind of page, `message` what went wrong, `id` the request id the browser was given. One failure, one line. |
-| `crash` | Something failed outside any request. The server stops on purpose and Fly starts it again within seconds. One now and then is not a worry; many in a row are: ask Claude, and paste the line. |
+| `crash` | Something failed outside any request. The server stops on purpose and Fly starts it again within seconds. One now and then is not a worry; many in a row are: open an issue on GitHub (*Issues → New issue*) and paste the line. |
 | `greynir` | The writing check's helper started, became ready (`ms` = how long it took), was stopped after a slow text, or crashed. |
 
 How many errors there have been since the last start is on `/admin/health`
 (`errors5xx`), when you are logged in as administrator. It counts every answer
 the server could not give, including the writing check's "too many at once,
 try again" (busy) and "took too long" answers: a few of those on a busy
-afternoon are normal; a number that keeps climbing on a quiet day is not. When you ask Claude
-about an error, paste the whole line: it holds nothing private.
+afternoon are normal; a number that keeps climbing on a quiet day is not. When you report an
+error, paste the whole line: it holds nothing private.

@@ -4,8 +4,8 @@ What Fallaskóli teaches, set against what the Icelandic national curriculum ask
 for in grammar at the end of compulsory school, and against what the textbooks
 and school plans for years 8, 9 and 10 actually cover.
 
-This is item 39 of the improvement list: the check of the app against the
-current aðalnámskrá that had not been done. It was done in November 2026.
+This is the check of the app against the current aðalnámskrá. It was done in
+November 2026.
 
 The same map exists as data in `src/js/core/curriculum.js`. The four tables
 marked *generated* below are written from that file by
@@ -21,8 +21,8 @@ document and the program cannot disagree. Everything else here is prose.
    pupil is to understand the inflectional and semantic features of the word
    classes and their role in text. The 2024 revision removed the lists of
    concepts that used to stand under the criteria.
-2. So "the hæfniviðmið for year 8" does not exist as a national text, and the
-   table this item asked for cannot be built from the aðalnámskrá alone. The
+2. So "the hæfniviðmið for year 8" does not exist as a national text, and a
+   table of them by year cannot be built from the aðalnámskrá alone. The
    year in which something is taught is decided by each school and, in
    practice, by the textbooks. The years in this map come from those, and
    schools differ.
@@ -266,9 +266,11 @@ evidence above. Later years keep practising it.
   with Logar (year 10). The node sits in year 10 because the app would test
   the shift to viðtengingarháttur, which needs the year-9 verb material.
 
-## The backlog for items 27 and 28 (generated)
+## The backlog, in two batches (generated)
 
-Every node that is not fully covered. "Only inside" means the material is
+Every node that is not fully covered, in two batches of work named by the
+`item` field of its node in `src/js/core/curriculum.js`: 27 is what Lesefni
+teaches and practice does not ask, 28 is new material for years 9 and 10. "Only inside" means the material is
 asked, but only as one feature among others in a broader question, so a pupil
 cannot practise it on its own and the skill map cannot measure it.
 
@@ -301,8 +303,8 @@ cannot practise it on its own and the skill map cannot measure it.
 
 Notes for whoever takes these on:
 
-- **Item 27's list in the critique is confirmed**, with three additions the
-  check found: `no-kyn-tala`, `fn-greinir` and `so-fallhaettir` are taught on
+- **The list of what Lesefni teaches and practice does not ask (item 27) is
+  confirmed**, with three additions the check found: `no-kyn-tala`, `fn-greinir` and `so-fallhaettir` are taught on
   their own Lesefni pages and are asked only inside the word-class analysis,
   a paradigm table and the reverse analysis; `so-samsettar-tidir` is taught on
   the *Tíð sagna* page and never asked.
@@ -322,16 +324,16 @@ Notes for whoever takes these on:
   sentences are at level 6–7, so at þyngd 1–2 `so_mynd` asks the eight
   shortest of them; more short þolmynd sentences in the bank (`content/setningar/`) would
   widen that.
-- **Item 28's candidates are all confirmed** as material that textbooks or
+- **The candidates for new material (item 28) are all confirmed** as material that textbooks or
   plans for years 9–10 cover: kinds of subordinate clause, phrases, word parts
   and compounds, direct and indirect speech, spelling, punctuation. The check
-  adds four the critique did not list: `or-hljodbreytingar` (one year-10
+  adds four that were not among the candidates: `or-hljodbreytingar` (one year-10
   plan, Málvísir), `ob-atviksord` (Neistar ch. 2), `mb-malsnid` and
   `or-ordtok` (each an official criterion in its own right).
 - **Built (item 28):** `gerd-tegundir`, `setn-lidir` and `mb-raeda`. What was
   built, what was left out of each and why is under "What item 28 built"
   below. The other candidates were not built, for the reasons given there.
-- **Root and stem** are in the critique's list. Málvísir has rót, stofn,
+- **Root and stem** are among those candidates (`or-ordhlutar`). Málvísir has rót, stofn,
   forskeyti, viðskeyti and beygingarending; they are one node,
   `or-ordhlutar`, to be split when the questions are designed.
 - **Spelling** needs a decision before it needs questions: it is a category
@@ -492,7 +494,7 @@ What a preset does not do, so nobody is surprised:
   because it would overwrite an adult's own choices there.
 - **Levels 6 and 7 are sentence levels, not new material.** The levels follow
   the convention in `core/difficulty.js` (1–5 is year 8, 6 is year 9, 7 is
-  year 10). Since v6.13 the bank has 139 sentences at level 6 and 78 at
+  year 10). The bank has 139 sentences at level 6 and 78 at
   level 7: two subordinate clauses, þolmynd, viðtengingarháttur þátíðar,
   óbein ræða, longer noun phrases (`pipeline/sentences.py` says what earns a level).
   So the year-9 and year-10 presets now give harder sentences in the cloze,
@@ -508,11 +510,12 @@ What a preset does not do, so nobody is surprised:
   the four of item 28.
 - **A new pupil is not on a preset.** A fresh account has the year-8
   categories with every question type on, as before; the editor then says
-  that no year is chosen. Items 50 and 84 decide what a new pupil starts on.
+  that no year is chosen. The guided first run (`core/placement.js`) decides
+  what a new pupil starts on.
 - **The switches stay.** A preset is a starting point. Change one switch and
   the editor says that no year is chosen.
 
-## The skill map (item 83)
+## The skill map
 
 Under *Merki og framvinda → Framvinda* the pupil sees this map: one ring per
 node in the table above, on a trail per category, in the order of the years.
@@ -525,9 +528,9 @@ come from:
 
 | On the ring | What it is | Read from |
 |---|---|---|
-| How full it is (a quarter per step; *Of fá svör* is a dashed, empty ring) | The mastery mark of item 44, of **exactly the node's question types**: accuracy on recent answers at the pupil's level, and reviews kept | `S.byType` (`core/mastery.js masteryOfTypes`) |
+| How full it is (a quarter per step; *Of fá svör* is a dashed, empty ring) | The mastery mark, of **exactly the node's question types**: accuracy on recent answers at the pupil's level, and reviews kept | `S.byType` (`core/mastery.js masteryOfTypes`) |
 | "í gær", "fyrir 3 vikum" | When a question of the node was last answered | the latest `at` of the node's types |
-| A yellow disc: a number, or "!" | Reviews of the node due today (the number), or one of its error patterns "algengt núna" (!) | `S.review` (item 18), `S.diag` |
+| A yellow disc: a number, or "!" | Reviews of the node due today (the number), or one of its error patterns "algengt núna" (!) | `S.review`, `S.diag` |
 
 Three things about the data are worth knowing before changing a node.
 
@@ -538,7 +541,7 @@ Viðtengingarháttur and Miðmynd are all asked by `verb`, `verbslot` and
 (the shape of a type's record), written on the one path every answer takes
 when the cell asked carries the node's features. It is the only thing the map
 added to the saved state. These nodes say *Of fá svör* until the pupil has
-answered such a question after v6.13; a node **without** `attrs` among shared
+answered such a question since the record was added; a node **without** `attrs` among shared
 types (Persóna og tala) reads the types whole. Give a new node `attrs` when a
 type of its own does not exist and a feature singles it out; the record then
 appears by itself.
@@ -588,20 +591,20 @@ and which words were missed; `docs/PRIVACY.md` §1a says why.
 
 - The Icelandic wording of the seven criteria against the official page.
 - The node names in `src/js/core/curriculum.js` (the *Efni* column). They are
-  what pupils read on the skill map (item 83).
+  what pupils read on the skill map.
 - **Setningarhlutar.** The Lesefni page on frumlag, umsögn, andlag and
   sagnfylling was titled *Setningarliðir*. Málvísir uses *setningarliðir* for
   nafnliður, sagnliður, forsetningarliður, atviksliður and tengiliður, and
   treats frumlag, andlag, sagnfylling and umsögn as roles; one school plan
   calls them *setningarhlutar*. Phrases have a page of their own
-  (*Nafnliður, sagnliður og forsetningarliður*, `lidir`), so since the v6.13
-  review (S12) the roles page is *Setningarhlutar* (`setningarhlutar`; the
+  (*Nafnliður, sagnliður og forsetningarliður*, `lidir`), so the roles page
+  is now *Setningarhlutar* (`setningarhlutar`; the
   old id still opens it and a pupil's read mark moves with it). The
   diagnosis pattern keeps its internal id `setningalidir`. A teacher may
   still check that *setningarhlutar* is the school's word.
 - Whether *fallsetningar, tilvísunarsetningar* and *atvikssetningar* (Málvísir)
   or *skýringar-, tilvísunar-, tíðar-, skilyrðis-* and *orsakarsetningar* (the
-  critique) is the division your school's book uses for `gerd-tegundir`. The
+  list the check started from) is the division your school's book uses for `gerd-tegundir`. The
   question asks both: the three classes up to þyngd 3, the kinds by name
   from þyngd 4.
 - Everything under "For a native reader" in "What item 28 built".
@@ -610,7 +613,7 @@ and which words were missed; `docs/PRIVACY.md` §1a says why.
 
 - A node is one entry in `NODES` in `src/js/core/curriculum.js`. After any
   change run `node tools/curriculum-doc.mjs` and commit the document with it.
-- Node ids are permanent: saved progress is keyed by them (`S.byNode`, item 83). Add
+- Node ids are permanent: saved progress is keyed by them (`S.byNode`). Add
   and retire; never rename. A test pins the list.
 - When a question type is added for a backlog node, put its id in the node's
   `types`, set `cover`, and remove `item`. The tests then insist that the type

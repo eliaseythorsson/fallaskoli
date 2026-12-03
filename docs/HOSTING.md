@@ -18,7 +18,7 @@ family's use costs well under the always-on price of about **7 USD a month**
 check <https://fly.io/pricing>). There is no free tier; a payment card is needed.
 
 **Why 1 GB.** `fly.toml` builds the image with the writing check (the
-`greynir` target of the `Dockerfile`, critique item 46): GreynirCorrect reads
+`greynir` target of the `Dockerfile`): GreynirCorrect reads
 pupils' own texts. Its worker holds about 380 MB once started and the server
 about 230 MB — measured for #155 — which is more than 512 MB together. Since
 #134 the worker also parses the pupil's sentence without corrections, to veto
@@ -227,10 +227,10 @@ Two kinds, and you want both.
 
    ```
    fly ssh console -C "sh -c 'FALLASKOLI_BACKUP_KEY=\"your passphrase\" node server/backup.mjs lesa /data/afrit.json && rm /data/afrit.json'"
-   fly apps restart fallaskoli-jonsson
+   fly apps restart <app>
    ```
 
-   The restart is not optional: the running server holds everybody's progress
+   (`<app>` is the `app` name in `fly.toml`.) The restart is not optional: the running server holds everybody's progress
    in memory and would write the old picture back over the restored one.
 
 3. **A weekly encrypted copy outside Fly** — `.github/workflows/backup.yml`

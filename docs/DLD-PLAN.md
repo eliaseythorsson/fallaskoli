@@ -1,6 +1,6 @@
 # Vocabulary, comprehension and stories: the plan
 
-*Decided with the owner on 2026-11-23, after a grilling session. The evidence these
+*Agreed on 2026-11-23. The evidence these
 decisions rest on is in `docs/DLD-RESEARCH.md`; section letters (B, C, D …) below
 refer to it.*
 
@@ -22,7 +22,7 @@ self-paced app has been trialled with DLD teenagers (DLD-RESEARCH §E). Icelandi
 seems to show less in inflection and more in vocabulary, syntax and discourse
 (Thordardottir 2008, §F), so these new skills should get real time.
 
-## Principles (owner decisions)
+## Principles
 
 - **For everyone, in the core.** New skills and question types are open to every
   pupil. There is no support mode, no flag and no different pacing: the existing

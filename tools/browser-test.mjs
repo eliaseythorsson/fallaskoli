@@ -333,7 +333,7 @@ async function answerOne(correct) {
       rows: c.rows ? c.rows.map((r) => ({ key: r.key, answer: r.answer })) : null,
       fall: c.fall || null, answer: c.answer || null,
       askRole: c.askRole || null,
-      /* the gap, choice, tap and sort shapes */
+      /* The gap, choice, tap and sort shapes */
       options: c.options || null, targets: c.targets || null,
       second: c.second ? { options: c.second.options, answer: c.second.answer } : null,
       items: c.items ? c.items.map((x) => x.cls) : null,

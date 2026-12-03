@@ -13,7 +13,7 @@ content/              ALL HAND-WRITTEN CONTENT, one TAB-separated file per list,
                       obeygjanleg/ ordafordi/ setningafraedi/ (exercise items
                       and frames);
                       REVIEW-NOTES.md, what a native reader should check
-pipeline/             the Python half of the build (critique item 79), run from the
+pipeline/             the Python half of the build, run from the
                       repository root by ./scripts/build.sh; the modules import one another
                       as siblings:
   content_io.py       the reader of content/*.tsv (stdlib only);
@@ -77,8 +77,8 @@ data/                 GENERATED, committed, never edited by hand: lexicon.json,
 src/js/app.js         start-up and wiring; the only holder of state, and
                       where the controllers meet: every question is drawn
                       by its `next` and ends in its `finish`
-src/js/control/       one controller per part of practice, mixed into app
-                      (critique item 76): session.js (sessions, today's,
+src/js/control/       one controller per part of practice, mixed into app:
+                      session.js (sessions, today's,
                       assignments, Lesefni and skill-map sessions), drill.js
                       (the rescue drill and "Þrjár í röð"), duel.js (duels
                       and team duels), live.js (a live class round)
@@ -115,30 +115,30 @@ src/js/core/streak.js "Þrjár í röð": after a diagnosed miss, three question
                       on its pattern with the rule first (tasks/drill.js
                       builds them), outside the session's count; the
                       pattern then goes into the review queue
-src/js/core/mastery.js  the mastery mark (item 44): per question type the
+src/js/core/mastery.js  the mastery mark: per question type the
                       last twenty answers with the step each was asked at
                       (`S.byType`), and `masteryOf(S, skill)` /
                       `masteryOfTypes(S, types)` → 0 "Of fá svör" … 4
                       "Fullt vald", from recent accuracy at the pupil's
                       level and reviews passed on time; thresholds at the
                       top of the file
-src/js/core/mending.js  getting better, counted (items 56, 58): an error
+src/js/core/mending.js  getting better, counted: an error
                       pattern is *mended* when it was active and has since
                       been right ten times in a row, the last on a later day;
                       reviews passed per day; this week's "Framfarir" (the
                       leaderboard figure, capped per day so volume cannot
                       raise it) — `S.mend`, its sanitiser and its merge
-src/js/core/classgoal.js  the class goal (item 59): a weekly target the
+src/js/core/classgoal.js  the class goal: a weekly target the
                       group's teacher sets ("2.000 rétt svör saman", "Allir
                       ljúka þremur lotum"), the group's total (never who put
                       in what; nothing below three pupils) and the week whose
                       badge a pupil is owed; routes in server/classgoal.mjs,
                       the bar in ui/classgoal.js
 src/js/core/examples.js  the worked example on the first card of a type a
-                      pupil has not met (item 41; the texts are in
+                      pupil has not met (the texts are in
                       src/js/content/examples.js, every form checked against BÍN
                       by tests/content/worked-examples.test.js), and `S.seenTypes`
-src/js/core/placement.js  the guided first run's rules (item 84): the
+src/js/core/placement.js  the guided first run's rules: the
                       placement round — 12–15 questions, one skill after
                       another, one level that goes up after a right answer
                       and down after a wrong one — the level it then writes
@@ -160,7 +160,7 @@ src/js/core/curriculum.js  the curriculum map as data: the official
                       criteria, the nodes (one thing a pupil learns, with its
                       year, question types and Lesefni page) and what the
                       8., 9. and 10. bekkur presets switch on
-src/js/core/structure.js  the structure of a sentence for SHOWING it (item 25):
+src/js/core/structure.js  the structure of a sentence for SHOWING it:
                       `sentenceStructure(s)` → the setningarhlutar, the
                       forsetningarliðir, the samtengingar and the boxed
                       aukasetningar, read out of the parse and only where the
@@ -169,13 +169,13 @@ src/js/core/structure.js  the structure of a sentence for SHOWING it (item 25):
                       ui/structure.js draws it (`structureHTML`): every mark
                       has a colour, a kind of line and its name under it, on
                       paper and on the board.
-src/js/core/hint.js   the structure as a hint on every Setningafræði question
-                      (item 26): shown from the start at þyngd 1–2, behind
+src/js/core/hint.js   the structure as a hint on every Setningafræði question:
+                      shown from the start at þyngd 1–2, behind
                       „Vísbending“ (half XP) at 3–5, gone at 6–7 (`hintStep`);
                       `planHint` hides what the question asks and anything
                       that would leave only the answer unmarked. The builders
                       plan it (`task.coding`), ui/hint.js draws it
-src/js/core/skillmap.js  the skill map (item 83): every node with how well
+src/js/core/skillmap.js  the skill map: every node with how well
                       (the mastery mark), when it was last trained and
                       whether it needs work (an active pattern, reviews due);
                       `standingOfNode(node, S)`, and `teacherMap` for the same
@@ -249,10 +249,10 @@ src/js/ui/            rendering: render.js (one renderer per task type;
                       teamduel.js, duel.js, classgoal.js (Skólastofan),
                       lessons.js (Lesefni), drill.js, reports.js, pwa.js,
                       dom.js, panels.js, progress.js, account.js, policyui.js,
-                      secondlang.js (item 45: the second-language mode — a
+                      secondlang.js (the second-language mode — a
                       gloss on every content word, reading aloud with an
                       on-device Icelandic voice; the switch is core/profile.js),
-                      writing.js (item 46: Ritun vikunnar, the pupil's own
+                      writing.js (Ritun vikunnar, the pupil's own
                       three sentences; rules in core/writing.js, the
                       GreynirCorrect check in server/writing.mjs and
                       server/greynir_worker.py)

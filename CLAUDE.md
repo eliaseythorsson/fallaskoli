@@ -11,7 +11,7 @@ deployed. Nobody commits to `main` directly; everything arrives by pull request.
 1. Start from the newest main: `git switch main && git pull`.
 2. Make a branch for exactly one item: `git switch -c fix/78-git-setup`
    (`fix/…` for bugs, `feat/…` for new things, `data/…` for sentence/lexicon work,
-   `docs/…`, `chore/…`). Put the item number from the improvement list in the name.
+   `docs/…`, `chore/…`). Put the issue number in the name.
 3. Commit small, with messages that say why.
 4. Before opening the PR: `git fetch && git rebase origin/main`, then run the checks below.
 5. Open a pull request. CI must be green before it is merged. Prefer *squash merge*.
@@ -102,7 +102,7 @@ builder or a builder has no declaration.
 ## Content: plain files, not code
 
 Every hand-written sentence, exercise item, frame and Villuveiðar item is in
-`content/<category>/*.tsv` (critique item 82), one item per line, so that a
+`content/<category>/*.tsv`, one item per line, so that a
 teacher or a native reader can read and correct it. `docs/CONTENT.md`
 describes the format; each file's header describes its columns in Icelandic.
 
