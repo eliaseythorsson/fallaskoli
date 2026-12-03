@@ -49,7 +49,8 @@ import { createApp } from "../server/server.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
 import { PLACEMENT_SKIP, MIN_QUESTIONS, MAX_QUESTIONS, TOUR_STEPS, QUESTION_STEPS, AFTER_STEPS } from "../src/js/core/placement.js";
 import { TEXT } from "../src/js/ui/tour.js";
-import { overallLevel } from "../src/js/core/progress.js";
+import { overallLevel, overallNeed } from "../src/js/core/progress.js";
+import { ENDLESS } from "../src/js/core/run.js";
 import { TASKS } from "../src/js/tasks/index.js";
 /* Requests the server was still handling when a test took it down and
    waited for them (`app.settle`, #215): shown, not counted as a problem. */
@@ -604,7 +605,9 @@ async function afterSteps(page, vp, W, { leave = "finish" } = {}) {
       ok(m.text.includes(`fékkstu ${String(sum.xp).replace("+", "")} XP`), `${W}: Merki og framvinda and the summary disagree on XP (${sum.xp}): ${m.text}`);
       ok(sum.badges ? m.text.includes(sum.badges === 1 ? "eitt merki" : `${sum.badges} merki`) : !/merki/.test(m.text),
         `${W}: Merki og framvinda and the summary disagree on badges (${sum.badges}): ${m.text}`);
-      ok(!/Endalaus|opnast/.test(m.text), `${W}: names a feature that does not exist yet: ${m.text}`);
+      /* #147: below level 4, when Endalaus lota opens; nothing about it after. */
+      ok(level < ENDLESS.level ? m.text.includes(`opnast á stigi ${ENDLESS.level}`) && /Endalaus lota/.test(m.text)
+        : !/Endalaus|opnast/.test(m.text), `${W}: Endalaus lota at level ${level}: ${m.text}`);
     }
     await click(page, "#tour-next");
   }
@@ -1468,6 +1471,33 @@ for (const vp of [PHONE, DESK]) {
     await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
     ok(await page.$(".okort") !== null && await page.$("#tour") === null, `${W}: a second pointer in the same visit`);
     ok(JSON.stringify((await tourRec(page)).pointers) === '["mine"]', `${W}: a second pointer was written: ${JSON.stringify(await tourRec(page))}`);
+    await page.evaluate(() => window.FALLASKOLI.save(true));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await closeBadges(page, W);
+    await sleep(800);
+    ok(await page.$("#tour") === null, `${W}: came again after a reload`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* 7a'. Endalaus lota (#147): at the picker once ∞ is open (level 4), round
+   the chip; once; and the chip then starts a session that has no end. */
+for (const vp of [PHONE, DESK]) {
+  const W = `[${vp.name}] Endalaus lota`;
+  const { ctx, page } = await pupil(vp, { state: { ...laterPupil(), xp: overallNeed(ENDLESS.level) + 20 } });
+  try {
+    await closeBadges(page, W);
+    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.next(); });
+    await featurePointerOK(page, vp, "endless", "#task .runpick .sizeb.endless", "practice");
+    await click(page, "#tour-next");
+    await sleep(250);
+    const a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour, active: window.FALLASKOLI.tour.active(),
+      chip: !!document.querySelector("#task .runpick .sizeb.endless:not([disabled])") }));
+    ok(await tourGone(page) && !a.active && a.chip, `${W}: "${TEXT.ok}" did not put it away: ${JSON.stringify(a)}`);
+    ok(JSON.stringify(a.rec.pointers) === '["endless"]', `${W}: the record: ${JSON.stringify(a.rec)}`);
     await page.evaluate(() => window.FALLASKOLI.save(true));
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
