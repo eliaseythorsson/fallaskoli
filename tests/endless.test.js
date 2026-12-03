@@ -23,6 +23,7 @@ import {
   badgesWait, writeRun, reportOf, countAnswer, TOPIC, streaksOffered, noteRescueWords,
 } from "../src/js/core/run.js";
 import { drillControl } from "../src/js/control/drill.js";
+import { sessionControl } from "../src/js/control/session.js";
 import { rescueListHTML, RESCUE_SHOWN } from "../src/js/ui/drill.js";
 import { settle } from "../src/js/core/answer.js";
 import { practise } from "./helpers.js";
@@ -366,4 +367,30 @@ test("#150: real misses through settle make a word hard; Endalaus lota notes it 
     app.streakAnswered(false, [], true, out.hard || []);
   }
   assert.deepEqual(run.rescue, [word]);
+});
+
+test("#150: a new session sets aside the words left from the offer; a drill after it does not bring them back", () => {
+  const { S, sess } = pupil();
+  const { app } = host(start(S, TOPIC.MIXED));
+  const session = sessionControl();
+  Object.assign(app, {
+    startRun: session.startRun, openView: () => {}, next: () => {}, save: () => {},
+    fillLearning: () => {}, tour: { runStarted: () => {} }, sess: { ...sess, visitDay: null },
+  });
+  const was = globalThis.document;
+  globalThis.document = /** @type {any} */ ({ getElementById: () => null });
+  try {
+    app.run = null;
+    app.offerRescue(["hestur|kk", "kona|kvk"]);
+    app.startDrill("kona|kvk");
+    assert.equal(app.rescueLeft.length, 1, "hestur waits for the drill to end");
+    app.startRun(TOPIC.MIXED, 10, null, { review: false });
+    assert.deepEqual(app.rescueLeft, []);
+    app.run = null;
+    app.startDrill("borð|hk");
+    app.stopDrill();
+    assert.equal(app.drillOffer, null, "an unrelated drill brings nothing back");
+  } finally {
+    if (was === undefined) delete globalThis.document; else globalThis.document = was;
+  }
 });

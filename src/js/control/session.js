@@ -232,6 +232,9 @@ export function sessionControl() {
       if (this.duelRun || this.liveRun) { this.openView("practice"); return; }
       if (opts.endless && !RUN.endlessOpen(this.S)) { const { endless, ...rest } = opts; opts = rest; }
       this.drill = null; this.drillOffer = null; this.drillDone = null;
+      /* #150: words left from the offer after Endalaus lota were offered
+         once; a new session sets them aside (control/drill.js). */
+      this.rescueLeft = [];
       this.runDone = null;
       /* A tab left open overnight: today is a new visit, and each skill starts
          half a step below where it was left (core/difficulty.js). */
