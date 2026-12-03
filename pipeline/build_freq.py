@@ -1,20 +1,28 @@
 from islenska import Bin
 from pathlib import Path
-import collections, json
+import collections, functools, json
 ROOT=Path(__file__).resolve().parent.parent   # the repository root, wherever this is run from
 FREQ_RAW=ROOT/'sources'/'freq_raw.txt'
-b=Bin()
+
+
+@functools.lru_cache(None)
+def _bin():
+    """BÍN's look-up object, made on first use, so importing this module
+    (build_lexicon.py imports form_counts) does no work."""
+    return Bin()
+
+
 FIX={'đ':'ð','ķ':'ó','ū':'þ','ũ':'ý','õ':'ð','ō':'ð','ô':'ð','ā':'á','ä':'á','ą':'í'}
 ALT={'ķ':['ó','í','æ'],'ą':['í','á','ö'],'ā':['á','ó'],'ä':['á','ó'],'ũ':['ý','ú']}
 def repair(w):
     if not any(c in FIX for c in w): return w
     g="".join(FIX.get(c,c) for c in w)
-    if b.contains(g): return g
+    if _bin().contains(g): return g
     bad=[c for c in set(w) if c in ALT]
     if len(bad)==1:
         for cand in ALT[bad[0]]:
             t="".join(cand if c==bad[0] else FIX.get(c,c) for c in w)
-            if b.contains(t): return t
+            if _bin().contains(t): return t
     return g
 
 def form_counts(path=FREQ_RAW):
@@ -58,7 +66,8 @@ def form_counts(path=FREQ_RAW):
 # added or removed here: the same words, in a different order.
 SCHOOL_FACTOR=3
 RERANK={'kk','kvk','hk','lo','so','ao'}
-INO_XML='sources/islensk_nutimamalsordabok_2026-02.xml'   # as messages name it; read from ROOT
+# The name as messages give it; the file is read from ROOT.
+INO_XML='sources/islensk_nutimamalsordabok_2026-02.xml'
 INO_COARSE=('niðrandi','gróft')
 
 # Lists of exercises.py whose sentences attest no word. MEANING_CHOICE (the
@@ -86,7 +95,7 @@ def school_lemmas(best):
             strings(v,txt)
     out=set()
     for t in sorted({t for x in txt for t in re.findall('[a-záðéíóúýþæö]+',x.lower())}):
-        _,ms=b.lookup_ksnid(t)
+        _,ms=_bin().lookup_ksnid(t)
         ids=sorted({(m.ord,m.ofl) for m in ms if m.hluti=='alm' and m.birting=='K'})
         if ids: out.add(max(ids, key=lambda x: best.get(x,0)))   # ties: first in sorted order
     return out
@@ -145,7 +154,7 @@ def rank_key(score, meta):
     print('rank: %d words lifted (LÍNO-2, not already lifted as school material)' % len(academic))
     # Every LÍNO-2 entry is accounted for: lifted here, or added by
     # build_lexicon.py (BÍN has it, the subtitles never saw it), or named here.
-    gone=lino.not_in_bin(words, b)
+    gone=lino.not_in_bin(words, _bin())
     print('LÍNO-2: %d entries, %d not in BÍN\'s core in the class the list gives%s'
           % (len(words), len(gone), ':' if gone else ''))
     for r,o,c in gone: print('    %4d  %s (%s)' % (r,o,c))
@@ -160,7 +169,7 @@ def main():
             if len(p)!=2: continue
             w,c=repair(p[0]),int(p[1])
             if not w.isalpha(): continue
-            _,ms=b.lookup_ksnid(w)
+            _,ms=_bin().lookup_ksnid(w)
             ms=[m for m in ms if m.hluti=='alm' and m.birting=='K' and m.bin_id]
             ids={(m.bin_id,m.ord,m.ofl) for m in ms}
             if not ids: continue

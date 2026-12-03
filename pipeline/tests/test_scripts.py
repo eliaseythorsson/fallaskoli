@@ -62,11 +62,8 @@ class Structure(unittest.TestCase):
 
     def test_a_build_script_does_its_work_inside_functions(self):
         allowed = (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.ClassDef, ast.Assign, ast.AnnAssign)
-        # Calls allowed in a module-level assignment: building a constant, and
-        # BÍN's look-up object (build_freq.py's `b`, which build_lexicon.py
-        # imports with form_counts), which reads islenska's own packaged
-        # file, not one in the working folder.
-        constant = ("Path", "set", "frozenset", "dict", "Bin")
+        # Calls allowed in a module-level assignment: building a constant.
+        constant = ("Path", "set", "frozenset", "dict")
         for path in SCRIPTS:
             if not path.name.startswith("build_"):
                 continue

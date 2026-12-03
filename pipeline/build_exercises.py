@@ -602,7 +602,6 @@ def main():
                      "stay": [frame(t, False) for t in stays], "nouns": ns})
     out["motionSets"] = sets
 
-    CASEW = {"NF": "nefnifall", "ÞF": "þolfall", "ÞGF": "þágufall", "EF": "eignarfall"}
     items = []
     def verb_in(text, verb):
         """True when some word of `text` is a BÍN form of the verb `verb` (a
