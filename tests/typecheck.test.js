@@ -1,22 +1,29 @@
 /* The type check stays switched on (critique item 74).
  *
- * `npm run typecheck` runs tsc over tsconfig.json. With `checkJs: false` there,
+ * `npm run typecheck` runs tsc over two projects: tsconfig.json (the app, which
+ * runs in a browser) and server/tsconfig.json (the server, with Node's types;
+ * #179). With `checkJs: false` there,
  * a file is checked only if its first line is `// @ts-check` — so deleting
  * that one line would quietly take a module out of the check while
  * `npm run typecheck` stayed green. These tests stop that, and keep the list
  * in tsconfig.json, the files themselves and docs/TYPES.md saying the same
- * thing. They do not run tsc (that is `npm run typecheck`, in scripts/build.sh and in
- * .github/workflows/ci.yml); they are quick and need no TypeScript. */
+ * thing. Apart from the last test (that the app cannot see Node's globals),
+ * they do not run tsc (that is `npm run typecheck`, in scripts/build.sh and in
+ * .github/workflows/ci.yml). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
 const config = JSON.parse(read("tsconfig.json"));
-const listed = config.files.filter((f) => f.endsWith(".js"));
+const serverConfig = JSON.parse(read("server/tsconfig.json"));
+/* Every file of both projects, as a path from the root. */
+const files = [...config.files, ...serverConfig.files.map((f) => `server/${f}`)];
+const listed = files.filter((f) => /\.m?js$/.test(f));
 
 /* The modules item 74 put under the check. A file may be added to the list
    (docs/TYPES.md says how); none of these may leave it. */
@@ -25,6 +32,10 @@ const REQUIRED = [
   "src/js/core/mastery.js", "src/js/core/skillmap.js", "src/js/core/today.js",
   "src/js/core/curriculum.js", "src/js/core/diagnosis.js", "src/js/core/merge.js",
   "src/js/core/state.js", "src/js/core/catalogue.js", "src/js/tasks/registry.js", "src/js/tasks/shared.js",
+  /* #179: the server modules that hold accounts, sessions, pupils'
+     progress and the texts they write. */
+  "server/auth.mjs", "server/store.mjs", "server/guard.mjs", "server/privacy.mjs",
+  "server/reader.mjs", "server/reader-claude.mjs", "server/reader-fake.mjs", "server/reader-greynir.mjs",
 ];
 
 const PRAGMA = /^\/\/ @ts-check\s*$/;
@@ -32,11 +43,13 @@ const PRAGMA = /^\/\/ @ts-check\s*$/;
 function walk(dir, out = []) {
   for (const e of readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
     const rel = `${dir}/${e.name}`;
-    if (e.isDirectory()) walk(rel, out);
-    else if (e.name.endsWith(".js")) out.push(rel);
+    if (e.isDirectory()) { if (rel !== "server/data") walk(rel, out); }
+    else if (/\.m?js$/.test(e.name)) out.push(rel);
   }
   return out;
 }
+/* Where a module may carry the pragma: the app and the server. */
+const CODE = () => [...walk("src/js"), ...walk("server")];
 
 test("tsconfig: checks by the per-file pragma, emits nothing, and lists the shared types", () => {
   const o = config.compilerOptions;
@@ -46,7 +59,19 @@ test("tsconfig: checks by the per-file pragma, emits nothing, and lists the shar
      renderers included), and the pragma would mean nothing. */
   assert.equal(o.checkJs, false, "a file is checked by its own // @ts-check, not by checkJs");
   assert.ok(config.files.includes("src/js/types.d.ts"));
-  for (const f of config.files) assert.ok(existsSync(path.join(ROOT, f)), `${f} is listed but missing`);
+  for (const f of files) assert.ok(existsSync(path.join(ROOT, f)), `${f} is listed but missing`);
+});
+
+test("two projects: the app sees no Node types, the server sees them and its shapes", () => {
+  /* One program for both would hand `process` and `Buffer` to code that
+     runs in a browser. */
+  assert.deepEqual(config.compilerOptions.types, [], "tsconfig.json must load no global types (Node's would reach the app)");
+  assert.ok(!config.files.some((f) => f.startsWith("server/")), "server modules are checked by server/tsconfig.json");
+  assert.equal(serverConfig.extends, "../tsconfig.json", "the server project keeps the app's options");
+  assert.deepEqual(serverConfig.compilerOptions.types, ["node"]);
+  assert.ok(!(serverConfig.compilerOptions.lib || ["dom"]).includes("dom"), "the server runs in Node, not a browser");
+  assert.ok(serverConfig.files.includes("types.d.ts"));
+  assert.match(JSON.parse(read("package.json")).scripts.typecheck, /tsc -p tsconfig\.json && tsc -p server\/tsconfig\.json/);
 });
 
 test("every module item 74 put under the check is still listed", () => {
@@ -85,14 +110,14 @@ test("no type tag is hidden in a plain /* */ comment, where tsc ignores it", () 
 });
 
 test("every module with // @ts-check is listed, so the list is the whole truth", () => {
-  const marked = walk("src/js").filter((f) => PRAGMA.test(read(f).split("\n", 1)[0]));
+  const marked = CODE().filter((f) => PRAGMA.test(read(f).split("\n", 1)[0]));
   for (const f of marked) assert.ok(listed.includes(f), `${f} says // @ts-check but is not in tsconfig.json "files"`);
 });
 
 test("the shared types are never imported at run time", () => {
   /* types.d.ts exists for tsc only. A JS `import` of it would break the
      bundle; the modules name it inside JSDoc comments, as import("../types"). */
-  for (const f of walk("src/js")) {
+  for (const f of CODE()) {
     const code = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     assert.ok(!/(?:^|\n)\s*import[^;]*["'][./]*types(?:\.d\.ts|\.js)?["']/.test(code), `${f} imports the types at run time`);
   }
@@ -114,4 +139,31 @@ test("CI runs the type check, from the lockfile", () => {
   assert.match(wf, /npm ci\b/);
   assert.match(wf, /npm run typecheck\b/);
   assert.match(read("scripts/build.sh"), /npm run -s typecheck\b/, "scripts/build.sh no longer runs the type check");
+});
+
+test("browser code cannot use Node's globals; server code can", () => {
+  /* A planted module, checked once under each project's options. */
+  const tsc = path.join(ROOT, "node_modules/.bin/tsc");
+  if (!existsSync(tsc)) return assert.fail("npm ci first: the pinned typescript is not installed");
+  /* Inside the clone, so that tsc finds node_modules/@types the way the real
+     projects do; node_modules is never committed. */
+  const dir = mkdtempSync(path.join(ROOT, "node_modules", ".typecheck-planted-"));
+  try {
+    writeFileSync(path.join(dir, "planted.js"),
+      "// @ts-check\nexport const home = process.env.HOME;\nexport const n = Buffer.byteLength(\"x\");\n");
+    const run = (project) => {
+      writeFileSync(path.join(dir, "tsconfig.json"),
+        JSON.stringify({ extends: path.join(ROOT, project), files: ["planted.js"] }));
+      const r = spawnSync(tsc, ["-p", path.join(dir, "tsconfig.json")], { encoding: "utf8" });
+      return { status: r.status, out: r.stdout + r.stderr };
+    };
+    const app = run("tsconfig.json");
+    assert.notEqual(app.status, 0, "tsconfig.json let browser code use process and Buffer");
+    assert.match(app.out, /planted\.js.*'process'/);
+    assert.match(app.out, /planted\.js.*'Buffer'/);
+    const server = run("server/tsconfig.json");
+    assert.equal(server.status, 0, server.out);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

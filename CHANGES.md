@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Tegundaprófun á þeim hlutum þjónsins sem geyma gögn nemenda (#179)
+- `server/auth.mjs`, `store.mjs`, `guard.mjs`, `privacy.mjs` og `reader*.mjs` eru nú tegundaprófaðar
+  (`// @ts-check`, `npm run typecheck`): aðgangar, lykilorð, setur, vistuð framvinda með skrifaskrá og
+  endurstillingu, persónuverndarsíðan og athugasemdir yfirlestrarins (líka `unread`, #195).
+  Sameiginlegu lögunin eru í `server/types.d.ts`. Þjónninn er prófaður sem sérstakt verkefni
+  (`server/tsconfig.json`) með tegundum Node (`@types/node` 22, nýr þróunarpakki: hann bætist í
+  leyfalistann og gagnaskrána, `data/manifest.json`, en gögnin sjálf eru óbreytt), svo að kóði sem
+  keyrir í vafra sér hvorki `process` né `Buffer`. `tests/typecheck.test.js` gætir beggja.
+  Engin hegðun breytist; prófunin fann enga villu í keyrslu (`docs/TYPES.md`).
+
 ### Þjónninn: hvaðan beiðni kemur, skrif sem lifa straumrof, ein `esc` og ein `pct` (#180)
 - **Vistfang gests.** `FALLASKOLI_TRUST_PROXY=1` (einn milliþjónn fyrir framan, t.d. Caddy eða nginx) les nú
   *síðasta* gildið í `X-Forwarded-For`, það sem milliþjónninn bætti við, en ekki það fyrsta, sem gesturinn

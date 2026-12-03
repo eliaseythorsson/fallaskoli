@@ -1,3 +1,4 @@
+// @ts-check
 /* What the server will store as somebody's progress, and what it will believe.
  *
  * The state is written by a browser the server does not control. Until v6.3
@@ -26,6 +27,8 @@ import { cleanContext, cleanSlices } from "../src/js/core/slices.js";
 import { isObj } from "../src/js/core/slicerules.js";
 import { XP_MAX } from "../src/js/core/progress.js";
 
+/** @typedef {import("../src/js/types").State} State */
+
 export const MAX_STATE_BYTES = 2 * 1024 * 1024;
 
 /**
@@ -40,9 +43,11 @@ export const MAX_STATE_BYTES = 2 * 1024 * 1024;
  * Takes the store, not the states: reading progress is counted per place in
  * server/ (tests/owntext.test.js), and this is one more place, kept here.
  * @param {{ allStates: () => Promise<{id:string, rev:number, state:object}[]> }} store
+ * @returns {() => Promise<{ largestBytes: number, maxBytes: number, share: number }>}
  */
 export function progressSizeWatch(store) {
-  const known = new Map(); // id -> { rev, bytes }
+  /** @type {Map<string, { rev: number, bytes: number }>} */
+  const known = new Map();
   return async function largestProgress() {
     const all = await store.allStates();
     const seen = new Set();
@@ -80,6 +85,9 @@ export const LIMITS = {
  * (core/slices.js: each slice's `clean`, in the module that owns it, told the
  * server's date — tomorrow is allowed, for time zones; the day after is not a
  * day yet). What is left here reads more than one slice.
+ * @param {unknown} raw  what a browser sent
+ * @param {{ today?: Date }} [opts]
+ * @returns {State|null}
  */
 export function cleanState(raw, { today = new Date() } = {}) {
   if (!isObj(raw)) return null;
@@ -94,7 +102,8 @@ export function cleanState(raw, { today = new Date() } = {}) {
 
 /** The format a state was saved in (`S.v`, core/slices.js STATE_VERSION), or
     0. `PUT /state` refuses a write in an older format than the stored one
-    (#157): the page that sent it would drop what it does not know. */
+    (#157): the page that sent it would drop what it does not know.
+    @param {any} s @returns {number} */
 export const formatOf = (s) => (isObj(s) && typeof s.v === "number" && Number.isFinite(s.v) ? s.v : 0);
 
 /* ---- checks across slices ----------------------------------------------
@@ -104,12 +113,15 @@ export const formatOf = (s) => (isObj(s) && typeof s.v === "number" && Number.is
  * days' records, and old days may not grow. (In `cleanState` above, the
  * showcase is held to the badges the pupil has, for the same reason.) */
 
+/** @param {State|null} S @returns {number} */
 const sumDays = (S) => Object.values(S?.days || {}).reduce((a, d) => a + (d.xp || 0), 0);
 
 /**
  * Does this state look like practice? Returns null if so, otherwise a short
  * reason for the administrator (in Icelandic; it is shown on the admin page).
  * `prev` is what was stored before, or null on a first upload.
+ * @param {State} next @param {State|null} prev @param {{ today?: Date }} [opts]
+ * @returns {string|null}
  */
 export function suspicion(next, prev, { today = new Date() } = {}) {
   for (const [k, d] of Object.entries(next.days || {})) {

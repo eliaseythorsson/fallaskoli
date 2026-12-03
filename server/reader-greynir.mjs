@@ -1,3 +1,4 @@
+// @ts-check
 /* The text reader's GreynirCorrect plug (server/reader.mjs; moved here from
  * server/writing.mjs in #47, unchanged in what it does).
  *
@@ -29,6 +30,10 @@ import { fileURLToPath } from "node:url";
 import { fault } from "./reader.mjs";
 import { veto as vetoed } from "./greynir-veto.mjs";
 
+/** @typedef {import("./types").ReaderFinding} ReaderFinding */
+/** @typedef {import("./types").PlugAnswer} PlugAnswer */
+/** @typedef {"off"|"idle"|"starting"|"ready"|"failed"} WorkerState */
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const START_MS = 90_000;          // loading GreynirCorrect the first time
 const RETRY_MS = 5 * 60_000;      // after a failed start, before trying again
@@ -40,23 +45,41 @@ const LINE_MAX = 1 << 20;         // a line longer than this from the worker is 
  * (server/greynir-veto.mjs, #134) lets through; the answer also carries
  * `sentences`. `veto: false` hands over every annotation with the worker's
  * `facts`, for tools/greynir-corpus.mjs only.
+ * @param {object} [opts]
+ * @param {string} [opts.command]  the Python to run
+ * @param {string[]} [opts.args]
+ * @param {number} [opts.startMs]  the longest a start may take
+ * @param {boolean} [opts.off]     never start (the plug answers "off")
+ * @param {(event: string, fields: object) => void} [opts.log]  counts and durations, never a text (server/log.mjs)
+ * @param {boolean} [opts.veto]
  */
 export function greynirPlug({
   command = "python3", args = [path.join(HERE, "greynir_worker.py")],
   startMs = START_MS, off = false, log = () => {}, veto = true,
 } = {}) {
-  let child = null, ready = null, state = off ? "off" : "idle", failedAt = 0;
+  /** @type {import("node:child_process").ChildProcess|null} */
+  let child = null;
+  /** @type {Promise<void>|null} */
+  let ready = null;
+  /** @type {WorkerState} */
+  let state = off ? "off" : "idle";
+  let failedAt = 0;
   let starts = 0, crashes = 0, startedAt = 0, readyAt = 0;
+  /** @type {Record<string, string>|null} */
   let versions = null;
+  /** @param {string} why */
   const failStart = (why) => log("greynir", { event: "start-failed", why, ms: Date.now() - startedAt, starts });
   let buf = "", seq = 0;
-  const pending = new Map();      // id -> { resolve, reject }
+  /** @type {Map<number, { resolve: (a: PlugAnswer) => void, reject: (e: Error) => void }>} */
+  const pending = new Map();
 
+  /** @param {import("./types").ReaderFault} code */
   const failAll = (code) => {
     for (const [, p] of pending) p.reject(fault(code));
     pending.clear();
   };
 
+  /** @param {WorkerState} [next] */
   function kill(next = "idle") {
     const c = child;
     child = null; ready = null; buf = "";
@@ -66,6 +89,7 @@ export function greynirPlug({
     if (c) { try { c.kill("SIGKILL"); } catch { /* already gone */ } }
   }
 
+  /** @returns {Promise<void>} */
   function start() {
     if (state === "off") return Promise.reject(fault("off"));
     if (state === "failed" && Date.now() - failedAt < RETRY_MS) return Promise.reject(fault("unavailable"));
@@ -133,6 +157,10 @@ export function greynirPlug({
     return ready;
   }
 
+  /**
+   * @param {string} text @param {{ signal?: AbortSignal }} [opts]
+   * @returns {Promise<PlugAnswer>}
+   */
   async function read(text, { signal } = {}) {
     await start();
     if (!child) throw fault("unavailable");
@@ -156,17 +184,19 @@ export function greynirPlug({
     start, read,
     /** One text at a time: the reader queues the rest (server/reader.mjs). */
     serial: true,
-    /** "off" | "idle" | "starting" | "ready" | "failed" */
+    /** "off" | "idle" | "starting" | "ready" | "failed" @returns {WorkerState} */
     get state() { return state; },
-    /** The worker's package versions, once it is ready (the corpus report names them). */
+    /** The worker's package versions, once it is ready (the corpus report names them).
+        @returns {Record<string, string>|null} */
     get versions() { return versions; },
     /** Start the worker in the background if it is not running. */
     warm() { if (state === "idle" || (state === "failed" && Date.now() - failedAt >= RETRY_MS)) start().catch(() => {}); },
-    /** Is it up (true), down (false), or not known yet (null)? */
+    /** Is it up (true), down (false), or not known yet (null)? @returns {boolean|null} */
     available() { return state === "ready" ? true : state === "off" || state === "failed" ? false : null; },
     stop() { if (state !== "off") kill("idle"); },
     /** For the start-up line: can this Python find GreynirCorrect at all?
-        Looks the package up without loading it (seconds, not 400 MB). */
+        Looks the package up without loading it (seconds, not 400 MB).
+        @returns {Promise<boolean>} */
     probe() {
       if (state === "off") return Promise.resolve(false);
       return new Promise((resolve) => {

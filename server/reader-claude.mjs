@@ -1,3 +1,4 @@
+// @ts-check
 /* The text reader's Claude plug (issue #37; server/reader.mjs).
  *
  * Claude reads a pupil's answer against a RUBRIC and says, point by point,
@@ -40,6 +41,19 @@
 import { appendFile } from "node:fs/promises";
 import { fault } from "./reader.mjs";
 
+/** @typedef {import("./types").RubricFinding} RubricFinding */
+/** @typedef {import("./types").Plug} Plug */
+/** @typedef {"opus"|"fable"} ModelName */
+/**
+ * What to ask Claude about one kind of answer (server/rubrics.mjs).
+ * @typedef {object} Rubric
+ * @property {string} [kind]  the reader's kind it is plugged in as (`claudePlugs`)
+ * @property {string[]} points
+ * @property {(text: string, context: any) => ({system: string, user: string} | null)} prompt
+ * @property {(context: any) => string[]} [keep]
+ * @property {(findings: RubricFinding[], text: string, context: any) => RubricFinding[]} [check]
+ */
+
 export const API_URL = "https://api.anthropic.com/v1/messages";
 export const API_VERSION = "2026-10-21";
 
@@ -57,11 +71,13 @@ const EFFORTS = ["low", "medium", "high"];
  *   ANTHROPIC_API_KEY           the key (a secret)
  *   FALLASKOLI_CLAUDE_MODEL     "opus" (default) or "fable"
  *   FALLASKOLI_CLAUDE_EFFORT    "low" (default), "medium" or "high"
+ * @param {Record<string, string|undefined>|null|undefined} env
+ * @returns {{ apiKey: string, model: ModelName, effort: string }|null}
  */
 export function claudeConfig(env) {
   const apiKey = env && typeof env.ANTHROPIC_API_KEY === "string" ? env.ANTHROPIC_API_KEY.trim() : "";
   if (!apiKey) return null;
-  const model = Object.hasOwn(MODELS, env.FALLASKOLI_CLAUDE_MODEL) ? env.FALLASKOLI_CLAUDE_MODEL : "opus";
+  const model = /** @type {ModelName} */ (Object.hasOwn(MODELS, env.FALLASKOLI_CLAUDE_MODEL) ? env.FALLASKOLI_CLAUDE_MODEL : "opus");
   const effort = EFFORTS.includes(env.FALLASKOLI_CLAUDE_EFFORT) ? env.FALLASKOLI_CLAUDE_EFFORT : "low";
   return { apiKey, model, effort };
 }
@@ -76,10 +92,12 @@ const WORD = /\p{L}+/gu;
  * with a capital letter that does not begin a sentence — except the words
  * of `keep` (and their endings). `back(s)` gives a quote its names again.
  * @param {string} text @param {string[]} [names] @param {string[]} [keep]
+ * @returns {{ text: string, count: number, back: (s: string) => string }}
  */
 export function stripNames(text, names = [], keep = []) {
   /* A name and its stem without the last letter (*jonni*, *jonn-a*); an
      ending that changes a vowel inside (*Anna*, *Önnu*) is not followed. */
+  /** @param {string[]} list @returns {(w: string) => boolean} */
   const stems = (list) => {
     const set = new Set();
     for (const n of list || []) for (const w of String(n).toLowerCase().match(WORD) || []) {
@@ -97,7 +115,8 @@ export function stripNames(text, names = [], keep = []) {
      characters, *Jón og Sara* — are not the pupil's, and the model needs
      them to see whether a summary follows the story. */
   const isKept = stems(keep);
-  const place = new Map();      // the word as written -> its placeholder
+  /** @type {Map<string, string>} the word as written -> its placeholder */
+  const place = new Map();
   let out = "", at = 0;
   for (const m of text.matchAll(WORD)) {
     const w = m[0];
@@ -120,7 +139,8 @@ export function stripNames(text, names = [], keep = []) {
 
 /* ---------- the answer ------------------------------------------------------ */
 
-/** The JSON Claude must answer in: one finding per rubric point. */
+/** The JSON Claude must answer in: one finding per rubric point.
+    @param {string[]} points */
 export function findingsSchema(points) {
   return {
     type: "object",
@@ -149,6 +169,10 @@ export function findingsSchema(points) {
  * pupil's names given back to the quotes. A point that is MET must quote the
  * text: a tick without a quote is dropped. Unknown points are dropped.
  * Anything that is not a whole answer throws "failed".
+ * @param {any} response  the Messages API's JSON
+ * @param {string[]} points
+ * @param {(s: string) => string} [back]
+ * @returns {RubricFinding[]}
  */
 export function findingsOf(response, points, back = (s) => s) {
   if (!response || response.stop_reason !== "end_turn" || !Array.isArray(response.content)) throw fault("failed");
@@ -156,6 +180,7 @@ export function findingsOf(response, points, back = (s) => s) {
   let data;
   try { data = JSON.parse(block ? block.text : ""); } catch { throw fault("failed"); }
   if (!data || !Array.isArray(data.findings)) throw fault("failed");
+  /** @type {RubricFinding[]} */
   const out = [];
   for (const f of data.findings) {
     if (!f || !points.includes(f.point) || typeof f.met !== "boolean") continue;
@@ -166,7 +191,9 @@ export function findingsOf(response, points, back = (s) => s) {
   return out;
 }
 
-/** What one call cost, in US dollars. */
+/** What one call cost, in US dollars.
+    @param {string} model @param {{ input_tokens?: number, output_tokens?: number }|null|undefined} usage
+    @returns {{ in: number, out: number, usd: number }} */
 export function costOf(model, usage) {
   const m = MODELS[model] || MODELS.opus;
   const i = (usage && usage.input_tokens) || 0, o = (usage && usage.output_tokens) || 0;
@@ -177,10 +204,8 @@ export function costOf(model, usage) {
 
 /**
  * @param {{
- *   apiKey: string, model?: "opus"|"fable", effort?: string,
- *   rubric: { points: string[], prompt: (text: string, context: any) => ({system: string, user: string} | null),
- *             keep?: (context: any) => string[],
- *             check?: (findings: object[], text: string, context: any) => object[] },
+ *   apiKey: string, model?: ModelName, effort?: string,
+ *   rubric: Rubric,
  *   fetch?: typeof fetch, log?: (line: object) => void, today?: () => string, maxTokens?: number,
  * }} opts
  *   `rubric`: what to ask (server/rubric-eigin.mjs) — `prompt` returns null
@@ -189,11 +214,13 @@ export function costOf(model, usage) {
  *   (a story's characters); `check`, the rubric's own finding on the text
  *   as the pupil wrote it, after the model's (the copy check).
  *   `log`: where the cost of each call goes (server.mjs: a file of its own).
+ * @returns {Plug}
  */
 export function claudePlug({ apiKey, model = "opus", effort = "low", rubric, fetch: fetchFn = globalThis.fetch,
   log = () => {}, today = () => new Date().toISOString().slice(0, 10), maxTokens = 2048 }) {
   const m = MODELS[model] || MODELS.opus;
   return {
+    /** @param {string} text @param {{ context?: any, signal?: AbortSignal }} [opts] */
     async read(text, { context = null, signal } = {}) {
       const names = context && Array.isArray(context.names) ? context.names : [];
       const clean = stripNames(text, names, rubric.keep ? rubric.keep(context) : []);
@@ -233,11 +260,13 @@ export function claudePlug({ apiKey, model = "opus", effort = "low", rubric, fet
  * The plugs a server runs, by kind: one Claude plug per rubric when the key
  * is set (`claudeConfig`), none otherwise. The cost of every call is
  * appended to `logFile`, one JSON line each, anonymous (see the header).
- * @param {any} env @param {{kind: string}[]} rubrics @param {{logFile?: string|null, fetch?: typeof fetch}} [o]
+ * @param {any} env @param {(Rubric & {kind: string})[]} rubrics @param {{logFile?: string|null, fetch?: typeof fetch}} [o]
+ * @returns {Record<string, Plug>}
  */
 export function claudePlugs(env, rubrics, { logFile = null, fetch: fetchFn = globalThis.fetch } = {}) {
   const cfg = claudeConfig(env);
   if (!cfg) return {};
+  /** @param {object} line */
   const log = (line) => {
     if (!logFile) return;
     appendFile(logFile, JSON.stringify(line) + "\n").catch(() => {});

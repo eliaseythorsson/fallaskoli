@@ -1,3 +1,4 @@
+// @ts-check
 /* The server's storage — ordinary JSON files on disk.
  *
  * Why not a database: the owner does not write code and should not have to
@@ -32,6 +33,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+
+/** @typedef {import("../src/js/types").State} State */
+/** @typedef {import("./types").Account} Account */
+/** @typedef {import("./types").Sessions} Sessions */
+/** @typedef {import("./types").WriteMark} WriteMark */
+/** @typedef {import("./types").StateRecord} StateRecord */
+/** @typedef {import("./types").ResetRecord} ResetRecord */
+/** @typedef {import("./types").StoredRecord} StoredRecord */
+/** @typedef {import("./types").PutResult} PutResult */
+/**
+ * A JSON file read and changed whole. `update(fn)`: `fn` gets the contents
+ * and returns the new contents, or null (or nothing) to write nothing.
+ * @template T
+ * @typedef {{ read: () => Promise<T>, update: (fn: (cur: T) => T|null|undefined|void|Promise<T|null|undefined|void>) => Promise<T|null|undefined|void> }} JsonFile
+ */
 
 /**
  * Write `text` to `file` so that a crash at any moment leaves either the old
@@ -73,8 +89,10 @@ export async function writeAtomic(file, text, tmpDir, io = fs) {
   }
 }
 
+/** @template T @param {T} x @returns {T} */
 const clone = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 
+/** @template T @param {T} o @returns {T} */
 function deepFreeze(o) {
   if (o && typeof o === "object" && !Object.isFrozen(o)) {
     Object.freeze(o);
@@ -83,6 +101,7 @@ function deepFreeze(o) {
   return o;
 }
 
+/** @param {string} root  the data folder */
 export function createStore(root) {
   const dir = {
     root,
@@ -114,27 +133,36 @@ export function createStore(root) {
      requests a chance to slip in between — two simultaneous users could
      otherwise read the same file, edit their own copy and both write, and the
      second write would erase the first. */
+  /** @type {Promise<unknown>} */
   let queue = Promise.resolve();
+  /** @template T @param {() => T|Promise<T>} fn @returns {Promise<T>} */
   const serial = (fn) => {
     const run = queue.then(fn, fn);
     queue = run.catch(() => {});
     return run;
   };
 
+  /** @param {string} p @param {any} fallback  what a missing file reads as @returns {Promise<any>} */
   async function readJSON(p, fallback) {
     try { return JSON.parse(await fs.readFile(p, "utf8")); }
     catch (e) { if (e.code === "ENOENT") return fallback; throw e; }
   }
 
+  /** @param {string} p @param {unknown} value */
   async function writeJSON(p, value) {
     await fs.mkdir(path.dirname(p), { recursive: true });
     await fs.mkdir(dir.tmp, { recursive: true });
     await writeAtomic(p, JSON.stringify(value), dir.tmp);
   }
 
-  /* A small file kept in memory and re-read only when its timestamp moves. */
+  /** A small file kept in memory and re-read only when its timestamp moves.
+      @template T @param {string} p @param {T} fallback
+      @returns {JsonFile<T> & { write: (next: T) => Promise<void> }} */
   function cached(p, fallback) {
-    let stamp = null, value = null;
+    /** @type {string|null} */
+    let stamp = null;
+    /** @type {T} */
+    let value = null;
     const stat = async () => {
       try { const s = await fs.stat(p); return s.mtimeMs + ":" + s.size; }
       catch { return "none"; }
@@ -161,8 +189,9 @@ export function createStore(root) {
     };
   }
 
-  const usersFile = cached(file.users, []);
-  const sessionsFile = cached(file.sessions, {});
+  const usersFile = cached(file.users, /** @type {Account[]} */ ([]));
+  const sessionsFile = cached(file.sessions, /** @type {Sessions} */ ({}));
+  /** @template T @param {string} p @param {T} fallback @returns {JsonFile<T>} */
   const smallFile = (p, fallback) => ({
     read: () => readJSON(p, clone(fallback)),
     update: (fn) => serial(async () => {
@@ -190,8 +219,11 @@ export function createStore(root) {
      (storage/unsaved.js EXPIRE_MS), with a hard cap. Never sent whole: a page
      asks about one revision (`writeAt`). */
   const WRITE_DAYS = 30, WRITE_MAX = 1000;
+  /** @param {WriteMark[]} w @param {number} now @returns {WriteMark[]} */
   const keepWrites = (w, now) => w.filter((x) => now - (x.t || now) < WRITE_DAYS * 86400000).slice(-WRITE_MAX);
+  /** @param {unknown} id */
   const safeId = (id) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(id));
+  /** @param {string} id */
   const statePath = (id) => path.join(dir.states, id + ".json");
 
   /* ---------- the states, in memory ---------- */
@@ -199,8 +231,10 @@ export function createStore(root) {
   /** A file written before v6.3 is the bare state; it counts as revision 0.
       `{ rev, reset, state: null }` is a reset progress (`deleteState`). */
   /* Pruned when loaded too, not only at the next write (docs/PRIVACY.md). */
+  /** @param {any} raw @returns {WriteMark[]} */
   const writesOf = (raw) => (Array.isArray(raw.w)
     ? keepWrites(raw.w.filter((x) => x && typeof x.id === "string" && typeof x.rev === "number"), Date.now()) : []);
+  /** @param {any} raw  a file of states/ as read @returns {StoredRecord|null} */
   const unwrap = (raw) => {
     if (!raw || typeof raw !== "object") return null;
     const reset = typeof raw.reset === "number" ? { reset: raw.reset } : {};
@@ -211,20 +245,27 @@ export function createStore(root) {
     return { rev: 0, at: null, state: raw };
   };
 
-  let states = null;            // Map id -> { rev, at, state } once loaded
-  let resets = null;            // Map id -> { rev, reset, w }: progress reset, no state
+  /** @type {Map<string, StateRecord>|null} id -> its record, once loaded */
+  let states = null;
+  /** @type {Map<string, ResetRecord>|null} id -> a reset progress, no state */
+  let resets = null;
+  /** @type {Promise<Map<string, StateRecord>>|null} */
   let loading = null;
+  /** @returns {Promise<Map<string, StateRecord>>} */
   async function loadStates() {
     if (states) return states;
     loading ||= (async () => {
-      const m = new Map(), r = new Map();
+      /** @type {Map<string, StateRecord>} */
+      const m = new Map();
+      /** @type {Map<string, ResetRecord>} */
+      const r = new Map();
       let names = [];
       try { names = await fs.readdir(dir.states); } catch { /* no folder yet */ }
       for (const n of names.filter((x) => x.endsWith(".json"))) {
         const rec = unwrap(await readJSON(path.join(dir.states, n), null));
         if (!rec) continue;
-        if (rec.state === null) r.set(n.replace(/\.json$/, ""), deepFreeze(rec));
-        else m.set(n.replace(/\.json$/, ""), deepFreeze(rec));
+        if (rec.state === null) r.set(n.replace(/\.json$/, ""), /** @type {ResetRecord} */ (deepFreeze(rec)));
+        else m.set(n.replace(/\.json$/, ""), /** @type {StateRecord} */ (deepFreeze(rec)));
       }
       resets = r;
       states = m;
@@ -246,6 +287,7 @@ export function createStore(root) {
 
     /* ---------- users ---------- */
     users: () => usersFile.read(),
+    /** @param {Account[]} list */
     saveUsers: (list) => serial(() => usersFile.write(list)),
     /** Read-modify-write in one go, so two requests cannot tread on each other. */
     updateUsers: (fn) => usersFile.update(fn),
@@ -255,16 +297,19 @@ export function createStore(root) {
     updateSessions: (fn) => sessionsFile.update(fn),
 
     /* ---------- the children's state ---------- */
+    /** @param {string} id @returns {Promise<StateRecord|null>} */
     async stateRec(id) {
       if (!safeId(id)) return null;
       return (await loadStates()).get(String(id)) || null;
     },
+    /** @param {string} id @returns {Promise<State|null>} */
     async state(id) {
       const rec = await this.stateRec(id);
       return rec ? rec.state : null;
     },
     /** The revision a reset (`deleteState`) left, or null: a page whose copy
-        is older than it was counting from progress that is gone. */
+        is older than it was counting from progress that is gone.
+        @param {string} id @returns {Promise<number|null>} */
     async resetOf(id) {
       if (!safeId(id)) return null;
       await loadStates();
@@ -272,11 +317,14 @@ export function createStore(root) {
       return rec && typeof rec.reset === "number" ? rec.reset : null;
     },
     /** The ids of the writes that became these revisions: `{ [rev]: id }`,
-        "-" for a write without one; a revision no longer remembered is left out. */
+        "-" for a write without one; a revision no longer remembered is left out.
+        @param {string} id @param {number[]} revs @returns {Promise<Record<number, string>>} */
     async writeAt(id, revs) {
       if (!safeId(id)) return {};
       await loadStates();
+      /** @type {StoredRecord|undefined} */
       const rec = states.get(String(id)) || resets.get(String(id));
+      /** @type {Record<number, string>} */
       const out = {};
       for (const r of revs) {
         const hit = rec && (rec.w || []).find((x) => x.rev === r);
@@ -302,7 +350,9 @@ export function createStore(root) {
      * would bring that progress back. A write with no `expectRev` starts
      * afresh; with `fresh` (If-None-Match: *, a page's first write) only if no
      * state is stored, so two first writes cannot overwrite each other.
-     * @returns {{ok:true, rev:number} | {ok:false, rev:number, state:object|null, reset?:number}}
+     * @param {string} id @param {State} value
+     * @param {{ expectRev?: number|null, writeId?: string|null, fresh?: boolean }} [opts]
+     * @returns {Promise<PutResult>}
      */
     async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
@@ -310,6 +360,7 @@ export function createStore(root) {
         const m = await loadStates();
         const cur = m.get(String(id)) || null;
         const tomb = cur ? null : resets.get(String(id)) || null;
+        /** @type {StoredRecord|null} */
         const was = cur || tomb;
         const curRev = was ? was.rev : 0;
         const reset = was && typeof was.reset === "number" ? was.reset : null;
@@ -336,6 +387,7 @@ export function createStore(root) {
      * goes on counting, and nothing about the pupil — so that a page still
      * open, or a copy kept on a device, cannot bring the old progress back
      * (`putState`). Without it (erasing the account) nothing stays.
+     * @param {string} id @param {{ reset?: boolean }} [opts]
      */
     async deleteState(id, { reset = false } = {}) {
       if (!safeId(id)) return;
@@ -346,13 +398,15 @@ export function createStore(root) {
         if (reset && cur) {
           /* No write list: the times of a child's writes are activity
              history, and a reset leaves nothing about the pupil. */
+          /** @type {ResetRecord} */
           const rec = { rev: cur.rev + 1, at: new Date().toISOString(), state: null, reset: cur.rev + 1, w: [] };
           await writeJSON(statePath(id), rec);
           resets.set(String(id), deepFreeze(clone(rec)));
         } else await fs.rm(statePath(id), { force: true });
       });
     },
-    /** Every state, from memory. The objects are frozen: read, never edit. */
+    /** Every state, from memory. The objects are frozen: read, never edit.
+        @returns {Promise<{ id: string, state: State, rev: number }[]>} */
     async allStates() {
       return [...(await loadStates())].map(([id, rec]) => ({ id, state: rec.state, rev: rec.rev }));
     },
