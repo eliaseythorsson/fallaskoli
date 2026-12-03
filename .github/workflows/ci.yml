@@ -36,8 +36,15 @@ jobs:
       # packages.
       - uses: ./.github/actions/guards
 
+      # Every test, as always; the output is kept as well as printed, and if a
+      # test fails the run's summary names it, with its file and the first
+      # line of its error (tools/ci-annotate.mjs, #206).
       - name: Unit tests
-        run: node --test tests/*.test.js
+        run: |
+          set -o pipefail
+          if node --test --test-reporter=tap tests/*.test.js 2>&1 | tee "$RUNNER_TEMP/tests.tap"; then exit 0; fi
+          node tools/ci-annotate.mjs "$RUNNER_TEMP/tests.tap"
+          exit 1
 
       - name: Bundle
         run: node tools/build.mjs
