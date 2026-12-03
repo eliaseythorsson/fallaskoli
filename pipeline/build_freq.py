@@ -178,7 +178,7 @@ def main():
                 if len(ids)==1: uniq[bid]+=c          # this form can only be this lemma
     # A lemma's score is what only it can account for, plus a part of what it
     # shares with other words. The shared part is capped at three times the
-    # unique part (v6.5): without the cap *viður* was the fourth commonest
+    # unique part: without the cap *viður* was the fourth commonest
     # noun in the language (every *við*), *bar* the 23rd (*bara*), *hani* the
     # 42nd (*hana*), and the drills asked for them accordingly.
     # Content words only: a preposition or a conjunction shares nearly every

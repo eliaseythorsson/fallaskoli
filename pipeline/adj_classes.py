@@ -24,8 +24,8 @@ Every adjective of the vocabulary was read and given one of:
                  flaska, fullt glas*; `-` for a gender it is not said of
                  (*ólétt kona* only) — the table is then not asked in that
                  gender
-  nothing        the table is shown without a helper noun, as it was before
-                 v6.2. This is where an adjective goes when in doubt, and
+  nothing        the table is shown without a helper noun.
+                 This is where an adjective goes when in doubt, and
                  where an adjective not listed here goes: quantity words
                  (*margur, hálfur, einn*), and everything said mostly of
                  ideas, events or behaviour where no three nouns are natural,

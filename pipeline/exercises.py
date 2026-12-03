@@ -1,4 +1,4 @@
-"""Hand-written exercise items for the question types added in v6.11.
+"""Hand-written exercise items for the gap, choice, tap and sort question types.
 
 WHERE THE ITEMS ARE
 --------------------------------------

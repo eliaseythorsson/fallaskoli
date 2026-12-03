@@ -42,7 +42,7 @@ JUNK_PAIRS = {
     ("armur", "lo"), ("bær", "lo"), ("formaður", "lo"), ("leikur", "lo"),
     ("litur", "lo"), ("lúður", "lo"), ("staður", "lo"), ("þráður", "lo"),
     ("augljós", "hk"), ("rót", "hk"), ("falur", "kk"), ("slægur", "kk"),
-    # v6.4 — nouns that rank high only because one of their forms is a very
+    # Nouns that rank high only because one of their forms is a very
     # common verb, numeral or particle (*geta*, *koma*, *vera*, *fimm*), and
     # nouns met only inside a fixed phrase (*á kreik*, *á róli*, *í kaf*). As
     # table drills they were "fimm · eintala" and "geta · fleirtala".
@@ -58,7 +58,7 @@ JUNK_PAIRS = {
     ("star", "hk"), ("súr", "kk"), ("sær", "kk"), ("tog", "hk"),
     ("tott", "hk"), ("túli", "kk"), ("vik", "hk"), ("áni", "kk"),
     ("arða", "kvk"), ("for", "kvk"),
-    # v6.5 — verbs. The same fault as the nouns above: a verb nobody uses
+    # Verbs. The same fault as the nouns above: a verb nobody uses
     # ranks among the commonest because one of its forms is a common word
     # (*kyrra* from *kyrr*, *anna* from *annað*, *manna* and *orða* from the
     # genitive plurals, *rússa* from *Rússa*), and the conjugation drill then
@@ -75,7 +75,7 @@ JUNK_PAIRS = {
     ("hópa", "so"), ("óla", "so"), ("niðra", "so"), ("helta", "so"),
     ("fífla", "so"), ("djöfla", "so"), ("æxla", "so"), ("riðla", "so"),
     ("remba", "so"), ("sturla", "so"), ("mistaka", "so"),
-    # v6.5 — words BÍN files as adjectives and the schoolbook does not. *ýmis*,
+    # Words BÍN files as adjectives and the schoolbook does not. *ýmis*,
     # *þvílíkur* and *hvílíkur* are pronouns in every grammar a child is
     # taught from (óákveðið fornafn, spurnarfornafn), and *fyrstur* is the
     # ordinal *fyrsti*, a töluorð. As adjectives they produced an analysis
@@ -88,7 +88,7 @@ JUNK_PAIRS = {
 
 # 3. Words that are not drilled at all, in any table or as a bare form: words
 # for acts of violence against people and for the sex trade, and the people
-# named after those acts. Since v6.5: a declension table of
+# named after those acts. The reason: a declension table of
 # *nauðgun* or *fjöldamorð* teaches a child nothing that *ferð* and *borð* do
 # not. Anatomical terms are NOT here — *typpi* and *píka* are just words, and
 # stay (out of generated sentences, see noun_classes.EXCLUDE, and under the
@@ -155,8 +155,8 @@ kynþokkafullur kynferðislegur óspjallaður
 """
 tík tæfa dræsa drusla kelling gála herfa hóra mella öfuguggi
 """
-# -- Slurs: for people of colour, and *hvítingi*. *hommi* has been on this list
-#    since v6.5 (in the corpus it is mostly an insult).
+# -- Slurs: for people of colour, and *hvítingi*. *hommi* is on this list
+#    because in the corpus it is mostly an insult.
 #    *þeldökkur*, *samkynhneigður* and the other neutral, respectful terms stay.
 """
 negri svertingi blökkumaður hvítingi hommi

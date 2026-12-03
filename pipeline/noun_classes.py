@@ -255,7 +255,7 @@ ugla ungi valur vampíra vísundur íkorni ísbjörn önd örn úlfaldi úlfur
 þvottabjörn
 """)
 
-# Small creatures and the ones that live in the sea (v6.5). They are animals,
+# Small creatures and the ones that live in the sea. They are animals,
 # and nothing an animal does in the sentence bank suits them: "Fiðrildi biðu
 # úti", "Höfrungurinn faldi sig undir stólnum", "Hópur laxa stóð á túninu",
 # "Ég gaf maurnum vatn". They are seen, drawn, talked about and feared — the
@@ -779,7 +779,7 @@ skella skora vaka verja þúsund
 """)
 
 # Words a film says and a schoolbook does not: rude, crude or merely odd in a
-# sentence written for a child. (v6.4, from reading the unclassified nouns and
+# sentence written for a child. (From reading the unclassified nouns and
 # the `person` list.)
 EXCLUDE |= _s("""
 bobbingur bósi fretur glaumgosi hausaveiðari hlunkur hundspott jóna kjaftæði
@@ -793,7 +793,7 @@ bardagi slagur bylting flótti óeirð réttarhald forleikur veðmál lottó
 dauðdagi andlát mannfall morðmál ofbeldi útrýming slátrun tortíming aftaka
 """)
 
-# v6.5 — from reading generated sentences frame by frame. God and the devil
+# From reading generated sentences frame by frame. God and the devil
 # ("Guðinn skiptir mestu máli"), forms of address (*herra*), the rest of the
 # army and the courtroom, and a body part that is only a word in a table but
 # a giggle in "Ég sá ___ á myndinni".

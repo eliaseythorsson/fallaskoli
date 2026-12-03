@@ -63,7 +63,7 @@ BIN_OFL = {'no': None, 'so': 'so', 'lo': 'lo', 'fn': 'fn', 'pfn': 'pfn',
 
 
 # The words a syntactic role is asked about are the ones that carry it: the
-# head of the phrase and what agrees with it. Before v6.4 the role was inherited
+# head of the phrase and what agrees with it. Formerly the role was inherited
 # by everything inside the phrase, so *hennar* in "Bíllinn hennar" was a subject,
 # the verb of a relative clause was whatever its antecedent was, and a noun
 # inside a prepositional phrase inside an object was an object. A role now

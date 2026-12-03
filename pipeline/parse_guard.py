@@ -119,7 +119,7 @@ def case_of(mark):
 
 def number_of(mark):
     """The number in a BÍN mark: "ÞGFFTgr", "FSB-KK-NFET", and the verb marks,
-    where it stands alone ("GM-FH-NT-3P-FT"). Before v6.4 a verb mark had no
+    where it stands alone ("GM-FH-NT-3P-FT"). Formerly a verb mark had no
     number as far as this function was concerned, so nothing that compared a
     subject with its verb ever compared anything."""
     if not mark:
