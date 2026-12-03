@@ -87,6 +87,7 @@ import { htmlPath, VERSION } from "../lib/version.mjs";
 import { stopOnSignal } from "./shutdown.mjs";
 import { pwaFiles, typeOf as pwaType, ICONS as PWA_ICONS } from "../lib/pwa.mjs";
 import { accepts, precompress, sendStatic } from "./static.mjs";
+import { appPolicy, inlineScriptHashes } from "./csp.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The question types of a category, from the registry — for the patterns an
@@ -164,18 +165,12 @@ export function createApp({
     return forwardedProto(req) === "https";
   };
 
-  /* Sent with every answer. The page is one file with its script and styles
-     inline, so the policy has to allow inline — what it forbids is everything
-     ELSE: no script, font, image or request to any other origin, and no other
-     site may put this one in a frame. That is also the technical half of the
-     privacy notice's "nothing is fetched from anybody else". */
-  const CSP_APP = [
-    "default-src 'self'", "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-    "font-src 'self' data:", "connect-src 'self'", "media-src 'self' data: blob:",
-    "object-src 'none'", "base-uri 'none'", "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join("; ");
+  /* Sent with every answer. The program's own policy (server/csp.mjs) allows
+     its inline script by hash, worked out from the file served (`loadApp`):
+     no other inline script, and no script, font, image or request to any
+     other origin; no other site may put this one in a frame. That is also
+     the technical half of the privacy notice's "nothing is fetched from
+     anybody else". */
   const CSP_PAGE = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; "
     + "form-action 'none'; frame-ancestors 'none'";
 
@@ -2279,7 +2274,8 @@ export function createApp({
     const st = await fs.stat(htmlFile);
     const stamp = st.mtimeMs + ":" + st.size;
     if (!appFile || appFile.stamp !== stamp) {
-      const entry = fs.readFile(htmlFile).then((raw) => Object.assign(precompress(raw), { stamp }));
+      const entry = fs.readFile(htmlFile).then((raw) =>
+        Object.assign(precompress(raw), { stamp, csp: appPolicy(inlineScriptHashes(raw)) }));
       entry.then((f) => { servedBuild = f.etag.slice(3, 15); }, () => {});
       appFile = { stamp, entry };
       /* A failed read or a failed compression is tried again on the next request. */
@@ -2298,7 +2294,7 @@ export function createApp({
     }
     return sendStatic(req, res, f, {
       "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache",
-      ...securityHeaders(req, CSP_APP),
+      ...securityHeaders(req, f.csp),
     });
   }
 
@@ -2338,7 +2334,12 @@ export function createApp({
     if (env.FALLASKOLI_ORIGIN_CHECK === "0") return false;
     if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return false;
     const origin = req.headers.origin;
-    if (!origin || origin === "null") return false;
+    /* No Origin at all: a non-browser client, or an older engine's
+       same-origin request. The literal "null" is a sandboxed frame, a page
+       opened from a file or an opaque redirect — never this program, which
+       is served from here and sends its own origin (#232). */
+    if (!origin) return false;
+    if (origin === "null") return true;
     try { return new URL(origin).host !== req.headers.host; } catch { return true; }
   };
 
@@ -2445,6 +2446,20 @@ export function createApp({
 
 /* ---------- start-up when this file is run directly ---------- */
 
+/** The safety switches that are turned OFF in `env`, one warning each for the
+    start-up log (#232): either is right on a laptop and wrong on a server
+    anybody can reach, so it must be visible in `fly logs`. */
+export function safetyWarnings(env) {
+  const out = [];
+  if (env.FALLASKOLI_ORIGIN_CHECK === "0")
+    out.push({ switch: "FALLASKOLI_ORIGIN_CHECK", value: "0",
+      effect: "writing requests from other sites are not refused" });
+  if (env.FALLASKOLI_INSECURE === "1")
+    out.push({ switch: "FALLASKOLI_INSECURE", value: "1",
+      effect: "session cookies are sent without Secure, even over https" });
+  return out;
+}
+
 /** The start-up line's facts: version, build (the served program's hash),
     whether the data folder can be written, Greynir and the privacy notice. */
 async function startupFacts({ dataDir, app }) {
@@ -2464,6 +2479,7 @@ if (isMain) {
      that Fly starts it again (server/log.mjs). */
   const log = createLog();
   exitOnCrash({ log });
+  for (const w of safetyWarnings(process.env)) log("warning", w);
   const app = createApp({ dataDir, log });
   /* The program is compressed now, beside the rest of start-up, not when the
      first visitor asks (#159): one line when it is done, sizes and time. */
