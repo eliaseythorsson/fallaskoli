@@ -24,7 +24,7 @@
 # "Sögnin X stýrir …falli. Prófaðu: X mér/mín", so a case set by a
 # preposition (hlakka TIL e-s: til stýrir eignarfalli) or by a fixed phrase
 # does not belong here; the build stops on a preposition right before the
-# blank. "Ég hlakka til ___" was here until v6.13 (critique item 5); the
+# blank. "Ég hlakka til ___" is not here: the
 # preposition cloze already asks it from the sentence bank (Ég hlakka til
 # sumarsins / afmælisins / ferðanna), where the lead says "Forsetningin til
 # ræður fallinu".

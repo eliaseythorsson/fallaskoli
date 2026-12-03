@@ -29,7 +29,7 @@ number. It never guesses which column is which: a wrong word on the list is
 worse than a missing one. If the real file names a column or a class in a way
 not listed below, add that name to COLUMNS or CLASSES; nothing else changes.
 
-Standard library only, so tests can run it without BÍN (tests/lino.test.js).
+Standard library only, so tests can run it without BÍN (tests/content/lino.test.js).
 """
 import csv, io, os, sys
 from pathlib import Path
@@ -163,7 +163,7 @@ def load(path=None, required=False):
     repository).
 
     Missing file: with `required` a build error that says how to get it;
-    without (the build, until the owner has added the file) a one-line note
+    without (the build, until the file has been added) a one-line note
     and an empty list (scripts/build.sh gives the loud warning), so the build goes on exactly as before LÍNO-2: no
     word lifted, no `lino` rank, the data byte for byte what it was. A file
     that IS there is read as strictly as ever (and scripts/build.sh then requires

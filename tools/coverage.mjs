@@ -138,7 +138,7 @@ export function report() {
       perLevel2[l] = possible.filter((m) => (have[m] || {})[l] >= 2).length;
       perLevel1[l] = possible.filter((m) => (have[m] || {})[l] >= 1).length;
     });
-    /* The owner's goal in v5.5: >=1 sentence per cell (word class x mark x
+    /* The goal since v5.5: >=1 sentence per cell (word class x mark x
      level). `cells` is the denominator, `filled` the numerator.
 
      `reachable` is the third number and the most honest one. A mark counts as
@@ -187,8 +187,8 @@ for (const [fl, c] of Object.entries(r.classes)) {
     pct(c.seen, c.possible).padStart(7) + pct(c.twiceAnywhere, c.possible).padStart(9) +
     "   " + per);
 }
-/* The v5.5 goal: >=1 sentence per cell. This is the figure the owner asked to
-   have measured, so it stands on its own and is not mixed together with the
+/* The v5.5 goal: >=1 sentence per cell. This is the figure that matters
+   for the bank, so it stands on its own and is not mixed together with the
    older, stricter 2+ requirement. */
 const sum = (k) => Object.values(r.classes).reduce((a, c) => a + c[k], 0);
 console.log("\n>=1 SENTENCE PER CELL (word class x mark x level)\n");

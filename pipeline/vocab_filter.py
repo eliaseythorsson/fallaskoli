@@ -9,7 +9,7 @@
    (`DATA.blocked`, written by build_bundle.py) and the filtering happens in
    the browser, per user, from the administrator's `safeVocab` switch
    (core/policy.js, `buildLexicon` in core/lexicon.js). The switch is ON
-   unless an administrator has explicitly turned it off (v6.13, item 9). FALLASKOLI_SAFE_VOCAB=1
+   unless an administrator has explicitly turned it off. FALLASKOLI_SAFE_VOCAB=1
    removes them at build time as well. Note that this is a different thing
    from `EXCLUDE` in noun_classes.py, which only keeps a word out of GENERATED
    sentences and is always on.
@@ -88,11 +88,11 @@ JUNK_PAIRS = {
 
 # 3. Words that are not drilled at all, in any table or as a bare form: words
 # for acts of violence against people and for the sex trade, and the people
-# named after those acts. The owner's decision (v6.5): a declension table of
+# named after those acts. Since v6.5: a declension table of
 # *nauðgun* or *fjöldamorð* teaches a child nothing that *ferð* and *borð* do
 # not. Anatomical terms are NOT here — *typpi* and *píka* are just words, and
 # stay (out of generated sentences, see noun_classes.EXCLUDE, and under the
-# BLOCK filter below, which is on by default since v6.13). Nor are the words of war and history (*stríð*,
+# BLOCK filter below, which is on by default). Nor are the words of war and history (*stríð*,
 # *orrusta*, *her*, *bylting*) or of theft (*rán*, *þjófur*): a pupil meets
 # those in a history book. Always removed, like JUNK; one line to extend.
 UNFIT = set("""
@@ -108,7 +108,7 @@ runka fróa totta hóra káfa
 morðóður graður þroskaheftur hommalegur
 """.split())
 
-# 2. The vocabulary filter (item 9, v6.13). ON by default since v6.13: the
+# 2. The vocabulary filter. ON by default: the
 # administrator's `safeVocab` switch is read as "on unless an administrator has
 # explicitly switched it off" (core/policy.js). It is applied in the browser,
 # per user, from `DATA.blocked`; FALLASKOLI_SAFE_VOCAB=1 removes the words at
@@ -120,7 +120,7 @@ morðóður graður þroskaheftur hommalegur
 # session. Every word in the lexicon can be served (the tail is only weighted
 # down, never cut), so the list below was made by reading ALL of it in rank
 # order — 3,698 nouns, 1,013 verbs, 970 adjectives, 732 adverbs and 19
-# interjections (v6.13) — and checked against the usage labels of Íslensk
+# interjections — and checked against the usage labels of Íslensk
 # nútímamálsorðabók (*gróft*, *niðrandi*).
 #
 # The measure: is this word worth a declension table for a 13–15-year-old,
@@ -156,7 +156,7 @@ kynþokkafullur kynferðislegur óspjallaður
 tík tæfa dræsa drusla kelling gála herfa hóra mella öfuguggi
 """
 # -- Slurs: for people of colour, and *hvítingi*. *hommi* has been on this list
-#    since v6.5 (the owner's decision: in the corpus it is mostly an insult).
+#    since v6.5 (in the corpus it is mostly an insult).
 #    *þeldökkur*, *samkynhneigður* and the other neutral, respectful terms stay.
 """
 negri svertingi blökkumaður hvítingi hommi
@@ -207,7 +207,7 @@ BLOCK_PAIRS = {
     ("skutla", "kvk"), ("bomba", "kvk"),
 }
 
-# Borderline words read and deliberately KEPT, for the owner to overrule. Not
+# Borderline words read and deliberately KEPT, open to a later review. Not
 # used by the code; here so the decision is written down next to the list.
 KEPT_ON_PURPOSE = {
     "byssa": "veiðar og saga (Íslendingar veiða rjúpu með byssu); down-ranked, not blocked",

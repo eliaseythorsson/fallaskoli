@@ -4,12 +4,12 @@
 BÍN gives every adjective 120 forms and says nothing about what it is said
 of. The adjective table shows a helper noun beside every cell so that the
 pupil sees an agreement and not a list of endings (*svört kona*, *svarta
-konan*) — and until v6.13 that noun was *maður / kona / barn* for every
+konan*) — and once that noun was *maður / kona / barn* for every
 adjective there is: "ferskustu börnin", "augljós kona", "hálf börn",
 "auðveldasta konan". BÍN also lists a comparative and a superlative for
 adjectives nobody compares: "velkomnastir menn", "dauðari", "breskustu".
 
-This file is the answer to both (critique item 30). Like noun_classes.py it
+This file is the answer to both. Like noun_classes.py it
 is knowledge about MEANING, written by hand, and it is only ever used to
 leave something out: a helper noun that does not suit is not shown, a degree
 nobody uses is not asked.
@@ -70,7 +70,7 @@ adjective against it:
   6. four that are compared only in a figurative sense the helper noun does
      not have ("opnustu gluggarnir", "auðustu göturnar"): *opinn, auður,
      ómögulegur, sköllóttur*
-  7. (v6.13, item 23, when the comparison frames put every compared
+  7. (when the comparison frames put every compared
      adjective into "___ en ég hélt") *fatlaður, blindur, haltur,
      þunglyndur* under rule 2 — and "fatlaðri maður en ég hélt" is not a
      sentence to drill; *lasinn, kvefaður, innilokaður* under rule 2; and

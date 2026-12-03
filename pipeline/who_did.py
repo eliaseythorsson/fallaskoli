@@ -59,7 +59,7 @@ could read it either way.
 
 The rules need nothing but the standard library: `clauses` and `check` take
 the tree as plain tuples (`plain` makes them from a Greynir tree), so
-tests/hver.test.js can hand them a tree written out by hand. Only `analyse`
+tests/tasks/who-did-what.test.js can hand them a tree written out by hand. Only `analyse`
 and `takes_acc` at the bottom touch Greynir, and import it when called.
 """
 

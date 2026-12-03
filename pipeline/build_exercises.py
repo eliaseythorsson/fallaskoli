@@ -2,7 +2,7 @@
 
 (The header comment of data/exercises.js still says "from exercises.py": it
 is part of the output, which did not change by a byte when the items moved
-to content/ in critique item 82.)
+to content/.)
 
 What this build guarantees, item by item:
   * every answer, option and cue is a BÍN form of the lemma, class and mark
@@ -43,9 +43,9 @@ def sentence_level(text):
     """exercises.py LEVELS and sentences.py's table: the words of the
     sentence, the blank ___ one word and a verb slot {V} one word; 1–5.
 
-    Until the review of v6.13 (S11) this was two functions: 23a's
-    `length_level` split on spaces and 23b's `frame_level` counted words with
-    WORD, kept apart so that neither half of item 23 moved the other's levels.
+    This was once two functions: `length_level` split on spaces and
+    `frame_level` counted words with WORD, kept apart so that neither moved
+    the other's levels.
     On every sentence the build gives them (992 calls) the two counts gave the
     same level, and data/exercises.js was byte-identical with one function.
     WORD is kept: a dash or a lone comma between spaces is not a word."""
@@ -169,7 +169,7 @@ def main():
     out["reflexive"] = items
 
     # ---------------------------------------------------------------- generated
-    # v6.13 (critique item 23): frames × BÍN. Every word of every sentence below
+    # Frames × BÍN. Every word of every sentence below
     # is a BÍN form looked up here, and every sentence is checked word by word.
 
     def cap1(w):
@@ -462,7 +462,7 @@ def main():
         level(lvl, f"DATE_FRAMES {t}")
         check_words(t.replace("{M}", "maí").replace("___", ORD[3][case][0]), f"DATE_FRAMES {t}")
         f = {"t": t, "case": case, "why": why, "lvl": lvl}
-        # the days of the year the sentence can be true on (v6.13 review, S2):
+        # the days of the year the sentence can be true on:
         # [[month index, first day, last day], ...]
         if days:
             f["when"] = []
@@ -497,12 +497,12 @@ def main():
         s = _greynir.parse_single(text)
         return bool(s and s.tree is not None)
 
-    # Helpers of the generated lists (critique item 23).
+    # Helpers of the generated lists.
     import vocab_filter as VF
     def blocked_words(text):
         """The words of `text` the coarse-word filter keeps from a pupil
     (vocab_filter.py BLOCK), by any of their lemmas — every generated item
-    passes this (critique item 9)."""
+    passes this."""
         out = []
         for w in WORD.findall(text):
             _, ms = b.lookup(w.lower())
@@ -570,7 +570,7 @@ def main():
                       "thf": thf, "thgf": thgf, "prep": prep.group(1) if prep else "", "lvl": lvl})
     out["motionRest"] = items
 
-    # The sets (critique item 23): every sentence × every noun checked here,
+    # The sets: every sentence × every noun checked here,
     # the pairs put together by the builder (tasks/fallstjorn.js).
     sets = []
     for prep, col, goes, stays, nouns in X.MOTION_SETS:
@@ -632,13 +632,13 @@ def main():
             a = form(noun, g, case + col, where)
             cue = form(noun, g, "NF" + col, where)[0]
             # the answer is the cue (*óttaðist myrkrið*): copying is not knowing
-            # the case, as VERB_FRAMES below (critique item 23)
+            # the case, as VERB_FRAMES below
             if cue in a: continue
             check_words(t.replace("___", a[0]), where)
             keep(noun, g)
             items.append({"t": t, "verb": verb, "case": case, "noun": noun.split(":")[0], "g": g,
                           "m": case + col, "a": a, "cue": cue, "lvl": lvl})
-    # VERB_FRAMES (critique item 23): frames × noun groups, checked as VERB_CASE
+    # VERB_FRAMES: frames × noun groups, checked as VERB_CASE
     # is, and with the level worked out by the rule rather than written.
     _old = {(x["t"], x["noun"]) for x in items}
     for bonus, t, verb, case, group in X.VERB_FRAMES:
@@ -666,7 +666,7 @@ def main():
                           "m": case + col, "a": a, "cue": cue, "lvl": lvl})
     out["verbCase"] = items
 
-    # Impersonal verbs (critique item 23): frames × subjects × tense, every form
+    # Impersonal verbs: frames × subjects × tense, every form
     # out of BÍN. Written out as frames and subjects; the builder
     # (tasks/fallstjorn.js) puts them together, and everything it can put
     # together is checked here.
@@ -731,7 +731,7 @@ def main():
         other = "ao" if cls == "fs" else "fs"
         if other not in classes_of(w): fail(f"{where}: BÍN does not list '{w}' as {other} — no contrast")
         items.append({"t": t, "w": w, "c": cls, "lvl": lvl})
-    # ADV_PREP_FRAMES (critique item 23): the sentences, generated; the builder
+    # ADV_PREP_FRAMES: the sentences, generated; the builder
     # makes the pairs.
     _old_adv = {x["t"] for x in items}
     for w, preps, advs in X.ADV_PREP_FRAMES:
@@ -780,9 +780,10 @@ def main():
         for o in opts:
             if not is_conjunction(o): fail(f"{where}: BÍN does not list '{o}' as a conjunction")
         items.append({"t": t, "a": right, "w": wrong, "why": why, "lvl": lvl})
-    # The generated contrast sets (critique item 23, exercises.py CONJ_*). Every
+    # The generated contrast sets (exercises.py CONJ_*). Every
     # word checked in BÍN, the comparative taken from it; the wrong options of a
-    # set rotated (item 25: none in more than a third of all items).
+    # set rotated (none in more than a third of all items, so that no
+    # option is a giveaway).
     _cap = lambda t: t[:1].upper() + t[1:]
     def nf(lemma, col):
         """A noun's nominative in the column, or a pronoun / phrase as written."""
@@ -956,7 +957,7 @@ def main():
     out["synonyms"] = syn
     out["antonyms"] = ant
 
-    # Which sense of the answer the sentence means (v6.13 review M1). The app
+    # Which sense of the answer the sentence means. The app
     # printed the word's dictionary definition after the answer, and that is
     # ÍNO's FIRST sense: *Ég hlustaði á lagið í útvarpinu* → "*lag*: partur af
     # stafla …", *póstur* who brings the letters → "flutningskerfi
@@ -1018,7 +1019,7 @@ def main():
         if opts: check_words(t.replace("___", opts[0]["f"]), where)
         d = context_def(opts[0]["o"], opts[0]["c"], sense, where) if opts else None
         items.append({"t": t, "m": mark, "a": opts[0] if opts else None, "w": opts[1:], "lvl": lvl, "d": d})
-    # WORD_IN_CONTEXT_FRAMES (critique item 23): one item per noun that fits,
+    # WORD_IN_CONTEXT_FRAMES: one item per noun that fits,
     # the nouns that cannot fit as the pool of its wrong options.
     for bonus, t, mark, fits, cannot in X.WORD_IN_CONTEXT_FRAMES:
         where = f"WORD_IN_CONTEXT_FRAMES {t}"
@@ -1094,7 +1095,7 @@ def main():
                         "d": context_def(o, c, sense, where)})
     out["meaningChoice"] = meaning
 
-    # Word formation that the app's lexicon cannot see (critique item 23): the
+    # Word formation that the app's lexicon cannot see: the
     # lexicon holds the adverbs a text has used, not the adverb every adjective
     # in *-legur* makes. For or_myndun: *rólegur – rólega*, the adjective one
     # the lexicon has (so a pupil has met it), the adverb one BÍN lists as an
@@ -1112,7 +1113,7 @@ def main():
     out["formation"] = {"lega": lega}
 
     # ---------------------------------------------------------------- Villuveiðar
-    # HUNT (critique item 26): one sentence, one error a native teenager makes,
+    # HUNT: one sentence, one error a native teenager makes,
     # its correction and why. What is checked, item by item:
     #   * the word(s) in the brackets ARE the BÍN form of the lemma, class and
     #     mark written beside them — the correction is never taken on trust;

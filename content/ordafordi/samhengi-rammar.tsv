@@ -20,7 +20,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# Word in context, generated (critique item 23): a sentence that asks for
+# Word in context, generated: a sentence that asks for
 # one kind of thing, the nouns that are that kind, and nouns that cannot be
 # it in any reading. Each noun that fits makes an item, with three of the
 # nouns that do not as its wrong options (the builder draws them), all in
@@ -30,8 +30,8 @@
 # (bonus, sentence, mark, [fits], [cannot])
 # A fit may end in =N (the ÍNO sense the sentence means) or =- (none fits:
 # no definition is printed). build_exercises.py refuses a fit whose word has
-# several ÍNO senses and no =N (v6.13 review M1: *lagið í útvarpinu* printed
-# "partur af stafla", the first sense).
+# several ÍNO senses and no =N (otherwise *lagið í útvarpinu*
+# prints "partur af stafla", the first sense).
 # Level = length (sentences.py's table); +1 (bonus) for a clue that is not
 # an everyday word; +1 for an answer the frequency list ranks below 3,000.
 #

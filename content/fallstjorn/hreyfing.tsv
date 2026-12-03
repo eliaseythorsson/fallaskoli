@@ -26,7 +26,7 @@
 # that fixes the direction: a directional adverb before the preposition (inn,
 # út, upp), a verb of placing (leggja, setja, hengja, stinga, hella), or a
 # goal in the rest of the sentence (til mín, og settist þar). Six motion
-# items were rewritten for this in v6.13 (critique item 6).
+# items were rewritten for this.
 # Level = length; +1 for undir/yfir (less drilled than í/á), +1 where
 # something else in the sentence pulls the other way: a dative object before
 # the preposition (stakk símanum í ___), or an activity at rest (lék sér á ___).

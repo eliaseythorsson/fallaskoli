@@ -35,19 +35,19 @@ const sha12 = (s) => sha(s).slice(0, 12);
 
 /* Inputs: what the build *reads*. A change here is an intention. */
 const INPUTS = [
-  /* Item 79: the Python half of the build is in pipeline/ and its two fixed
+  /* The Python half of the build is in pipeline/ and its two fixed
      sources in sources/. The names below are those paths, so a moved file is
      a changed key here once, and a changed file is a changed hash as before. */
   "sources/freq_raw.txt", "pipeline/sentences.py", "pipeline/noun_classes.py", "pipeline/definitions.py",
   "pipeline/vocab_filter.py", "pipeline/government.py", "pipeline/parse_guard.py", "pipeline/parse_overrides.py",
   "pipeline/build_freq.py", "pipeline/build_lexicon.py", "pipeline/build_sentences.py", "pipeline/build_bundle.py",
-  /* v6.13: the irregularity and cell scores written into the lexicon (item 16) */
+  /* The irregularity and cell scores written into the lexicon */
   "pipeline/irregularity.py",
   /* v6.11: the hand-written exercise items and the build that resolves them in BÍN */
   "pipeline/exercises.py", "pipeline/build_exercises.py",
-  /* v6.13: what an adjective is shown with, and which adjectives are not compared */
+  /* What an adjective is shown with, and which adjectives are not compared */
   "pipeline/adj_classes.py",
-  /* v6.13 (item 82): the hand-written content left Python for content/*.tsv;
+  /* The hand-written content left Python for content/*.tsv;
      pipeline/sentences.py and pipeline/exercises.py read it through pipeline/content_io.py */
   "pipeline/content_io.py",
   /* Issue 27: who did what to whom, read out of the parse and held against the

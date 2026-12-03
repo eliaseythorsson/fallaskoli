@@ -16,13 +16,13 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# Motion and rest as SETS (critique item 23): one preposition, sentences of
+# Motion and rest as SETS: one preposition, sentences of
 # motion, sentences of rest, and nouns that fit every one of them. Every
-# motion sentence × every rest sentence × every noun is a pair (item 43: both
+# motion sentence × every rest sentence × every noun is a pair (both
 # halves on one card), so a set of 3 + 3 sentences and 8 nouns makes 72.
 #
-# Each half must have exactly one right answer (item 6 found *flaug yfir
-# fjallið / fjallinu* and *skreið undir borðið / borðinu*, both good). So:
+# Each half must have exactly one right answer (*flaug yfir
+# fjallið / fjallinu* and *skreið undir borðið / borðinu* are both good). So:
 #   motion  a verb that needs a goal — leggja, setja, stinga, henda,
 #           fara, ganga/hlaupa/koma INN Í, stökkva UPP Á, rúlla INN UNDIR;
 #   rest    a verb of being somewhere — vera, liggja, sitja, bíða, sofa,

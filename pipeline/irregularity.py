@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 """How hard a word is to inflect, and how hard a cell is: the second axis of
-difficulty (critique item 16).
+difficulty.
 
-Until v6.13 "difficulty" was the length of the sentence. But *maður*,
+"Difficulty" used to be the length of the sentence. But *maður*,
 *fjörður*, *kýr* and *bók* are harder than *hestur* in a sentence of any
 length, and the genitive plural is harder than the accusative singular. This
 module scores both at build time; build_lexicon.py writes the result into
 lexicon.json and the app chooses on both axes (src/js/core/difficulty.js
 `hardnessWeight`, src/js/tasks/shared.js `wordWeight` / `cellEase`).
 
-WHERE THE SCORES LIVE (one place each, so that critique item 17 — calibration
-from real answers — can later overwrite them):
+WHERE THE SCORES LIVE (one place each, so that calibration
+from real answers, core/calibration.js, can overwrite them):
 
     lexicon.json  w[i].irr      1-5, the word's irregularity (nouns,
                                 adjectives, verbs; closed classes have none)
@@ -90,8 +90,8 @@ See NOUN_CELL, ADJ_DEGREE, VERB_CELL below. It is a teacher's ordering, not a
 measurement: the nominative is the form on the card, the accusative is
 usually the bare stem, the dative and genitive carry endings that differ by
 class, and the plural and the article each add one more thing to get right.
-Item 17 is meant to replace these numbers with what pupils actually get
-wrong.
+Calibration (core/calibration.js) replaces these numbers with what pupils
+actually get wrong.
 """
 import re
 

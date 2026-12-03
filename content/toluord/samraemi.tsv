@@ -26,7 +26,7 @@
 þyngd	rammi	fall	tölur	nafnorð
 1	Ég á ___ {N}.	ÞF	1, 2, 3, 4	systir, bróðir, köttur, hundur, frænka, frændi
 1	___ {N} komu í heimsókn.	NF	2, 3, 4	stelpa, strákur, barn, kennari, vinkona
-# v6.13 (item 23): *tala við* takes the accusative — "Við töluðum við
+# *tala við* takes the accusative — "Við töluðum við
 # tvær stelpur". Until now this frame asked for the dative (*tveimur
 # stelpum*) and marked the right answer wrong.
 1	Við töluðum við ___ {N}.	ÞF	1, 2, 3, 4	stelpa, strákur, kennari, barn, vinkona
@@ -34,7 +34,7 @@
 1	Ég beið í ___ {N}.	ÞF	1, 2, 3, 4	dagur, vika, mínúta, klukkutími
 1	Á bænum eru ___ {N}.	NF	2, 3, 4	kýr, hestur, kind, hæna, svín
 3	Þetta er hús ___ {N}.	EF	2, 3, 4	bróðir, systir, vinur
-# v6.13 (item 23): this was "Hann kom heim með ___ {N}." with things
+# This was "Hann kom heim með ___ {N}." with things
 # carried, in the dative — but what is carried home is the accusative
 # ("kom heim með tvo fiska"). With people it has two right answers:
 # *með tveimur vinum* (in their company) and *með tvo vini* (brought them

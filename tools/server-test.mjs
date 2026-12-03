@@ -83,14 +83,14 @@ const browser = await puppeteer.launch({
 async function fresh() {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
-  /* Item 84: a new account is met by the guided first run; these checks are
+  /* A new account is met by the guided first run; these checks are
      about other things (tools/tour-test.mjs is the first run's own). */
   await page.evaluateOnNewDocument(() => { window.FALLASKOLI_NO_TOUR = true; });
   await page.setViewport({ width: 1100, height: 900 });
   page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
   page.on("console", (m) => {
     /* The last one: a service worker's update check while the server is
-       down on purpose (the offline checks of item 54). */
+       down on purpose (the offline checks below). */
     if (m.type() === "error" && !/favicon|fonts\.g|Failed to load resource|error occurred when fetching the script/.test(m.text()))
       problems.push("console.error: " + m.text());
   });
@@ -106,7 +106,7 @@ async function login(page, username, base = BASE) {
   await startPractice(page, 20000);
 }
 
-/* v6.13 (item 47): while a session runs the header and tabs give way to one
+/* While a session runs the header and tabs give way to one
    slim line (body.insession), and login() above starts a long one. A child
    gets to the tabs by leaving the session with the × (and answering the
    question it asks), so the checks do the same, with real clicks, and then
@@ -124,7 +124,7 @@ async function openTab(page, view) {
     }
     await page.click("#runquit-yes");
     await page.waitForFunction("!document.body.classList.contains('insession')", { timeout: 5000 });
-    /* Item 61: the badge windows held during the session open on its
+    /* The badge windows held during the session open on its
        summary, and their backdrop lies over the tabs. A child closes them
        first; so does this. */
     await page.waitForSelector(".scrim .modal", { timeout: 1500 }).catch(() => {});
@@ -298,7 +298,7 @@ async function closeWindows(page) {
   await openTab(page, "class");
   await page.waitForSelector("#board table.board tr", { timeout: 10000 });
 
-  /* v6.13 (item 58): the board opens on Framfarir, and says what it counts.
+  /* The board opens on Framfarir, and says what it counts.
      Both seeds earned their XP in March and mended nothing, so this week is
      level at nought — press XP to get the all-time order. */
   ok(await page.$eval('[data-metric="framfarir"]', (b) => b.getAttribute("aria-pressed")) === "true",
@@ -386,7 +386,7 @@ async function closeWindows(page) {
   ok(await page.evaluate(() => !!window.FALLASKOLI.run && !window.FALLASKOLI.S.badges.soc_overtake),
     "the session had not begun, or the badge was judged, before the roster was let through");
   await page.evaluate(() => window.__releaseRoster());
-  /* Since item 61 its window does NOT open over the question — the session's
+  /* Its window does NOT open over the question — the session's
      windows wait for its summary; the badge itself is in the cabinet at once
      (checked below, `seen.mine`). */
   await page.waitForFunction(() => !!window.FALLASKOLI.S.badges.soc_overtake, { timeout: 10000 }).catch(() => {});
@@ -398,7 +398,7 @@ async function closeWindows(page) {
   await page.evaluate(() => document.querySelector('nav.tabs button[data-view="class"]').click());
   await page.waitForSelector("#board table.board tr.meRow", { timeout: 10000 });
   await page.waitForSelector("#roster .rosteruser", { timeout: 10000 });
-  /* Since item 58 the board opens on Framfarir; the week is one press away. */
+  /* The board opens on Framfarir; the week is one press away. */
   await page.evaluate(() => document.querySelector('[data-metric="week"]').click());
   await page.waitForFunction(
     () => document.querySelector('[data-metric="week"]')?.getAttribute("aria-pressed") === "true",
@@ -469,9 +469,8 @@ async function closeWindows(page) {
 
 /* ---------- 8. The guess gives way to the measurement, on the screen ------
  *
- * The owner: *"I really worry about the rarity function on the badges … Can you
- * verify that this procedure, the transition from our guessed levels of rarity
- * to true levels of rarity, actually works?"*
+ * The question: does the move from guessed levels of rarity to true levels of
+ * rarity, measured from the real states, actually work?
  *
  * tests/server/http.test.js proves the endpoint crosses the threshold. This proves
  * the CHILD sees it cross: the chip stops being dashed and stops saying "~".
@@ -636,12 +635,12 @@ async function closeWindows(page) {
   await A.ctx.close(); await B.ctx.close();
 }
 
-/* ---------- 9. A duel, end to end (v6.7; graded by the server, v6.13) -------
+/* ---------- 9. A duel, end to end (v6.7; graded by the server) -------
  * One child challenges another from Skólastofan; the challenge appears on the
  * other's blackboard. Each presses play, gets their OWN questions (the same
  * types in the same order, other words) and answers; the browser sends the
- * answers and the SERVER counts them (critique items 62 and 63). The one on
- * the lower level is given a right answer in advance (item 66). The result,
+ * answers and the SERVER counts them. The one on
+ * the lower level is given a right answer in advance. The result,
  * the badge and the ⚔️ on the board follow.
  *
  * This test builds both players' questions here in Node from the seeds the
@@ -686,7 +685,7 @@ async function closeWindows(page) {
   ok(/skorar á þig/.test(offer) && /einvigia/.test(offer), "the challenge is not on the blackboard: " + offer);
   ok(/Þú færð 1 rétt svar í forgjöf/.test(offer), "the offer does not say that B starts one answer ahead: " + offer);
 
-  /* Item 62. Before play, the browser holds no seed … */
+  /* Before play, the browser holds no seed … */
   const held = await B.page.evaluate(() => JSON.stringify([window.FALLASKOLI.duelList, window.FALLASKOLI.duelInfo]));
   ok(![duel.seed, duel.keys.a, duel.keys.b].some((x) => held.includes(String(x))) && !/"seed"|"key"/.test(held),
     "the list of duels carries a seed before the pupil has pressed play");
@@ -770,7 +769,7 @@ async function closeWindows(page) {
   ok(ra.book.join() === "w", "the winner's state does not record the win: " + ra.book.join());
   ok(ra.win && ra.first, "the duel badges were not awarded");
   ok(/Sigur/.test(ra.bar) && /8\/10/.test(ra.bar), "the blackboard does not announce the win: " + ra.bar);
-  /* Item 66: the result says what was given, to whom, and the sum. */
+  /* The result says what was given, to whom, and the sum. */
   ok(/fékk því 1 rétt svar\s+í forgjöf \(5 \+ 1 = 6\)/.test(ra.bar) && /jafnara/.test(ra.bar),
     "the winner is not told about the handicap: " + ra.bar);
   const rb = await B.page.evaluate(async () => { await window.FALLASKOLI.loadDuels();
@@ -798,7 +797,7 @@ async function closeWindows(page) {
 }
 
 /* ---------- 10. The teacher: an assignment and the class's patterns ------
- * Items 37 and 65, through the screen. A guardian sets an assignment in
+ * Through the screen. A guardian sets an assignment in
  * Skólastofan; a pupil of the group finds it at the top of Æfa, above
  * today's session, and does it with one tap; the result reaches the server
  * and the teacher's screen, beside the class's pattern table and its CSV.
@@ -934,7 +933,7 @@ async function closeWindows(page) {
   ok(/ekki byrjað/.test(seen), "the pupil who has not started is not shown as such");
   ok(/Þolfall og þágufall ruglast/.test(seen), "the class's patterns on the material are missing");
 
-  /* Item 83 (d): the teacher opens one pupil's skill map — the pupil's own
+  /* The teacher opens one pupil's skill map — the pupil's own
      map, without "last trained", the words and the button. */
   await T.page.waitForSelector(`#tc-pupil option[value="${onnur.id}"]`, { timeout: 10000 });
   await T.page.select("#tc-pupil", onnur.id);
@@ -972,7 +971,7 @@ async function closeWindows(page) {
   await T.ctx.close(); await P.ctx.close();
 }
 
-/* ---------- 11. A live class round (v6.13, item 64): a teacher and two pupils ----
+/* ---------- 11. A live class round: a teacher and two pupils ----
    Three browsers. The teacher opens a round of five questions on the
    projector; two pupils join from the strip above their question, answer
    through the ordinary input and button against the shared clock, one of
@@ -1099,7 +1098,7 @@ async function closeWindows(page) {
   await T.page.waitForSelector("#tc-live-start", { timeout: 10000 });
   ok(!(await T.page.$(".liveboard")), "the projector layer did not close");
 
-  /* Item 67: a team duel. Two more pupils, and the class is split in two
+  /* A team duel. Two more pupils, and the class is split in two
      from the teacher's section; lifa plays from the duel strip, through
      the real input, and the server grades what it built itself. */
   await inG(await mkUser("lifc", "learner"));
@@ -1151,7 +1150,7 @@ async function closeWindows(page) {
   for (const X of [T, P1, P2]) await X.ctx.close();
 }
 
-/* ---------- Calibration, end to end (items 17 and 38) -------------------
+/* ---------- Calibration, end to end -------------------
  * A table published by the server reaches the browser and the lexicon; real
  * answers, typed and checked on the screen, reach the server's counts with
  * nobody's name on them; the pupil's own switch stops it; the teacher's
@@ -1266,7 +1265,7 @@ async function closeWindows(page) {
   await A.ctx.close();
 }
 
-/* ---------- 11. The class goal (item 59) ------------------------------------
+/* ---------- 11. The class goal ------------------------------------
  * A guardian sets a weekly goal in Skólastofan; every pupil of the group sees
  * one shared bar above the boards — the total, never who put in what — the
  * pupils who are not on the board included. When the bar is full each of them
@@ -1353,7 +1352,7 @@ async function closeWindows(page) {
   await T.ctx.close(); await Q.ctx.close();
 }
 
-/* ---------- item 54: installed, offline, and told about a new version ----------
+/* ---------- installed, offline, and told about a new version ----------
 
    Its own server on its own copy of the program, so the checks can stop the
    server (offline) and publish a "new version" (a changed file) without
@@ -1557,7 +1556,7 @@ async function closeWindows(page) {
   }
 }
 
-/* ---------- items 45 and 46: a teacher's two switches, and a real read-over ----------
+/* ---------- a teacher's two switches, and a real read-over ----------
  * In Skólastofan a guardian ticks "Íslenska sem annað mál" for a pupil and
  * switches on the writing check for the group. The pupil logs in: the mode
  * is on, and the box under Stillingar is ticked and cannot be unticked. The

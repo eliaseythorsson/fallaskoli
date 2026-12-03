@@ -577,7 +577,7 @@ NEGATIONS = ('ekki', 'aldrei')
 # The two words that stand before *að* in a three-word causal conjunction.
 # The parse makes them a prepositional phrase of the main clause and starts
 # the subordinate clause at *að*; school grammar counts all three words as the
-# conjunction. *vegna þess* was added with the level 6-7 sentences (v6.13),
+# conjunction. *vegna þess* was added with the level 6-7 sentences,
 # the first in the bank to use it.
 CAUSAL_HEADS = {('af', 'því'), ('vegna', 'þess')}
 
@@ -635,7 +635,7 @@ def tidy_clauses(toks, paths):
             k[a] = k[a - 1]
     # d. af því + að, vegna þess + að: the conjunction is all three words
     #    (orsakartenging), so the clause begins at *af* / *vegna*.
-    #    v6.13 (item 28): *til þess að* likewise (tilgangstenging), where the
+    #    *til þess að* likewise (tilgangstenging), where the
     #    *til* is not the main verb's own ("hlakka til þess að ..."):
     #    phrases.til_thess_opens_clause is the one place that decides it.
     for a, b in runs():
@@ -965,7 +965,7 @@ def annotate(lvl, text, slot, need, opts=None):
         rec['rk'] = req_kyn
     if clause_unsure:
         rec['ku'] = True
-    # ---- 7. kinds of subordinate clause, and phrases (item 28) -------------
+    # ---- 7. kinds of subordinate clause, and phrases -------------
     # Recorded only where the parse and a closed table agree; see phrases.py.
     # A sentence whose clause structure is not vouched for (`ku`) says
     # nothing about the kind of its clauses either.
@@ -1078,7 +1078,7 @@ def main():
                 % (_text, _seen_text[_text], _slot))
         _seen_text[_text] = _slot
 
-    # Needs that were too wide (noun_classes.NEED_FIX, v6.13): narrowed here.
+    # Needs that were too wide (noun_classes.NEED_FIX): narrowed here.
     # A fix for a sentence that is gone, or whose written need is no longer
     # the one the fix was made for, stops the build: somebody has edited the
     # sentence since, and should decide again.

@@ -17,13 +17,13 @@
  * The one step nobody wrote is the one between the download and that shape.
  * Árnastofnun publish ÍNO as one 38 MB XML file. Teaching the browser, or the
  * server, to read XML would put a parser in the child's path for the sake of a
- * conversion that happens ONCE, so it happens here instead, on the owner's own
- * machine, and the result is the file both paths already know.
+ * conversion that happens ONCE, so it happens here instead, on the maintainer's
+ * own machine, and the result is the file both paths already know.
  *
  * ---------------------------------------------------------------------------
  * THREE FAULTS FIXED IN v5.8, ALL OF THEM VISIBLE ON SCREEN
  *
- * The owner reported them as three separate oddities. They were one file.
+ * They were reported as three separate oddities. They were one file.
  *
  * 1. **A definition could be attached to a word of the wrong class.** The old
  *    matcher filtered the lexicon candidates by ÍNO's word class and then, if
@@ -43,8 +43,8 @@
  *    example scan ran over every sense until it found any example at all — and
  *    it did not have to be the sense the definition came from. Senses are now
  *    read whole: a sense carries its own definition AND its own example, and
- *    they travel together or not at all. The owner's rule — *"the first should
- *    universally be shown"* — is then simply "sense one", and it holds for the
+ *    they travel together or not at all. The rule that the first sense is
+ *    always the one shown is then simply "sense one", and it holds for the
  *    example too.
  *
  * 3. **Nothing downstream could tell that any of this had gone wrong**, because
@@ -333,8 +333,8 @@ if (has("skoda")) {
 
 /* `--ordasafn` exists so the conversion can be tested against a small, made-up
    vocabulary instead of the real 2.6 MB one. `tests/content/definitions.test.js` runs
-   this tool for real, on a fixture that contains exactly the four words the
-   owner reported — sá, slá, skepna, allur — and fails if any of them comes back
+   this tool for real, on a fixture that contains exactly the four words that
+   were reported — sá, slá, skepna, allur — and fails if any of them comes back
    with the wrong reading. A rule nobody exercises is a rule that comes back. */
 const lexPath = flag("ordasafn", path.join(ROOT, "data", "lexicon.json"));
 const lexRaw = await fs.readFile(lexPath, "utf8").catch(() => stop(
@@ -636,7 +636,7 @@ function gate(candidates, classes) {
 /**
  * The flat `def`/`example` pair the rest of the program reads.
  *
- * The owner: *"the first [definition] should universally be shown … Fallaskóli
+ * The report: *"the first [definition] should universally be shown … Fallaskóli
  * shows [the second] but gives the example of [the first]"*. Definition and
  * example therefore come from ONE sense, and by default that is the first.
  * `--merkingar N` joins N definitions with " • " for anyone who wants more, and

@@ -36,7 +36,7 @@ def form_counts(path=FREQ_RAW):
     return out
 
 # ---------------------------------------------------------------------------
-# From subtitle frequency to a teaching rank (v6.13, critique item 9).
+# From subtitle frequency to a teaching rank.
 #
 # The corpus is OpenSubtitles: dubbed films. Its order is the order of film
 # dialogue — *herra* the 3rd commonest noun, *byssa* the 38th, *hátign*,

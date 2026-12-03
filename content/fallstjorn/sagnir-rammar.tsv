@@ -15,7 +15,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# Verb frames × noun groups (critique item 23): the same question as
+# Verb frames × noun groups: the same question as
 # VERB_CASE, generated. Every frame is asked with every noun of its group,
 # each form out of BÍN. A group is chosen so that every noun makes sense
 # with the verb (*Ég kvaddi ömmu*, not *Ég vakti lögreglumanninn*), and a

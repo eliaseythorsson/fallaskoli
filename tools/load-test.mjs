@@ -1,4 +1,4 @@
-/* How many pupils can one server carry? (critique item 68)
+/* How many pupils can one server carry?
 
    The server keeps everything in JSON files in one folder and runs as one
    Node process (server/store.mjs). That is right for a family or a class.

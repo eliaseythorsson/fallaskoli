@@ -1,4 +1,4 @@
-/* How fast does the level curve (core/progress.js) move a pupil? (item 60)
+/* How fast does the level curve (core/progress.js) move a pupil?
    Usage: node tools/sim/levels.mjs [daysPerWeek] [sessionsPerDay]
    Pupils at three abilities, 8 seeds each, one session of ten a day on `daysPerWeek`
    days a week by default, with every reward the app pays (`rewards: true`).

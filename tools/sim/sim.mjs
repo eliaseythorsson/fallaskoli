@@ -26,7 +26,7 @@ function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10139
 const sig = (t) => t.type === "villur" ? "villur|" + t.hunt.lines.map((l) => l.toks.map((x) => x.w).join(" ")).join("/") : t.type === "sort" ? t.typeId + "|" + (t.s ? t.s.t : "") + t.items.map((x) => x.w).join(",") : t.type === "tap" ? t.typeId + "|" + (t.s ? t.s.t : JSON.stringify(t.toks || "")) + "|" + t.cls : t.type === "parse" ? t.typeId + "|" + (t.s ? t.s.t : "") + "|" + t.t.w + "|" + t.i : t.type === "syntax" ? "syntax|" + t.s.t + "|" + t.askRole : t.type === "clause" ? "clause|" + t.s.t + "|" + t.span.from : t.type==="meaning" ? "meaning|"+t.word : [t.typeId, t.s ? t.s.t : (t.title || ""), t.prompt || t.question || "", (t.answers || [t.answer || ""])[0], t.cue || "", t.pron || "", t.askRole || ""].join("|");
 const sentOf = (t) => (t.s ? t.s.t : null);
 
-/* `respond(task, wantRight)` (v6.13, item 72) switches the pupil's answer from a
+/* `respond(task, wantRight)` switches the pupil's answer from a
    modelled coin to the real grader: the pupil decides with probability p whether
    to know the answer, `respond` turns that into a response in the shape
    core/answer.js reads, `judge` says whether it was right and what it earns, and
@@ -60,7 +60,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
       let run = RUN.newRun(S, topic, size, null, review ? {} : { review: false }, null,
         (x) => planOpening(S, ST.todayKey(), x.n, RUN.reviewPolicy(S, x), x.focus), Date.now());
       for (let i = 0; i < size; i++) {
-        // as app.next: the ranges each skill's level may move in (v6.13), from the whole policy
+        // as app.next: the ranges each skill's level may move in, from the whole policy
         if (DF.applyRanges) DF.applyRanges(app.sess, DF.levelRanges(ST.effectivePolicy(S), TASKS, lex.sentences));
         const t0 = performance.now();
         // the session's real chooser (tasks/session.js, #124), as control/session.js calls it
@@ -93,7 +93,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
         } else {
         ok = judged ? rnd() < p : true;
         const ease = ST.easeFor ? ST.easeFor(S, { cell: t.cell, word: t.word, skill: t.skill }) : 0.5;
-        /* `rewards` (item 60): what the app really pays, not only the base XP of
+        /* `rewards`: what the app really pays, not only the base XP of
            a right answer — the day-streak multiplier (core/state.js dayStreak,
            as core/answer.js reads it), a perfect table's bonus, and half XP for
            a second try that mends a miss (RETRY_TYPES; the pupil tries again
@@ -106,7 +106,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
         if (rewards && !ok && judged && AN.RETRY_TYPES[t.type] && AN.RETRY_TYPES[t.type](t) && rnd() < 0.7 && rnd() < Math.min(0.9, p + 0.25))
           ST.grantXp(S, Math.max(1, Math.round(full * RETRY_XP)));
         DF.bumpDiff(app.sess, S, t.skill, ok);
-        // v6.13: the noun comes back 3–5 questions on (tasks/review.js)
+        // the noun comes back 3–5 questions on (tasks/review.js)
         if (!ok && review) scheduleReask(run, t, appRng);
         // as core/answer.js `settle`: the answer goes to the review queue. A table that
         // went wrong is given its first cell as the one missed.

@@ -50,8 +50,8 @@ PREP_CASES = {
     "yfir": {"þf", "þgf"},
     # *við* is accusative by place and with most verbs (*við húsið*, *tala við
     # kennarann*) but dative with some (*taka við bréfinu*, *bregðast við
-    # fréttunum*). Listed as accusative only until v6.13, so the build threw
-    # out every correct *taka við* + dative sentence (critique item 7a).
+    # fréttunum*). Listed as accusative only, the build would throw
+    # out every correct *taka við* + dative sentence.
     "við": {"þf", "þgf"},
 }
 

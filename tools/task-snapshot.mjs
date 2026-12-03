@@ -10,13 +10,13 @@
    line. Use it before and after a change that is meant to move nothing — or
    to see exactly which types a change to one category moved:
 
-     git worktree add /tmp/before integration/v6.13
+     git worktree add /tmp/before origin/main
      node tools/task-snapshot.mjs take --root /tmp/before > /tmp/before.json
      node tools/task-snapshot.mjs take > /tmp/after.json
      node tools/task-snapshot.mjs compare /tmp/before.json /tmp/after.json
 
-   This is how the v6.13 rewrite (one file per category, pure builders, the
-   random source passed in) was checked against v6.12: 13,740 cases, all the
+   This is how the rewrite into one file per category, with pure builders and
+   the random source passed in, was checked against v6.12: 13,740 cases, all the
    same. `--api v612` reads a tree from before that rewrite, where the builders
    took the app as their context and drew from Math.random (swapped for a
    seeded generator here, as duels did then).
@@ -164,7 +164,7 @@ async function take() {
       for (let k = 0; k < 12; k++) sess.seen.push(lex.all[ri(lex.all.length)].o);
       sess.exSeen = [];
       for (const list of [EX.pronounGap, EX.reflexive, EX.conjunction, EX.motionRest, EX.verbCase, EX.impersonal.frames ?? EX.impersonal, EX.advPrep])
-        /* EX.impersonal became { frames, subjects } (critique item 23); a tree
+        /* EX.impersonal became { frames, subjects }; a tree
            from before that has the plain list. */
         for (const x of list) if (g() < 0.3) sess.exSeen.push(x.t, x.t + (x.gloss ?? x.w ?? x.noun ?? ""));
       sess.sinceTable = ri(7); sess.sinceMeaning = ri(4);

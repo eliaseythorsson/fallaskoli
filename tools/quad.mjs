@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Fallaskóli — four pupils on one computer (owner feedback, 6.13).
+/* Fallaskóli — four pupils on one computer.
  *
  *   ./scripts/test-together.sh            (or double-click "mac/Start test server.command")
  *   ./scripts/test-together.sh --reset    the same, with four fresh pupils
