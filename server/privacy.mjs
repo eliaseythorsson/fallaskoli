@@ -77,9 +77,8 @@ export function privacyConfig(env = process.env) {
 }
 
 
-/* The version of the notice. The first was "2026-11-11"; "2026-11-16"
-   covers everything added since that a family must be told
-   (docs/PRIVACY.md §3 lists it):
+/* The version of the notice. "2026-11-16" covers everything a family must
+   be told of (docs/PRIVACY.md §3 lists it):
      - the group's teacher or guardian sees the error patterns, assignment and
        team-duel results and one pupil's skill map (§1a,
        §1d) — never when or how long a pupil practises;

@@ -10,7 +10,8 @@
  *
  * 1. **No third-party packages.** Only what ships with Node, so that nothing
  *    breaks, demands an upgrade or disappears under whoever runs the server:
- *    every package is one more thing that can. `npm install` is not part of running this server.
+ *    every package is one more thing that can. `npm install` is not part of
+ *    running this server.
  *
  * 2. **Ranking and rarity are computed with the SAME code the browser uses.**
  *    `rank`, `scorecard` and `aggregate` are imported straight out of
@@ -957,8 +958,8 @@ export function createApp({
    *
    * The share itself has never been stored on a badge and is not stored now: it
    * is added up from the states on every request, so a badge won last March is
-   * shown with today's number. Badges already won are updated too, as they
-   * should be, and it needed no schedule.
+   * shown with today's number. Badges already won are updated too,
+   * and it needed no schedule.
    *
    * What the calendar month adds is a **record**. The first request in a new
    * month files what the picture looks like now, and every request gets the
