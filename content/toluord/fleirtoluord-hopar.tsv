@@ -12,7 +12,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# v6.13 (critique item 23): more plural-only nouns, in frames written for
+# More plural-only nouns, in frames written for
 # what they mean. NUMERAL_PLURAL_ONLY held seven nouns in eleven sentences.
 # Every noun here is checked against BÍN to have no singular at all (the
 # build stops otherwise), so *tvennar* is the only right answer; and *skór*,

@@ -13,7 +13,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# Choose the conjunction, generated (critique item 23). Contrast sets in
+# Choose the conjunction, generated. Contrast sets in
 # which the GRAMMAR or plain fact leaves exactly one option, so they can be
 # multiplied without a person weighing each sentence's shades:
 #   en       after a comparative (from BÍN, in the subject's gender): only
@@ -29,7 +29,7 @@
 #   áður en / eftir að   two events that can only come in one order
 # The meaning-only choices (ef / þegar / þótt / nema, enda) stay hand-written
 # in CONJUNCTION above. The wrong options of each set are rotated so that no
-# conjunction is a wrong option in more than a third of all items (item 25).
+# conjunction is a wrong option in more than a third of all items.
 # Level = length, as CONJUNCTION; +1 for the sets where the meaning decides
 # (cause and result, before and after).
 #

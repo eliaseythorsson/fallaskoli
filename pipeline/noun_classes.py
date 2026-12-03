@@ -15,7 +15,7 @@ CLASSES
              "Ég ætla að verða ___". Every `person` frame takes these too.
   child      a child or a pupil (barn, krakki, strákur, stelpa, nemandi): who
              is in a class, does homework, goes out at break. Every `person`
-             frame takes these too (v6.13 review, S2).
+             frame takes these too.
   group      a collective of people (fjölskylda, bekkur, lið, þjóð)
   animal     land animals and birds: what runs, sleeps, waits and is fed
   critter    insects, worms and sea creatures: seen and talked about only
@@ -71,10 +71,10 @@ singular.
 
 REVIEWED, AND NOT USED IN FRAMES
 --------------------------------
-Until v6.13 a noun in no list was `abstract`, and the frames that take
+A noun in no list used to be `abstract`, and the frames that take
 anything took it: "Ferðin tafðist vegna ævinnar", "Þetta gengur ekki án
 bils", "Toppurinn skiptir mestu máli". There were 1,275 of them. They have
-now been read, one by one (critique item 30), and each is in one of three
+now been read, one by one, and each is in one of three
 places:
 
   - a class above, where it plainly belongs (*safn*, *blokk*, *útskrift*);
@@ -97,7 +97,7 @@ are merely out of place. `excluded()` is true for all three kinds, and the
 bundle marks them `nx`.
 
 `python3 pipeline/noun_classes.py` prints how many nouns of the vocabulary are in no
-list; tests/semantic.test.js fails if a noun nobody has read is used.
+list; tests/content/semantic.test.js fails if a noun nobody has read is used.
 
 NEEDS THAT WERE TOO WIDE
 ------------------------
@@ -217,7 +217,7 @@ slökkviliðsmaður smiður söngkona söngvari tannlæknir tæknimaður
 tónlistarmaður verkfræðingur vísindamaður þjálfari þjónn
 """)
 
-# Children and pupils (v6.13 review, S2). A subset of the people above,
+# Children and pupils. A subset of the people above,
 # listed there too; this class wins, as `job` does. A frame about school or
 # about being small asks for these alone: "Í gær hjálpaði ég þremur ___ með
 # heimalærdóminn" took any `person` and gave *rithöfundum*.
@@ -530,7 +530,7 @@ vesturland austurströnd
 """)
 
 # ---------------------------------------------------------------------------
-# v6.13 (item 30). The nouns that were in no list, read one at a time.
+# The nouns that were in no list, read one at a time.
 #
 # Those with a plain class go into it here rather than into the long lists
 # above, so that what this pass decided can be seen in one place.
@@ -715,7 +715,7 @@ veitingahús veitingastaður verksmiðja verkstæði verönd vitnastúka völlur
 æfing útsala þak þilfar
 """)
 
-# v6.13: the places and events classified in the pass over the unlisted nouns.
+# The places and events classified in the pass over the unlisted nouns.
 PREP_I |= _s("blokk útskrift")
 PREP_A |= _s("safn mót")
 
@@ -813,7 +813,7 @@ viður á hani
 """)
 
 # ---------------------------------------------------------------------------
-# Out of place, not unfit (v6.13, item 30). See "REVIEWED, AND NOT USED IN
+# Out of place, not unfit. See "REVIEWED, AND NOT USED IN
 # FRAMES" at the top. From reading every class list against the frames it
 # meets: the bank is about school, home, friends and the weekend, and these
 # are words from somewhere else.
@@ -897,8 +897,8 @@ tímavél umbúð undirfat undirskrift verkjatafla viðvörunarkerfi vél áritu
 # build (build_sentences.py) applies it and stops if a sentence named here is
 # gone or its written need has changed — so this table cannot quietly go
 # stale. It lives here, and not as an edit to sentences.py, only because the
-# level 6-7 sentences were being written in that file at the same time
-# (v6.13); fold it into sentences.py when that has landed.
+# level 6-7 sentences were being written in that file at the same time;
+# fold it into sentences.py when that has landed.
 #
 #   vegna   what holds up a trip: the weather, a match, the bus, the
 #           teacher, the river, the bridge, the airport, the petrol, the
@@ -935,7 +935,7 @@ tímavél umbúð undirfat undirskrift verkjatafla viðvörunarkerfi vél áritu
 # What this costs: these were the frames that gave some classes their only
 # sentence in a cell or two — the genitive of a time word, the genitive with
 # the article of an abstract noun or a body part, the bare genitive of a
-# place. Those cells are now analysed as a bare form; tests/frames.test.js
+# place. Those cells are now analysed as a bare form; tests/content/frames.test.js
 # lists them, class by class, as left out on purpose.
 _CAUSE = ("weather|event|vehicle|being|critter|=place|building|settlement|nature|struct|"
           "substance|money|drink|music")

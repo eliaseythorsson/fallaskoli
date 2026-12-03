@@ -252,7 +252,7 @@
 1	Þetta er mynd af hestum.	hestur	being|critter|plant|body|food|clothing|vehicle|furniture|object|book|spot|sky
 1	Ég spurði um fjölda bílanna.	bíll	any
 1	Á myndinni sást fjöldi bíla.	bíll	sight|item|nature|sky|struct|furniture
-# ---- more frames that take nearly any noun (v6.13, critique item 24) ---------
+# ---- more frames that take nearly any noun ---------
 # In the reverse analysis ten frames made 60% of the questions, and *Þetta
 # gengur ekki án ___* and *Ferðin tafðist vegna ___* a quarter: for most
 # nouns the indefinite nominative, dative and genitive, and some plurals with
@@ -298,9 +298,9 @@
 1	Ég gleymdi alveg bókinni.	bók	item|food|drink|living|event|text|film|music|money|abstract
 1	Ég gleymdi alveg bókunum.	bók	item|food|drink|living|event|text|film|music|money|abstract
 # Without and because of (án / vegna / á milli + genitive). Not an idea or
-# the sky after *vegna* ("vegna hamingjunnar", "vegna himinsins"): item 30
-# took abstract nouns out of the genitive-with-article frame on purpose. Not a
-# place or a town after *án* ("án lands", "án hverfa"), as item 30 has it.
+# the sky after *vegna* ("vegna hamingjunnar", "vegna himinsins"): abstract
+# nouns are kept out of the genitive-with-article frame on purpose. Not a
+# place or a town after *án* ("án lands", "án hverfa"), for the same reason.
 1	Ég kom heim án lykils.	lykill	item|animal|food|drink
 2	Við komumst ekki af án vatns.	vatn	being|thing|building|room|substance|money
 2	Við komumst ekki af án bíla.	bíll	being|thing|building|room|money
@@ -311,7 +311,7 @@
 1	Þetta gerðist allt vegna bílanna.	bíll	being|thing|spot|weather|money|text|film|music|event
 2	Kötturinn faldi sig á milli bílanna.	bíll	vehicle|struct|building|furniture|object|plant
 2	Ég man ekki lengur lit bílsins.	bíll	item|food|plant|animal|struct|building|nature
-# ---- a verb or preposition that governs one case (critique item 23) ----------
+# ---- a verb or preposition that governs one case ----------
 # Short sentences for "Hvaða falli stýrir orðið?" at þyngd 1: every one has a
 # verb from government.py with one case, or a preposition with one, or both.
 # The band's sentences gave about 120 such questions; a pupil met them again
@@ -909,14 +909,14 @@
 # =============================================================================
 # LEVEL 6 — year 9: 11 words and up, and one of the constructions the
 # docstring lists (two subordinate clauses, þolmynd, viðtengingarháttur
-# þátíðar, óbein ræða, a long noun phrase). Written for v6.13 (item 14).
+# þátíðar, óbein ræða, a long noun phrase).
 # Every slot is "none": at this length a swapped noun reads wrong more often
 # than not, so the cloze asks for the noun the sentence was written with.
 # For the same reason there is no adjective standing right before a noun in a
 # settled form, except where any fitting adjective reads well ("Gamli
 # maðurinn", "Litli hundurinn"): such a pair becomes an adjective frame
 # (tasks/frames.js) and "í heilan mánuð" comes back as "í langan mánuð",
-# "Flestir vinir mínir" as "Bestir vinir mínir". tests/levels67.test.js lists
+# "Flestir vinir mínir" as "Bestir vinir mínir". tests/tasks/levels-6-and-7.test.js lists
 # the frames these two levels give; read the list when it changes.
 # =============================================================================
 6	Kennarinn sagði að verkefnunum yrði skilað á föstudaginn ef allir væru búnir.	verkefni	none
@@ -1142,7 +1142,7 @@
 7	Þegar okkur var sagt að ferðinni yrði aflýst ef færri en tíu skráðu sig fórum við strax að hringja í vini okkar.	ferð	none
 7	Hún sagði að henni hefði verið sagt að bíða þangað til nafnið hennar yrði kallað upp.	nafn	none
 # =============================================================================
-# KINDS OF SUBORDINATE CLAUSE (v6.13, item 28) — levels 2-5
+# KINDS OF SUBORDINATE CLAUSE — levels 2-5
 # =============================================================================
 # Written for "Tegundir aukasetninga" (tasks/setningagerd.js). The bank had 11
 # orsakarsetningar, 16 viðurkenningarsetningar and not one clause of purpose or

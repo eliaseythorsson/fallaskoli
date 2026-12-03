@@ -1,4 +1,4 @@
-/* The guided first run (critique item 84), in a real browser, on the built
+/* The guided first run, in a real browser, on the built
    file — at 390 px (a phone, touch) and at 1280 px (a desktop).
 
    What is held here, because only a browser can say it:

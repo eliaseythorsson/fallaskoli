@@ -1,4 +1,4 @@
-# The build container's Python packages, locked (item 80, docker/build.Dockerfile).
+# The build container's Python packages, locked (docker/build.Dockerfile).
 #
 # requirements/build.txt says WHICH grammar libraries the data is built with and is
 # what a person installs by hand. This file pins the whole set — the three

@@ -11,7 +11,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# fn_aftur. Each frame is two questions on one card (item 43): the sentence
+# fn_aftur. Each frame is two questions on one card: the sentence
 # once with a line saying the subject is meant, once with a line saying
 # somebody else is. Both lines are made from the sentence itself — the blank
 # filled with *sjálfan sig* / *sjálfri sér* … or with *annan strák* / *aðra

@@ -153,12 +153,12 @@ def main():
     elif ino_rejected:
         print('ÍNO rejected:', dict(ino_rejected))
 
-    # A dictionary example that uses a blocked or UNFIT word is not shown (v6.13,
-    # item 9). The examples come from ÍNO, written for adults: *kæfa* had
+    # A dictionary example that uses a blocked or UNFIT word is not shown.
+    # The examples come from ÍNO, written for adults: *kæfa* had
     # "morðinginn í myndinni kæfði konuna", *rannsókn* "rannsókn morðsins …".
     # The word keeps its definition; only the example goes. Definitions are left
     # alone and printed: there a word is used in its literal sense (*hún* "… t.d.
-    # stelpa eða tík", the dog), and tests/safevocab.test.js lists the ones
+    # stelpa eða tík", the dog), and tests/content/safe-vocabulary.test.js lists the ones
     # allowed. A form that a kept word also has (*drullu*, the mud) does not count.
     def _coarse_forms():
         """The forms an example may not contain. For a blocked word in the
@@ -214,9 +214,9 @@ def main():
     missing = [k for k in definitions.D if k not in have]
 
     # The decency filter travels WITH the data rather than being applied to it.
-    # See the header of vocab_filter.py: the owner asked for a switch an
+    # See the header of vocab_filter.py: the filter is a switch an
     # administrator can set for one group and not another, and a build-time filter
-    # cannot be two things at once. It is on unless switched off (v6.13). Only
+    # cannot be two things at once. It is on unless switched off. Only
     # lemmas the vocabulary actually contains are listed, so the list in the bundle
     # is the useful part of it and no longer. An entry is a lemma (every word class
     # it has) or "lemma|class" for one reading of a homograph (BLOCK_PAIRS) — the
@@ -231,7 +231,7 @@ def main():
     # Whether the definitions in this bundle could be CHECKED. `tools/ino.mjs`
     # records the word class from format 2 onwards; without it, a definition may be
     # sitting on a word of another class and nothing downstream can tell. The flag
-    # travels with the data so that `tests/definitions.test.js` can say which of the
+    # travels with the data so that `tests/content/definitions.test.js` can say which of the
     # two rules it is entitled to assert, instead of asserting the strong one and
     # failing on a bundle that is merely incomplete.
     bundle = {'lex': lex, 'sent': sents, 'blocked': blocked,

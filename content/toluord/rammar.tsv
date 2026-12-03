@@ -17,7 +17,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# v6.13 (critique item 23): frames × nouns, for to_samr and to_val. The list
+# Frames × nouns, for to_samr and to_val. The list
 # above held 164 items; a pupil met each one again within a few sessions.
 # These frames take nouns by MEANING (noun_classes.py) instead of a short
 # hand list: build_exercises.py takes the commonest nouns of the classes

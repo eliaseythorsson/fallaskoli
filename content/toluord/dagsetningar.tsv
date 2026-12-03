@@ -21,7 +21,7 @@
 # Level = length; +1 for a case other than the nominative, +1 for the
 # genitive or a frame where nothing but the date says "when". The builder
 # adds one more for a compound ordinal (21. = tuttugasti og fyrsti).
-# `dagar` (v6.13 review, S2): a frame that names something on the school
+# `dagar`: a frame that names something on the school
 # calendar takes only the days it can be true on; "Skólinn byrjar sextánda
 # júní" came of drawing any month for every frame.
 #

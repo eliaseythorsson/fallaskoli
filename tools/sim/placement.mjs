@@ -1,4 +1,4 @@
-/* The placement round of the guided first run (critique item 84), simulated.
+/* The placement round of the guided first run, simulated.
 
    `node tools/sim/placement.mjs [pupils]` prints, for a weak, a middle and a
    strong pupil (the three abilities of mixed.mjs and levels.mjs), where the

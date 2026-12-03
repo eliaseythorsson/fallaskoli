@@ -61,7 +61,7 @@ const browser = await puppeteer.launch({
   protocolTimeout: Number(process.env.BT_PROTOCOL_MS || 180000),
   args: ["--no-sandbox", "--disable-dev-shm-usage", "--allow-file-access-from-files"],
 });
-/* Item 84: a pupil with nothing answered is met by the guided first run, and
+/* A pupil with nothing answered is met by the guided first run, and
    nearly every section below starts from such a pupil to check something
    else. Every page of this file says so before the program loads; the first
    run has a test of its own (tools/tour-test.mjs), which does not. */
@@ -93,8 +93,8 @@ await page.setViewport({ width: 1100, height: 900 });
  * real coordinates. It is the same trusted `Input.dispatchMouseEvent` the
  * helper would have sent; what is gone is the wait that could not finish. */
 async function tap(selector) {
-  /* v6.13: during a session the tabs are hidden (body.insession, items 2 and
-     47) and the only way off the board is the × and its summary. Most of the
+  /* During a session the tabs are hidden (body.insession, so that the
+     question gets the screen) and the only way off the board is the × and its summary. Most of the
      sections below visit a tab with the long test session still running; for
      them, a hidden tab is opened the way the program itself opens one. The
      session layout has its own section, which taps nothing of the sort. */
@@ -131,7 +131,7 @@ async function tap(selector) {
  * ceiling for any seed.                                                       */
 const SEED = Number(process.env.SEED || 20250818);
 /* Every page opened below with `browser.newPage()` draws from the real
-   Math.random unless it is seeded too — which is how "item 45" came to fail
+   Math.random unless it is seeded too — which is how the second-language checks came to fail
    on one run in thirty: its page met a different question every run. A page
    whose checks depend on which questions come is seeded with this. */
 const seedRandom = (p, seed) => p.evaluateOnNewDocument((seed) => {
@@ -213,7 +213,7 @@ try {
 
 /* ---------- 1. Start-up ---------- */
 ok(await page.$("#task .card") !== null, "no task appeared at start-up");
-/* Item 54: installing is for a served program only. Opened by a double
+/* Installing is for a served program only. Opened by a double
    click, the file links no manifest and registers no worker — it is the
    same single file as before (tools/server-test.mjs checks the served case). */
 ok(await page.evaluate(async () => !document.querySelector('link[rel="manifest"], link[rel="apple-touch-icon"]')
@@ -287,7 +287,7 @@ async function dismissModals() {
 
 /* v6.11: answer, and stay on the verdict (to try the bonus box). */
 let stayAfter = false;
-/* Item 42: answer wrong and stay in the second try, not revealing. */
+/* Answer wrong and stay in the second try, not revealing. */
 let keepRetry = false;
 /* #147: leave a badge window open after the answer, to look at it. */
 let keepModals = false;
@@ -296,7 +296,7 @@ async function answerOneNoNext(correct) {
   try { await answerOne(correct); } finally { stayAfter = false; }
 }
 
-/* v6.13 (items 1, 49): Greindu orðið is answered in turns. The class first,
+/* Greindu orðið is answered in turns. The class first,
    committed with the button; then the rows of the right class, one open at
    a time, each answered by a tap; then the button again. A wrong answer is
    a wrong class, with every row after it right. */
@@ -382,7 +382,7 @@ async function answerOne(correct) {
     await page.type("#ans", correct ? t.answers[0] : "xxrangt");
     await tap("#check");
   } else if (t.type === "choice" || t.type === "hver") {
-    /* A pair (item 43) has two `.opts` boxes, one per sentence; a wrong answer
+    /* A pair has two `.opts` boxes, one per sentence; a wrong answer
        gets the first half wrong and the second right. */
     await page.evaluate((halves, correct) => {
       const boxes = [...document.querySelectorAll(".opts")];
@@ -394,7 +394,7 @@ async function answerOne(correct) {
     }, (t.second ? [t, t.second] : [t]).map((h) => ({ options: h.options, answer: h.answer })), correct);
     await tap("#check");
   } else if (t.type === "kenni") {
-    /* item 27: sterk / veik, and from þyngd 5 the genitive written first. */
+    /* Sterk / veik, and from þyngd 5 the genitive written first. */
     await page.evaluate((opts, ans, correct) => {
       const c = window.FALLASKOLI.cur;
       if (c.askGen) document.getElementById("ans").value = correct ? c.gen[0] : "xxrangt";
@@ -404,7 +404,7 @@ async function answerOne(correct) {
     }, t.options, t.answer, correct);
     await tap("#check");
   } else if (t.type === "slots") {
-    /* item 27: the boxes typed into for real, then sterk / veik if asked.
+    /* The boxes typed into for real, then sterk / veik if asked.
        Wrong: the pick when there is one, else the first box. */
     const forms = await page.evaluate(() => window.FALLASKOLI.cur.slots.map((s) => s.accepted[0]));
     const boxes = await page.$$("table.slotbox input");
@@ -458,7 +458,7 @@ async function answerOne(correct) {
   /* the verdict should appear, and "Áfram" should be armed */
   await page.waitForSelector("#verdict .verdict", { timeout: 4000 });
 
-  /* Item 42: a wrong written answer is offered a second try first. These
+  /* A wrong written answer is offered a second try first. These
      checks want the answer: give up, which reveals it (the retry itself is
      tested in its own section below). */
   if (!correct && !keepRetry && await page.$("#reveal")) {
@@ -466,7 +466,7 @@ async function answerOne(correct) {
     await page.waitForFunction("!document.querySelector('#reveal') && !document.querySelector('#verdict .retry')", { timeout: 4000 });
   }
 
-  /* Item 61: NO badge window opens between questions, right answer or wrong.
+  /* NO badge window opens between questions, right answer or wrong.
      Whatever was won waits in the cabinet and on the summary (section 2d). */
   await new Promise((r) => setTimeout(r, 40));
   /* #147: Endalaus lota opens them after the question, as outside a session
@@ -515,19 +515,19 @@ ok(after.badges > 0, "no badges won");
    fewer badges, not a higher ceiling. */
 ok(after.badges < 52, `${after.badges} badges in 100 answers — too many`);
 /* The v5.9 ceiling, measured on the screen rather than in the module that
-   implements it. The owner: *"only four or rarely up to five badges should be
-   able to trigger for a single question."* Six is allowed and means three
+   implements it. The rule: only four, or rarely up to five, badges may be
+   won by a single question. Six is allowed and means three
    blue-or-rarer badges landed together; more than six means the ceiling is not
    being applied. The seed is fixed (see the note at the top of this file), so a
    failure here is reproducible.
    NOTE what this does NOT say: nothing is lost. `after.badges` above counts the
    badges in the CABINET, and it is unchanged by the ceiling — which is the
    whole design. */
-ok(worstQueue <= 6, `${worstQueue} badge windows opened for one answer`);   // always 0 here since v6.13 (item 61)
+ok(worstQueue <= 6, `${worstQueue} badge windows opened for one answer`);   // always 0 here: a session holds them for its summary
 
 /* ---------- 2a2. Answers that are right enough (v5.9) -------------------
  *
- * The owner asked for three near misses to be accepted with a deduction and a
+ * Three kinds of near miss are accepted with a deduction and a
  * yellow box. The unit tests (tests/core/leniency.test.js) prove the decision; these
  * prove the SCREEN, which is a different claim and the one that was wrong in
  * v5.8 — `submitFill` computed an `ok` that included an accent slip, never used
@@ -556,7 +556,7 @@ async function forceNounCloze() {
       /* At the top noun level the cloze draws from the rarer words and never
          takes *bíll* (0 in 30 at level 6, 18 in 30 at level 2). Where the
          long session above leaves that level depends on the seed — it moved
-         when Greining began to be answered in turns (v6.13) — so the word
+         when Greining began to be answered in turns — so the word
          is drawn at a moderate level, and the level is put back. */
       const was = app.sess.diff.nafnord;
       app.sess.diff.nafnord = Math.min(was, 2);
@@ -725,7 +725,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     ok(after.verdict, "Enter produced no verdict — the answer was not graded");
     ok(after.answers === before + 1,
       `Enter recorded ${after.answers - before} answers instead of one — it skipped the verdict`);
-    /* Item 42: a wrong written answer may be tried once more. The box is
+    /* A wrong written answer may be tried once more. The box is
        open for it; a second wrong try, also by Enter, ends the question —
        and is not a second answer. */
     if (await page.$("#verdict .retry")) {
@@ -765,7 +765,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
  * `autoRepeat: true`, exactly as the operating system does when a child leans
  * on Enter.
  *
- * The requirement is the owner's: Enter does what "Athuga" does, and nothing
+ * The requirement: Enter does what "Athuga" does, and nothing
  * else — however long it is held.                                          */
 {
   await dismissModals();
@@ -796,7 +796,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
       "a held Enter skipped the verdict — the child never saw what was right");
     ok(held.answers === before + 1,
       `a held Enter recorded ${held.answers - before} answers instead of one`);
-    /* Item 42: the held Enter's repeats must not have used up the second try. */
+    /* The held Enter's repeats must not have used up the second try. */
     if (await page.$("#verdict .retry")) {
       ok(!(await page.$eval("#ans", (el) => el.disabled)), "a held Enter used up the second try");
       await tap("#reveal");
@@ -807,7 +807,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
   }
 }
 
-/* ---------- 2e. A second try, then the answer (critique item 42) ---------
+/* ---------- 2e. A second try, then the answer ---------
  *
  * A noun cloze answered with another form of the word, on a 390 px phone:
  * the verdict says "reyndu aftur" without the right form, keeps the box open
@@ -953,7 +953,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
   await page.waitForFunction("window.FALLASKOLI.cur", { timeout: 4000 });
 }
 
-/* ---------- 2e'. Setningasmiðja's second try (review of v6.13, S7) -------
+/* ---------- 2e'. Setningasmiðja's second try -------
  *
  * One card's word left in its dictionary form: the retry marks that card red
  * and no other, says how many were right, keeps the box open with the focus
@@ -1013,14 +1013,14 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
   await page.waitForFunction("window.FALLASKOLI.cur", { timeout: 4000 });
 }
 
-/* ---------- 2d. The one celebration, at the summary (item 61) -----------
+/* ---------- 2d. The one celebration, at the summary -----------
  *
  * Badge windows used to open between questions. They now wait: the hundred
  * answers above won badges (the cabinet has them, and no window opened while
  * the session ran, checked in `answerOne`), and ending the session opens them
  * once, over the summary, which lists every one.
  *
- * This is also where the v5.6 keyboard rule lives now. The owner, on v5.5:
+ * This is also where the v5.6 keyboard rule lives now. The report on v5.5:
  * *"Enter does correctly work as 'Athuga' but if a badge is won, enter will
  * cycle through and acknowledge the badges but will not trigger 'Áfram', so
  * the user is forced to use the mouse."* The cause was focus: closing a window
@@ -1163,7 +1163,7 @@ if (glossCount > 0) {
 
 /* ---------- 3b. The definition must not answer the question --------------
  *
- * The owner: *"In the question type 'Greindu orðið sem er merkt' … the hover
+ * The report: *"In the question type 'Greindu orðið sem er merkt' … the hover
  * function for the meaning of the word defeats the point, because the user can
  * hover and get the definition of the word, including what type of word it
  * is."* And the same for "Í hvaða orðflokki er orðið".
@@ -1171,7 +1171,7 @@ if (glossCount > 0) {
  * Three things are asserted, and the third is the one that would be forgotten:
  * the trigger is gone, hovering really does open nothing, and the definition
  * comes BACK once the answer is in.                                        */
-/* v6.13 (item 1): Greindu orðið goes further. Even the short text gave the
+/* Greindu orðið goes further. Even the short text gave the
    class away ("vera í láréttri stellingu" is a verb), so until the class is
    answered there is no definition on the page at all — and no feature row,
    since Mynd, Háttur and Tíð name a verb as surely. Once the class is
@@ -1344,7 +1344,7 @@ await openTab("settings");
    time, and then the claim would be false. */
 const skillCount = await page.evaluate(
   () => document.querySelectorAll('#policyeditor input[data-dim="skills"]').length);
-/* Since item 83 a skill's card is the head of its trail on the skill map. */
+/* A skill's card is the head of its trail on the skill map. */
 const skillCards = await page.$$eval("#skillmap .smlane:not(.planned)", (e) => e.length);
 ok(skillCards === skillCount, `${skillCards} skill cards but ${skillCount} skills`);
 ok(skillCount === 15, `${skillCount} skills — 12 before Námsorð (#19), Lesskilningur (#30) and Frásögn (#35)`);
@@ -1363,7 +1363,7 @@ ok(switchCounts.types === QT_COUNT, `${switchCounts.types} question-type switche
 ok(switchCounts.levels === 7, `${switchCounts.levels} difficulty switches, expected 7`);
 ok(switchCounts.attrs === 30, `${switchCounts.attrs} attribute switches, expected 30`);
 
-/* v6.13 (item 39): three year presets above the switches. A press sets the
+/* Three year presets above the switches. A press sets the
    switches to what the curriculum map says the year covers, the editor says
    which year is chosen, and one switch changed by hand unchooses it. The
    state is put back afterwards so the checks below start where they did. */
@@ -1460,7 +1460,7 @@ ok(shownWords.length <= knownWords,
 
 /* ---------- 4c. The badge cabinet has two views -------------------------
  *
- * The owner: *"the user can both view which of the badges in a certain category
+ * The requirement: *"the user can both view which of the badges in a certain category
  * he has already achieved … and by rarity … first all of the users
  * goðsagnakennt, then mjög sjaldgæft and so on."*                          */
 await openTab("progress");
@@ -1503,7 +1503,7 @@ await openTab("progress");
 
 /* ---------- 4d. Somebody else's badges, by rarity ------------------------
  *
- * The owner: *"I would like the badges to be colored by rarity and displayed by
+ * The requirement: *"I would like the badges to be colored by rarity and displayed by
  * rarity, so that the rarest badges are shown first … If the number of badges
  * exceed 10 then show the 10 rarest badges, and a badge-shaped 'other' category
  * with a counter … and displays all the badges in a grid on hover."*
@@ -1702,11 +1702,11 @@ ok(reloaded > 0 && reloaded === beforeReload,
 
 /* ---------- 8. The badge that had to wait for midnight ------------------
  *
- * The owner: *"the user sees the badge when they next log in after it has
+ * The requirement: *"the user sees the badge when they next log in after it has
  * triggered at 00:00 the day the condition was met, but the date of achievement
  * remains on the day the badge was triggered."*
  *
- * Everything about this is unit-tested, but the thing the owner will actually
+ * Everything about this is unit-tested, but the thing a person will actually
  * look at is a window appearing at start-up with yesterday's date on it, so
  * that is what is checked here: write a finished yesterday into the saved
  * state, reload, and require the window.                                    */
@@ -1766,13 +1766,13 @@ ok(reloaded > 0 && reloaded === beforeReload,
 
 /* ---------- 9. Laptops, iPads and phones -------------------------------
  *
- * The owner: *"I want to make sure this displays correctly in different
+ * The requirement: *"I want to make sure this displays correctly in different
  * browsers, on laptops, ipads and phones."*
  *
  * The engine is the same one every time — there is no Safari and no Firefox in
  * this environment, and pretending otherwise would be worse than saying so. What this checks is the other
- * half, which is the half that actually breaks: the layout at every width the
- * owner named, both orientations of the iPad included.
+ * half, which is the half that actually breaks: the layout at every width named
+ * above, both orientations of the iPad included.
  *
  * Three things per size, and all three are things that have gone wrong before:
  * nothing runs off the side, every tap target is at least 44px, and every text
@@ -2040,7 +2040,7 @@ await page.setViewport({ width: 1100, height: 900 });
   ok(sum.run === null && sum.last && sum.last.topic === pickTopic && sum.last.n === 10,
     "the session was not written down: " + JSON.stringify(sum.last));
   ok(sum.diag > 0, "the error diagnosis kept nothing");
-  await dismissModals();      // item 61: the session's badges are celebrated over its summary
+  await dismissModals();      // the session's badges are celebrated over its summary
   await tap('#task [data-next="pick"]');
   ok(await page.$("#task .runpick") !== null, "„Velja annað efni“ does not go back to the picker");
   await startPractice(page, 5000);
@@ -2101,7 +2101,7 @@ await page.setViewport({ width: 1100, height: 900 });
   /* Badges: one won on a wrong answer waits; the next right answer opens its
      window after the question. `tot50` (50 right answers in all, `once`)
      taken off the shelf is won again by the next answer of any kind — so
-     here by a wrong one, and held. Item 61 would hold it to a summary that
+     here by a wrong one, and held. A session would hold it to a summary that
      never comes (core/run.js `badgesWait`). */
   await page.evaluate(() => { const A = window.FALLASKOLI; delete A.S.badges.tot50; A.sess.heldBadges = []; });
   keepModals = true;
@@ -2252,7 +2252,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await startPractice(page, 5000);
 }
 
-/* ---------- v6.13: the question gets the screen (items 2, 47, 48, 53) ----
+/* ---------- the question gets the screen ----
  * On a 390 × 844 phone the question used to start 590 px down, under the
  * title, four stat tiles, the level bar, the tabs, the date and the session
  * strip, and the á ð é í … pad was stuck to the bottom of the screen — on top
@@ -2367,7 +2367,8 @@ await page.setViewport({ width: 1100, height: 900 });
     }));
     ok(!after.run && after.summary, `${vp.nm}: "Já, hætta" did not end in a summary`);
     ok(!after.insession && after.header && after.tabs, `${vp.nm}: the header and tabs did not come back for the summary`);
-    /* The regression that server-test.mjs hit after item 47: no session runs
+    /* The regression that server-test.mjs hit once the tabs hid during a
+       session: no session runs
        now, so every tab must take a real mouse click (not just be "visible"),
        and the class must not linger on any other view. */
     for (const v of ["settings", "progress", "practice"]) {
@@ -2394,7 +2395,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.setViewport({ width: 1100, height: 900 });
 }
 
-/* ---------- v6.13: Greindu orðið on a phone, in turns (items 1, 49) -------
+/* ---------- Greindu orðið on a phone, in turns -------
  * The analysis question used to show every row at once — and only the rows
  * of the right class, so a verb arrived with Mynd, Háttur, Tíð and Persóna
  * above the class chips — and on a 390 × 844 phone the eleven class chips
@@ -2495,7 +2496,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.setViewport({ width: 1100, height: 900 });
 }
 
-/* Item 53: on a touch device set to Icelandic the pad is off until the child
+/* On a touch device set to Icelandic the pad is off until the child
    switches it on; the switch in Stillingar shows what is in force and brings
    the pad back at once. A page of its own, so the language stays there. */
 {
@@ -2527,7 +2528,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await p2.close();
 }
 
-/* ---------- v6.13 (item 29): the new kinds of Umritun ------------------
+/* ---------- the new kinds of Umritun ------------------
  * A Málbeiting session with only Umritun on, at þyngd 4. A join shows its
  * two sentences on two lines, indirect speech its quotation, and a right
  * answer that could be better — a question without its question mark,
@@ -2690,8 +2691,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.runDone = null; A.next(); });
 }
 
-/* v6.13 — the review queue, on the screen (core/review.js, critique items 18
-   and 19). The unit tests (tests/core/review-queue.test.js) prove the schedule; these
+/* The review queue, on the screen (core/review.js). The unit tests (tests/core/review-queue.test.js) prove the schedule; these
    prove that a pupil SEES it: a session opens with what is due and says so, a
    passed review says when it comes next, and a missed cloze noun is not the
    next question but comes back a few questions on. */
@@ -2727,7 +2727,7 @@ await page.setViewport({ width: 1100, height: 900 });
     tag: !!document.querySelector("#task .eyebrow .reviewtag") }));
   ok(!second.review && !second.tag, "a question that is not a review is marked as one");
 
-  /* item 19: miss a cloze — the noun is not the next question, and it is back
+  /* Miss a cloze — the noun is not the next question, and it is back
      three to five questions on, in the cell that was missed */
   if (!(await forceNounCloze())) problems.push(`could not draw a noun cloze on ${TEST_NOUN} — cannot test the repeat`);
   else {
@@ -2760,7 +2760,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.runDone = null; A.S.review = { items: [], stats: {} }; A.next(); });
 }
 
-/* v6.13 — "Lota dagsins" (critique item 21, core/today.js). The picker has
+/* "Lota dagsins" (core/today.js). The picker has
    one primary button above the categories; it starts a session of ten that
    opens with the due reviews, goes on to the pupil's active error pattern and
    ends with new material, and is written down as today's session. */
@@ -2823,7 +2823,7 @@ await page.setViewport({ width: 1100, height: 900 });
   ok(end.summary && end.last && end.last.topic === "dagsins" && end.last.n === 10,
     "today's session did not end in its summary: " + JSON.stringify(end.last));
   ok(end.runTopic !== "dagsins", "today's session took the place of the category the picker remembers");
-  /* Item 44: today's answers count toward the mastery mark like any others. */
+  /* Today's answers count toward the mastery mark like any others. */
   const graded1 = await page.evaluate(() => Object.values(window.FALLASKOLI.S.byType || {}).reduce((a, x) => a + x.n, 0));
   ok(end.last.j > 0 && graded1 - graded0 === end.last.j,
     `the mastery record counted ${graded1 - graded0} of today's ${end.last.j} graded answers`);
@@ -2832,7 +2832,7 @@ await page.setViewport({ width: 1100, height: 900 });
     A.S.review = { items: [], stats: {} }; delete A.S.diag.thf_thgf; A.next(); });
 }
 
-/* v6.13 — "Þrjár í röð" (critique item 36, core/streak.js). A diagnosed wrong
+/* "Þrjár í röð" (core/streak.js). A diagnosed wrong
    answer offers three questions on its pattern; the rule comes first, with
    its Lesefni page; the three are each on the pattern, the session's count
    does not move, and the pattern is in the review queue afterwards. */
@@ -2867,7 +2867,7 @@ await page.setViewport({ width: 1100, height: 900 });
       `no „Þrjár í röð“ under a diagnosed miss (${miss.other} for ${miss.cell}): ` + JSON.stringify(offer));
     ok(/teljast ekki með í lotunni/.test(offer.text), "the offer does not say the three are outside the session's count");
     /* The offer never takes the focus. Where it goes is the verdict's own
-       business: Áfram, or — on a first miss that item 42 lets the pupil try
+       business: Áfram, or — on a first miss that the pupil may try
        again — the answer box, where Enter sends the second try. */
     const wantFocus = offer.retrying ? "ans" : "check";
     ok(offer.focus === wantFocus,
@@ -2884,7 +2884,7 @@ await page.setViewport({ width: 1100, height: 900 });
       ok(intro.card && intro.rule.length > 20, "the rule is not shown before the first of the three");
       ok(intro.lesson, "the rule has no link to its Lesefni page");
       ok(/^Þrjár í röð: /.test(intro.bar), `the session's line did not give way to the three's own: "${intro.bar}"`);
-      /* Items 36 + 41: the first of the three may be the first question of
+      /* The first of the three may be the first question of
          its type the pupil meets (the three are drawn from all the
          pattern's types). It then opens with its worked example, like any
          first meeting: once, on the streak's own card, and the type is met
@@ -2918,7 +2918,7 @@ await page.setViewport({ width: 1100, height: 900 });
         "the three are not all questions on the pattern: " + JSON.stringify(seen));
       ok(seen.map((q) => q.count.trim()).join(",") === "1/3,2/3,3/3", "the three do not count 1/3, 2/3, 3/3: " + seen.map((q) => q.count).join(","));
       ok(seen.every((q) => q.i === miss.i + 1), "the session's count moved during the three: " + JSON.stringify(seen.map((q) => q.i)));
-      /* Item 44: the three are answers like any other for the mastery mark. */
+      /* The three are answers like any other for the mastery mark. */
       const byType1 = await answered();
       ok(byType1 - byType0 === 3, `the mastery record counted ${byType1 - byType0} of the three answers`);
       const done = await page.evaluate((p) => ({
@@ -2940,7 +2940,7 @@ await page.setViewport({ width: 1100, height: 900 });
     A.S.review = { items: [], stats: {} }; A.next(); });
 }
 
-/* ---------- item 27: the two new types, drawn, shown and answered ---------
+/* ---------- kenni and fn_flokkar: drawn, shown and answered ---------------
  * A short session aimed at each new type's error pattern (which narrows the
  * session to that type), at a low and a high þyngd: the question must come,
  * look like what it is, take a right answer and a wrong one through real
@@ -3002,7 +3002,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.runDone = null; A.next(); });
 }
 
-/* ---------- item 27, second half: three verb types, at two widths ---------
+/* ---------- three verb types, at two widths ------------------------------
  * Each drawn by a short session aimed at its error pattern, at a low and a
  * high þyngd, on a phone (390 px) and a desktop (1280 px): it must come, look
  * like what it is, fit the screen, take a right answer and a wrong one
@@ -3101,10 +3101,10 @@ await startPractice(page, 15000);
     "the tabs are wider than the screen and cannot be scrolled to");
 }
 
-/* ---------- item 28: years 9 and 10, drawn, shown and answered -------------
+/* ---------- years 9 and 10, drawn, shown and answered ----------------------
  * The four new types (kinds of subordinate clause, kinds of phrase, find the
  * forsetningarliður, indirect speech) at a phone's width and a desktop's, at
- * a low and a high þyngd. As for item 27, a short session aimed at the
+ * a low and a high þyngd. As above, a short session aimed at the
  * type's own error pattern narrows the session to it. Each question must
  * come, fit the screen without sideways scrolling, underline what it asks
  * about, take a right answer and a wrong one through real clicks and typing,
@@ -3298,7 +3298,7 @@ await startPractice(page, 15000);
   await page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.runDone = null; A.next(); });
 }
 
-/* ---------- items 50, 51, 52, 43 (v6.13 small UX) -------------------------- */
+/* ---------- small UX: the teacher's fold, screen readers, comfort, pairs ---- */
 {
   await page.setViewport({ width: 900, height: 900 });
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -3417,7 +3417,7 @@ await startPractice(page, 15000);
   ok(await page.evaluate(() => !document.body.classList.contains("comfort")), "and switches off again");
 }
 
-/* ---------- items 41 and 44: "Æfa þetta", the worked example, the mastery mark
+/* ---------- "Æfa þetta", the worked example, the mastery mark
  * A Lesefni page's button starts five questions of exactly that page's types;
  * the first card of a type not met before opens with a worked example, and
  * that type never shows it again; "Önnur lota" repeats the page's session;
@@ -3474,7 +3474,7 @@ await page.setViewport({ width: 1100, height: 900 });
   }));
   ok(/Föllin fjögur/.test(sum.head) && /Föllin fjögur · 5/.test(sum.again), `the summary does not name the page: ${JSON.stringify(sum)}`);
   /* "Önnur lota": the same page, the same five, and no example for a type met. */
-  await dismissModals();      // item 61
+  await dismissModals();
   await tap('#task [data-next="again"]');
   await page.waitForFunction("window.FALLASKOLI.cur && window.FALLASKOLI.run", { timeout: 5000 });
   const again = await page.evaluate(() => ({ n: window.FALLASKOLI.run.n, types: window.FALLASKOLI.run.types,
@@ -3487,8 +3487,8 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.runDone = null; A.next(); });
 
   /* 44: the mastery mark beside every category's stig. */
-  /* Since item 83 the category's card is the head of its trail on the skill
-     map, which has its own tab since owner feedback 6.14. */
+  /* The category's card is the head of its trail on the skill
+     map, which has its own tab. */
   await page.evaluate(() => window.FALLASKOLI.openView("map"));
   const marks = await page.evaluate(() => [...document.querySelectorAll("#skillmap .smlane:not(.planned)")].map((c) => ({
     skill: c.dataset.skill, level: Number(c.dataset.mastery),
@@ -3502,7 +3502,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await tap('nav.tabs button[data-view="practice"]');
 }
 
-/* ---------- item 45: the second-language mode ---------------------------------
+/* ---------- the second-language mode ---------------------------------
  * Off: the sentence is plain text and there is no speak button. On (the box
  * under Stillingar): every content word of the sentence is a tap target, and a
  * real tap opens the window with the word's dictionary form; without an
@@ -3534,7 +3534,7 @@ await page.setViewport({ width: 1100, height: 900 });
      them: a passive or two lines to join (Umritun germynd, tenging) carry
      their own (`fromTok`, `linesTok`, tasks/malbeiting.js); a quotation shown
      as plain text carries none; every other card shows the bank sentence
-     without the word it asks about. Item 45 and 29: until v6.13 the first two
+     without the word it asks about. Once the first two
      got no glosses while this check counted the bank sentence's words, which
      is why it failed on one run in ten. */
   const SHOWN = `(A) => {
@@ -3608,7 +3608,7 @@ await page.setViewport({ width: 1100, height: 900 });
     ok(closed, "item 45: a second tap on the word did not close its gloss");
   }
   /* The two kinds of Umritun that show something other than the bank
-     sentence (item 29): a passive to turn back (germynd) and two sentences
+     sentence: a passive to turn back (germynd) and two sentences
      to join (tenging). Asked for by name, as the item-29 check above does,
      until each has come: every content word of what is shown is glossed, a
      second tap on a gloss opens it, and the words are the ones shown.
@@ -3708,7 +3708,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await p2.close();
 }
 
-/* ---------- item 46: Ritun vikunnar ----------------------------------------------
+/* ---------- Ritun vikunnar ----------------------------------------------
  * Offline (this file has no server): the picker offers the week's three
  * sentences; the card says the text is sent nowhere and offers no check;
  * fewer than three sentences cannot be finished; three can, and the picker
@@ -3877,7 +3877,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.close();
 }
 
-/* ---------- item 17: with no server there is no calibration at all ----------
+/* ---------- with no server there is no calibration at all ----------
  * Opened from a file the program must run on exactly what it was built with:
  * no table, the build's own scores in the lexicon, no question marked for
  * counting and nothing queued to be sent anywhere. */
@@ -3902,7 +3902,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.close();
 }
 
-/* ---------- item 83: the skill map ------------------------------------------
+/* ---------- the skill map ------------------------------------------
  * Framvinda is one map: a ring per curriculum node under its category and
  * year, locked where no question asks the material yet. It must fit a 390 px
  * phone and a desktop without sideways scrolling; a ring opens the node; and
@@ -4096,7 +4096,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.close();
 }
 
-/* ---------- item 25: the structure hint on „Smelltu á rétta orðið“ ----------
+/* ---------- the structure hint on „Smelltu á rétta orðið“ ----------
  * "Vísbending" marks the sentence's structure in the picker — every part but
  * the one asked for — each with its own colour, kind of line and name. The
  * words stay clickable, nothing runs off a phone's screen, the colours are
@@ -4115,7 +4115,7 @@ await page.setViewport({ width: 1100, height: 900 });
     A.S.enabled.setningafraedi = true; A.reloadPolicy();
     A.run = null; A.runDone = null; A.drill = null; A.drillDone = null;
     A.startRun("setningafraedi", 100000);
-    /* item 26: at þyngd 3–5 the hint is offered (at 1–2 it is shown from the start) */
+    /* At þyngd 3–5 the hint is offered (at 1–2 it is shown from the start) */
     A.sess.diff.setningafraedi = 4;
     /* a sentence with a clause in it, so that a box is on the screen too */
     for (let i = 0; i < 3000 && A.run; i++) {
@@ -4182,7 +4182,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await page.close();
 }
 
-/* ---------- item 26: the structure hint on every Setningafræði question ------
+/* ---------- the structure hint on every Setningafræði question ------
  * Fading with þyngd: at þyngd 1 the structure is drawn from the start (no
  * button), at 4 it is behind "Vísbending", at 6 it is not there. Checked on
  * the choice, tap and sort questions at a phone's and a desktop's width:
@@ -4300,7 +4300,7 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
 
 /* ---------- issue 27: „Hver gerði hvað?“ ---------------------------------
  * A sentence, a question and the nouns to choose from. The structure hint
- * follows item 26's rule: drawn from the start at þyngd 1, behind
+ * follows the hint's rule (core/hint.js): drawn from the start at þyngd 1, behind
  * "Vísbending" at 4, absent at 7. After the answer the structure and the
  * explanation are shown at every þyngd. */
 {

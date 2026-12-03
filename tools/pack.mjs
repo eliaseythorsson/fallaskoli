@@ -19,8 +19,8 @@ const INCLUDE = [
   "scripts", "requirements", "docker", "mac", "package.json", "package-lock.json",
   "README.md", "CHANGES.md", "CLAUDE.md", "CONTEXT.md", "docs", "src", "tests", "tools", "lib", "server",
   "Dockerfile", ".dockerignore", "fly.toml",
-  /* the Python half of the build (critique item 79), its two fixed sources
-     and the generated data; the hand-written content (item 82) is read by
+  /* the Python half of the build, its two fixed sources
+     and the generated data; the hand-written content is read by
      pipeline/content_io.py */
   "pipeline", "sources", "content", "data",
   "tsconfig.json", ".gitattributes",

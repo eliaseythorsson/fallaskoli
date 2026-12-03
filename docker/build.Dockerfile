@@ -1,4 +1,4 @@
-# Fallaskóli — the BUILD, as a container (item 80).
+# Fallaskóli — the BUILD, as a container, so that it is reproducible.
 #
 # Not the server (that is `Dockerfile`, which only carries a finished build).
 # This one runs ./scripts/build.sh end to end — the data out of BÍN and Greynir, the

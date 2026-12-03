@@ -54,7 +54,7 @@ it would lift the column names and the reviewer's name with them. A pair says
 where a word may stand; it does not make the word more common.
 
 Standard library only (and noun_classes, which is too), so the reading and
-every check can be tested without BÍN or Greynir: tests/frame-allowlist.test.js.
+every check can be tested without BÍN or Greynir: tests/content/frame-allowlist.test.js.
 """
 import content_io
 from content_io import ContentError

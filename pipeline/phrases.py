@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Kinds of subordinate clause and kinds of phrase (item 28, years 9-10).
+"""Kinds of subordinate clause and kinds of phrase (years 9-10).
 
 Two annotations are added to a sentence here, and both follow the rule of the
 whole build: **a wrong question is worse than no question**. Nothing below

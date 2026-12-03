@@ -25,7 +25,7 @@
 # follows it (til þess að takes the infinitive), or the pair it belongs to
 # (hvorki … né, annaðhvort … eða, bæði … og). No distractor may be learned
 # as "always wrong": none stands in more than a third of the items
-# (tests/more.test.js). Each item has exactly one right answer: a word that
+# (tests/tasks/question-mix.test.js). Each item has exactly one right answer: a word that
 # would also do (*þegar* for *ef* in "Þú mátt fá köku ___ þú klárar") is
 # never offered.
 # Level = length; +1 where the choice is between conjunctions that all fit

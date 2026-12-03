@@ -340,7 +340,7 @@ slokkna flæða gilda nægja
           % (_n, len(_lino_out), ':' if _lino_out else ''))
     for r,o,why in sorted(_lino_out): print('    %4d  %s (%s)' % (r,o,why))
 
-    # The second axis of difficulty (v6.13, critique item 16): how irregular each
+    # The second axis of difficulty: how irregular each
     # paradigm is (`irr`, 1-5) and how hard each cell is (`cellh`, one digit per
     # cell in the order of ORDERS). Measured here, on the finished paradigms —
     # after the same-name merge, so *brenna* is scored with both its pasts — and

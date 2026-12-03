@@ -51,7 +51,7 @@ for (const [name, ability] of [["weak", 0.5], ["mid", 0.72], ["strong", 0.9]]) {
   const med = (a) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
   console.log(`questions until same cell again: after wrong median ${med(latW)}, after right median ${med(latR)}`);
   /* The same in days, and for the exact thing that was missed — this word in
-     this cell (critique item 18: a miss should be back the next day). A miss
+     this cell (a miss should be back the next day). A miss
      in the last week of the simulation is left out: it has had no time. */
   const back = { cell: [], fact: [] }; let missed = 0;
   for (const r of all) {

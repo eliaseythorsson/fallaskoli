@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """The sentence bank.
 
-The sentences themselves are in content/setningar/setningar.tsv, one per line
-(critique item 82): a teacher can read and edit them there without reading
+The sentences themselves are in content/setningar/setningar.tsv, one per line:
+a teacher can read and edit them there without reading
 Python. This module reads that file and gives the build the list it always
 had, `S`, and keeps what is not content: the format, the rules for writing a
 sentence, and the GROUPS a `need` may name.
@@ -144,7 +144,7 @@ GROUPS = {
     # fits in a hand or a bag
     "small": "object clothing food book",
     # a human being: `job` is the part of `person` that names an occupation,
-    # `child` the part that is a child or a pupil (v6.13 review, S2)
+    # `child` the part that is a child or a pupil
     "person": "job child",
     # people and animals
     "living": "person job animal",

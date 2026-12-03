@@ -1,4 +1,4 @@
-# Item 80: the whole ./scripts/build.sh — the data out of BÍN and Greynir included —
+# The whole ./scripts/build.sh — the data out of BÍN and Greynir included —
 # inside the build container (docker/build.Dockerfile: platform, Python, Node and the
 # grammar libraries pinned), and then the proof that it is reproducible: the
 # rebuilt data must be byte for byte what is committed.

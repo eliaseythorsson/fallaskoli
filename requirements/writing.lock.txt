@@ -1,5 +1,5 @@
-# The writing check's Python packages, locked (item 46, Dockerfile target
-# `greynir`), in the manner of requirements/build.lock.txt (item 80).
+# The writing check's Python packages, locked (Dockerfile target
+# `greynir`), in the manner of requirements/build.lock.txt.
 #
 # requirements/writing.txt says WHICH packages the check adds to the
 # build's grammar libraries. This file pins each of them, and what they pull

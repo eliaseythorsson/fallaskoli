@@ -1,6 +1,6 @@
 /* Vocabulary questions shown, and how many different words they were about.
    Until #10 this counted the items marked as asked in `S.vocab` against the
-   questions shown (critique item 4: a candidate built and thrown away must
+   questions shown (a candidate built and thrown away must
    use nothing up). `S.vocab` and its wait of days are gone (#10); the same
    six pupils now show what the vocabulary questions ask instead. */
 import { simulate } from "./sim.mjs";

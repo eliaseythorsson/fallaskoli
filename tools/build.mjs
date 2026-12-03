@@ -81,7 +81,7 @@ await writeFile(OUT, html, "utf8");
 const { size } = await stat(OUT);
 console.log(`built ${path.relative(root, OUT)} — ${(size / 1024).toFixed(0)} KB`);
 
-/* ---------- dist/web/: the same program, installable (item 54) ----------
+/* ---------- dist/web/: the same program, installable ----------
    The HTML above stays the one file that opens by a double click. Beside it,
    a folder for a web host: the same bytes as index.html, with the manifest,
    the icons and the service worker (lib/pwa.mjs, src/sw.js). Put the

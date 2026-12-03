@@ -26,7 +26,7 @@
 # the same mark (BÍN), so grammar never gives the answer away; where a word
 # beside the blank agrees with it, all four have the same gender.
 # (level, sentence, mark, right, [wrong, wrong, wrong], sense)
-# Sense (v6.13 review M1): the `why` printed ÍNO's FIRST sense of the answer,
+# Sense: the `why` printed ÍNO's FIRST sense of the answer,
 # and for a homonym that is another word: *Ég hlustaði á lagið í útvarpinu* →
 # "*lag*: partur af stafla …". build_exercises.py now refuses an answer with
 # several ÍNO senses and no `merking`, and the item carries the chosen sense

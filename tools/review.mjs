@@ -1,4 +1,4 @@
-/* The review page: every hand-written item on one page (critique item 82).
+/* The review page: every hand-written item on one page.
 
      node tools/review.mjs            -> dist/review.html
      node tools/review.mjs OUT.html   -> anywhere else

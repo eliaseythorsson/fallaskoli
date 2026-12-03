@@ -1,6 +1,6 @@
 """Hand-written exercise items for the question types added in v6.11.
 
-WHERE THE ITEMS ARE (critique item 82)
+WHERE THE ITEMS ARE
 --------------------------------------
 The items themselves are in content/<category>/*.tsv, one item per line,
 so that a teacher or a native reader can read and edit them in a text
@@ -30,13 +30,13 @@ The classes are BÍN's: kk kvk hk lo so pfn afn fn to rt ao fs st uh.
 Personal pronouns are plural forms of the singular lemma in BÍN:
 við = ég FT, þið = þú FT, þeir/þær/þau = hann/hún/það FT.
 
-LEVELS (v6.13, critique item 13)
+LEVELS
 --------------------------------
 Every item in the files opens with its level, þyngd 1-5, and the
 builders ask the items near the pupil's difficulty first (tasks/shared.js
 `nearBand`: the band and the level below it, widening a step at a time when
-too few are left). Until v6.13 these question types built the same questions
-at every difficulty. One rule for every list, so a 3 here is a 3 there:
+too few are left), so that these question types do not build the same
+questions at every difficulty. One rule for every list, so a 3 here is a 3 there:
 
   length        the words of the sentence, the blank counted as one, by the
                 table sentences.py uses for the bank:
@@ -63,7 +63,7 @@ how rare the words are, and the build reads that from the frequency list
 
 # ---------------------------------------------------------------- reading content/
 #
-# The lists below are read from content/**/*.tsv (critique item 82), where a
+# The lists below are read from content/**/*.tsv, where a
 # teacher or a native reader can read and edit them without reading Python;
 # each file's header says, in Icelandic, what its columns hold. What stays
 # here is what is not content: the closed grammatical tables (ordinals,
@@ -98,7 +98,7 @@ def _bad(r, why):
 
 # ---------------------------------------------------------------- Lýsingarorð
 
-# v6.13 (critique item 23): frames for lo_beyging, lo_stig and lo_samr, and the
+# Frames for lo_beyging, lo_stig and lo_samr, and the
 # helper nouns they are said of (adj_classes.py). The rules for writing a frame
 # are at the top of content/lysingarord/rammar.tsv.
 #   (level, frame, the noun's BÍN mark, the adjective's degree, noun groups)
@@ -110,8 +110,8 @@ ADJ_FRAMES = _table("lysingarord/rammar.tsv", [
 
 # A personal pronoun in the case the verb or preposition asks for, and
 # reflexive or not: hand-written items (content/fornofn/eyda.tsv,
-# afturbeygt.tsv), then the frames build_exercises.py fills in from BÍN
-# (v6.13, critique item 23): subjects × verbs and prepositions of
+# afturbeygt.tsv), then the frames build_exercises.py fills in from BÍN:
+# subjects × verbs and prepositions of
 # government.py (eyda-*.tsv), subjects × reflexive verbs and possessed
 # things (afturbeygt-*.tsv). Each file says how its items are levelled.
 #   PRONOUN_GAP        (level, sentence, answer, why)
@@ -142,15 +142,15 @@ REFLEX_POSSESSIVE = _table("fornofn/afturbeygt-eign.tsv", [
 # ---------------------------------------------------------------- Töluorð
 
 # A cardinal 1-4 agreeing with its noun, hand-written (content/toluord/
-# samraemi.tsv), and frames × nouns by meaning (rammar.tsv, v6.13, critique
-# item 23). Each file says how its items are levelled.
+# samraemi.tsv), and frames × nouns by meaning (rammar.tsv, so
+# that every band has enough). Each file says how its items are levelled.
 #   (level, frame, case, which numbers, nouns)          NUMERAL_AGREE
 #   (level, frame, case, which numbers, nouns or classes[, nouns left out])
 #                                                       NUMERAL_FRAMES
 NUMERAL_AGREE = _table("toluord/samraemi.tsv", [
     ("þyngd", "int"), ("rammi", "text"), ("fall", "text"), ("tölur", "ints"), ("nafnorð", "list")])
 
-# v6.13 (critique item 23): frames × nouns, for to_samr and to_val. The list
+# Frames × nouns, for to_samr and to_val. The list
 # above held 164 items; a pupil met each one again within a few sessions.
 # These frames take nouns by MEANING (noun_classes.py) instead of a short
 # hand list: build_exercises.py takes the commonest nouns of the classes
@@ -191,7 +191,7 @@ PLURAL_NUMERALS = {1: ("einn", "fn"), 2: ("tvennur", "lo"), 3: ("þrennur", "lo"
 
 # The plural-only nouns with einir, tvennir, þrennir, fernir: hand-written
 # (content/toluord/fleirtoluord.tsv) and frames × groups of such nouns
-# (fleirtoluord-hopar.tsv, fleirtoluord-rammar.tsv; v6.13, critique item 23).
+# (fleirtoluord-hopar.tsv, fleirtoluord-rammar.tsv).
 NUMERAL_PLURAL_ONLY = _table("toluord/fleirtoluord.tsv", [
     ("þyngd", "int"), ("rammi", "text"), ("fall", "text"), ("tölur", "ints"), ("nafnorð", "list")])
 PLURAL_ONLY_GROUPS = _dict("toluord/fleirtoluord-hopar.tsv", [("hópur", "text"), ("nafnorð", "list")])
@@ -220,7 +220,7 @@ DATE_FRAMES = _table("toluord/dagsetningar.tsv", [
 
 # Motion (þolfall) or rest (þágufall) after í / á / undir / yfir: hand-written
 # pairs (content/fallstjorn/hreyfing.tsv) and sets of motion sentences, rest
-# sentences and nouns (hreyfing-sett.tsv, critique item 23). Every item must
+# sentences and nouns (hreyfing-sett.tsv). Every item must
 # have ONE right answer; the files say how.
 #   MOTION_REST  (level, sentence, noun, column, motion?)
 #   MOTION_SETS  (preposition, column, [motion], [rest], [nouns])
@@ -254,8 +254,8 @@ def _motion_sets():
 MOTION_SETS = _motion_sets()
 
 # A verb that governs a case: hand-written (content/fallstjorn/sagnir.tsv) and
-# frames × noun groups (sagnir-rammar.tsv × sagnir-hopar.tsv, critique item
-# 23). Only items where the VERB governs the case.
+# frames × noun groups (sagnir-rammar.tsv × sagnir-hopar.tsv, so
+# that every band has enough). Only items where the VERB governs the case.
 #   VERB_CASE    (level, sentence, verb, case, column, nouns)
 #   VERB_FRAMES  (bonus, sentence, verb, case, [(noun, column)])
 VERB_CASE = _table("fallstjorn/sagnir.tsv", [
@@ -291,7 +291,7 @@ def _verb_frames():
 
 VERB_FRAMES = _verb_frames()
 
-# Impersonal verbs (fs_operson, critique item 23): every frame of
+# Impersonal verbs (fs_operson): every frame of
 # content/fallstjorn/opersonulegar.tsv with every subject of
 # opersonulegar-frumlog.tsv, in each tense it is written for. The file says
 # what the case column means ("op", "ÞGF", "NF" for the traps) and the rules.
@@ -305,7 +305,7 @@ IMPERSONAL_SUBJECTS = [r["frumlag"] + (r["bónus"],) for r in _C.rows(
 # ---------------------------------------------------------------- Óbeygjanleg
 
 # Preposition or adverb: hand-written (content/obeygjanleg/fs-ao.tsv) and
-# generated pairs (fs-ao-rammar.tsv, critique item 23).
+# generated pairs (fs-ao-rammar.tsv).
 #   ADV_OR_PREP      (level, sentence, the word, "fs" | "ao")
 #   ADV_PREP_FRAMES  (word, [(preposition frame, case, [(noun, column)])], [adverb sentences])
 ADV_OR_PREP = _table("obeygjanleg/fs-ao.tsv", [
@@ -335,7 +335,7 @@ ADV_PREP_FRAMES = _adv_prep_frames()
 # Choose the conjunction: hand-written contrast sets (content/obeygjanleg/
 # samtengingar.tsv; the meaning-only choices stay there) and the generated
 # ones, where the grammar or plain fact leaves exactly one option
-# (samtengingar-*.tsv, critique item 23). The files say the rules.
+# (samtengingar-*.tsv). The files say the rules.
 #   CONJUNCTION   (level, sentence, right, [wrong, wrong, wrong], why)
 #   CONJ_COMPARE  (adjective, [((subject, column | None), (the other, column | None))])
 #   CONJ_WHETHER  ([frames], [clauses])
@@ -404,7 +404,7 @@ ANTONYMS = _by_class("ordafordi/andheiti.tsv", [("orðflokkur", "text"), ("orð"
 
 # Word in context: exactly one option makes sense, every option a noun in the
 # same BÍN mark. Hand-written (content/ordafordi/samhengi.tsv) and generated
-# from what fits and what cannot (samhengi-rammar.tsv, critique item 23).
+# from what fits and what cannot (samhengi-rammar.tsv).
 #   WORD_IN_CONTEXT         (level, sentence, mark, right, [wrong, wrong, wrong], sense)
 #   WORD_IN_CONTEXT_FRAMES  (bonus, sentence, mark, [fits], [cannot]); a fit
 #                           may end in =N or =- (the ÍNO sense, review M1)
@@ -435,11 +435,11 @@ SORT_SKIP = {"ríða", "byssa", "guð", "almáttugur", "gær", "konar", "öllsö
 
 # ---------------------------------------------------------------- Villuveiðar
 
-# HUNT: the errors Icelandic teenagers actually make (critique item 26), one
+# HUNT: the errors Icelandic teenagers actually make, one
 # sentence per line of content/villuveidar/villur.tsv. The file's header says
 # what each column holds and what the build checks; build_exercises.py looks
 # every word inside the [brackets] up in BÍN. H() makes the item of one line
-# (and is what tests/hunt-bank.test.js builds its bad items with).
+# (and is what tests/content/hunt-bank.test.js builds its bad items with).
 def H(band, t, wrong, spec, why, patterns="", **checks):
     return dict(band=band, t=t, wrong=wrong, spec=[spec] if isinstance(spec, tuple) else spec,
                 why=why, p=[x for x in patterns.split(",") if x], **checks)
@@ -508,7 +508,7 @@ _WHO_DID = [(r["þyngd"], r["gerð"], r["setning"], r["sögn"], r["gerandi"], r[
 #   COMBINE  (level, kind, conjunction, a, b, [joined, also …], [[a, b], also …], line, [odd …])
 #            kind: orsök | tíð | skýring | tilvísun; line: the line of the file;
 #            odd: the column "óvenjulegt" — joined sentences that are right but
-#            unusual in everyday speech (owner's review, November 2026): accepted,
+#            unusual in everyday speech (a native speaker's review): accepted,
 #            and the pupil is pointed to the model. Checked like every joined one.
 # (Tuples and a line NUMBER on purpose: build_freq.py reads every string in
 # this module as school material, a dict's keys and a file path included.)

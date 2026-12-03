@@ -6,7 +6,7 @@ native reader can read and edit it in any text editor or spreadsheet without
 reading Python. sentences.py and exercises.py read those files through this
 module and hand the build exactly the values it always had: the tuples,
 lists and dicts the build scripts unpack. Nothing else in the build changed
-when the content moved out of Python (critique item 82), and the build
+when the content moved out of Python, and the build
 output was byte for byte the same before and after.
 
 The format, kept deliberately small so that a stdlib reader is enough and a

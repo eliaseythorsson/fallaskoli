@@ -16,7 +16,7 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# Impersonal verbs (fs_operson, critique item 23): generated, not listed.
+# Impersonal verbs (fs_operson): generated, not listed.
 # Every frame below is asked with every subject of IMPERSONAL_SUBJECTS, in
 # each tense it is written for: about forty frames make over a thousand
 # questions, and build_exercises.py takes every form from BÍN — the verb

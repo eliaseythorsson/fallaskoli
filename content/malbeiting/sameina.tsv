@@ -88,8 +88,8 @@
 #     heim var pabbi …*): list that order for every orsök and tíð pair — under
 #     "líka saman" where it is as natural as the model (most *þegar* pairs),
 #     under "óvenjulegt" where it is grammatical but not what people usually
-#     say (every *af því að* pair; *Þegar ég datt meiddi ég mig.*). The owner's
-#     native review of November 2026 drew that line; an "óvenjulegt" answer is
+#     say (every *af því að* pair; *Þegar ég datt meiddi ég mig.*). A native
+#     speaker's review drew that line; an "óvenjulegt" answer is
 #     right, with full XP, and the pupil is shown the model with one kind
 #     sentence (src/js/tasks/malbeiting.js `combineTask`, `task.odd`;
 #     core/answer.js `transformFeedback`). An "óvenjulegt" sentence is never

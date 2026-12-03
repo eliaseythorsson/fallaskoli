@@ -1,4 +1,4 @@
-# tools/sim — simulations behind the v6.12 critique
+# tools/sim — simulations of pupils, behind the level curve and the queues
 
 Run from anywhere with Node 18+; nothing here writes to the project.
 
@@ -12,8 +12,8 @@ Run from anywhere with Node 18+; nothing here writes to the project.
 | `node tools/sim/burn.mjs` | Vocabulary questions shown, and how many different words (until #10: items marked asked vs. shown) | ~10 s |
 | `node tools/sim/spacing.mjs [pupils] [days]` | The spacing rule (#10): the same word in the same type twice in a row, the same word straight back in another type, vocabulary words met again the same day or within a week | ~40 s |
 | `node tools/sim/production.mjs` | Samples of Villuveiðar, Umritun, Setningasmiðja at three bands | ~2 s |
-| `node tools/sim/levels.mjs [daysPerWeek] [sessionsPerDay]` | XP per active day and the day each overall level is reached, with every reward the app pays (`rewards: true`: day multiplier, retries, a perfect table's bonus). Default one session on four days a week (critique item 60) | ~2 min |
-| `node tools/sim/placement.mjs [pupils]` | The placement round of the guided first run (item 84): where a weak, a middle and a strong pupil are placed, and the year suggested, for a pupil who says 8. bekkur, 10. bekkur or nothing | ~25 s |
+| `node tools/sim/levels.mjs [daysPerWeek] [sessionsPerDay]` | XP per active day and the day each overall level is reached, with every reward the app pays (`rewards: true`: day multiplier, retries, a perfect table's bonus). Default one session on four days a week | ~2 min |
+| `node tools/sim/placement.mjs [pupils]` | The placement round of the guided first run: where a weak, a middle and a strong pupil are placed, and the year suggested, for a pupil who says 8. bekkur, 10. bekkur or nothing | ~25 s |
 | `node tools/sim/vocab.mjs` | The block list and the frequency rank of a list of coarse words | ~1 s |
 | `node tools/sim/progress-fixture.mjs inputs\|expected [root]` | Writes the saved-progress fixture of tests/core/saved-progress.test.js (#50): one simulated pupil on two devices, and what the code under `root` makes of it (loaded, merged, checked by the server) | ~5 s |
 
@@ -26,7 +26,7 @@ program's own `nextQuestion` (`src/js/tasks/session.js`, #124), so the choice ca
 app's; what happens after an answer still mirrors `app.finish` by hand — if that changes, update
 `sim.mjs` with it.
 
-v6.13, the review queue (`core/review.js`): the simulated session opens with up to three due entries
+The review queue (`core/review.js`): the simulated session opens with up to three due entries
 and brings a missed cloze noun back three to five questions on (`tasks/session.js` calls
 `tasks/review.js`), and every judged answer is written to the queue. `simulate({ review: false })`
 runs with no queue at all (no opening reviews, no noun brought back, nothing written to the queue)
@@ -47,13 +47,13 @@ Measured when the queue went in (8 pupils × 40 days × 20 questions, three abil
 The weak pupil misses about ten questions a day and a session opens with three reviews, so not every
 miss can come back the next day; the queue asks the freshest first (see the top of `core/review.js`).
 
-v6.13: the builders are pure (`build(lex, view, rng)` → `{ task, effects }`), and `sim.mjs` applies the
+The builders are pure (`build(lex, view, rng)` → `{ task, effects }`), and `sim.mjs` applies the
 effects of the one question it shows, as `tasks/session.js` `nextQuestion` does. Until #10 `burn.mjs` checked that as many
 vocabulary items were marked asked as were shown; #10 removed the mark (`S.vocab`) with the wait of days
 it served, and `burn.mjs` now counts the vocabulary questions and their words. `spacing.mjs` measures the
 rule that replaced the wait: never the same word in the same type twice in a row.
 
-Since item 72 a small version of these is a test: `tests/core/simulation.test.js` (about ten seconds of CPU).
+A small version of these is a test: `tests/core/simulation.test.js` (about ten seconds of CPU).
 It grades through `core/answer.js` `judge` and `settle`: `simulate({ respond, builderRng })` — the pupil
 decides with probability p whether to know the answer, `respond(task, knows)` turns that into a right or a
 wrong response, `judge` says which it was, and the builders draw from the seeded `builderRng`. Without
@@ -61,7 +61,7 @@ those two options the scripts behave as before (the answer is a modelled coin; t
 The test asserts ranges (strong pupils get higher levels, a miss comes back the next day, exact repeats
 per category under a ceiling, level 5 in the window `progress.js` promises), not the figures printed here.
 
-v6.13, the placement round (`core/placement.js`, item 84): `placement.mjs` does not use `sim.mjs` — it keeps the real
+The placement round (`core/placement.js`): `placement.mjs` does not use `sim.mjs` — it keeps the real
 clock and draws every random number from one seed, so its `simulatePlacement` is also what `tests/core/placement.test.js`
 holds the round to. The pupil answers by the same model as above. Measured when it went in (200 pupils each; general
 level, weak / mid / strong): 1.4 / 2.7 / 3.9 when the pupil says 8. bekkur (levels stop at 5), 1.5 / 3.1 / 5.0 for

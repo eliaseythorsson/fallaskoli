@@ -26,11 +26,11 @@ COPY package.json ./
 COPY server/*.mjs ./server/
 COPY src/js/core ./src/js/core
 # The question builders and the hand-written exercises: the server builds a
-# duel's questions itself to grade the answers (v6.13, src/js/core/duel.js).
+# duel's questions itself to grade the answers (src/js/core/duel.js).
 COPY src/js/tasks ./src/js/tasks
 # core/examples.js (the worked example of a question type) reads its texts here.
 COPY src/js/content/examples.js ./src/js/content/examples.js
-# The skill map of one pupil for their teacher (item 83, core/skillmap.js) is
+# The skill map of one pupil for their teacher (core/skillmap.js) is
 # computed on the server by the very function the pupil's own map is drawn
 # from, and that function reads the Lesefni pages for a node's rule.
 COPY src/js/content/lessons.js ./src/js/content/lessons.js
@@ -40,7 +40,7 @@ COPY src/js/content/lessons.js ./src/js/content/lessons.js
 COPY src/js/content/wordcards.js src/js/content/syllables.js ./src/js/content/
 COPY data/data_bundle.js data/exercises.js ./data/
 # lib/: run-time code the server shares with the build — the version (which
-# HTML file to serve) and, for installing the program (item 54), the manifest,
+# HTML file to serve) and, for installing the program, the manifest,
 # the icons and the service worker made from the HTML it serves. src/sw.js is
 # the worker's text, read (not imported) by lib/pwa.mjs.
 COPY lib ./lib
@@ -71,7 +71,7 @@ EXPOSE 8080
 CMD ["node", "server/server.mjs"]
 
 # ---------------------------------------------------------------------------
-# Optional (critique item 46): the same server WITH the writing check.
+# Optional: the same server WITH the writing check.
 #
 #   docker build --target greynir -t fallaskoli:greynir .
 #
@@ -85,7 +85,7 @@ CMD ["node", "server/server.mjs"]
 # not need it, and without it the app offers the weekly task unchecked. server/writing.mjs starts server/greynir_worker.py
 # the first time a group with the check on needs it (docs/SERVER.md).
 #
-# Pinned like the build container (docker/build.Dockerfile, item 80), and on the very
+# Pinned like the build container (docker/build.Dockerfile), and on the very
 # same images: Python 3.13.18 and Node 22.23.4, exact, on x86_64. The Python
 # packages are installed by hash, wheels only — the build's own lock
 # (requirements/build.lock.txt: reynir, islenska, tokenizer and what they pull in)

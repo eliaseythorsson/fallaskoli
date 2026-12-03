@@ -1,8 +1,7 @@
 /* Licences and attribution — generated, not written.
  *
- * The owner: *"I am not going to sell this, but I am going to let people sign
- * up, and then I want to show every licence and thank other people's work by
- * name."*
+ * The program is not sold, but people sign up to it, so it shows every licence
+ * and thanks other people's work by name.
  *
  * This list is therefore *derived* from requirements/build.txt and package.json. A
  * hand-written list goes wrong the moment a package is added — and then the
@@ -108,7 +107,7 @@ const body = {
 
 /* The date the list was made (shown as "Listinn var smíðaður …"). It used to
    be the day the build ran, so two builds of the same source on two days —
-   or on the owner's Mac and in CI — never gave the same file (item 80).
+   or on a Mac and in CI — never gave the same file.
    Now it is the day the list last CHANGED: if what is already in
    data/licenses.js says the same apart from the date, its date is kept. A
    new list takes SOURCE_DATE_EPOCH if it is set (the reproducible-builds

@@ -15,9 +15,9 @@
 #
 # ---- Athugasemdir forritara (á ensku) / notes for developers ----
 #
-# Preposition or adverb, generated (critique item 23). The builder pairs
-# every preposition sentence of a word with every adverb sentence of it
-# (item 43), so a word with a few frames × a few nouns and a few adverb
+# Preposition or adverb, generated. The builder pairs
+# every preposition sentence of a word with every adverb sentence of it,
+# so a word with a few frames × a few nouns and a few adverb
 # sentences makes dozens of pairs. Each noun in the case the word governs,
 # out of BÍN.
 #   preposition  the word right before the noun phrase it governs
