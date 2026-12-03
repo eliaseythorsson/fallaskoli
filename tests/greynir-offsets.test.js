@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { greynirPlug } from "../server/reader-greynir.mjs";
 import { createChecker } from "../server/writing.mjs";
+import { slow } from "./slow.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.join(HERE, "..", "server");
@@ -101,7 +102,7 @@ const nth = (text, word, n) => {
   return at;
 };
 
-test("GreynirCorrect: emoji and non-BMP letters move no remark", { skip: !HAVE_GC && "reynir-correct is not installed", timeout: 300000 }, async () => {
+test("GreynirCorrect: emoji and non-BMP letters move no remark", slow({ skip: !HAVE_GC && "reynir-correct is not installed", timeout: 300000 }), async () => {
   const plug = greynirPlug({ veto: false, startMs: 300000 });
   try {
     for (const [text, word, n] of REAL) {

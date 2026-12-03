@@ -183,13 +183,15 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       assert.ok(notes.some((n) => n.start !== null && text.slice(n.start, n.end).includes(at)), `${text}: ${at}`);
     }
     /* One plain parse per sentence, and none for pattern codes: thirteen
-       remarks in 400 characters stay well inside Ritun's budget (about
-       0.3 s without the veto's facts; a parse per remark took up to 8.6 s on
-       a shared CPU). */
+       remarks in 400 characters stay inside Ritun's budget (about 0.3 s
+       without the veto's facts on an idle machine; a parse per remark took
+       up to 8.6 s on a shared CPU). The bar is the budget itself, not a
+       quarter of it: on a busy two-core machine the right code took 7.5 s
+       once, while a pupil would see the check fail only past the budget. */
     const long = "Mamma vill að ég komi heim. ".repeat(14).slice(0, WRITING.maxChars).trim();
     await check(long);
     const t0 = Date.now();
     await check(long);
-    assert.ok(Date.now() - t0 < WRITING.timeoutMs / 4, `took ${Date.now() - t0} ms`);
+    assert.ok(Date.now() - t0 < WRITING.timeoutMs, `took ${Date.now() - t0} ms, over Ritun's ${WRITING.timeoutMs} ms`);
   } finally { ck.stop(); }
 });
