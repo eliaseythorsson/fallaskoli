@@ -159,7 +159,7 @@ export const PATTERNS = [
   { id: "ofleidretting", ok: "að láta rétt orð í friði", nm: "Rétt orðum breytt",
     rule: "Lestu setninguna fyrst í heild. Breyttu aðeins orði sem þú getur sagt **hvers vegna** er rangt.",
     lesson: "malbeiting", tags: ["hunt"], types: ["villur"] },
-  /* patterns of the gap, choice, tap and sort question types */
+  /* Patterns of the gap, choice, tap and sort question types */
   { id: "afturbeyging", ok: "afturbeygð fornöfn", nm: "Afturbeygt fornafn eða persónufornafn",
     rule: "*Sig, sér, sín* og *sinn* vísa aftur til **frumlagsins** í sömu setningu: *Jón þvoði sér* (sjálfum sér), *Anna tók töskuna sína* (sína eigin). *Honum, hans, hennar* vísa til **einhvers annars**.",
     lesson: "fornofn", tags: ["reflex"], types: ["fn_aftur"] },
