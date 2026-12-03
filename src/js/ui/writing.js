@@ -15,6 +15,9 @@
  *     (`followEdit`) and the next remark comes; "Sleppa" passes over one the
  *     pupil thinks is wrong (the checker is not always right). Then the text
  *     can be read over again, or the task finished;
+ *   - under them, a quiet note on each sentence the checker could not read
+ *     (#195): it says so, and that this does not make the sentence wrong. Not
+ *     a remark: not counted, nothing to fix or skip;
  *   - anywhere else: the same card with three things to read one's own text
  *     against, and "Ljúka". Nothing is sent.
  *
@@ -23,7 +26,7 @@
 
 import { $, esc } from "./dom.js";
 import { WRITING, topicFor, promptFor, cleanText, countSentences, cleanAnnotations,
-  followEdit, nextOpen, writingDone, markWritingDone } from "../core/writing.js";
+  followEdit, followUnread, nextOpen, writingDone, markWritingDone, isUnread } from "../core/writing.js";
 import { weekKey } from "../core/social.js";
 
 const thisWeek = () => weekKey(new Date());
@@ -102,10 +105,31 @@ export function noteHTML(notes, i, text) {
   </div>`;
 }
 
-/** What is said when every remark has been dealt with. */
-export function notesDoneHTML(notes) {
+/** The sentence a note is about, from the text (its range is the sentence). */
+const sentenceOf = (text, n) => String(text).slice(n.start, n.end);
+
+/** The quiet notes on sentences the checker could not read (#195): neither
+    a remark nor a verdict, so no mark, no button and no number. */
+export function unreadHTML(unread, text) {
+  const list = (unread || []).filter((n) => n && n.start !== null && n.end !== null);
+  if (!list.length) return "";
+  return list.map((n) => `<div class="wrunread">
+    <p class="wrquote">${esc(sentenceOf(text, n))}</p>
+    <p class="faint">${esc(n.msg)}</p>
+  </div>`).join("");
+}
+
+/** What is said when every remark has been dealt with. `unread`: the notes
+    on sentences the checker could not read, which are no remark;
+    `hadUnread`: there were such notes, now all gone with an edit. */
+export function notesDoneHTML(notes, unread = [], { hadUnread = false } = {}) {
   const fixed = notes.filter((n) => n.touched).length;
   const skipped = notes.filter((n) => n.skipped && !n.touched).length;
+  if (!notes.length && unread.length) return `<div class="verdict neutral"><h3>Engar athugasemdir</h3>
+    <p>Lestu samt yfir ${unread.length > 1 ? "setningarnar" : "setninguna"} sem yfirlesturinn náði ekki að
+      lesa, og textann allan einu sinni áður en þú lýkur.</p></div>`;
+  if (!notes.length && hadUnread) return `<div class="verdict neutral"><h3>Engar athugasemdir</h3>
+    <p>Ýttu á <b>Lesa yfir</b> til að láta lesa nýja textann yfir, eða á <b>Ljúka</b> ef þú ert sátt(ur).</p></div>`;
   if (!notes.length) return `<div class="verdict good"><h3>Yfirlesturinn fann ekkert að</h3>
     <p>Vel gert! Lestu textann samt yfir einu sinni sjálf(ur) áður en þú lýkur.</p></div>`;
   return `<div class="verdict neutral"><h3>Búið að fara yfir athugasemdirnar</h3>
@@ -127,7 +151,7 @@ export function wireWritingOffer(app, back) {
  */
 export function openWriting(app, back) {
   const week = thisWeek();
-  const st = { week, status: null, notes: [], i: -1, checked: "", busy: false };
+  const st = { week, status: null, notes: [], unread: [], hadUnread: false, i: -1, checked: "", busy: false };
   app.writing = st;
   $("task").innerHTML = `<div class="card writecard">
     <p class="eyebrow"><span>✍️ Ritun vikunnar</span><b id="wr-tag">${esc(topicFor(week))}</b></p>
@@ -155,8 +179,9 @@ export function openWriting(app, back) {
   const drawNote = () => {
     const out = $("wr-notes");
     if (!st.checked) { out.innerHTML = ""; return; }
-    if (st.i < 0) { out.innerHTML = notesDoneHTML(st.notes); return; }
-    out.innerHTML = noteHTML(st.notes, st.i, box.value);
+    const quiet = `<div id="wr-unread">${unreadHTML(st.unread, box.value)}</div>`;
+    if (st.i < 0) { out.innerHTML = notesDoneHTML(st.notes, st.unread, { hadUnread: st.hadUnread }) + quiet; return; }
+    out.innerHTML = noteHTML(st.notes, st.i, box.value) + quiet;
     $("wr-fix").onclick = () => {
       const n = st.notes[st.i];
       box.focus();
@@ -172,6 +197,19 @@ export function openWriting(app, back) {
 
   box.addEventListener("input", () => {
     count();
+    let redraw = false;
+    /* A note whose sentence is edited has said what it had to. */
+    if (st.checked && st.unread.length) {
+      const n = st.unread.length;
+      st.unread = followUnread(st.unread, before, box.value);
+      if (st.unread.length !== n) {
+        /* With no remark left on the screen, the summary above speaks of
+           the notes too: draw it again. */
+        const el = $("wr-unread");
+        if (st.i < 0 || !el) redraw = true;
+        else el.innerHTML = unreadHTML(st.unread, box.value);
+      }
+    }
     if (st.checked && st.notes.length) {
       const was = st.i;
       st.notes = followEdit(st.notes, before, box.value);
@@ -179,9 +217,10 @@ export function openWriting(app, back) {
       if (was >= 0 && st.notes[was] && st.notes[was].touched) {
         st.i = nextOpen(st.notes, was + 1);
         if (st.i < 0) st.i = nextOpen(st.notes, 0);
-        drawNote();
+        redraw = true;
       }
     }
+    if (redraw) drawNote();
     before = box.value;
   });
 
@@ -208,7 +247,10 @@ export function openWriting(app, back) {
       /* The remarks are placed in the text as SENT: show that text, so the
          marks and the box agree (line breaks become spaces). */
       box.value = text; before = text; count();
-      st.notes = cleanAnnotations(r.annotations, text);
+      const all = cleanAnnotations(r.annotations, text);
+      st.notes = all.filter((n) => !isUnread(n));
+      st.unread = all.filter(isUnread);
+      st.hadUnread = st.unread.length > 0;
       st.checked = text;
       st.i = nextOpen(st.notes, 0);
       drawNote();

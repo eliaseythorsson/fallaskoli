@@ -12,7 +12,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { veto, vetoReason, NOT_SHOWN } from "../server/greynir-veto.mjs";
+import { veto, vetoReason, NOT_SHOWN, UNREAD } from "../server/greynir-veto.mjs";
 import { createChecker } from "../server/writing.mjs";
 import { cleanAnnotations, WRITING } from "../src/js/core/writing.js";
 import { slow } from "./slow.js";
@@ -84,7 +84,23 @@ const TRUE = [
 
 test("veto: each correct sentence GreynirCorrect flags is let through without its remark", () => {
   for (const [what, why, f] of FALSE) assert.equal(vetoReason(f), why, what);
-  assert.deepEqual(veto(FALSE.map(([, , f]) => f)), []);
+  /* …no remark: the one sentence GreynirCorrect could not read is passed on
+     as the neutral note (#195), never as a remark. */
+  assert.deepEqual(veto(FALSE.map(([, , f]) => f)).filter((f) => f.kind !== UNREAD), []);
+});
+
+test("veto: a sentence GreynirCorrect could not read passes as a neutral note, with its range and no suggestion (#195)", () => {
+  const e001 = { start: 0, end: 48, code: "E001", quote: "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.",
+    msg: "Ekki tókst að þátta setningu; mögulega felst villa í henni",
+    detail: "Þáttun brást í kringum 9. tóka ('verkefnið.')", suggest: "eitthvað", facts: null };
+  assert.equal(vetoReason(e001), "no-parse", "never a remark");
+  assert.deepEqual(veto([e001]), [{ kind: UNREAD, code: "E001", start: 0, end: 48,
+    quote: "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið." }],
+    "the range and the quote only: no message, detail, suggestion or facts");
+  /* In order among the remarks, and one that could not be placed has no range. */
+  const remark = TRUE[0][1];
+  assert.deepEqual(veto([e001, remark]).map((f) => f.kind || f.code), [UNREAD, remark.code]);
+  assert.deepEqual(veto([{ code: "E001", start: null, end: null }]), [{ kind: UNREAD, code: "E001", start: null, end: null }]);
 });
 
 test("veto: real errors keep their remarks, in order, and the worker's facts never leave", () => {
@@ -93,7 +109,7 @@ test("veto: real errors keep their remarks, in order, and the worker's facts nev
   assert.deepEqual(kept.map((f) => f.quote), TRUE.map(([, f]) => f.quote));
   for (const f of kept) assert.ok(!("facts" in f), "facts dropped");
   assert.deepEqual(veto(null), []);
-  assert.deepEqual(veto([null, 7, { code: "E001" }]), []);
+  assert.deepEqual(veto([null, 7, { code: "P_VeraAð" }]), []);
 });
 
 test("veto: the corpus rule needs the pupil's word to be far more common in its place", () => {
@@ -218,7 +234,12 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       "Ég gleymdi lyklunum svo að ég komst ekki inn.",
       "Ekki gera grín að litla bróður þínum.",
       "Bækurnar voru út um allt.",
-    ]) assert.deepEqual(await check(text), [], text);
+    ]) assert.deepEqual((await check(text)).filter((n) => n.kind !== "unread"), [], text);
+    /* The sentence it cannot read gets the neutral note, over the sentence (#195). */
+    const hvor = "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið. Ég fór heim.";
+    const unread = await check(hvor);
+    assert.deepEqual(unread.map((n) => [n.kind, hvor.slice(n.start, n.end), n.suggest]),
+      [["unread", "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.", null]]);
     for (const [text, at] of [
       ["Mér langar að fara í sund.", "Mér"],
       ["Ég vill fá að vita svarið.", "vill"],

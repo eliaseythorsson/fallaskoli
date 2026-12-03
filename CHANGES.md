@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Ritun: hlutlaus athugasemd við setningu sem yfirlesturinn náði ekki að lesa (#195)
+- Síðan #190 er „Tókst ekki að þátta setningu“ (E001) aldrei sýnt sem villa, en setning sem GreynirCorrect
+  gat ekki lesið fékk þá enga athugasemd, og þögn les nemandi sem „rétt“. Nú sendir þjónninn hana áfram
+  sem sérstaka gerð (`kind: "unread"` í `server/greynir-veto.mjs`): svið setningarinnar og tilvitnun, sem
+  er borin saman við textann eins og aðrar, en engin skilaboð og engin tillaga.
+- Í Ritun vikunnar birtist hún sem hljóðlát athugasemd undir hinum: setningin og *Yfirlesturinn náði ekki
+  að lesa þessa setningu. Það þýðir ekki að hún sé röng, en það er gott að lesa hana aftur yfir.* Hún er
+  ekki talin með athugasemdunum („Athugasemd 1 af N“, „Þú lagaðir … og slepptir …“, fjöldinn á spjaldi
+  kennarans), hefur hvorki *Laga í textanum* né *Sleppa* og hefur engin áhrif á stig eða merki. Hún hverfur
+  þegar setningunni sjálfri er breytt, en ekki þegar skrifað er á eftir henni. Texti með henni einni fær *Engar athugasemdir*, ekki *Vel gert!*
+- Eldri þjónn sem sendir E001 sem venjulega athugasemd fær sömu meðferð í forritinu. Athugasemdir af
+  þessu tagi eru taldar sér, svo að þær ýta aldrei raunverulegri athugasemd út fyrir hámarkið (40).
+- Skýrslan `tests/fixtures/greynir-corpus.txt` merkir E001 nú `NOTE`; 7 á réttum texta og 16 Villuveiðaratriði
+  sem fá enga athugasemd fá þessa. Orðalagið er í `content/REVIEW-NOTES.md`.
+- Próf: `tests/greynir-veto.test.js`, `tests/writing.test.js` (þjónn með gervistarfsmanni, og kjarninn) og
+  `tools/browser-test.mjs`.
+
+
 ### Kynningin heldur áfram í fyrstu Lotu dagsins, alla leið að samantektinni (#151)
 - **Fyrsta spurningin fær sína bendla.** Eftir „Byrja að æfa →“ bendir kynningin á hlutana sem fyrsta
   spurningin hefur, hvern á eftir öðrum og hvern með einum smelli: sýnidæmið („Ný tegund spurningar“),
