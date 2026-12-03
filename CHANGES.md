@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### CI nefnir prófin sem falla (#206)
+- Þegar próf fellur í `ci.yml` eða `deploy.yml` stóð áður aðeins „Process completed with exit code 1“ í
+  samantekt keyrslunnar. Nú býr `tools/ci-annotate.mjs` til eina athugasemd (annotation) fyrir hvert
+  próf sem fellur, mest 20: heiti prófsins, skrána og línuna, og fyrstu línu villunnar. Allur listinn
+  fer líka í samantekt keyrslunnar. `reproducible.yml` notar sama forrit í stað eigin awk-skriftu.
+- Prófin keyra eins og áður (`node --test tests/*.test.js`, sami útprentunarháttur, sami tími); úttakið
+  er aðeins geymt í skrá um leið. Próf: `tests/ci-annotate.test.js`.
+
 ### Ritun: hlutlaus athugasemd við setningu sem yfirlesturinn náði ekki að lesa (#195)
 - Síðan #190 er „Tókst ekki að þátta setningu“ (E001) aldrei sýnt sem villa, en setning sem GreynirCorrect
   gat ekki lesið fékk þá enga athugasemd, og þögn les nemandi sem „rétt“. Nú sendir þjónninn hana áfram

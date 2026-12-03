@@ -151,7 +151,10 @@ type check, the bundle and the data manifest on every pull request into main,
 and refuses a commit that contains personal data or a built file
 (`tools/guard-commit.mjs`). The guards — personal data, manifest, type check —
 are one composite action, `.github/actions/guards/action.yml`, which
-`deploy.yml` also runs on every push to main before anything is deployed;
+`deploy.yml` also runs on every push to main before anything is deployed.
+When a unit test fails there, `tools/ci-annotate.mjs` names it in the run's
+summary (an annotation with the test, its file and the first line of its
+error), as `reproducible.yml` does for the tests in the container;
 `.github/workflows/release.yml` builds a tag and
 attaches the HTML, the zip and the web folder to a release.
 
