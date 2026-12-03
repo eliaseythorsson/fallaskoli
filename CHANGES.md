@@ -11,6 +11,10 @@
   fellur einn; hinir fá nýjan starfsmann. Mörkin eru óbreytt: fjórir textar í röð, átta sekúndur á texta.
   Próf: `tests/writing.test.js` (gervistarfsmaður, fjórir textar í einu, einn hangir) og
   `tests/reader.test.js`.
+- Biðin eftir að röðin komi að texta er í mesta lagi 24 sekúndur (þrisvar sinnum tíminn á texta); eftir
+  það fær nemandinn „Margir eru að láta lesa yfir núna. Reyndu aftur eftir smástund.“ Texti nemanda sem
+  lokar síðunni eða missir sambandið er tekinn úr röðinni áður en að honum kemur. Á meðan beðið er
+  stendur *Les yfir… Það getur tekið smástund.*
 
 ### Fljótlegri prófakeyrsla: `npm test` og `npm run test:all` (#160)
 - **`npm test` er nú fljótlega keyrslan** fyrir hverja PR-beiðni: hún sleppir nokkrum tugum prófa sem eru merkt

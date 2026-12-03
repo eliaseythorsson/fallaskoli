@@ -7,9 +7,10 @@
  * socket, this file, and the readers are plugs in it:
  *
  *   const reader = createReader({ plugs: { greynir }, maxChars, maxQueue, timeoutMs });
- *   await reader.read(kind, text, context)
+ *   await reader.read(kind, text, context, { signal }?)
  *     → { findings, ...what the plug adds (Greynir: sentences) }
  *     | { fault }   "off" | "unavailable" | "busy" | "timeout" | "failed"
+ *                 | "cancelled" (only when the caller's signal aborted)
  *
  * Never throws: a fault is an answer, and the caller says it to the pupil.
  * Who may have a text read at all (Ritun: the group's teacher switches) is
@@ -30,8 +31,14 @@
  *     start, e.g. loading GreynirCorrect, is the plug's own affair) and the
  *     text is handed to it, never the time spent waiting in line. Past it
  *     the answer is "timeout" and the plug's `signal` is aborted, so the plug
- *     can drop the work (Greynir kills its worker). A text waits at most
- *     (maxQueue - 1) timeouts, plus restarts, for its turn;
+ *     can drop the work (Greynir kills its worker);
+ *   - the wait for a turn is capped: a text that has not been handed to its
+ *     serial plug within (maxQueue - 1) × timeoutMs of arriving (Ritun: 24 s)
+ *     is answered "busy". So no text is answered later than maxQueue ×
+ *     timeoutMs after it arrived, plus at most one start of the plug;
+ *   - a caller that passes `{ signal }` and aborts it (Ritun: the pupil's
+ *     connection closed) has its text dropped before its turn: "cancelled",
+ *     and the plug never sees it. A text already in the plug runs on;
  *   - FORGET THE TEXT: the text lives in memory for one call and is handed to
  *     the plug; this file writes it to no file and no log, keeps no
  *     reference to it, and logs nothing at all (a caller logs a fault by its
@@ -63,7 +70,7 @@
  * to read and easy to delete: removing a plug is removing its one file (and
  * the line that hands it in). */
 
-export const FAULTS = Object.freeze(["off", "unavailable", "busy", "timeout", "failed"]);
+export const FAULTS = Object.freeze(["off", "unavailable", "busy", "timeout", "failed", "cancelled"]);
 
 /** An Error carrying a fault's code: what a plug throws. */
 export const fault = (code) => Object.assign(new Error(code), { code });
@@ -76,25 +83,45 @@ const codeOf = (e, otherwise) => (e && FAULTS.includes(e.code) ? e.code : otherw
 export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
   const inflight = new Map();     // kind -> texts being read now (or waiting)
   const turns = new Map();        // kind -> settles when the last text in line is done (serial plugs)
+  const waitMs = (maxQueue - 1) * timeoutMs;
 
-  async function read(kind, text, context = null) {
+  async function read(kind, text, context = null, { signal } = {}) {
     const plug = Object.hasOwn(plugs, kind) ? plugs[kind] : null;
     if (!plug) return { fault: "off" };
     if (typeof text !== "string" || !text || text.length > maxChars) return { fault: "failed" };
+    if (signal?.aborted) return { fault: "cancelled" };
     const n = inflight.get(kind) || 0;
     if (n >= maxQueue) return { fault: "busy" };
     inflight.set(kind, n + 1);
     try {
       if (!plug.serial) return await readOne(plug, text, context);
       /* One text at a time: wait for the text ahead in line, and only then
-         start the plug and the timer (#172). */
+         start the plug and the timer (#172). Waiting ends one of three ways,
+         decided synchronously so the line can never be left hanging: the
+         turn comes, the wait passes `waitMs` ("busy"), or the caller's
+         signal aborts ("cancelled": the pupil has gone). A text that gave up
+         passes the turn straight on. */
       const ahead = turns.get(kind) || Promise.resolve();
-      let done = () => {};
-      const mine = ahead.then(() => new Promise((r) => { done = r; }));
+      let done = () => {}, waiting = true, decide;
+      const decided = new Promise((r) => { decide = r; });
+      const giveUp = (why) => { if (waiting) { waiting = false; decide(why); } };
+      const mine = ahead.then(() => {
+        if (!waiting) return undefined;
+        waiting = false; decide(null);
+        return new Promise((r) => { done = r; });
+      });
       turns.set(kind, mine);
-      await ahead;
+      mine.then(() => { if (turns.get(kind) === mine) turns.delete(kind); });
+      const wt = setTimeout(() => giveUp("busy"), waitMs);
+      wt.unref?.();
+      const onAbort = () => giveUp("cancelled");
+      signal?.addEventListener("abort", onAbort, { once: true });
+      const why = await decided;
+      clearTimeout(wt);
+      signal?.removeEventListener("abort", onAbort);
+      if (why) return { fault: why };
       try { return await readOne(plug, text, context); }
-      finally { done(); if (turns.get(kind) === mine) turns.delete(kind); }
+      finally { done(); }
     } finally { inflight.set(kind, inflight.get(kind) - 1); }
   }
 

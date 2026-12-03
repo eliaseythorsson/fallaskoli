@@ -427,6 +427,34 @@ test("server: a check past the timeout answers 504 and the next one works", asyn
   assert.equal((await C.anna("POST", "/writing/check", { text: TEXT })).status, 200);
 });
 
+test("server: a pupil who leaves before the text's turn has it dropped from the line (#172)", async () => {
+  /* The route hands the reader a signal that aborts when the connection
+     closes; the reader drops a text still waiting (tests/reader.test.js). */
+  const ck = srv.writing.checker;
+  const real = ck.read;
+  let signal = null, called = () => {};
+  const reached = new Promise((r) => { called = r; });
+  ck.read = (text, opts = {}) => new Promise((resolve) => {
+    signal = opts.signal; called();
+    signal.addEventListener("abort", () => resolve({ fault: "cancelled" }), { once: true });
+  });
+  try {
+    const login = await fetch(base + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "anna", password: PW }) });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const ac = new AbortController();
+    const req = fetch(base + "/writing/check", { method: "POST", signal: ac.signal,
+      headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ text: TEXT }) });
+    await reached;
+    assert.equal(signal.aborted, false, "not before the pupil leaves");
+    ac.abort();
+    await assert.rejects(req);
+    for (let k = 0; k < 100 && !signal.aborted; k++) await new Promise((r) => setTimeout(r, 10));
+    assert.equal(signal.aborted, true, "the closed connection aborts the reader's signal");
+  } finally { ck.read = real; }
+  assert.equal((await C.anna("POST", "/writing/check", { text: TEXT })).status, 200, "and the next check works");
+});
+
 test("server: keeping on — the text is kept for the group's teacher only, in the export, gone when keeping goes off", async () => {
   assert.equal((await C.kennA("POST", "/teacher/writing", { group: "ga", check: true, keep: true })).status, 200);
   assert.equal((await C.anna("GET", "/writing")).data.keep, true, "the pupil is told before sending");

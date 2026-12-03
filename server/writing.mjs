@@ -36,7 +36,9 @@
  * plug: a strict timeout per text (WRITING.timeoutMs, counted from when the
  * worker gets the text; past it 504, and the worker is killed and the next
  * text starts a fresh one), at most `maxQueue` texts in flight, handed to the
- * worker one at a time (past that 503 "busy"), the text's size, and that a remark
+ * worker one at a time (past that 503 "busy"; also "busy" for a text that has
+ * waited (maxQueue - 1) timeouts for its turn, and a text whose pupil has
+ * closed the connection is dropped before its turn), the text's size, and that a remark
  * points at the pupil's own text. The body's size (WRITING.maxBody) and the
  * text's (WRITING.maxChars) are also checked here first, with Ritun's words.
  * A worker that cannot start leaves the check unavailable, and the app
@@ -65,7 +67,7 @@ export function createChecker({
 } = {}) {
   const greynir = greynirPlug({ command, args, startMs, off, log });
   const reader = createReader({ plugs: { greynir }, maxChars: WRITING.maxChars, maxQueue, timeoutMs });
-  const read = (text) => reader.read("greynir", text);
+  const read = (text, { signal } = {}) => reader.read("greynir", text, null, { signal });
   return {
     /** "off" | "idle" | "starting" | "ready" | "failed" */
     get state() { return greynir.state; },
@@ -169,9 +171,14 @@ export function createWriting({ store, groupOf, groupsNow, audit, env = process.
       if (text.length > WRITING.maxChars)
         return json(res, 413, { error: `Textinn má vera mest ${WRITING.maxChars} stafir.` });
       if (!allowed(u.id)) return json(res, 429, { error: "Of margir yfirlestrar í bili. Reyndu aftur eftir smástund." });
-      const out = await ck.read(text);
+      /* A pupil who leaves (closes the page, loses the network) before the
+         text's turn has it dropped from the line (#172). */
+      const gone = new AbortController();
+      res.on("close", () => { if (!res.writableFinished) gone.abort(); });
+      const out = await ck.read(text, { signal: gone.signal });
       if (out.fault) {
         const code = out.fault;
+        if (code === "cancelled") { log("writing", { event: "cancelled" }); return; }
         if (code === "timeout") return json(res, 504, { error: "Yfirlesturinn tók of langan tíma. Reyndu aftur, eða styttu textann." });
         if (code === "busy") return json(res, 503, { busy: true, error: "Margir eru að láta lesa yfir núna. Reyndu aftur eftir smástund." });
         /* Logged by its kind only: never the text. */

@@ -764,7 +764,10 @@ How it runs, so you know what to expect from the machine:
   four texts are taken at once (more get "reyndu aftur eftir smástund");
   they wait in line in Node and the worker reads one at a time, each with
   its own 8 seconds from when the worker gets it, so a text that runs out
-  of time fails alone (#172). One account may ask 30 times an hour.
+  of time fails alone (#172). A text that has not had its turn within
+  24 seconds gets "reyndu aftur eftir smástund" too, and a text whose pupil
+  has left (the connection closed) is dropped before its turn. One account
+  may ask 30 times an hour.
 - If Python or the package is missing, the teacher's card says the check is
   not installed, and pupils simply write without it. The server tries again
   five minutes later.
