@@ -494,3 +494,24 @@ aftur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
 (src/js/ui/writing.js), af því að textar bekkjarins eru lesnir einn í einu og sá
 síðasti getur beðið í nokkrar sekúndur. Er þetta eðlilegt fyrir 13–15 ára, og er
 *smástund* rétta orðið?
+
+## Kynningin: bendlar á fyrstu spurningunni (#151)
+Úr: feat/151-first-lota (verk #151)
+
+Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`example`, `lesson`, `hint`,
+`flag`, `explain`), sem nýr nemandi les á fyrstu spurningu fyrstu Lotu dagsins:
+*Svona er hún leyst* („Þegar þú hittir nýja tegund spurningar kemur fyrst dæmi
+sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir
+neðan.“), *📖 Lesefni* („Þessi hnappur opnar síðuna í Lesefni sem útskýrir
+regluna á bak við spurninguna. Lotan bíður á meðan þú lest.“), *Vísbending*
+(„Ef þú stendur á gati geturðu beðið um vísbendingu. Þá færðu helmingi færri
+stig fyrir svarið, en það telst ekki sem villa.“), *🚩 Tilkynna villu* („Ef
+eitthvað er rangt í spurningunni eða setningin hljómar undarlega geturðu látið
+vita með fánanum. Þá getum við lagað það.“) og *Skýringin* („Hér sérðu hvort
+svarið var rétt og af hverju. Lestu skýringuna, líka þegar þú svarar rétt. Svo
+heldur þú áfram, spurningu fyrir spurningu, þar til samantekt lotunnar
+birtist.“). Hnapparnir „Svara spurningunni →“ og „Halda áfram →“ og
+yfirskriftin „Fyrsta spurningin“ eru líka nýjar. Lok textans við línu lotunnar
+breyttust úr „Gangi þér vel!“ í „Fyrsta lotan þín er tilbúin og við skoðum
+fyrstu spurninguna saman.“ Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
+„Stendur á gati“ er orðatiltæki; er það skýrt fyrir yngstu nemendurna?

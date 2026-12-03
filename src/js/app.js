@@ -300,6 +300,9 @@ const app = {
     /* Item 42: a wrong written answer may be tried once more (ui/render.js
        `offerRetry`); the box stays open and Áfram waits for the reveal. */
     const rearm = this.cur && this.cur.retrying ? () => {} : armNext(this);
+    /* #151: the first question of the first run's Lota dagsins has ended;
+       its last pointer is at the explanation (ui/tour.js). */
+    if (!(this.cur && this.cur.retrying)) this.tour.questionEnded();
     /* Every badge above is already in the cabinet, dated. What is bounded here
        is how many of them stop the child on the way to the next question —
        core/rarity.js `badgeWindows`, and the long note above it for why the

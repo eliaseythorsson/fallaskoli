@@ -7,7 +7,11 @@
        first run can be completed with real clicks and real typing — the
        year, the placement round, what it found, a pointer at each tab in
        the order of the tabs (Skólastofan only on a server, where the pupil
-       has a class) — and ends with the pupil in their first Lota dagsins;
+       has a class) — and goes on in the pupil's first Lota dagsins: a
+       pointer at each part its first question has (the worked example, 📖,
+       Vísbending, 🚩), one more at the explanation once it is answered,
+       and then the session is played to its summary, which is where the
+       badges held through all of it are shown (#151);
      * the placement round moves up after a right answer and down after a
        wrong one, offers no second try and no "Þrjár í röð", opens no badge
        window, and writes every level with the source "placement";
@@ -39,7 +43,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import { createApp } from "../server/server.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
-import { PLACEMENT_SKIP, MIN_QUESTIONS, MAX_QUESTIONS, TOUR_STEPS } from "../src/js/core/placement.js";
+import { PLACEMENT_SKIP, MIN_QUESTIONS, MAX_QUESTIONS, TOUR_STEPS, QUESTION_STEPS } from "../src/js/core/placement.js";
 import { TASKS } from "../src/js/tasks/index.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -385,6 +389,94 @@ async function pointerOK(page, vp, id, steps = LOCAL_STEPS) {
   await shot(page, vp, `5-pointer-${TOUR_STEPS.indexOf(id) + 1}-${id}`);
 }
 
+/* The parts of a question the pointers of #151 point at (ui/tour.js
+   QUESTION_TARGETS). */
+const QUESTION_SEL = {
+  example: "#task .card .workedex",
+  lesson: "#task .eyebrow .lessonlink",
+  hint: "#task #hint:not([disabled])",
+  flag: "#task .eyebrow .reportflag",
+  explain: "#verdict .verdict",
+};
+
+/** One pointer on the first question: round its part, on the screen, the
+    page behind it inert. */
+async function questionPointerOK(page, vp, id) {
+  const W = `[${vp.name}] question pointer "${id}"`;
+  await sleep(350);
+  const m = await page.evaluate((sel) => {
+    const A = window.FALLASKOLI;
+    const target = document.querySelector(sel);
+    const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const ring = document.querySelector("#tour .tourring"), tip = document.querySelector("#tour .tourtip");
+    return {
+      has: !!target, T: target && rect(target), R: ring && rect(ring), P: tip && rect(tip),
+      vw: document.documentElement.clientWidth, vh: window.innerHeight,
+      eyebrow: document.querySelector("#tour .toureyebrow span")?.textContent || "",
+      scrim: !!document.querySelector(".scrim"),
+      run: A.run ? A.run.topic : null, active: A.tour.active(),
+    };
+  }, QUESTION_SEL[id]);
+  ok(m.has && m.T.w > 0 && m.T.h > 0, `${W}: its element is not on the page`);
+  if (!m.has || !m.R || !m.P) return;
+  /* A part taller than the window (a long worked example) is ringed as far
+     as the window goes. */
+  const cut = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  ok(Math.abs(m.R.l - m.T.l) <= 10 && Math.abs(m.R.r - m.T.r) <= 10
+    && Math.abs(m.R.t - cut(m.T.t, 0, m.vh)) <= 10 && Math.abs(m.R.b - cut(m.T.b, 0, m.vh)) <= 10,
+    `${W}: the ring is not round its element (ring ${JSON.stringify(m.R)}, element ${JSON.stringify(m.T)})`);
+  ok(m.P.l >= 0 && m.P.r <= m.vw && m.P.t >= 0 && m.P.b <= m.vh, `${W}: its board is outside the window (${JSON.stringify(m.P)})`);
+  /* Only where there is room for both: a wide part in a low window (a
+     phone on its side) leaves the board no side to stand on, and it then
+     stands at the bottom of the window, over part of it. */
+  const room = m.T.h + m.P.h + 40 <= m.vh || m.T.w + m.P.w + 40 <= m.vw;
+  if (room) {
+    const overlap = !(m.P.r <= m.T.l || m.P.l >= m.T.r || m.P.b <= m.T.t || m.P.t >= m.T.b);
+    ok(!overlap, `${W}: its board lies over the element it points at`);
+  }
+  ok(m.eyebrow === "Fyrsta spurningin", `${W}: the board says "${m.eyebrow}"`);
+  ok(m.run === "dagsins" && m.active, `${W}: it is not in the first run's Lota dagsins`);
+  ok(!m.scrim, `${W}: a window (a badge?) opened over it`);
+  await dialogOK(page, W);
+  await noSideways(page, W);
+  await shot(page, vp, `6-question-${QUESTION_STEPS.indexOf(id) + 1}-${id}`);
+}
+
+/** After "Byrja að æfa": the pointers on the first question, in order, each
+    part the question has and none it has not. Returns the ids met. */
+async function questionPointers(page, vp) {
+  const W = `[${vp.name}] the first question`;
+  await page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip")
+    || (window.FALLASKOLI.cur && !document.getElementById("tour")), { timeout: 8000 });
+  const has = await page.evaluate((sel) => Object.fromEntries(Object.entries(sel).map(([id, s]) => {
+    const e = document.querySelector(s); const r = e && e.getBoundingClientRect();
+    return [id, !!r && r.width > 0 && r.height > 0];
+  })), QUESTION_SEL);
+  const want = QUESTION_STEPS.filter((id) => id !== "explain" && has[id]);
+  const met = [];
+  for (let k = 0; k < 6; k++) {
+    const id = await page.evaluate(() => document.getElementById("tour")?.dataset.step || null);
+    if (!id) break;
+    met.push(id);
+    await questionPointerOK(page, vp, id);
+    const count = await page.$eval("#tour .toureyebrow b", (e) => e.textContent).catch(() => "");
+    ok(count === `${k + 1} af ${want.length + 1}`, `${W}: pointer "${id}" says "${count}"`);
+    if (k === 1) {
+      /* Til baka, then on again. */
+      await click(page, "#tour-prev");
+      await waitStep(page, met[0]);
+      await click(page, "#tour-next");
+      await waitStep(page, id);
+    }
+    const btn = await page.$eval("#tour-next", (e) => e.textContent);
+    if (k === want.length - 1) ok(/Svara spurningunni/.test(btn), `${W}: the last pointer before the answer says "${btn}"`);
+    await click(page, "#tour-next");
+    await sleep(150);
+  }
+  ok(JSON.stringify(met) === JSON.stringify(want), `${W}: pointers ${JSON.stringify(met)}, but the question has ${JSON.stringify(want)}`);
+  return met;
+}
+
 /* ============ 1. the whole first run, at both sizes ========================== */
 
 for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
@@ -531,26 +623,93 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
   if (!year) ok(await page.evaluate(() => (window.FALLASKOLI.S.policy.levels || {})["7"] === false && (window.FALLASKOLI.S.policy.levels || {})["6"] !== false),
     `${W} the year pressed on the result (9. bekkur) was not set`);
 
-  /* -- the end: the pupil's first Lota dagsins -- */
+  /* -- the end: the pupil's first Lota dagsins, played to its summary (#151) -- */
   await click(page, "#tour-next");                     // "Byrja að æfa →"
+  const firstQ = await page.evaluate(() => window.FALLASKOLI.cur && window.FALLASKOLI.cur.typeId);
+  const metQ = await questionPointers(page, vp);
+  ok(metQ.length >= 1 && metQ.includes("flag"), `${W} the first question had no pointers: ${metQ}`);
   await sleep(200);
-  ok(await tourGone(page), `${W} the first run did not go away at its end`);
+  ok(await tourGone(page), `${W} the pointers did not go away for the answer`);
   const end = await page.evaluate(() => {
     const A = window.FALLASKOLI;
     return { tour: A.S.tour, run: A.run && { topic: A.run.topic, i: A.run.i, badges: A.run.badges.length },
-      won: Object.keys(A.S.badges).length, scrim: !!document.querySelector(".scrim"),
-      focus: !!document.activeElement.closest("#task"), cur: !!A.cur };
+      won: Object.keys(A.S.badges), scrim: !!document.querySelector(".scrim"), active: A.tour.active(),
+      focus: !!document.activeElement.closest("#task"), cur: A.cur && A.cur.typeId };
   });
   ok(end.tour && end.tour.st === "done" && end.tour.placed === 1, `${W} the first run is not written down as done: ${JSON.stringify(end.tour)}`);
-  ok(end.run && end.run.topic === "dagsins" && end.run.i === 0 && end.cur, `${W} the pupil is not at the first question of Lota dagsins`);
+  ok(end.run && end.run.topic === "dagsins" && end.run.i === 0 && end.cur === firstQ, `${W} the pupil is not at the first question of Lota dagsins`);
+  ok(end.active, `${W} the first run ended before the session it goes on in`);
   ok(!end.scrim, `${W} a badge window opened over the first question`);
-  ok(end.won === 0 || end.run.badges >= 1, `${W} the badges won during the first run are not kept for the session's summary`);
-  if (!vp.isMobile) ok(end.focus, `${W} the keyboard is not at the question when the first run ends`);
-  await noSideways(page, `${W} after the first run`);
-  await shot(page, vp, "6-after");
-  /* The session is a real one: its first question can be answered. */
-  try { await answer(page, true); ok(true, ""); }
-  catch (e) { if (!/shape it should leave out/.test(e.message)) problems.push(`${W} the first question after the tour could not be answered: ${e.message}`); }
+  if (!vp.isMobile) ok(end.focus, `${W} the keyboard is not at the question when the pointers go`);
+  await noSideways(page, `${W} at the first question`);
+  await shot(page, vp, "6-question-answer");
+
+  /* The first answer: a pointer at the explanation under the verdict. */
+  let played = 0, stuck = null;
+  try { await answer(page, true); played++; }
+  catch (e) { stuck = e.message; }
+  if (!stuck) {
+    await waitStep(page, "explain").catch(() => {});
+    ok(await page.evaluate(() => document.getElementById("tour")?.dataset.step === "explain"), `${W} no pointer at the explanation after the first answer`);
+    await questionPointerOK(page, vp, "explain");
+    const c = await page.$eval("#tour .toureyebrow b", (e) => e.textContent).catch(() => "");
+    ok(c === `${metQ.length + 1} af ${metQ.length + 1}`, `${W} the explanation's pointer says "${c}"`);
+    await click(page, "#tour-next");                   // "Halda áfram →"
+    await sleep(200);
+    ok(await tourGone(page), `${W} the explanation's pointer did not go away`);
+    const f = await page.evaluate(() => ({ id: document.activeElement.id, active: window.FALLASKOLI.tour.active() }));
+    if (!vp.isMobile) ok(f.id === "check", `${W} the keyboard is not on Áfram after the last pointer (${f.id})`);
+    ok(f.active, `${W} the first run ended before the session's summary`);
+  }
+  /* … and the rest of the session, to its summary. */
+  for (let k = 0; k < 25 && !stuck; k++) {
+    const st = await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      window.__was = A.cur;
+      return { run: !!A.run, closed: /^(Áfram|Sjá samantekt)/.test(document.getElementById("check")?.textContent || ""),
+        summary: !!document.querySelector("#task .summary"), tour: !!document.getElementById("tour") };
+    });
+    ok(!st.tour, `${W} a pointer came after the first question`);
+    if (st.summary || !st.run) break;
+    if (st.closed) {
+      await sleep(450);                                 // Áfram reads nothing in its first 400 ms
+      await click(page, "#check");
+      await page.waitForFunction(() => { const A = window.FALLASKOLI; return !A.run || A.cur !== window.__was || document.querySelector("#task .summary"); }, { timeout: 6000 });
+      continue;
+    }
+    try { await answer(page, true); played++; }
+    catch (e) { stuck = e.message; }
+    /* An answer the helper cannot give (the board still asks): stop here. */
+    if (!stuck && await page.evaluate(() => (document.getElementById("check")?.textContent || "").startsWith("Athuga")))
+      stuck = "no answer taken: " + await page.evaluate(() => window.FALLASKOLI.cur.typeId);
+  }
+  if (stuck) {
+    /* A shape the test cannot answer: the session is left with its ×, which
+       also ends in the summary. */
+    console.error(`${W} note: the session was left after ${played} answers (${stuck.slice(0, 80)})`);
+    if (played) {
+      await click(page, "#runstop");
+      await page.waitForSelector("#runquit-yes", { timeout: 4000 });
+      await click(page, "#runquit-yes");
+    }
+  }
+  if (played) {
+    await page.waitForSelector("#task .summary", { timeout: 8000 }).catch(() => {});
+    const sum = await page.evaluate((before) => {
+      const A = window.FALLASKOLI, d = A.runDone;
+      return { summary: !!document.querySelector("#task .summary"), active: A.tour.active(), tour: !!document.getElementById("tour"),
+        /* The session's own, and those named apart as won before it (control/session.js `endRun`). */
+        missing: before.filter((id) => ![...(d && d.badges || []), ...(d && d.earlier || [])].some((b) => b.id === id)),
+        rec: A.S.tour && A.S.tour.st, scrim: !!document.querySelector(".scrim") };
+    }, end.won);
+    ok(sum.summary && !sum.tour, `${W} the first Lota dagsins did not end in its summary (${played} answered; ${await page.evaluate(() => {
+      const A = window.FALLASKOLI; return JSON.stringify({ run: A.run && [A.run.i, A.run.n], cur: A.cur && A.cur.typeId, drill: !!A.drill, check: document.getElementById("check")?.textContent, task: document.querySelector("#task")?.textContent.slice(0, 120) });
+    })})`);
+    ok(!sum.active, `${W} the first run is still going on at the summary`);
+    ok(sum.missing.length === 0, `${W} badges held through the first run are not in the summary: ${sum.missing}`);
+    ok(sum.rec === "done", `${W} the record at the summary says ${sum.rec}`);
+    await shot(page, vp, "6-summary");
+  } else problems.push(`${W} the first question after the tour could not be answered: ${stuck}`);
 
   /* -- and never again -- */
   await page.evaluate(() => window.FALLASKOLI.save(true));
@@ -600,6 +759,52 @@ const SKIPS = [
   { at: 'pointer "progress" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("progress")), how: "esc", vp: DESK },
   { at: 'pointer "line" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("line")), how: "esc", step: "line" },
 ];
+
+/* ============ 2a. skipping on the first question (#151) ======================= */
+
+/* At its first pointer (with the button, and with Escape) and at the
+   explanation's: the intro ends for good, the session the pupil started
+   goes on, and the badges held till then wait for its summary. */
+for (const how of ["click", "esc", "explain"]) {
+  const vp = how === "esc" ? DESK : PHONE;
+  const W = `[${vp.name}] skipping on the first question (${how})`;
+  const { ctx, page } = await pupil(vp);
+  try {
+    await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+    await sleep(300);
+    await toSteps(page, LOCAL_STEPS.indexOf("line"));
+    await click(page, "#tour-next");                   // "Byrja að æfa →"
+    await page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip"), { timeout: 8000 });
+    if (how === "explain") {
+      while (await page.$("#tour .tourtip")) { await click(page, "#tour-next"); await sleep(150); }
+      await answer(page, true);
+      await waitStep(page, "explain");
+    }
+    const held = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.badges));
+    if (how === "esc") await page.keyboard.press("Escape");
+    else await click(page, "#tour [data-skip]");
+    await sleep(250);
+    ok(await tourGone(page), `${W}: the first run is still on the screen`);
+    const a = await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      return { rec: A.S.tour && A.S.tour.st, run: A.run && A.run.topic, active: A.tour.active(),
+        badges: A.run ? A.run.badges.map((b) => b.id) : [], scrim: !!document.querySelector(".scrim"),
+        notice: document.getElementById("notice").textContent };
+    });
+    ok(a.rec === "skipped" && !a.active, `${W}: the intro did not end for good: ${a.rec}, active ${a.active}`);
+    ok(a.run === "dagsins", `${W}: the session the pupil started was taken away`);
+    ok(held.every((id) => a.badges.includes(id)) && !a.scrim, `${W}: the badges held are not kept for the summary`);
+    ok(/Sýna kynninguna aftur/.test(a.notice), `${W}: nothing says where the first run can be found again`);
+    await page.evaluate(() => window.FALLASKOLI.save(true));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await sleep(300);
+    ok(await page.$("#tour") === null, `${W}: it came back after a reload`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
 
 for (const s of SKIPS) {
   const vp = s.vp || PHONE;
@@ -679,6 +884,7 @@ for (const vp of [SMALL, SIDE]) {
       if (id !== "line") await click(page, "#tour-next");
     }
     await click(page, "#tour-next");
+    await questionPointers(page, vp);
     await sleep(200);
     ok(await tourGone(page) && (await tourRec(page))?.st === "done", `${W} the first run cannot be finished at this size`);
   } catch (e) {

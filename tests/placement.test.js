@@ -21,7 +21,7 @@ import {
   placementTypes, placementPlan, startPlacement, placementDone, placementQuestion,
   placementAnswer, placementDrop, placementResult, applyPlacement, SKILL_UP_MIN, shownBand,
   YEAR_FROM, yearOfLevel, suggestYear,
-  TOUR_STEPS, cleanTour, mergeTour, isNewPupil, shouldOfferTour, noteTour, UNLOCKED_BY_THYNGD,
+  TOUR_STEPS, QUESTION_STEPS, cleanTour, mergeTour, isNewPupil, shouldOfferTour, noteTour, UNLOCKED_BY_THYNGD,
 } from "../src/js/core/placement.js";
 import { MIN, MAX, storedLevel, levelRecord, cleanLevels, levelRanges, bumpDiff } from "../src/js/core/difficulty.js";
 import { blankState, migrate, newSession, effectivePolicy } from "../src/js/core/state.js";
@@ -669,7 +669,7 @@ test("#148: one pointer per tab, in the order of the tabs, each titled with the 
     .map((m) => ({ view: m[1], name: m[2].replace(/<[^>]+>/g, "") }));
   assert.equal(tabs.length, 6);
   assert.deepEqual(TOUR_STEPS, [...tabs.map((t) => t.view), "line"]);
-  assert.deepEqual(Object.keys(TEXT.steps), TOUR_STEPS);
+  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS]);
   for (const t of tabs) assert.equal(TEXT.steps[t.view].title, t.name, `the pointer at ${t.view} is not titled as its tab`);
   assert.match(TEXT.steps.practice.body, /Lotu dagsins/);
   assert.match(TEXT.steps.settings.body, /bekkinn/);
@@ -677,6 +677,27 @@ test("#148: one pointer per tab, in the order of the tabs, each titled with the 
   assert.match(TEXT.steps.settings.body, /„Sýna kynninguna aftur“/);
   assert.match(TEXT.steps.line.body, /×/);
   for (const s of Object.values(TEXT.steps)) assert.ok(s.body.length < 260, "a pointer's text is too long to read on a phone");
+});
+
+test("#151: the pointers on the first question of the first Lota dagsins, in order, each named as the page names it", () => {
+  /* The worked example, the 📖 link, Vísbending and 🚩 before the answer;
+     the explanation under the verdict after it. */
+  assert.deepEqual(QUESTION_STEPS, ["example", "lesson", "hint", "flag", "explain"]);
+  const render = readFileSync(new URL("../src/js/ui/render.js", import.meta.url), "utf8");
+  const reports = readFileSync(new URL("../src/js/ui/reports.js", import.meta.url), "utf8");
+  assert.match(render, /class="workedex"/);
+  assert.match(render, /id="hint">Vísbending</);
+  assert.match(reports, />🚩<\/button>/);
+  assert.equal(TEXT.steps.hint.title, "Vísbending");
+  assert.match(TEXT.steps.lesson.title, /📖/);
+  assert.match(TEXT.steps.flag.title, /🚩/);
+  /* What a hint costs, as the verdict says it — but without "XP", which
+     the first run never names (the test above). */
+  assert.match(TEXT.steps.hint.body, /helmingi færri stig/);
+  assert.match(TEXT.steps.hint.body, /ekki sem villa/);
+  /* The last pointer sends the pupil on to the summary. */
+  assert.match(TEXT.steps.explain.body, /samantekt/);
+  for (const id of QUESTION_STEPS) assert.ok(TEXT.steps[id].title && TEXT.steps[id].body, id);
 });
 
 test("what the pointers name is what the page calls it", () => {

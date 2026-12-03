@@ -23,15 +23,24 @@
         Færnikort, Æfa, Lesefni, Merki og framvinda, Skólastofan (only for
         a pupil with a class) and Stillingar. Then one more, at the slim
         line of a session — for which the pupil's first Lota dagsins is
-        started, so the tour ends with the pupil at their first question.
+        started.
+     5. That Lota dagsins, played to its summary (#151). Its first question
+        has a pointer at each of its parts that it has — the worked example,
+        the 📖 link, Vísbending, 🚩 — each put away with one tap; then the
+        pupil answers, and one more pointer is at the explanation under the
+        verdict. The rest of the session is the pupil's own, and the first
+        run ends with it (`runOver`).
 
-   Every screen has "Sleppa kynningunni", and Escape does the same. Done or
-   skipped, it never opens by itself again (`S.tour`); Stillingar has "Sýna
-   kynninguna aftur", which shows the pointers and offers the round again.
+   Every pointer and card has "Sleppa kynningunni", and Escape does the same.
+   Done or skipped, it never opens by itself again (`S.tour`; written "done"
+   when the pupil starts that Lota dagsins, so a reload in it does not start
+   over); skipped on the first question, the session goes on without it.
+   Stillingar has "Sýna kynninguna aftur", which shows the pointers and
+   offers the round again.
 
-   While any of it is on the screen no badge window opens over it
-   (ui/dom.js `setBadgeGate`): the badges are kept and shown when it ends —
-   in the summary of the session the tour ends in, if it ends in one.
+   While any of it is going on no badge window opens (ui/dom.js
+   `setBadgeGate`): the badges are kept and shown when it ends — in the
+   summary of the session the tour ends in, if it ends in one.
 
    Accessibility: each screen is a dialog with a label and a description,
    the page behind it is inert, Tab stays inside it, the primary button has
@@ -50,7 +59,7 @@ import { TODAY } from "./session.js";
 import {
   placementTypes, startPlacement, placementQuestion, placementAnswer, placementDrop,
   placementResult, applyPlacement, suggestYear, shouldOfferTour, noteTour,
-  TOUR_STEPS, MIN_ANSWERS, shownBand,
+  TOUR_STEPS, QUESTION_STEPS, MIN_ANSWERS, shownBand,
 } from "../core/placement.js";
 
 /* The builders' random source, as in control/rng.js: looked up at each call, so the
@@ -151,10 +160,35 @@ export const TEXT = {
     },
     line: {
       title: "Í lotu",
-      body: "Í lotu fær spurningin allan skjáinn. Línan efst sýnir efnið og hvar þú ert í lotunni, og með × lengst til hægri má hætta. Fyrsta lotan þín er tilbúin. Gangi þér vel!",
+      body: "Í lotu fær spurningin allan skjáinn. Línan efst sýnir efnið og hvar þú ert í lotunni, og með × lengst til hægri má hætta. Fyrsta lotan þín er tilbúin og við skoðum fyrstu spurninguna saman.",
+    },
+    /* #151: on the first question of that Lota dagsins (core/placement.js
+       QUESTION_STEPS), each named as the question names it. */
+    example: {
+      title: "Svona er hún leyst",
+      body: "Þegar þú hittir nýja tegund spurningar kemur fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan.",
+    },
+    lesson: {
+      title: "📖 Lesefni",
+      body: "Þessi hnappur opnar síðuna í Lesefni sem útskýrir regluna á bak við spurninguna. Lotan bíður á meðan þú lest.",
+    },
+    hint: {
+      title: "Vísbending",
+      body: "Ef þú stendur á gati geturðu beðið um vísbendingu. Þá færðu helmingi færri stig fyrir svarið, en það telst ekki sem villa.",
+    },
+    flag: {
+      title: "🚩 Tilkynna villu",
+      body: "Ef eitthvað er rangt í spurningunni eða setningin hljómar undarlega geturðu látið vita með fánanum. Þá getum við lagað það.",
+    },
+    explain: {
+      title: "Skýringin",
+      body: "Hér sérðu hvort svarið var rétt og af hverju. Lestu skýringuna, líka þegar þú svarar rétt. Svo heldur þú áfram, spurningu fyrir spurningu, þar til samantekt lotunnar birtist.",
     },
   },
   eyebrow: "Kynning",
+  firstQuestion: "Fyrsta spurningin",
+  toAnswer: "Svara spurningunni →",
+  onward: "Halda áfram →",
   of: (i, n) => `${i} af ${n}`,
   next: "Áfram →",
   back: "Til baka",
@@ -224,6 +258,25 @@ function stepsFor(app, T) {
   };
 }
 
+/* The parts of the first question that #151's pointers point at. Before
+   the answer: the worked example (only on a type's first card), the 📖 link
+   in the line over the question (only where a Lesefni page teaches it),
+   Vísbending (only on the types that have one) and 🚩. After it: the
+   verdict with its explanation. */
+const QUESTION_TARGETS = {
+  example: () => document.querySelector("#task .card .workedex"),
+  lesson: () => document.querySelector("#task .eyebrow .lessonlink"),
+  hint: () => document.querySelector("#task #hint:not([disabled])"),
+  flag: () => document.querySelector("#task .eyebrow .reportflag"),
+  explain: () => document.querySelector("#verdict .verdict"),
+};
+
+/* The phases of the first run that are spent inside its Lota dagsins:
+   pointers on the first question ("question", "explain"), the pupil
+   answering it ("answering", "ended"), and the rest of the session
+   ("playing"). The intro is over when the session is (`runOver`). */
+const IN_SESSION = ["question", "answering", "ended", "explain", "playing"];
+
 /* ---------- small pieces ---------------------------------------------------------- */
 
 const visible = (el) => {
@@ -246,10 +299,13 @@ const capYearOf = (S) => (S.allowed ? presetOf(S.allowed) : null);
 export function createTour(app) {
   /* `phase`: null (nothing showing), "card" (welcome, intro, result,
      replay), "placing" (the round is on the board; nothing of the tour is on
-     the screen) or "steps". */
+     the screen), "steps", or one of IN_SESSION: the first Lota dagsins. */
   const fresh = () => ({
     phase: null, replay: false, year: null, yearSaid: false, step: 0, steps: [],
     result: null, levels0: null, held: [], demo: false, seen0: null,
+    /* #151: the first Lota dagsins the tour ends in (its topic and start),
+       its first question, and the pointers that question has. */
+    run: null, q: null, qsteps: [], qi: 0,
     /* `applied`: the year whose preset this run has set, or null;
        `pendingYear`: the year pressed on the result card, set on the way out. */
     applied: null, pendingYear: null,
@@ -607,30 +663,43 @@ export function createTour(app) {
   }
 
   function drawStep() {
-    const id = T.steps[T.step], s = STEPS[id], W = TEXT.steps[id];
+    const id = T.steps[T.step], s = STEPS[id];
     const last = T.step === T.steps.length - 1, line = id === "line";
+    drawPointer({
+      id, W: TEXT.steps[id], target: s.target,
+      count: TEXT.of(T.step + 1, T.steps.length),
+      next: line ? TEXT.start : last ? TEXT.finish : TEXT.next,
+      onNext: () => (line ? startQuestion() : last ? end("done", { keep: true }) : go(T.step + 1, 1)),
+      onLater: line ? () => end("done") : null,
+      onPrev: T.step > 0 ? () => go(T.step - 1, -1) : null,
+      skip: !line,
+    });
+    T.phase = "steps";
+  }
+
+  /** One small board on the shade, with a ring round `target()`. */
+  function drawPointer({ id, W, target, eyebrow = TEXT.eyebrow, count, next, onNext, onLater = null, onPrev = null, skip = true }) {
     const root = mount(`<div class="tourshade"></div>
       <div class="tourring" aria-hidden="true"></div>
       <div class="tourtip blackboard" role="dialog" aria-modal="true" aria-labelledby="tour-h" aria-describedby="tour-d">
-        <p class="toureyebrow"><span>${esc(TEXT.eyebrow)}</span><b>${esc(TEXT.of(T.step + 1, T.steps.length))}</b></p>
+        <p class="toureyebrow"><span>${esc(eyebrow)}</span><b>${esc(count)}</b></p>
         <h2 id="tour-h">${esc(W.title)}</h2>
         <p id="tour-d" class="tourtext">${esc(W.body)}</p>
         <div class="touractions">
-          <button type="button" class="go" id="tour-next">${esc(line ? TEXT.start : last ? TEXT.finish : TEXT.next)}</button>
-          ${line ? `<button type="button" class="ghost" id="tour-later">${esc(TEXT.later)}</button>` : ""}
-          ${T.step > 0 ? `<button type="button" class="ghost" id="tour-prev">${esc(TEXT.back)}</button>` : ""}
+          <button type="button" class="go" id="tour-next">${esc(next)}</button>
+          ${onLater ? `<button type="button" class="ghost" id="tour-later">${esc(TEXT.later)}</button>` : ""}
+          ${onPrev ? `<button type="button" class="ghost" id="tour-prev">${esc(TEXT.back)}</button>` : ""}
         </div>
-        ${line ? "" : `<button type="button" class="tourskip" data-skip>${esc(TEXT.skip)}</button>`}
+        ${skip ? `<button type="button" class="tourskip" data-skip>${esc(TEXT.skip)}</button>` : ""}
         <i class="tourarrow" aria-hidden="true"></i>
       </div>`, "tourpoint");
-    T.phase = "steps";
     root.dataset.step = id;
-    $("tour-next").onclick = () => (last ? end("done", { keep: true }) : go(T.step + 1, 1));
-    if ($("tour-later")) $("tour-later").onclick = () => end("done");
-    if ($("tour-prev")) $("tour-prev").onclick = () => go(T.step - 1, -1);
+    $("tour-next").onclick = onNext;
+    if (onLater) $("tour-later").onclick = onLater;
+    if (onPrev) $("tour-prev").onclick = onPrev;
 
     const ring = root.querySelector(".tourring"), tip = root.querySelector(".tourtip");
-    const el = s.target();
+    const el = target();
     /* Instantly, not smoothly: the ring is measured in the next frame, and
        nothing should glide for a pupil who asked for no motion. */
     el.scrollIntoView({ block: "center", inline: "nearest", behavior: "auto" });
@@ -641,7 +710,7 @@ export function createTour(app) {
        board has the rest of the window under it. */
     let nudged = false;
     const place = () => {
-      const t = s.target();
+      const t = target();
       if (!visible(t) || !tip.isConnected) return;
       let r = t.getBoundingClientRect();
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
@@ -690,13 +759,125 @@ export function createTour(app) {
     $("tour-next").focus({ preventScroll: true });
   }
 
+  /* ---- 5. the first question of the first Lota dagsins (#151) ---- */
+
+  /** "Byrja að æfa": the tab tour is done, and the pupil stays in the
+      session it started — the intro now goes on inside it, to its summary. */
+  function startQuestion() {
+    unmount();
+    STEPS.line.leave(true);
+    if (!app.run || !app.cur) return end("done", { keep: true });
+    /* Written now, so a reload in the middle of the session does not offer
+       the whole first run again. */
+    noteTour(app.S, "done", { day: todayKey(), year: T.replay ? undefined : T.year });
+    app.save(true);
+    T.run = { topic: app.run.topic, startedAt: app.run.startedAt }; T.q = app.cur;
+    T.qsteps = QUESTION_STEPS.filter((id) => id !== "explain" && visible(QUESTION_TARGETS[id]()));
+    T.phase = "question";
+    if (!T.qsteps.length) return toAnswer();
+    drawQuestionStep(0);
+  }
+
+  function drawQuestionStep(i) {
+    /* A part gone from the page since the list was made: passed over. */
+    while (i < T.qsteps.length && !visible(QUESTION_TARGETS[T.qsteps[i]]())) i++;
+    if (i >= T.qsteps.length) return toAnswer();
+    T.qi = i;
+    const id = T.qsteps[i], last = i === T.qsteps.length - 1;
+    drawPointer({
+      id, W: TEXT.steps[id], target: QUESTION_TARGETS[id], eyebrow: TEXT.firstQuestion,
+      count: TEXT.of(i + 1, T.qsteps.length + 1),
+      next: last ? TEXT.toAnswer : TEXT.next,
+      onNext: () => (last ? toAnswer() : drawQuestionStep(i + 1)),
+      onPrev: i > 0 ? () => drawQuestionStep(i - 1) : null,
+    });
+    T.phase = "question";
+  }
+
+  /** The pointers are put away and the pupil answers. */
+  function toAnswer() {
+    unmount();
+    T.phase = "answering";
+    focusQuestion();
+  }
+
+  /** app.js `finish` and control/session.js `armNext`: a question has ended
+      (Áfram is armed). The first one gets its last pointer, at the
+      explanation under the verdict — once what the answer adds under it is
+      there. */
+  function questionEnded() {
+    if (T.phase !== "answering" || !sameRun(app.run) || app.cur !== T.q) return;
+    if (app.cur.retrying) return;
+    T.phase = "ended";
+    const q = T.q;
+    setTimeout(() => {
+      if (T.phase !== "ended" || app.cur !== q) return;
+      if (!visible(QUESTION_TARGETS.explain())) return toPlaying();
+      drawPointer({
+        id: "explain", W: TEXT.steps.explain, target: QUESTION_TARGETS.explain, eyebrow: TEXT.firstQuestion,
+        count: TEXT.of(T.qsteps.length + 1, T.qsteps.length + 1),
+        next: TEXT.onward, onNext: toPlaying,
+      });
+      T.phase = "explain";
+    }, 0);
+  }
+
+  /** The rest of the session is the pupil's own; the intro waits for its
+      summary (`runOver`), holding the badges as it has all along. */
+  function toPlaying() {
+    unmount();
+    T.phase = "playing";
+    const b = $("check");
+    if (b && !b.disabled) b.focus();
+    else focusQuestion();
+  }
+
+  /** control/session.js `endRun`: the session the intro went on in is over.
+      What waited goes to its summary, which celebrates it with the rest
+      (item 61) — or, for a session left before its first answer, which has
+      no summary, opens now. */
+  function runOver(r) {
+    if (!IN_SESSION.includes(T.phase) || !sameRun(r)) return;
+    const held = T.held;
+    unmount();
+    setBadgeGate(null);
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    if (!held.length) return;
+    if (r.i) {
+      for (const b of held) if (!r.badges.some((x) => x.id === b.id)) r.badges.push(b);
+      return;
+    }
+    queueMicrotask(() => {
+      const { show, quiet } = badgeWindows(held, app.badgeStats);
+      if (show.length) queueBadges(show, null, quiet);
+    });
+  }
+
+  /** Is this the session the intro goes on in? Not by identity: the session
+      controller replaces `app.run` with a new object as it goes
+      (tasks/session.js `nextQuestion`). */
+  function sameRun(r) {
+    return !!(r && T.run && r.topic === T.run.topic && r.startedAt === T.run.startedAt);
+  }
+
+  /** The keyboard to the question (or to what stands for it). */
+  function focusQuestion() {
+    const el = document.querySelector(
+      "#task input[type=text]:not([disabled]), #task textarea:not([disabled]), #todaystart, #runstart, #check");
+    if (el) el.focus({ preventScroll: !app.run });
+  }
+
   /* ---- the badges that wait ---- */
 
   /* The round's session can be taken away from under the tour — "Núllstilla
      allt" or an imported state, reached through a 📖 link's tabs. Then there
      is no first run going on any more, and nothing must be held for it. */
   function heal() {
-    if (T.phase !== "placing" || (app.run && app.run.placement)) return;
+    /* …and so can the first Lota dagsins the intro goes on in. */
+    const gone = T.phase === "placing" ? !(app.run && app.run.placement)
+      : IN_SESSION.includes(T.phase) ? !sameRun(app.run) : false;
+    if (!gone) return;
     unmount();
     setBadgeGate(null);
     T = fresh();
@@ -743,11 +924,7 @@ export function createTour(app) {
         setTimeout(() => { if (n.textContent.includes(TEXT.skipped.slice(0, 20))) n.innerHTML = ""; }, 12000);
       }
     }
-    const focusBack = () => {
-      const el = document.querySelector(
-        "#task input[type=text]:not([disabled]), #task textarea:not([disabled]), #todaystart, #runstart, #check");
-      if (el) el.focus({ preventScroll: !app.run });
-    };
+    const focusBack = focusQuestion;
     /* The badges that waited: in a session they belong to its summary
        (item 61); otherwise their windows open now, within the usual ceiling. */
     if (was.held.length) {
@@ -818,6 +995,6 @@ export function createTour(app) {
       const b = $("tour-again");
       if (b) b.onclick = () => this.replay();
     },
-    pick, answered, placementOver, quitPlacement,
+    pick, answered, placementOver, quitPlacement, questionEnded, runOver,
   };
 }

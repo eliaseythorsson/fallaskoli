@@ -256,6 +256,8 @@ export function sessionControl() {
       const rearm = armNext(this);
       const r = this.run, b = $("check");
       if (r && r.i >= r.n && b) b.textContent = "Sjá samantekt →";
+      /* #151: a second try ends here, not in `finish` (ui/tour.js). */
+      this.tour.questionEnded();
       return rearm;
     },
 
@@ -334,6 +336,9 @@ export function sessionControl() {
     /** A session is over: write it down and show the summary. */
     endRun(early = false, empty = false) {
       const r = this.run;
+      /* #151: the first run went on in this session and ends with it; the
+         badges it held join the session's own for the summary (ui/tour.js). */
+      this.tour.runOver(r);
       this.run = null;
       this.policy = null;
       this.streak = null; this.streakOffer = null;
