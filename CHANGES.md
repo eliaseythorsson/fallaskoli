@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Vikulegt dulkóðað öryggisafrit utan Fly, í Cloudflare R2 (#158)
+- **Nýtt verkflæði, `Backup`** (`.github/workflows/backup.yml`), keyrir á mánudagsmorgnum og með
+  hnappi. Þjónninn tekur afritið sjálfur (`server/backup.mjs taka`) og dulkóðar það þar með
+  `FALLASKOLI_BACKUP_KEY`, svo lykilsetningin fer aldrei til GitHub. Skráin er sótt með `flyctl ssh sftp`,
+  athugað að hún sé dulkóðað afrit og ekkert annað (`tools/offsite-backup.mjs check`) og send í lokaða
+  R2-fötu undir dagsettu nafni. Ekkert úr afritinu, hvorki lykill né fjöldi notenda, fer í keyrsluskrána,
+  sem er opinber.
+- **Afrit lifa ekki lengur en persónuverndarsíðan lofar.** Hver keyrsla eyðir afritum eldri en
+  `FALLASKOLI_BACKUP_DAYS` − 8 daga (22 með 30 daga sjálfgefnu gildi), líka þegar afritunin sjálf mistókst,
+  svo ekkert afrit í fötunni verður eldra en 29 daga — fjögur nýjustu. Í tillögu málsins stóð „tólf nýjustu“,
+  sem hefði geymt eytt aðgang í 84 daga.
+- Meðan leyndarmálin vantar gerir verkflæðið ekkert og er grænt, með athugasemd um hver vantar.
+  Leiðbeiningar fyrir eigandann eru í `docs/WEBSITE.md` („Backup outside Fly“); Cloudflare er komið
+  í `docs/PRIVACY.md` §2, §4 og §6.
+
 ### Ritun: athugasemd lendir á réttum stað á eftir broskalli (#171)
 - GreynirCorrect-starfsmaðurinn taldi staðsetningu athugasemda í Unicode-táknum (Python) en vafrinn í
   UTF-16-einingum (JavaScript); broskall og annað tákn utan grunnsviðsins eru eitt tákn en tvær einingar.

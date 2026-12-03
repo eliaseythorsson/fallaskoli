@@ -99,6 +99,72 @@ name, e.g. `fallaskoli-elias-2`).
 
 ---
 
+## Backup outside Fly (once, about 15 minutes)
+
+Fly keeps a copy of the disk every day, but inside the same Fly account. Once a
+week (Monday morning) GitHub also puts an **encrypted** copy in a private
+Cloudflare R2 bucket (`.github/workflows/backup.yml`). The server encrypts it
+with a passphrase only you and the server know; GitHub and Cloudflare only ever
+see the encrypted file. Copies older than 22 days are deleted at each run, so
+the bucket holds the last four weeks and none older than the privacy notice's
+30 days. Until the steps below are done, the weekly run does nothing and stays
+green, with a note saying which secret is missing.
+
+1. **Cloudflare account.** Sign up at <https://dash.cloudflare.com/sign-up>.
+   In the menu on the left choose **R2 Object Storage** and turn it on
+   (it asks for a payment card; a few small files a week are within the free tier).
+2. **The bucket.** *R2 Object Storage → Create bucket*. **Name:**
+   `fallaskoli-backup`. **Location:** *Specify jurisdiction* → **European Union (EU)**.
+   Leave everything else as it is (public access stays off) and press *Create bucket*.
+3. **A safety net for old copies.** In the bucket: *Settings → Object lifecycle
+   rules → Add rule*. Name it `30 dagar`, limit it to the prefix `afrit/`, and
+   choose *Delete uploaded objects after* **28 days**. The weekly run deletes
+   old copies itself; this rule does it even in a week the run did not happen.
+4. **A key for that bucket only.** *R2 Object Storage → Manage API tokens →
+   Create Account API token*. **Permissions:** *Object Read & Write*.
+   **Specify bucket(s):** *Apply to specific buckets only* → `fallaskoli-backup`.
+   **TTL:** *Forever*. Press *Create*. The next page shows an **Access Key ID**,
+   a **Secret Access Key** and, under the S3 address, your **account ID** (the
+   long hexadecimal part of `https://<account ID>.eu.r2.cloudflarestorage.com`).
+   The secret is shown only once: keep the page open for the next step.
+5. **Four GitHub secrets.** Open
+   <https://github.com/eliaseythorsson/fallaskoli/settings/secrets/actions/new>
+   four times:
+
+   | Name | Secret |
+   |---|---|
+   | `R2_ACCOUNT_ID` | the account ID |
+   | `R2_ACCESS_KEY_ID` | the Access Key ID |
+   | `R2_SECRET_ACCESS_KEY` | the Secret Access Key |
+   | `R2_BUCKET` | `fallaskoli-backup` |
+
+6. **The passphrase.** Choose a long one: five or six words that have nothing to
+   do with each other (at least twelve characters). **Write it down on paper and
+   keep that at home, and put it in your password manager** — not in the
+   bucket, not in an email, not on GitHub. Without it no backup can ever be
+   read; nobody can recover it. Then, in Terminal:
+
+   ```
+   fly secrets set FALLASKOLI_BACKUP_KEY='your passphrase' -a fallaskoli-elias
+   ```
+
+   (Fly restarts the server once; that takes a few seconds.)
+7. **Try it.** Open
+   <https://github.com/eliaseythorsson/fallaskoli/actions/workflows/backup.yml>,
+   press **Run workflow**. It should be green in a minute or two, and the
+   bucket should now have a file `afrit/fallaskoli-afrit-<date>.json`.
+
+To restore from one: download the file from the bucket (click it → *Download*)
+and follow "Your own encrypted copy" under *Backups* in `docs/HOSTING.md`, with
+this passphrase. If you ever change `FALLASKOLI_BACKUP_DAYS`, set a repository
+variable of the same name (*Settings → Secrets and variables → Actions →
+Variables*) to the same number. A bucket made **without** the EU jurisdiction
+needs the variable `R2_ENDPOINT` = `https://<account ID>.r2.cloudflarestorage.com`.
+GitHub pauses a weekly workflow in a repository nobody has changed for 60 days
+and sends you an email; press *Enable workflow* on the page above.
+
+---
+
 ## Day to day
 
 | You want to… | Do this |
@@ -109,7 +175,7 @@ name, e.g. `fallaskoli-elias-2`).
 | Check the website is up | Open <https://fallaskoli-elias.fly.dev/health> — it should say `"ok":true` |
 | Let a family in | **Umsjón → Boðskóðar** → make a code, give it to the parent |
 | A forgotten password | **Umsjón → Notendur → Meira → Nýtt lykilorð** |
-| A backup you keep yourself | **Umsjón → Öryggisafrit**, about once a month (Fly also keeps daily copies of the disk for 30 days) |
+| A backup you keep yourself | **Umsjón → Öryggisafrit**, about once a month (Fly also keeps daily copies of the disk for 30 days, and GitHub puts a weekly encrypted copy in R2: "Backup outside Fly" above) |
 | See the bill | <https://fly.io/dashboard/personal/billing> |
 
 The project folder on your Mac is `~/Projects/fallaskoli` (in Finder:
