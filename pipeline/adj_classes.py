@@ -373,9 +373,12 @@ def helper_nouns():
     return out
 
 
-if __name__ == "__main__":
+def main():
+    """A report on data/lexicon.json: how this module's lists cover its adjectives."""
     import collections, json
-    L = json.load(open("data/lexicon.json"))
+    from pathlib import Path
+    with open(Path(__file__).resolve().parent.parent / "data" / "lexicon.json", encoding="utf-8") as f:
+        L = json.load(f)
     adj = [w["o"] for w in L["w"] if w["c"] == "lo"]
     print("adjectives:", len(adj), "| with a helper:", sum(1 for a in adj if helpers(a)),
           "| read, shown bare:", sum(1 for a in adj if a in BARE),
@@ -386,3 +389,7 @@ if __name__ == "__main__":
     print("not compared:", sum(1 for a in adj if not compares(a)))
     gone = sorted(w for w in list(_HELPER) + list(BARE) + list(NO_COMPARE) if w not in set(adj))
     print("listed but not in the vocabulary:", gone)
+
+
+if __name__ == "__main__":
+    main()

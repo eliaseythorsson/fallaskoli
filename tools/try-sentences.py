@@ -17,7 +17,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pipeline'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 
 import build_sentences  # noqa: E402
 import noun_classes     # noqa: E402
@@ -31,7 +32,8 @@ def load_bank():
     """Noun frames (mark, pinned gender, classes) and adjective marks the bank
     already has."""
     try:
-        bank = json.load(open('data/sentences.json', encoding='utf-8'))
+        with open(os.path.join(ROOT, 'data', 'sentences.json'), encoding='utf-8') as f:
+            bank = json.load(f)
     except FileNotFoundError:
         return [], set()
     noun, adj = [], set()
@@ -110,7 +112,9 @@ def main(argv):
     items = []
     if '--skra' in argv:
         path = argv[argv.index('--skra') + 1]
-        for line in open(path, encoding='utf-8'):
+        with open(path, encoding='utf-8') as f:
+            lines = f.read().splitlines()
+        for line in lines:
             line = line.strip()
             if not line or line.startswith('#'):
                 continue

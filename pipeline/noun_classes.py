@@ -1052,9 +1052,12 @@ def excluded(lemma):
     return lemma in EXCLUDE or lemma in NO_FRAME or not reviewed(lemma)
 
 
-if __name__ == "__main__":
+def main():
+    """A report on data/lexicon.json: how this module's lists cover its nouns."""
     import collections, json
-    L = json.load(open("data/lexicon.json"))
+    from pathlib import Path
+    with open(Path(__file__).resolve().parent.parent / "data" / "lexicon.json", encoding="utf-8") as f:
+        L = json.load(f)
     nouns = [w["o"] for w in L["w"] if w["c"] in ("kk", "kvk", "hk")]
     print(dict(collections.Counter(klass(n) for n in nouns)))
     print("in no list (not used in frames):", sum(1 for n in nouns if not reviewed(n)),
@@ -1070,3 +1073,7 @@ if __name__ == "__main__":
     if both:
         print("in ABSTRACT and in a class:", both)
     print("listed but not in the vocabulary:", len(unknown), unknown[:40])
+
+
+if __name__ == "__main__":
+    main()

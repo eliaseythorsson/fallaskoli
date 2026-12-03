@@ -119,9 +119,9 @@ def check_written(item, rec, hard, build_sentences):
 
 def main():
     items = json.load(sys.stdin)
-    os.chdir(ROOT)                       # build_sentences opens data/ by relative path
     import build_sentences
-    frames = {s["t"]: s for s in json.load(open("data/sentences.json", encoding="utf-8"))}
+    with open(os.path.join(ROOT, "data", "sentences.json"), encoding="utf-8") as f:
+        frames = {s["t"]: s for s in json.load(f)}
     _g, _b, guard = build_sentences.engines()
     out = []
     for it in items:

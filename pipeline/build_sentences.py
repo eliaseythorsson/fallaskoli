@@ -10,6 +10,18 @@ surface form cannot settle is marked uncertain so the app never asks about it.
 from reynir import Greynir
 from islenska import Bin
 import json, sentences, noun_classes, parse_guard, parse_overrides, phrases
+from pathlib import Path
+
+# The repository root, wherever this is run from: data/ is found from here.
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / 'data'
+
+
+def load_json(name):
+    """data/<name>, read as JSON."""
+    with open(DATA / name, encoding='utf-8') as f:
+        return json.load(f)
+
 
 # The parser, BÍN and the guard are built on first use, so that
 # tools/try-sentences.py can annotate one candidate sentence without running
@@ -23,7 +35,7 @@ def engines():
     if g is None:
         g = Greynir()
         b = Bin()
-        freq = json.load(open('data/freq_lemmas.json'))
+        freq = load_json('freq_lemmas.json')
         score = {(o, c): s for _bid, (o, c, s, _k) in freq.items()}   # the corpus score, not the rank key
         guard = parse_guard.Guard(b, overrides=parse_overrides,
                                   score=lambda lemma, ofl: score.get((lemma, ofl), 0))
@@ -1154,7 +1166,7 @@ def main():
     # sentence changes by a byte.
     import frame_allow, lino
     try:
-        allow, lines = frame_allow.resolve(frame_allow.read(sentences.S), out, json.load(open('data/lexicon.json')),
+        allow, lines = frame_allow.resolve(frame_allow.read(sentences.S), out, load_json('lexicon.json'),
                                            noun_classes)
     except frame_allow.ContentError as e:
         raise SystemExit('Villa / error: %s' % e)
@@ -1165,13 +1177,15 @@ def main():
         print(line)
     print(frame_allow.lino_report(allow, lino.load()))
 
-    json.dump(out, open('data/sentences.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    json.dump({'sentences': len(out), 'uncertain_tokens': amb, 'guard': rep,
-               'prep_slots': len(prep_slots),
-               'clause_unsure': sum(1 for o in out if o.get('ku'))},
-              open('data/parse_report.json', 'w'), ensure_ascii=False, indent=1)
+    with open(DATA / 'sentences.json', 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    with open(DATA / 'parse_report.json', 'w', encoding='utf-8') as f:
+        json.dump({'sentences': len(out), 'uncertain_tokens': amb, 'guard': rep,
+                   'prep_slots': len(prep_slots),
+                   'clause_unsure': sum(1 for o in out if o.get('ku'))},
+                  f, ensure_ascii=False, indent=1)
     import os
-    print('data/sentences.json %.0f KB' % (os.path.getsize('data/sentences.json') / 1024))
+    print('data/sentences.json %.0f KB' % (os.path.getsize(DATA / 'sentences.json') / 1024))
 
 
 

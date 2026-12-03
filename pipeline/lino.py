@@ -32,7 +32,12 @@ not listed below, add that name to COLUMNS or CLASSES; nothing else changes.
 Standard library only, so tests can run it without BÍN (tests/lino.test.js).
 """
 import csv, io, os, sys
+from pathlib import Path
 
+# The names are relative to the repository root, as messages show them; the
+# file is found from this module's own place, so the working folder does not
+# matter.
+ROOT = Path(__file__).resolve().parent.parent
 LINO_CSV = 'sources/lino2.csv'
 LINO_SHA = 'sources/lino2.sha256'
 
@@ -153,8 +158,9 @@ def parse(text, name=LINO_CSV):
     return words
 
 
-def load(path=LINO_CSV, required=False):
-    """parse() of the file at `path`.
+def load(path=None, required=False):
+    """parse() of the file at `path` (default: sources/lino2.csv in this
+    repository).
 
     Missing file: with `required` a build error that says how to get it;
     without (the build, until the owner has added the file) a one-line note
@@ -162,19 +168,24 @@ def load(path=LINO_CSV, required=False):
     word lifted, no `lino` rank, the data byte for byte what it was. A file
     that IS there is read as strictly as ever (and scripts/build.sh then requires
     its checksum)."""
+    if path is None:
+        path, name = ROOT / LINO_CSV, LINO_CSV
+    else:
+        name = path
     if not os.path.exists(path):
         if required: raise LinoError(MISSING)
         # scripts/build.sh has already said it loudly, with the instructions
-        print(f'  LÍNO-2: {path} not found; taken as an empty list '
+        print(f'  LÍNO-2: {name} not found; taken as an empty list '
               f'(python3 pipeline/lino.py says how to add it)', file=sys.stderr)
         return []
-    raw = open(path, 'rb').read()
+    with open(path, 'rb') as f:
+        raw = f.read()
     try:
         text = raw.decode('utf-8')
     except UnicodeDecodeError:
-        raise LinoError(f'{path} is not UTF-8. Save it again as UTF-8 text '
+        raise LinoError(f'{name} is not UTF-8. Save it again as UTF-8 text '
                         f'(do not re-type it), then update {LINO_SHA}.')
-    return parse(text, path)
+    return parse(text, name)
 
 
 FACTOR = 3   # the lift in build_freq.py; the same as its SCHOOL_FACTOR
@@ -233,13 +244,18 @@ def not_in_bin(words, b):
     return out
 
 
-if __name__ == '__main__':
+def main(argv=None):
     # python3 pipeline/lino.py [file]         -> how the reader reads it (no BÍN needed)
     # python3 pipeline/lino.py --json [file]  -> [[lemma, [classes] or null, rank], …]
     import json
-    args = [a for a in sys.argv[1:] if a != '--json']
-    w = load(args[0] if args else LINO_CSV, required=True)
-    if '--json' in sys.argv:
+    argv = sys.argv[1:] if argv is None else argv
+    args = [a for a in argv if a != '--json']
+    w = load(args[0] if args else None, required=True)
+    if '--json' in argv:
         json.dump([[l, sorted(c) if c else None, r] for l, c, r in w], sys.stdout, ensure_ascii=False)
     else:
         print(f'LÍNO-2: {len(w)} entries; first: ' + ' '.join(l for l, _c, _r in w[:12]))
+
+
+if __name__ == '__main__':
+    main()

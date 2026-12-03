@@ -815,7 +815,7 @@ def texts(lookup=None, folder=None):
 texts.bin_checked = False
 
 
-if __name__ == "__main__":
+def main():
     # A quick check for whoever just edited a file: read everything the way
     # the build does, without BÍN or Greynir, and say what was read or what
     # is wrong (file and line). ./scripts/build.sh still has to run for the real check.
@@ -837,3 +837,7 @@ if __name__ == "__main__":
           " — án BÍN: kyn fornafna og „# orð:“ eru ekki athuguð hér / without BÍN: pronoun gender and # orð: not checked here"))
     print("Keyrðu ./scripts/build.sh: þá er efnið borið saman við BÍN og greint með Greyni / "
           "run ./scripts/build.sh for the full check.")
+
+
+if __name__ == "__main__":
+    main()
