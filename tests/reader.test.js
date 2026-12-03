@@ -86,13 +86,71 @@ test("reader: more than maxQueue texts at once are 'busy', and the queue frees a
   assert.deepEqual(await c, { findings: [] }, "after the burst a text is read again");
 });
 
+test("reader: a serial plug gets one text at a time, and each text's time starts when it gets it (#172)", async () => {
+  let now = 0, most = 0;
+  const plug = fakePlug({ answer: (text, { signal }) => new Promise((resolve) => {
+    most = Math.max(most, ++now);
+    const done = () => { now--; resolve({ findings: [] }); };
+    if (text === "hangir") signal.addEventListener("abort", () => { now--; });
+    else setTimeout(done, 120);
+  }) });
+  plug.serial = true;
+  const rd = reader(plug, { maxQueue: 4, timeoutMs: 200 });
+  const got = await Promise.all([TEXT, "hangir", TEXT, TEXT].map((t) => rd.read("fake", t)));
+  assert.deepEqual(got, [{ findings: [] }, { fault: "timeout" }, { findings: [] }, { findings: [] }],
+    "the hanging text fails alone; the last one waited 440 ms but took only 120 of its 200");
+  assert.equal(most, 1, "never two texts in the plug at once");
+  assert.deepEqual(await rd.read("fake", TEXT), { findings: [] }, "and the queue is free again");
+});
+
+test("reader: a text that waits past (maxQueue - 1) timeouts for its turn is 'busy', and the line goes on (#172)", async () => {
+  /* Each turn costs a 300 ms start (not counted in a text's 400 ms) and a
+     250 ms read: the second text gets its turn at about 550 ms, the third
+     would at about 1,100 ms, past its 800 ms of waiting. */
+  const seen = [];
+  const plug = fakePlug({ answer: (text) => new Promise((r) => { seen.push(text); setTimeout(() => r({ findings: [] }), 250); }) });
+  plug.start = () => new Promise((r) => setTimeout(r, 300));
+  plug.serial = true;
+  const rd = reader(plug, { maxQueue: 3, timeoutMs: 400 });
+  const got = await Promise.all(["a", "b", "c"].map((t) => rd.read("fake", t)));
+  assert.deepEqual(got, [{ findings: [] }, { findings: [] }, { fault: "busy" }]);
+  assert.deepEqual(seen, ["a", "b"], "the text that gave up never reached the plug");
+  assert.deepEqual(await rd.read("fake", "d"), { findings: [] }, "and the next text has its turn");
+});
+
+test("reader: a caller's aborted signal drops its text before its turn: 'cancelled' (#172)", async () => {
+  const seen = [];
+  let release = () => {};
+  const plug = fakePlug({ answer: (text) => new Promise((r) => {
+    seen.push(text);
+    release = () => r({ findings: [] });
+  }) });
+  plug.serial = true;
+  const rd = reader(plug, { maxQueue: 4, timeoutMs: 5000 });
+  const first = rd.read("fake", "a");
+  const ac = new AbortController();
+  const second = rd.read("fake", "b", null, { signal: ac.signal });
+  const third = rd.read("fake", "c");
+  await new Promise((r) => setImmediate(r));
+  ac.abort();
+  assert.deepEqual(await second, { fault: "cancelled" }, "answered at once, not after the text ahead");
+  release();
+  assert.deepEqual(await first, { findings: [] });
+  await new Promise((r) => setImmediate(r));
+  release();
+  assert.deepEqual(await third, { findings: [] });
+  assert.deepEqual(seen, ["a", "c"], "the plug never saw the dropped text");
+  const gone = new AbortController(); gone.abort();
+  assert.deepEqual(await rd.read("fake", "d", null, { signal: gone.signal }), { fault: "cancelled" });
+});
+
 test("reader: a plug that cannot start is 'unavailable'; an unknown kind is 'off'; errors are faults", async () => {
   assert.deepEqual(await reader(fakePlug({ unavailable: true })).read("fake", TEXT), { fault: "unavailable" });
   assert.deepEqual(await reader(fakePlug()).read("claude", TEXT), { fault: "off" });
   assert.deepEqual(await reader(fakePlug({ answer: () => { throw fault("busy"); } })).read("fake", TEXT), { fault: "busy" });
   assert.deepEqual(await reader(fakePlug({ answer: () => { throw new Error(TEXT); } })).read("fake", TEXT), { fault: "failed" });
   assert.deepEqual(await reader(fakePlug({ answer: () => ({ nope: 1 }) })).read("fake", TEXT), { fault: "failed" });
-  assert.deepEqual(FAULTS, ["off", "unavailable", "busy", "timeout", "failed"]);
+  assert.deepEqual(FAULTS, ["off", "unavailable", "busy", "timeout", "failed", "cancelled"]);
 });
 
 test("reader: a text that is empty, not a string or too long never reaches the plug", async () => {

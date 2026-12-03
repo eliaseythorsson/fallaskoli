@@ -244,6 +244,35 @@ test("the checker: more than maxQueue texts at once are turned away, not queued 
   ck.stop();
 });
 
+test("the checker: one slow text fails only itself, not the texts queued behind it (#172)", async () => {
+  const lines = [];
+  const log = (evt, f) => lines.push(JSON.stringify({ evt, ...f }));
+  const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 500, maxQueue: 4, log });
+  await ck.check("Hæ.");                          // the worker is up
+  const four = await Promise.allSettled([
+    ck.check("Ég fór í skólan. BÍDDU"),
+    ck.check("SOFÐU vel."),
+    ck.check("Ég fór í skólan. BÍDDU"),
+    ck.check("Ég fór í skólan. BÍDDU"),
+  ]);
+  assert.deepEqual(four.map((r) => r.status === "fulfilled" ? "ok" : r.reason.code),
+    ["ok", "timeout", "ok", "ok"]);
+  for (const k of [0, 2, 3]) assert.equal(four[k].value.annotations[0].code, "N4NN-END");
+  assert.equal(lines.filter((l) => JSON.parse(l).event === "killed").length, 1, "the worker is killed once");
+  for (const l of lines) assert.ok(!/skólan|SOFÐU|BÍDDU|Hæ/.test(l), "a text reached the log: " + l);
+  ck.stop();
+});
+
+test("the checker: each text's time is counted from when the worker gets it, not from the queue (#172)", async () => {
+  /* Four texts of 200 ms each, sent together: the fourth is answered 800 ms
+     after it arrived, but took the worker only 200 ms of its 500. */
+  const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 500, maxQueue: 4 });
+  await ck.check("Hæ.");
+  const four = await Promise.allSettled(Array.from({ length: 4 }, () => ck.check("Ég fór í skólan. BÍDDU")));
+  assert.deepEqual(four.map((r) => r.status === "fulfilled" ? "ok" : r.reason.code), ["ok", "ok", "ok", "ok"]);
+  ck.stop();
+});
+
 /* ---------- the routes ------------------------------------------------------------------------- */
 
 let base, dir, srv, base2, srv2;
@@ -396,6 +425,34 @@ test("server: a check past the timeout answers 504 and the next one works", asyn
   assert.equal(r.status, 504);
   assert.ok(Date.now() - t0 < 3000);
   assert.equal((await C.anna("POST", "/writing/check", { text: TEXT })).status, 200);
+});
+
+test("server: a pupil who leaves before the text's turn has it dropped from the line (#172)", async () => {
+  /* The route hands the reader a signal that aborts when the connection
+     closes; the reader drops a text still waiting (tests/reader.test.js). */
+  const ck = srv.writing.checker;
+  const real = ck.read;
+  let signal = null, called = () => {};
+  const reached = new Promise((r) => { called = r; });
+  ck.read = (text, opts = {}) => new Promise((resolve) => {
+    signal = opts.signal; called();
+    signal.addEventListener("abort", () => resolve({ fault: "cancelled" }), { once: true });
+  });
+  try {
+    const login = await fetch(base + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "anna", password: PW }) });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const ac = new AbortController();
+    const req = fetch(base + "/writing/check", { method: "POST", signal: ac.signal,
+      headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ text: TEXT }) });
+    await reached;
+    assert.equal(signal.aborted, false, "not before the pupil leaves");
+    ac.abort();
+    await assert.rejects(req);
+    for (let k = 0; k < 100 && !signal.aborted; k++) await new Promise((r) => setTimeout(r, 10));
+    assert.equal(signal.aborted, true, "the closed connection aborts the reader's signal");
+  } finally { ck.read = real; }
+  assert.equal((await C.anna("POST", "/writing/check", { text: TEXT })).status, 200, "and the next check works");
 });
 
 test("server: keeping on — the text is kept for the group's teacher only, in the export, gone when keeping goes off", async () => {

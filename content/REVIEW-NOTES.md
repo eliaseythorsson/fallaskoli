@@ -486,3 +486,11 @@ einvígi. Enginn í hópnum sér þig á töflunni nema þú veljir það.“) o
 *Stillingar* („Hér velur þú bekkinn þinn og hvaða efni er kveikt á. Neðar á
 síðunni er hnappurinn „Sýna kynninguna aftur“ ef þú vilt sjá þetta allt
 aftur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
+
+## Ritun vikunnar: biðtextinn á meðan lesið er yfir (#172)
+Úr: fix/172-ritun-queue-timeout (verk #172)
+
+Á meðan textinn er lesinn yfir stendur nú *Les yfir… Það getur tekið smástund.*
+(src/js/ui/writing.js), af því að textar bekkjarins eru lesnir einn í einu og sá
+síðasti getur beðið í nokkrar sekúndur. Er þetta eðlilegt fyrir 13–15 ára, og er
+*smástund* rétta orðið?

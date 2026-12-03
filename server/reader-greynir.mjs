@@ -10,9 +10,13 @@
  *   - `start()` gets it running (at most `startMs`); one that cannot start
  *     (no Python, the package missing — as in the default Docker image)
  *     leaves the plug unavailable, and it is tried again after RETRY_MS;
+ *   - the worker parses one text at a time, so the plug is `serial`: the
+ *     reader keeps the line and hands it one text at a time, each with its
+ *     own time from when it is sent (#172);
  *   - when the reader's timeout aborts a text, the worker is KILLED — a parse
  *     that runs away cannot hold the next pupil's text hostage — and the
- *     next text starts a fresh one;
+ *     next text starts a fresh one. Only that one text is in the worker, so
+ *     only it fails;
  *   - the text goes over a pipe; the worker's stderr is thrown away, so
  *     nothing it prints can carry a text into a log.
  * What it does tell the log (#161, server/log.mjs): a start, how long the
@@ -150,6 +154,8 @@ export function greynirPlug({
 
   return {
     start, read,
+    /** One text at a time: the reader queues the rest (server/reader.mjs). */
+    serial: true,
     /** "off" | "idle" | "starting" | "ready" | "failed" */
     get state() { return state; },
     /** The worker's package versions, once it is ready (the corpus report names them). */

@@ -200,7 +200,9 @@ export function openWriting(app, back) {
     if (text.length > WRITING.maxChars) { say(`<div class="verdict bad"><p>Textinn má vera mest ${WRITING.maxChars} stafir.</p></div>`); return; }
     st.busy = true;
     $("wr-check").disabled = true;
-    say(`<p class="sub faint">Les yfir…</p>`);
+    /* Texts are read one at a time on the server (#172): when a class sends
+       theirs together, the last may wait some seconds for its turn. */
+    say(`<p class="sub faint">Les yfir… Það getur tekið smástund.</p>`);
     try {
       const r = await app.server.checkWriting(text);
       /* The remarks are placed in the text as SENT: show that text, so the
