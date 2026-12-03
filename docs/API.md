@@ -943,6 +943,20 @@ itself is sent brotli- or gzip-compressed with an `ETag`, so an unchanged build
 costs a returning browser one 304. A writing request whose `Origin` is another
 site is refused with 403 before any route sees it.
 
+Every path that answers `GET` answers `HEAD` too (#194): the same status and
+headers — `Content-Length`, `ETag`, `Content-Encoding`, `Vary` included — and
+no body, so an uptime monitor or a cache that asks with `HEAD` sees what a
+browser sees. A path with no `GET` is 404 for `HEAD` as well. Some `GET` routes
+answer `HEAD` with 405 and `Allow: GET`, because their handler must not run
+for a look: `/auth/google` (mints a sign-in state), `/auth/google/callback`
+(spends it and can create an account), the two live-round event streams
+(they never end), `/admin/users/:id/export` (writes an audit entry), and
+`GET /account/export` and `GET /admin/classifier/samples.json` (they build a whole
+file). `HEAD /calibration` answers as `GET` does but does not start the
+weekly calibration run. A `GET` route that audits or writes must opt out
+this way or check the method itself; `tests/head-requests.test.js` reads
+every route module for it.
+
 ## Health
 
 ```

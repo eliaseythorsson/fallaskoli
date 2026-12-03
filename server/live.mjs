@@ -292,7 +292,7 @@ export function createLive(o) {
       if (!x) return;
       x.r.touched = now();
       stream(req, res, x.r, "board", x.t.me.id);
-    });
+    }, { head: false });   // a stream that never ends
 
     /* --- the pupil --- */
 
@@ -325,7 +325,7 @@ export function createLive(o) {
       const x = await pupilRound(req, res, params[0]);
       if (!x) return;
       stream(req, res, x.r, "pupil", x.u.id);
-    });
+    }, { head: false });   // a stream that never ends
 
     /* One answer: `{ q, response }`. Graded here with the same `judge` the
        browser uses, against the question the server built; the response is

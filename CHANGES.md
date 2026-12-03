@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Þjónninn svarar `HEAD` eins og `GET` (#194)
+- **`HEAD` fékk 404 á hverri slóð**, líka `/`, `/health` og `/personuvernd`, svo að vöktun sem spyr með
+  `HEAD` (t.d. UptimeRobot) og sumir skyndiminnisþjónar sáu vefinn sem niðri. Nú svarar hver slóð sem
+  svarar `GET` líka `HEAD`, með sömu stöðu og sömu hausum (`Content-Length`, `ETag`, `Content-Encoding`,
+  `Vary`) en engu meginmáli. Óþekkt slóð er áfram 404.
+- **Ekkert keyrt að óþörfu.** `HEAD /calibration` hefur ekki vikulega kvörðun af stað. Google-innskráningin,
+  straumar lifandi umferðar og niðurhal gagna (`/account/export`, `/admin/users/:id/export`, sem skráir í
+  atvikaskrá, og `/admin/classifier/samples.json`) svara `HEAD` með 405 (`Allow: GET`), því að þar má leiðin
+  ekki keyra fyrir það eitt að einhver gái (`docs/API.md`). Próf les allar leiðir þjónsins og stöðvar
+  `GET`-leið sem skrifar eða skráir í atvikaskrá án þess að hafna `HEAD`.
+- **Ekkert keyrt að óþörfu.** `HEAD /calibration` hefur ekki vikulega kvörðun af stað. Google-innskráningin
+  og straumar lifandi umferðar svara `HEAD` með 405 (`Allow: GET`), því að þar má leiðin ekki keyra fyrir
+  það eitt að einhver gái (`docs/API.md`).
 ### Kynningin heldur áfram: ein ábending fyrir hvern eiginleika þegar hann á við (#153)
 - **Eftir kynninguna fær nemandinn eina stutta ábendingu um hvern eiginleika, í fyrsta sinn sem hann á við**,
   hvaða dag sem það er: *Villurnar mínar* þegar fyrsta villumynstrið er komið í valið á Æfa; *Einvígi* þegar
