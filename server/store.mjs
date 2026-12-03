@@ -159,8 +159,9 @@ export function createStore(root) {
 
   /** A file written before v6.3 is the bare state; it counts as revision 0.
       `{ rev, reset, state: null }` is a reset progress (`deleteState`). */
+  /* Pruned when loaded too, not only at the next write (docs/PRIVACY.md). */
   const writesOf = (raw) => (Array.isArray(raw.w)
-    ? raw.w.filter((x) => x && typeof x.id === "string" && typeof x.rev === "number") : []);
+    ? keepWrites(raw.w.filter((x) => x && typeof x.id === "string" && typeof x.rev === "number"), Date.now()) : []);
   const unwrap = (raw) => {
     if (!raw || typeof raw !== "object") return null;
     const reset = typeof raw.reset === "number" ? { reset: raw.reset } : {};

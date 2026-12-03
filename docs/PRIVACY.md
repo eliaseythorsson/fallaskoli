@@ -69,14 +69,19 @@ What it does **not** do, and you should know:
   already holds, and nothing is sent anywhere else
   (`src/js/storage/unsaved.js`). On a computer several pupils share, a pupil
   who logs out while the server is away leaves it there for their own next
-  login; nobody else's login reads it.
+  login; nobody else's login reads it. When an account is deleted, the copies
+  on the device it was deleted from go at once. A copy on another device stays
+  there until it expires: the first time the program is opened on that device
+  30 days or more after the copy was last written, it is removed, whatever
+  account it belongs to.
 - **The server keeps a list of state writes for 30 days (#157).** With each
   pupil's progress it stores, for every save of the last 30 days (at most
   1,000), the revision number, the page's random id for that save and the time
   (`w` in `server/store.mjs`). It exists so that a save whose answer was lost is
-  not counted twice; the times are activity history, so the list is pruned on
-  every write, removed with the progress by an administrator's reset, and
-  erased with the account.
+  not counted twice; the times are activity history, so entries older than
+  30 days are dropped whenever the list is loaded and on every write, the list
+  is removed with the progress by an administrator's reset, and it is erased
+  with the account.
 
 ---
 

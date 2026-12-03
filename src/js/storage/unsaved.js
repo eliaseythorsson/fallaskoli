@@ -179,6 +179,16 @@ export function createUnsaved(storage = browserStorage(), { tab = null, now = ()
       if (ok) { for (const a of adopted) if (a !== k) drop(a); adopted = []; }
       return ok;
     },
+    /** Every expired copy on this device, of any account, goes — also those
+        of an account deleted on another device, which nobody will log in to
+        again. Called when the program opens. */
+    sweep() {
+      for (const k of keys()) {
+        if (!k || !k.startsWith(PREFIX)) continue;
+        const rec = read(k);
+        if (!rec || now() - (Number(rec.at) || 0) > EXPIRE_MS) drop(k);
+      }
+    },
     /** The account is gone: every copy of it on this device goes. */
     clearAll(id) {
       for (const k of keys()) if (k && (k.startsWith(PREFIX + id + ".") || k === PREFIX + id)) drop(k);

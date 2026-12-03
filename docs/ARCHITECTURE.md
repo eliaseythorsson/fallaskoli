@@ -369,9 +369,12 @@ the next one goes out.
   copy at once (removing the one it took) and saves. A copy carries the base
   it is counted from, in the same format, so the other device's work and this
   device's answers are both kept and nothing is counted twice. Without a
-  usable base the counters (XP, answer totals, the tallies — `COUNTED` in
-  `src/js/core/server.js`) take the larger of the two and everything else —
-  a setting, a level that went down, a streak — follows the merge. When both
+  usable base every slice does what `src/js/core/server.js` says for it —
+  each is in exactly one list, and a test fails on a slice in neither:
+  `COUNTED` (XP, answer totals, days, badges, the tallies per type, node,
+  pattern and word, the review queue) take the larger of the two per number;
+  `FOLLOWS` (a setting, a level that went down, a streak, a date) follow the
+  merge. When both
   sides added, the smaller side's answers are then lost: without a base that
   cannot be told apart from counting one twice. A copy that a newer page wrote
   in this tab (the server went back a version) is moved aside for a page that
@@ -388,16 +391,33 @@ the next one goes out.
   `keepalive` write, the network dropped — asks about that one revision
   (`ownWrite`; `X-Ask-Writes`, and a 409 names it by itself): if it was its
   own, what it carried is the base, so nothing is merged in twice. If the
-  server no longer remembers it, the counters take the larger of the two. A
-  page's first write on an account with no state is sent with
-  `If-None-Match: *`, so two first writes (two tabs, or after a reset) cannot
-  overwrite each other: the second gets the 409 and merges.
+  server no longer remembers it, the counters take the larger of the two.
+  A write the server has not yet moved past is not "lost" but "not yet": it
+  may still land (a keepalive write of a page closed a moment ago, a request
+  delayed in the network). The page keeps it in its list, and a page that
+  takes a copy in carries the copy's open writes over (`recoverAll` → `open`,
+  `carry`). A resend goes out under the same id against the same revision,
+  so at most one of the two can land. When a later write gets a 409, the
+  server names the write that took the revision (`X-Writes`). If it is one
+  of the page's own, what it carried is the base. A page's first write on an
+  account with no state is sent with `If-None-Match: *`, so two first writes
+  (two tabs, or after a reset) cannot overwrite each other: the second gets
+  the 409 and merges. Such a write can only become the first revision after
+  the last reset (`X-State-Reset` on the 404, else 1), and that is the
+  revision asked about.
+- **A page newer than the server** (the server was rolled back past a
+  `STATE_VERSION` bump) is answered 503: storing its state in the server's
+  older format would drop what it knows. The page keeps its answers and tries
+  again; a roll-forward takes them.
 - **A reset stays reset.** An administrator's `DELETE /state/:id` keeps the
   revision counting, and nothing else (not the write list); a write based on a
   revision from before the reset is refused (409 with `reset`) — also after a
   fresh start has been written since — the open page drops its copy and reloads, and a copy counted from
-  before the reset — or from a revision when the server has no state — is
-  dropped on the next load. `keepalive` is used only for a body under 48 KB in bytes
+  before the reset — or from a revision when the server has no state, or
+  kept while nothing was stored but before the last reset — is dropped on
+  the next load. After a reset the 404 says so (`X-State-Reset`), and
+  progress kept in the browser from before the account is not lifted onto
+  the server again (`liftLocalState`). `keepalive` is used only for a body under 48 KB in bytes
   (Chrome's limit is 64 KB, and an Icelandic letter is two bytes), and a
   refused keepalive request is sent once more without it.
 - **What is not an outage is not retried.** 401 (the session ended): the page

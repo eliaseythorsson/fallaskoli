@@ -585,6 +585,7 @@ async function connectServer() {
   /* This tab's own id, with its lock held for as long as it is open
      (storage/unsaved.js): a duplicated tab gets a new one. */
   unsaved = createUnsaved(undefined, { tab: await claimTab() });
+  unsaved.sweep();
   driver = serverDriver(app.server, { onMerged: foldIn, unsaved, normalize: migrate });
   store = createStore(driver, { key: (id) => id, retry: true, onStatus: createQuietLine(),
     onNewer: () => updater && updater.upgrade(),
@@ -703,12 +704,14 @@ async function init() {
     const { state, rev, writes, reset, lifted } = await liftLocalState(
       app.server, app.profile.id, legacy ? migrate(legacy) : null, { ask });
     app.liftedLocal = lifted;
-    driver.prime(state, rev);
+    driver.prime(state, rev, reset);
     /* Merged in — never written over the server's state, never the
        server's over them — and moved into this tab's own copy at once, so
        that no other page can take the same answers in again; saved below. */
     const taken = recoverAll(copies, state, rev, { writes, reset });
     unsaved.adopt(taken.used);
+    /* Their writes the server has not moved past may still land. */
+    driver.carry(taken.open);
     loaded = taken.state;
     if (copies.length) driver.keep(app.profile.id, migrate(loaded));
     /* The stored state is newer than this page: nothing is written from here

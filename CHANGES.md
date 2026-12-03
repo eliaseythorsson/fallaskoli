@@ -180,12 +180,18 @@
   þegar þjónninn hefur staðfest vistun, svo framvinda úr öðru tæki tapast ekki þótt vistun eftir sameiningu
   mistakist (t.d. þegar þjónninn fer niður í miðri vistun). Fyrsta vistun á aðgangi sem á enga framvindu
   (`If-None-Match: *`) skrifar ekki yfir fyrstu vistun annars flipa.
-  Án grunns tekur aðeins teljari (XP, fjöldi svara) það hærra af tvennu; lækkað dagsmarkmið eða lækkað þrep
-  helst lækkað.
+  Án grunns tekur aðeins það sem telst (XP, fjöldi svara, dagar, merki, talningar eftir tegund, hnút, villu og
+  orði, upprifjunarröðin) það hærra af tvennu; lækkað dagsmarkmið eða lækkað þrep helst lækkað.
+  Vistun sem er enn á leiðinni (t.d. þegar síðan er endurhlaðin strax eftir svar) er ekki tvítalin þótt hún
+  komist til skila eftir að nýja síðan hefur spurt þjóninn.
+  Síða sem er nýrri en þjónninn (eftir að þjónn var færður aftur um útgáfu) fær 503 og geymir svörin; þjónninn
+  vistar ekki nýrri framvindu á eldra sniði.
 - **Endurstilling umsjónarmanns stendur.** Útgáfunúmer framvindunnar heldur áfram eftir endurstillingu, og
   vistun opinnar síðu eða afrit í tæki sem byggir á útgáfu frá því fyrir endurstillingu er hafnað, líka eftir
   að ný framvinda hefur verið vistuð; framvindan kemur ekki aftur. Endurstillingin geymir ekki lista yfir
-  vistanir nemandans.
+  vistanir nemandans, og framvinda sem var í vafranum frá því fyrir aðganginn er ekki sett aftur á þjóninn
+  eftir endurstillingu. Útrunnin afrit í vafranum (30 dagar) hverfa þegar forritið er opnað, hvaða aðgangi sem
+  þau tilheyra.
   `keepalive` er aðeins notað undir 48 KB í bætum (íslenskur stafur er tvö bæti).
 - **Það sem er ekki rof er ekki reynt aftur og aftur.** Útrunnin innskráning fer á innskráningarsíðuna á
   öruggu augnabliki (afritið bíður og sameinast eftir innskráningu); aðgangur sem er horfinn tekur afritið

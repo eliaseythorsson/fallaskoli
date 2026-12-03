@@ -23,7 +23,8 @@ import os from "node:os";
 import path from "node:path";
 import { createApp } from "../server/server.mjs";
 import { createLog } from "../server/log.mjs";
-import { createServer, serverDriver, recoverUnsaved, recoverAll, ownWrite, asksFor, KEEPALIVE_MAX } from "../src/js/core/server.js";
+import { createServer, serverDriver, recoverUnsaved, recoverAll, ownWrite, asksFor, liftLocalState, COUNTED, FOLLOWS, KEEPALIVE_MAX } from "../src/js/core/server.js";
+import { SLICES } from "../src/js/core/slices.js";
 import { createStore } from "../src/js/storage/index.js";
 import { createUnsaved, unsavedKey, EXPIRE_MS } from "../src/js/storage/unsaved.js";
 import { createQuietLine, QUIET_AFTER } from "../src/js/ui/saving.js";
@@ -72,8 +73,9 @@ function manualClock() {
     the 409 of a stale write and the 426 of an older state format — and a
     switch that makes every request fail the way a fetch to a restarting
     server does (a TypeError with no status). */
-function fakeServer(initial, { format = STATE_VERSION } = {}) {
-  let state = copy(initial), rev = 1, w = [];
+function fakeServer(initial, { format = STATE_VERSION, reset = null } = {}) {
+  /* `initial` null: nothing stored — after a reset at revision `reset`, if given. */
+  let state = copy(initial), rev = initial ? 1 : reset ?? 0, w = [];
   const puts = [];
   const self = {
     down: false,
@@ -89,14 +91,18 @@ function fakeServer(initial, { format = STATE_VERSION } = {}) {
     /* Only the revisions asked about are named, as the server does. */
     async getStateRec(id, ask = []) {
       if (self.down) throw new TypeError("fetch failed");
-      return { state: copy(state), rev, format: state.v, writes: w.filter((x) => ask.includes(x.rev)) };
+      if (!state) return reset == null ? null : { state: null, rev: null, reset, writes: w.filter((x) => ask.includes(x.rev)) };
+      return { state: copy(state), rev, format: state.v, writes: w.filter((x) => ask.includes(x.rev)), ...(reset == null ? {} : { reset }) };
     },
     async putState(id, next, ifMatch, wid = null) {
       if (self.down) throw new TypeError("fetch failed");
       puts.push({ ifMatch, v: next.v, wid });
       if (self.status) throw Object.assign(new Error(String(self.status)), { status: self.status, data: { error: "x" } });
-      if ((next.v ?? 0) < (state.v ?? 0))
+      if (state && (next.v ?? 0) < (state.v ?? 0))
         throw Object.assign(new Error("426"), { status: 426, data: { stateVersion: state.v } });
+      if (!state && typeof ifMatch === "number")
+        throw Object.assign(new Error("409"), { status: 409, data: { rev, reset } });
+      if (ifMatch === "*" && !state) ifMatch = rev;
       if (ifMatch != null && ifMatch !== rev)
         throw Object.assign(new Error("409"), { status: 409, data: { state: copy(state), rev },
           writes: w.filter((x) => ifMatch != null && x.rev === ifMatch + 1) });
@@ -155,7 +161,9 @@ async function reopen(storage, server, { locks = fakeLocks(), tab = "page" + ++p
     { writes: rec ? rec.writes : [], reset: rec ? rec.reset : null });
   u.adopt(r.used);
   const d = serverDriver(server, { unsaved: u, normalize: migrate });
-  if (rec) d.prime(rec.state, rec.rev);
+  if (rec) d.prime(rec.state, rec.rev, rec.reset);
+  /* Writes of the copies the server has not yet moved past: they may still land. */
+  d.carry(r.open);
   if (copies.length) d.keep("u1", migrate(r.state));
   return { u, d, copies, ...r };
 }
@@ -866,8 +874,11 @@ test("the version rule does not touch two devices on the same build: still 409 w
   const stale = await call("PUT", `/state/${user.id}`, answer(start()), { "If-Match": `"${rev}"` });
   assert.equal(stale.status, 409);
   assert.ok((await stale.json()).state, "the 409 lost its state: a device could not merge");
-  /* A newer page over this state: accepted. */
-  const newer = await call("PUT", `/state/${user.id}`, { ...start(), v: STATE_VERSION + 1 });
+  /* A newer page over an older stored state: accepted. (A page newer than
+     the server itself is not: 503, tested below.) */
+  const held = await app.store.stateRec(user.id);
+  await app.store.putState(user.id, { ...held.state, v: STATE_VERSION - 1 }, { expectRev: held.rev });
+  const newer = await call("PUT", `/state/${user.id}`, { ...start(), v: STATE_VERSION });
   assert.equal(newer.status, 200);
 });
 
@@ -1285,4 +1296,161 @@ test("a newer page's copy in this tab: the closed tab's copy taken in is dropped
   /* The newer page's copy is still on the device, for a page that can read it. */
   assert.ok(storage.keys().some((k) => JSON.parse(storage.getItem(k)).state.v === STATE_VERSION + 1),
     "the newer page's copy was lost");
+});
+
+/* ==================== fourth review of #197 ==================== */
+
+test("answer, then reload within the save delay: the old page's write lands late and is not counted twice (L1)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const locks = fakeLocks(); locks.open("t1");
+  const d = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks }), normalize: migrate });
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock });
+  const S = await d.get("u1");
+  answer(S); store.save("u1", S);
+  /* pagehide: the copy, then the keepalive write, which is slow. */
+  const orig = server.putState; let held = null;
+  server.putState = async (...a) => { held = a; return new Promise(() => {}); };
+  store.stash(); store.flush();
+  await flushMicrotasks();
+  server.putState = orig;
+  locks.close("t1");
+  const p = await reopen(storage, server, { locks, tab: "t1" });
+  assert.equal(p.state.xp, 110);
+  await orig(...held);                       // the old page's write lands now
+  const st = createStore(p.d, { key: (id) => id, retry: true, timers: clock });
+  await st.save("u1", migrate(p.state), { immediate: true });
+  await clock.advance(60000);
+  assert.equal(server.held.xp, 110, "the answer was counted twice");
+  assert.equal(server.held.totalAnswers, start().totalAnswers + 1);
+});
+
+test("an open page whose failed write lands after it asked: not counted twice (L1b)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const d = serverDriver(server);
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock });
+  const S = await d.get("u1");
+  const orig = server.putState; let held = null, n = 0;
+  server.putState = async (...a) => {
+    n++;
+    if (n === 1) { held = a; throw new TypeError("network changed"); }
+    if (n === 2) await orig(...held);
+    return orig(...a);
+  };
+  answer(S); await store.save("u1", S, { immediate: true });
+  await clock.advance(60000);
+  assert.equal(server.held.xp, 110, "the answer was counted twice");
+});
+
+test("a 409 names the write that took the revision; the client reads it (S3)", async () => {
+  const { user, call } = await pupil("s3pupil");
+  const rev = Number((await call("PUT", `/state/${user.id}`, start())).headers.get("x-state-rev"));
+  await call("PUT", `/state/${user.id}`, answer(start()), { "If-Match": `"${rev}"`, "X-Write-Id": "latewrite1" });
+  const via = (u, o) => call(o.method, u.replace(base, ""), o.body ? JSON.parse(o.body) : undefined, o.headers || {});
+  const c = createServer(base, { fetchImpl: via });
+  const e = await c.putState(user.id, answer(start()), rev, "secondwr1").catch((x) => x);
+  assert.equal(e.status, 409);
+  assert.deepEqual(e.writes, [{ rev: rev + 1, id: "latewrite1" }]);
+});
+
+test("every slice says what it does without a base, and no counted slice falls below the server's", () => {
+  for (const s of SLICES)
+    assert.equal(Number(COUNTED.includes(s.key)) + Number(FOLLOWS.includes(s.key)), 1,
+      `core/server.js: put the slice "${s.key}" in exactly one of COUNTED and FOLLOWS`);
+  const R = migrate(fullProgress());
+  /* An older copy of the same history: every count halved. */
+  const halve = (x, k) => (typeof x === "number" ? (k === "v" || k === "at" || x > 1e9 ? x : Math.floor(x / 2))
+    : Array.isArray(x) ? x.map((y) => halve(y)) : x && typeof x === "object"
+      ? Object.fromEntries(Object.entries(x).map(([kk, v]) => [kk, halve(v, kk)])) : x);
+  const L = migrate(halve(copy(R)));
+  const out = recoverUnsaved({ state: L, base: null, rev: 3, wid: "abcdefgh" }, R, 3, { writes: [] }).state;
+  const sum = (x) => (typeof x === "number" ? x : Array.isArray(x) ? x.reduce((a, v) => a + sum(v), 0)
+    : x && typeof x === "object" ? Object.entries(x).reduce((a, [k, v]) =>
+      a + (k === "at" || (typeof v === "number" && v > 1e9) ? 0 : sum(v)), 0) : 0);
+  for (const k of COUNTED) assert.ok(sum(out[k]) >= sum(R[k]), `${k}: ${sum(R[k])} on the server, ${sum(out[k])} recovered`);
+  /* …and none doubled: the same copy on both sides is the same state. */
+  const same = recoverUnsaved({ state: R, base: null, rev: 3, wid: "abcdefgh" }, R, 3, { writes: [] }).state;
+  for (const k of COUNTED) assert.deepEqual(same[k], R[k], k + " doubled");
+});
+
+test("a lost first write (If-None-Match) is asked about: the first revision after the reset", async () => {
+  const server = fakeServer(null, { reset: 5 });
+  const storage = memoryStorage();
+  const d = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  assert.equal(await d.get("u1"), null);
+  /* The first write lands, its answer is lost. */
+  server.loseAnswer = true;
+  const A = answer(migrate({}));
+  assert.equal(await d.set("u1", A), false);
+  server.loseAnswer = false;
+  assert.equal(server.puts[0].ifMatch, "*");
+  d.keep("u1", A);
+  const k = createUnsaved(storage, { tab: "t1", locks: null }).load("u1");
+  assert.deepEqual(asksFor([k]), [6]);
+  const now = await server.getStateRec("u1", asksFor([k]));
+  assert.equal(recoverUnsaved(k, now.state, now.rev, { writes: now.writes, reset: 5 }).state.xp, 10,
+    "the first write was counted twice");
+  /* The open page, too. */
+  assert.equal(await d.set("u1", A), true);
+  assert.equal(server.held.xp, 10);
+});
+
+test("after a reset, old progress kept in the browser before the account is not lifted again (S1)", async () => {
+  const { user, call } = await pupil("s1pupil");
+  const admin = await pupil("s1admin");
+  await app.store.updateUsers((users) => { users.find((x) => x.id === admin.user.id).role = "admin"; return users; });
+  await call("PUT", `/state/${user.id}`, { ...start(), xp: 900 });
+  assert.equal((await admin.call("DELETE", `/state/${user.id}`)).status, 204);
+  const via = (u, o) => call(o.method, u.replace(base, ""), o.body ? JSON.parse(o.body) : undefined, o.headers || {});
+  const c = createServer(base, { fetchImpl: via });
+  const r = await liftLocalState(c, user.id, { ...start(), xp: 700 });
+  assert.equal(r.lifted, false);
+  assert.equal(r.state, null);
+  assert.equal(typeof r.reset, "number");
+  assert.equal(await app.store.state(user.id), null, "the old progress came back with the reset");
+});
+
+test("a copy kept while the account had no state is dropped after a reset, unless kept since it (R1)", () => {
+  const before = { state: answer(start()), base: null, rev: null, wid: "abcdefgh" };
+  assert.equal(recoverUnsaved(before, null, null, { writes: [], reset: 5 }).from, "reset");
+  assert.equal(recoverUnsaved({ ...before, fresh: 2 }, { ...start(), xp: 30 }, 7, { writes: [], reset: 5 }).from, "reset");
+  const since = { ...before, fresh: 5 };
+  assert.equal(recoverUnsaved(since, null, null, { writes: [], reset: 5 }).state.xp, 110);
+});
+
+test("a state newer than the server's own format is refused with 503, and nothing is stored (S2)", async () => {
+  const { user, call } = await pupil("s2pupil");
+  const s = start(); s.v = STATE_VERSION + 1; s.futureSlice = { important: 42 };
+  const r = await call("PUT", `/state/${user.id}`, s);
+  assert.equal(r.status, 503);
+  assert.equal(await app.store.state(user.id), null);
+  /* The page keeps its copy and tries again later: an outage, not a refusal. */
+  const fetchImpl = async () => ({ status: 503, ok: false, headers: { get: () => null }, json: async () => ({ error: "x" }) });
+  const d = serverDriver(createServer("", { fetchImpl }));
+  d.prime(start(), 1);
+  assert.equal(await d.set("u1", s), false);
+});
+
+test("the server forgets writes older than 30 days when it loads them, not only at the next write", async () => {
+  const { createStore: diskStore } = await import("../server/store.mjs");
+  const d = await fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-w2-"));
+  const st = diskStore(d); await st.init();
+  await st.putState("u1", { v: 1, xp: 1 }, { writeId: "gamalt01" });
+  const raw = JSON.parse(await fs.readFile(path.join(d, "states", "u1.json"), "utf8"));
+  raw.w = raw.w.map((x) => ({ ...x, t: Date.now() - 31 * 86400000 }));
+  await fs.writeFile(path.join(d, "states", "u1.json"), JSON.stringify(raw));
+  st.forget();
+  assert.deepEqual((await st.stateRec("u1")).w, []);
+  await fs.rm(d, { recursive: true, force: true });
+});
+
+test("expired copies of any account are removed when the program opens, also of an account nobody logs in to", () => {
+  const storage = memoryStorage();
+  let now = 1_000_000_000_000;
+  storage.setItem(unsavedKey("gone", "t9"), JSON.stringify({ state: start(), at: now - EXPIRE_MS - 1 }));
+  storage.setItem(unsavedKey("u1", "t8"), JSON.stringify({ state: start(), at: now - 1000 }));
+  createUnsaved(storage, { tab: "t1", locks: null, now: () => now }).sweep();
+  assert.deepEqual(storage.keys(), [unsavedKey("u1", "t8")]);
 });

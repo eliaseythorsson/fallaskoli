@@ -41,7 +41,7 @@ import {
   googleConfig, googleAuthUrl, googleExchange,
 } from "./auth.mjs";
 import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch, formatOf } from "./guard.mjs";
-import { withoutOwnText, keepOwnText } from "../src/js/core/slices.js";
+import { withoutOwnText, keepOwnText, STATE_VERSION } from "../src/js/core/slices.js";
 import { privacyConfig, privacyPage, CONSENT_AGE, PRIVACY_VERSION } from "./privacy.mjs";
 import { createCalibration } from "./calibrate.mjs";
 import { createLive } from "./live.mjs";
@@ -794,6 +794,14 @@ export function createApp({
        what it does not know. Refused before anything else, with no state in
        the answer (a page from before #157 reads a body with a state as a 409
        to merge); the page fetches the new version (ui/pwa.js). */
+    /* …and a page NEWER than this server (the server was rolled back):
+       storing it in this server's format would drop what the newer page
+       knows. 503: the page keeps its answers and tries again, and a
+       roll-forward takes them. */
+    if (formatOf(body) > STATE_VERSION) {
+      log("state-refused", { sent: formatOf(body), server: STATE_VERSION });
+      return json(res, 503, { error: "Þjónninn er eldri en forritið; reynt verður aftur." }, { "Retry-After": "60" });
+    }
     if (before && formatOf(body) < formatOf(before.state)) {
       log("state-refused", { sent: formatOf(body), stored: formatOf(before.state) });
       return json(res, 426, { error: "Ný útgáfa af forritinu er til.", stateVersion: formatOf(before.state) },
@@ -815,7 +823,11 @@ export function createApp({
       return json(res, 409, {
         error: "Framvindan breyttist í öðru tæki.", rev: out.rev,
         state: u.id === id ? out.state : withoutOwnText(out.state),
-      }, { ...revHeaders(out.rev, out.state), ...(m ? await writesHeader(id, [Number(m[1]) + 1]) : {}) });
+      }, { ...revHeaders(out.rev, out.state),
+        /* A first write (If-None-Match) could only have taken the first
+           revision after the last reset. */
+        ...(m ? await writesHeader(id, [Number(m[1]) + 1])
+          : fresh ? await writesHeader(id, [((await store.resetOf(id)) ?? 0) + 1]) : {}) });
     }
 
     /* PLAUSIBILITY last, and only for the child's own writes. The state is
