@@ -401,7 +401,7 @@ const noiseEnvelope = (data) => ({ fallaskoli: "afrit", v: 1, at: new Date().toI
   tag: crypto.randomBytes(16).toString("base64"), data: data.toString("base64") });
 
 test("check: ciphertext that happens to start like JSON or text is still a backup; every one of 10,000 passes", () => {
-  for (const start of ["{", "[", "\"", " {", "\t[", "\r\n\"", " {", " ", "\n"]) {
+  for (const start of ["{", "[", "\"", " {", "\t[", "\r\n\"", "\u00a0{", " ", "\n"]) {
     const data = Buffer.concat([Buffer.from(start, "latin1"), crypto.randomBytes(200)]);
     assert.doesNotThrow(() => checkEnvelope(JSON.stringify(noiseEnvelope(data))), JSON.stringify(start));
   }
@@ -422,6 +422,12 @@ test("check: plain text is refused however it starts, Icelandic letters included
     /* Something plain first, noise after it: a plain start of 64 bytes alone gives it away. */
     Buffer.concat([Buffer.from('{"users":[{"username":"sigga-prufunemandi","nick":"Sigga","hash":"scrypt$x"}],'), crypto.randomBytes(400)]),
     Buffer.concat([Buffer.from("  sigga-prufunemandi Þóra Ýr Ásgeirsdóttir scrypt$16384$8$1$prufusalt$x"), crypto.randomBytes(400)]),
+    /* Encrypted at the start, plain later: any plain stretch of 384 bytes is found, wherever it is. */
+    ...[0, 1, 127, 300, 4096].map((noise) => Buffer.concat([crypto.randomBytes(noise),
+      Buffer.from(JSON.stringify({ users: [{ username: "sigga-prufunemandi", nick: "Þóra Ýr Ásgeirsdóttir",
+        hash: "scrypt$16384$8$1$prufusalt$PRUFUHASH" }], states: { "u-1": { xp: 424242, words: ["hestur", "kýr", "þúfa"] } } }).repeat(3)
+        .slice(0, 384)),
+      crypto.randomBytes(noise % 256)])),
   ];
   for (const data of plain)
     assert.throws(() => checkEnvelope(JSON.stringify(noiseEnvelope(data))), /not encrypted/, data.subarray(0, 20).toString());
