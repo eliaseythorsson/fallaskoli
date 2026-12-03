@@ -693,7 +693,7 @@ test("#151: the pointers on the first question of the first Lota dagsins, in ord
   assert.match(TEXT.steps.flag.title, /🚩/);
   /* What a hint costs, as the verdict says it — but without "XP", which
      the first run never names (the test above). */
-  assert.match(TEXT.steps.hint.body, /helmingi færri stig/);
+  assert.match(TEXT.steps.hint.body, /helmingi minna/);
   assert.match(TEXT.steps.hint.body, /ekki sem villa/);
   /* The last pointer sends the pupil on to the summary. */
   assert.match(TEXT.steps.explain.body, /samantekt/);

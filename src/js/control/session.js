@@ -352,6 +352,13 @@ export function sessionControl() {
         if (empty) this.runNotice = "Engin spurning fannst í þessu efni með þeim stillingum sem eru á. " +
           "Kveiktu á fleiri tegundum spurninga eða þyngdarstigum undir Stillingar.";
         this.next();
+        /* #151: badges put into it from outside (the first run's, ui/tour.js
+           `runOver` and `end`) are in the cabinet already; with no summary
+           to show them, their windows open now. */
+        if (r.badges.length) {
+          const { show, quiet } = badgeWindows(r.badges, this.badgeStats);
+          if (show.length) queueBadges(show, () => document.querySelector("#todaystart, #runstart")?.focus(), quiet);
+        }
         return;
       }
       const report = RUN.reportOf(r, this.S, TASKS);

@@ -500,12 +500,12 @@ síðasti getur beðið í nokkrar sekúndur. Er þetta eðlilegt fyrir 13–15 
 
 Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`example`, `lesson`, `hint`,
 `flag`, `explain`), sem nýr nemandi les á fyrstu spurningu fyrstu Lotu dagsins:
-*Svona er hún leyst* („Þegar þú hittir nýja tegund spurningar kemur fyrst dæmi
+*Sýnidæmi* („Þegar þú rekst á nýja tegund spurningar kemur fyrst dæmi
 sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir
 neðan.“), *📖 Lesefni* („Þessi hnappur opnar síðuna í Lesefni sem útskýrir
 regluna á bak við spurninguna. Lotan bíður á meðan þú lest.“), *Vísbending*
-(„Ef þú stendur á gati geturðu beðið um vísbendingu. Þá færðu helmingi færri
-stig fyrir svarið, en það telst ekki sem villa.“), *🚩 Tilkynna villu* („Ef
+(„Ef þú stendur á gati geturðu beðið um vísbendingu. Þá fær svarið helmingi
+minna, en vísbendingin telst ekki sem villa.“), *🚩 Tilkynna villu* („Ef
 eitthvað er rangt í spurningunni eða setningin hljómar undarlega geturðu látið
 vita með fánanum. Þá getum við lagað það.“) og *Skýringin* („Hér sérðu hvort
 svarið var rétt og af hverju. Lestu skýringuna, líka þegar þú svarar rétt. Svo

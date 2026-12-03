@@ -129,7 +129,10 @@ async function clickHandle(page, h, what) {
   const at = await h.evaluate((el) => {
     if (!el) return null;
     el.scrollIntoView({ block: "center", inline: "center" });
-    const r = el.getBoundingClientRect();
+    /* An inline element that wraps (a sentence to pick) has its box's middle
+       between its lines, on nothing: its first line's middle is on it. */
+    const rs = el.getClientRects();
+    const r = rs.length ? rs[0] : el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return null;
     /* What is really under that point? A click that would land on something
        else (a board lying over the button) is the bug this test is for. */
@@ -429,9 +432,13 @@ async function questionPointerOK(page, vp, id) {
   /* Only where there is room for both: a wide part in a low window (a
      phone on its side) leaves the board no side to stand on, and it then
      stands at the bottom of the window, over part of it. */
-  const room = m.T.h + m.P.h + 40 <= m.vh || m.T.w + m.P.w + 40 <= m.vw;
+  const shownH = cut(m.T.b, 0, m.vh) - cut(m.T.t, 0, m.vh);
+  const room = shownH + m.P.h + 40 <= m.vh || m.T.w + m.P.w + 40 <= m.vw;
   if (room) {
-    const overlap = !(m.P.r <= m.T.l || m.P.l >= m.T.r || m.P.b <= m.T.t || m.P.t >= m.T.b);
+    /* Against the part of the element on the screen: a tall one runs on
+       under the window's edge. */
+    const top = cut(m.T.t, 0, m.vh), bottom = cut(m.T.b, 0, m.vh);
+    const overlap = !(m.P.r <= m.T.l || m.P.l >= m.T.r || m.P.b <= top || m.P.t >= bottom);
     ok(!overlap, `${W}: its board lies over the element it points at`);
   }
   ok(m.eyebrow === "Fyrsta spurningin", `${W}: the board says "${m.eyebrow}"`);
@@ -800,6 +807,58 @@ for (const how of ["click", "esc", "explain"]) {
     await ready(page);
     await sleep(300);
     ok(await page.$("#tour") === null, `${W}: it came back after a reload`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* ============ 2c. left before the first answer, and a reload mid-session ===== */
+
+/* The session left with its × before its first answer has no summary: the
+   badges the first run held open at once (control/session.js `endRun`) —
+   whether the pupil was answering ("answer") or had skipped the intro on a
+   pointer ("skip"). And a reload in the middle of the session does not
+   start the first run over ("reload"). */
+for (const how of ["answer", "skip", "reload"]) {
+  const vp = PHONE;
+  const W = `[${vp.name}] the first Lota dagsins (${how})`;
+  const { ctx, page } = await pupil(vp);
+  try {
+    await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+    await sleep(300);
+    /* One answer in the round, so that something is won and held. */
+    await toResult(page);
+    await click(page, "#tour-go");
+    for (const id of LOCAL_STEPS) { await waitStep(page, id); await click(page, "#tour-next"); }
+    await page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip"), { timeout: 8000 });
+    if (how === "skip") await click(page, "#tour [data-skip]");
+    else while (await page.$("#tour .tourtip")) { await click(page, "#tour-next"); await sleep(150); }
+    await sleep(200);
+    const before = await page.evaluate(() => ({ held: Object.keys(window.FALLASKOLI.S.badges).length,
+      active: window.FALLASKOLI.tour.active(), i: window.FALLASKOLI.run && window.FALLASKOLI.run.i }));
+    ok(before.i === 0, `${W}: not at the first question`);
+    if (how === "reload") {
+      ok(before.active, `${W}: the first run is not going on in the session`);
+      await page.evaluate(() => window.FALLASKOLI.save(true));
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await ready(page);
+      await sleep(400);
+      const a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour && window.FALLASKOLI.S.tour.st,
+        active: window.FALLASKOLI.tour.active(), tour: !!document.getElementById("tour") }));
+      ok(a.rec === "done" && !a.active && !a.tour, `${W}: a reload in the session started the first run again: ${JSON.stringify(a)}`);
+    } else {
+      ok(before.held > 0, `${W}: nothing was won in the first run, so this tests nothing`);
+      await click(page, "#runstop");
+      await page.waitForSelector("#runquit-yes", { timeout: 4000 });
+      await click(page, "#runquit-yes");
+      await page.waitForSelector(".scrim", { timeout: 4000 }).catch(() => {});
+      const a = await page.evaluate(() => ({ run: !!window.FALLASKOLI.run, active: window.FALLASKOLI.tour.active(),
+        scrim: !!document.querySelector(".scrim"), rec: window.FALLASKOLI.S.tour && window.FALLASKOLI.S.tour.st }));
+      ok(!a.run && !a.active, `${W}: the session or the first run is still going on after ×: ${JSON.stringify(a)}`);
+      ok(a.rec === (how === "skip" ? "skipped" : "done"), `${W}: the record says ${a.rec}`);
+      ok(a.scrim, `${W}: the badges the first run held were never shown`);
+    }
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
   }

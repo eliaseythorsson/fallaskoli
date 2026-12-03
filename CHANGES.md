@@ -8,7 +8,7 @@
   📖-hnappinn í Lesefni, Vísbendingu og 🚩-fánann. Hluta sem spurningin hefur ekki er sleppt. Þegar
   nemandinn hefur svarað bendir einn bendill enn á skýringuna undir svarinu.
 - **Lotan er spiluð til enda.** Kynningunni lýkur með samantekt lotunnar. Merki sem unnust á meðan bíða
-  þangað til og birtast með samantektinni, eins og áður. Kynningin er skráð lokið um leið og lotan
+  þangað til og birtast með samantektinni, eins og áður. Kynningin er skráð sem lokin um leið og lotan
   byrjar, svo að hún byrjar ekki upp á nýtt ef síðan er endurhlaðin í miðri lotu.
 - „Sleppa kynningunni“ og Escape virka á öllum nýju bendlunum og ljúka kynningunni fyrir fullt og allt;
   lotan sem nemandinn byrjaði á heldur áfram. „Ekki núna“ á bendlinum við línu lotunnar er óbreytt.

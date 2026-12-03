@@ -165,8 +165,8 @@ export const TEXT = {
     /* #151: on the first question of that Lota dagsins (core/placement.js
        QUESTION_STEPS), each named as the question names it. */
     example: {
-      title: "Svona er hún leyst",
-      body: "Þegar þú hittir nýja tegund spurningar kemur fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan.",
+      title: "Sýnidæmi",
+      body: "Þegar þú rekst á nýja tegund spurningar kemur fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan.",
     },
     lesson: {
       title: "📖 Lesefni",
@@ -174,7 +174,7 @@ export const TEXT = {
     },
     hint: {
       title: "Vísbending",
-      body: "Ef þú stendur á gati geturðu beðið um vísbendingu. Þá færðu helmingi færri stig fyrir svarið, en það telst ekki sem villa.",
+      body: "Ef þú stendur á gati geturðu beðið um vísbendingu. Þá fær svarið helmingi minna, en vísbendingin telst ekki sem villa.",
     },
     flag: {
       title: "🚩 Tilkynna villu",
@@ -833,9 +833,9 @@ export function createTour(app) {
   }
 
   /** control/session.js `endRun`: the session the intro went on in is over.
-      What waited goes to its summary, which celebrates it with the rest
-      (item 61) — or, for a session left before its first answer, which has
-      no summary, opens now. */
+      What waited goes into its badges: celebrated with the summary (item
+      61), or — a session left before its first answer has no summary —
+      opened at once by `endRun`. */
   function runOver(r) {
     if (!IN_SESSION.includes(T.phase) || !sameRun(r)) return;
     const held = T.held;
@@ -843,15 +843,7 @@ export function createTour(app) {
     setBadgeGate(null);
     T = fresh();
     STEPS = stepsFor(app, T);
-    if (!held.length) return;
-    if (r.i) {
-      for (const b of held) if (!r.badges.some((x) => x.id === b.id)) r.badges.push(b);
-      return;
-    }
-    queueMicrotask(() => {
-      const { show, quiet } = badgeWindows(held, app.badgeStats);
-      if (show.length) queueBadges(show, null, quiet);
-    });
+    for (const b of held) if (!r.badges.some((x) => x.id === b.id)) r.badges.push(b);
   }
 
   /** Is this the session the intro goes on in? Not by identity: the session
