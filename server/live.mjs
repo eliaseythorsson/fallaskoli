@@ -1,4 +1,4 @@
-/* A live class round (critique item 64), on the server.
+/* A live class round, on the server.
  *
  * The rules — the questions, the score, the error tally, what each screen is
  * sent — are in src/js/core/live.js, shared with the browser. This file holds

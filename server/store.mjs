@@ -1,10 +1,10 @@
 // @ts-check
 /* The server's storage — ordinary JSON files on disk.
  *
- * Why not a database: the owner does not write code and should not have to
- * install Postgres, maintain it and back it up so that a few families can
- * practise Icelandic. Files in one folder can be backed up by copying the
- * folder, and that is a backup plan he can actually carry out.
+ * Why not a database: whoever runs the server should not have to install
+ * Postgres, maintain it and back it up so that a few families can practise
+ * Icelandic. Files in one folder can be backed up by copying the folder, and
+ * that is a backup plan anyone can actually carry out.
  *
  * When that stops being enough (well past a hundred users), THIS file is the
  * one to replace and no other — everything the server does with data passes
@@ -146,7 +146,7 @@ export function createStore(root) {
     calibration: path.join(root, "calibration.json"),
     calibrationQuota: path.join(root, "calibration-quota.json"),
     samples: path.join(root, "samples.json"),
-    writing: path.join(root, "writing.json"),       // item 46, server/writing.mjs
+    writing: path.join(root, "writing.json"),       // server/writing.mjs
   };
 
   /* One queue for every write. Node is single-threaded, but `await` gives other
@@ -477,21 +477,21 @@ export function createStore(root) {
     reports: () => reportsFile.read(),
     updateReports: (fn) => reportsFile.update(fn),
 
-    /* ---------- assignments (v6.13, core/assignment.js) ----------
+    /* ---------- assignments (core/assignment.js) ----------
      * Homework a teacher set for a group, with each pupil's result in it as
      * numbers. Pruned on every read and write (`prune`), so an assignment
      * is gone 30 days after its deadline without a job to run. */
     assignments: () => assignmentsFile.read(),
     updateAssignments: (fn) => assignmentsFile.update(fn),
 
-    /* ---------- team duels (v6.13, item 67; core/teamduel.js) ----------
+    /* ---------- team duels (core/teamduel.js) ----------
      * One class against another, or two halves of one: the teams (user
      * ids), each pupil's key and each pupil's result as numbers. Pruned on
      * every read and write, as duels are. */
     teamDuels: () => teamDuelsFile.read(),
     updateTeamDuels: (fn) => teamDuelsFile.update(fn),
 
-    /* ---------- calibration and the answer sample (v6.13, server/calibrate.mjs) ----------
+    /* ---------- calibration and the answer sample (server/calibrate.mjs) ----------
      * Three files, and the difference between them is the point:
      *
      *   calibration.json        ANONYMOUS. Counts of right and wrong answers
@@ -516,7 +516,7 @@ export function createStore(root) {
     samples: () => samplesFile.read(),
     updateSamples: (fn) => samplesFile.update(fn),
 
-    /* ---------- kept texts (v6.13, item 46; server/writing.mjs) ----------
+    /* ---------- kept texts (server/writing.mjs) ----------
      * What a pupil WROTE, kept only for a group whose teacher switched
      * keeping on: the pupil's id, the group, the week, the topic and the
      * text. Pruned by age and count on every read and write; a group's
@@ -594,7 +594,7 @@ export function createStore(root) {
         if (!q.by || !(uid in q.by)) return null;
         delete q.by[uid]; return q;
       });
-      /* Kept texts (item 46): everything they wrote goes. */
+      /* Kept texts: everything they wrote goes. */
       await this.updateWriting((list) => {
         const rest = (list || []).filter((x) => x.user !== uid);
         return rest.length !== (list || []).length ? rest : null;

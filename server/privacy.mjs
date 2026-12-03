@@ -44,7 +44,7 @@ export const CONSENT_AGE = 16;
 /** How long an assignment and its results are kept after its deadline: the
     same number core/assignment.js prunes by, so the notice cannot drift. */
 const ASSIGN_KEEP_DAYS = ASSIGN.keepDays;
-/* v6.13 (items 64, 67): a live round is forgotten this many minutes after
+/* A live round is forgotten this many minutes after
    it ends; a team duel is erased this many days after it is over. */
 const LIVE_KEEP_MIN = Math.round(LIVE.keepMs / 60000);
 const TEAM_KEEP_DAYS = TEAM.keepDays;
@@ -77,22 +77,22 @@ export function privacyConfig(env = process.env) {
 }
 
 
-/* The version of the notice. v6.12 shipped "2026-11-11"; v6.13 changes it
-   ONCE, to "2026-11-16", for everything v6.13 adds that a family must be told
+/* The version of the notice. The first was "2026-11-11"; "2026-11-16"
+   covers everything added since that a family must be told
    (docs/PRIVACY.md §3 lists it):
      - the group's teacher or guardian sees the error patterns, assignment and
-       team-duel results and one pupil's skill map (items 37, 65, 67, 83; §1a,
+       team-duel results and one pupil's skill map (§1a,
        §1d) — never when or how long a pupil practises;
      - right and wrong answers are counted anonymously to set the difficulty,
        and a teacher may switch on an anonymous sample of wrong word forms
-       (items 17, 38; §1b); a duel's answers are graded on the server and not
-       stored (items 62, 63, 66);
-     - a weekly class goal: one total the whole group sees (item 59; §1c);
-     - a live round on the projector, which keeps nothing (item 64; §1d);
-     - Icelandic as a second language, one yes/no (item 45; §1e), and Ritun
+       (§1b); a duel's answers are graded on the server and not
+       stored;
+     - a weekly class goal: one total the whole group sees (§1c);
+     - a live round on the projector, which keeps nothing (§1d);
+     - Icelandic as a second language, one yes/no (§1e), and Ritun
        vikunnar, the first free text a child writes that the server may
-       receive and, if the teacher keeps it, store (item 46; §1f).
-   While v6.13 was being built the date was moved for each of these on the
+       receive and, if the teacher keeps it, store (§1f).
+   While these were being built the date was moved for each of them on the
    branch; none of those versions was ever published, so they are one version.
    Change it again only for a change the families must be told of, and to the
    day of that change — never a day in the future. */
@@ -335,7 +335,7 @@ ${SECOND_LANGUAGE_NOTICE}
 </main></body></html>`;
 }
 
-/* ---------- item 45: Icelandic as a second language — a paragraph of its own ----
+/* ---------- Icelandic as a second language — a paragraph of its own ----
  * In force from notice version PRIVACY_VERSION (2026-11-16). docs/PRIVACY.md §1e says the same
  * for the person who runs the server. */
 const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
@@ -348,7 +348,7 @@ const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
 <p>Þegar setning er lesin upphátt gerir tækið þitt það sjálft. Setningin er ekki send neitt,
    og ef tækið á enga íslenska rödd er hnappurinn ekki sýndur.</p>`;
 
-/* ---------- item 46: Ritun vikunnar — what a pupil writes, a paragraph of its own ----
+/* ---------- Ritun vikunnar — what a pupil writes, a paragraph of its own ----
  * In force from notice version PRIVACY_VERSION (2026-11-16). Placed straight after the short
  * version, because it is the one exception to "what you write is not kept",
  * and a pupil should meet it early. The numbers are the ones

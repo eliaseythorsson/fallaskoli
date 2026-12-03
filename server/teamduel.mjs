@@ -1,4 +1,4 @@
-/* Team duels (critique item 67), on the server.
+/* Team duels, on the server.
  *
  * The rules are in src/js/core/teamduel.js; the questions and the grading
  * are the duel's (core/duel.js). This file holds who may do what:
