@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Skjölin segja það sem kóðinn gerir; Node 22 er lágmarkið (#174)
+- **Node 22 eða nýrra:** `package.json` fær `"engines": { "node": ">=22" }` og ný skrá, `.nvmrc`, segir 22.
+  `README.md`, `docs/BUILDING.md` og `docs/SERVER.md` segja það sama (Node 20 er komið úr stuðningi; CI og
+  gámarnir nota 22).
+- Úreltar fullyrðingar lagaðar: `docs/TYPES.md` taldi „þrettán“ einingar (þær eru fleiri; talan er tekin
+  út), útgáfudæmið í `CLAUDE.md` notaði v6.13.0, sem kom aldrei út (nú `vX.Y.Z`), `CLAUDE.md` vísar á
+  `docs/CONTENT.md` um snið efnisins, `server/greynir_worker.py` nefnir `reader-greynir.mjs` sem ræsir hann,
+  og `mac/Update website.command` vísar ekki lengur á skrá sem er ekki til þegar git vantar.
+- `docs/agents/domain.md` segir aðeins það sem á við þessa geymslu (`CONTEXT.md` og `docs/adr/`).
+- `tests/docs.test.js` grípur nú líka fjölda prófa skrifaðan „500+ tests“, og prófar sjálft mynstrið.
 ### Ritun: einn hægur texti fellir ekki lengur yfirlestur hinna sem bíða (#172)
 - GreynirCorrect-starfsmaðurinn les einn texta í einu, en allt að fjórir textar voru sendir til hans í
   einu og tími hvers taldist frá því að hann var sendur. Fjórði textinn eyddi því tímanum sínum í að bíða
