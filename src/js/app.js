@@ -19,6 +19,7 @@ import { buildLexicon } from "./core/lexicon.js";
 import { migrate, blankState, newSession, todayKey, badgeContext, settleDays,
   noteQuestion, noteLogin, effectivePolicy, cleanWeekGoal } from "./core/state.js";
 import { applyDecay } from "./core/progress.js";
+import { badgesWait } from "./core/run.js";
 import { checkBadges, checkLogin, celebrate, noteAccidents } from "./core/badges.js";
 import { collectionSummary } from "./core/collection.js";
 import { renderDrillBar } from "./ui/drill.js";
@@ -165,7 +166,7 @@ const app = {
     this.save();
     if (!won.length) return;
     this.refresh();
-    const { show, quiet } = windowsFor(won, this.badgeStats, { inSession: !!this.run });
+    const { show, quiet } = windowsFor(won, this.badgeStats, { inSession: badgesWait(this.run) });
     if (show.length) queueBadges(show, () => {}, quiet);
   },
 
@@ -327,8 +328,10 @@ const app = {
        won is already in the cabinet and in `run.badges` (`awardBadge`); the
        summary lists it and celebrates it once (`endRun`). That covers "Þrjár í
        röð" and the worked example too, which are parts of a session. The
-       v6.9 rule above still governs a rescue drill, which has no summary. */
-    if (this.run) return;
+       v6.9 rule above still governs a rescue drill, which has no summary —
+       and Endalaus lota (#147), which has none either (core/run.js
+       `badgesWait`). */
+    if (badgesWait(this.run)) return;
     /* A live round: no window over a question while the clock runs. They
        wait, as after a wrong answer, for the next one that is right. */
     if (this.liveRun) { this.sess.heldBadges = celebrate(this.sess.heldBadges, won, false).held; return; }
@@ -669,7 +672,7 @@ function judgeSocial() {
   app.save();
   if (!won.length) return;
   app.refresh();
-  const { show, quiet } = windowsFor(won, app.badgeStats, { inSession: !!app.run });
+  const { show, quiet } = windowsFor(won, app.badgeStats, { inSession: badgesWait(app.run) });
   if (show.length) queueBadges(show, () => {
     document.querySelector(
       "#task input[type=text]:not([disabled]), #task textarea:not([disabled]), #check")?.focus();

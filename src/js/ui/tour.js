@@ -40,8 +40,8 @@
         with what was won, and a card: Lota dagsins waits for tomorrow.
 
      7. Later, on whatever day: one pointer per feature the first time it
-        is relevant — Villurnar mínar, Einvígi, Orðakort, Ritun vikunnar
-        (and Endalaus lota once it exists, #147) — see section 7 (#153).
+        is relevant — Villurnar mínar, Einvígi, Orðakort, Endalaus lota
+        (#147) and Ritun vikunnar — see section 7 (#153).
 
    Every pointer and card has "Sleppa kynningunni", and Escape does the same
    (on a pointer of section 7, Escape puts that one away).
@@ -71,6 +71,7 @@ import { mapOf } from "../core/skillmap.js";
 import { overallLevel, overallRank } from "../core/progress.js";
 import { renderSettings } from "./panels.js";
 import { TODAY } from "./session.js";
+import { ENDLESS, endlessOpen } from "../core/run.js";
 import {
   placementTypes, startPlacement, placementQuestion, placementAnswer, placementDrop,
   placementResult, applyPlacement, suggestYear, shouldOfferTour, noteTour,
@@ -226,8 +227,7 @@ export const TEXT = {
       pick: "Velja efni →",
     },
     /* #153: one pointer per feature, the first time it is relevant
-       (core/placement.js POINTERS; POINTER_TEXTS below). Endalaus lota has
-       none until it exists (#147). */
+       (core/placement.js POINTERS; POINTER_TEXTS below). */
     mine: {
       title: "🎯 Villurnar mínar",
       body: "Forritið hefur fundið villumynstur hjá þér, villu sem kemur aftur og aftur. Hér getur þú æft einmitt það sem fer úrskeiðis. Spurningar um það koma líka oftar þangað til það lagast.",
@@ -239,6 +239,11 @@ export const TEXT = {
     words: {
       title: "Orðakort",
       body: "Áður en lotan byrjar kynnist þú nýju orði á Orðakorti, skref fyrir skref. Orðin sem þú ert að læra eru svo undir Merki og framvinda, í Orðasafni: Orðin mín.",
+    },
+    /* #147: when ∞ first becomes selectable in the picker. */
+    endless: {
+      title: "♾️ Endalaus lota",
+      body: `Endalaus lota er opin frá stigi ${ENDLESS.level}: veldu ∞ í stað fjölda spurninga. Þá halda spurningarnar áfram eins lengi og þú vilt. Þú hættir með × og svörin teljast eins og í hverri annarri lotu.`,
     },
     writing: {
       title: "✍️ Ritun vikunnar",
@@ -263,16 +268,17 @@ export const TEXT = {
 };
 
 /** What else the step at Merki og framvinda says, after the level (#152):
-    functions `(level) => string | null`, each a sentence of its own. Empty
-    until a feature that opens at a level exists — #147 adds Endalaus lota
-    here ("Endalaus lota … opnast á stigi 4", below level 4). */
-export const WON_MORE = [];
+    functions `(level) => string | null`, each a sentence of its own: what
+    opens at a level the pupil has not reached. */
+export const WON_MORE = [
+  /* #147: Endalaus lota (core/run.js ENDLESS), below its level. */
+  (level) => (level < ENDLESS.level
+    ? `Endalaus lota, þar sem spurningarnar halda áfram þangað til þú hættir, opnast á stigi ${ENDLESS.level}.`
+    : null),
+];
 
-/** The pointers after the intro that exist (#153): every one of
-    core/placement.js POINTERS but Endalaus lota's, which #147 adds here —
-    with its text in TEXT.steps.endless and its trigger in `pointerAt`
-    (when the pupil reaches level 4). */
-export const POINTER_TEXTS = POINTERS.filter((id) => id !== "endless");
+/** The pointers after the intro (#153): one text each, in TEXT.steps. */
+export const POINTER_TEXTS = POINTERS.slice();
 
 /* ---------- where each pointer points -------------------------------------------
 
@@ -1121,7 +1127,8 @@ export function createTour(app) {
        words    the first Orðakort is about to open before a session the
                 pupil chose (`beforeCard`): a card saying what it is and
                 where Orðin mín are, and then the Orðakort
-       endless  Endalaus lota (#147): nothing until it exists
+       endless  Endalaus lota (#147) is open: the ∞ chip in the picker,
+                once the pupil reaches its level (core/run.js ENDLESS)
        writing  the teacher has switched the check of Ritun vikunnar on for
                 the group (GET /writing): the offer in the picker
 
@@ -1155,6 +1162,11 @@ export function createTour(app) {
       view: "class",
       target: () => document.querySelector("#duelroom .duelform"),
       due: duelsOpen,
+    },
+    endless: {
+      view: "practice",
+      target: () => document.querySelector("#task .runpick .sizeb.endless:not([disabled])"),
+      due: () => endlessOpen(app.S),
     },
     writing: {
       view: "practice",

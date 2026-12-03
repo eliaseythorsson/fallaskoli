@@ -5,8 +5,10 @@
 
    A session is today's session (v6.13, item 21: the one big button), or one
    category (or all of them mixed, or the child's own error patterns) of 10,
-   15 or 20 questions; and a summary: what went right, the one thing to
-   remember, and what comes next. */
+   15 or 20 questions — or, from overall level 4, of no fixed length
+   (Endalaus lota ♾️, #147, core/run.js ENDLESS); and a summary: what went
+   right, the one thing to remember, and what comes next. Endalaus lota has
+   no summary: one line (ui/dom.js `toast`) and back to the picker. */
 
 import { SKILLS, skillName, skillById } from "../core/skills.js";
 import { skillLevel } from "../core/progress.js";
@@ -22,12 +24,24 @@ import { dueNow } from "./progress.js";
 import { dueLine } from "../core/review.js";
 import { todayLine } from "../core/today.js";
 import { STREAK_N } from "../core/streak.js";
-import { TOPIC, lastStory } from "../core/run.js";
+import { TOPIC, lastStory, ENDLESS, endlessOpen } from "../core/run.js";
+import { answersText, questionsDat } from "../core/wordknowledge.js";
 import { wholeStoryHTML } from "./storyicons.js";
 import { targetName, KIND_NAME, dueText, assignmentPolicy } from "../core/assignment.js";
 import { writingOfferHTML, wireWritingOffer } from "./writing.js";
 
 export const RUN_SIZES = [10, 15, 20];
+
+/** The ∞ chip beside the sizes (#147): open from overall level
+    ENDLESS.level; until then it says when it opens, and does nothing. */
+export function endlessChipHTML(open, pressed) {
+  return open
+    ? `<button type="button" class="sizeb endless" data-size="${ENDLESS.id}" aria-pressed="${!!pressed}"
+        title="Endalaus lota: spurningar þangað til þú hættir"><span aria-hidden="true">∞</span><span class="sr-only">Endalaus lota</span></button>`
+    : `<button type="button" class="sizeb endless locked" data-size="${ENDLESS.id}" disabled
+        title="Endalaus lota opnast á stigi ${ENDLESS.level}"><span aria-hidden="true">∞</span><span class="sr-only">Endalaus lota:</span>
+        <small>Opnast á stigi ${ENDLESS.level}</small></button>`;
+}
 
 /* Two topics that are not a skill. */
 export const MIXED = { id: TOPIC.MIXED, nm: "Blandað", ico: "🎲", ds: "Allt sem er kveikt á, í bland" };
@@ -141,7 +155,8 @@ export function renderPicker(app) {
   }
   const set = app.S.settings || {};
   let topic = list.some((t) => t.id === set.runTopic) ? set.runTopic : list[0].id;
-  let size = RUN_SIZES.includes(set.runSize) ? set.runSize : 10;
+  const endless = endlessOpen(app.S);
+  let size = RUN_SIZES.includes(set.runSize) || (endless && set.runSize === ENDLESS.id) ? set.runSize : 10;
   const act = activePatterns(app.S, 3, (p) => usable(app, [p.id]));
   const flagFor = (s) => {
     if (!s.skill) return "";
@@ -179,7 +194,8 @@ export function renderPicker(app) {
     <div class="topics" role="group" aria-label="Efni">${list.map(card).join("")}</div>
     <div class="runsize" role="group" aria-label="Fjöldi spurninga">
       <span>Spurningar:</span>${RUN_SIZES.map((n) =>
-        `<button type="button" class="sizeb" data-size="${n}" aria-pressed="${n === size}">${n}</button>`).join("")}
+        `<button type="button" class="sizeb" data-size="${n}" aria-pressed="${n === size}">${n}</button>`).join("")}${
+        endlessChipHTML(endless, size === ENDLESS.id)}
     </div>
     <div class="answer"><button type="button" class="${today ? "ghost" : "go"}" id="runstart">Byrja lotu →</button></div>
     </div>
@@ -188,7 +204,9 @@ export function renderPicker(app) {
       `<b>${esc(p.nm)}</b> <span class="faint">(${p.misses} af síðustu ${p.seen})</span>`).join(", ")}.
       Spurningar um þau koma oftar þangað til þau lagast.</p>` : ""}
     ${recent.length ? `<div class="runhist"><span class="faint">Síðustu lotur:</span> ${recent.map((r) =>
-      `<span class="runchip">${topicIco(r.topic)} ${esc(topicName(r.topic))} · ${r.j ? `${r.c}/${r.j} rétt${r.j < r.n ? ` · ${r.n} spurn.` : ""}` : `${r.n} svör`}</span>`).join("")}</div>` : ""}
+      `<span class="runchip">${topicIco(r.topic)} ${esc(topicName(r.topic))} · ${r.e
+        ? `<span aria-hidden="true">∞</span><span class="sr-only">endalaus lota,</span> ${answersText(r.n)}${r.j ? ` · ${r.c} rétt` : ""}`
+        : r.j ? `${r.c}/${r.j} rétt${r.j < r.n ? ` · ${r.n} spurn.` : ""}` : `${r.n} svör`}</span>`).join("")}</div>` : ""}
     ${app.runNotice ? `<p class="runnote warn">${esc(app.runNotice)}</p>` : ""}
   </div>`;
   app.runNotice = null;
@@ -197,16 +215,21 @@ export function renderPicker(app) {
       topic = b.dataset.topic;
       el.querySelectorAll(".topic").forEach((x) => x.setAttribute("aria-pressed", x === b));
     };
-    b.ondblclick = () => app.startChosen(topic, size);
+    b.ondblclick = () => start();
   });
-  el.querySelectorAll(".sizeb").forEach((b) => {
+  el.querySelectorAll(".sizeb:not([disabled])").forEach((b) => {
     b.onclick = () => {
-      size = +b.dataset.size;
-      el.querySelectorAll(".sizeb").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      size = b.dataset.size === ENDLESS.id ? ENDLESS.id : +b.dataset.size;
+      el.querySelectorAll(".sizeb:not([disabled])").forEach((x) => x.setAttribute("aria-pressed", x === b));
     };
   });
-  $("runstart").onclick = () => app.startChosen(topic, size,
-    topic === MINE.id ? act.map((p) => p.id) : null);
+  /* #147: ∞ starts Endalaus lota (core/run.js ENDLESS). */
+  const start = () => {
+    const focus = topic === MINE.id ? act.map((p) => p.id) : null;
+    if (size === ENDLESS.id) app.startChosen(topic, ENDLESS.block, focus, { endless: true });
+    else app.startChosen(topic, size, focus);
+  };
+  $("runstart").onclick = start;
   const go = $("todaystart");
   if (go) go.onclick = () => app.startChosen(TODAY.id, plan.n);
   el.querySelectorAll("[data-assign]").forEach((b) => {
@@ -260,6 +283,7 @@ export function renderRunBar(app) {
   const r = app.run;
   if (!r || app.drill || app.duelRun || app.liveRun) { el.innerHTML = ""; lastShown = null; return; }
   if (app.streak) { streakBar(app, el); return; }
+  if (r.endless) { endlessBar(app, el); return; }
   /* Dots for the sizes a child can pick (RUN_SIZES); a longer run (the
      browser test drives one of 100 000) gets the count alone. */
   const dots = [];
@@ -269,8 +293,7 @@ export function renderRunBar(app) {
     dots.push(`<i class="${cls}"></i>`);
   }
   const shown = Math.min(r.n, r.i + (app.cur && app.cur.inRun && !app.cur.closed ? 1 : 0)) || 1;
-  const name = r.assignment ? `${ASSIGNED.nm}: ${targetName(r.assignment.target)}`
-    : r.label || `${topicName(r.topic)}${r.focus && r.focus.length === 1 ? `: ${patternById(r.focus[0]).nm}` : ""}`;
+  const name = runName(r);
   const said = `${name}. Spurning ${shown} af ${r.n}${r.j ? `, ${r.c} rétt` : ""}.`;
   /* The dots say which were right; on a phone there is no room for twenty of
      them, so a thin bar along the bottom of the line says how far instead
@@ -283,6 +306,31 @@ export function renderRunBar(app) {
     <span class="runcount" aria-hidden="true"><b>${shown}</b>/${r.n}${r.j ? `<span class="runok"> · ${r.c} rétt</span>` : ""}</span>
     <button type="button" class="runx" id="runstop" aria-label="Hætta í lotunni" title="Hætta í lotunni">×</button>
     <i class="runprog" aria-hidden="true" style="width:${Math.round((100 * r.i) / r.n)}%"></i></div>`;
+  $("runstop").onclick = () => app.quitRun();
+  if (app.cur && app.cur !== lastShown) {
+    lastShown = app.cur;
+    if (typeof window !== "undefined" && window.scrollY > 0) window.scrollTo(0, 0);
+  }
+}
+
+/** The name of the session in its line. */
+const runName = (r) => (r.assignment ? `${ASSIGNED.nm}: ${targetName(r.assignment.target)}`
+  : r.label || `${topicName(r.topic)}${r.focus && r.focus.length === 1 ? `: ${patternById(r.focus[0]).nm}` : ""}`);
+
+/* #147: the line of Endalaus lota — answers and right answers, "34 svör ·
+   28 rétt": no dots, no "x af n" and no bar along the bottom, for there is
+   no end to measure against. The × ends it, with no summary. */
+function endlessBar(app, el) {
+  const r = app.run;
+  const name = runName(r);
+  const count = `${answersText(r.i)}${r.j ? ` · ${r.c} rétt` : ""}`;
+  const said = `${name}, endalaus lota. ${count}.`;
+  el.innerHTML = `<div class="runline endlessrun" role="status" aria-label="${esc(said)}" title="${esc(said)}">
+    <span class="sr-only">${esc(said)}</span>
+    <span class="runico" aria-hidden="true">${topicIco(r.topic)}</span>
+    <b class="runtopic" aria-hidden="true">${esc(name)} <span class="faint">∞</span></b>
+    <span class="runcount endlesscount" aria-hidden="true">${esc(count)}</span>
+    <button type="button" class="runx" id="runstop" aria-label="Hætta í lotunni" title="Hætta í lotunni">×</button></div>`;
   $("runstop").onclick = () => app.quitRun();
   if (app.cur && app.cur !== lastShown) {
     lastShown = app.cur;
@@ -308,7 +356,7 @@ function streakBar(app, el) {
   }
   const name = `Þrjár í röð: ${p.nm}`;
   const said = `${name}. ${st.intro ? "Reglan" : `Spurning ${shown} af ${st.n}`}. ` +
-    `Lotan bíður á meðan, á spurningu ${Math.min(r.n, r.i + 1)} af ${r.n}.`;
+    (r.endless ? "Lotan bíður á meðan." : `Lotan bíður á meðan, á spurningu ${Math.min(r.n, r.i + 1)} af ${r.n}.`);
   el.innerHTML = `<div class="runline streakrun" role="status" aria-label="${esc(said)}" title="${esc(said)}">
     <span class="sr-only">${esc(said)}</span>
     <span class="runico" aria-hidden="true">💪</span>
@@ -365,8 +413,9 @@ export function renderStreakIntro(app) {
 export function confirmQuit(app, onYes) {
   const r = app.run;
   const sheet = openSheet("Hætta í lotunni?", `
-    <p>${r.i ? `Þú hefur svarað ${r.i} af ${r.n}. Þú færð samantekt á því sem búið er.`
-      : "Engu hefur verið svarað enn, svo lotan fellur niður."}</p>
+    <p>${!r.i ? "Engu hefur verið svarað enn, svo lotan fellur niður."
+      : r.endless ? `Þú hefur svarað ${questionsDat(r.i)}. Svörin eru öll geymd og lotan skráð.`
+      : `Þú hefur svarað ${r.i} af ${r.n}. Þú færð samantekt á því sem búið er.`}</p>
     <div class="answer"><button type="button" class="go" id="runquit-yes">Já, hætta</button>
       <button type="button" class="ghost" id="runquit-no">Halda áfram</button></div>`);
   sheet.el.querySelector("#runquit-no").onclick = () => sheet.close();

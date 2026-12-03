@@ -570,3 +570,30 @@ export function wirePrivacyLinks() {
     }
   });
 }
+
+/* ---------- a line that comes and goes (#147) ---------------------------
+   One short line at the foot of the screen, read out by a screen reader
+   (role="status") and gone by itself after `ms`. Not a window: nothing to
+   close and nothing in the way. Endalaus lota ends with one ("34 svör ·
+   28 rétt · +240 XP"). A second line replaces the first. */
+export const TOAST_MS = 6000;
+let toastTimer = null;
+export function toast(text, ms = TOAST_MS) {
+  if (typeof document === "undefined" || !document.body || !text) return;
+  let el = document.getElementById("toast");
+  const fresh = !el;
+  if (fresh) {
+    el = document.createElement("div");
+    el.id = "toast";
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    document.body.appendChild(el);
+  }
+  /* A live region is read when its text changes, not when it appears with
+     the text already in it: a new one gets its text a moment later. */
+  const box = el;
+  if (fresh) { box.textContent = " "; setTimeout(() => { box.textContent = text; }, 60); }
+  else box.textContent = text;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastTimer = null; el.remove(); }, ms);
+}

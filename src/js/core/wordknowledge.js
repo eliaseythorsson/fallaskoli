@@ -406,6 +406,8 @@ export const percent = (x) => Math.floor(x * 100 + 1e-9);
 
 /** "1 svar", "2 svör", "21 svar". @param {number} k */
 export const answersText = (k) => `${k} ${k % 10 === 1 && k % 100 !== 11 ? "svar" : "svör"}`;
+/** "Þú hefur svarað 34 spurningum" — the number of questions in the dative. */
+export const questionsDat = (k) => `${k} ${k % 10 === 1 && k % 100 !== 11 ? "spurningu" : "spurningum"}`;
 
 /** "3 af síðustu 7 rétt". @param {number} right @param {number} of */
 export const lastRightText = (right, of) => `${right} af síðustu ${of} rétt`;

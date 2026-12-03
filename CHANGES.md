@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### Endalaus lota ♾️: lota sem heldur áfram þar til nemandinn hættir (#147)
+- **Í valinu á Æfa er ∞ fjórða stærðin**, við hlið 10 · 15 · 20, og gengur með hvaða efni sem er (flokk, Blandað,
+  Villurnar mínar). Lota dagsins og verkefni kennarans halda sinni lengd. ∞ opnast á heildarstigi 4 (Sveinn, um
+  hundrað rétt svör; miðað við hæsta stig sem náðst hefur, svo hlé læsir henni ekki aftur). Þangað til stendur
+  á hnappnum „Opnast á stigi 4“ og ekki er hægt að velja hann. Valið man ∞ eins og hinar stærðirnar.
+- **Spurningarnar halda áfram.** Blöndunarreglan og endurkoma nafnorðs úr rangri eyðufyllingu vinna í blokkum
+  af tíu, eins og lotan væri alltaf tíu spurningar: talningin byrjar upp á nýtt við tíunda hvert svar
+  (`mixWindow`, `blockSize` í `src/js/core/run.js`). Nafnorð úr rangri eyðufyllingu kemur alltaf aftur þremur
+  til fimm spurningum síðar, því lotan klárast aldrei á undan.
+- **Línan yfir lotunni** segir svör og rétt svör („34 svör · 28 rétt“): engir punktar, ekkert „x af n“, ekkert
+  „Sjá samantekt“.
+- **Merki birtast eftir spurningunni**, eftir reglunni utan lotu (v6.9: merki sem vinnst á röngu svari bíður
+  næsta rétta svars; `badgeWindows` takmarkar fjölda glugga). Regla 61 (engir gluggar inni í lotu) á ekki við
+  um þessa lotu (`badgesWait` í `src/js/core/run.js`).
+- **Þegar nemandinn hættir** (× og „Já, hætta“) kemur engin samantekt: ein lína neðst á skjánum („34 svör ·
+  28 rétt · +240 XP“, `toast` í `src/js/ui/dom.js`, lesin af skjálesara), lotan er skráð í `S.runs` með `e: 1`
+  og birtist fremst í „Síðustu lotur“ með ∞, og hún telst með í bekkjarmarkmiðinu þegar hún náði lágmarkinu
+  (10 svör). Vörnin um lotuskrána (`runsSlice.clean`) leyfir nú allt að 10.000 í talningum í stað 100.
+- Vistun er óbreytt: ein vistun á hvert svar, eins og í annarri lotu. Ný útgáfa er ekki sótt á meðan lotan er
+  í gangi (`safeMoment`), aðeins í valinu eftir að henni lýkur.
+- **Kynningin:** á *Merki og framvinda* eftir fyrstu Lotu dagsins bætist við, undir stigi 4: „Endalaus lota, þar
+  sem spurningarnar halda áfram þangað til þú hættir, opnast á stigi 4.“ (`WON_MORE`). Og ábendingin `endless`
+  (#153) birtist einu sinni, við ∞ í valinu, þegar nemandinn nær stigi 4 (`pointerAt.endless`).
+- Prófin: `tests/endless.test.js` (60 spurningar með blöndunarreglunni í hverri blokk, endurkoma seint í langri
+  lotu, skráin, bekkjarmarkmiðið, línan, merkin), `tools/browser-test.mjs` (læstur hnappur, byrjað, 25 svör,
+  hætt) og `tools/tour-test.mjs` (ábendingin og línan á Merki og framvinda).
+
 ### Þjónninn: villa 500 (ENOENT) þegar gagnamöppu var eytt undir vistun (#215)
 - Tvær keyrslur vafraprófanna fengu `PUT /state` → 500 með ENOENT úr `rename` í `writeAtomic`. Orsökin er í
   prófunum, ekki í skrifunum: `tools/server-test.mjs` tók þjóninn niður og eyddi gagnamöppunni á meðan vistun
@@ -43,6 +70,7 @@
 - **Ekkert keyrt að óþörfu.** `HEAD /calibration` hefur ekki vikulega kvörðun af stað. Google-innskráningin
   og straumar lifandi umferðar svara `HEAD` með 405 (`Allow: GET`), því að þar má leiðin ekki keyra fyrir
   það eitt að einhver gái (`docs/API.md`).
+
 ### Kynningin heldur áfram: ein ábending fyrir hvern eiginleika þegar hann á við (#153)
 - **Eftir kynninguna fær nemandinn eina stutta ábendingu um hvern eiginleika, í fyrsta sinn sem hann á við**,
   hvaða dag sem það er: *Villurnar mínar* þegar fyrsta villumynstrið er komið í valið á Æfa; *Einvígi* þegar

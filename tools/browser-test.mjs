@@ -289,6 +289,8 @@ async function dismissModals() {
 let stayAfter = false;
 /* Item 42: answer wrong and stay in the second try, not revealing. */
 let keepRetry = false;
+/* #147: leave a badge window open after the answer, to look at it. */
+let keepModals = false;
 async function answerOneNoNext(correct) {
   stayAfter = true;
   try { await answerOne(correct); } finally { stayAfter = false; }
@@ -467,11 +469,15 @@ async function answerOne(correct) {
   /* Item 61: NO badge window opens between questions, right answer or wrong.
      Whatever was won waits in the cabinet and on the summary (section 2d). */
   await new Promise((r) => setTimeout(r, 40));
-  if (await page.$(".scrim #badgeok") && await page.evaluate(() => !!window.FALLASKOLI.run))
+  /* #147: Endalaus lota opens them after the question, as outside a session
+     — but never over a wrong answer. */
+  if (await page.$(".scrim #badgeok") && await page.evaluate(() => window.FALLASKOLI.run && window.FALLASKOLI.run.endless) && !correct)
+    problems.push(`Endalaus lota: a badge window over a wrong answer (${t.type})`);
+  if (await page.$(".scrim #badgeok") && await page.evaluate(() => !!window.FALLASKOLI.run && !window.FALLASKOLI.run.endless))
     problems.push(`a badge window opened between questions (${t.type}, ${correct ? "right" : "wrong"}): ${
       await page.evaluate(() => document.querySelector(".scrim h3")?.textContent + " | run.i=" + (window.FALLASKOLI.run && window.FALLASKOLI.run.i) + " " + (window.FALLASKOLI.run && window.FALLASKOLI.run.label))}`);
 
-  await dismissModals();
+  if (!keepModals) await dismissModals();
   if (stayAfter) return;
 
   await page.evaluate(() => window.FALLASKOLI.next());
@@ -2037,6 +2043,152 @@ await page.setViewport({ width: 1100, height: 900 });
   await dismissModals();      // item 61: the session's badges are celebrated over its summary
   await tap('#task [data-next="pick"]');
   ok(await page.$("#task .runpick") !== null, "„Velja annað efni“ does not go back to the picker");
+  await startPractice(page, 5000);
+}
+
+/* ---------- Endalaus lota ♾️ (#147) ---------------------------------------
+ * Below level 4 the ∞ chip is locked and says when it opens. From level 4 it
+ * starts a session with no end: the line says answers and right answers
+ * (no dots, no "x af n"), questions keep coming past twenty, badge windows
+ * come after questions but never over a wrong answer, and the × ends it
+ * with a line instead of a summary — the session written down, back at the
+ * picker, newest among the recent sessions. Real clicks. */
+{
+  await dismissModals();
+  const saved = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    A.run = null; A.runDone = null; A.drill = null; A.drillDone = null; A.drillOffer = null;
+    const was = { xp: A.S.xp, best: A.S.bestLevel };
+    A.S.xp = 0; A.S.bestLevel = 1;
+    A.openView("practice"); A.next();
+    return was;
+  });
+  const locked = await page.evaluate(() => {
+    const b = document.querySelector('#task .runpick .sizeb[data-size="endless"]');
+    return b && { disabled: b.disabled, text: b.textContent.replace(/\s+/g, " ").trim() };
+  });
+  ok(locked && locked.disabled && /∞/.test(locked.text) && /Opnast á stigi 4/.test(locked.text),
+    "Endalaus lota: below level 4 the ∞ chip is not locked with \"Opnast á stigi 4\": " + JSON.stringify(locked));
+  await page.evaluate((was) => {
+    const A = window.FALLASKOLI;
+    A.S.xp = Math.max(was.xp, 2000); A.S.bestLevel = Math.max(was.best || 1, 4);
+    A.next();
+  }, saved);
+  ok(await page.$('#task .runpick .sizeb[data-size="endless"]:not([disabled])') !== null,
+    "Endalaus lota: at level 4 the ∞ chip cannot be chosen");
+  const endTopic = await page.$eval("#task .topic", (e) => e.dataset.topic);
+  await tap(`.topic[data-topic="${endTopic}"]`);
+  await tap('.sizeb[data-size="endless"]');
+  ok(await page.$eval('.sizeb[data-size="endless"]', (b) => b.getAttribute("aria-pressed")) === "true",
+    "Endalaus lota: ∞ is not shown as chosen");
+  await tap("#runstart");
+  await finishCard();
+  await page.waitForFunction("window.FALLASKOLI.cur", { timeout: 4000 });
+  const begun = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    return { endless: !!(A.run && A.run.endless), n: A.run && A.run.n,
+      line: document.querySelector("#runbar .runline")?.textContent.replace(/\s+/g, " ").trim() || "",
+      dots: document.querySelectorAll("#runbar .rundots i").length, prog: !!document.querySelector("#runbar .runprog"),
+      size: A.S.settings.runSize };
+  });
+  /* `n` is Infinity, which comes out of the page as null. */
+  ok(begun.endless && (begun.n === Infinity || begun.n === null),
+    "Endalaus lota: ∞ did not start a session with no end: " + JSON.stringify(begun));
+  ok(/0 svör/.test(begun.line) && !/\d+\/\d+|af /.test(begun.line) && !begun.dots && !begun.prog,
+    "Endalaus lota: the line is not \"0 svör\" with no dots or count: " + JSON.stringify(begun));
+  ok(begun.size === "endless", "Endalaus lota: the picker does not remember ∞: " + begun.size);
+  const ENDLESS_N = 25;
+  /* Badges: one won on a wrong answer waits; the next right answer opens its
+     window after the question. `tot50` (50 right answers in all, `once`)
+     taken off the shelf is won again by the next answer of any kind — so
+     here by a wrong one, and held. Item 61 would hold it to a summary that
+     never comes (core/run.js `badgesWait`). */
+  await page.evaluate(() => { const A = window.FALLASKOLI; delete A.S.badges.tot50; A.sess.heldBadges = []; });
+  keepModals = true;
+  try {
+    let wrong = null;
+    for (let k = 0; k < 6 && !wrong; k++) {
+      await answerOneNoNext(false);
+      wrong = await page.evaluate(() => {
+        const A = window.FALLASKOLI;
+        if (!A.S.badges.tot50) { A.next(); return null; }
+        return { window: !!document.querySelector(".scrim #badgeok"),
+          held: (A.sess.heldBadges || []).some((b) => b.id === "tot50") };
+      });
+    }
+    ok(wrong && !wrong.window && wrong.held,
+      "Endalaus lota: a badge won on a wrong answer did not wait: " + JSON.stringify(wrong));
+    await page.evaluate(() => window.FALLASKOLI.next());
+    await page.waitForFunction("window.FALLASKOLI.cur && !window.FALLASKOLI.cur.closed", { timeout: 4000 });
+    await answerOneNoNext(true);
+    const right = await page.evaluate(() => ({ window: document.querySelector(".scrim")?.textContent.replace(/\s+/g, " ") || "",
+      held: (window.FALLASKOLI.sess.heldBadges || []).length, run: !!window.FALLASKOLI.run }));
+    ok(right.run && /50 rétt/.test(right.window) && right.held === 0,
+      "Endalaus lota: the badge's window did not open after the next right answer: " + JSON.stringify(right));
+  } finally { keepModals = false; }
+  await dismissModals();
+  await page.evaluate(() => window.FALLASKOLI.next());
+  await page.waitForFunction("window.FALLASKOLI.cur && !window.FALLASKOLI.cur.closed", { timeout: 4000 });
+  const BADGE_N = await page.evaluate(() => window.FALLASKOLI.run.i);
+  /* Saving is as in any session (#157): one save per answer, and one more
+     when a wrong written answer's second try is given up (ui/render.js
+     `reveal`) — nothing for the session's length. */
+  await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    A.__saves = 0;
+    const save = A.save;
+    A.__save = save;
+    A.save = function (...a) { A.__saves++; return save.apply(this, a); };
+  });
+  for (let i = BADGE_N; i < ENDLESS_N; i++) {
+    try {
+      await answerOne(i % 4 !== 1);
+    } catch (e) {
+      problems.push(`Endalaus lota: answer ${i} threw: ${e.message}`);
+      break;
+    }
+  }
+  const mid = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    return { i: A.run && A.run.i, c: A.run && A.run.c, j: A.run && A.run.j, endless: !!(A.run && A.run.endless),
+      cur: !!A.cur, summary: !!document.querySelector("#task .summary"),
+      line: document.querySelector("#runbar .runcount")?.textContent.trim() || "",
+      button: document.getElementById("check")?.textContent || "" };
+  });
+  ok(mid.endless && mid.i === ENDLESS_N && mid.cur && !mid.summary,
+    `Endalaus lota: after ${ENDLESS_N} answers the session is not still going: ` + JSON.stringify(mid));
+  ok(mid.line === `${mid.i} svör · ${mid.c} rétt`, "Endalaus lota: the line does not say answers and right answers: " + JSON.stringify(mid));
+  const saves = await page.evaluate(() => { const A = window.FALLASKOLI; const k = A.__saves; A.save = A.__save; return k; });
+  const loop = ENDLESS_N - BADGE_N;
+  const wrongs = Array.from({ length: ENDLESS_N }, (_, i) => i >= BADGE_N && i % 4 === 1).filter(Boolean).length;
+  ok(saves >= loop && saves <= loop + wrongs, `Endalaus lota: ${saves} saves for ${loop} answers (${wrongs} wrong)`);
+  /* The × asks, without promising a summary; "Já, hætta" ends it with a line. */
+  const xp0 = await page.evaluate(() => window.FALLASKOLI.run.xp0);
+  await dismissModals();
+  await tap("#runstop");
+  const ask = await page.evaluate(() => document.querySelector(".sheetbody")?.textContent || "");
+  ok(/svarað 25 spurningum/.test(ask) && !/samantekt/.test(ask), "Endalaus lota: the × asks the wrong thing: " + ask.trim());
+  if (await page.$("#runquit-yes")) await tap("#runquit-yes");
+  await page.waitForFunction("document.getElementById('toast') && /svör/.test(document.getElementById('toast').textContent)", { timeout: 3000 }).catch(() => {});
+  const end = await page.evaluate((xp0) => {
+    const A = window.FALLASKOLI;
+    const last = (A.S.runs || []).slice(-1)[0];
+    return { run: !!A.run, runDone: !!A.runDone, summary: !!document.querySelector("#task .summary"),
+      picker: !!document.querySelector("#task .runpick"), last, xp: A.S.xp - xp0,
+      toast: document.getElementById("toast")?.textContent || "", role: document.getElementById("toast")?.getAttribute("role"),
+      chip: document.querySelector("#task .runhist .runchip")?.textContent.replace(/\s+/g, " ").trim() || "",
+      insession: document.body.classList.contains("insession") };
+  }, xp0);
+  ok(!end.run && !end.runDone && !end.summary && end.picker && !end.insession,
+    "Endalaus lota: quitting did not go straight back to the picker: " + JSON.stringify(end));
+  ok(end.toast === `${mid.i} svör · ${mid.c} rétt · +${end.xp} XP` && end.role === "status",
+    "Endalaus lota: the line after quitting: " + JSON.stringify({ toast: end.toast, role: end.role, xp: end.xp }));
+  ok(end.last && end.last.e === 1 && end.last.n === ENDLESS_N && end.last.c === mid.c && end.last.topic === endTopic,
+    "Endalaus lota: the session was not written down: " + JSON.stringify(end.last));
+  ok(/∞/.test(end.chip) && end.chip.includes(`${ENDLESS_N} svör`), "Endalaus lota: not first among the recent sessions: " + end.chip);
+  /* The picker is a safe moment for a new version again (#157). */
+  ok(await page.evaluate(() => window.FALLASKOLI.tour && !window.FALLASKOLI.tour.active()), "Endalaus lota: the intro is active after quitting");
+  await page.evaluate(() => { const A = window.FALLASKOLI; A.S.settings.runSize = 10; });
   await startPractice(page, 5000);
 }
 

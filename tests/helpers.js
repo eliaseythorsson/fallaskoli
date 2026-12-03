@@ -11,7 +11,7 @@
 import { beforeEach } from "node:test";
 import { seeded } from "../src/js/core/duel.js";
 import { effectivePolicy, todayKey } from "../src/js/core/state.js";
-import { newRun, reviewPolicy, countAnswer, TOPIC } from "../src/js/core/run.js";
+import { newRun, reviewPolicy, countAnswer, blockSize, TOPIC } from "../src/js/core/run.js";
 import { nextTask, drillTask, makeView, applyEffects, nextQuestion, planOpening, scheduleReask }
   from "../src/js/tasks/index.js";
 
@@ -65,17 +65,19 @@ export const ask = (ctx, random = rng) => show(ctx, nextTask, random);
  *   answer   (task, i) → true | false | null: how the pupil answers. A wrong
  *            cloze's noun is planned to come back, as its renderer does.
  *   after    (task, ok, run, i) → void, called after each answer is counted
+ *   limit    stop after this many answers — for Endalaus lota (#147), whose
+ *            `n` is Infinity
  *
  * Returns { tasks, run }: the questions asked, and the record at the end.
  */
 export function practise({ lex, S, sess, topic = TOPIC.MIXED, n = 10, focus = null, opts = {}, plan = null,
-  today = null, random = rng, answer = () => true, after = null }) {
+  today = null, random = rng, answer = () => true, after = null, limit = Infinity }) {
   const day = today || todayKey();
   let run = newRun(S, topic, n, focus, opts, plan,
-    (r) => planOpening(S, day, r.n, reviewPolicy(S, r), r.focus), 0);
+    (r) => planOpening(S, day, blockSize(r), reviewPolicy(S, r), r.focus), 0);
   const host = { S, sess };
   const tasks = [];
-  while (run.i < run.n) {
+  while (run.i < run.n && run.i < limit) {
     const q = nextQuestion({ lex, S, sess, run, rng: random, today: day });
     run = q.run;
     if (!q.task) break;

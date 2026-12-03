@@ -37,6 +37,7 @@ import { simulatePlacement, meanLevel } from "../tools/sim/placement.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { TEXT, PLACEMENT_TOPIC, WON_MORE, POINTER_TEXTS } from "../src/js/ui/tour.js";
+import { ENDLESS } from "../src/js/core/run.js";
 import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
@@ -710,10 +711,14 @@ test("the steps after the first Lota dagsins have their words", () => {
   assert.match(A.changed.rise("Nafnorð", 2, 3), /Nafnorð.*2.*3/);
   assert.match(A.changed.rises(3, "Nafnorð", 2, 3), /3 flokkum/);
   assert.ok(A.changed.moved.length > 20 && A.changed.practised.length > 20 && A.changed.none.length > 20);
-  /* What was won: XP, badges, level, and nothing about a feature that does
-     not exist yet — #147 adds Endalaus lota through WON_MORE. */
-  assert.deepEqual(WON_MORE, []);
+  /* What was won: XP, badges, level — and, below level 4, when Endalaus
+     lota opens (#147, WON_MORE); nothing about it from level 4 on. */
   assert.doesNotMatch(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi" }), /Endalaus|opnast/);
+  const more = (level) => WON_MORE.map((f) => f(level)).filter(Boolean);
+  for (const level of [1, 2, 3]) assert.deepEqual(more(level),
+    [`Endalaus lota, þar sem spurningarnar halda áfram þangað til þú hættir, opnast á stigi ${ENDLESS.level}.`]);
+  for (const level of [4, 5, 9]) assert.deepEqual(more(level), []);
+  assert.match(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi", more: more(2) }), /Nemi\. Endalaus lota.*opnast á stigi 4\.$/);
   assert.match(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi", more: ["Eitthvað opnast á stigi 4."] }),
     /titillinn þinn er Nemi\. Eitthvað opnast á stigi 4\.$/);
   assert.match(A.won.body({ xp: 120, badges: 2, level: 2, rank: "Nemi" }), /120 XP.*2 merki.*stigi 2/s);
@@ -818,12 +823,11 @@ test("#153: two devices: a pointer shown on either is shown on both, whatever th
   assert.deepEqual(migrate(mergeStates(blankState(), fresh, phone)).tour.pointers, ["mine"]);
 });
 
-test("#153: the pointers have their words, short, and none for a feature that does not exist yet", () => {
+test("#153: every pointer has its words, short — Endalaus lota's too (#147)", () => {
   for (const id of POINTER_TEXTS) assert.ok(TEXT.steps[id] && TEXT.steps[id].title && TEXT.steps[id].body, id);
-  /* Endalaus lota (#147) is not here until it exists; its id is kept for it. */
-  assert.deepEqual(POINTER_TEXTS, POINTERS.filter((id) => id !== "endless"));
-  assert.equal(TEXT.steps.endless, undefined);
-  assert.doesNotMatch(allText(TEXT).join(" "), /Endalaus/);
+  assert.deepEqual(POINTER_TEXTS, POINTERS);
+  assert.match(TEXT.steps.endless.title, /Endalaus lota/);
+  assert.match(TEXT.steps.endless.body, new RegExp(`stigi ${ENDLESS.level}\\b.*∞`));
   for (const id of POINTER_TEXTS) assert.ok(TEXT.steps[id].body.length < 260, id);
   /* Each is titled as the page names its feature. */
   assert.match(TEXT.steps.mine.title, /Villurnar mínar/);
