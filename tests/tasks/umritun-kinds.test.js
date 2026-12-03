@@ -1,4 +1,4 @@
-/* v6.13, critique item 29: the odd rewrites, and four more kinds of Umritun.
+/* The odd rewrites, and four more kinds of Umritun.
 
    *Í gær mundi ég vel eftir ferðinni í fyrra* came from a sentence that
    already said when; the opener kinds now read the parsed tokens for a time

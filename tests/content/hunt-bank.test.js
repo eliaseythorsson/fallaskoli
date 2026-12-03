@@ -1,4 +1,4 @@
-/* Villuveiðar: the hand-written bank of real errors (v6.13, critique item 26).
+/* Villuveiðar: the hand-written bank of real errors.
 
    Until now every error in an error hunt was generated: a case, a verb ending
    or an adjective broken at random, and much of it nothing a native speaker
@@ -32,8 +32,8 @@ import { catalogueEntry } from "../../src/js/core/catalogue.js";
 import { makeView, applyEffects } from "../../src/js/tasks/index.js";
 import { slow } from "../slow.js";
 
-/* Grading lives in tasks/production.js until core/answer.js takes it over
-   (critique item 69); this file works on either side of that move. */
+/* Grading lives in tasks/production.js until core/answer.js takes it over;
+   this file works on either side of that move. */
 const { gradeHunt } = await import("../../src/js/core/answer.js")
   .catch(() => import("../../src/js/tasks/production.js"));
 

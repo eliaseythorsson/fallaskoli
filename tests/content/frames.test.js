@@ -61,7 +61,7 @@ const BARE_ON_PURPOSE = [
   /* v6.4: the indefinite dative of a time word ("fyrir mánuði" / "fyrir
      kvöld": no frame is right for all of them) and of a sum of money */
   [/^(time|money)$/, /^ÞGF(ET|FT)$/],
-  /* v6.13 (item 30), from narrowing the frames that took any noun
+  /* v6.13, from narrowing the frames that took any noun
      (pipeline/noun_classes.py NEED_FIX):
      "Þetta gengur ekki án ___" was the bare genitive of everything, and gave
      "án morguns", "án kvölda", "án hverfa", "án lands", "án grass" … */
@@ -90,7 +90,7 @@ test("every concrete noun form the analysis can ask about has a sentence", () =>
       if (!showable(w, m)) continue;
       if (BARE_ON_PURPOSE.some(([cls, mark]) => cls.test(w.s) && mark.test(m))) continue;
       /* its only frames are "Litur ___ er fallegur / breyttist", and a
-         compound of a noun the sentence already has is a repeat (v6.13) */
+         compound of a noun the sentence already has is a repeat */
       if (w.o === "varalitur" && m === "EFETgr") continue;
       if (!nounSentence(lex, w, m, w.forms[m][0], { rng })) missing.push(`${w.o}|${w.c}|${w.s} ${m}`);
     }
@@ -99,7 +99,7 @@ test("every concrete noun form the analysis can ask about has a sentence", () =>
 });
 
 test("abstract nouns are covered in every form but one", () => {
-  /* v6.13 (item 30): the genitive with the article had one frame, "Ferðin
+  /* The genitive with the article had one frame, "Ferðin
      tafðist vegna ___", and an idea is seldom what holds up a trip ("vegna
      hamingjunnar", "vegna framtíðarinnar"). The frame takes no abstract noun
      now, and that cell is analysed as a bare form until the bank has a

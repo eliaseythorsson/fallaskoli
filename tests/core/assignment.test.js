@@ -1,4 +1,4 @@
-/* v6.13, items 37 and 65 — the rules and the drawing, without a server.
+/* Assignments — the rules and the drawing, without a server.
  *
  * core/assignment.js (what may be set, what it narrows to, the deadline,
  * which attempt counts), core/classview.js (the class table and its CSV),
@@ -220,7 +220,7 @@ test("the pupil's view carries no one else's result", () => {
   assert.equal(viewForPupil(a, "nobody", NOW).mine, null);
 });
 
-/* ---------- the class table (item 37) ------------------------------------- */
+/* ---------- the class table ------------------------------------- */
 
 const rec = (h, w = null) => ({ n: h.length, w: w ?? [...h].filter((c) => c === "0").length, h, last: "2026-11-01",
   ex: [{ w: "hestur|kk", m: "ÞGFET", o: "ÞFET" }] });

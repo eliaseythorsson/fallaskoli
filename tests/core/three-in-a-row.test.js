@@ -1,4 +1,4 @@
-/* "Þrjár í röð" (critique item 36): core/streak.js and tasks/drill.js
+/* "Þrjár í röð": core/streak.js and tasks/drill.js
    `patternTask` / `streakTasks`.
 
    The property under it: after a diagnosed miss the pupil can practise THAT

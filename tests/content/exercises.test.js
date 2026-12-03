@@ -1,5 +1,6 @@
-/* v6.13: the hand-written items in pipeline/exercises.py, read as a native reader would.
-   Three defects the critique found (items 5, 6, 25) and the rules that keep
+/* The hand-written items in pipeline/exercises.py, read as a native reader would.
+   Three defects a read-through found (numbered as the test names
+   number them), and the rules that keep
    them from coming back:
      5  a VERB_CASE item whose case is set by a preposition (hlakka TIL e-s)
         was explained as "Sögnin hlakka stýrir eignarfalli … hlakka mín";
@@ -113,7 +114,7 @@ test("item 6: the built question offers exactly the two forms and the right one 
   for (let k = 0; k < 200; k++) {
     const t = show(ctx(), fsMotion);
     if (!t) continue;
-    /* a set's sentence stands with many nouns (item 23): the half is the
+    /* a set's sentence stands with many nouns: the half is the
        one whose forms include the answer */
     const x = motionPairs().flatMap((p) => [p.go, p.stay])
       .find((y) => y.t === t.s.t && [...y.thf, ...y.thgf].includes(t.answer));
@@ -155,7 +156,7 @@ test("item 25: the contrast sets are there — each member is a right answer som
 
 test("item 25: the question is built with a multi-word conjunction, capitalised at the start", () => {
   const seen = new Set();
-  /* Every band in turn: since v6.13 the items are chosen by level (item 13),
+  /* Every band in turn: since v6.13 the items are chosen by level,
      and the multi-word ones are level 3-4. */
   for (let k = 0; k < 600; k++) {
     const t = show(ctx(1 + (k % 5)), obConj);
@@ -166,7 +167,7 @@ test("item 25: the question is built with a multi-word conjunction, capitalised 
   }
   assert.ok(seen.has("af því að"), [...seen].join(", "));
   /* Every item whose answer is a multi-word conjunction, built on purpose
-     (a review's `force.item`): since item 23 there are 219 items and one
+     (a review's `force.item`): there are 219 items and one
      *til þess að* among them, so 600 random draws missed it now and then. */
   const multi = EX.conjunction.filter((x) => x.a.includes(" "));
   assert.ok(multi.some((x) => x.a === "til þess að"));

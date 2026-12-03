@@ -1,4 +1,4 @@
-/* The documents must not state what goes stale (item 77), and must not name
+/* The documents must not state what goes stale, and must not name
    files that are gone.
 
    README.md named `fallaskoli-v6.11.html` and 505 tests when package.json said
@@ -50,7 +50,7 @@ test("every file a document names in backticks exists", () => {
   /* Files the server or the build writes while it runs; they are in no checkout. */
   const RUNTIME = new Set(["index.html", "groups.json", "teamduels.json", "samples.json",
     "calibration.json", "calibration-quota.json",
-    "users.json", "writing.json"]);                       // items 45, 46
+    "users.json", "writing.json"]);
   const missing = [];
   for (const f of DOCS) {
     const seen = new Set();

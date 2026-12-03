@@ -1,4 +1,4 @@
-/* "Æfa þetta" on a Lesefni page (critique item 41): five questions on
+/* "Æfa þetta" on a Lesefni page: five questions on
    exactly the question types of that page, read off the curriculum nodes.
    The session is built here the way the session controller builds it
    (practiceLesson → startRun → tasks/session.js nextQuestion), so what the button asks is tested, not

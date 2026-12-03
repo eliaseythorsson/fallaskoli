@@ -1,4 +1,4 @@
-/* The browser-driving test tools themselves (review of v6.13, S10).
+/* The browser-driving test tools themselves.
  *
  * The merge of 27b and 28 (f916e08) left the "tabs at 360px" section of
  * tools/browser-test.mjs in twice: the same checks, run twice, one copy

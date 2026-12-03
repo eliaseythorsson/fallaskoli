@@ -218,8 +218,8 @@ test("the top skill level covers most of the vocabulary", () => {
 test("common words are still many times likelier than rare ones", () => {
   /* The other side of the same request: "could common words still come up more
      often?" */
-  /* v6.13: the weight also reads the session's level and the policy (the
-     second axis, item 16), and the commonest nouns are the irregular ones —
+  /* The weight also reads the session's level and the policy (the
+     second axis), and the commonest nouns are the irregular ones —
      so the comparison is between two words of the same irregularity. */
   const view = { S: { skills: {}, words: {} }, sess: { seen: [], diff: {} }, policy: { maxLevel: 7 } };
   const regular = lex.nouns.filter((x) => x.irr === 1).sort((a, b) => a.r - b.r);

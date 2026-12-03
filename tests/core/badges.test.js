@@ -118,10 +118,10 @@ test("a run within a skill is independent of the overall run", () => {
 /* v6.9: 373 badges made each one worth little. */
 test("the catalogue that can still be won is about half what it was", async () => {
   const { ACTIVE_BADGES, RETIRED_IDS, isRetired } = await import("../../src/js/core/badges.js");
-  /* v6.13, item 56: the badges that pay for getting better (group
+  /* The badges that pay for getting better (group
      "framfarir": mending, reviews on time, two mastery marks per skill) are
      counted on their own. The rule of v6.9 still holds for everything else,
-     which item 56 made smaller, not larger, to make room. */
+     which the badges for getting better made smaller, not larger, to make room. */
   const volume = ACTIVE_BADGES.filter((b) => b.group !== "framfarir");
   const better = ACTIVE_BADGES.filter((b) => b.group === "framfarir");
   assert.ok(volume.length <= 210, `${volume.length} active badges outside Framfarir`);
@@ -151,7 +151,7 @@ test("a retired badge someone already owns does not block Öll merkin", async ()
 });
 
 /* ---- the accident counters (§14d), counted when a question ends ----
-   Moved out of app.js `finish` (critique item 76), where no test reached them. */
+   Moved out of app.js `finish`, where no test reached them. */
 
 test("slips in a row: counted on right answers accepted with a slip, reset otherwise", () => {
   const S = blankState(), sess = newSession(S);

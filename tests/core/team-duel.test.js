@@ -1,4 +1,4 @@
-/* Team duels (critique item 67): the rules in core/teamduel.js, and the
+/* Team duels: the rules in core/teamduel.js, and the
  * server's routes through real HTTP requests (server/teamduel.mjs).
  *
  * What matters: the teams are even, the score is the MEAN so everybody's
@@ -236,8 +236,8 @@ test("half the class against the other half: even teams, graded by the server, s
     assert.equal(signature(tasks), st.data.sig, "the browser builds what the server will grade");
     /* a1 answers everything right, the others half. */
     const answers = tasks.map((t, i) => {
-      const right = Array.isArray(t.answers) && t.answers.length ? { text: t.answers[0] }
-        : typeof t.answer === "string" ? { picked: t.answer } : null;
+      const right = Array.isArray(t.answers) && t.answers.length ? { text: t.answers[0] }:
+   typeof t.answer === "string" ? { picked: t.answer } : null;
       return name === "a1" || i % 2 === 0 ? right : { text: "xqzw", picked: "xqzw" };
     });
     const expect = tasks.reduce((n, t, i) => n + (answers[i] && judge(t, answers[i]).ok === true ? 1 : 0), 0);

@@ -1,5 +1,5 @@
 /* The Lesefni page on frumlag, umsögn, andlag and sagnfylling is
-   *Setningarhlutar* (v6.13 review, S12). It was *Setningarliðir*, beside a
+   *Setningarhlutar*. It was *Setningarliðir*, beside a
    page on nafnliður, sagnliður and forsetningarliður — which are what
    Málvísir calls setningarliðir. The id changed with it; the old id still
    opens the page, and a pupil's read mark moves with it. */

@@ -1,4 +1,4 @@
-/* v6.13, items 37 and 65 — the teacher: the class's error patterns and
+/* The teacher: the class's error patterns and
  * assignments. Through real HTTP requests, like tests/server/accounts.test.js.
  *
  * What these hold above all is WHO: a guardian sees the learners of their own
@@ -122,7 +122,7 @@ async function setup() {
   C.cecilia = await client().login("cecilia");
 }
 
-/* ---------- item 37: the class's patterns --------------------------------- */
+/* ---------- the class's patterns --------------------------------- */
 
 test("a guardian gets the patterns of the learners of their own group, worst first", async () => {
   const r = await C.kennA("GET", "/teacher/patterns");
@@ -192,7 +192,7 @@ test("the administrator may look at any group, and is told when it does not exis
   assert.deepEqual(gk.data.groups.map((x) => x.id), [GA], "a guardian is offered another group");
 });
 
-/* ---------- item 83 (d): one pupil's skill map -------------------------------- */
+/* ---------- one pupil's skill map -------------------------------- */
 
 /* Anna's state with more in it than the diagnosis: answers by question type
    (three days ago), a review that is due on a word, XP. The diagnosis is the
@@ -330,7 +330,7 @@ test("the CSV: semicolons, UTF-8 with a BOM, percentages, and no formula from a 
   assert.ok(!/Cecilía|hestur/.test(text));
 });
 
-/* ---------- item 65: assignments ----------------------------------------- */
+/* ---------- assignments ----------------------------------------- */
 
 let A1;
 test("a guardian sets an assignment for their group; it is checked first", async () => {
@@ -502,7 +502,7 @@ test("the privacy notice says what the teacher sees, and the version moved", asy
   assert.match(r.text, /aldrei það sem þú skrifar í svörin/);
   assert.match(r.text, new RegExp(`eyðist ${ASSIGN.keepDays} dögum eftir skiladag`));
   assert.doesNotMatch(r.text, /Síðast breytt 2026-11-11/);
-  /* Item 83: the teacher can open the skill map, in the same version. */
+  /* The teacher can open the skill map, in the same version. */
   assert.match(r.text, /opnað færnikortið þitt/);
   assert.match(r.text, /ekki hvaða orð\s+fóru úrskeiðis hjá þér/);
   assert.ok(PRIVACY_VERSION > "2026-11-11" && r.text.includes(`Síðast breytt ${PRIVACY_VERSION}`));

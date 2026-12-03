@@ -1,4 +1,4 @@
-/* v6.13: the spread of what two builders ask (critique items 3 and 15). A
+/* The spread of what two builders ask. A
    builder can be pure and still ask the same three questions for ever, or
    mostly the easy case; these count what comes out over many seeds. */
 import { test } from "node:test";
@@ -61,7 +61,7 @@ test("the noun cloze asks the hard cases: little nominative, dative and genitive
 });
 
 test("items 15 and 16 together: at a low þyngd the genitive is asked often, and mostly in the singular", () => {
-  /* Item 15 decides how often each case is asked; item 16's second axis
+  /* The cloze's odds decide how often each case is asked; the second axis
      which cell of the case. Scoring the cell on its own put every genitive
      at the floor at þyngd 1 (17% of clozes, fewer than the nominative). */
   for (const band of [1, 2]) {

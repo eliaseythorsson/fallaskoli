@@ -216,7 +216,7 @@ test("questions aimed at a pattern come more often", () => {
 test("a session's report: what went right, the one thing to remember", () => {
   const S = blankState();
   const t = { type: "fill", m: "ÞGFET", word: "hestur|kk" };
-  /* v6.13: active takes at least five answers — three misses, two right. */
+  /* Active takes at least five answers — three misses, two right. */
   for (let k = 0; k < 3; k++) noteDiagnosis(S, t, [{ p: "ef" }], false, "2026-11-12");
   for (let k = 0; k < 2; k++) noteDiagnosis(S, { type: "fill", m: "EFET" }, [], true, "2026-11-12");
   const run = {
@@ -230,7 +230,7 @@ test("a session's report: what went right, the one thing to remember", () => {
   assert.deepEqual(rep.focus.ex, [{ said: "hest", right: "hesti" }]);
   assert.deepEqual(rep.mended.map((p) => p.id), ["ef"], "active before, tested, no miss");
   assert.ok(rep.clean.some((p) => p.id === "greinir"));
-  /* v6.13: no praise for the slips and catch-alls every form gives a chance at */
+  /* No praise for the slips and catch-alls every form gives a chance at */
   const quietRun = { chances: { y_i: 5, n_nn: 5, dh_d: 5, sogn_obeygd: 4, greinir: 5 }, misses: {}, found: [], before: [] };
   assert.deepEqual(runReport(quietRun, S).clean.map((p) => p.id), ["greinir"]);
   /* nothing wrong in the session: the worst active pattern from before */
@@ -276,7 +276,7 @@ test("patternById", () => {
   assert.equal(patternById("nope"), null);
 });
 
-/* ===================== v6.13: critique items 7, 8, 31–35 ===================== */
+/* ===================== patterns that were missing or misfiled ===================== */
 
 /** One typed answer to one cell of a real word, read the way the app reads it
     (gradeForm → diagnose). Returns the pattern ids found. */
@@ -566,8 +566,8 @@ test("v6.12 saved diagnosis still loads, and the new keys travel like the old", 
   assert.equal(M.diag.ogreint.w, S.diag.ogreint.w + 2);
 });
 
-/* ---------- item 38: the classifier against a second opinion ----------------
-   core/classifiercheck.js. The critique asked for real wrong answers labelled
+/* ---------- the classifier against a second opinion ----------------
+   core/classifiercheck.js. The obvious check is real wrong answers labelled
    by a teacher; the owner asked that nobody label anything by hand. So the
    check is the classifier against a rule that looks the typed form up in
    every cell of the word. The cases just below are constructed (they test the

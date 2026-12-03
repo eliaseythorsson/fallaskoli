@@ -1,4 +1,4 @@
-/* The skill map (critique item 83, core/skillmap.js): the standing of one
+/* The skill map (core/skillmap.js): the standing of one
    curriculum node — how well, when last, what needs work — the opened node,
    the whole map, the teacher's smaller copy of it, and the session a node's
    button starts. The record the map adds to the saved state (`S.byNode`) is

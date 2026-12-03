@@ -257,7 +257,7 @@ test("the vocabulary filter is the administrator's switch, not the child's", () 
      decorative. */
   assert.equal(createPolicy({ safeVocab: true }, { safeVocab: false }).safeVocab, true);
   assert.equal(createPolicy({ safeVocab: false }, { safeVocab: true }).safeVocab, false);
-  /* On unless the administrator says false (v6.13, item 9; tests/content/safe-vocabulary.test.js). */
+  /* On unless the administrator says false (tests/content/safe-vocabulary.test.js). */
   assert.equal(createPolicy(null, { safeVocab: false }).safeVocab, true);
   assert.equal(createPolicy(null, null).safeVocab, true);
 });

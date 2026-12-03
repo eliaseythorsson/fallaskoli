@@ -1,4 +1,4 @@
-/* Installing the program (item 54): the manifest, the icons, the service
+/* Installing the program: the manifest, the icons, the service
    worker, and the server's routes for them.
 
    The worker is run here for real, in a sandbox with a stand-in for the

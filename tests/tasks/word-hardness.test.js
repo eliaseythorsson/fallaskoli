@@ -1,4 +1,4 @@
-/* The second axis of difficulty (critique item 16): how hard the word and
+/* The second axis of difficulty: how hard the word and
    the cell are, beside how long the sentence is.
 
    Three things are held here:
@@ -288,7 +288,7 @@ test("the cloze moves the same way: more regular nouns at þyngd 1 than at þyng
   assert.ok(hi > lo, `fill: ${lo.toFixed(2)} at þyngd 1, ${hi.toFixed(2)} at þyngd 5`);
 });
 
-/* ---------- 4. the hook for calibration (item 17) --------------------------- */
+/* ---------- 4. the hook for calibration --------------------------- */
 
 test("scores can be replaced from outside, in one place, and the builders follow", () => {
   const cal = buildLexicon(DATA, { hardness: {

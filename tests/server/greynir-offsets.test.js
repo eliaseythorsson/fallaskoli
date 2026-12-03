@@ -12,7 +12,7 @@
  * Here the worker's own offsets are held, before the quote check could
  * repair them: first with a stand-in for GreynirCorrect (needs python3 only),
  * then, when reynir-correct is installed, with the real thing. The browser
- * round trip is in tools/server-test.mjs (item 46). */
+ * round trip is in tools/server-test.mjs. */
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

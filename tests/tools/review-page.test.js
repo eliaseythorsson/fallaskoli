@@ -1,4 +1,4 @@
-/* The review page (critique item 82, tools/review.mjs): every hand-written
+/* The review page (tools/review.mjs): every hand-written
    item on one page, for a native speaker to read through.
 
    It is only useful if it is complete, so the test counts independently of

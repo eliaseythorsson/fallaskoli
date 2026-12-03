@@ -1,4 +1,4 @@
-/* The mastery mark (critique item 44, core/mastery.js), and the answers per
+/* The mastery mark (core/mastery.js), and the answers per
    question type it reads: written by `settle`, kept through a reload, merged
    between devices and held in shape by the server. */
 

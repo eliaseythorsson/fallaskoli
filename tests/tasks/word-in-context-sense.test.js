@@ -1,5 +1,5 @@
 /* Word in context (or_samhengi): the definition printed after the answer is
-   the sense the sentence means (v6.13 review, M1).
+   the sense the sentence means.
 
    Until then the `why` printed the answer word's FIRST sense in Íslensk
    nútímamálsorðabók, and for a homonym that is another word: *Ég hlustaði á

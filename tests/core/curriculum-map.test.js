@@ -1,4 +1,4 @@
-/* Item 39: the curriculum map as data, and the three year presets.
+/* The curriculum map as data, and the three year presets.
 
    The map is only worth having if it cannot drift from the program: every
    question type and Lesefni page a node names must exist, every question type
@@ -71,7 +71,7 @@ test("coverage is stated honestly: no questions means not covered, and the backl
     assert.equal(nodeHasQuestions(n), n.types.length > 0);
     if (n.cover === "full") assert.equal(n.item, undefined, `${n.id} is covered and still names an item`);
     else assert.ok(n.item === 27 || n.item === 28, `${n.id}: which item closes this gap?`);
-    /* Item 27 is "the lessons teach it and practice never asks": it needs a page. */
+    /* Batch 27 is "the lessons teach it and practice never asks": it needs a page. */
     if (n.item === 27) assert.ok(n.lesson, `${n.id}: item 27 without a Lesefni page`);
   }
   assert.deepEqual(backlog().map((n) => n.id).sort(),
@@ -96,7 +96,7 @@ test("a fully covered node has a type of its own category", () => {
 
 test("the node ids are pinned: saved progress will be keyed by them", () => {
   /* Adding a node means adding it here. Renaming one must fail this test:
-     an id, once released, is never renamed or reused (item 83). */
+     an id, once released, is never renamed or reused. */
   assert.deepEqual([...NODE_IDS].sort(), [
     "fn-afturbeygt", "fn-flokkar", "fn-greinir", "fn-personu",
     "fs-forsetningar", "fs-hreyfing", "fs-operson", "fs-sagnir",
@@ -138,7 +138,7 @@ test("the label on each category is the year the map says it starts", () => {
 /* ---------- the verb nodes say what the questions really ask ------------- */
 
 test("the verb types ask the moods and voices the map credits them with, and no boðháttur", () => {
-  /* The map credits the boðháttur to `so_bodhattur` (item 27), not to these
+  /* The map credits the boðháttur to `so_bodhattur`, not to these
      three: they never ask it. If one starts to, this fails, and the node
      should list it too. */
   const seen = new Set();
@@ -191,7 +191,7 @@ test("what each year adds is what its description says", () => {
     "so_beyging", "so_bodhattur", "so_mynd"] });
   assert.deepEqual(added(10), {
     skills: ["setningafraedi", "setningagerd"],
-    /* item 28 added gerd_tegund, lid_finna, raeda and setn_lidir */
+    /* years 9 and 10 added gerd_tegund, lid_finna, raeda and setn_lidir */
     /* issue 27 added hver_gerdi (on the node of the setningarhlutar) */
     types: ["clause", "gerd_finna", "gerd_tegund", "gerd_upphaf", "hver_gerdi", "lid_finna", "raeda",
       "setn_flokka", "setn_hlut", "setn_lidir", "syntax"],

@@ -1,4 +1,4 @@
-/* The coarse-word filter (critique item 9, v6.13).
+/* The coarse-word filter.
 
    The vocabulary comes from film subtitles, where *tík* was the 54th
    commonest noun, *kynlíf* the 55th and *píka* the 185th, and a declension

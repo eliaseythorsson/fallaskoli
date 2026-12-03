@@ -1,4 +1,4 @@
-/* Test accounts stay out of the repository (item 81).
+/* Test accounts stay out of the repository.
 
    `_prufa/` and `server/data/` hold test users, their password hashes and
    their progress, and scripts/test-together.sh used to write a demo-accounts.txt with

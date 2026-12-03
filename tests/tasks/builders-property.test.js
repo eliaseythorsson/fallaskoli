@@ -1,5 +1,5 @@
-/* Every question type, at every band it declares, over many seeds (critique
-   item 75) — properties, not examples.
+/* Every question type, at every band it declares, over many seeds —
+   properties, not examples.
 
    An example test says "this seed builds this question". These say what must
    hold for ANY question a builder can make, and run each type at each band of

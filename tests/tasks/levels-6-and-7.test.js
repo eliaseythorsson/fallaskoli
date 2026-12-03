@@ -1,4 +1,4 @@
-/* Þyngd 6 and 7 (item 14).
+/* Þyngd 6 and 7.
 
    Until v6.13 the two levels were switches with nothing behind them: no
    sentence was above level 5, and Setningagerðir stamped every question
@@ -77,8 +77,8 @@ test("the bank has sentences at every level, 80 or more at 6 and 50 or more at 7
   assert.ok(count(7) >= 50, `þyngd 7: ${count(7)} sentences, at least 50 were asked for`);
   /* Exact, so that a sentence lost to a parse change is noticed here and not
      three releases later. Change the numbers when you add or drop sentences. */
-  /* item 28: 91 short sentences at 2-5; item 24: 31 "any noun" frames at 1 and 9 at 2;
-     item 23: 49 at 1 with a verb or preposition that governs one case;
+  /* 91 short sentences at 2-5; 31 "any noun" frames at 1 and 9 at 2;
+     49 at 1 with a verb or preposition that governs one case;
      v6.13 review S2: "Bókin fjallar um eldfjall." at 1 */
   assert.deepEqual(LEVELS.map(count), [293, 207, 192, 133, 89, 139, 78]);
   assert.equal(Math.max(...lex.sentences.map((s) => s.lvl)), MAX, "a sentence above the top of the scale");
@@ -299,8 +299,8 @@ test("with level 7 off and 6 on, band 7 stops at the level 6 sentences", () => {
   }
 });
 
-/* The session's difficulty is core/difficulty.js's business (items 11 and
-   12): `levelRanges` gives every skill the span it may move in, from the
+/* The session's difficulty is core/difficulty.js's business:
+   `levelRanges` gives every skill the span it may move in, from the
    policy, the bands its types declare and the sentences the policy allows,
    and the app hands that to the session (`applyRanges`). What is held here is
    that the new sentences are reached through it exactly where the policy has

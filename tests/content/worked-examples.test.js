@@ -1,4 +1,4 @@
-/* Worked examples (critique item 41): one per question type, shown on the
+/* Worked examples: one per question type, shown on the
    first card of a type a pupil has not met. Every form an example states is
    looked up in BÍN here, and the "met" record is held to the same rules as
    the rest of the saved progress. (That the card shows it once, in a real
@@ -29,7 +29,7 @@ test("every question type has a worked example: a question, its answer and how",
     assert.ok(ex.q.length <= 160 && ex.how.length <= 240, `${id}: too long for the card`);
   }
   for (const id of Object.keys(EXAMPLES)) assert.ok(TYPE_IDS.includes(id), `an example for ${id}, which is no question type`);
-  /* and the examples of a kind (umritun, v6.13 review S3) are held the same way */
+  /* and the examples of a kind (umritun) are held the same way */
   for (const [id, kind, ex] of KINDED) {
     for (const f of ["q", "a", "how"]) assert.ok(typeof ex[f] === "string" && ex[f].trim().length > 0, `${id}.${kind}.${f}`);
     assert.ok(ex.q.length <= 160 && ex.how.length <= 240, `${id}.${kind}: too long for the card`);

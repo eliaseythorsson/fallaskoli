@@ -177,7 +177,7 @@ test("exercises.js: every hand-written item resolved to BÍN forms", () => {
   EX.numeralAgree.forEach((x) => assert.ok(!bad(x.a), x.t));
   EX.pluralOnly.forEach((x) => assert.ok(!bad(x.a), x.t));
   EX.verbCase.forEach((x) => assert.ok(!bad(x.a), x.t + x.noun));
-  impersonalItems().forEach((x) => assert.ok(!bad(x.a), x.t));   // frames × subjects (item 23)
+  impersonalItems().forEach((x) => assert.ok(!bad(x.a), x.t));   // frames × subjects
   EX.motionRest.forEach((x) => assert.notEqual(x.thf[0], x.thgf[0], x.t));
   EX.reflexive.forEach((x) => assert.notEqual(x.a, x.w, x.t));
   for (let d = 1; d <= 31; d++) ["NF", "ÞF", "ÞGF", "EF"].forEach((c) => assert.ok(!bad(EX.dates.ord[d][c]), `${d}. ${c}`));

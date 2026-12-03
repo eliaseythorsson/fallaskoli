@@ -1,4 +1,4 @@
-/* v6.13, item 59 — a goal the class reaches together.
+/* A goal the class reaches together.
  *
  * What these hold: the goal's rules (core/classgoal.js), the one badge for
  * everybody, the bar's HTML, and on the server WHO may set it (the group's

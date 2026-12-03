@@ -1,4 +1,4 @@
-/* Item 58: "Framfarir", the leaderboard metric practice cannot farm.
+/* "Framfarir", the leaderboard metric practice cannot farm.
  *
  * Patterns mended plus reviews passed this week (core/mending.js
  * `weekGains`). The property the item asks for, held three ways:

@@ -1,4 +1,4 @@
-/* v6.13, critique items 17 and 38 — the server's side (server/calibrate.mjs):
+/* Calibration and the answer sample — the server's side (server/calibrate.mjs):
  * whose answers are counted, that what is kept is anonymous and bounded, that
  * a flood cannot move anything far, the weekly run, and the sample of wrong
  * answers a teacher may switch on for their own group.
@@ -417,7 +417,7 @@ test("the run: a class that finds one type hard moves it a step; logged, audited
   for (const u of pupils) assert.ok(!JSON.stringify(rep).includes(u.id) && !JSON.stringify(rep).includes(u.username));
 });
 
-/* ---------- 6. the sample of wrong answers (item 38) ------------------------------- */
+/* ---------- 6. the sample of wrong answers ------------------------------- */
 
 const hest = { t: "fill", w: "hestur|kk", m: "ÞGFET", typed: "hest", right: "hesti", p: ["thf_thgf"] };
 
@@ -593,6 +593,6 @@ test("the privacy notice describes the counting and the sample, with the server'
   assert.ok(html.includes(`mest ${SAMPLE.keep} svör`));
   assert.ok(html.includes(`eftir ${SAMPLE.months} mánuði`));
   assert.ok(html.includes("slökkt á því fyrir þig"), "the short version says it can be switched off");
-  /* items 62/63/66: a duel's answers go to the server to be graded, and are not kept */
+  /* A duel's answers go to the server to be graded, and are not kept */
   assert.ok(/Í einvígi eru svörin þín send á þjóninn/.test(html) && /ekki svörin sjálf/.test(html));
 });

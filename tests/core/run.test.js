@@ -1,7 +1,7 @@
-/* A practice session, the parts with no screen (critique item 76,
-   src/js/core/run.js). Until v6.13 these lived inside app.js and could only be
-   reached through a browser; the session controller (control/session.js) now
-   calls them, and these tests hold what they do. */
+/* A practice session, the parts with no screen (src/js/core/run.js). Until
+   v6.13 these lived inside app.js and could only be reached through a
+   browser; the session controller (control/session.js) now calls them,
+   and these tests hold what they do. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -138,7 +138,7 @@ test("the session's policy: its skill, its patterns' types, or exactly the types
   const want = focusTypes(["ef"]);
   for (const t of TASKS) if (aimed.type(t.id)) assert.ok(want.has(t.id), `${t.id} does not test ef`);
 
-  /* Item 41: a type the pupil has switched off is asked when asked for by
+  /* A type the pupil has switched off is asked when asked for by
      name; the administrator's ceiling is not. */
   const off = TASKS.find((t) => P.type(t.id) && P.skill(t.skill) && !t.anyOf);
   S.policy.types = { ...(S.policy.types || {}), [off.id]: false };

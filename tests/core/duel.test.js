@@ -1,7 +1,7 @@
 /* v6.7: duels — the rules (core/duel.js), the questions, and the server's
    endpoints through real HTTP.
 
-   v6.13 (critique items 62, 63 and 66): the server grades the answers, each
+   The server grades the answers, each
    player has their own questions of the same shape, and the player on the
    lower level is given a handicap. */
 import { test, before, after } from "node:test";
@@ -84,7 +84,7 @@ test("item 62: no view carries a seed — a browser that has the seed has the an
   }
 });
 
-/* ---------- item 66: a fair result between unequal players ---------- */
+/* ---------- a fair result between unequal players ---------- */
 
 test("item 66: no handicap within one level; beyond it, the lower level starts ahead", () => {
   const h = (a, b, n = 10) => handicap(duel({ n, lv: { a, b } }));
@@ -345,7 +345,7 @@ test("item 63: where the same cell means the same answer, the two players' cells
   assert.ok(same / lines < 0.5, `${same} of ${lines} lines have the same cell for both players`);
 });
 
-/* ---------- item 62: grading ---------- */
+/* ---------- grading ---------- */
 
 test("item 62: only an answer in a known shape is judged", () => {
   /* Every right answer of every topic is one — and comes back equal. */

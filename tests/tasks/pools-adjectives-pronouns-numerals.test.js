@@ -1,4 +1,4 @@
-/* Critique item 23 for Lýsingarorð, Fornöfn and Töluorð: at least 150
+/* Enough questions for Lýsingarorð, Fornöfn and Töluorð: at least 150
    different questions at every band a type declares, from frames × BÍN
    rather than from longer hand lists — and every one of them right.
 
@@ -34,7 +34,7 @@ const MINE = ["lysingarord", "fornofn", "toluord"].flatMap((c) => CATEGORIES[c].
    four cardinals that decline, so twelve tables of *einn … fjórir* at
    þyngd 1, and the ordinals after them all decline alike; the pronoun
    tables are the pronouns, genders and numbers there are, opened band by
-   band (item 13). v6.13 shows an everyday noun beside the cells (*tvo
+   band. v6.13 shows an everyday noun beside the cells (*tvo
    hesta*, *hver köttur*) — a help, and a better-looking table, but the
    same forms to write, so not counted as another question (pools.js).
    The numbers are what each builds now: a change that loses tables fails. */
@@ -107,7 +107,7 @@ test("adjective frames: what is built is the adjective's own BÍN form, of an ad
 });
 
 test("adjective frames: no state, no nationality, no comparison nobody makes (pipeline/adj_classes.py NO_COMPARE)", () => {
-  /* item 23 added the first seven to NO_COMPARE; the lexicon has no
+  /* The first seven of NO_COMPARE: the lexicon has no
      comparison forms for any of them, so no frame can show one */
   for (const o of ["fatlaður", "blindur", "haltur", "þunglyndur", "lasinn", "kvefaður", "ágætur",
     "dauður", "tilbúinn", "íslenskur"]) {

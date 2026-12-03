@@ -1,5 +1,4 @@
-/* The placement round and the record of the guided first run (critique item
- * 84, which replaces item 40).
+/* The placement round and the record of the guided first run.
  *
  * The defect: a new pupil landed on the picker with every skill at level 1
  * and no word of explanation, and a pupil who could do year-10 work spent

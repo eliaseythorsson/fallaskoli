@@ -121,7 +121,7 @@ test("a word that has not been seen is nowhere visible", () => {
 
 test("the collection summary feeds the badges", () => {
   const S = blankState();
-  /* 100 words, for `coll100`: `coll25` was retired in v6.13 (item 56). */
+  /* 100 words, for `coll100`: `coll25` was retired in v6.13. */
   lex.byClass.kk.slice(0, 100).forEach((w) => { setWord(S, `${w.o}|kk`, { c: 3, w: 0 }); });
   const sum = collectionSummary(S, lex);
   assert.equal(sum.total, 100);

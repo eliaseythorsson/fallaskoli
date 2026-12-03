@@ -1,4 +1,4 @@
-/* The builders are pure, and the random source is passed in (v6.13).
+/* The builders are pure, and the random source is passed in.
 
    Until v6.13 the app object was the builders' context and they wrote to it:
    the cached policy, the noun waiting for another cloze, the words the session
@@ -237,8 +237,8 @@ test("the session learns what it has met only from the question that is shown", 
 
 test("candidates that are thrown away use nothing up (as tasks/session.js `nextQuestion` builds its candidates)", () => {
   /* What the app does: several candidates through pickTargeted, the effects
-     of the one it returns. Until #10 this counted the vocabulary marks (the
-     simulation behind critique item 4 found 461 marks for at most 273
+     of the one it returns. Until #10 this counted the vocabulary marks (a
+     simulation found 461 marks for at most 273
      questions); the session's memory of the last question is held the same
      way now: it is always the question shown, never a candidate. */
   const p = pupil(3, 10);
@@ -311,7 +311,7 @@ test("a builder without a random source fails at once instead of finding its own
 });
 
 test("a given noun is never swapped for a fixed sentence's own noun", () => {
-  /* v6.13: a sentence that takes no other noun ("Þið komið of seint í
+  /* A sentence that takes no other noun ("Þið komið of seint í
      tímann aftur.") was asked with its own noun, and the word given was
      let go unasked. The cloze of a rescue drill is given its noun. */
   const fn = lex.lookup("hestur", "kk");

@@ -1,4 +1,4 @@
-/* Round-trip properties of the saved state (critique item 75): the merge of two
+/* Round-trip properties of the saved state: the merge of two
    devices (core/merge.js) and the server's guard (server/guard.mjs).
 
    tests/core/merge.test.js holds cases written by hand. These hold what must be

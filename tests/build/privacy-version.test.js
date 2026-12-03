@@ -1,4 +1,4 @@
-/* The privacy notice's version (review of v6.13, M3).
+/* The privacy notice's version.
  *
  * v6.12 published "2026-11-11". While v6.13 was built its branch moved the
  * date six times, the last to a day in the future; none of those was ever

@@ -1,4 +1,4 @@
-/* tools/load-test.mjs (item 68) drives the real server through every route a
+/* tools/load-test.mjs drives the real server through every route a
    pupil and a teacher use. If a route is renamed or its shape changes, the
    script would quietly measure errors; this runs it small and fast, so the
    tool stays able to answer "how many pupils?" when it is next needed. */

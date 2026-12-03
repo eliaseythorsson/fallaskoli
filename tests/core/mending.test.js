@@ -1,6 +1,6 @@
-/* Item 56: badges for getting better — a pattern mended, reviews on time,
+/* Badges for getting better — a pattern mended, reviews on time,
  * each skill's mastery mark — and the record they are read from
- * (core/mending.js). Item 58's leaderboard figure is tested in
+ * (core/mending.js). The leaderboard figure is tested in
  * tests/core/framfarir.test.js. */
 
 import { test } from "node:test";

@@ -1,4 +1,4 @@
-/* A live class round (critique item 64), on the server: through real HTTP
+/* A live class round, on the server: through real HTTP
  * requests and real event streams, as tests/server/teacher.test.js does.
  *
  * WHO may run a round, join one and answer; that the SERVER grades, with

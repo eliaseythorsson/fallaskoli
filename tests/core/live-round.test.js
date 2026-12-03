@@ -1,4 +1,4 @@
-/* A live class round (critique item 64): the rules in core/live.js.
+/* A live class round: the rules in core/live.js.
  *
  * What matters most here is the SCORE: a careful pupil must never lose to a
  * quick one with fewer right answers. The server's side — who may do what,
@@ -216,7 +216,7 @@ test("answerText: the written form, the right option, or nothing", () => {
   assert.equal(answerText(null), null);
 });
 
-/* The merge of items 59, 83, 64 and 67: one notice describes the class goal,
+/* One notice describes the class goal,
    the teacher's view of a skill map, the live round and team duels, under
    v6.13's one version, and docs/PRIVACY.md numbers them apart. */
 test("one privacy notice, one version, for the class goal, the skill map, the live round and team duels", async () => {

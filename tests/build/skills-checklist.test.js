@@ -100,7 +100,7 @@ test("what is derived from core/skills.js really is", () => {
   const ids = SKILLS.map((s) => s.id);
   assert.deepEqual(Object.keys(CATEGORIES), ids, "the registry's categories");
   assert.deepEqual([...PLACEMENT_ORDER].sort(), [...ids].sort(), "the placement round");
-  /* the order the round has asked in since it was written (item 39) */
+  /* the order the round has asked in since it was written */
   assert.deepEqual(PLACEMENT_ORDER, ["nafnord", "sagnord", "lysingarord", "greining", "fornofn",
     "fallstjorn", "toluord", "obeygjanleg", "ordaford", "malbeiting", "setningafraedi", "setningagerd",
     /* #19: last, and asked only once it has a question type (core/placement.js placementTypes) */

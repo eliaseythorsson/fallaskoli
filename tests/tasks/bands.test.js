@@ -1,5 +1,4 @@
-/* Every question type follows the difficulty, or honestly says it does not
-   (v6.13, critique item 13).
+/* Every question type follows the difficulty, or honestly says it does not.
 
    About twenty of the 47 types built the same questions at þyngd 1, 3 and 5:
    the hand-written ones (pipeline/exercises.py) had no level to choose by, and govern
@@ -79,9 +78,9 @@ test("a type that declares steps builds harder questions as the band rises", slo
 });
 
 test("the types the critique found flat now follow the band", slow(), () => {
-  /* item 13's whole list — the three Setningagerðir types take their level
-     from the sentence since item 14 (flat to þyngd 4, as they declare, and
-     rising from 5) — and the types items 27a, 27b and 28 added since. */
+  /* The whole list of types that were flat — the three Setningagerðir types
+     take their level from the sentence (flat to þyngd 4, as they declare, and
+     rising from 5) — and the types added since. */
   const was = ["govern", "clause", "gerd_finna", "gerd_upphaf", "lo_beyging", "lo_stig", "lo_samr",
     "fn_aftur", "to_val", "ob_st", "ob_fsao", "ob_flokka", "fs_hreyf", "fs_sogn", "fs_operson",
     "or_samhengi", "or_myndun", "or_utundan", "tbl_fn", "tbl_to", "fn_flokkar", "no_beyging",
@@ -160,12 +159,12 @@ test("a word's level by its rank within its class", () => {
 });
 
 test("the adjective gaps seldom reach more than a level above the band", () => {
-  /* v6.13: the bank has only two or three sentences with a comparative or
+  /* The bank has only two or three sentences with a comparative or
      superlative at each level, and widening to twelve took lo_stig to
      level-4 sentences at þyngd 1 (and lo_samr's predicative to level 6).
      The bank route now stops at band + 1; a frame may still go above it when
      the adjective has no lower frame for that form (frames.js `maxLvl` is a
-     preference), which is the 0-3% left. Before item 13: 60-70%. */
+     preference), which is the 0-3% left. Before choosing by band: 60-70%. */
   for (const id of ["lo_stig", "lo_beyging", "lo_samr"]) {
     const spec = typeById(id);
     for (const band of [1, 2, 3]) {

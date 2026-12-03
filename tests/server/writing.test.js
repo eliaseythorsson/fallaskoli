@@ -1,4 +1,4 @@
-/* v6.13, item 46 — "Skrifaðu þrjár setningar um …", read over by GreynirCorrect.
+/* "Skrifaðu þrjár setningar um …", read over by GreynirCorrect.
  *
  * What these hold:
  *   - core/writing.js: the topics and the week's, tidying and counting a text,
@@ -621,7 +621,7 @@ test("the image: the default stays the plain one; the `greynir` target carries t
   const g = df.slice(df.indexOf("AS greynir"));
   assert.match(g, /COPY server\/greynir_worker\.py/);
   /* Installed by hash, wheels only, the build's lock with the writing check's
-     (item 80's discipline): GreynirCorrect cannot move the grammar libraries. */
+     (as reproducible as the build): GreynirCorrect cannot move the grammar libraries. */
   assert.match(g, /--require-hashes --only-binary=:all:[\s\\]*-r \/tmp\/req\/requirements-build\.txt -r \/tmp\/req\/requirements-writing-build\.txt/);
   const ignore = (await fs.readFile(path.join(root, ".dockerignore"), "utf8")).split("\n").map((l) => l.trim());
   assert.ok(ignore.includes("!server/greynir_worker.py"), "*.py is ignored; the worker is let back in");

@@ -1,4 +1,4 @@
-/* Greindu orðið, asked in turns (v6.13, critique items 1 and 49).
+/* Greindu orðið, asked in turns.
  *
  * The question used to show every row at once, and only the rows that fit
  * the right answer: a verb arrived with Mynd, Háttur, Tíð and Persóna under
@@ -142,8 +142,8 @@ test("a wrong class: marked, the right class named, its rows asked — and what 
     /* The class row earns nothing; every feature row after it earns its full
        share — the rows are as hard on both paths, since the class is known
        on both by then (see JUDGES.parse). */
-    const want = rows.length === 1 ? 0
-      : computeXp({ base: t.base * (rows.length - 1), lvl: t.lvl, ease: 0.5, run: 0, streak: 0 });
+    const want = rows.length === 1 ? 0:
+   computeXp({ base: t.base * (rows.length - 1), lvl: t.lvl, ease: 0.5, run: 0, streak: 0 });
     assert.equal(j.xp, want, t.typeId);
     /* One record, wrong; the difficulty goes down once; the class is diagnosed. */
     const recs = j.effects.filter((e) => e.do === "record");

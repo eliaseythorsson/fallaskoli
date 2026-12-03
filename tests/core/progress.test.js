@@ -7,7 +7,7 @@ import {
 import { blankState } from "../../src/js/core/state.js";
 
 /* One session of ten questions (Lota dagsins), what a pupil earns by it, measured by
-   tools/sim/levels.mjs with every reward on (item 60): weak 60, typical 77, strong 95. */
+   tools/sim/levels.mjs with every reward on: weak 60, typical 77, strong 95. */
 const SESSION_XP = { weak: 60, typical: 77, strong: 95 };
 const WEEK = 4;                                       // sessions a week
 
@@ -136,7 +136,7 @@ test("applyDecay reduces the total and the skills in the same proportion", () =>
   S.skills.nafnord.xp = 2000;
   S.skills.sagnord.xp = 2000;
   S.lastActive = "2026-01-01";
-  S.settings.decay = true;     // item 22: off by default, so this test switches it on
+  S.settings.decay = true;     // off by default, so this test switches it on
   const rep = applyDecay(S, "2026-01-21");
   assert.ok(rep && rep.lost > 0);
   assert.equal(S.xp, 4000 - rep.lost);

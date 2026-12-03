@@ -1,4 +1,4 @@
-/* Sense, not grammar (critique item 30).
+/* Sense, not grammar.
  *
  * BÍN makes every generated form correct and nothing makes a generated
  * sentence SENSIBLE: "Ferðin tafðist vegna ævinnar" agrees perfectly. What

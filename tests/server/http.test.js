@@ -176,7 +176,7 @@ test("the weekly board, the roster's shelf and last week's result", async () => 
   const c = client();
   await c("POST", "/auth/login", { username: "vika-a", password: "lykilordid-mitt" });
 
-  /* The week ranks by this week alone. (Since item 58 the default is
+  /* The week ranks by this week alone. (The default is
      "Framfarir"; the week is asked for by name.) */
   const board = (await c("GET", "/leaderboard?metric=week")).data.filter((r) => r.name.startsWith("vika-"));
   assert.deepEqual(board.map((r) => r.name), ["vika-b", "vika-c", "vika-a"]);

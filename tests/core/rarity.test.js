@@ -539,7 +539,7 @@ test("the ceiling uses the measurement when there is one", () => {
   assert.equal(ids(show)[0], "r");
 });
 
-/* ---------- item 61: no window between questions ------------------------ */
+/* ---------- no window between questions ------------------------ */
 
 test("inside a session no badge window opens, however many were won", () => {
   const won = BADGES.filter((b) => !b.retired).slice(0, 9);
