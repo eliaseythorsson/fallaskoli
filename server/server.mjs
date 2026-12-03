@@ -83,6 +83,7 @@ import { nextTask, buildTask, makeView, applyEffects } from "../src/js/tasks/ind
 import { claudePlugs } from "./reader-claude.mjs";
 import { allRubrics } from "./rubrics.mjs";
 import { htmlPath, VERSION } from "../lib/version.mjs";
+import { stopOnSignal } from "./shutdown.mjs";
 import { pwaFiles, typeOf as pwaType, ICONS as PWA_ICONS } from "../lib/pwa.mjs";
 import { accepts, precompress, sendStatic } from "./static.mjs";
 
@@ -2429,11 +2430,16 @@ export function createApp({
   const closeServer = server.close.bind(server);
   server.close = (cb) => { live.stop(); return closeServer(cb); };
 
-  /* Item 46: the GreynirCorrect worker goes with the server. */
-  server.on("close", () => writing.checker.stop());
+  /* Item 46: the GreynirCorrect worker goes with the server. "close" can come
+     before the requests in hand have finished, so on a signal
+     server/shutdown.mjs takes this off and stops the worker itself, after
+     `settle` (#220). */
+  const stopWorker = () => writing.checker.stop();
+  server.on("close", stopWorker);
+  const keepWorkerOnClose = () => { server.off("close", stopWorker); };
   /** Starts compressing the program now, so the first visitor does not wait for it. */
   const warm = () => loadApp();
-  return { server, store, handler, settle, lex, google, privacy, sweep, calibration, live, writing, warm };
+  return { server, store, handler, settle, keepWorkerOnClose, lex, google, privacy, sweep, calibration, live, writing, warm };
 }
 
 /* ---------- start-up when this file is run directly ---------- */
@@ -2504,9 +2510,7 @@ if (isMain) {
   startupFacts({ dataDir, app }).then((f) => log("start", f));
   setInterval(() => { tidy(); calibrate(); }, 12 * 3600000).unref();
 
-  /* Asked to stop (a deploy, a machine going to sleep): finish what is being
-     answered, then go. Every write is already atomic, so this is courtesy. */
-  const stop = () => { app.server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); };
-  process.on("SIGINT", stop);
-  process.on("SIGTERM", stop);
+  /* Asked to stop (a deploy, a machine going to sleep): the saves in hand
+     finish first, within limits that fit fly.toml's kill_timeout (#220). */
+  stopOnSignal({ app, log });
 }

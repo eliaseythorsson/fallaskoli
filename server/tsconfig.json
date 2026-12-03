@@ -17,6 +17,7 @@
     "reader.mjs",
     "reader-claude.mjs",
     "reader-fake.mjs",
-    "reader-greynir.mjs"
+    "reader-greynir.mjs",
+    "shutdown.mjs"
   ]
 }

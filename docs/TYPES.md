@@ -114,6 +114,7 @@ and the texts they write (#179):
 | `server/reader-greynir.mjs` | the GreynirCorrect plug: remarks (`RemarkFinding`) and the `unread` note (`UnreadFinding`, #195) |
 | `server/reader-claude.mjs` | the Claude plug: a rubric (`Rubric`) and its points (`RubricFinding`), name stripping, cost |
 | `server/reader-fake.mjs` | the plug the tests use |
+| `server/shutdown.mjs` | stopping on SIGINT/SIGTERM (`stopOnSignal`): the saves in hand finish, within a hard limit (#220) |
 
 They are checked by **`server/tsconfig.json`**, with Node 22's own types
 (`@types/node`, pinned like `typescript`). A server module is added to that

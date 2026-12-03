@@ -46,6 +46,24 @@
   lotu, skráin, bekkjarmarkmiðið, línan, merkin), `tools/browser-test.mjs` (læstur hnappur, byrjað, 25 svör,
   hætt) og `tools/tour-test.mjs` (ábendingin og línan á Merki og framvinda).
 
+### Þjónninn klárar vistanir í vinnslu áður en hann hættir við uppfærslu (#220)
+- Þegar Fly stöðvar vélina (uppfærsla eða svefn) fær þjónninn SIGINT eða SIGTERM. Áður lokaði hann tengingunum
+  og hætti eftir mest 5 sekúndur, en beið ekki eftir beiðnum í vinnslu, svo vistun sem var á leiðinni gat rofnað
+  (síðan sendir hana aftur, #197, en nemandinn gat séð „ekki vistað enn“).
+- Nú (`server/shutdown.mjs`): þjónninn tekur ekki við nýjum tengingum, lokar aðgerðalausum tengingum, setur
+  `Connection: close` á öll svör eftir merkið (líka svar við beiðni í vinnslu, svo milliþjónn sendi ekki nýja
+  beiðni eftir sömu tengingu), gefur
+  beiðnum í vinnslu og skrifum í biðröð allt að 4 sekúndur (`app.settle`, #215), stöðvar Greynir-ferlið, skrifar
+  eina línu `stop` í annálinn (aðeins fjöldi: `inHand`, `storeQueue`, `ms`) og hættir. Hann er alltaf farinn
+  innan 8 sekúndna, og annað merki stöðvar hann strax (`forced` í línunni). Útgangskóðinn er alltaf 0 þegar
+  hann var beðinn að hætta (1 þýðir hrun, `server/log.mjs`). Greynir-ferlið er stöðvað eftir `settle`, ekki
+  þegar síðasta tengingin lokast (`app.keepWorkerOnClose`).
+- `fly.toml`: `kill_signal = "SIGINT"` og `kill_timeout = 10`, svo Fly bíði lengur en þessar 8 sekúndur
+  (sjálfgefin gildi Fly eru talin SIGINT og 5 s; eigandi staðfesti). `docs/HOSTING.md` segir frá línunni.
+- Próf: `tests/shutdown.test.js` keyrir raunverulegan þjón sem barnaferli á eigin gagnamöppu: vistun sem er í
+  vinnslu þegar merkið kemur klárast og er geymd; tenging sem var í notkun er ekki notuð aftur; beiðni sem lýkur aldrei heldur ferlinu ekki lifandi; annað
+  merki stöðvar strax; og harða markið með `settle` sem skilar sér aldrei.
+
 ### Þjónninn: villa 500 (ENOENT) þegar gagnamöppu var eytt undir vistun (#215)
 - Tvær keyrslur vafraprófanna fengu `PUT /state` → 500 með ENOENT úr `rename` í `writeAtomic`. Orsökin er í
   prófunum, ekki í skrifunum: `tools/server-test.mjs` tók þjóninn niður og eyddi gagnamöppunni á meðan vistun

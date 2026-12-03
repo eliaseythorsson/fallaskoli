@@ -11,6 +11,15 @@ primary_region = "ams"
 # Swap for the writing check's worker: see the note above [[vm]] (#134).
 swap_size_mb = 512
 
+# How the machine is stopped, on a deploy or when it goes to sleep (#220).
+# Fly sends kill_signal, waits kill_timeout, then kills the process. The
+# server (server/shutdown.mjs) gives the saves in hand up to 4 s to finish
+# and is gone within 8 s whatever happens, so 10 s is enough to wait.
+# Fly's defaults are believed to be SIGINT and 5 s (Owner: please confirm);
+# set here so that the server's 8 s fits inside, and so nobody has to know.
+kill_signal = "SIGINT"
+kill_timeout = 10
+
 # The image WITH the writing check (GreynirCorrect): the `greynir` target of
 # the Dockerfile, which is why the machine below has 1 GB.
 [build]
