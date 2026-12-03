@@ -78,7 +78,7 @@
 
    ---- the record ----------------------------------------------------------------
 
-     S.tour = null | { st, at, d, placed, year, after? }
+     S.tour = null | { st, at, d, placed, year, after?, pointers? }
        st      "open"     the first run has begun and is not over (a reload
                           offers it again from the start)
                "done"     it was finished
@@ -92,6 +92,10 @@
                play after the first Lota dagsins that is finished, on
                whichever device; 2 shown or left. Absent (0) for every
                record from before #152, which is never owed them.
+       pointers  #153, the features whose one pointer has been shown (ids
+               of POINTERS, in that order): each is shown once, the first
+               time its feature is relevant, to a pupil whose intro is
+               done, and never again on any device. Absent while none is.
    null is a pupil who has never met it: a NEW pupil (no answers at all) is
    offered it once; one with progress from before it existed is not, and can
    start it from Stillingar. Done or skipped, it is never offered again.
@@ -392,7 +396,17 @@ export const QUESTION_STEPS = ["example", "lesson", "hint", "flag", "explain"];
     framvinda, and a closing card. */
 export const AFTER_STEPS = ["summary", "changed", "won", "tomorrow"];
 
+/** After the intro (#153): one pointer per feature, the first time it
+    becomes relevant — Villurnar mínar, Einvígi, Orðakort / Orðin mín,
+    Endalaus lota and Ritun vikunnar. ui/tour.js says when each fires;
+    "endless" is kept for Endalaus lota (#147) and has no pointer until that
+    feature exists. The order is the order they are tried in. */
+export const POINTERS = ["mine", "duel", "words", "endless", "writing"];
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The pointers shown, as they may be trusted: known ids, in POINTERS order. */
+const cleanPointers = (raw) => (Array.isArray(raw) ? POINTERS.filter((id) => raw.includes(id)) : []);
 
 /** `S.tour` as it may be trusted: one of three states, a time, a day, a flag
     and a year. Used by `migrate` (core/state.js) and the server's guard. */
@@ -407,6 +421,8 @@ export function cleanTour(raw) {
     /* Only when there is something to say, so a record from before #152
        is the same object it always was. */
     ...(raw.after === 1 || raw.after === 2 ? { after: raw.after } : {}),
+    /* #153: likewise only when one has been shown. */
+    ...(cleanPointers(raw.pointers).length ? { pointers: cleanPointers(raw.pointers) } : {}),
   };
 }
 
@@ -421,19 +437,25 @@ const RANK = { open: 1, skipped: 2, done: 2 };
     itself (core/server.js `recoverUnsaved` with no usable base): a side
     without it never wins over one with it; "owed" wins over "shown" only
     when its record is the later one (the intro replayed to a newer Lota
-    dagsins); otherwise "shown" — shown on one device is shown on all. */
+    dagsins); otherwise "shown" — shown on one device is shown on all.
+    `pointers` (#153) does not look at the base either: the ones shown on
+    either side, so a pointer shown on one device is shown on all, and a
+    side without the list never takes one away. */
 export function mergeTour(local, remote) {
   const l = cleanTour(local), r = cleanTour(remote);
   if (!l || !r) return l || r;
   const w = RANK[l.st] !== RANK[r.st] ? (RANK[l.st] > RANK[r.st] ? l : r) : (r.at > l.at ? r : l);
   const out = { ...w, placed: l.placed || r.placed ? 1 : 0, year: w.year ?? l.year ?? r.year ?? null };
   delete out.after;
+  delete out.pointers;
   const la = l.after || 0, ra = r.after || 0;
   const after = !la || !ra ? la || ra
     : la === ra ? la
     : la === 1 ? (l.at > r.at ? 1 : 2)
     : (r.at > l.at ? 1 : 2);
   if (after) out.after = after;
+  const shown = POINTERS.filter((id) => (l.pointers || []).includes(id) || (r.pointers || []).includes(id));
+  if (shown.length) out.pointers = shown;
   return out;
 }
 
@@ -449,6 +471,30 @@ export function noteAfterShown(S) {
   const t = cleanTour(S && S.tour);
   if (!t || t.after !== 1) return false;
   S.tour = { ...t, after: 2 };
+  return true;
+}
+
+/** Is the pointer `id` (#153) still to be shown? Only to a pupil whose
+    intro is done — not one who skipped it, nor one who never met it. */
+export function pointerDue(S, id) {
+  const t = cleanTour(S && S.tour);
+  return !!t && t.st === "done" && POINTERS.includes(id) && !(t.pointers || []).includes(id);
+}
+
+/** The pointer `id` is shown: never again, on any device. */
+export function notePointer(S, id) {
+  if (!pointerDue(S, id)) return false;
+  const t = cleanTour(S.tour);
+  S.tour = { ...t, pointers: POINTERS.filter((x) => x === id || (t.pointers || []).includes(x)) };
+  return true;
+}
+
+/** "Sleppa kynningunni" (on a pointer, or on a replay of the intro): none of
+    the pointers comes again. */
+export function notePointersSkipped(S) {
+  const t = cleanTour(S && S.tour);
+  if (!t) return false;
+  S.tour = { ...t, pointers: [...POINTERS] };
   return true;
 }
 
@@ -486,6 +532,7 @@ export function noteTour(S, how, { now = Date.now(), day = null, placed = null, 
   };
   const a = after === undefined ? (old && old.after) || 0 : after;
   if (a === 1 || a === 2) S.tour.after = a;
+  if (old && old.pointers) S.tour.pointers = old.pointers;
   return S.tour;
 }
 
