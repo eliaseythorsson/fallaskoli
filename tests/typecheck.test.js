@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
 const config = JSON.parse(read("tsconfig.json"));
-const listed = config.files.filter((f) => f.endsWith(".js"));
+const listed = config.files.filter((f) => /\.m?js$/.test(f));
 
 /* The modules item 74 put under the check. A file may be added to the list
    (docs/TYPES.md says how); none of these may leave it. */
@@ -25,6 +25,10 @@ const REQUIRED = [
   "src/js/core/mastery.js", "src/js/core/skillmap.js", "src/js/core/today.js",
   "src/js/core/curriculum.js", "src/js/core/diagnosis.js", "src/js/core/merge.js",
   "src/js/core/state.js", "src/js/core/catalogue.js", "src/js/tasks/registry.js", "src/js/tasks/shared.js",
+  /* #179: the server modules that hold accounts, sessions, pupils'
+     progress and the texts they write. */
+  "server/auth.mjs", "server/store.mjs", "server/guard.mjs", "server/privacy.mjs",
+  "server/reader.mjs", "server/reader-claude.mjs", "server/reader-fake.mjs", "server/reader-greynir.mjs",
 ];
 
 const PRAGMA = /^\/\/ @ts-check\s*$/;
@@ -32,11 +36,13 @@ const PRAGMA = /^\/\/ @ts-check\s*$/;
 function walk(dir, out = []) {
   for (const e of readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
     const rel = `${dir}/${e.name}`;
-    if (e.isDirectory()) walk(rel, out);
-    else if (e.name.endsWith(".js")) out.push(rel);
+    if (e.isDirectory()) { if (rel !== "server/data") walk(rel, out); }
+    else if (/\.m?js$/.test(e.name)) out.push(rel);
   }
   return out;
 }
+/* Where a module may carry the pragma: the app and the server. */
+const CODE = () => [...walk("src/js"), ...walk("server")];
 
 test("tsconfig: checks by the per-file pragma, emits nothing, and lists the shared types", () => {
   const o = config.compilerOptions;
@@ -46,6 +52,10 @@ test("tsconfig: checks by the per-file pragma, emits nothing, and lists the shar
      renderers included), and the pragma would mean nothing. */
   assert.equal(o.checkJs, false, "a file is checked by its own // @ts-check, not by checkJs");
   assert.ok(config.files.includes("src/js/types.d.ts"));
+  /* The server's shapes, and the part of Node's API its checked modules use
+     (in place of @types/node; docs/TYPES.md "The server"). */
+  assert.ok(config.files.includes("server/types.d.ts"));
+  assert.ok(config.files.includes("server/node.d.ts"));
   for (const f of config.files) assert.ok(existsSync(path.join(ROOT, f)), `${f} is listed but missing`);
 });
 
@@ -85,14 +95,14 @@ test("no type tag is hidden in a plain /* */ comment, where tsc ignores it", () 
 });
 
 test("every module with // @ts-check is listed, so the list is the whole truth", () => {
-  const marked = walk("src/js").filter((f) => PRAGMA.test(read(f).split("\n", 1)[0]));
+  const marked = CODE().filter((f) => PRAGMA.test(read(f).split("\n", 1)[0]));
   for (const f of marked) assert.ok(listed.includes(f), `${f} says // @ts-check but is not in tsconfig.json "files"`);
 });
 
 test("the shared types are never imported at run time", () => {
   /* types.d.ts exists for tsc only. A JS `import` of it would break the
      bundle; the modules name it inside JSDoc comments, as import("../types"). */
-  for (const f of walk("src/js")) {
+  for (const f of CODE()) {
     const code = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     assert.ok(!/(?:^|\n)\s*import[^;]*["'][./]*types(?:\.d\.ts|\.js)?["']/.test(code), `${f} imports the types at run time`);
   }
