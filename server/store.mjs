@@ -9,9 +9,10 @@
  * one to replace and no other — everything the server does with data passes
  * through here. The natural next step is `node:sqlite`, which ships with Node.
  *
- * Writes are **atomic**: written to a temporary file and then renamed over the
- * real one. If the power fails mid-write, the old file is left intact rather
- * than a half-written one.
+ * Writes are **atomic and durable** (`writeAtomic`): written to a temporary
+ * file, flushed to the disk, then renamed over the real one, and the folder
+ * flushed after the rename. If the power fails mid-write, the old file is left
+ * intact rather than a half-written or empty one.
  *
  * v6.3 adds three things:
  *
@@ -31,6 +32,40 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+
+/**
+ * Write `text` to `file` so that a crash at any moment leaves either the old
+ * file or the new one, never an empty one. The temporary file is flushed to
+ * the disk (fsync) BEFORE the rename: otherwise the rename can reach the disk
+ * first, and after a power cut the name points at a file with no data yet.
+ * The folder is flushed after the rename, so the new name itself survives.
+ * Some systems cannot open a folder to flush it (Windows); there the rename
+ * alone has to do. `io` is node:fs/promises, replaceable in tests.
+ * @param {string} file
+ * @param {string} text
+ * @param {string} tmpDir  on the same disk as `file`
+ * @param {typeof fs} [io]
+ */
+export async function writeAtomic(file, text, tmpDir, io = fs) {
+  const tmp = path.join(tmpDir, crypto.randomBytes(8).toString("hex") + ".json");
+  const fh = await io.open(tmp, "w", 0o600);
+  try {
+    await fh.writeFile(text, "utf8");
+    await fh.sync();
+  } finally {
+    await fh.close();
+  }
+  await io.rename(tmp, file);
+  let dh = null;
+  try {
+    dh = await io.open(path.dirname(file), "r");
+    await dh.sync();
+  } catch (e) {
+    if (!["EISDIR", "EPERM", "EINVAL", "EACCES", "ENOTSUP"].includes(e?.code)) throw e;
+  } finally {
+    await dh?.close();
+  }
+}
 
 const clone = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 
@@ -88,9 +123,7 @@ export function createStore(root) {
   async function writeJSON(p, value) {
     await fs.mkdir(path.dirname(p), { recursive: true });
     await fs.mkdir(dir.tmp, { recursive: true });
-    const tmp = path.join(dir.tmp, crypto.randomBytes(8).toString("hex") + ".json");
-    await fs.writeFile(tmp, JSON.stringify(value), { encoding: "utf8", mode: 0o600 });
-    await fs.rename(tmp, p);
+    await writeAtomic(p, JSON.stringify(value), dir.tmp);
   }
 
   /* A small file kept in memory and re-read only when its timestamp moves. */
