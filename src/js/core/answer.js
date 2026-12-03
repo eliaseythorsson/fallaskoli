@@ -487,15 +487,15 @@ export function unusual(input, task) {
 }
 
 /* The kinds where an unchanged end may be left out (`tailLeftOut`). Not the
-   other kinds: a join without its second half, a question without its
-   object, an indirect speech without the rest of what was said are not
-   finished — and for *active* and *join* the bank sentence is the answer,
+   later kinds (active, question, join, indirect): a join without its
+   second half, a question without its object, an indirect speech without
+   the rest of what was said are not finished — and for *active* and *join* the bank sentence is the answer,
    so "the end as it stood" would be any end at all. */
 const SHORT_OK = new Set(["past", "plural", "passive", "igaer", "amorgun", "opener"]);
 
-/* The other kinds, and how each is graded. The
-   builder (tasks/malbeiting.js) lists every right answer in `answers`, read
-   out of the bank and BÍN — every form of a cell BÍN gives, the optional
+/* The later kinds (active, question, join, indirect), and how each is
+   graded. The builder (tasks/malbeiting.js) lists every right answer in
+   `answers`, read out of the bank and BÍN — every form of a cell BÍN gives, the optional
    *að* of indirect speech, the second subject a join with *og*, *en* or
    *eða* may leave out; `normalise` takes care of capitals, commas and the
    end mark. What the grader adds is the WHY of a wrong answer: each task
@@ -1081,7 +1081,7 @@ JUDGES.tap = (t, response, hist) => {
   const missed = t.targets.filter((j) => !has.has(j));
   const ok = !extra.length && !missed.length;
   const hinted = !!response.hinted;     // the structure hint, half XP
-  /* `miss`: the builder names the pattern (the phrases do). */
+  /* `miss`: the builder names the pattern. */
   const ids = ok ? [] : t.miss ? t.miss : t.tags.includes("clause") ? ["setningagerd"]
     : (AO_FS.includes(t.cls) && [...extra, ...missed].some((j) => AO_FS.includes(t.s.tok[j].c))
       ? ["ao_fs"] : ["ordflokkur"]);

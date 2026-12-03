@@ -295,7 +295,7 @@ export function narrowPolicy(P, { skills = null, types = null, attrs = null } = 
     skill: (id) => (!S || S.has(id)) && P.skill(id),
     type: (id) => (!T || T.has(id)) && P.type(id),
   };
-  /* `attrs` (and the nodes of the skill map): { group: [keys] } — only
+  /* `attrs` (also for the nodes of the skill map): { group: [keys] } — only
      these keys of these groups, e.g. { tid: ["ÞT"] } for a session on the
      past tense. `mark` reads the features itself, as the policy's own does,
      so a cell is held to both. */

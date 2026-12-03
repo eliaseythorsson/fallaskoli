@@ -1028,7 +1028,7 @@ export const TRANSFORMS = {
   passive: { nm: "þolmynd", build: transformPassive, minLevel: 2 },
   igaer: { nm: "Í gær …", build: (lex, s) => transformOpener(lex, s, "Í gær") },
   amorgun: { nm: "Á morgun …", build: (lex, s) => transformOpener(lex, s, "Á morgun") },
-  /* the other kinds */
+  /* the later kinds (active, question, join, indirect) */
   active: { nm: "germynd", build: transformActive, minLevel: 2 },
   question: { nm: "spurning", build: transformQuestion },
   join: { nm: "tenging", build: transformJoin, minLevel: 2 },

@@ -117,8 +117,7 @@ export const duelDifficulty = (level) => clamp(1.5 + 0.35 * ((level || 1) - 1), 
  * because a child must be able to check the sum on the screen: "7 rétt + 2 í
  * forgjöf = 9".
  *
- * Within one level (`free`) nothing is given: the levels are not that exact,
- * and the usual remedy is to pair players within one level anyway. The
+ * Within one level (`free`) nothing is given: the levels are not that exact. The
  * cap keeps a beginner from beating an expert by answering three questions.
  *
  * `perLevel` is a judgement, not a measurement — there is no data yet on how

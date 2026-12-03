@@ -11,8 +11,7 @@ const pad = (n) => String(n).padStart(2, "0");
     day on any machine; the server's records (last seen, the daily quotas, an
     assignment's deadline) are kept by it. Not `keyOf` below, nor
     core/review.js `dayOf`, which read the device's local day. One function
-    for the server and the app (it was once written four times, and the
-    copies drifted). @param {number|Date} [when] @returns {string} */
+    for the server and the app. @param {number|Date} [when] @returns {string} */
 export const utcDay = (when = Date.now()) => new Date(when).toISOString().slice(0, 10);
 
 export const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

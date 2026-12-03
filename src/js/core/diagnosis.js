@@ -401,7 +401,7 @@ export function tagsOf(t) {
       if (t.kind === "plural") { tags.add("verb:agree"); tags.add("num"); }
       if (t.kind === "passive") tags.add("passive");
       if (t.kind === "igaer" || t.kind === "amorgun") { tags.add("v2"); tags.add("verb:tense"); }
-      /* the other kinds */
+      /* the later kinds (active, question, join, indirect) */
       if (t.kind === "active") tags.add("passive");
       if (t.kind === "question" || t.kind === "join") tags.add("v2");
       if (t.kind === "indirect") { tags.add("verb:vh"); tags.add("speech"); }
