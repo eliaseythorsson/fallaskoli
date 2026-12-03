@@ -489,18 +489,19 @@ export function unusual(input, task) {
 /* The kinds where an unchanged end may be left out (`tailLeftOut`). Not the
    later kinds (active, question, join, indirect): a join without its
    second half, a question without its object, an indirect speech without
-   the rest of what was said are not finished — and for *active* and *join* the bank sentence is the answer,
-   so "the end as it stood" would be any end at all. */
+   the rest of what was said are not finished — and for *active* and *join*
+   the bank sentence is the answer, so "the end as it stood" would be any
+   end at all. */
 const SHORT_OK = new Set(["past", "plural", "passive", "igaer", "amorgun", "opener"]);
 
-/* The later kinds (active, question, join, indirect), and how each is
-   graded. The builder (tasks/malbeiting.js) lists every right answer in
-   `answers`, read out of the bank and BÍN — every form of a cell BÍN gives, the optional
-   *að* of indirect speech, the second subject a join with *og*, *en* or
-   *eða* may leave out; `normalise` takes care of capitals, commas and the
-   end mark. What the grader adds is the WHY of a wrong answer: each task
-   carries `checks`, the mistakes its kind invites, and the first one that
-   fits the answer is the note shown under it.
+/* The later kinds (active, question, join, indirect), and how each is graded.
+   The builder (tasks/malbeiting.js) lists every right answer in `answers`,
+   read out of the bank and BÍN — every form of a cell BÍN gives, the optional
+   *að* of indirect speech, the second subject a join with *og*, *en* or *eða*
+   may leave out; `normalise` takes care of capitals, commas and the end mark.
+   What the grader adds is the WHY of a wrong answer: each task carries
+   `checks`, the mistakes its kind invites, and the first one that fits the
+   answer is the note shown under it.
 
      active    *var bökuð* left in; *af* left in; the old subject not put
                into the accusative
