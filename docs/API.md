@@ -99,17 +99,21 @@ retention sweep use. An administrator cannot delete their own account.
 ## State
 
 ```
-GET    /state/:id   -> 200 the whole state            + X-State-Rev: <n>
-                                                      + X-State-Version, X-Build, X-State-Writes
-                    -> 404 no state yet
+GET    /state/:id   [X-Ask-Writes: <rev>,…]
+                    -> 200 the whole state            + X-State-Rev: <n>
+                                                      + X-State-Version, X-Build, [X-State-Reset]
+                                                      + [X-Writes: <rev>=<id>,…] if asked
+                    -> 404 no state yet               + [X-State-Reset: <n>] if it was reset
                     -> 403 not yours
 PUT    /state/:id   <- the whole state  [If-Match: "<n>"]  [X-Write-Id: <8–32 of A-Za-z0-9_->]
                     -> 200 { ok: true, rev }          + X-State-Rev
                     -> 409 { error, rev, state }      somebody else wrote since revision n
+                                                      + X-Writes: <n+1>=<id>
+                    -> 409 { error, rev, reset }      the progress was reset since revision n
                     -> 426 { error, stateVersion }    the state sent is in an older format
                                                       than the one stored (#157)
                     -> 413 larger than 2 MB
-DELETE /state/:id                                     -> 204
+DELETE /state/:id                                     -> 204 (a reset: see below)
 ```
 
 `:id` is the user's id from `/auth/me`, not a name. A child may only touch its
@@ -146,13 +150,21 @@ accepted as before; the merges between devices (409) are unchanged.
 `docs/ARCHITECTURE.md`, "Deploys and the version rule", explains why.
 
 **Write ids (#157).** A page names each write (`X-Write-Id`, random). The
-server remembers its last 256 writes with the state — every write, `-` for
-one that came without an id — and lists them on GET and on 409
-(`X-State-Writes: id@rev,…`). A write sent with `If-Match: n` can only have
-become revision n + 1: a page whose answer was lost (the tab closed, the
-network dropped) looks at that revision, and if it is its own it counts its
-answers from what that write carried, so nothing is merged in twice. A 413
-leaves one `too-large` line in the log.
+server remembers every write for 30 days (at most 1,000 per pupil; `-` for one
+that came without an id) and never sends the list: a write sent with
+`If-Match: n` can only have become revision n + 1, so a page whose answer was
+lost (the tab closed, the network dropped) asks about that one revision —
+`X-Ask-Writes` on GET, and a 409 names the revision after its `If-Match` by
+itself. If the answer is its own write, it counts its answers from what that
+write carried, so nothing is merged in twice. A 413 leaves one `too-large` line
+in the log.
+
+**A reset (#157).** `DELETE /state/:id` (an administrator) removes the
+progress but keeps its revision, which goes on counting (`X-State-Reset`
+names the revision of the reset). A write based on any earlier revision — a
+page still open, a copy kept on a device — gets 409 with `reset` and is not
+stored; a write with no `If-Match` starts a new progress. Erasing the account
+(`eraseUser`) leaves nothing.
 
 ## Leaderboard, roster and rarity
 

@@ -346,21 +346,34 @@ There is one server, so every deploy restarts it and nothing answers for
   confirms it the progress is also kept in the browser, per account and per
   tab (`src/js/storage/unsaved.js`, written on a failure, while failing, and
   on `pagehide`; removed on confirmation, at logout, when the account is gone,
-  and after 30 days). A page that opens takes in the copies of closed tabs —
-  an open tab holds a Web Lock named after it — and merges each into what the
-  server holds with the ordinary three-way merge (`recoverAll` in
-  `src/js/core/server.js`): a copy carries the base it is counted from, in the
-  same format, so the other device's work and this device's answers are both
-  kept and nothing is counted twice. Without a usable base each number is the
-  larger of the two.
+  and after 30 days). Every open tab holds a Web Lock named after its id; a
+  duplicated tab, which inherits the id, finds it held and takes a new one. A
+  page that opens takes in a closed tab's copy only after it has claimed that
+  tab's lock — so two pages cannot both take it, and the tab cannot be open —
+  merges it into what the server holds with the ordinary three-way merge
+  (`recoverAll` in `src/js/core/server.js`), moves the result into its own
+  copy at once (removing the one it took) and saves. A copy carries the base
+  it is counted from, in the same format, so the other device's work and this
+  device's answers are both kept and nothing is counted twice. Without a
+  usable base each number is the larger of the two. Where Web Locks are
+  missing, a copy not rewritten for ten minutes counts as a closed tab's (an
+  unconfirmed copy is rewritten every minute); a tab the browser suspended,
+  or two pages opened in the same moment, can then double count — the limit
+  of that fallback.
 - **Each write has a name.** Every PUT carries its own id (`X-Write-Id`); the
-  server remembers its last 256 writes (`"-"` for one without an id) and names
-  them back on GET and on 409. A write sent with `If-Match: n` can only have
-  become revision n + 1, so a page whose answer was lost — the tab closed
-  during a `keepalive` write, the network dropped — asks about that one
-  revision (`ownWrite`): if it was its own, what it carried is the base, so
-  nothing is merged in twice; if the list no longer reaches back, the copy is
-  not applied again. `keepalive` is used only for a body under 48 KB in bytes
+  server remembers every write for 30 days, at most 1,000 (`"-"` for one
+  without an id). A write sent with `If-Match: n` can only have become
+  revision n + 1, so a page whose answer was lost — the tab closed during a
+  `keepalive` write, the network dropped — asks about that one revision
+  (`ownWrite`; `X-Ask-Writes`, and a 409 names it by itself): if it was its
+  own, what it carried is the base, so nothing is merged in twice. If the
+  server no longer remembers it, each number is the larger of the two —
+  never a dropped answer.
+- **A reset stays reset.** An administrator's `DELETE /state/:id` keeps the
+  revision counting; a write based on an earlier revision is refused (409 with
+  `reset`), the open page drops its copy and reloads, and a copy counted from
+  before the reset — or from a revision when the server has no state — is
+  dropped on the next load. `keepalive` is used only for a body under 48 KB in bytes
   (Chrome's limit is 64 KB, and an Icelandic letter is two bytes), and a
   refused keepalive request is sent once more without it.
 - **What is not an outage is not retried.** 401 (the session ended): the page

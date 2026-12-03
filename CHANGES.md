@@ -171,8 +171,13 @@
   þjónninn geymir við næstu opnun, með sömu þríhliða sameiningu og milli tækja, svo ekkert tvítelst.
   Afritið hverfur þegar þjónninn hefur staðfest, við útskráningu, þegar aðgangi er eytt og eftir 30 daga.
   Hver flipi á sitt eigið afrit, svo tveir flipar sama aðgangs skrifa ekki hvor yfir annan.
-  Hver vistun ber eigið auðkenni (`X-Write-Id`) og þjónninn man síðustu 256 vistanir, svo vistun sem komst
-  til skila en svarið við henni týndist (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
+  Hver flipi heldur Web Lock á meðan hann er opinn, og síða tekur afrit lokaðs flipa aðeins eftir að hafa
+  náð lás hans, svo tvær síður geta ekki báðar tekið sama afrit (og tvítalið það).
+  Hver vistun ber eigið auðkenni (`X-Write-Id`) og þjónninn man vistanir í 30 daga (mest 1.000); síða spyr um
+  þá einu útgáfu sem vistun hennar gat orðið, svo vistun sem komst til skila en svarið við henni týndist
+  (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
+- **Endurstilling umsjónarmanns stendur.** Útgáfunúmer framvindunnar heldur áfram eftir endurstillingu, og
+  vistun opinnar síðu eða afrit í tæki sem byggir á eldri útgáfu er hafnað; framvindan kemur ekki aftur.
   `keepalive` er aðeins notað undir 48 KB í bætum (íslenskur stafur er tvö bæti).
 - **Það sem er ekki rof er ekki reynt aftur og aftur.** Útrunnin innskráning fer á innskráningarsíðuna á
   öruggu augnabliki (afritið bíður og sameinast eftir innskráningu); aðgangur sem er horfinn tekur afritið

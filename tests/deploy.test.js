@@ -85,10 +85,11 @@ function fakeServer(initial, { format = STATE_VERSION } = {}) {
     get held() { return state; },
     get rev() { return rev; },
     puts,
-    elsewhere(next) { state = copy(next); rev++; w = [...w, { id: "-", rev }].slice(-256); },
-    async getStateRec() {
+    elsewhere(next) { state = copy(next); rev++; w = [...w, { id: "-", rev }].slice(-1000); },
+    /* Only the revisions asked about are named, as the server does. */
+    async getStateRec(id, ask = []) {
       if (self.down) throw new TypeError("fetch failed");
-      return { state: copy(state), rev, format: state.v, writes: copy(w) };
+      return { state: copy(state), rev, format: state.v, writes: w.filter((x) => ask.includes(x.rev)) };
     },
     async putState(id, next, ifMatch, wid = null) {
       if (self.down) throw new TypeError("fetch failed");
@@ -97,9 +98,10 @@ function fakeServer(initial, { format = STATE_VERSION } = {}) {
       if ((next.v ?? 0) < (state.v ?? 0))
         throw Object.assign(new Error("426"), { status: 426, data: { stateVersion: state.v } });
       if (ifMatch != null && ifMatch !== rev)
-        throw Object.assign(new Error("409"), { status: 409, data: { state: copy(state), rev }, writes: copy(w) });
+        throw Object.assign(new Error("409"), { status: 409, data: { state: copy(state), rev },
+          writes: w.filter((x) => ifMatch != null && x.rev === ifMatch + 1) });
       state = copy({ ...next, v: Math.max(next.v ?? 0, format) }); rev++;
-      w = [...w, { id: wid || "-", rev }].slice(-256);
+      w = [...w, { id: wid || "-", rev }].slice(-1000);
       if (self.loseAnswer) throw new TypeError("network changed");
       return { ok: true, rev };
     },
@@ -120,16 +122,45 @@ function memoryStorage() {
 
 const start = () => { const S = migrate(fullProgress()); S.xp = 100; return S; };
 
-/** A page opened again (app.js `init`): every copy on the device that no
-    open tab holds, merged into the server's state, and taken over by the
-    new page's own copy (`adopt`). */
-function reopen(storage, remote, server, { alive = new Set() } = {}) {
-  const u = createUnsaved(storage);
-  const r = recoverAll(u.copies("u1", { alive }), remote, server.rev, { writes: server.writes });
-  u.adopt(r.used);
-  return { u, ...r };
+/** Web Locks, in memory: what `navigator.locks` does for the tabs of one
+    browser. A tab is open while it holds its lock (`open`). */
+function fakeLocks() {
+  const held = new Set();
+  const locks = {
+    held,
+    request(name, opts, cb) {
+      if (typeof opts === "function") { cb = opts; opts = {}; }
+      if (held.has(name)) return Promise.resolve(opts.ifAvailable ? cb(null) : undefined);
+      held.add(name);
+      return Promise.resolve(cb({ name })).finally(() => held.delete(name));
+    },
+    async query() { return { held: [...held].map((name) => ({ name })) }; },
+    /** A tab that is open, as `claimTab` leaves it. */
+    open(tab) { held.add("fallaskoli.tab." + tab); },
+    close(tab) { held.delete("fallaskoli.tab." + tab); },
+  };
+  return locks;
 }
-const anyCopy = (storage) => createUnsaved(storage).copies("u1", { alive: new Set() });
+
+/** A page opened again, as app.js `init` does it: claim and take the
+    copies, ask the server about each one's revision, merge, adopt, and move
+    the result into the new page's own copy at once. */
+let pageNo = 0;
+async function reopen(storage, server, { locks = fakeLocks(), tab = "page" + ++pageNo } = {}) {
+  locks.open(tab);
+  const u = createUnsaved(storage, { tab, locks });
+  const copies = await u.take("u1");
+  const ask = copies.filter((c) => typeof c.rev === "number").map((c) => c.rev + 1);
+  const rec = await server.getStateRec("u1", ask);
+  const r = recoverAll(copies, rec ? rec.state : null, rec ? rec.rev : null,
+    { writes: rec ? rec.writes : [], reset: rec ? rec.reset : null });
+  u.adopt(r.used);
+  const d = serverDriver(server, { unsaved: u, normalize: migrate });
+  if (rec) d.prime(rec.state, rec.rev);
+  if (copies.length) d.keep("u1", migrate(r.state));
+  return { u, d, copies, ...r };
+}
+const anyCopy = (storage) => storage.keys().filter((k) => k.startsWith("fallaskoli.unsaved.u1."));
 
 /* One answer: ten XP and one more answer counted, the way the program's
    counters move. */
@@ -225,11 +256,7 @@ test("the tab is closed during the outage and opened after it: the answers are k
 
   /* The tab is opened again. */
   assert.equal(anyCopy(storage).length, 1, "nothing was kept on the device");
-  const probe = serverDriver(server);
-  const remote = await probe.get("u1");
-  const { u, state } = reopen(storage, remote, server);
-  const d2 = serverDriver(server, { unsaved: u, normalize: migrate });
-  d2.prime(remote, server.rev);
+  const { d: d2, state } = await reopen(storage, server);
   assert.equal(state.xp, 110 + 20 + 50, "the two answers of the closed tab, or the laptop's, are gone");
   assert.equal(state.totalAnswers, laptop.totalAnswers + 2, "counted twice or lost");
 
@@ -275,8 +302,7 @@ test("the tab closed while its last write was on the way: the copy is not merged
   server.loseAnswer = false;
   const laptop = copy(server.held); laptop.xp += 50; server.elsewhere(laptop);
 
-  const remote = await serverDriver(server).get("u1");
-  const { state } = reopen(storage, remote, server);
+  const { state } = await reopen(storage, server);
   assert.equal(state.xp, 160, "the closed tab's answer was counted twice (or the laptop's lost)");
 });
 
@@ -342,10 +368,8 @@ test("a page older than the stored state does not write, and asks for the new ve
   /* The new page opens: it merges what the old page kept, and the word
      cards the old page never knew are still there. */
   assert.equal(anyCopy(storage).length, 1, "the old page's answers were not kept for the new page");
-  const d2 = serverDriver(server, { normalize: migrate });
-  const remote = await d2.get("u1");
+  const { d: d2, state } = await reopen(storage, server);
   assert.equal(d2.newer, false);
-  const { state } = reopen(storage, remote, server);
   assert.equal(state.xp, 120, "the old page's answers are lost");
   assert.deepEqual(state.wordCards, stored.wordCards, "the newer slice was lost on the way");
 });
@@ -448,8 +472,7 @@ test("a closed tab's copy, then eight and more writes on another device: not cou
   const P = await d3.get("u1");
   for (let i = 0; i < 12; i++) { answer(P); await s3.save("u1", P, { immediate: true }); }
   const expected = server.held.xp;
-  const remote = await serverDriver(server).get("u1");
-  assert.equal(reopen(storage, remote, server).state.xp, expected);
+  assert.equal((await reopen(storage, server)).state.xp, expected);
 });
 
 test("whether a write landed is read off the one revision it could land as", () => {
@@ -463,25 +486,32 @@ test("whether a write landed is read off the one revision it could land as", () 
   assert.equal(ownWrite([{ wid: "minn0001", state: A }], [{ id: "-", rev: 300 }], 4, 300), "unknown");
 });
 
-test("when it cannot be known whether the copy's write landed, it is not applied again", () => {
-  const remote = { ...start(), xp: 500 };
-  const kept = { state: { ...start(), xp: 110 }, base: start(), rev: 4, wid: "minn0001" };
-  const r = recoverUnsaved(kept, remote, 300, { writes: [{ id: "-", rev: 300 }] });
+test("when it cannot be known whether the copy's write landed: each number the larger, never dropped", () => {
+  const remote = { ...start(), xp: 500, totalAnswers: 10 };
+  const kept = { state: { ...start(), xp: 110, totalAnswers: 90 }, base: start(), rev: 4, wid: "minn0001" };
+  const r = recoverUnsaved(kept, remote, 300, { writes: [] });
   assert.equal(r.state.xp, 500, "a write that may already be on the server was added again");
+  assert.equal(r.state.totalAnswers, 90, "the copy's answers were dropped");
 });
 
-test("the server keeps 256 write ids and every write takes a place, named or not", async () => {
+test("the server remembers every write for 30 days (at most 1,000) and names the one asked about", async () => {
   const { createStore: diskStore } = await import("../server/store.mjs");
   const d = await fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-w-"));
   const st = diskStore(d); await st.init();
   let rev = 0;
-  for (let i = 0; i < 300; i++)
+  for (let i = 0; i < 1100; i++)
     rev = (await st.putState("u1", { v: 1, xp: i }, { expectRev: rev || null, writeId: i % 2 ? "skrif" + String(i).padStart(4, "0") : null })).rev;
   const rec = await st.stateRec("u1");
-  assert.equal(rec.w.length, 256);
-  assert.equal(rec.w.at(-1).rev, rev);
-  assert.equal(rec.w[0].rev, rev - 255, "a write without an id left a gap");
-  assert.equal(rec.w.at(-2).id, "-");
+  assert.equal(rec.w.length, 1000);
+  assert.equal(rec.w[0].rev, rev - 999, "a write without an id left a gap");
+  assert.deepEqual(await st.writeAt("u1", [rev, rev - 1, 5]), { [rev]: "skrif1099", [rev - 1]: "-" },
+    "a revision no longer remembered must be left out, not guessed");
+  /* Older than 30 days: forgotten at the next write. */
+  const old = { ...rec, w: rec.w.map((x) => ({ ...x, t: Date.now() - 31 * 86400000 })) };
+  await fs.writeFile(path.join(d, "states", "u1.json"), JSON.stringify(old));
+  st.forget();
+  await st.putState("u1", { v: 1, xp: 0 }, { expectRev: rev, writeId: "nyjasta1" });
+  assert.equal((await st.stateRec("u1")).w.length, 1);
   await fs.rm(d, { recursive: true, force: true });
 });
 
@@ -505,15 +535,15 @@ test("no base: each counter the larger of the two, never one side's work dropped
   assert.equal(odd.xp, full.xp);
 });
 
-test("the copy expires after thirty days", () => {
+test("the copy expires after thirty days", async () => {
   const storage = memoryStorage();
   let now = 1_000_000_000_000;
-  const u = createUnsaved(storage, { now: () => now, tab: "t1" });
+  const u = createUnsaved(storage, { now: () => now, tab: "t1", locks: null });
   u.keep("a", { state: { ...start() }, base: null, rev: 1 });
   now += EXPIRE_MS - 1000;
-  assert.equal(createUnsaved(storage, { now: () => now, tab: "t2" }).copies("a", { alive: new Set() }).length, 1);
+  assert.equal((await createUnsaved(storage, { now: () => now, tab: "t2", locks: fakeLocks() }).take("a")).length, 1);
   now += 2000;
-  assert.equal(createUnsaved(storage, { now: () => now, tab: "t2" }).copies("a", { alive: new Set() }).length, 0);
+  assert.equal((await createUnsaved(storage, { now: () => now, tab: "t3", locks: fakeLocks() }).take("a")).length, 0);
   assert.equal(storage.keys().length, 0, "the expired copy is still on the device");
 });
 
@@ -589,13 +619,18 @@ test("two tabs of one account: neither copy overwrites the other, and an open ta
   answer(answer(B)); sB.save("u1", B); sB.stash();
   assert.equal(anyCopy(storage).length, 2, "one tab's copy overwrote the other's");
   server.down = false;
-  const remote = await serverDriver(server).get("u1");
-  /* Tab A is still open (its lock is held): a third tab leaves A's copy alone. */
-  const third = reopen(storage, remote, server, { alive: new Set(["aaaa"]) });
+  /* Tab A is still open (its lock is held): a third tab leaves A's copy
+     alone, and takes B's in — moving it into its own copy. */
+  const locks = fakeLocks();
+  locks.open("aaaa");
+  const third = await reopen(storage, server, { locks, tab: "cccc" });
   assert.equal(third.state.xp, 120, "only B's two answers belong to the new tab");
   assert.equal(third.used.length, 1);
-  /* With both tabs closed, both copies come in, each once. */
-  const both = reopen(storage, remote, server);
+  assert.deepEqual(anyCopy(storage).sort(), ["fallaskoli.unsaved.u1.aaaa", "fallaskoli.unsaved.u1.cccc"],
+    "B's copy was not moved into the new tab's own");
+  /* With every tab closed, the answers come in, each once. */
+  locks.close("aaaa"); locks.close("cccc");
+  const both = await reopen(storage, server, { locks });
   assert.equal(both.state.xp, 130);
   assert.equal(both.state.totalAnswers, start().totalAnswers + 3);
 });
@@ -614,6 +649,128 @@ test("a server away during a deploy: the offline card tries again by itself for 
   const n = tries;
   await clock.advance(600000);
   assert.equal(tries, n, "it went on asking after it was back");
+});
+
+
+/* ==================== second review of #197 ==================== */
+
+test("two pages opened at once cannot both take in one closed tab's copy (probe C)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d1 = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "dead", locks: null }), normalize: migrate });
+  const s1 = createStore(d1, { key: (id) => id, retry: true, timers: clock });
+  const S = await d1.get("u1");
+  server.down = true; answer(S); answer(S); s1.save("u1", S); await clock.advance(700); s1.stash();
+  server.down = false;
+  const locks = fakeLocks();
+  const pages = await Promise.all(["p1", "p2"].map((tab) => reopen(storage, server, { locks, tab })));
+  for (const p of pages) {
+    const st = createStore(p.d, { key: (id) => id, retry: true, timers: clock });
+    const T = migrate(p.state); answer(T); await st.save("u1", T, { immediate: true });
+  }
+  assert.equal(server.held.xp, 100 + 20 + 20, "the closed tab's answers were counted by both pages");
+});
+
+test("a duplicated tab inherits the id in sessionStorage, finds it held, and takes a new one (probe B)", async () => {
+  const { claimTab } = await import("../src/js/storage/unsaved.js");
+  const locks = fakeLocks();
+  const session = memoryStorage();
+  const first = await claimTab({ locks, session });
+  const dup = await claimTab({ locks, session: { ...session, getItem: () => first, setItem: () => {} } });
+  assert.notEqual(dup, first, "the duplicate took the original's id");
+  assert.ok(locks.held.has("fallaskoli.tab." + first) && locks.held.has("fallaskoli.tab." + dup));
+  /* A reload of the same tab (its lock released) keeps its id. */
+  locks.held.delete("fallaskoli.tab." + first);
+  assert.equal(await claimTab({ locks, session: { ...session, getItem: () => first, setItem: () => {} } }), first);
+
+  /* And so the duplicate never takes the open original's copy. */
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d1 = serverDriver(server, { unsaved: createUnsaved(storage, { tab: first, locks }), normalize: migrate });
+  const s1 = createStore(d1, { key: (id) => id, retry: true, timers: clock });
+  const S = await d1.get("u1");
+  server.down = true; answer(S); answer(S); s1.save("u1", S); await clock.advance(700);
+  server.down = false;
+  locks.open(first);
+  const p = await reopen(storage, server, { locks, tab: dup });
+  const st = createStore(p.d, { key: (id) => id, retry: true, timers: clock });
+  const T = migrate(p.state); answer(T); await st.save("u1", T, { immediate: true });
+  await clock.advance(60000);
+  assert.equal(server.held.xp, 100 + 20 + 10, "the original's answers were counted twice");
+});
+
+test("an offline copy after 300 writes elsewhere keeps its answers (probe A)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d1 = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  const s1 = createStore(d1, { key: (id) => id, retry: true, timers: clock });
+  const S = await d1.get("u1");
+  server.down = true;
+  for (let i = 0; i < 5; i++) { answer(S); s1.save("u1", S); await clock.advance(700); }
+  s1.stash();
+  server.down = false;
+  const d3 = serverDriver(server); const s3 = createStore(d3, { key: (id) => id, retry: true, timers: clock });
+  const P = await d3.get("u1");
+  for (let i = 0; i < 300; i++) { answer(P); await s3.save("u1", P, { immediate: true }); }
+  const expected = server.held.xp + 50;
+  assert.equal((await reopen(storage, server)).state.xp, expected);
+});
+
+test("an open page offline through 300 writes elsewhere keeps its answers when it reconnects (probe A2)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const d1 = serverDriver(server);
+  const s1 = createStore(d1, { key: (id) => id, retry: true, timers: clock });
+  const S = await d1.get("u1");
+  server.down = true;
+  for (let i = 0; i < 5; i++) { answer(S); s1.save("u1", S); await clock.advance(700); }
+  server.down = false;
+  const d3 = serverDriver(server); const P = await d3.get("u1");
+  const s3 = createStore(d3, { key: (id) => id, timers: clock });
+  for (let i = 0; i < 300; i++) { answer(P); await s3.save("u1", P, { immediate: true }); }
+  const expected = server.held.xp + 50;
+  await clock.advance(60000);
+  assert.equal(server.held.xp, expected);
+});
+
+test("an open page whose write the server no longer remembers: each number the larger, never dropped", async () => {
+  const server = fakeServer(start());
+  const forgetful = { ...server, getStateRec: server.getStateRec,
+    async putState(id, next, ifMatch, wid) {
+      try { return await server.putState(id, next, ifMatch, wid); }
+      catch (e) { if (e.status === 409) e.writes = []; throw e; }
+    } };
+  const d = serverDriver(forgetful);
+  const S = await d.get("u1");
+  server.down = true;
+  S.totalAnswers += 40; answer(S);
+  assert.equal(await d.set("u1", S), false);
+  server.down = false;
+  server.elsewhere({ ...copy(server.held), xp: 900 });
+  answer(S);
+  assert.equal(await d.set("u1", S), true);
+  assert.equal(server.held.xp, 900, "the other device's XP was lost");
+  assert.equal(server.held.totalAnswers, S.totalAnswers, "this page's answers were dropped");
+});
+
+test("without Web Locks an open tab keeps its copy fresh, so it is not taken for a closed one (probe D)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const u1 = createUnsaved(storage, { tab: "old", now: clock.now, locks: null });
+  const d1 = serverDriver(server, { unsaved: u1, normalize: migrate });
+  const s1 = createStore(d1, { key: (id) => id, retry: true, timers: clock });
+  const S = await d1.get("u1");
+  server.down = true; answer(S); answer(S); s1.save("u1", S); await clock.advance(700);
+  await clock.advance(11 * 60000);
+  const u2 = createUnsaved(storage, { tab: "new", now: clock.now, locks: null });
+  assert.equal((await u2.take("u1")).length, 0, "an open tab's copy was taken after ten quiet minutes");
+  server.down = false;
+  await clock.advance(60000);
+  assert.equal(server.held.xp, 120);
 });
 
 /* ==================== 4: the version rule, on the server ==================== */
@@ -714,24 +871,75 @@ test("the version rule does not touch two devices on the same build: still 409 w
   assert.equal(newer.status, 200);
 });
 
-test("the server names the last write ids back, on GET and on 409", async () => {
+test("the server names the write of the revision a page asks about — on GET, and on 409 the one after If-Match", async () => {
   const { user, call } = await pupil("audkenni");
   let rev = Number((await call("PUT", `/state/${user.id}`, start(), { "X-Write-Id": "skrif00001" })).headers.get("x-state-rev"));
   for (let i = 2; i <= 10; i++) {
     const r = await call("PUT", `/state/${user.id}`, start(), { "If-Match": `"${rev}"`, "X-Write-Id": "skrif" + String(i).padStart(5, "0") });
     rev = Number(r.headers.get("x-state-rev"));
   }
-  const get = await call("GET", `/state/${user.id}`);
-  const list = get.headers.get("x-state-writes").split(",");
-  assert.equal(list.length, 10);
-  assert.equal(list.at(-1), `skrif00010@${rev}`);
-  /* A stale write's 409 names them too: that is when the page needs them. */
+  const plain = await call("GET", `/state/${user.id}`);
+  assert.equal(plain.headers.get("x-writes"), null, "nothing is sent that was not asked for");
+  assert.equal(plain.headers.get("x-state-writes"), null, "the whole list is no longer sent");
+  const get = await call("GET", `/state/${user.id}`, null, { "X-Ask-Writes": `${rev},${rev - 1}` });
+  assert.equal(get.headers.get("x-writes"), `${rev - 1}=skrif00009,${rev}=skrif00010`);
+  /* A stale write's 409 names the revision after its If-Match. */
   const stale = await call("PUT", `/state/${user.id}`, start(), { "If-Match": `"${rev - 1}"` });
   assert.equal(stale.status, 409);
-  assert.match(stale.headers.get("x-state-writes"), /skrif00010@/);
+  assert.equal(stale.headers.get("x-writes"), `${rev}=skrif00010`);
   /* What is not an id is not kept. */
   await call("PUT", `/state/${user.id}`, start(), { "If-Match": `"${rev}"`, "X-Write-Id": "<b>x</b>" });
-  assert.doesNotMatch((await call("GET", `/state/${user.id}`)).headers.get("x-state-writes"), /</);
+  assert.equal((await call("GET", `/state/${user.id}`, null, { "X-Ask-Writes": String(rev + 1) })).headers.get("x-writes"),
+    `${rev + 1}=-`);
+});
+
+test("a reset by an administrator stays reset: the revision goes on, an open page and a copy cannot bring it back", async () => {
+  const { user, call } = await pupil("endurstillt");
+  const admin = await pupil("umsjon157");
+  await app.store.updateUsers((users) => { users.find((x) => x.id === admin.user.id).role = "admin"; return users; });
+  let rev = Number((await call("PUT", `/state/${user.id}`, start())).headers.get("x-state-rev"));
+  rev = Number((await call("PUT", `/state/${user.id}`, answer(start()), { "If-Match": `"${rev}"` })).headers.get("x-state-rev"));
+  assert.equal((await admin.call("DELETE", `/state/${user.id}`)).status, 204);
+  const gone = await call("GET", `/state/${user.id}`);
+  assert.equal(gone.status, 404);
+  assert.equal(gone.headers.get("x-state-reset"), String(rev + 1));
+  /* The page that was open writes on from its revision: refused, nothing stored. */
+  const stale = await call("PUT", `/state/${user.id}`, answer(answer(start())), { "If-Match": `"${rev}"` });
+  assert.equal(stale.status, 409);
+  assert.equal((await stale.json()).reset, rev + 1);
+  assert.equal(await app.store.state(user.id), null, "the open page brought the reset progress back");
+  /* A fresh start (no If-Match) is a new progress, with revisions going on. */
+  const fresh = await call("PUT", `/state/${user.id}`, start());
+  assert.equal(fresh.status, 200);
+  assert.equal(Number(fresh.headers.get("x-state-rev")), rev + 2);
+  assert.equal((await call("GET", `/state/${user.id}`)).headers.get("x-state-reset"), String(rev + 1));
+  /* Erasing the account leaves nothing at all. */
+  await app.store.eraseUser(user.id);
+  await assert.rejects(fs.access(path.join(dir, "data", "states", user.id + ".json")));
+});
+
+test("the page's side of a reset: the open page stops and drops its copy; an older copy is dropped on the next load", async () => {
+  const clock = manualClock();
+  const storage = memoryStorage();
+  /* The open page meets the reset. */
+  const resetServer = { async getStateRec() { return { state: start(), rev: 4, writes: [] }; },
+    async putState() { throw Object.assign(new Error("409"), { status: 409, data: { rev: 5, reset: 5 } }); } };
+  const d = serverDriver(resetServer, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  let reset = 0;
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock, onReset: () => reset++ });
+  const S = await d.get("u1");
+  store.stash();
+  answer(S); await store.save("u1", S, { immediate: true });
+  await clock.advance(300000);
+  assert.equal(reset, 1);
+  assert.equal(anyCopy(storage).length, 0, "the copy of a reset progress stayed");
+  /* A copy counted from a revision, when the server has no state: dropped. */
+  const kept = { state: answer(start()), base: start(), rev: 4, wid: "minn0001" };
+  assert.equal(recoverUnsaved(kept, null, null).state, null, "a deleted progress came back from a copy");
+  /* …and when the progress was reset after its revision and begun again. */
+  assert.equal(recoverUnsaved(kept, { ...start(), xp: 30 }, 7, { reset: 5 }).state.xp, 30);
+  /* A copy that never reached the server at all (no revision) is the pupil's first progress. */
+  assert.equal(recoverUnsaved({ state: answer(start()), base: null, rev: null }, null, null).state.xp, 110);
 });
 
 test("a progress too large to store is refused with 413 and leaves one line in the log", async () => {
@@ -768,11 +976,13 @@ test("the page's client reads 426, and a server mid-restart is not a plain web h
   /* The build the server names is passed on, so the page can look for it. */
   const seen = [];
   const c2 = createServer("", { fetchImpl: async () => resp(200, { v: 1 }, "application/json",
-    { "x-state-rev": "4", "x-build": "abc123def456", "x-state-version": "13", "x-state-writes": "aaaaaaaa@3,bbbbbbbb@4" }),
+    { "x-state-rev": "4", "x-build": "abc123def456", "x-state-version": "13", "x-writes": "3=aaaaaaaa,4=-",
+      "x-state-reset": "2" }),
     onBuild: (b) => seen.push(b) });
-  const rec = await c2.getStateRec("u");
+  const rec = await c2.getStateRec("u", [3, 4]);
   assert.equal(rec.rev, 4);
-  assert.deepEqual(rec.writes, [{ id: "aaaaaaaa", rev: 3 }, { id: "bbbbbbbb", rev: 4 }]);
+  assert.deepEqual(rec.writes, [{ rev: 3, id: "aaaaaaaa" }, { rev: 4, id: "-" }]);
+  assert.equal(rec.reset, 2);
   assert.equal(rec.format, 13);
   assert.deepEqual(seen, ["abc123def456"]);
 });

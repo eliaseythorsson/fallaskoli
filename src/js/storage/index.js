@@ -38,6 +38,8 @@ export function pickDriver() {
 /** How long the store waits before trying a failed write again: quickly at
     first (a deploy is over in 10–30 s), then every 30 s. */
 export const RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000, 30000];
+/** How often an unconfirmed copy is rewritten (storage/unsaved.js STALE_MS). */
+export const HEARTBEAT_MS = 60000;
 
 const realTimers = {
   setTimeout: (fn, ms) => setTimeout(fn, ms),
@@ -65,12 +67,16 @@ const realTimers = {
  *   - answers that are no moment's absence are not tried again: "login" (the
  *     session ended: kept on the device, `onLogin()` once — the page goes to
  *     the login and merges the copy after it), "gone" (the account no longer
- *     exists: the copy goes too), "refused" (a state the server will never
- *     take, 413/400: kept on the device, and `onStatus` says `problem:
- *     "refused"` so the pupil is told at once).
+ *     exists: the copy goes too), "reset" (an administrator reset the
+ *     progress: the copy goes, `onReset()` once, the page reloads), "refused"
+ *     (a state the server will never take, 413/400: kept on the device, and
+ *     `onStatus` says `problem: "refused"` so the pupil is told at once);
+ *   - while anything is unconfirmed the copy is rewritten every HEARTBEAT_MS,
+ *     so that where Web Locks are missing an open tab's copy never looks like
+ *     a closed tab's (storage/unsaved.js STALE_MS).
  */
 export function createStore(driver = pickDriver(), { key = keyFor, retry = false, onStatus = null,
-  onNewer = null, onLogin = null, timers = realTimers } = {}) {
+  onNewer = null, onLogin = null, onReset = null, timers = realTimers } = {}) {
   /* The key is not always the same. In browser storage it needs a prefix so
      that two programs on one domain do not tread on each other; on a server the
      key IS the user's id and a prefix would only break the path. That is why it
@@ -81,11 +87,18 @@ export function createStore(driver = pickDriver(), { key = keyFor, retry = false
   let since = null, tries = 0, frozen = false, problem = null;
 
   const status = () => {
-    if (onStatus) onStatus({ unsaved: problem !== "gone" && (since != null || frozen), since, problem });
+    if (onStatus) onStatus({ unsaved: problem !== "gone" && problem !== "reset" && (since != null || frozen), since, problem });
   };
+  let beat = null;
   const stash = () => {
     const u = pending != null ? { k: pendingKey, v: pending } : inflight;
-    if (u && driver.keep) driver.keep(u.k, u.v);
+    if (u && driver.keep) {
+      driver.keep(u.k, u.v);
+      if (retry && !beat) beat = timers.setTimeout(() => {
+        beat = null;
+        if ((since != null || frozen) && problem !== "gone" && problem !== "reset") stash();
+      }, HEARTBEAT_MS);
+    }
   };
   const schedule = (ms) => {
     if (timer) timers.clearTimeout(timer);
@@ -112,11 +125,13 @@ export function createStore(driver = pickDriver(), { key = keyFor, retry = false
       if (r === "login" && onLogin) onLogin();
       return;
     }
-    if (r === "gone") {
-      /* The account is gone: nothing to save it to, nothing to keep. */
-      frozen = true; problem = "gone"; pending = null; pendingKey = null; since = null;
+    if (r === "gone" || r === "reset") {
+      /* The account is gone, or its progress was reset: nothing to save it
+         to, nothing to keep. */
+      frozen = true; problem = r; pending = null; pendingKey = null; since = null;
       if (driver.forget) driver.forget(k);
       status();
+      if (r === "reset" && onReset) onReset();
       return;
     }
     if (r === false && retry) {

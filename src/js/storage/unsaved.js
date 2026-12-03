@@ -18,13 +18,22 @@
  *          answer never came back is not merged in a second time
  *   at     when it was kept: a copy older than EXPIRE_MS is dropped
  *
- * Each tab has its own key (its id lives in sessionStorage, so a reload is
- * the same tab), so two tabs of one account never overwrite each other's
- * copy. A page that opens takes in the copies of tabs that are closed — a
- * tab holds a Web Lock named after it for as long as it is open (`holdTab`)
- * — and leaves an open tab's copy to that tab. The copies it took in are
- * removed once its own copy holds their answers (`keep`) or the server has
- * confirmed them (`clear`).
+ * Each tab has its own key, so two tabs of one account never overwrite each
+ * other's copy. A tab holds a Web Lock named after it for as long as it is
+ * open (`claimTab`; a duplicated tab, which inherits the sessionStorage id,
+ * finds that lock taken and picks a new id). A page that opens takes in a
+ * closed tab's copy only after it has CLAIMED that tab's lock (`take`): two
+ * pages cannot both claim it, and the tab cannot be open. It reads the copy
+ * after the claim, merges it, and moves it into its own copy at once
+ * (core/server.js `recoverAll`, then `keep`, which removes the copies it took
+ * in) — so by the time the lock is free again the copy is gone. The lock is
+ * held until the page closes.
+ *
+ * Without Web Locks (older browsers) a copy counts as a closed tab's once it
+ * has not been written for STALE_MS; a tab with an unconfirmed copy rewrites
+ * it every minute (storage/index.js), but a tab the browser has suspended
+ * cannot, and two pages opened in the same moment could both take a copy.
+ * That is the limit of the fallback; every current browser has Web Locks.
  *
  * Removed when the server confirms a write, when the pupil logs out and when
  * the server says the account is gone. It holds nothing the browser did not
@@ -45,37 +54,47 @@ const browserStorage = () => {
 };
 const newTab = () => Math.random().toString(36).slice(2, 10);
 
-/** This tab's id: kept in sessionStorage, so a reload is the same tab. */
-export function tabId() {
-  try {
-    let t = sessionStorage.getItem(TAB);
-    if (!t) { t = newTab(); sessionStorage.setItem(TAB, t); }
-    return t;
-  } catch { return newTab(); }
+const navLocks = () => {
+  try { return typeof navigator !== "undefined" && navigator.locks ? navigator.locks : null; } catch { return null; }
+};
+
+/** Take lock `name` now if nobody holds it, and keep it until the page
+    closes. Resolves true if this page has it, false if somebody else does. */
+export function claim(locks, name) {
+  return new Promise((resolve) => {
+    try {
+      locks.request(name, { ifAvailable: true }, (lock) => {
+        if (!lock) { resolve(false); return undefined; }
+        resolve(true);
+        return new Promise(() => {});        // held for the life of the page
+      }).catch(() => resolve(false));
+    } catch { resolve(false); }
+  });
 }
 
-/** Hold this tab's lock while the page is open, so other tabs can tell it
-    is alive. Does nothing where Web Locks are missing. */
-export function holdTab(tab = tabId()) {
-  try {
-    const locks = typeof navigator !== "undefined" && navigator.locks;
-    if (locks) locks.request(LOCK + tab, () => new Promise(() => {})).catch(() => {});
-  } catch { /* no locks: STALE_MS decides */ }
+/**
+ * This tab's id, with its lock held. The id lives in sessionStorage, so a
+ * reload is the same tab — but a duplicated tab inherits it too, and finds its
+ * lock held by the original: it then takes a new id. Without Web Locks, the
+ * sessionStorage id as it is.
+ */
+export async function claimTab({ locks = navLocks(), session = sessionStore() } = {}) {
+  let t = null;
+  try { t = session && session.getItem(TAB); } catch { t = null; }
+  for (let i = 0; i < 4; i++) {
+    if (!t) t = newTab();
+    if (!locks || await claim(locks, LOCK + t)) break;
+    t = null;
+  }
+  if (!t) t = newTab();
+  try { session && session.setItem(TAB, t); } catch { /* ignore */ }
+  return t;
 }
+const sessionStore = () => { try { return typeof sessionStorage !== "undefined" ? sessionStorage : null; } catch { return null; } };
 
-/** The tabs open now, by their locks; null where Web Locks are missing. */
-export async function liveTabs() {
-  try {
-    const locks = typeof navigator !== "undefined" && navigator.locks;
-    if (!locks) return null;
-    const q = await locks.query();
-    return new Set((q.held || []).map((l) => String(l.name)).filter((n) => n.startsWith(LOCK))
-      .map((n) => n.slice(LOCK.length)));
-  } catch { return null; }
-}
-
-export function createUnsaved(storage = browserStorage(), { tab = null, now = () => Date.now() } = {}) {
-  const me = tab || (storage ? tabId() : newTab());
+export function createUnsaved(storage = browserStorage(), { tab = null, now = () => Date.now(),
+  locks = navLocks() } = {}) {
+  const me = tab || newTab();
   let adopted = [];
   const keys = () => {
     if (!storage) return [];
@@ -102,25 +121,30 @@ export function createUnsaved(storage = browserStorage(), { tab = null, now = ()
       return rec ? { base: null, rev: null, ...rec } : null;
     },
     /**
-     * Every copy of the account on this device — this tab's and those of
-     * tabs that are closed (`alive`: the open tabs, from `liveTabs`; null
-     * where that cannot be known, and then a copy not written for STALE_MS
-     * counts as closed). Expired copies are removed on the way.
-     * @returns {Array<{key:string, own:boolean, state:object, base:object|null, rev:number|null, at:number}>}
+     * The copies this page may take in: its own (a reload of this tab), and
+     * every closed tab's whose lock it has claimed — read after the claim.
+     * Without Web Locks, the copies not written for STALE_MS. Expired and
+     * damaged copies are removed on the way.
+     * @returns {Promise<Array<{key:string, own:boolean, state:object, base:object|null, rev:number|null, at:number}>>}
      */
-    copies(id, { alive = null } = {}) {
+    async take(id) {
       if (!storage) return [];
       const mine = PREFIX + id + ".";
       const out = [];
       for (const k of keys()) {
         if (!k || !(k.startsWith(mine) || k === PREFIX + id)) continue;
-        const rec = read(k);
-        if (!rec) { drop(k); continue; }
-        const at = Number(rec.at) || 0;
-        if (now() - at > EXPIRE_MS) { drop(k); continue; }
         const t = k.startsWith(mine) ? k.slice(mine.length) : "";
         const own = t === me;
-        if (!own && t && (alive ? alive.has(t) : now() - at < STALE_MS)) continue;
+        if (!own) {
+          if (locks) { if (!t || !(await claim(locks, LOCK + t))) continue; }
+          else {
+            const peek = read(k);
+            if (peek && now() - (Number(peek.at) || 0) < STALE_MS) continue;
+          }
+        }
+        const rec = read(k);
+        if (!rec) { drop(k); continue; }
+        if (now() - (Number(rec.at) || 0) > EXPIRE_MS) { drop(k); continue; }
         out.push({ base: null, rev: null, ...rec, key: k, own });
       }
       return out;

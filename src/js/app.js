@@ -26,7 +26,7 @@ import { createStore } from "./storage/index.js";
 import { createClock } from "./core/timing.js";
 import { createDefinitions, bundledSource, remoteSource } from "./core/definitions.js";
 import { serverMode, createServer, serverDriver, liftLocalState, recoverAll } from "./core/server.js";
-import { createUnsaved, holdTab, liveTabs } from "./storage/unsaved.js";
+import { createUnsaved, claimTab } from "./storage/unsaved.js";
 import { createQuietLine } from "./ui/saving.js";
 import { safeMoment } from "./core/safemoment.js";
 import { CAL, eventOf, cleanTable, tableIsEmpty, lexHardness } from "./core/calibration.js";
@@ -582,14 +582,17 @@ async function connectServer() {
   /* #157: a write that fails is tried again, and kept on the device until
      the server confirms it; a page older than the stored state never writes
      and fetches the new version instead. */
-  unsaved = createUnsaved();
-  holdTab(unsaved.tab);
+  /* This tab's own id, with its lock held for as long as it is open
+     (storage/unsaved.js): a duplicated tab gets a new one. */
+  unsaved = createUnsaved(undefined, { tab: await claimTab() });
   driver = serverDriver(app.server, { onMerged: foldIn, unsaved, normalize: migrate });
   store = createStore(driver, { key: (id) => id, retry: true, onStatus: createQuietLine(),
     onNewer: () => updater && updater.upgrade(),
     /* The session ended: to the login at the next safe moment; the answers
        wait on the device and are merged in after it. */
-    onLogin: () => (updater ? updater.reloadWhenSafe() : location.reload()) });
+    onLogin: () => (updater ? updater.reloadWhenSafe() : location.reload()),
+    /* An administrator reset the progress: a fresh start at the next safe moment. */
+    onReset: () => (updater ? updater.reloadWhenSafe() : location.reload()) });
   return true;
 }
 
@@ -691,16 +694,23 @@ async function init() {
        server. Progress made before the server existed sits in the former and
        should reach the latter, once and never the other way round. */
     const legacy = await localStore.load("local");
-    const { state, rev, writes, lifted } = await liftLocalState(
-      app.server, app.profile.id, legacy ? migrate(legacy) : null);
+    /* #157: the copies of answers an earlier visit could not save (the
+       server was away, or the tab closed first) — this tab's own, and those
+       of closed tabs whose locks it has now claimed. The server is asked who
+       wrote the one revision each copy's write could have become. */
+    const copies = await unsaved.take(app.profile.id);
+    const ask = copies.filter((c) => typeof c.rev === "number").map((c) => c.rev + 1);
+    const { state, rev, writes, reset, lifted } = await liftLocalState(
+      app.server, app.profile.id, legacy ? migrate(legacy) : null, { ask });
     app.liftedLocal = lifted;
     driver.prime(state, rev);
-    /* #157: answers an earlier visit could not save (the server was away,
-       or the tab closed first) are merged in — never written over the
-       server's state, never the server's over them. */
-    const taken = recoverAll(unsaved.copies(app.profile.id, { alive: await liveTabs() }), state, rev, { writes });
+    /* Merged in — never written over the server's state, never the
+       server's over them — and moved into this tab's own copy at once, so
+       that no other page can take the same answers in again; saved below. */
+    const taken = recoverAll(copies, state, rev, { writes, reset });
     unsaved.adopt(taken.used);
     loaded = taken.state;
+    if (copies.length) driver.keep(app.profile.id, migrate(loaded));
     /* The stored state is newer than this page: nothing is written from here
        (core/server.js), and the new version is fetched. */
     if (driver.newer && updater) updater.upgrade();
@@ -712,6 +722,9 @@ async function init() {
     app.S.profile = { ...app.S.profile, id: app.profile.id, name: app.profile.name,
       role: app.profile.role, status: app.profile.status };
   }
+  /* Answers taken in from a copy go to the server now, not at the end of
+     start-up (#157). */
+  if (app.server && unsaved && unsaved.load(app.profile.id)) app.save(true);
   /* The curriculum ceiling belongs to the administrator and lives on the
      server. Fetched before the first question and cached in the state so the
      program still obeys it offline; the server never trusts the cached copy

@@ -26,13 +26,13 @@ export const serverMode = () =>
 export const KEEPALIVE_MAX = 48 * 1024;
 const byteLength = (t) => (typeof TextEncoder !== "undefined" ? new TextEncoder().encode(t).length : t.length * 3);
 
-/** `X-State-Writes: id@rev,…` → `[{ id, rev }]`: the last writes the server
-    stored for this state, by the ids their pages gave them ("-" for a write
-    that came without one: it still holds its revision's place). */
+/** `X-Writes: 5=<id>,6=-` → `[{ rev, id }]`: which write became each revision
+    the page asked about ("-": a write that came without an id). A revision the
+    server no longer remembers is not in the list. */
 export function parseWrites(h) {
   if (!h) return [];
-  return String(h).split(",").map((x) => /^([A-Za-z0-9_-]+)@(\d+)$/.exec(x.trim()))
-    .filter(Boolean).map((m) => ({ id: m[1], rev: Number(m[2]) }));
+  return String(h).split(",").map((x) => /^(\d+)=([A-Za-z0-9_-]+)$/.exec(x.trim()))
+    .filter(Boolean).map((m) => ({ rev: Number(m[1]), id: m[2] }));
 }
 
 /** A fresh name for one write: random, about nobody. */
@@ -87,12 +87,13 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     const rev = num(head("x-state-rev"));
     /* The state format the server holds (#157); null from a server before it. */
     const format = num(head("x-state-version"));
-    const writes = parseWrites(head("x-state-writes"));
+    const writes = parseWrites(head("x-writes"));
+    const reset = num(head("x-state-reset"));
     if (!r.ok) {
       throw Object.assign(new Error((data && data.error) || "Villa " + r.status),
-        { status: r.status, data, rev, format, writes });
+        { status: r.status, data, rev, format, writes, reset });
     }
-    return { data, rev, format, writes };
+    return { data, rev, format, writes, reset };
   }
   const call = async (method, p, body) => (await send(method, p, body)).data;
   const enc = encodeURIComponent;
@@ -137,10 +138,12 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
        A state travels with its REVISION (v6.3). Writing sends the revision the
        device last saw; if the server has moved on it answers 409 with what it
        holds, and `serverDriver` below merges and tries again. */
-    async getStateRec(id) {
+    /** `ask`: revisions whose writes the page wants named (#157, `ownWrite`). */
+    async getStateRec(id, ask = []) {
       try {
-        const { data, rev, format, writes } = await send("GET", `/state/${enc(id)}`);
-        return { state: data, rev: rev ?? 0, format: format ?? (data && data.v) ?? null, writes };
+        const { data, rev, format, writes, reset } = await send("GET", `/state/${enc(id)}`, undefined,
+          ask.length ? { "X-Ask-Writes": ask.slice(0, 16).join(",") } : null);
+        return { state: data, rev: rev ?? 0, format: format ?? (data && data.v) ?? null, writes, reset };
       } catch (e) { if (e.status === 404) return null; throw e; }
     },
     async getState(id) { const rec = await this.getStateRec(id); return rec ? rec.state : null; },
@@ -362,6 +365,8 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
           if (st === 401) return "login";
           if (st === 403 || st === 404) return "gone";
           if (st === 400 || st === 413) return "refused";
+          /* Reset by an administrator: nothing of this page's goes back. */
+          if (st === 409 && e.data && typeof e.data.reset === "number") return "reset";
           const theirs = e && e.status === 409 && e.data ? e.data.state : null;
           /* No answer at all: it may still have landed; `sent` remembers it. */
           if (!theirs) return false;
@@ -375,10 +380,11 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
              that, not `base`, is what this page and the server have in common,
              or its answers would be added a second time. */
           const own = ownWrite(sent, e.writes, rev, e.data.rev);
-          if (own === "unknown") base = sent.length ? sent[sent.length - 1].state : base;
-          else if (own) base = own.state;
           sent = [];
-          next = merge(base, next, theirs);
+          /* Not known (no longer remembered): never dropped — each number the
+             larger of the two, which neither doubles nor loses this page's. */
+          if (own === "unknown") next = largest(merge(theirs, next, theirs), theirs);
+          else next = merge(own ? own.state : base, next, theirs);
           base = snap(theirs); rev = e.data.rev;
           merged = true;
         }
@@ -418,10 +424,10 @@ const isState = (x) => isObj(x) && typeof x.v === "number" && Number.isFinite(x.
  * back? `mine` are the writes sent since the page last agreed with the server
  * (`[{ wid, state }]`); every one of them was sent with `If-Match: since`, so
  * it can only have become revision `since + 1`. `writes` is the server's list
- * (`X-State-Writes`), `now` its revision.
+ * (`X-Writes`, asked for revision `since + 1`), `now` its revision.
  *
  * @returns {{state: object}|null|"unknown"} the write that landed, none, or
- *   "unknown" when the list no longer reaches back to `since + 1`
+ *   "unknown" when the server no longer remembers revision `since + 1`
  */
 export function ownWrite(mine, writes, since, now) {
   const list = (Array.isArray(mine) ? mine : []).filter((c) => c && typeof c.wid === "string" && isState(c.state));
@@ -471,27 +477,33 @@ function largest(a, b) {
  *                                     from an older page that lacked a slice
  *
  * If one of the copy's own writes landed (`ownWrite`), what it carried is the
- * base instead, or its answers would count twice; if that cannot be known,
- * the copy is not applied again. Without a usable base (a full device, a
- * damaged copy) every number is the larger of the copy's and the server's:
+ * base instead, or its answers would count twice. Without a usable base (a
+ * full device, a damaged copy, or no way left to know whether its write
+ * landed) every number is the larger of the copy's and the server's:
  * neither device's work is dropped, nothing is doubled.
+ *
+ * A copy counted from a revision (`rev`) is dropped when the server has no
+ * state, or when the progress was reset after that revision (`reset`, from
+ * `X-State-Reset`): an administrator's reset is not undone by a device.
  *
  * `migrate` brings base and copy into this page's format first; they were
  * made by one page, so they are alike.
  *
- * @returns {{ state: object|null, from: "none"|"newer"|"same"|"merged"|"unknown" }}
+ * @returns {{ state: object|null, from: "none"|"newer"|"reset"|"same"|"merged" }}
  */
-export function recoverUnsaved(kept, remote, remoteRev, { writes = [], merge = mergeStates,
+export function recoverUnsaved(kept, remote, remoteRev, { writes = [], reset = null, merge = mergeStates,
   migrate = migrateState, version = STATE_VERSION } = {}) {
   if (!kept || !isState(kept.state)) return { state: remote, from: "none" };
   if (kept.state.v > version) return { state: remote, from: "newer" };
-  if (!remote) return { state: migrate(kept.state), from: "same" };
   const since = typeof kept.rev === "number" ? kept.rev : null;
+  if (since != null && (!remote || (typeof reset === "number" && since < reset)))
+    return { state: remote, from: "reset" };
+  if (!remote) return { state: migrate(kept.state), from: "same" };
   const mine = [{ wid: kept.wid, state: kept.state }, ...(Array.isArray(kept.sent) ? kept.sent : [])];
   const own = ownWrite(mine, writes, since, remoteRev);
-  if (own === "unknown") return { state: remote, from: "unknown" };
   const local = migrate(kept.state);
-  const base = own ? own.state : isState(kept.base) && kept.base.v === kept.state.v ? kept.base : null;
+  const base = own === "unknown" ? null : own ? own.state
+    : isState(kept.base) && kept.base.v === kept.state.v ? kept.base : null;
   if (base) return { state: merge(migrate(base), local, remote), from: "merged" };
   return { state: largest(merge(remote, local, remote), remote), from: "merged" };
 }
@@ -527,9 +539,9 @@ export function recoverAll(copies, remote, remoteRev, opts = {}) {
  * together would double-count. (Two devices on the SAME account do have a
  * common past, and those are merged — `serverDriver` above.)
  */
-export async function liftLocalState(server, profileId, localState) {
-  const remote = await server.getStateRec(profileId);
-  if (remote) return { state: remote.state, rev: remote.rev, writes: remote.writes || [], lifted: false };
+export async function liftLocalState(server, profileId, localState, { ask = [] } = {}) {
+  const remote = await server.getStateRec(profileId, ask);
+  if (remote) return { state: remote.state, rev: remote.rev, writes: remote.writes || [], reset: remote.reset ?? null, lifted: false };
   if (!localState || !(localState.xp > 0 || Object.keys(localState.badges || {}).length))
     return { state: null, rev: null, lifted: false };
   const r = await server.putState(profileId, localState);

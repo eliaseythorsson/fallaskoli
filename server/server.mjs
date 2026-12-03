@@ -734,20 +734,32 @@ export function createApp({
   const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
   /* With the revision, the state format held and the build running (#157):
      the page uses them to tell a deploy and a newer state (core/server.js). */
-  const revHeaders = (rev, state, w = null) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
+  const revHeaders = (rev, state, reset = null) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
     "X-State-Version": String(formatOf(state)), ...(servedBuild ? { "X-Build": servedBuild } : {}),
-    /* The last writes' own ids (storage putState): random, named by the page. */
-    ...(w && w.length ? { "X-State-Writes": w.map((x) => `${x.id}@${x.rev}`).join(",") } : {}) });
+    ...(typeof reset === "number" ? { "X-State-Reset": String(reset) } : {}) });
+  /* Which write became each revision the page asks about (`X-Ask-Writes`, at
+     most 16): `X-Writes: 5=<id>,6=-`. The ids are the pages' own, random. */
+  const writesHeader = async (id, revs) => {
+    const at = await store.writeAt(id, revs);
+    const list = Object.entries(at).map(([r, w]) => `${r}=${w}`);
+    return list.length ? { "X-Writes": list.join(",") } : {};
+  };
+  const asked = (req) => String(req.headers["x-ask-writes"] || "").split(",").map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0).slice(0, 16);
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
     if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     const rec = await store.stateRec(id);
-    if (!rec) return json(res, 404, { error: "Ekkert ástand." });
+    const extra = { ...(await writesHeader(id, asked(req))) };
+    const reset = await store.resetOf(id);
+    if (!rec) return json(res, 404, { error: "Ekkert ástand." },
+      { ...extra, ...(reset != null ? { "X-State-Reset": String(reset) } : {}) });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
-    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state), revHeaders(rec.rev, rec.state, rec.w));
+    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state),
+      { ...revHeaders(rec.rev, rec.state, reset), ...extra });
   });
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
@@ -790,11 +802,18 @@ export function createApp({
     if (u.id !== id) keepOwnText(clean, before ? before.state : null);
     const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
     const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null });
+    /* Reset by an administrator since this page's revision: what it holds
+       was counted from progress that is gone, and is not written back. */
+    if (!out.ok && out.reset != null)
+      return json(res, 409, { error: "Framvindan var endurstillt.", rev: out.rev, reset: out.reset },
+        { "X-State-Reset": String(out.reset) });
     if (!out.ok) {
+      /* With the write that became the revision after this page's: was it
+         this page's own, whose answer was lost? (core/server.js ownWrite) */
       return json(res, 409, {
         error: "Framvindan breyttist í öðru tæki.", rev: out.rev,
         state: u.id === id ? out.state : withoutOwnText(out.state),
-      }, revHeaders(out.rev, out.state, out.w));
+      }, { ...revHeaders(out.rev, out.state), ...(m ? await writesHeader(id, [Number(m[1]) + 1]) : {}) });
     }
 
     /* PLAUSIBILITY last, and only for the child's own writes. The state is
@@ -819,7 +838,9 @@ export function createApp({
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
     if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
-    await store.deleteState(id);
+    /* A reset, not an erasure: the revision stays, so an open page or a copy
+       on a device cannot bring the progress back (#157, store.deleteState). */
+    await store.deleteState(id, { reset: true });
     forget(id);
     res.writeHead(204, securityHeaders(req)); res.end();
   });

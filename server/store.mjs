@@ -147,35 +147,46 @@ export function createStore(root) {
   const writingFile = smallFile(file.writing, []);
 
   /* How many writes are remembered with a state (`putState`, #157): enough
-     that another device can save many times while a closed tab's write is
-     still being asked about. About 6 KB per pupil at most. */
-  const WRITE_IDS = 256;
+     a page can ask about its own write for as long as its unsaved copy lives
+     (storage/unsaved.js EXPIRE_MS), with a hard cap. Never sent whole: a page
+     asks about one revision (`writeAt`). */
+  const WRITE_DAYS = 30, WRITE_MAX = 1000;
+  const keepWrites = (w, now) => w.filter((x) => now - (x.t || now) < WRITE_DAYS * 86400000).slice(-WRITE_MAX);
   const safeId = (id) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(id));
   const statePath = (id) => path.join(dir.states, id + ".json");
 
   /* ---------- the states, in memory ---------- */
 
-  /** A file written before v6.3 is the bare state; it counts as revision 0. */
+  /** A file written before v6.3 is the bare state; it counts as revision 0.
+      `{ rev, reset, state: null }` is a reset progress (`deleteState`). */
+  const writesOf = (raw) => (Array.isArray(raw.w)
+    ? raw.w.filter((x) => x && typeof x.id === "string" && typeof x.rev === "number") : []);
   const unwrap = (raw) => {
     if (!raw || typeof raw !== "object") return null;
+    const reset = typeof raw.reset === "number" ? { reset: raw.reset } : {};
+    if (typeof raw.rev === "number" && raw.state === null && reset.reset != null)
+      return { rev: raw.rev, at: raw.at || null, state: null, w: writesOf(raw), ...reset };
     if (typeof raw.rev === "number" && raw.state && typeof raw.state === "object")
-      return { rev: raw.rev, at: raw.at || null, state: raw.state, ...(Array.isArray(raw.w)
-        ? { w: raw.w.filter((x) => x && typeof x.id === "string" && typeof x.rev === "number") } : {}) };
+      return { rev: raw.rev, at: raw.at || null, state: raw.state, w: writesOf(raw), ...reset };
     return { rev: 0, at: null, state: raw };
   };
 
   let states = null;            // Map id -> { rev, at, state } once loaded
+  let resets = null;            // Map id -> { rev, reset, w }: progress reset, no state
   let loading = null;
   async function loadStates() {
     if (states) return states;
     loading ||= (async () => {
-      const m = new Map();
+      const m = new Map(), r = new Map();
       let names = [];
       try { names = await fs.readdir(dir.states); } catch { /* no folder yet */ }
       for (const n of names.filter((x) => x.endsWith(".json"))) {
         const rec = unwrap(await readJSON(path.join(dir.states, n), null));
-        if (rec) m.set(n.replace(/\.json$/, ""), deepFreeze(rec));
+        if (!rec) continue;
+        if (rec.state === null) r.set(n.replace(/\.json$/, ""), deepFreeze(rec));
+        else m.set(n.replace(/\.json$/, ""), deepFreeze(rec));
       }
+      resets = r;
       states = m;
       return m;
     })();
@@ -191,7 +202,7 @@ export function createStore(root) {
     },
 
     /** Forget everything held in memory — after a restore, and in tests. */
-    forget() { states = null; loading = null; },
+    forget() { states = null; resets = null; loading = null; },
 
     /* ---------- users ---------- */
     users: () => usersFile.read(),
@@ -212,41 +223,86 @@ export function createStore(root) {
       const rec = await this.stateRec(id);
       return rec ? rec.state : null;
     },
+    /** The revision a reset (`deleteState`) left, or null: a page whose copy
+        is older than it was counting from progress that is gone. */
+    async resetOf(id) {
+      if (!safeId(id)) return null;
+      await loadStates();
+      const rec = states.get(String(id)) || resets.get(String(id));
+      return rec && typeof rec.reset === "number" ? rec.reset : null;
+    },
+    /** The ids of the writes that became these revisions: `{ [rev]: id }`,
+        "-" for a write without one; a revision no longer remembered is left out. */
+    async writeAt(id, revs) {
+      if (!safeId(id)) return {};
+      await loadStates();
+      const rec = states.get(String(id)) || resets.get(String(id));
+      const out = {};
+      for (const r of revs) {
+        const hit = rec && (rec.w || []).find((x) => x.rev === r);
+        if (hit) out[r] = hit.id;
+      }
+      return out;
+    },
     /**
      * Write a state. With `expectRev`, the write only happens if the stored
      * revision is still that one; otherwise nothing is written and the caller
      * gets what IS stored, to merge with (core/merge.js).
      *
-     * `writeId` (#157) is the page's own name for this write. The last 256
-     * writes are kept with the state (`w`: `[{ id, rev }]`, "-" for a write
-     * without a name), so a page whose write landed
-     * but whose answer never came back (the tab closed, the network dropped)
-     * can tell — and does not merge its own answers in a second time.
-     * @returns {{ok:true, rev:number, w:Array} | {ok:false, rev:number, state:object, w:Array}}
+     * `writeId` (#157) is the page's own name for this write. Every write is
+     * remembered for 30 days with the state (`w`: `[{ id, rev, t }]`, "-" for
+     * a write without a name), so a page whose write landed but whose answer
+     * never came back (the tab closed, the network dropped) can ask
+     * (`writeAt`) — and does not merge its own answers in a second time.
+     *
+     * After a reset (`deleteState`) the revisions go on counting, and a write
+     * based on any revision is refused with `reset`: it was counted from
+     * progress that is gone. A write with no `expectRev` starts afresh.
+     * @returns {{ok:true, rev:number} | {ok:false, rev:number, state:object|null, reset?:number}}
      */
     async putState(id, value, { expectRev = null, writeId = null } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
       return serial(async () => {
         const m = await loadStates();
         const cur = m.get(String(id)) || null;
-        const curRev = cur ? cur.rev : 0;
-        const w = cur && Array.isArray(cur.w) ? cur.w : [];
+        const tomb = cur ? null : resets.get(String(id)) || null;
+        const was = cur || tomb;
+        const curRev = was ? was.rev : 0;
+        if (expectRev != null && tomb)
+          return { ok: false, rev: curRev, state: null, reset: tomb.reset };
         if (expectRev != null && cur && Number(expectRev) !== curRev)
-          return { ok: false, rev: curRev, state: cur.state, w };
-        const rec = { rev: curRev + 1, at: new Date().toISOString(), state: value,
+          return { ok: false, rev: curRev, state: cur.state };
+        const now = Date.now();
+        const rec = { rev: curRev + 1, at: new Date(now).toISOString(), state: value,
+          ...(was && typeof was.reset === "number" ? { reset: was.reset } : {}),
           /* Every write takes its revision's place, with or without an id
              ("-"): the page asks about one revision (core/server.js ownWrite). */
-          w: [...w, { id: writeId ? String(writeId) : "-", rev: curRev + 1 }].slice(-WRITE_IDS) };
+          w: keepWrites([...(was ? was.w || [] : []), { id: writeId ? String(writeId) : "-", rev: curRev + 1, t: now }], now) };
         await writeJSON(statePath(id), rec);
         m.set(String(id), deepFreeze(clone(rec)));
-        return { ok: true, rev: rec.rev, w: rec.w };
+        resets.delete(String(id));
+        return { ok: true, rev: rec.rev };
       });
     },
-    async deleteState(id) {
+    /**
+     * Remove a pupil's progress. With `reset` (an administrator's reset, the
+     * route `DELETE /state/:id`) a small record stays — the revision, which
+     * goes on counting, and nothing about the pupil — so that a page still
+     * open, or a copy kept on a device, cannot bring the old progress back
+     * (`putState`). Without it (erasing the account) nothing stays.
+     */
+    async deleteState(id, { reset = false } = {}) {
       if (!safeId(id)) return;
       await serial(async () => {
-        await fs.rm(statePath(id), { force: true });
-        (await loadStates()).delete(String(id));
+        const m = await loadStates();
+        const cur = m.get(String(id)) || resets.get(String(id)) || null;
+        m.delete(String(id)); resets.delete(String(id));
+        if (reset && cur) {
+          const rec = { rev: cur.rev + 1, at: new Date().toISOString(), state: null, reset: cur.rev + 1,
+            w: keepWrites(cur.w || [], Date.now()) };
+          await writeJSON(statePath(id), rec);
+          resets.set(String(id), deepFreeze(clone(rec)));
+        } else await fs.rm(statePath(id), { force: true });
       });
     },
     /** Every state, from memory. The objects are frozen: read, never edit. */
