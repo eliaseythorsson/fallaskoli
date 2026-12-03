@@ -548,8 +548,7 @@ svo það tekur nokkrar lotur að fylla hann.“ eða „Í þessari lotu hækka
 þyngd og enginn hringur breyttist. Það er eðlilegt: hringur breytist ekki fyrr
 en nógu mörg svör eru komin um efnið, og það gerist á næstu dögum.“; á *Merki og
 framvinda* „Í lotunni fékkstu 30 XP og eitt merki (2 merki). Þú ert á stigi 1 og
-titillinn þinn er Byrjandi. Endalaus lota, sem heldur áfram eins lengi og þú
-vilt, opnast á stigi 4.“; og lokaspjaldið *Lota dagsins bíður þín á morgun* („Á
+titillinn þinn er Byrjandi.“; og lokaspjaldið *Lota dagsins bíður þín á morgun* („Á
 morgun er ný Lota dagsins tilbúin, valin eftir því hvernig gekk í dag. Ef þú
 vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.“) með hnöppunum
 „Ljúka kynningunni“ og „Velja efni →“. Er þetta eðlilegt og hlýlegt fyrir 13–15

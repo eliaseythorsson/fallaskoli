@@ -417,21 +417,22 @@ const RANK = { open: 1, skipped: 2, done: 2 };
 
 /** Two devices (core/merge.js): the one that got further; of two that ended
     it, the one that ended it last; and a placement made on either is kept.
-    `after` (#152) is the side's that changed it since `base`; changed on
-    both, or with no base, the further on: shown on one device is shown. */
-export function mergeTour(local, remote, base = undefined) {
+    `after` (#152) does not look at the base, which may be the remote copy
+    itself (core/server.js `recoverUnsaved` with no usable base): a side
+    without it never wins over one with it; "owed" wins over "shown" only
+    when its record is the later one (the intro replayed to a newer Lota
+    dagsins); otherwise "shown" — shown on one device is shown on all. */
+export function mergeTour(local, remote) {
   const l = cleanTour(local), r = cleanTour(remote);
   if (!l || !r) return l || r;
   const w = RANK[l.st] !== RANK[r.st] ? (RANK[l.st] > RANK[r.st] ? l : r) : (r.at > l.at ? r : l);
   const out = { ...w, placed: l.placed || r.placed ? 1 : 0, year: w.year ?? l.year ?? r.year ?? null };
   delete out.after;
   const la = l.after || 0, ra = r.after || 0;
-  let after = Math.max(la, ra);
-  if (base !== undefined) {
-    const b = cleanTour(base), ba = (b && b.after) || 0;
-    if (la !== ba && ra === ba) after = la;
-    else if (ra !== ba && la === ba) after = ra;
-  }
+  const after = !la || !ra ? la || ra
+    : la === ra ? la
+    : la === 1 ? (l.at > r.at ? 1 : 2)
+    : (r.at > l.at ? 1 : 2);
   if (after) out.after = after;
   return out;
 }
@@ -500,7 +501,7 @@ export const tourSlice = {
   migrate: (raw) => cleanTour(raw),
   /* Ended on either device is ended on both: nobody is walked through it
      twice. */
-  merge: (base, local, remote) => mergeTour(local, remote, base),
+  merge: (base, local, remote) => mergeTour(local, remote),
   /* One of three states, a time, a day, a flag and a year, rebuilt by the
      function the browser loads with; here the day and the time are held to
      the calendar like every other date in the state. */

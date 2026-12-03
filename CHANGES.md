@@ -7,13 +7,14 @@
   verið lokaðir kemur bendill á samantektina, svo *Færnikort* opnað með því sem breyttist: þyngd sem hækkaði
   spilast eins og alltaf, hringirnir sem breyttust í lotunni eru merktir með gulu og ein lína segir hvað
   breyttist og af hverju. Lota sem breytti engu segir það líka, og að hringur fyllist á næstu dögum.
-  Þá *Merki og framvinda*: XP og merki lotunnar, stig og titill, og að Endalaus lota opnist á stigi 4
-  (aðeins undir stigi 4). Síðast spjald: „Lota dagsins bíður þín á morgun“, með *Ljúka kynningunni* og
+  Þá *Merki og framvinda*: XP og merki lotunnar, stig og titill (#147 bætir þar við línu um Endalausa
+  lotu, `WON_MORE` í `src/js/ui/tour.js`). Síðast spjald: „Lota dagsins bíður þín á morgun“, með *Ljúka kynningunni* og
   *Velja efni →*. Hver bendill hefur „Sleppa kynningunni“ og Escape.
 - **Hætt í miðri fyrstu lotu:** skrá kynningarinnar (`S.tour`) fær reitinn `after` (1: skrefin eru eftir,
   2: sýnd eða sleppt), skrifaðan um leið og fyrsta spurning lotunnar birtist. Skrefin koma þá eftir fyrstu
   Lotu dagsins sem lýkur, hvenær sem er og á hvaða tæki sem er: reiturinn fer um þjóninn og sameinast milli
-  tækja (sá sem breytti honum ræður, annars það sem lengra er komið). Skrár frá því fyrir #152 hafa hann
+  tækja: tæki án reitsins ræður aldrei, og „eftir“ vinnur „sýnd“ aðeins ef sú skrá er nýrri (kynningin
+  spiluð aftur að nýrri Lotu dagsins); annars „sýnd“. Skrár frá því fyrir #152 hafa hann
   ekki, svo að eldri nemendur fá skrefin ekki. Lota sem hætt er í, eða lota um annað efni, kallar ekki á þau.
 - Nýju textarnir eru í `TEXT.steps` í `src/js/ui/tour.js` og í `content/REVIEW-NOTES.md` til yfirlestrar.
 - Próf: `tests/placement.test.js` (skráin, sameining milli tækja, þjónninn, textarnir) og

@@ -578,7 +578,7 @@ async function afterSteps(page, vp, W, { leave = "finish" } = {}) {
       ok(m.text.includes(`fékkstu ${String(sum.xp).replace("+", "")} XP`), `${W}: Merki og framvinda and the summary disagree on XP (${sum.xp}): ${m.text}`);
       ok(sum.badges ? m.text.includes(sum.badges === 1 ? "eitt merki" : `${sum.badges} merki`) : !/merki/.test(m.text),
         `${W}: Merki og framvinda and the summary disagree on badges (${sum.badges}): ${m.text}`);
-      ok(/opnast á stigi 4/.test(m.text) === level < 4, `${W}: Endalaus lota is named wrongly at level ${level}: ${m.text}`);
+      ok(!/Endalaus|opnast/.test(m.text), `${W}: names a feature that does not exist yet: ${m.text}`);
     }
     await click(page, "#tour-next");
   }

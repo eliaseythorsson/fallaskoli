@@ -211,9 +211,8 @@ export const TEXT = {
     },
     won: {
       title: "Merki og framvinda",
-      body: ({ xp, badges, level, rank }) => `Í lotunni fékkstu ${xp} XP${badges ? ` og ${badges === 1 ? "eitt merki" : badges + " merki"}` : ""}. ` +
-        `Þú ert á stigi ${level} og titillinn þinn er ${rank}.` +
-        (level < 4 ? " Endalaus lota, sem heldur áfram eins lengi og þú vilt, opnast á stigi 4." : ""),
+      body: ({ xp, badges, level, rank, more = [] }) => `Í lotunni fékkstu ${xp} XP${badges ? ` og ${badges === 1 ? "eitt merki" : badges + " merki"}` : ""}. ` +
+        `Þú ert á stigi ${level} og titillinn þinn er ${rank}.` + more.map((x) => " " + x).join(""),
     },
     tomorrow: {
       title: "Lota dagsins bíður þín á morgun",
@@ -235,6 +234,12 @@ export const TEXT = {
   skipped: "Kynningunni var sleppt. Þú finnur hana aftur undir Stillingar: „Sýna kynninguna aftur“.",
   busy: "Ljúktu fyrst lotunni sem er í gangi.",
 };
+
+/** What else the step at Merki og framvinda says, after the level (#152):
+    functions `(level) => string | null`, each a sentence of its own. Empty
+    until a feature that opens at a level exists — #147 adds Endalaus lota
+    here ("Endalaus lota … opnast á stigi 4", below level 4). */
+export const WON_MORE = [];
 
 /* ---------- where each pointer points -------------------------------------------
 
@@ -1030,7 +1035,8 @@ export function createTour(app) {
   /** What the step at Merki og framvinda says. */
   function wonNow() {
     const level = overallLevel(app.S.xp).level;
-    return { xp: T.after.xp, badges: T.after.badges, level, rank: overallRank(level) };
+    const more = WON_MORE.map((f) => f(level)).filter((x) => typeof x === "string" && x);
+    return { xp: T.after.xp, badges: T.after.badges, level, rank: overallRank(level), more };
   }
 
   /** The last card: Lota dagsins waits for tomorrow — or a topic now. */

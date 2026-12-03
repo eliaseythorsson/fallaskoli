@@ -36,7 +36,7 @@ import { judge, retryAllowed } from "../src/js/core/answer.js";
 import { simulatePlacement, meanLevel } from "../tools/sim/placement.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
-import { TEXT, PLACEMENT_TOPIC } from "../src/js/ui/tour.js";
+import { TEXT, PLACEMENT_TOPIC, WON_MORE } from "../src/js/ui/tour.js";
 import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
@@ -681,6 +681,15 @@ test("two devices: left mid-lota on one, the steps play on whichever finishes a 
   const fresh = blankState();
   noteTour(fresh, "open", { now: T0 - 5 });
   assert.equal(migrate(mergeStates(blankState(), fresh, phone)).tour.after, 1);
+  /* The base may be the remote copy itself (core/server.js
+     `recoverUnsaved` with no usable base): the device does not win by that. */
+  assert.equal(mergeTour(phone.tour, laptop.tour, laptop.tour).after, 2);
+  assert.equal(mergeTour(laptop.tour, phone.tour, phone.tour).after, 2);
+  /* A copy from before #152 (no field) never takes away what is owed or shown. */
+  const pre = { ...phone.tour }; delete pre.after;
+  assert.equal(mergeTour(pre, phone.tour, phone.tour).after, 1);
+  assert.equal(mergeTour(phone.tour, pre, pre).after, 1);
+  assert.equal(mergeTour(pre, laptop.tour).after, 2);
   /* Owed again on purpose (the intro replayed from Stillingar reached its
      Lota dagsins) over a device that still says shown: the change wins. */
   const shownBase = JSON.parse(JSON.stringify(laptop));
@@ -688,6 +697,8 @@ test("two devices: left mid-lota on one, the steps play on whichever finishes a 
   noteTour(replayed, "done", { now: T0 + 9, after: 1 });
   assert.equal(migrate(mergeStates(shownBase, replayed, laptop)).tour.after, 1);
   assert.equal(migrate(mergeStates(shownBase, laptop, replayed)).tour.after, 1);
+  assert.equal(mergeTour(replayed.tour, laptop.tour, laptop.tour).after, 1);
+  assert.equal(mergeTour(laptop.tour, replayed.tour, replayed.tour).after, 1);
 });
 
 test("the steps after the first Lota dagsins have their words", () => {
@@ -699,11 +710,14 @@ test("the steps after the first Lota dagsins have their words", () => {
   assert.match(A.changed.rise("Nafnorð", 2, 3), /Nafnorð.*2.*3/);
   assert.match(A.changed.rises(3, "Nafnorð", 2, 3), /3 flokkum/);
   assert.ok(A.changed.moved.length > 20 && A.changed.practised.length > 20 && A.changed.none.length > 20);
-  /* What was won: Endalaus lota is named below level 4 only. */
+  /* What was won: XP, badges, level, and nothing about a feature that does
+     not exist yet — #147 adds Endalaus lota through WON_MORE. */
+  assert.deepEqual(WON_MORE, []);
+  assert.doesNotMatch(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi" }), /Endalaus|opnast/);
+  assert.match(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi", more: ["Eitthvað opnast á stigi 4."] }),
+    /titillinn þinn er Nemi\. Eitthvað opnast á stigi 4\.$/);
   assert.match(A.won.body({ xp: 120, badges: 2, level: 2, rank: "Nemi" }), /120 XP.*2 merki.*stigi 2/s);
-  assert.match(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi" }), /opnast á stigi 4/);
   assert.doesNotMatch(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi" }), /merki/);
-  assert.doesNotMatch(A.won.body({ xp: 900, badges: 1, level: 5, rank: "Fallkönnuður" }), /Endalaus/);
   assert.match(A.won.body({ xp: 10, badges: 1, level: 1, rank: "Byrjandi" }), /eitt merki/);
 });
 
