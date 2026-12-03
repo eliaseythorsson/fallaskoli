@@ -951,7 +951,7 @@ answer `HEAD` with 405 and `Allow: GET`, because their handler must not run
 for a look: `/auth/google` (mints a sign-in state), `/auth/google/callback`
 (spends it and can create an account), the two live-round event streams
 (they never end), `/admin/users/:id/export` (writes an audit entry), and
-`/account/export` and `/admin/classifier/samples.json` (they build a whole
+`GET /account/export` and `GET /admin/classifier/samples.json` (they build a whole
 file). `HEAD /calibration` answers as `GET` does but does not start the
 weekly calibration run. A `GET` route that audits or writes must opt out
 this way or check the method itself; `tests/head-requests.test.js` reads
