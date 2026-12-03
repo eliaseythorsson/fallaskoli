@@ -47,11 +47,14 @@ PIP_FLAGS=""
 "$PY" -m pip install -r requirements/build.txt $PIP_FLAGS -q
 npm ci --no-audit --no-fund --silent 2>/dev/null || npm install --no-audit --no-fund --silent
 
-echo "── 2. frequency list and LÍNO-2 (committed, not fetched) ───────────"
+echo "── 2. frequency list, ÍNO and LÍNO-2 (committed, not fetched) ──────"
+# Every file in sources/ has its checksum beside it, checked here before any of
+# it is read: the frequency list, ÍNO (the dictionary pipeline/build_freq.py
+# reads its register labels from) and LÍNO-2.
 # LÍNO-2 (issue #9) is not in the repository until the owner adds it once.
 # Without it the build warns and goes on as if the list were empty (the data
 # is what it was before LÍNO-2); with it, its checksum is required.
-SUMS="freq_raw.sha256"
+SUMS="freq_raw.sha256 islensk_nutimamalsordabok_2026-02.sha256"
 if [ -f sources/lino2.csv ]; then
   [ -f sources/lino2.sha256 ] || {
     echo "  sources/lino2.csv is there but sources/lino2.sha256 is not:" >&2

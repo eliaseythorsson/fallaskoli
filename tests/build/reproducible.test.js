@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
@@ -63,6 +64,23 @@ test("the build container pins the platform, Python, Node and installs only the 
     assert.ok(rep.includes(`"${p}"`), `reproducible.yml must run when ${p} changes`);
   const wrapper = fs.statSync(path.join(ROOT, "scripts/build-in-container.sh"));
   assert.ok(wrapper.mode & 0o100, "scripts/build-in-container.sh must be executable");
+});
+
+/* Every file in sources/ is pinned by a checksum beside it (<name>.sha256, in
+   sha256sum's own format), and scripts/build.sh checks each one before the
+   data is built. ÍNO had none until #234. */
+test("every source file has a checksum that matches it, and scripts/build.sh checks it", () => {
+  const files = fs.readdirSync(path.join(ROOT, "sources")).filter((f) => !f.endsWith(".sha256") && !f.startsWith("."));
+  assert.ok(files.includes("islensk_nutimamalsordabok_2026-02.xml") && files.includes("freq_raw.txt"));
+  const build = read("scripts/build.sh");
+  for (const f of files) {
+    const sum = f.replace(/\.[^.]+$/, "") + ".sha256";
+    assert.ok(fs.existsSync(path.join(ROOT, "sources", sum)), `sources/${f} has no sources/${sum}`);
+    const line = read("sources/" + sum).trim();
+    const hash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, "sources", f))).digest("hex");
+    assert.equal(line, `${hash}  ${f}`, `sources/${sum} does not match sources/${f}`);
+    assert.ok(build.includes(sum), `scripts/build.sh does not check sources/${sum}`);
+  }
 });
 
 test("the licence list keeps its date when nothing in it changed, so a rebuild is byte-identical", () => {
