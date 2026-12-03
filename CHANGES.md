@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Python-smíðin keyrir úr hvaða möppu sem er, með einingaprófum á vörðinn (#181)
+- **Hvert forrit í `pipeline/` finnur `data/`, `content/` og `sources/` út frá eigin staðsetningu**
+  (`Path(__file__)`), ekki út frá möppunni sem það er keyrt úr, hefur `main()` og keyrir aðeins undir
+  `if __name__ == "__main__":`; innflutningur gerir ekkert. Allar skrár eru opnaðar með `with` og lesnar og
+  skrifaðar sem UTF-8. `tools/try-sentences.py` og `tools/lino-frames/parse_check.py` sömuleiðis (hið síðara
+  skiptir ekki lengur um möppu).
+- **Gögnin hreyfast ekki:** `data/` er bæti fyrir bæti eins og áður; í `data/manifest.json` breytast aðeins
+  fingraför Python-skránna sem breyttust.
+- **Einingapróf í `pipeline/tests/`** með `unittest` úr staðalsafninu (engin ný háðni): vörðurinn
+  (`parse_guard.py`, á móti lítilli eftirlíkingu af BÍN), lesarinn á `content/` (`content_io.py`) og forritin
+  sjálf (`test_scripts.py`). `./scripts/build.sh` keyrir þau fyrst í 3. þrepi og þar með endurgerðarprófið í CI.
+  `docs/BUILDING.md` segir frá.
+
 ### Endalaus lota: villur og erfið orð (#150)
 - **Engin „Þrjár í röð“ í endalausri lotu**, hvorki á villumynstri né á orði (`streaksOffered` í
   `src/js/core/run.js`). Undir greindu röngu svari stendur nafn villumynstursins eins og í öðrum lotum
