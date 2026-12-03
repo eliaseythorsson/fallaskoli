@@ -36,6 +36,16 @@ export const LICENSES={
    "kind": "python"
   },
   {
+   "nm": "@eslint/js",
+   "who": "OpenJS Foundation og aðrir",
+   "lic": "MIT",
+   "url": "https://github.com/eslint/eslint",
+   "what": "Grunnreglur ESLint. Fylgir ekki afurðinni.",
+   "id": "@eslint/js",
+   "ver": "10.0.1",
+   "kind": "node"
+  },
+  {
    "nm": "@types/node",
    "who": "DefinitelyTyped",
    "lic": "MIT",
@@ -53,6 +63,36 @@ export const LICENSES={
    "what": "Þýðing ES-eininga í eina skrá.",
    "id": "esbuild",
    "ver": "0.28.2",
+   "kind": "node"
+  },
+  {
+   "nm": "ESLint",
+   "who": "OpenJS Foundation og aðrir",
+   "lic": "MIT",
+   "url": "https://github.com/eslint/eslint",
+   "what": "Yfirlestur JavaScript-kóðans (lint). Fylgir ekki afurðinni.",
+   "id": "eslint",
+   "ver": "10.16.0",
+   "kind": "node"
+  },
+  {
+   "nm": "eslint-plugin-no-unsanitized",
+   "who": "Mozilla (Frederik Braun o.fl.)",
+   "lic": "MPL-2.0",
+   "url": "https://github.com/mozilla/eslint-plugin-no-unsanitized",
+   "what": "Gætir þess að texti fari ekki óhreinsaður inn í innerHTML. Fylgir ekki afurðinni.",
+   "id": "eslint-plugin-no-unsanitized",
+   "ver": "4.1.5",
+   "kind": "node"
+  },
+  {
+   "nm": "globals",
+   "who": "Sindre Sorhus",
+   "lic": "MIT",
+   "url": "https://github.com/sindresorhus/globals",
+   "what": "Heiti innbyggðra breyta vafra og Node fyrir ESLint. Fylgir ekki afurðinni.",
+   "id": "globals",
+   "ver": "17.15.0",
    "kind": "node"
   },
   {
