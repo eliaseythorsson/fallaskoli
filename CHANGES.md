@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Manifestið nefnir ÍNO og `pipeline/phrases.py` sem inntak smíðarinnar (#240)
+- `tools/manifest.mjs` telur nú með í inntaki (`INPUTS`) tvær skrár sem smíðin les en manifestið
+  nefndi ekki: `sources/islensk_nutimamalsordabok_2026-02.xml` (`pipeline/build_freq.py` les
+  málsniðsmerkin) og `data/ino.json` (skilgreiningarnar sem `pipeline/build_bundle.py` og
+  `pipeline/build_exercises.py` lesa). `data/ino.json` er inntak, ekki afurð: `tools/ino.mjs` skrifar
+  hana í höndunum en `scripts/build.sh` aldrei. Einnig `pipeline/phrases.py`, sem
+  `pipeline/build_sentences.py` flytur inn.
+- Gögnin eru óbreytt; manifestið breytist aðeins um þessa þrjá inntakslykla.
+- Próf (`tests/build/manifest-inputs.test.js`) fellur ef eining í `pipeline/` er ekki í inntakinu, eða
+  ef `pipeline/*.py` nefnir skrá í `sources/` eða `data/` sem er hvorki inntak, afurð né skrifuð af
+  smíðinni.
+
 ### Tegundaathugun nær yfir allan þjóninn (#235)
 - **`server/server.mjs` og allar aðrar einingar í `server/`** eru nú tegundaathugaðar (`// @ts-check`,
   `server/tsconfig.json`), líka `live`, `teamduel`, `classgoal`, `writing`, `grading`, `calibrate`,
