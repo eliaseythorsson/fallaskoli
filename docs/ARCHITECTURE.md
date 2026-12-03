@@ -147,8 +147,8 @@ src/js/core/placement.js  the guided first run's rules (item 84): the
                       that the first run is done or skipped. ui/tour.js
                       draws it: the welcome and the year, the round (an
                       ordinary session on the board), what it found, and
-                      four pointers at Lota dagsins, Lesefni, the skill map
-                      and the slim session line. A pupil with no answers
+                      a pointer at each of the six tabs (Skólastofan only
+                      for a pupil with a class), then the slim session line. A pupil with no answers
                       meets it once; Stillingar has "Sýna kynninguna aftur"
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%

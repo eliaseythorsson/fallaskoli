@@ -4,8 +4,8 @@
    A new pupil used to land on the picker with every skill at level 1 and no
    word of explanation. The first run now does three things (ui/tour.js draws
    them): a welcome that asks which year the pupil is in, a short round of
-   questions that finds where to begin, and four pointers at the parts of the
-   screen. This file is the part of it that can be reasoned about and tested:
+   questions that finds where to begin, and a pointer at each tab, then at
+   the line of the pupil's first session. This file is the part of it that can be reasoned about and tested:
    which questions the round asks, how its level moves, what it writes into
    the saved levels, which year it suggests, and the small record that says
    the first run is over.
@@ -371,8 +371,10 @@ export function suggestYear(result, { chosen = null, cap = null } = {}) {
 /* ---------- the record of the first run ---------------------------------------- */
 
 export const TOUR_STATES = ["open", "done", "skipped"];
-/** The pointers, in order (ui/tour.js says what each points at). */
-export const TOUR_STEPS = ["today", "lessons", "map", "line"];
+/** The pointers, in order: one per tab, in the order of the tabs (src/body.html;
+    "class" only for a pupil with a class), then the slim line of the pupil's
+    first Lota dagsins. ui/tour.js says what each points at. */
+export const TOUR_STEPS = ["map", "practice", "lessons", "progress", "class", "settings", "line"];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

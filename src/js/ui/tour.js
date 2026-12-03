@@ -1,5 +1,5 @@
 /* The guided first run (critique item 84): a welcome, a placement round, and
-   four pointers at the parts of the screen. The rules — which questions the
+   a pointer at each tab. The rules — which questions the
    round asks, how its level moves, what it writes and which year it suggests,
    and the record that says the first run is over — are in core/placement.js;
    this file draws, and drives the app through it.
@@ -18,10 +18,12 @@
         wrong answer is not offered a second try or "Þrjár í röð" — the
         round is only finding a place to begin.
      3. What it found, and the year it suggests.
-     4. Four pointers, each at a real element of the page: Lota dagsins,
-        Lesefni, the skill map, and the slim line of a session — for which
-        the pupil's first Lota dagsins is started, so the tour ends with the
-        pupil at their first question.
+     4. One pointer per tab, in the order of the tabs (#148), each drawn
+        round the tab itself with its part of the app open behind it:
+        Færnikort, Æfa, Lesefni, Merki og framvinda, Skólastofan (only for
+        a pupil with a class) and Stillingar. Then one more, at the slim
+        line of a session — for which the pupil's first Lota dagsins is
+        started, so the tour ends with the pupil at their first question.
 
    Every screen has "Sleppa kynningunni", and Escape does the same. Done or
    skipped, it never opens by itself again (`S.tour`); Stillingar has "Sýna
@@ -120,18 +122,32 @@ export const TEXT = {
     again: "Finna byrjunarstaðinn aftur",
     close: "Loka",
   },
+  /* One per tab, in the order of the tabs (core/placement.js TOUR_STEPS),
+     each titled with the tab's own name; then the line of a session. */
   steps: {
-    today: {
-      title: "Lota dagsins",
-      body: "Hér byrjar þú á hverjum degi. Tíu spurningar eru valdar fyrir þig: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Fyrir neðan má líka velja eitt efni.",
+    map: {
+      title: "Færnikort",
+      body: "Hér sérðu hvar þú stendur. Hver hringur er eitt efnisatriði og fyllist eftir því sem þú nærð betra valdi á því. Smelltu á hring til að sjá regluna og æfa einmitt það.",
+    },
+    practice: {
+      title: "Æfa",
+      body: "Hér byrjar þú á hverjum degi. Í Lotu dagsins eru tíu spurningar valdar fyrir þig: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Fyrir neðan má líka velja eitt efni.",
     },
     lessons: {
       title: "Lesefni",
       body: "Hér eru reglurnar útskýrðar með dæmum. Á hverri síðu er hnappurinn „Æfa þetta“ sem byrjar stutta lotu um efni síðunnar.",
     },
-    map: {
-      title: "Færnikortið",
-      body: "Hér sérðu hvar þú stendur. Hver hringur er eitt efnisatriði og fyllist eftir því sem þú nærð betra valdi á því. Smelltu á hring til að sjá regluna og æfa einmitt það. Kortið er í fyrsta flipanum, Færnikort.",
+    progress: {
+      title: "Merki og framvinda",
+      body: "Hér sérðu merkin sem þú hefur unnið og hvernig þér gengur. Í Orðasafni eru orðin sem þú hefur æft.",
+    },
+    class: {
+      title: "Skólastofan",
+      body: "Hér er hópurinn þinn: markmið vikunnar, stigataflan og einvígi. Enginn í hópnum sér þig á töflunni nema þú veljir það.",
+    },
+    settings: {
+      title: "Stillingar",
+      body: "Hér velur þú bekkinn þinn og hvaða efni er kveikt á. Neðar á síðunni er hnappurinn „Sýna kynninguna aftur“ ef þú vilt sjá þetta allt aftur.",
     },
     line: {
       title: "Í lotu",
@@ -153,27 +169,36 @@ export const TEXT = {
 
    `enter` brings the part of the app onto the screen; `target` is the real
    element the ring is drawn round. A step whose element is not there (no
-   Lota dagsins because nothing is switched on) is passed over. */
+   Lota dagsins because nothing is switched on) is passed over. `when`, if
+   given, says whether the step belongs in this pupil's tour at all; a step
+   left out is not counted in "2 af 6". */
+const tabButton = (view) => document.querySelector(`nav.tabs button[data-view="${view}"]`);
+
+/** A tab's pointer: its view opened behind the shade, the ring round the tab. */
+const tabStep = (app, view, more = {}) => ({
+  enter() { app.openView(view); },
+  target: () => tabButton(view),
+  ...more,
+});
+
+/** A pupil with a class: an account on a server, which is always in a group
+    (server/server.mjs). Without a server Skólastofan has nobody in it. */
+const hasClass = (app) => !!(app.server && app.profile);
+
 function stepsFor(app, T) {
   return {
-    today: {
+    map: tabStep(app, "map"),
+    practice: tabStep(app, "practice", {
       enter() {
         /* The picker, not the summary of a session finished before a replay. */
         if (!app.run && app.runDone) { app.runDone = null; app.next(); }
         app.openView("practice");
       },
-      target: () => (app.run ? null : $("todaystart") || $("runstart")),
-    },
-    lessons: {
-      enter() { app.openView("lessons"); },
-      target: () => document.querySelector('nav.tabs button[data-view="lessons"]'),
-    },
-    map: {
-      enter() {
-        app.openView("map");
-      },
-      target: () => document.querySelector("#skillmap .smnode:not(.locked)") || $("skillmap"),
-    },
+    }),
+    lessons: tabStep(app, "lessons"),
+    progress: tabStep(app, "progress"),
+    class: tabStep(app, "class", { when: () => hasClass(app) }),
+    settings: tabStep(app, "settings"),
     line: {
       /* The pupil's first Lota dagsins, started so that there is a line to
          point at. If the pupil says "not now" it is taken away again, and so
@@ -561,7 +586,7 @@ export function createTour(app) {
 
   function showSteps(at) {
     if (T.pendingYear) T.pendingYear();
-    T.steps = TOUR_STEPS.slice();
+    T.steps = TOUR_STEPS.filter((id) => !STEPS[id].when || STEPS[id].when());
     go(at, 1);
   }
 
