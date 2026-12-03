@@ -1,7 +1,7 @@
 /* v6.7: duels — the rules (core/duel.js), the questions, and the server's
    endpoints through real HTTP.
 
-   v6.13 (critique items 62, 63 and 66): the server grades the answers, each
+   The server grades the answers, each
    player has their own questions of the same shape, and the player on the
    lower level is given a handicap. */
 import { test, before, after } from "node:test";
@@ -84,7 +84,7 @@ test("item 62: no view carries a seed — a browser that has the seed has the an
   }
 });
 
-/* ---------- item 66: a fair result between unequal players ---------- */
+/* ---------- a fair result between unequal players ---------- */
 
 test("item 66: no handicap within one level; beyond it, the lower level starts ahead", () => {
   const h = (a, b, n = 10) => handicap(duel({ n, lv: { a, b } }));
@@ -106,7 +106,7 @@ test("item 66: no handicap within one level; beyond it, the lower level starts a
     assert.ok(now <= 3);
     last = now;
   }
-  /* A duel made before v6.13 knows no levels and gives nothing. */
+  /* A duel made before handicaps existed knows no levels and gives nothing. */
   assert.deepEqual(handicap(duel()), { a: 0, b: 0 });
   assert.deepEqual(handicap(duel({ lv: { a: "x", b: null } })), { a: 0, b: 0 });
 });
@@ -345,7 +345,7 @@ test("item 63: where the same cell means the same answer, the two players' cells
   assert.ok(same / lines < 0.5, `${same} of ${lines} lines have the same cell for both players`);
 });
 
-/* ---------- item 62: grading ---------- */
+/* ---------- grading ---------- */
 
 test("item 62: only an answer in a known shape is judged", () => {
   /* Every right answer of every topic is one — and comes back equal. */
@@ -442,7 +442,7 @@ test("item 63: the first player's right answers are of no use to the second", sl
 });
 
 test("building a duel never touches Math.random: the seed is its only random source", () => {
-  /* Until v6.13 Math.random was swapped for the seeded generator while the
+  /* Math.random used to be swapped for the seeded generator while the
      questions were built. Now it is not even called: with it taken away, the
      duel builds — and builds the same questions. */
   const lexicon = buildLexicon(DATA);
@@ -616,7 +616,7 @@ test("item 62: a forged result is not believed", async () => {
   const result = (who, body) => who.c("POST", `/duels/${id}/result`, body);
   const none = async () => assert.deepEqual((await app.store.duels()).find((d) => d.id === id).res, { a: null, b: null });
 
-  /* What the developer tools could post until v6.13: ten out of ten. */
+  /* What the developer tools could post when the browser sent its score: ten out of ten. */
   const old = await result(eva, { c: 10, n: 10, sig: "s" });
   assert.equal(old.status, 400);
   assert.match(old.data.error, /Endurhladdu/);

@@ -1,4 +1,4 @@
-/* Greindu orðið, asked in turns (v6.13, critique items 1 and 49).
+/* Greindu orðið, asked in turns.
  *
  * The question used to show every row at once, and only the rows that fit
  * the right answer: a verb arrived with Mynd, Háttur, Tíð and Persóna under

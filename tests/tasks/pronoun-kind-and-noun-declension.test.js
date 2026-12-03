@@ -1,4 +1,4 @@
-/* Item 27, first half: two question types the lessons taught and practice
+/* Two question types the lessons taught and practice
    never asked.
 
      fn_flokkar   which kind of pronoun a word of a bank sentence is
@@ -130,7 +130,7 @@ test("fn_flokkar: no form whose kind the sentence cannot settle is ever asked", 
   }
   /* "á hverjum degi" is *hver* = each: not taught, not asked. *Hvað kostar
      bókin?* (BÍN files *hvað* under *hver*) opens a direct question and is
-     the spurnarfornafn the lesson teaches (item 24 put it in the bank). */
+     the spurnarfornafn the lesson teaches (it is in the bank for this). */
   const direct = (t) => /\?$/.test(t.s.t) && (t.i === 0 || (t.i === 1 && t.s.tok[0].c === "forsetning"));
   assert.ok(!all.some((t) => t.s.tok[t.i].l === "hver" && !direct(t)), "hver outside a direct question");
 });
@@ -342,7 +342,7 @@ test("each question opens the Lesefni page that teaches it", () => {
 });
 
 test("no_beyging: þyngd 1–2 ask only the commonest fifth of each gender's nouns", () => {
-  /* v6.13: the cap read `.r` off the pool's `{ n, kind, trap }` wrapper,
+  /* The cap read `.r` off the pool's `{ n, kind, trap }` wrapper,
      found none, and let every noun through — þyngd 1 asked words up to rank
      1,384, as þyngd 3 does. A noun's rank counts within its gender. */
   const fifth = {};

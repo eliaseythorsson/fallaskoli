@@ -1,4 +1,4 @@
-/* "Lota dagsins" — today's session (critique item 21), core/today.js.
+/* "Lota dagsins" — today's session, core/today.js.
 
    The planner says what each of the ten questions is about: the due reviews
    first, then the active error patterns, then new material, about 3 / 4 / 3,
@@ -204,7 +204,7 @@ test("a plan runs: reviews, then questions that test the pattern, then new mater
   assert.deepEqual(tasks.map((t) => t.today), kinds(plan));
 });
 
-/* ---------- review of v6.13, S6: a new pupil's first session -------------------- */
+/* ---------- a new pupil's first session -------------------- */
 
 const P8 = createPolicy(null, presetPolicy(8));
 const newOf = (plan) => plan.slots.filter((x) => x.kind === "new").map((x) => x.skill);

@@ -23,7 +23,7 @@ function ctxFor(skill) {
 }
 
 test("clause types are registered as year 10 material and off by default", () => {
-  /* v6.13: the curriculum map (docs/CURRICULUM.md) moved this from 9.b to
+  /* The curriculum map (docs/CURRICULUM.md) moved this from 9.b to
      10.b. What matters to a pupil is unchanged: off until an adult says so. */
   const s = skillById("setningagerd");
   assert.ok(s, "flokkinn vantar");
@@ -50,8 +50,8 @@ test("the builder returns a task and never the same token twice in a span", () =
     if (t.type !== "clause") continue;
     seen++;
     assert.ok(t.span.to > t.span.from, "the span is one token — that is not a clause");
-    /* Until v6.13 every question was stamped þyngd 6 whatever its sentence
-       (item 14); the level is the sentence's own. tests/tasks/levels-6-and-7.test.js. */
+    /* Every question used to be stamped þyngd 6 whatever its sentence;
+   the level is the sentence's own. tests/tasks/levels-6-and-7.test.js. */
     assert.equal(t.lvl, t.s.lvl, "the question carries the level of its sentence");
   }
   assert.ok(seen > 0, "the builder returned no task");

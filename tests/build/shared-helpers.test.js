@@ -1,4 +1,4 @@
-/* One helper, one place (review of v6.13, S11).
+/* One helper, one place.
  *
  * The UTC day key was written four times (the server, the calibration, the
  * assignment rules, the teacher's screen); the two exercise builders had a
@@ -62,7 +62,7 @@ test("core/mix.js and core/today.js export only what something imports", () => {
   }
 });
 
-/* Review of v6.13, S15: item 79 moved the Python build to pipeline/ (and the
+/* The Python build is in pipeline/ (and the
    frequency list and the dictionary to sources/, the build's JSON to data/).
    Comments name them by the path they have now, as they name every other
    file (core/mix.js, server/writing.mjs). tasks/ordaford.js is left to the

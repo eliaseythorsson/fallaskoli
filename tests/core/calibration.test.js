@@ -1,4 +1,4 @@
-/* v6.13, critique item 17: calibration from real answers — the arithmetic
+/* Calibration from real answers — the arithmetic
    (core/calibration.js) and what the browser does with a table. The server's
    side (who is counted, the caps, the weekly run) is in
    tests/server/calibration-routes.test.js. */

@@ -1,4 +1,4 @@
-/* The type check stays switched on (critique item 74).
+/* The type check stays switched on.
  *
  * `npm run typecheck` runs tsc over two projects: tsconfig.json (the app, which
  * runs in a browser) and server/tsconfig.json (the server, with Node's types;
@@ -25,7 +25,7 @@ const serverConfig = JSON.parse(read("server/tsconfig.json"));
 const files = [...config.files, ...serverConfig.files.map((f) => `server/${f}`)];
 const listed = files.filter((f) => /\.m?js$/.test(f));
 
-/* The modules item 74 put under the check. A file may be added to the list
+/* The modules under the check. A file may be added to the list
    (docs/TYPES.md says how); none of these may leave it. */
 const REQUIRED = [
   "src/js/core/answer.js", "src/js/core/review.js", "src/js/core/difficulty.js",
@@ -96,8 +96,8 @@ test("no checked module switches the check off inside", () => {
 
 test("no type tag is hidden in a plain /* */ comment, where tsc ignores it", () => {
   /* tsc reads @type, @param … only in a JSDoc block (slash and two stars).
-     In a plain comment the tag looks like a type and checks nothing (found twice while item 74 was
-     written: registry.js `enabled`, mastery.js `reviewFigures`). */
+     In a plain comment the tag looks like a type and checks nothing (found twice while the check was
+     added: registry.js `enabled`, mastery.js `reviewFigures`). */
   for (const f of listed) {
     const src = read(f);
     const re = /\/\*(?!\*)[\s\S]*?\*\//g;

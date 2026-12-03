@@ -1,4 +1,4 @@
-/* A small generator for property tests (critique item 75) — no dependency.
+/* A small generator for property tests — no dependency.
 
    Not a test file itself (no `.test.js`): tests import it.
 

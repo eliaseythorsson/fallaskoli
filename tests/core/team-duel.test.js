@@ -1,4 +1,4 @@
-/* Team duels (critique item 67): the rules in core/teamduel.js, and the
+/* Team duels: the rules in core/teamduel.js, and the
  * server's routes through real HTTP requests (server/teamduel.mjs).
  *
  * What matters: the teams are even, the score is the MEAN so everybody's

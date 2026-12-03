@@ -1,10 +1,10 @@
-/* Critique item 23 for Fallstjórn, Óbeygjanleg orð and Orðaforði: at least
+/* Enough questions for Fallstjórn, Óbeygjanleg orð and Orðaforði: at least
    150 different questions at every band a type declares — generated from
    frames × BÍN, not from longer hand lists — and every one of them right.
 
    The count is tests/pools.js (shared with the Lýsingarorð / Fornöfn /
    Töluorð half of the item): fresh pupils, one per build, what each SEES.
-   Before v6.13, at a pupil's own band: fs_operson 8-19 different questions,
+   Formerly, at a pupil's own band: fs_operson 8-19 different questions,
    fs_hreyf 8-28 pairs, fs_sogn 37-59, ob_st 5-12, ob_flokka 30-125,
    or_samhengi 3-44, or_myndun 11-65, govern 125 at þyngd 1.
 
@@ -123,7 +123,7 @@ test("fs_hreyf: every pair is one noun, one preposition, motion once and rest on
     assert.deepEqual(p.go.thgf, EX.para[`${p.go.noun}|${p.go.g}`]["ÞGF" + p.go.col]);
     assert.notEqual(p.go.t, p.stay.t);
   }
-  /* item 6: never *yfir* in the sets, and *undir* in motion only as *inn undir* */
+  /* Never *yfir* in the sets, and *undir* in motion only as *inn undir* */
   for (const set of EX.motionSets) {
     assert.notEqual(set.prep, "yfir");
     if (set.prep === "undir") set.go.forEach((f) => assert.match(f.t, /inn undir ___/, f.t));

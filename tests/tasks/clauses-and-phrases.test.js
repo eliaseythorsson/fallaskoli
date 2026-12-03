@@ -1,4 +1,4 @@
-/* Item 28: material for years 9 and 10. Four question types on three nodes of
+/* Material for years 9 and 10. Four question types on three nodes of
    the curriculum map that had no questions at all.
 
      gerd_tegund  what kind of subordinate clause the underlined one is
@@ -278,7 +278,7 @@ test("setn_lidir: the answer is among the options, and the words underlined are 
 });
 
 test("setn_lidir: at least 150 different questions at every step it declares", () => {
-  /* 6: the structure hint stops there (item 26, tests/tasks/structure-hint.test.js) */
+  /* 6: the structure hint stops there (tests/tasks/structure-hint.test.js) */
   assert.deepEqual(typeById("setn_lidir").bands, [1, 3, 5, 6]);
   for (const band of typeById("setn_lidir").bands) {
     const n = distinct(PHR.get(band), sigPhr);
@@ -379,7 +379,7 @@ test("lid_finna: the words to click are every forsetningarliður of the sentence
 });
 
 test("lid_finna: at least 150 different questions at each step; two phrases and long sentences only from þyngd 4", () => {
-  /* 3 and 6: the structure hint is offered from 3 and stops at 6 (item 26) */
+  /* 3 and 6: the structure hint is offered from 3 and stops at 6 */
   assert.deepEqual(typeById("lid_finna").bands, [1, 3, 4, 6]);
   for (const band of [1, 3, 4, 6]) {
     const n = distinct(FIND.get(band), sigFind);
@@ -610,7 +610,7 @@ test("all four are in the curriculum switch, the map, the year-10 preset and the
     assert.equal(n.year, 10);
     assert.ok(!backlog(28).some((x) => x.id === node), `${node} is still in the backlog`);
   }
-  /* What item 28 did not build stays in the backlog, honestly. */
+  /* What was not built stays in the backlog, honestly. */
   for (const node of ["or-ordhlutar", "st-n-nn", "st-y", "st-stor-stafur", "st-greinarmerki"])
     assert.ok(backlog(28).some((x) => x.id === node), node);
   for (const id of ["aukasetn_tegund", "svo_ad", "lidir", "lidir_fl", "obein_raeda"]) {

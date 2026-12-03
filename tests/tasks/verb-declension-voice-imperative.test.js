@@ -1,4 +1,4 @@
-/* Item 27, second half: three question types the lessons taught and
+/* Three question types the lessons taught and
    practice never asked.
 
      so_beyging    strong or weak verb by its past, exactly as Lesefni
@@ -435,7 +435,7 @@ test("all three are in the curriculum switch, the map, the 9. bekkur preset and 
     assert.equal(typeById(id).skill, "sagnord");
     assert.equal(typeById(id).renderer, renderer);
     /* so_beyging and so_bodhattur also move at 2 and 4: they choose by
-       `wordWeight`, which reads the level at every step (item 16). */
+       `wordWeight`, which reads the level at every step. */
     assert.deepEqual(typeById(id).bands, id === "so_mynd" ? [1, 3, 5] : [1, 2, 3, 4, 5]);
   }
   for (const [node, type] of [["so-sterkar-veikar", "so_beyging"], ["so-tholmynd", "so_mynd"],

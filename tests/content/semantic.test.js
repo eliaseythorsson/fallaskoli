@@ -1,4 +1,4 @@
-/* Sense, not grammar (critique item 30).
+/* Sense, not grammar.
  *
  * BÍN makes every generated form correct and nothing makes a generated
  * sentence SENSIBLE: "Ferðin tafðist vegna ævinnar" agrees perfectly. What
@@ -36,7 +36,7 @@ const COMPARISON = /^(MST|ESB|EVB)-/;
 
 /* ================= 1. the sampler ======================================== */
 
-/* Outputs that were produced before v6.13 and must not come back. A string is
+/* Outputs that were produced once and must not come back. A string is
    matched anywhere in the text; a RegExp says a whole family (write the word
    boundary as (?<!\p{L}) with the u flag: to \b, *þ* and *ö* are not
    letters, and "gul" is then found inside *þögul*). Add to this

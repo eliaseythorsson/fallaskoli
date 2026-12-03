@@ -1,4 +1,4 @@
-/* Item 26: the structure hint on every Setningafræði question, fading with þyngd.
+/* The structure hint on every Setningafræði question, fading with þyngd.
 
    Pinned here:
      1. the fading rule (core/hint.js `hintStep`) and that every type follows it;

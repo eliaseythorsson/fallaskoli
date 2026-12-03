@@ -1,4 +1,4 @@
-/* The coarse-word filter (critique item 9, v6.13).
+/* The coarse-word filter.
 
    The vocabulary comes from film subtitles, where *tík* was the 54th
    commonest noun, *kynlíf* the 55th and *píka* the 185th, and a declension
@@ -112,7 +112,7 @@ test("the filter is on by default and the pupil cannot switch it off", () => {
 });
 
 test("saved settings: a ceiling saved before v6.13 turns the filter on, an explicit off stays off", () => {
-  /* A ceiling the server stored before v6.13 carries `safeVocab: null` unless
+  /* A ceiling the server stored before the filter was on by default carries `safeVocab: null` unless
      somebody clicked the box — the editor wrote it only on a change. Such a
      ceiling now means on. One that says `false` was a deliberate untick. */
   const saved = (allowed) => effectivePolicy(migrate({ ...blankState(), allowed }));

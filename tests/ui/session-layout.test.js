@@ -1,4 +1,4 @@
-/* v6.13, items 2, 47, 48 and 53: the question gets the screen on a phone.
+/* The question gets the screen on a phone.
 
    The layout itself is measured in real Chrome (tools/browser-test.mjs, "the
    question gets the screen"). What can be decided without a browser is

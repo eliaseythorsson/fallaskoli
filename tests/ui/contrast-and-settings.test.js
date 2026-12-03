@@ -1,5 +1,5 @@
-/* Item 22 (reviews due instead of XP decay), item 55 (settings.audio gone).
-   More small items of v6.13 are added below as they land. */
+/* Reviews due instead of XP decay, and settings.audio gone, among other
+   small changes. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { blankState, migrate } from "../../src/js/core/state.js";

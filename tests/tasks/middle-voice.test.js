@@ -1,5 +1,4 @@
-/* Sagnorð in the miðmynd, and what a verb table says under itself (v6.13
-   review, S1).
+/* Sagnorð in the miðmynd, and what a verb table says under itself.
 
    tbl_so at þyngd 6 showed *líta · nútíð · miðmynd*: "ég líst, þú líst …".
    *Mér líst vel á það* is said; *ég líst* is not. The table, "Beygðu

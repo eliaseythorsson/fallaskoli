@@ -1,4 +1,4 @@
-/* v6.13 (item 69): grading lives in core/answer.js, not in the renderers.
+/* Grading lives in core/answer.js, not in the renderers.
  *
  * `judge(task, response, pupil)` decides and `settle` writes; neither needs a
  * DOM — this file runs in plain Node and never touches one. What is proved:
@@ -253,7 +253,7 @@ function wrongResponse(t) {
     case "clause":
       return { response: { picked: t.options.find((o) => o !== t.answer) }, found: ["setningagerd"] };
     case "choice":
-      /* A pair (item 43): the first half wrong, the second right. */
+      /* A pair: the first half wrong, the second right. */
       return { response: { picked: t.options.find((o) => o !== t.answer), picked2: t.second && t.second.answer }, found: t.miss || [] };
     case "hver":
       /* issue 27: no error pattern yet; the miss goes to the review queue */
@@ -704,7 +704,7 @@ test("a table: every cell's XP and the bonus are what recording cell by cell gav
         if (b.sess.seenAt) b.sess.seenAt[k] = a.sess.seenAt[k];
       }
       /* The review queue is the one thing `settle` writes that the old
-         handlers did not (v6.13, core/review.js): a table with a wrong cell
+         handlers did not (core/review.js): a table with a wrong cell
          leaves one entry — its first wrong cell — and a perfect one none. */
       const { review, byType, byNode, wordKnowledge, ...rest } = b.S;
       const { review: none, byType: noTypes, byNode: noNodes, wordKnowledge: noWords, ...was } = a.S;
@@ -716,11 +716,11 @@ test("a table: every cell's XP and the bonus are what recording cell by cell gav
         e: [...before.e, [todayKey(), t.typeId, j.ok ? "r" : "w"]] } }, `${t.title}: word knowledge after a table`);
       assert.deepEqual(none.items, []);
       /* And the answer by curriculum node, for the nodes that are one feature
-         of their types (item 83, core/skillmap.js): at most one answer per
+         of their types (core/skillmap.js): at most one answer per
          node for the whole table. */
       assert.deepEqual(noNodes || {}, {});
       for (const r of Object.values(byNode)) assert.deepEqual([r.n, r.h.length], [1, 1], t.title);
-      /* So is the answer by question type (item 44, core/mastery.js): one
+      /* So is the answer by question type (core/mastery.js): one
          answer for the whole table, right only when every cell was. */
       assert.deepEqual(noTypes || {}, {});
       assert.deepEqual([byType[t.typeId].n, byType[t.typeId].c, byType[t.typeId].h.length],
@@ -777,7 +777,7 @@ test("settle: the XP, one tally per answer, the run, the time and the difficulty
       assert.ok(timed <= 1, at);
       assert.equal(day.ms || 0, timed ? 4321 : 0, `${at}: the time`);
       if (j.ok === null) assert.equal(sess.diff[t.skill], diff0, `${at}: difficulty moved`);
-      /* v6.13 (items 11, 12): every judged answer is written into the saved
+      /* Every judged answer is written into the saved
          level's history; one right is half of a pair and does not lower the
          level, one wrong lowers it. */
       else {
@@ -874,7 +874,7 @@ test("ui/render.js and ui/render-more.js grade nothing and record nothing themse
       assert.ok(!src.includes(call), `${file} still calls ${call}`);
     /* Every submit handler ends in the one shared path. */
     const handlers = src.match(/^function submit\w+\(app\)/gm) || [];
-    /* Item 42: `conclude(app, t, j, draw)` when the drawing is a function of
+    /* `conclude(app, t, j, draw)` when the drawing is a function of
        its own (the second try draws the same answer). */
     const concluded = src.replace(/function offerRetry[\s\S]*?\n}\n/, "")
       .match(/^ {2}conclude\(app, t, \w+, (\(\) => \{|draw\);)/gm) || [];

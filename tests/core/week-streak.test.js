@@ -1,4 +1,4 @@
-/* The week streak (critique item 57): the main streak counts WEEKS in which the
+/* The week streak: the main streak counts WEEKS in which the
    weekly goal was met, so weekends, holidays and a cold break nothing.
 
    Every date here is fixed and lies in term (14 October 2026 is a Wednesday),

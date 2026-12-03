@@ -1,5 +1,5 @@
 /* The container image carries "exactly what `node server/server.mjs` imports,
-   and no more" (Dockerfile). Since v6.13 the server grades duels, so it
+   and no more" (Dockerfile). The server grades duels, so it
    imports the question builders and the hand-written exercises as well — and
    a file the Dockerfile forgets is not a failing test anywhere: it is a
    server that does not start, found out at `fly deploy`.
@@ -21,7 +21,7 @@ function reachable(entry) {
     if (seen.has(file)) return;
     seen.add(file);
     /* JSDoc blocks are left out: `import("../types").State` in a type
-       comment (item 74, docs/TYPES.md) names a .d.ts for the type checker,
+       comment (docs/TYPES.md) names a .d.ts for the type checker,
        and nothing is loaded at run time. */
     const text = fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\/\*\*[\s\S]*?\*\//g, "");
     const re = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g;

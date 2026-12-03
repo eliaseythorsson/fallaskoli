@@ -1,4 +1,4 @@
-/* The simulation as a test (critique item 72).
+/* The simulation as a test.
 
    The figures in the v6.12 critique came from scripts that were run once and
    read by eye. This runs a small version of them on every build, with fixed
@@ -17,7 +17,7 @@
    full ones. Every ceiling below is the measured figure plus a margin, said
    next to it, so a failure means something moved, not that the dice did.
 
-   Item 13 (no type starved at its declared bands) is held by the property
+   No type starved at its declared bands: that is held by the property
    test of the builders, tests/tasks/builders-property.test.js. */
 
 import { test } from "node:test";
@@ -120,7 +120,7 @@ test("items 11 and 12: strong pupils are served clearly higher levels than weak 
   assert.ok(first("strong") > first("weak") + 0.25, `${first("strong")} vs ${first("weak")}`);
 });
 
-/* Item 12 is read below, from the single-topic runs. */
+/* The staircase inside a visit is read below, from the single-topic runs. */
 
 test("item 18: most missed cells come back the next day", () => {
   /* Measured: 62% for the weak pupils (who miss ten a day and cannot all be
@@ -150,7 +150,7 @@ for (const s of ASKED) {
     nulls += r.nulls;
     const seen = new Set();
     for (const x of r.log) {
-      /* A review or a re-ask is a repeat ON PURPOSE (item 18); it is not the
+      /* A review or a re-ask is a repeat ON PURPOSE; it is not the
          builder running out of questions, and is counted apart. */
       if (seen.has(x.sig)) { repeats++; if (!x.review && !x.reask) own++; }
       seen.add(x.sig);
@@ -172,7 +172,7 @@ test("item 12 (and 11): in a single-topic session a pupil who knows the work cli
   assert.ok(at(later, 0, 1) >= 2.0, `later days start at ${at(later, 0, 1)}`);
 });
 
-/* Item 23. The ceilings are what the pools gave when this was written, plus
+/* The ceilings are what the pools gave when this was written, plus
    about ten points; a category that spends its questions faster than that has
    lost pool. (The critique's target for 30 sessions was under 10%; here a
    pupil sees 80 questions, and the share grows with the count.) */
@@ -205,7 +205,7 @@ test("item 23: exact repeats in single-topic sessions stay under a ceiling per c
   }
 });
 
-/* ---- the level curve (item 60): one session on four days a week --------- */
+/* ---- the level curve: one session on four days a week --------- */
 test("item 60: the level curve reaches level 5 in the window progress.js promises", slow(), () => {
   /* progress.js: level 5 after about 18 sessions, 4.6 weeks (typical). Three
      pupils at 72%, one session of ten on four days of every seven, 50 days. */

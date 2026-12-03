@@ -1,4 +1,4 @@
-/* Item 25: the structure of a sentence, marked from its parse.
+/* The structure of a sentence, marked from its parse.
 
    Three things are pinned here.
      1. Every mark comes out of the data the build wrote — a role (`r`), a
@@ -316,7 +316,7 @@ test("25: the hint never marks the part the question asks for, and is offered on
     }
   }
   /* the renderer: the button and the marks come from the plan the builder
-     made (item 26, tests/tasks/structure-hint.test.js), and the response says whether it was used */
+     made (tests/tasks/structure-hint.test.js), and the response says whether it was used */
   const fn = RENDER_SRC.slice(RENDER_SRC.indexOf("RENDER.syntax = function"), RENDER_SRC.indexOf("/* Whether a click is right for a role"));
   assert.match(fn, /hintButtonHTML\(t\)/);
   assert.match(RENDER_SRC, /codedHTML\(t, pickWord\)/);

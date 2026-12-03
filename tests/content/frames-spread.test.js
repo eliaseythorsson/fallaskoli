@@ -1,5 +1,4 @@
-/* No handful of sentences carries the reverse analysis (v6.13, critique
-   item 24).
+/* No handful of sentences carries the reverse analysis.
 
    Ten frames made 60% of the reverse-analysis questions; *Þetta gengur ekki
    án ___* and *Ferðin tafðist vegna ___* a quarter. Now a bank sentence

@@ -180,7 +180,7 @@ test("a drill question is always about the drilled word", () => {
       if (t === DRILL_MEANING_TURN && task.typeId === "meaning") continue;
       assert.ok(DRILL_PLAN[c].includes(task.typeId));
     }
-    /* v6.13: the drilled word travels in the view the drill makes for its own
+    /* The drilled word travels in the view the drill makes for its own
        builders and is never written anywhere, so there is nothing to leak. */
     assert.ok(!("drillWord" in ctx), "the drill word must not leak into ordinary questions");
   }

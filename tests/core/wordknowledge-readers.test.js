@@ -152,7 +152,7 @@ const got = runs.map((r) => digest(r.S, r.offers, r.rescues));
    two, *bjartsýnn* and *koma*, were no longer weak), so the pin stopped
    reading the drill paths; pupil 1 is seed 12 (6 weak, 2 rescued; seeds 14
    and 15 read every path too, 16 and 17 rescue one). Pupil 2 is unchanged.
-   Re-pinned by #132 (owner's decision: one history per word, one answer per
+   Re-pinned by #132 (one history per word, one answer per
    question): word health now reads the word entries, where a table is one
    answer about its word, not one per box. The pupils meet the same words
    (found 118 and 132; it was 134 for pupil 2 — the ease of a question moved

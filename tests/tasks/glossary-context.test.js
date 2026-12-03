@@ -1,5 +1,4 @@
-/* The glossary tooltip explains the word as the question means it (v6.13
-   review, S4).
+/* The glossary tooltip explains the word as the question means it.
 
    In "Sterkt eða veikt nafnorð?" the question "Er beygingin sterk eða veik?"
    linked *sterk* to "Sterk beyging lýsingarorðs" and *beygingin* to an entry

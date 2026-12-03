@@ -1,4 +1,4 @@
-/* Item 43: the two-option questions (fs_hreyf, ob_fsao, fn_aftur) are asked in
+/* The two-option questions (fs_hreyf, ob_fsao, fn_aftur) are asked in
    pairs — both sentences of the contrast on one card, right only when both
    are — because alone a guess is right half the time and paid full XP.
    Against the real data and the real grading. */
@@ -105,7 +105,7 @@ test("43: only real contrasts are asked — no motion/rest sentence without its 
   for (const t of many(fsMotion, 300)) {
     assert.ok(!lone.has(t.s.t) && !lone.has(t.second.s.t), t.s.t);
     /* the halves by text and answer: a set's sentence stands with many
-       nouns (item 23, MOTION_SETS) */
+       nouns (MOTION_SETS) */
     const halves = motionPairs().flatMap((p) => [p.go, p.stay]);
     const [x, y] = [t, t.second].map((h) => halves.find((z) => z.t === h.s.t &&
       [...z.thf, ...z.thgf].includes(h.answer)));

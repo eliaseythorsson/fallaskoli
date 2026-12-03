@@ -1,4 +1,4 @@
-/* The hand-written content lives in content/**\/*.tsv (critique item 82), and
+/* The hand-written content lives in content/**\/*.tsv, and
    the build reads it through pipeline/content_io.py into pipeline/sentences.py and pipeline/exercises.py.
 
    These tests hold three things:
@@ -56,7 +56,7 @@ test("content/*.tsv: a header, an Icelandic description, and no line wider than 
 /* Python with nothing but the standard library reads the content. */
 const py = ["python3", "python"].find((p) => spawnSync(p, ["-c", "import sys; sys.exit(sys.version_info < (3, 8))"],
   { cwd: root }).status === 0);
-/* The build's Python modules live in pipeline/ (critique item 79); run from the
+/* The build's Python modules live in pipeline/; run from the
    repository root, as ./scripts/build.sh does, with that folder first on the path. */
 const runPy = (code) => spawnSync(py, ["-c", "import sys; sys.path.insert(0, 'pipeline')\n" + code], { cwd: root, encoding: "utf8",
   env: { ...process.env, PYTHONHASHSEED: "0", PYTHONDONTWRITEBYTECODE: "1" } });
@@ -125,8 +125,8 @@ print(json.dumps(out))`);
     _WHO_DID: lines("setningafraedi/hver-gerdi-hvad.tsv"),
   };
   for (const [k, n] of Object.entries(want)) assert.equal(got[k], n, k);
-  /* the sizes at the move (v6.13): a file that suddenly reads short is a bug */
-  /* 1131 since the v6.13 review (S2): "Bókin fjallar um eldfjall." */
+  /* the sizes at the move: a file that suddenly reads short is a bug */
+  /* 1131 with "Bókin fjallar um eldfjall." */
   assert.equal(got.S, 1131);
   assert.equal(got.HUNT, 134);
   /* the VC_* groups the builders know by name are all still there */

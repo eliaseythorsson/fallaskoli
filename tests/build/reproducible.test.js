@@ -1,4 +1,4 @@
-/* The reproducible build (item 80): the pins that make ./scripts/build-in-container.sh
+/* The reproducible build: the pins that make ./scripts/build-in-container.sh
    give the same bytes everywhere must not drift apart. Docker itself is not
    run here — this checks what can be checked without it: that the lock covers
    requirements/build.txt, that the container, the CI and the release agree on the

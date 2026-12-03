@@ -1,8 +1,8 @@
-/* The privacy notice's version (review of v6.13, M3).
+/* The privacy notice's version.
  *
- * v6.12 published "2026-11-11". While v6.13 was built its branch moved the
- * date six times, the last to a day in the future; none of those was ever
- * shown to anybody. v6.13 has ONE version, and these tests hold the rules
+ * A notice version is a promise to families, so a branch must not move it
+ * once per feature or set it to a day in the future. One date per published
+ * change: these tests hold the rules
  * that keep it so: one date, not in the future, newer than the last one
  * published, the same date wherever the code, the notice and the docs name
  * it, and CALIBRATION_NOTICE never later than the notice that is live. */

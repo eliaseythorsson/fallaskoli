@@ -1,4 +1,4 @@
-/* v6.13, critique item 29: the odd rewrites, and four more kinds of Umritun.
+/* The odd rewrites, and four more kinds of Umritun.
 
    *Í gær mundi ég vel eftir ferðinni í fyrra* came from a sentence that
    already said when; the opener kinds now read the parsed tokens for a time
@@ -379,7 +379,7 @@ function ctxAt(diff) {
 }
 
 /* Which kinds a þyngd can ask depends on its sentences as well: þyngd 5 and
-   6 have no sentence for the passive (nor had they before v6.13). */
+   6 have no sentence for the passive (nor had they before). */
 test("Umritun asks every kind, and only from its þyngd", () => {
   const kinds = (diff, n) => {
     const ctx = ctxAt(diff);

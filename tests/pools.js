@@ -1,5 +1,5 @@
 /* How many different questions a type can build — the shared helper for
-   critique item 23 ("at least 150 distinct questions at every band").
+   the rule "at least 150 distinct questions at every band".
 
    Not a test file itself (no `.test.js`): any test imports it.
 

@@ -1,4 +1,4 @@
-/* v6.13, item 45 — the second-language mode.
+/* The second-language mode.
  *
  * What these hold: the one switch (core/profile.js) and who may throw it; that
  * Villuveiðar keeps the generated hunts with either source of the switch; the
@@ -314,7 +314,7 @@ test("server: the teacher's flag is in the pupil's own export", async () => {
   await C.kennA("POST", "/teacher/secondlanguage", { group: "ga", user: U.anna.id, on: false });
 });
 
-/* ---------- item 45 gap: the tokens of what Umritun shows ----------------------
+/* ---------- the tokens of what Umritun shows ----------------------
    A passive to turn back (germynd) and two sentences to join (tenging) show a
    text the builder wrote, not the bank sentence. The card glosses its content
    words from `fromTok` / `linesTok`; these must be exactly the words shown,

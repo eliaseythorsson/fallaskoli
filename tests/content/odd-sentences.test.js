@@ -1,4 +1,4 @@
-/* The odd sentences the v6.13 review still found (S2), held by their causes.
+/* Odd sentences a native reading found, held by their causes.
 
    - "Ég teiknaði mynd af bensíninu" (revform): the frame took `concrete`,
      and that holds the substances. One draws what has a shape.

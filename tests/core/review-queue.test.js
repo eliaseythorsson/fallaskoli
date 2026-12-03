@@ -1,4 +1,4 @@
-/* The review queue (critique items 18, 19 and 20).
+/* The review queue.
 
    core/review.js   the queue: what a wrong answer puts in, how a right answer
                     on a due entry moves it out (1 → 3 → 7 → 21 days), what is
@@ -645,7 +645,7 @@ test("item 19: after a wrong cloze the noun is not the next question; it comes b
     assert.equal(back[0].t.word, missed.t.word, "the same noun");
     /* In the cell that was missed — where another sentence can show the noun
        in it. Where none can, the same noun in another cell (tasks/review.js
-       nextReask). Since v6.13 (item 30) that happens: the genitive plural of
+       nextReask). That happens: the genitive plural of
        a time word had "Þetta gengur ekki án ___" as its second sentence, and
        "án mánaða" is not asked any more. */
     if (elsewhere(missed.t.n, missed.t.cell, missed.t.s.t)) {
@@ -690,7 +690,7 @@ test("item 19: the renderer no longer makes the missed noun the next question", 
 });
 
 /* ========================================================================
- * 6. Item 20: the numeral items are grammar, not vocabulary
+ * 6. The numeral items are grammar, not vocabulary
  * ====================================================================== */
 
 test("item 20: to_samr and to_flt are remembered by the session only, and wait for nothing", () => {
@@ -900,7 +900,7 @@ test("the server keeps the queue, field by field, and bounds it", () => {
   for (let n = 0; n < 500; n++) big.review.stats["p:m" + n] = { a: 1 };
   const kept = cleanState(big, { today: now }).review;
   assert.equal(kept.items.length, REVIEW_MAX);
-  /* Item 44 added a tally per question type, so the cap is STATS_MAX
+  /* The mastery mark added a tally per question type, so the cap is STATS_MAX
      (patterns, categories and types with room to spare), not 100. */
   assert.ok(Object.keys(kept.stats).length <= STATS_MAX);
   assert.ok(JSON.stringify(kept).length < 100000, `the queue can be at most ${JSON.stringify(kept).length} bytes`);

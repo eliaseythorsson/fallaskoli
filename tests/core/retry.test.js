@@ -1,4 +1,4 @@
-/* Item 42: a second try before the answer is shown.
+/* A second try before the answer is shown.
  *
  * core/answer.js decides (`retryAllowed`, `judgeRetry`, `hideAnswer`); the
  * screen's part is in ui/render.js and is driven in Chrome by

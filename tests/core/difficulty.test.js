@@ -1,4 +1,4 @@
-/* Saved, accuracy-driven difficulty per skill (critique items 11 and 12).
+/* Saved, accuracy-driven difficulty per skill.
  *
  * The defect: the level was rebuilt from skill XP on every page load and rose
  * a quarter step per right answer, so in Blandað a skill never climbed and a
@@ -29,7 +29,7 @@ function play(S, sess, skill, seq, t = T0) {
   return diffOf(sess, skill);
 }
 
-/* ---------- item 12: inside a visit ---------------------------------------- */
+/* ---------- inside a visit ---------------------------------------- */
 
 test("two right in a row raise half a level; one right alone does not", () => {
   const S = blankState(), sess = newSession(S);
@@ -92,7 +92,7 @@ test("the staircase settles inside 75–85% right whatever the slope", () => {
   }
 });
 
-/* ---------- item 11: between visits --------------------------------------- */
+/* ---------- between visits --------------------------------------- */
 
 test("the level is saved and survives a reload (JSON and migrate)", () => {
   const S = blankState(), sess = newSession(S);
@@ -136,7 +136,7 @@ test("a wrong first answer of a visit lowers from the warm-up", () => {
 });
 
 test("in Blandað a skill met twice a day still climbs", () => {
-  /* The defect of item 11: one or two questions a day per skill. */
+  /* The old defect: one or two questions a day per skill. */
   const S = blankState();
   let t = T0;
   for (let day = 0; day < 10; day++) {
@@ -163,7 +163,7 @@ const SENTS = [1, 2, 3, 4, 5].map((lvl) => ({ lvl }));
 test("ranges: the policy's levels, the declared bands, and one above the hardest sentence", () => {
   const all = levelRanges(createPolicy(null, null), TASKS, SENTS);
   assert.deepEqual(all.nafnord, [1, 6], "sentences end at 5: band 6 still has level-5 sentences, 7 has none");
-  /* Until item 14 every Setningagerð type declared [1] and the skill stood
+  /* Once every Setningagerð type declared [1] and the skill stood
      still at 1. Its pool now follows the band (tasks/setningagerd.js), the
      types declare bands up to 7, and the range is the sentences' like any
      other sentence skill's. tests/tasks/levels-6-and-7.test.js has the real bank. */
@@ -198,7 +198,7 @@ test("applyRanges keeps the served level inside the range", () => {
   assert.ok(sess.diff.ordaford <= 6);
 });
 
-/* ---------- the API for calibration (items 40, 84) ----------------------- */
+/* ---------- the API for calibration ----------------------- */
 
 test("setSkillLevel is the one way to set a level from outside the answers", () => {
   const S = blankState(), sess = newSession(S);

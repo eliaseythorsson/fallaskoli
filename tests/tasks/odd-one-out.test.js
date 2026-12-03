@@ -1,5 +1,5 @@
 /* Orðaforði, "Hvert á ekki heima í hópnum?" (or_utundan): the explanation
-   is grammatical and the groups are what it says they are (v6.13 review, M2).
+   is grammatical and the groups are what it says they are.
 
    Until then the explanation was "*a, b, c* eru öll ${KIND}", which agrees
    with almost no kind ("eru öll drykkir", "eru öll matur"), and the groups
