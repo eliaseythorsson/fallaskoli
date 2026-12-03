@@ -146,7 +146,7 @@ test("Orðmyndun: each of its five kinds opens with an example of that kind", as
   assert.match(exampleFor("or_myndun", "ing").a, /(ing|un)$/);
   assert.match(exampleFor("or_myndun", "lega").a, /lega$/);
   assert.match(exampleFor("or_myndun", "ni").a, /ni$/);
-  /* The andheiti example is one no question asks (#149: it was *heppinn*). */
+  /* The andheiti example is one no question asks. */
   assert.match(exampleFor("or_myndun", "neg").q, /andheiti orðsins \*stundvís\*/);
   assert.equal(exampleFor("or_myndun", "neg").a, "óstundvís");
   /* Each example opens the way its kind's questions open. */
@@ -157,8 +157,7 @@ test("Orðmyndun: each of its five kinds opens with an example of that kind", as
 });
 
 /* An Orðmyndun example that is also one of its kind's questions gives that
-   question away. None is (#149 replaced *heppinn – óheppinn*); an entry
-   here would have to say why. */
+   question away. An entry here is an exception, and says why. */
 const EXAMPLE_IS_A_QUESTION = {};
 
 test("Orðmyndun: no example is one of the questions of its kind", async () => {
@@ -225,9 +224,9 @@ test("kinds met merge across devices, on the earlier day, and pass the server's 
 
 /* Every question type, built at every þyngd: each kind it asks has a worked
    example of its own. A type that asks several kinds without saying so in
-   `kind` (or `exampleKind`) is not seen here; those, and the kinds still
-   introduced by another kind's example, would be listed. #149 emptied the
-   list: an entry here must say why. */
+   `kind` (or `exampleKind`) is not seen here. An entry here is a type
+   whose kinds are still introduced by another kind's example, and says
+   why. */
 const KNOWN_GAPS = {};
 /* Kinds that are the same method with a small variation: one example
    serves them all, on purpose (issue #149). */
@@ -313,23 +312,48 @@ test("Andheiti and samheiti: no example word is one the question asks in its kin
   assert.deepEqual(faults, []);
 });
 
-test("click, clause and reading examples: no example sentence is one the questions are asked on", async () => {
+/* A sentence the questions are asked on, or a near copy of one: a sentence
+   that holds the example (*Strákurinn gleymdi töskunni.* in *Strákurinn
+   gleymdi töskunni heima.*), or one that shares half the example's words
+   and a run of three of them (*Hún lánaði mér bókina sína.* beside *Hann
+   gaf mér bókina sína.*). Either would show the pupil a real question's
+   answer. */
+const runs3 = (ws) => new Set(ws.slice(2).map((_, i) => ws.slice(i, i + 3).join(" ")));
+function nearCopy(sentence, source) {
+  const n = norm(sentence), w = n.split(" "), r = runs3(w);
+  return source.find((b) => {
+    if (b.includes(n)) return true;
+    const bw = b.split(" "), has = new Set(bw);
+    return w.filter((x) => has.has(x)).length >= w.length / 2 && [...runs3(bw)].some((x) => r.has(x));
+  }) || null;
+}
+
+test("a near copy: a sentence that holds the example, or shares half its words and three in a row", () => {
+  assert.ok(nearCopy("Strákurinn gleymdi töskunni.", ["strákurinn gleymdi töskunni heima"]));
+  assert.ok(nearCopy("Hún lánaði mér bókina sína.", ["hann gaf mér bókina sína"]));
+  assert.ok(nearCopy("Stelpan sem býr hér er vinkona mín.", ["stelpan sem býr í næsta húsi er í mínum bekk"]));
+  assert.equal(nearCopy("Lyklarnir liggja á borðinu.", ["glasið stendur á borðinu"]), null);
+  assert.equal(nearCopy("Við förum bráðum heim.", ["við viljum fara heim"]), null);
+});
+
+test("click, clause and reading examples: no example sentence is, or nearly is, one the questions are asked on", async () => {
   const { TEXTS } = await import("../src/js/tasks/texts.js");
-  const bank = new Set(lex.sentences.map((s) => norm(s.t || s.tok.map((t) => t.w).join(" "))));
-  const texts = new Set(TEXTS.all.flatMap((tx) => tx.s.map((s) => norm(s.t))));
+  const bank = lex.sentences.map((s) => norm(s.t || s.tok.map((t) => t.w).join(" ")));
+  const texts = TEXTS.all.flatMap((tx) => tx.s.map((s) => norm(s.t)));
   const faults = [];
-  for (const id of ["gr_smella", "ob_smella", "gerd_finna", "gerd_upphaf"])
-    for (const [kind, ex] of Object.entries(EXAMPLES[id].byKind)) {
-      const ss = exampleSentences(ex);
-      assert.ok(ss.length >= 1, `${id}:${kind}: no sentence in the example`);
-      for (const x of ss) if (bank.has(norm(x))) faults.push(`${id}:${kind}: "${x}" is a sentence of the bank`);
-    }
-  for (const id of ["les_adal", "les_hluti"])
-    for (const [kind, ex] of Object.entries(EXAMPLES[id].byKind)) {
-      const ss = exampleSentences(ex);
-      assert.ok(ss.length >= 2, `${id}:${kind}: no text in the example`);
-      for (const x of ss) if (texts.has(norm(x))) faults.push(`${id}:${kind}: "${x}" is a sentence of content/textar/`);
-    }
+  const check = (ids, source, where, least) => {
+    for (const id of ids)
+      for (const [kind, ex] of [["(the type's own)", EXAMPLES[id]], ...Object.entries(EXAMPLES[id].byKind)]) {
+        const ss = exampleSentences(ex);
+        assert.ok(ss.length >= least, `${id}:${kind}: no sentence in the example`);
+        for (const x of ss) {
+          const b = nearCopy(x, source);
+          if (b) faults.push(`${id}:${kind}: "${x}" is, or nearly is, "${b}" of ${where}`);
+        }
+      }
+  };
+  check(["gr_smella", "ob_smella", "gerd_finna", "gerd_upphaf"], bank, "the bank", 1);
+  check(["les_adal", "les_hluti"], texts, "content/textar/", 2);
   assert.deepEqual(faults, []);
 });
 
@@ -343,4 +367,26 @@ test("les_hluti keeps `kind` for the kind of text and chooses its example by the
   assert.equal(seenKey("les_hluti", "markmið"), "les_hluti:markmið");
   assert.equal(exampleKind({ kind: "saga" }), "saga");
   assert.equal(exampleKind({}), null);
+});
+
+test("a type met under its bare id has met its own example's kind, and only that kind", () => {
+  /* A pupil who met gr_smella before it had examples per kind saw its own
+     example, the nafnorð one: not again. The other kinds are new to them. */
+  const S = blankState();
+  S.seenTypes = { gr_smella: "2026-11-20", or_heiti: "2026-11-20", gerd_upphaf: "2026-11-20" };
+  const own = (id) => Object.entries(EXAMPLES[id].byKind).find(([, k]) => k.q === EXAMPLES[id].q)[0];
+  assert.equal(own("gr_smella"), "nafnorð");
+  for (const id of ["gr_smella", "or_heiti", "gerd_upphaf"]) {
+    assert.equal(firstMeeting(S, { typeId: id, kind: own(id) }), null, `${id}: its own example again`);
+    for (const k of Object.keys(EXAMPLES[id].byKind).filter((k) => k !== own(id)))
+      assert.equal(firstMeeting(S, { typeId: id, kind: k }), EXAMPLES[id].byKind[k], `${id}:${k}`);
+  }
+  /* les_hluti chooses by `exampleKind`: the vandi example was its own */
+  S.seenTypes.les_hluti = "2026-11-20";
+  assert.equal(firstMeeting(S, { typeId: "les_hluti", kind: "saga", exampleKind: "vandi" }), null);
+  assert.equal(firstMeeting(S, { typeId: "les_hluti", kind: "saga", exampleKind: "markmið" }), EXAMPLES.les_hluti.byKind.markmið);
+  /* nothing is written for the old key, and a new kind is written as before */
+  assert.equal(markTypeSeen(S, "gr_smella", "2026-12-02", "sagnorð"), true);
+  assert.equal(S.seenTypes["gr_smella:sagnorð"], "2026-12-02");
+  assert.equal(S.seenTypes["gr_smella:nafnorð"], undefined);
 });

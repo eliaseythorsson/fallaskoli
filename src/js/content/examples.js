@@ -192,9 +192,9 @@ export const EXAMPLES = {
     how: "*mjög* segir hversu þreyttur ég er. Það stendur með lýsingarorði og beygist ekki: það er atviksorð.",
     forms: [],
   },
-  /* Issue #149: ob_smella asks for each of three classes (`kind`, the class:
-     tasks/tap.js), one example each. None of the sentences is in the bank
-     (tests/examples.test.js). */
+  /* ob_smella asks for one of three classes (`kind`, the class:
+     tasks/tap.js), and each has its example (issue #149). No sentence is in
+     the bank or a near copy of one (tests/examples.test.js). */
   ob_smella: {
     q: "Smelltu á allar forsetningarnar: *Lyklarnir liggja á borðinu.*",
     a: "á",
@@ -259,21 +259,21 @@ export const EXAMPLES = {
     how: "Spyrðu: Ég sé **hvern**? *Hvern* er þolfall. *-inn* aftast er viðskeyttur greinir.",
     forms: ["hestur|kk|ÞFETgr=hestinn"],
   },
-  /* Issue #149: gr_smella asks for any of seven classes (`kind`, the class:
-     tasks/tap.js), and the nafnorð example did not show how to find a verb
-     or a pronoun. One example per class; none of the sentences is in the
-     bank (tests/examples.test.js). */
+  /* gr_smella asks for one of seven classes (`kind`, the class:
+     tasks/tap.js), and each has its example: how to find a verb is not how
+     to find a noun (issue #149). No sentence is in the bank or a near copy
+     of one (tests/examples.test.js). */
   gr_smella: {
-    q: "Smelltu á öll nafnorðin: *Strákurinn gleymdi töskunni.*",
-    a: "Strákurinn, töskunni",
-    how: "Nafnorð eru heiti á fólki, dýrum, hlutum og hugtökum. Bæði hafa þau hér viðskeyttan greini.",
-    forms: ["strákur|kk|NFETgr=strákurinn", "taska|kvk|ÞGFETgr=töskunni"],
+    q: "Smelltu á öll nafnorðin: *Afi gaf hestinum brauð.*",
+    a: "Afi, hestinum, brauð",
+    how: "Nafnorð eru heiti á fólki, dýrum, hlutum og hugtökum: *afi*, *hestur*, *brauð*. Prófaðu: *hér er afi*, *hér er hestur*, *hér er brauð*.",
+    forms: ["hestur|kk|ÞGFETgr=hestinum", "hestur|kk|NFET=hestur", "brauð|hk|ÞFET=brauð"],
     byKind: {
       nafnorð: {
-        q: "Smelltu á öll nafnorðin: *Strákurinn gleymdi töskunni.*",
-        a: "Strákurinn, töskunni",
-        how: "Nafnorð eru heiti á fólki, dýrum, hlutum og hugtökum. Bæði hafa þau hér viðskeyttan greini.",
-        forms: ["strákur|kk|NFETgr=strákurinn", "taska|kvk|ÞGFETgr=töskunni"],
+        q: "Smelltu á öll nafnorðin: *Afi gaf hestinum brauð.*",
+        a: "Afi, hestinum, brauð",
+        how: "Nafnorð eru heiti á fólki, dýrum, hlutum og hugtökum: *afi*, *hestur*, *brauð*. Prófaðu: *hér er afi*, *hér er hestur*, *hér er brauð*.",
+        forms: ["hestur|kk|ÞGFETgr=hestinum", "hestur|kk|NFET=hestur", "brauð|hk|ÞFET=brauð"],
       },
       sagnorð: {
         q: "Smelltu á allar sagnirnar: *Hundurinn vaknaði og hljóp út.*",
@@ -283,23 +283,24 @@ export const EXAMPLES = {
           "hlaupa|so|GM-NH=hlaupa"],
       },
       fornafn: {
-        q: "Smelltu á öll fornöfnin: *Hún lánaði mér bókina sína.*",
-        a: "Hún, mér, sína",
-        how: "Fornöfn standa í stað nafnorða eða vísa til þeirra. *Hún* og *mér* eru persónufornöfn og *sína* er eignarfornafn: bókin sem hún á.",
-        forms: ["hún|pfn|NFET=hún", "ég|pfn|ÞGFET=mér", "sinn|fn|KVK-ÞFET=sína", "bók|kvk|ÞFETgr=bókina"],
+        q: "Smelltu á öll fornöfnin: *Þeir buðu okkur í afmælið sitt.*",
+        a: "Þeir, okkur, sitt",
+        how: "Fornöfn standa í stað nafnorða eða vísa til þeirra. *Þeir* og *okkur* eru persónufornöfn og *sitt* er eignarfornafn: afmælið er þeirra.",
+        forms: ["hann|pfn|NFFT=þeir", "ég|pfn|ÞFFT=okkur", "sinn|fn|HK-ÞFET=sitt", "afmæli|hk|ÞFETgr=afmælið",
+          "bjóða|so|GM-FH-ÞT-3P-FT=buðu"],
       },
       forsetning: {
-        q: "Smelltu á allar forsetningarnar: *Kötturinn svaf undir rúminu.*",
-        a: "undir",
-        how: "Forsetning stendur með fallorði og stýrir falli þess: *undir rúminu* (þágufall).",
-        forms: ["sofa|so|GM-FH-ÞT-3P-ET=svaf", "rúm|hk|ÞGFETgr=rúminu"],
+        q: "Smelltu á allar forsetningarnar: *Báturinn sigldi frá bryggjunni.*",
+        a: "frá",
+        how: "Forsetning stendur með fallorði og stýrir falli þess: *frá bryggjunni* (þágufall).",
+        forms: ["sigla|so|GM-FH-ÞT-3P-ET=sigldi", "bryggja|kvk|ÞGFETgr=bryggjunni"],
       },
       lýsingarorð: {
-        q: "Smelltu á öll lýsingarorðin: *Litla systir mín á rauðan bolta.*",
-        a: "Litla, rauðan",
-        how: "Lýsingarorð segja hvernig eitthvað er og beygjast með nafnorðinu: *lítil systir*, *rauður bolti*.",
-        forms: ["lítill|lo|FVB-KVK-NFET=litla", "rauður|lo|FSB-KK-ÞFET=rauðan", "lítill|lo|FSB-KVK-NFET=lítil",
-          "rauður|lo|FSB-KK-NFET=rauður", "bolti|kk|ÞFET=bolta"],
+        q: "Smelltu á öll lýsingarorðin: *Ég fékk hlýja peysu og nýja skó.*",
+        a: "hlýja, nýja",
+        how: "Lýsingarorð segja hvernig eitthvað er og laga sig að nafnorðinu: *hlýja peysu*, *nýja skó*. Prófaðu: *peysan er hlý*, *skórnir eru nýir*.",
+        forms: ["hlýr|lo|FSB-KVK-ÞFET=hlýja", "nýr|lo|FSB-KK-ÞFFT=nýja", "hlýr|lo|FSB-KVK-NFET=hlý",
+          "nýr|lo|FSB-KK-NFFT=nýir", "peysa|kvk|ÞFET=peysu", "skór|kk|ÞFFT=skó"],
       },
       atviksorð: {
         q: "Smelltu á öll atviksorðin: *Amma kemur alltaf hingað á sunnudögum.*",
@@ -361,12 +362,11 @@ export const EXAMPLES = {
     how: "Segðu fyrst hvers konar hlutur þetta er (verkfæri) og svo hvað greinir hann frá öðrum (til að negla nagla). Skrifaðu heila setningu.",
     forms: [],
   },
-  /* Issue #149: or_heiti asks andheiti or samheiti (`kind`), one example
-     each. The words are on neither list of pairs and groups (EX.antonyms,
-     EX.synonyms), so an example answers no real question; the one before,
-     *glaður – dapur*, was one (tests/examples.test.js). *vakandi*,
-     *sofandi*, *hress*, *undrandi* and *hissa* are not in the lexicon;
-     each was checked in BÍN. */
+  /* or_heiti asks andheiti or samheiti (`kind`), one example each (issue
+     #149). No word of an example is on its kind's list of pairs or groups
+     (EX.antonyms, EX.synonyms), so an example answers no real question
+     (tests/examples.test.js). *vakandi*, *sofandi*, *hress*, *undrandi* and
+     *hissa* are not in the lexicon; each was checked in BÍN. */
   or_heiti: {
     q: "Hvaða orð merkir **hið gagnstæða** við *vakandi*? Veldu: *sofandi · syfjaður · hress*",
     a: "sofandi",
@@ -393,16 +393,14 @@ export const EXAMPLES = {
     how: "Hvað er hægt að lesa? Aðeins *blaðið* passar við sögnina *les*.",
     forms: ["blað|hk|ÞFETgr=blaðið", "skór|kk|ÞFETgr=skóinn", "stóll|kk|ÞFETgr=stólinn"],
   },
-  /* Issue #146: Orðmyndun asks five kinds, and the andheiti example did not
-     show how to make a doer of a verb. One example per kind (the question's
-     `kind`, tasks/ordaford.js). The four new ones use words that are not in
-     their kind's question list (*þjálfari*, *sýning*, *skoðun*, *feimni*, and
-     *hlýlegur*, which is not in the lexicon), so they answer no real
-     question (tests/examples.test.js). The andheiti example was *heppinn –
-     óheppinn*, itself one of the questions; #149 replaced it with *stundvís
-     – óstundvís* (*óstundvís* is not in the lexicon, so it is never asked).
-     *óstundvís*, *sendandi*, *feimni*, *hlýlegur* and *hlýlega* are not in the lexicon and
-     are not listed in `forms`; each was checked in BÍN. */
+  /* Orðmyndun asks five kinds, and each has its example (the question's
+     `kind`, tasks/ordaford.js; issue #146): how to make a doer of a verb is
+     not how to make an andheiti. No example is on its kind's question list
+     (tests/examples.test.js): *óstundvís* and *hlýlegur* are not in the
+     lexicon, and *þjálfari*, *sýning*, *skoðun* and *feimni* are not
+     formed there from their base. *óstundvís*, *sendandi*, *feimni*,
+     *hlýlegur* and *hlýlega* are not in the lexicon and are not listed in
+     `forms`; each was checked in BÍN. */
   or_myndun: {
     q: "Skrifaðu andheiti orðsins *stundvís*.",
     a: "óstundvís",
@@ -665,8 +663,9 @@ export const EXAMPLES = {
     how: "Hún byrjar á samtengingunni *að* og getur ekki staðið ein. Hún er hluti af aðalsetningunni *Ég veit …*",
     forms: ["koma|so|GM-FH-NT-2P-ET=kemur"],
   },
-  /* Issue #149: both ask about an aukasetning or a nafnháttarsetning
-     (`kind`), one example each. None of the sentences is in the bank. */
+  /* Both ask about an aukasetning or a nafnháttarsetning (`kind`), and each
+     has its example (issue #149). No sentence is in the bank or a near copy
+     of one. */
   gerd_finna: {
     q: "Smelltu á öll orðin í aukasetningunni: *Við förum heim þegar æfingin er búin.*",
     a: "þegar æfingin er búin",
@@ -688,22 +687,22 @@ export const EXAMPLES = {
     },
   },
   gerd_upphaf: {
-    q: "Á hvaða orði hefst aukasetningin? *Stelpan sem býr hér er vinkona mín.*",
+    q: "Á hvaða orði hefst aukasetningin? *Lagið sem hún söng var fallegt.*",
     a: "sem",
-    how: "Aukasetningar hefjast oftast á samtengingu. Hér stendur *sem býr hér* inni í aðalsetningunni *Stelpan er vinkona mín*.",
+    how: "Aukasetningar hefjast oftast á samtengingu. Hér stendur *sem hún söng* inni í aðalsetningunni *Lagið var fallegt*.",
     forms: [],
     byKind: {
       aukasetning: {
-        q: "Á hvaða orði hefst aukasetningin? *Stelpan sem býr hér er vinkona mín.*",
+        q: "Á hvaða orði hefst aukasetningin? *Lagið sem hún söng var fallegt.*",
         a: "sem",
-        how: "Aukasetningar hefjast oftast á samtengingu. Hér stendur *sem býr hér* inni í aðalsetningunni *Stelpan er vinkona mín*.",
+        how: "Aukasetningar hefjast oftast á samtengingu. Hér stendur *sem hún söng* inni í aðalsetningunni *Lagið var fallegt*.",
         forms: [],
       },
       nafnháttarsetning: {
-        q: "Á hvaða orði hefst nafnháttarsetningin? *Mig langar að læra á gítar.*",
+        q: "Á hvaða orði hefst nafnháttarsetningin? *Hana langar að eignast hvolp.*",
         a: "að",
-        how: "Nafnháttarsetning hefst á nafnháttarmerkinu *að*, og strax á eftir kemur sögn í nafnhætti: *að læra*.",
-        forms: ["læra|so|GM-NH=læra"],
+        how: "Nafnháttarsetning hefst á nafnháttarmerkinu *að*, og strax á eftir kemur sögn í nafnhætti: *að eignast*.",
+        forms: [],
       },
     },
   },
@@ -721,8 +720,9 @@ export const EXAMPLES = {
     a: "Kári gleymir nestinu en vinur hans hjálpar honum.",
     how: "Aðalatriðið nær yfir alla söguna: vandann og hvernig fór. *Vinur Kára á samloku* er bara smáatriði.",
     forms: [],
-    /* Issue #149: a story and a subject text (`kind`, the kind of text) are
-       read differently, one example each. Neither text is in content/textar/. */
+    /* A story and a subject text (`kind`, the kind of text) are read
+       differently, and each has its example (issue #149). Neither text is
+       in content/textar/ or a near copy of one. */
     byKind: {
       saga: {
         q: "*Kári gleymdi nestinu sínu heima. Vinur hans gaf honum helminginn af samlokunni sinni.* Um hvað er sagan?",
@@ -745,8 +745,8 @@ export const EXAMPLES = {
     a: "En dekkið á hjólinu var sprungið.",
     how: "Vandinn er það sem fer úrskeiðis og kemur sögunni af stað. *Óli ætlaði að hjóla* er markmiðið, það sem hann vildi. *Hann gekk* er það sem hann gerði í staðinn.",
     forms: [],
-    /* Issue #149: the part asked (the task's `exampleKind`: its `kind` is
-       the kind of text) chooses the example. */
+    /* The part asked chooses the example: the task's `exampleKind`, as its
+       `kind` is the kind of text (issue #149). */
     byKind: {
       vandi: {
         q: "*Óli ætlaði að hjóla í skólann. En dekkið á hjólinu var sprungið. Hann gekk því í skólann.* Í hvaða setningu kemur vandinn fram?",
@@ -755,9 +755,9 @@ export const EXAMPLES = {
         forms: [],
       },
       markmið: {
-        q: "*Sara vildi vinna spurningakeppnina í skólanum. Hún las á hverju kvöldi. Í keppninni vissi hún öll svörin.* Í hvaða setningu kemur markmiðið fram?",
+        q: "*Sara vildi vinna spurningakeppnina í skólanum. Hún æfði sig á hverjum degi. Í keppninni vissi hún öll svörin.* Í hvaða setningu kemur markmiðið fram?",
         a: "Sara vildi vinna spurningakeppnina í skólanum.",
-        how: "Markmiðið er það sem persónan vill eða ætlar sér. *Hún las á hverju kvöldi* er það sem hún gerði til að ná því, og síðasta setningin segir hvernig fór.",
+        how: "Markmiðið er það sem persónan vill eða ætlar sér. *Hún æfði sig á hverjum degi* er það sem hún gerði til að ná því, og síðasta setningin segir hvernig fór.",
         forms: [],
       },
     },
