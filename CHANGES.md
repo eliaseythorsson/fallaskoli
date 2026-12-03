@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Kynningarprófið óháð klukkunni (#218)
+- `tools/tour-test.mjs` fann fimm villur í fyrstu Lotu dagsins á 390 px þegar það var keyrt að degi til, en engar
+  að nóttu. Forritið sjálft var í lagi. Prófið gerði ráð fyrir að eitt rétt svar í stöðumatinu ynni merki, en þau
+  merki sem fyrsta svar getur unnið eru klukku- og dagatalsmerki (Náttugla, Kvöldvakt, helgi, frídagur). Nú
+  stendur klukka nemandans í þeim hluta á þremur að nóttu, hvenær sem prófið keyrir, og prófið athugar það.
+- Svarhjálp prófsins kann nú að fylla út beygingartöflu (`table`). Lota dagsins getur spurt um töflu, þó að
+  stöðumatið geri það ekki, og lotan sem hjálpin gat ekki svarað var hin villan. Nýr hluti athugar að tafla,
+  rétt útfyllt, sé metin rétt.
+
 ### Þjónninn svarar `HEAD` eins og `GET` (#194)
 - **`HEAD` fékk 404 á hverri slóð**, líka `/`, `/health` og `/personuvernd`, svo að vöktun sem spyr með
   `HEAD` (t.d. UptimeRobot) og sumir skyndiminnisþjónar sáu vefinn sem niðri. Nú svarar hver slóð sem

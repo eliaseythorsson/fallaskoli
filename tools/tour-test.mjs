@@ -93,9 +93,20 @@ const SEED = Number(process.env.SEED || 20250818);
    On a server (section 6) the pupil has a class and meets all of them. */
 const LOCAL_STEPS = TOUR_STEPS.filter((id) => id !== "class");
 
+/** A whole-hour time zone where the local time is now `hour` o'clock: the
+    Etc/GMT zones run from UTC−12 to UTC+14, so every hour has one (their
+    sign is the POSIX one, the reverse of the offset). */
+function zoneAt(hour) {
+  let off = (((hour - new Date().getUTCHours()) % 24) + 24) % 24;
+  if (off > 14) off -= 24;
+  return off === 0 ? "Etc/GMT" : off > 0 ? `Etc/GMT-${off}` : `Etc/GMT+${-off}`;
+}
+
 /** A browser of its own (its own storage): a pupil nobody has seen before —
-    or one with the saved state given. */
-async function pupil(vp, { state = null, reducedMotion = false } = {}) {
+    or one with the saved state given. `hour`: the pupil's clock is put in a
+    time zone where it is that hour now (the badges about the clock, and so
+    what a first answer wins, follow the hour; see `zoneAt`). */
+async function pupil(vp, { state = null, reducedMotion = false, hour = null } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   page.on("pageerror", (e) => problems.push(`[${vp.name}] pageerror: ${e.message}`));
@@ -105,6 +116,7 @@ async function pupil(vp, { state = null, reducedMotion = false } = {}) {
   });
   const { name, ...viewport } = vp;
   await page.setViewport(viewport);
+  if (hour !== null) await page.emulateTimezone(zoneAt(hour));
   if (reducedMotion) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.evaluateOnNewDocument((seed) => {
     let s = seed >>> 0;
@@ -272,6 +284,17 @@ async function answer(page, correct) {
       const btns = [...document.querySelectorAll("#task .opts button")];
       return right ? btns[k] : btns.find((_, j) => j !== k);
     }, t.options.indexOf(t.answer), correct);
+  } else if (t.type === "table") {
+    /* Each open cell typed into, as a pupil would; the cells the table
+       gives (data-given) have nothing to type. Wrong: the first cell only. */
+    const cells = await page.$$eval("table.decl input", (els) => els.map((el, k) =>
+      (el.disabled || el.readOnly || el.dataset.given !== undefined ? null : { k, forms: window.FALLASKOLI.cur.w.forms[el.dataset.m] || null }))
+      .filter(Boolean));
+    if (!cells.length || cells.some((c) => !c.forms)) throw new Error("a table with a cell the helper has no form for: " + t.typeId);
+    for (const [n, c] of cells.entries()) {
+      await clickWhere(page, (k) => document.querySelectorAll("table.decl input")[k], c.k);
+      await page.keyboard.type(correct || n ? c.forms[0] : "xxrangt");
+    }
   } else if (t.type === "tap") {
     const picks = correct ? t.targets : [await page.evaluate((targets) =>
       [...document.querySelectorAll(".pickw")].map((w) => +w.dataset.j).find((j) => !targets.includes(j)), t.targets)];
@@ -962,6 +985,39 @@ for (const how of ["click", "esc", "explain"]) {
   await ctx.close();
 }
 
+/* ============ 2f. the helper answers what a Lota dagsins can ask ============== */
+
+/* The placement round leaves tables out (PLACEMENT_SKIP), but a Lota dagsins
+   after it does not: a session that met one and could not answer it left
+   the sections after this one depending on which questions the day drew. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] the helper`;
+  const { ctx, page } = await pupil(vp);
+  try {
+    await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+    await sleep(300);
+    await click(page, "#tour [data-skip]");
+    await sleep(250);
+    const drawn = await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      A.startRun("fornofn", 10);
+      for (let i = 0; i < 600; i++) { if (A.cur && A.cur.type === "table") return A.cur.typeId; A.next(); }
+      return null;
+    });
+    ok(!!drawn, `${W}: could not draw a table in a Fornöfn session`);
+    if (drawn) {
+      await answer(page, true);
+      const v = await page.evaluate(() => ({ right: !!document.querySelector("#verdict .verdict.ok"),
+        verdict: document.querySelector("#verdict")?.textContent.slice(0, 80) }));
+      ok(v.right, `${W}: a table (${drawn}) answered right is not taken as right: ${v.verdict}`);
+    }
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
 /* ============ 2d. left in the first lota: the steps come after a later one (#152) == */
 
 /* The pupil leaves the intro's Lota dagsins with its × before answering.
@@ -1063,7 +1119,11 @@ for (const how of ["click", "esc", "explain"]) {
 for (const how of ["answer", "skip", "reload"]) {
   const vp = PHONE;
   const W = `[${vp.name}] the first Lota dagsins (${how})`;
-  const { ctx, page } = await pupil(vp);
+  /* What the round's one answer wins depends on the clock: in the day,
+     nothing (the badges a first answer can win are the night's, the
+     evening's, the weekend's, a holiday's). So the pupil's clock says
+     three in the night, whenever this runs: Náttugla is won and held. */
+  const { ctx, page } = await pupil(vp, { hour: 3 });
   try {
     await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
     await sleep(300);
@@ -1076,7 +1136,9 @@ for (const how of ["answer", "skip", "reload"]) {
     else while (await page.$("#tour .tourtip")) { await click(page, "#tour-next"); await sleep(150); }
     await sleep(200);
     const before = await page.evaluate(() => ({ held: Object.keys(window.FALLASKOLI.S.badges).length,
-      active: window.FALLASKOLI.tour.active(), i: window.FALLASKOLI.run && window.FALLASKOLI.run.i }));
+      active: window.FALLASKOLI.tour.active(), i: window.FALLASKOLI.run && window.FALLASKOLI.run.i,
+      hour: new Date().getHours() }));
+    ok(before.hour >= 0 && before.hour < 7, `${W}: the pupil's clock is not in the night (${before.hour} o'clock)`);
     ok(before.i === 0, `${W}: not at the first question`);
     if (how === "reload") {
       ok(before.active, `${W}: the first run is not going on in the session`);
