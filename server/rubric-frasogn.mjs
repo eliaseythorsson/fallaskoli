@@ -1,3 +1,4 @@
+// @ts-check
 /* What Claude is asked about a story the pupil wrote (issue #40: Frásögn
  * steps 4–6, DLD-PLAN §5 and §6 "story: the MAIN parts present, sensible
  * order, connectives, inner-state words").

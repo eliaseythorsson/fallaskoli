@@ -1,3 +1,4 @@
+// @ts-check
 /* What Claude is asked about the pupil's own sentence with a word (issue #38:
  * the type `or_setning`, and the Orðakort's "min" step — "use the word in a
  * sentence about my own life", docs/DLD-PLAN.md §1).

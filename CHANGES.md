@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Tegundaathugun nær yfir allan þjóninn (#235)
+- **`server/server.mjs` og allar aðrar einingar í `server/`** eru nú tegundaathugaðar (`// @ts-check`,
+  `server/tsconfig.json`), líka `live`, `teamduel`, `classgoal`, `writing`, `grading`, `calibrate`,
+  `secondlang`, `csp`, `static`, `log`, `admin`, `backup`, `privs`, reglurnar (`rubric-*`) og
+  `greynir-veto`. Próf (`tests/build/typecheck.test.js`) fellur ef ný eining í `server/` er ekki með.
+  Hegðun er óbreytt; engin villa fannst sem kæmi fram við keyrslu.
+- Lagfært í lýsingum: staða reiknings getur líka verið `"blocked"` (lokað af umsjónarmanni), og
+  JSDoc-lýsingar á `createLive`, `createTeamDuels`, `createCalibration`, `createGrading` og
+  `createChecker` lesast nú rétt (tsc hunsaði þær áður).
+- `strictNullChecks` er ekki kveikt fyrir þjóninn: það gefur 354 athugasemdir, þar af 134 í
+  `server/server.mjs` og 131 í einingum forritsins sem þjónninn flytur inn. `docs/TYPES.md` telur þær
+  upp eftir tegund.
+
 ### Smásamræmi: gátsumma ÍNO, hvers vegna `data/` geymir bæði og eitt `esc`/`sleep`/`pct` í `tools/` (#234)
 - **ÍNO fær gátsummu** eins og hinar heimildirnar: `sources/islensk_nutimamalsordabok_2026-02.sha256`,
   og `scripts/build.sh` athugar hana á undan gögnunum. Próf (`tests/build/reproducible.test.js`)

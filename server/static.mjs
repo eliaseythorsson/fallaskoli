@@ -1,3 +1,4 @@
+// @ts-check
 /* Files that are the same for every visitor, compressed once (#159).
  *
  * The program is one 8 MB file. Compressing it is about two seconds of CPU

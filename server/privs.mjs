@@ -1,3 +1,4 @@
+// @ts-check
 /* Giving up root — shared by the server and by the two tools run by hand
  * (admin.mjs, backup.mjs).
  *

@@ -1,3 +1,4 @@
+// @ts-check
 /* What Claude is asked about a story retold in short in the pupil's own
  * words (issue #39: the type `les_saga_eigin`; DLD-PLAN §6 "summary: main
  * point, key points, nothing invented, own words", on MAIN's story map, §4).
