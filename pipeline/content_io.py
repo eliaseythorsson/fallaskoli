@@ -68,7 +68,7 @@ class Row(dict):
         try:
             return self[k]
         except KeyError:
-            raise AttributeError(k)
+            raise AttributeError(k) from None
 
 
 def split_list(cell):

@@ -11,7 +11,6 @@ nor Greynir are also run, from a temporary folder.
     python3 -m unittest discover -s pipeline/tests     (from the repository root)
 """
 import ast
-import os
 import subprocess
 import sys
 import tempfile

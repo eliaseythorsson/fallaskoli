@@ -1320,7 +1320,6 @@ def main():
                         fail(f"{w}: „{terms[j]['w']}“ er ekki skráð sem lifandi vera (noun_classes.py), og spurt er „Hver …?“ / "
                              "not listed as a living being"); bad = True
                     if j not in people: people.append(j)
-                v = terms[c["verb"]]
                 past = terms[c["verb"]]["w"].lower() if not c["passive"] else form(verb, "so", "GM-FH-ÞT-3P-ET", w)[0]
                 f = {"v": c["verb"], "l": verb, "who": c["who"], "whom": c["whom"], "qa": f"Hver {past}?"}
                 if c["passive"]: f["pas"] = 1; f["aux"] = c["aux"]
