@@ -23,7 +23,7 @@ stop() {
   exit 1
 }
 
-command -v git >/dev/null || stop "git is missing. Run 'Set up git repository.command' from the old folder first."
+command -v git >/dev/null || stop "git is missing. Install it by typing 'xcode-select --install' in Terminal, then try again."
 [ -d .git ] || stop "This folder is not linked to GitHub (no .git folder)."
 # Use the GitHub login that the 'gh' tool already has, if it is installed.
 command -v gh >/dev/null && gh auth setup-git >/dev/null 2>&1
