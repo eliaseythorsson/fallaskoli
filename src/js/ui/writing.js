@@ -26,7 +26,7 @@
 
 import { $, esc } from "./dom.js";
 import { WRITING, topicFor, promptFor, cleanText, countSentences, cleanAnnotations,
-  followEdit, nextOpen, writingDone, markWritingDone, isUnread } from "../core/writing.js";
+  followEdit, followUnread, nextOpen, writingDone, markWritingDone, isUnread } from "../core/writing.js";
 import { weekKey } from "../core/social.js";
 
 const thisWeek = () => weekKey(new Date());
@@ -120,13 +120,16 @@ export function unreadHTML(unread, text) {
 }
 
 /** What is said when every remark has been dealt with. `unread`: the notes
-    on sentences the checker could not read, which are no remark. */
-export function notesDoneHTML(notes, unread = []) {
+    on sentences the checker could not read, which are no remark;
+    `hadUnread`: there were such notes, now all gone with an edit. */
+export function notesDoneHTML(notes, unread = [], { hadUnread = false } = {}) {
   const fixed = notes.filter((n) => n.touched).length;
   const skipped = notes.filter((n) => n.skipped && !n.touched).length;
   if (!notes.length && unread.length) return `<div class="verdict neutral"><h3>Engar athugasemdir</h3>
-    <p>Lestu samt yfir setninguna sem yfirlesturinn gat ekki lesið, og textann allan einu sinni áður en
-      þú lýkur.</p></div>`;
+    <p>Lestu samt yfir ${unread.length > 1 ? "setningarnar" : "setninguna"} sem yfirlesturinn náði ekki að
+      lesa, og textann allan einu sinni áður en þú lýkur.</p></div>`;
+  if (!notes.length && hadUnread) return `<div class="verdict neutral"><h3>Engar athugasemdir</h3>
+    <p>Ýttu á <b>Lesa yfir</b> til að láta lesa nýja textann yfir, eða á <b>Ljúka</b> ef þú ert sátt(ur).</p></div>`;
   if (!notes.length) return `<div class="verdict good"><h3>Yfirlesturinn fann ekkert að</h3>
     <p>Vel gert! Lestu textann samt yfir einu sinni sjálf(ur) áður en þú lýkur.</p></div>`;
   return `<div class="verdict neutral"><h3>Búið að fara yfir athugasemdirnar</h3>
@@ -148,7 +151,7 @@ export function wireWritingOffer(app, back) {
  */
 export function openWriting(app, back) {
   const week = thisWeek();
-  const st = { week, status: null, notes: [], unread: [], i: -1, checked: "", busy: false };
+  const st = { week, status: null, notes: [], unread: [], hadUnread: false, i: -1, checked: "", busy: false };
   app.writing = st;
   $("task").innerHTML = `<div class="card writecard">
     <p class="eyebrow"><span>✍️ Ritun vikunnar</span><b id="wr-tag">${esc(topicFor(week))}</b></p>
@@ -177,7 +180,7 @@ export function openWriting(app, back) {
     const out = $("wr-notes");
     if (!st.checked) { out.innerHTML = ""; return; }
     const quiet = `<div id="wr-unread">${unreadHTML(st.unread, box.value)}</div>`;
-    if (st.i < 0) { out.innerHTML = notesDoneHTML(st.notes, st.unread) + quiet; return; }
+    if (st.i < 0) { out.innerHTML = notesDoneHTML(st.notes, st.unread, { hadUnread: st.hadUnread }) + quiet; return; }
     out.innerHTML = noteHTML(st.notes, st.i, box.value) + quiet;
     $("wr-fix").onclick = () => {
       const n = st.notes[st.i];
@@ -198,9 +201,14 @@ export function openWriting(app, back) {
     /* A note whose sentence is edited has said what it had to. */
     if (st.checked && st.unread.length) {
       const n = st.unread.length;
-      st.unread = followEdit(st.unread, before, box.value).filter((u) => !u.touched);
-      const el = $("wr-unread");
-      if (el && st.unread.length !== n) el.innerHTML = unreadHTML(st.unread, box.value);
+      st.unread = followUnread(st.unread, before, box.value);
+      if (st.unread.length !== n) {
+        /* With no remark left on the screen, the summary above speaks of
+           the notes too: draw it again. */
+        const el = $("wr-unread");
+        if (st.i < 0 || !el) redraw = true;
+        else el.innerHTML = unreadHTML(st.unread, box.value);
+      }
     }
     if (st.checked && st.notes.length) {
       const was = st.i;
@@ -242,6 +250,7 @@ export function openWriting(app, back) {
       const all = cleanAnnotations(r.annotations, text);
       st.notes = all.filter((n) => !isUnread(n));
       st.unread = all.filter(isUnread);
+      st.hadUnread = st.unread.length > 0;
       st.checked = text;
       st.i = nextOpen(st.notes, 0);
       drawNote();

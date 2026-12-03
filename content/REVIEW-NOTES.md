@@ -517,13 +517,16 @@ fyrstu spurninguna saman.“ Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
 „Stendur á gati“ er orðatiltæki; er það skýrt fyrir yngstu nemendurna?
 
 ## Ritun vikunnar: setning sem yfirlesturinn gat ekki lesið (#195)
+## Ritun vikunnar: setning sem yfirlesturinn náði ekki að lesa (#195)
 Úr: feat/195-unreadable-note (verk #195)
 
-Þegar GreynirCorrect getur ekki lesið setningu (oft rétta setningu, t.d. *Jón og
+Þegar GreynirCorrect nær ekki að lesa setningu (oft rétta setningu, t.d. *Jón og
 Gunnar hjálpuðu hvor öðrum*) birtist nú hljóðlát athugasemd undir setningunni, ekki
-sem villa: *Yfirlesturinn gat ekki lesið þessa setningu til fulls. Það þýðir ekki að
-hún sé röng, en lestu hana sjálf(ur) yfir.* Ef engar aðrar athugasemdir eru kemur
-fyrirsögnin *Engar athugasemdir* og *Lestu samt yfir setninguna sem yfirlesturinn gat
-ekki lesið, og textann allan einu sinni áður en þú lýkur.* (src/js/core/writing.js og
-src/js/ui/writing.js). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára, og er *til
-fulls* skýrt?
+sem villa: *Yfirlesturinn náði ekki að lesa þessa setningu. Það þýðir ekki að hún sé
+röng, en það er gott að lesa hana aftur yfir.* Ef engar aðrar athugasemdir eru kemur
+fyrirsögnin *Engar athugasemdir* og *Lestu samt yfir setninguna* (eða *setningarnar*)
+*sem yfirlesturinn náði ekki að lesa, og textann allan einu sinni áður en þú lýkur.*
+Þegar nemandinn hefur breytt setningunni stendur *Engar athugasemdir* og *Ýttu á Lesa
+yfir til að láta lesa nýja textann yfir, eða á Ljúka ef þú ert sátt(ur).*
+(src/js/core/writing.js og src/js/ui/writing.js). Er þetta eðlilegt og hlýlegt fyrir
+13–15 ára?

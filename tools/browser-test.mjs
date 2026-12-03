@@ -3639,17 +3639,27 @@ await page.setViewport({ width: 1100, height: 900 });
   await tapIn("#wr-skip");
   const u2 = await unreadCard();
   ok(/lagaðir 0 og slepptir 1/.test(u2.notes) && u2.n === 1, `#195: the summary counts the note, or it went: ${u2.notes}`);
-  /* Only the sentence it could not read: no remark, no fix, and no "well done". */
-  await page.evaluate(() => { const b = document.getElementById("wr-text"); b.value = "Þeir hjálpuðu hvor öðrum. Ég fór heim. Við lékum okkur."; b.dispatchEvent(new Event("input")); });
+  /* Only the sentence it could not read, last in the text: no remark, no
+     fix, and no "well done". */
+  const last = "Ég fór heim. Við lékum okkur. Þeir hjálpuðu hvor öðrum.";
+  await page.evaluate((t) => { const b = document.getElementById("wr-text"); b.value = t; b.dispatchEvent(new Event("input")); }, last);
   await tapIn("#wr-check");
   await page.waitForFunction(() => /Engar athugasemdir/.test(document.getElementById("wr-notes").innerText), { timeout: 3000 })
     .catch(() => ok(false, "#195: a text with only the note did not get its summary"));
   const u3 = await unreadCard();
-  ok(u3.n === 1 && !u3.fix && !/Vel gert|fann ekkert að/.test(u3.notes), `#195: only the note: ${u3.notes}`);
-  /* Editing that sentence lets the note go. */
-  await page.evaluate(() => { const b = document.getElementById("wr-text"); b.focus(); b.setSelectionRange(4, 4); });
+  ok(u3.n === 1 && !u3.fix && !/Vel gert|fann ekkert að/.test(u3.notes) && /lesa setninguna|yfir setninguna/.test(u3.notes),
+    `#195: only the note: ${u3.notes}`);
+  /* Typing on after that sentence keeps the note. */
+  await page.evaluate(() => { const b = document.getElementById("wr-text"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); });
+  await page.keyboard.type(" Gaman.");
+  ok((await unreadCard()).n === 1, "#195: typing after the sentence the checker could not read removed its note");
+  /* Editing that sentence lets the note go, and the summary no longer speaks of it. */
+  await page.evaluate((at) => { const b = document.getElementById("wr-text"); b.focus(); b.setSelectionRange(at, at); }, last.indexOf("Þeir") + 4);
   await page.keyboard.type(" tveir");
-  ok((await unreadCard()).n === 0, "#195: the note stayed after its sentence was edited");
+  const u4 = await unreadCard();
+  ok(u4.n === 0, "#195: the note stayed after its sentence was edited");
+  ok(!/náði ekki að\s+lesa|Vel gert|fann ekkert að/.test(u4.notes) && /Lesa yfir/.test(u4.notes),
+    `#195: after the note went, the summary should ask to read over again: ${u4.notes}`);
   ok(await progress() === p0, "#195: the check changed XP, badges or skills");
   ok(errors.length === 0, `item 46: errors: ${errors.join(" | ")}`);
   await page.close();

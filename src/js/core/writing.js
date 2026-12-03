@@ -111,7 +111,7 @@ export function countSentences(text) {
    silence would read as "correct", so it is shown as a neutral note of its
    own (#195), in these words: no fix offered, not counted. */
 export const UNREAD = "unread";
-export const UNREAD_MSG = "Yfirlesturinn gat ekki lesið þessa setningu til fulls. Það þýðir ekki að hún sé röng, en lestu hana sjálf(ur) yfir.";
+export const UNREAD_MSG = "Yfirlesturinn náði ekki að lesa þessa setningu. Það þýðir ekki að hún sé röng, en það er gott að lesa hana aftur yfir.";
 
 /** Is this the note on a sentence the checker could not read? */
 export const isUnread = (a) => !!a && a.kind === UNREAD;
@@ -121,7 +121,9 @@ const str = (x, max) => (typeof x === "string" ? x.slice(0, max) : "");
 /**
  * What the checker said, as the app may trust it: offsets inside the text
  * (or none, when a remark could not be placed), short strings, at most
- * `WRITING.maxNotes`, in the order they appear. Anything else is dropped.
+ * `WRITING.maxNotes` remarks (and, counted apart, as many notes, so that
+ * notes never push a remark out), in the order they appear. Anything else
+ * is dropped.
  *
  *   { start, end, code, msg, detail, suggest }   a remark; start/end:
  *                                                 [start, end) in the text, or null
@@ -136,6 +138,7 @@ export function cleanAnnotations(list, text) {
   const len = typeof text === "string" ? text.length : 0;
   if (!Array.isArray(list)) return [];
   const out = [];
+  let remarks = 0, notes = 0;
   for (const a of list) {
     if (!a || typeof a !== "object") continue;
     let start = Number.isInteger(a.start) ? a.start : null;
@@ -143,14 +146,15 @@ export function cleanAnnotations(list, text) {
     if (start === null || end === null || start < 0 || end > len || end <= start) { start = null; end = null; }
     const code = str(a.code, 40);
     if (a.kind === UNREAD || code === "E001") {
-      if (start === null) continue;
+      if (start === null || notes >= WRITING.maxNotes) continue;
+      notes += 1;
       out.push({ start, end, code: code || "E001", kind: UNREAD, msg: UNREAD_MSG, detail: null, suggest: null });
     } else {
       const msg = str(a.msg, 300);
-      if (!msg) continue;
+      if (!msg || remarks >= WRITING.maxNotes) continue;
+      remarks += 1;
       out.push({ start, end, code, msg, detail: str(a.detail, 400) || null, suggest: str(a.suggest, 120) || null });
     }
-    if (out.length >= WRITING.maxNotes) break;
   }
   return out.sort((x, y) => (x.start ?? 1e9) - (y.start ?? 1e9));
 }
@@ -165,16 +169,21 @@ export function cleanAnnotations(list, text) {
  * @param {object[]} notes   from `cleanAnnotations`, possibly already followed
  * @returns {object[]} new objects; the input is not changed
  */
-export function followEdit(notes, before, after) {
-  const a = String(before ?? ""), b = String(after ?? "");
-  if (a === b) return notes.map((n) => ({ ...n }));
+/** The one edit between two texts: the stretch [p, editEnd) of `a` that
+    became something else, and the change in length. */
+function editOf(a, b) {
   let p = 0;
   const min = Math.min(a.length, b.length);
   while (p < min && a[p] === b[p]) p += 1;
   let s = 0;
   while (s < min - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s += 1;
-  const editEnd = a.length - s;            // the edited stretch of `before`: [p, editEnd)
-  const delta = b.length - a.length;
+  return { p, editEnd: a.length - s, delta: b.length - a.length };
+}
+
+export function followEdit(notes, before, after) {
+  const a = String(before ?? ""), b = String(after ?? "");
+  if (a === b) return notes.map((n) => ({ ...n }));
+  const { p, editEnd, delta } = editOf(a, b);
   return notes.map((n) => {
     if (n.start === null || n.end === null) return { ...n };
     /* An insertion exactly at a remark's edge belongs to it when it is
@@ -184,6 +193,27 @@ export function followEdit(notes, before, after) {
       return { ...n, start: n.start + delta, end: n.end + delta };
     return { ...n, touched: true, start: null, end: null };
   });
+}
+
+/**
+ * The same for the notes on sentences the checker could not read (#195),
+ * which go only when the edit is inside their sentence: unlike a remark on
+ * a word, typing on after the sentence (or before it) leaves the note. An
+ * edit that overlaps [start, end), or an insertion strictly inside it,
+ * drops the note; one after it leaves it, one before it moves it.
+ */
+export function followUnread(notes, before, after) {
+  const a = String(before ?? ""), b = String(after ?? "");
+  if (a === b) return notes.map((n) => ({ ...n }));
+  const { p, editEnd, delta } = editOf(a, b);
+  const out = [];
+  for (const n of notes) {
+    if (n.start === null || n.end === null) continue;
+    const inside = p === editEnd ? n.start < p && p < n.end : p < n.end && editEnd > n.start;
+    if (inside) continue;
+    out.push(p >= n.end ? { ...n } : { ...n, start: n.start + delta, end: n.end + delta });
+  }
+  return out;
 }
 
 /** The index of the first remark still to look at (not touched, not

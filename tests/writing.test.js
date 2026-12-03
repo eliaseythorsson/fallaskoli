@@ -29,7 +29,7 @@ import { cleanState } from "../server/guard.mjs";
 import { blankState } from "../src/js/core/state.js";
 import { weekKey } from "../src/js/core/social.js";
 import { WRITING, TOPICS, topicFor, promptFor, cleanText, countSentences, cleanAnnotations,
-  followEdit, nextOpen, writingDone, markWritingDone, UNREAD_MSG, isUnread } from "../src/js/core/writing.js";
+  followEdit, followUnread, nextOpen, writingDone, markWritingDone, UNREAD_MSG, isUnread } from "../src/js/core/writing.js";
 import { modeHTML, markedHTML, noteHTML, notesDoneHTML, unreadHTML, writingOfferHTML, teacherWritingHTML, SELF_ONLY }
   from "../src/js/ui/writing.js";
 import { slow } from "./slow.js";
@@ -98,6 +98,26 @@ test("the sentence the checker could not read: a neutral note with its range, no
   assert.match(UNREAD_MSG, /ekki að hún sé röng/, "and says plainly it is not one");
   /* Never part of the one-at-a-time remarks. */
   assert.equal(nextOpen(out.filter((a) => !isUnread(a))), 0);
+  /* Counted apart: notes never push a remark out of WRITING.maxNotes. */
+  const many = cleanAnnotations([
+    ...Array(WRITING.maxNotes + 5).fill({ kind: "unread", code: "E001", start: 0, end: 25 }),
+    { start: 35, end: 41, code: "N4NN-END", msg: "Stafsetningarvilla" },
+  ], t);
+  assert.equal(many.filter((a) => !isUnread(a)).length, 1, "the remark after many notes is kept");
+  assert.equal(many.filter(isUnread).length, WRITING.maxNotes);
+});
+
+test("a note on a sentence the checker could not read goes only with an edit inside it (#195)", () => {
+  const t = "Ég fór heim. Þeir hjálpuðu hvor öðrum.";
+  const notes = cleanAnnotations([{ kind: "unread", start: 13, end: 38 }], t);
+  const at = (after) => followUnread(notes, t, after).map((n) => after.slice(n.start, n.end));
+  assert.deepEqual(at(t + " Gaman."), ["Þeir hjálpuðu hvor öðrum."], "typing on after it");
+  assert.deepEqual(at(t + "!"), ["Þeir hjálpuðu hvor öðrum."], "a letter right at its end");
+  assert.deepEqual(at("Já. " + t), ["Þeir hjálpuðu hvor öðrum."], "something before it moves it");
+  assert.deepEqual(at("Ég fór heim.Þeir hjálpuðu hvor öðrum."), ["Þeir hjálpuðu hvor öðrum."], "an edit just before its start");
+  assert.deepEqual(at("Ég fór heim. Þeir tveir hjálpuðu hvor öðrum."), [], "an insertion inside");
+  assert.deepEqual(at("Ég fór heim. Þeir hjálpuðu hvor öðrum"), [], "its last letter deleted");
+  assert.deepEqual(at("Ég fór heim. Þeir hjálpuðu hvor öðrum."), ["Þeir hjálpuðu hvor öðrum."], "nothing changed");
 });
 
 test("the remarks follow the pupil's edits: one edited is dealt with, those after it move", () => {
@@ -172,7 +192,7 @@ test("the note on a sentence the checker could not read: quiet, its sentence sho
   const n = cleanAnnotations([{ kind: "unread", code: "E001", start: 0, end: 27 }], t);
   const h = unreadHTML(n, t);
   assert.match(h, /class="wrunread"/);
-  assert.ok(h.includes(UNREAD_MSG.replace("(", "(").slice(0, 30)), h);
+  assert.ok(h.includes(UNREAD_MSG), h);
   assert.ok(h.includes("Þeir hjálpuðu &lt;hvor&gt; öðrum."), "its sentence, escaped");
   assert.doesNotMatch(h, /<mark|wr-fix|wr-skip|Laga|Sleppa|Athugasemd/, "nothing that looks like a remark");
   assert.equal(unreadHTML([], t), "");
@@ -180,6 +200,12 @@ test("the note on a sentence the checker could not read: quiet, its sentence sho
   const done = notesDoneHTML([], n);
   assert.doesNotMatch(done, /Vel gert|fann ekkert að|lagaðir/);
   assert.match(done, /verdict neutral/);
+  assert.match(done, /yfir setninguna sem/);
+  assert.match(notesDoneHTML([], [...n, ...n]), /yfir setningarnar sem/, "the plural for more than one");
+  /* The notes went with an edit: ask to read over again, not "well done". */
+  const after = notesDoneHTML([], [], { hadUnread: true });
+  assert.doesNotMatch(after, /Vel gert|fann ekkert að|náði ekki/);
+  assert.match(after, /Lesa yfir/);
   /* With remarks, the note counts in neither number. */
   assert.match(notesDoneHTML([{ touched: true }], n), /lagaðir 1 og slepptir 0/);
 });
