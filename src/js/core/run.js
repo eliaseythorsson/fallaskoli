@@ -242,7 +242,11 @@ export function mixCounts(r) {
  * What the mix rule judges the next question by: the session's size and
  * what it has had. Endalaus lota (#147) is judged block by block, as if it
  * were always a session of ENDLESS.block: the counts start again at every
- * tenth answer.
+ * tenth answer. The blocks are fixed — answers 1–10, 11–20, … — not a
+ * sliding window over the last ten. So each block on its own keeps the rule
+ * (three kinds, no kind over its share), but two blocks side by side may
+ * not: a kind can close one block with its full share and open the next
+ * with it again, up to twice its share in ten questions in a row.
  * @param {Run} r @returns {{ n: number, counts: Record<string, number> }}
  */
 export function mixWindow(r) {

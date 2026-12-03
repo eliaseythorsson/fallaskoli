@@ -289,6 +289,8 @@ async function dismissModals() {
 let stayAfter = false;
 /* Item 42: answer wrong and stay in the second try, not revealing. */
 let keepRetry = false;
+/* #147: leave a badge window open after the answer, to look at it. */
+let keepModals = false;
 async function answerOneNoNext(correct) {
   stayAfter = true;
   try { await answerOne(correct); } finally { stayAfter = false; }
@@ -475,7 +477,7 @@ async function answerOne(correct) {
     problems.push(`a badge window opened between questions (${t.type}, ${correct ? "right" : "wrong"}): ${
       await page.evaluate(() => document.querySelector(".scrim h3")?.textContent + " | run.i=" + (window.FALLASKOLI.run && window.FALLASKOLI.run.i) + " " + (window.FALLASKOLI.run && window.FALLASKOLI.run.label))}`);
 
-  await dismissModals();
+  if (!keepModals) await dismissModals();
   if (stayAfter) return;
 
   await page.evaluate(() => window.FALLASKOLI.next());
@@ -2096,6 +2098,38 @@ await page.setViewport({ width: 1100, height: 900 });
     "Endalaus lota: the line is not \"0 svör\" with no dots or count: " + JSON.stringify(begun));
   ok(begun.size === "endless", "Endalaus lota: the picker does not remember ∞: " + begun.size);
   const ENDLESS_N = 25;
+  /* Badges: one won on a wrong answer waits; the next right answer opens its
+     window after the question. `tot50` (50 right answers in all, `once`)
+     taken off the shelf is won again by the next answer of any kind — so
+     here by a wrong one, and held. Item 61 would hold it to a summary that
+     never comes (core/run.js `badgesWait`). */
+  await page.evaluate(() => { const A = window.FALLASKOLI; delete A.S.badges.tot50; A.sess.heldBadges = []; });
+  keepModals = true;
+  try {
+    let wrong = null;
+    for (let k = 0; k < 6 && !wrong; k++) {
+      await answerOneNoNext(false);
+      wrong = await page.evaluate(() => {
+        const A = window.FALLASKOLI;
+        if (!A.S.badges.tot50) { A.next(); return null; }
+        return { window: !!document.querySelector(".scrim #badgeok"),
+          held: (A.sess.heldBadges || []).some((b) => b.id === "tot50") };
+      });
+    }
+    ok(wrong && !wrong.window && wrong.held,
+      "Endalaus lota: a badge won on a wrong answer did not wait: " + JSON.stringify(wrong));
+    await page.evaluate(() => window.FALLASKOLI.next());
+    await page.waitForFunction("window.FALLASKOLI.cur && !window.FALLASKOLI.cur.closed", { timeout: 4000 });
+    await answerOneNoNext(true);
+    const right = await page.evaluate(() => ({ window: document.querySelector(".scrim")?.textContent.replace(/\s+/g, " ") || "",
+      held: (window.FALLASKOLI.sess.heldBadges || []).length, run: !!window.FALLASKOLI.run }));
+    ok(right.run && /50 rétt/.test(right.window) && right.held === 0,
+      "Endalaus lota: the badge's window did not open after the next right answer: " + JSON.stringify(right));
+  } finally { keepModals = false; }
+  await dismissModals();
+  await page.evaluate(() => window.FALLASKOLI.next());
+  await page.waitForFunction("window.FALLASKOLI.cur && !window.FALLASKOLI.cur.closed", { timeout: 4000 });
+  const BADGE_N = await page.evaluate(() => window.FALLASKOLI.run.i);
   /* Saving is as in any session (#157): one save per answer, and one more
      when a wrong written answer's second try is given up (ui/render.js
      `reveal`) — nothing for the session's length. */
@@ -2106,7 +2140,7 @@ await page.setViewport({ width: 1100, height: 900 });
     A.__save = save;
     A.save = function (...a) { A.__saves++; return save.apply(this, a); };
   });
-  for (let i = 0; i < ENDLESS_N; i++) {
+  for (let i = BADGE_N; i < ENDLESS_N; i++) {
     try {
       await answerOne(i % 4 !== 1);
     } catch (e) {
@@ -2125,8 +2159,9 @@ await page.setViewport({ width: 1100, height: 900 });
     `Endalaus lota: after ${ENDLESS_N} answers the session is not still going: ` + JSON.stringify(mid));
   ok(mid.line === `${mid.i} svör · ${mid.c} rétt`, "Endalaus lota: the line does not say answers and right answers: " + JSON.stringify(mid));
   const saves = await page.evaluate(() => { const A = window.FALLASKOLI; const k = A.__saves; A.save = A.__save; return k; });
-  const wrongs = Array.from({ length: ENDLESS_N }, (_, i) => i % 4 === 1).filter(Boolean).length;
-  ok(saves >= ENDLESS_N && saves <= ENDLESS_N + wrongs, `Endalaus lota: ${saves} saves for ${ENDLESS_N} answers (${wrongs} wrong)`);
+  const loop = ENDLESS_N - BADGE_N;
+  const wrongs = Array.from({ length: ENDLESS_N }, (_, i) => i >= BADGE_N && i % 4 === 1).filter(Boolean).length;
+  ok(saves >= loop && saves <= loop + wrongs, `Endalaus lota: ${saves} saves for ${loop} answers (${wrongs} wrong)`);
   /* The × asks, without promising a summary; "Já, hætta" ends it with a line. */
   const xp0 = await page.evaluate(() => window.FALLASKOLI.run.xp0);
   await dismissModals();

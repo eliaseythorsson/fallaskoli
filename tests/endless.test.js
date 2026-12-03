@@ -192,3 +192,26 @@ test("#147: badges wait for the summary in a session that has one, not in Endala
   assert.equal(badgesWait(newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0)), true);
   assert.equal(badgesWait(start(S, TOPIC.MIXED)), false);
 });
+
+test("#147: the line it ends with holds off a new version until it is gone (ui/pwa.js momentOf)", async () => {
+  const { momentOf } = await import("../src/js/ui/pwa.js");
+  const { safeMoment } = await import("../src/js/core/safemoment.js");
+  /* The picker after quitting, as the page has it: a stand-in document. */
+  const on = new Set(["#task #runstart", "section.view"]);
+  const doc = (toast) => ({
+    activeElement: null, visibilityState: "visible",
+    querySelector: (sel) => (sel.split(",").map((x) => x.trim()).some((x) => on.has(x) || (toast && x === "#toast")) ? {} : null),
+    querySelectorAll: (sel) => (sel === "section.view" ? [{ id: "view-practice", hidden: false }] : []),
+    getElementById: () => null,
+  });
+  const app = { run: null, cur: null, runDone: null, tour: { active: () => false } };
+  const was = globalThis.document;
+  try {
+    globalThis.document = doc(true);
+    assert.equal(safeMoment(momentOf(app)), false, "with the line on the screen");
+    globalThis.document = doc(false);
+    assert.equal(safeMoment(momentOf(app)), true, "once it has gone");
+  } finally {
+    if (was === undefined) delete globalThis.document; else globalThis.document = was;
+  }
+});

@@ -25,7 +25,7 @@ import { dueLine } from "../core/review.js";
 import { todayLine } from "../core/today.js";
 import { STREAK_N } from "../core/streak.js";
 import { TOPIC, lastStory, ENDLESS, endlessOpen } from "../core/run.js";
-import { answersText } from "../core/wordknowledge.js";
+import { answersText, questionsDat } from "../core/wordknowledge.js";
 import { wholeStoryHTML } from "./storyicons.js";
 import { targetName, KIND_NAME, dueText, assignmentPolicy } from "../core/assignment.js";
 import { writingOfferHTML, wireWritingOffer } from "./writing.js";
@@ -414,7 +414,7 @@ export function confirmQuit(app, onYes) {
   const r = app.run;
   const sheet = openSheet("Hætta í lotunni?", `
     <p>${!r.i ? "Engu hefur verið svarað enn, svo lotan fellur niður."
-      : r.endless ? `Þú hefur svarað ${r.i} ${r.i % 10 === 1 && r.i % 100 !== 11 ? "spurningu" : "spurningum"}. Svörin eru öll geymd og lotan skráð.`
+      : r.endless ? `Þú hefur svarað ${questionsDat(r.i)}. Svörin eru öll geymd og lotan skráð.`
       : `Þú hefur svarað ${r.i} af ${r.n}. Þú færð samantekt á því sem búið er.`}</p>
     <div class="answer"><button type="button" class="go" id="runquit-yes">Já, hætta</button>
       <button type="button" class="ghost" id="runquit-no">Halda áfram</button></div>`);

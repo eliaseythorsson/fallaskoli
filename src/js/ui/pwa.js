@@ -182,7 +182,9 @@ export function momentOf(app) {
   const isText = (x) => !!x && (x.tagName === "TEXTAREA" || x.isContentEditable ||
     (x.tagName === "INPUT" && /^(text|search|password|email|number|)$/.test(x.type || "")));
   const typed = [...doc.querySelectorAll("#task textarea, #task input[type=text]")].some((x) => x.value && x.offsetParent !== null);
-  const modal = !!doc.querySelector(".scrim, [role=dialog]");
+  /* #147: the line Endalaus lota ends with (ui/dom.js `toast`) is that
+     session's only summary; it is read before the page may reload. */
+  const modal = !!doc.querySelector(".scrim, [role=dialog], #toast");
   const views = [...doc.querySelectorAll("section.view")];
   const open = views.find((v) => !v.hidden);
   return {
