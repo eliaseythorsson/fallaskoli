@@ -516,7 +516,6 @@ breyttust úr „Gangi þér vel!“ í „Fyrsta lotan þín er tilbúin og vi�
 fyrstu spurninguna saman.“ Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
 „Stendur á gati“ er orðatiltæki; er það skýrt fyrir yngstu nemendurna?
 
-## Ritun vikunnar: setning sem yfirlesturinn gat ekki lesið (#195)
 ## Ritun vikunnar: setning sem yfirlesturinn náði ekki að lesa (#195)
 Úr: feat/195-unreadable-note (verk #195)
 
