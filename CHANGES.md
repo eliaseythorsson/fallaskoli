@@ -13,6 +13,7 @@
 - Próf (`tests/build/manifest-inputs.test.js`) fellur ef eining í `pipeline/` er ekki í inntakinu, eða
   ef `pipeline/*.py` nefnir skrá í `sources/` eða `data/` sem er hvorki inntak, afurð né skrifuð af
   smíðinni.
+
 ### Tegundaathugun nær yfir allan þjóninn (#235)
 - **`server/server.mjs` og allar aðrar einingar í `server/`** eru nú tegundaathugaðar (`// @ts-check`,
   `server/tsconfig.json`), líka `live`, `teamduel`, `classgoal`, `writing`, `grading`, `calibrate`,

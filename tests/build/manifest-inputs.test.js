@@ -3,9 +3,10 @@
  * tools/manifest.mjs hashes INPUTS ("what the build reads") and ARTIFACTS
  * ("what it writes"). A file the build reads but the manifest does not name
  * can change the data while the manifest names no input that changed: ÍNO
- * (sources/islensk_nutimamalsordabok_2026-02.xml, read by build_freq.py) and
- * data/ino.json (read by build_bundle.py and build_exercises.py) were missing
- * that way, and so was pipeline/phrases.py (imported by build_sentences.py).
+ * (sources/islensk_nutimamalsordabok_2026-02.xml, read by pipeline/build_freq.py) and
+ * data/ino.json (read by pipeline/build_bundle.py and pipeline/build_exercises.py)
+ * were missing that way, and so was pipeline/phrases.py (imported by
+ * pipeline/build_sentences.py).
  *
  * Two rules, read from the source text (tools/manifest.mjs runs its command
  * line when imported, so it is read, not imported):
