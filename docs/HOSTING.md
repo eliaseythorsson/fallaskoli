@@ -167,6 +167,17 @@ sign Fly's data processing agreement.
 program; `fly deploy` replaces the program only. (This is the step that needed
 a `cp -r` you must not forget, in the old instructions.)
 
+**A deploy does not cut a save off.** Fly asks the old server to stop
+(`kill_signal` in `fly.toml`) and waits `kill_timeout` before it kills it. The
+server takes no new visitors, gives the saves it is in the middle of up to 4
+seconds to finish, writes one line to `fly logs` and goes; it is gone within 8
+seconds whatever happens (`server/shutdown.mjs`). `kill_timeout = 10` leaves
+room for that. The line looks like
+`{"evt":"stop","signal":"SIGINT","inHand":0,"storeQueue":false,"ms":12}`:
+`inHand` above 0, or a `forced` field, means a save was still on its way when
+the server stopped. Nothing is lost by it — the page keeps the answers and
+sends them again — but if it is common, tell whoever maintains the program.
+
 ### Your own domain (optional)
 
 ```
