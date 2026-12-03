@@ -72,9 +72,10 @@ and progress that follows the child automatically and merges between devices.
 ./scripts/build.sh --accept     # after a deliberate change to the data
 ```
 
-Needs Python 3.10+ with `pip`, Node 20+ (CI and the container use 22), and for the browser checks a Chromium
+Needs Python 3.10+ with `pip`, Node 22+ (`.nvmrc`; CI and the container use 22), and for the browser checks a Chromium
 (`CHROME_PATH=/path/to/chrome`; they are skipped otherwise). Debian/Ubuntu:
-`apt install -y nodejs npm python3 python3-pip`. The grammar libraries ship
+`apt install -y python3 python3-pip`, and Node 22 from nodejs.org or NodeSource
+(the distributions' own `nodejs` package is older). The grammar libraries ship
 Linux wheels for x86_64 only.
 
 **The same bytes on any computer (v6.14).** `./scripts/build.sh` on your own machine

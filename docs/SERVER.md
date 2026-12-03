@@ -39,7 +39,7 @@ Do not start on the internet. Start here, because here a mistake costs nothing.
 
 ### 1.1 Get Node
 
-You need a program called **Node.js**, version 20 or newer. Download it from
+You need a program called **Node.js**, version 22 or newer. Download it from
 `https://nodejs.org` and install it like any other program (next, next, done).
 
 To check that it worked, open a **command window**:
@@ -225,7 +225,7 @@ node --version
 python3 --version
 ```
 
-**You should see** two version numbers: Node **20 or higher**, and Python
+**You should see** two version numbers: Node **22 or higher**, and Python
 **3.10 or higher**.
 
 If Node is lower:

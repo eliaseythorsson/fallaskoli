@@ -40,7 +40,7 @@ homework. It can also add optional server-graded questions; see `docs/SERVER.md`
 
 ## Building
 
-You need Node 20+ (CI uses 22) and Python 3.10+. The grammar libraries ship wheels for x86_64 Linux and macOS only.
+You need Node 22+ (`.nvmrc`; CI and the container use 22) and Python 3.10+. The grammar libraries ship wheels for x86_64 Linux and macOS only.
 
 ```sh
 npm ci
