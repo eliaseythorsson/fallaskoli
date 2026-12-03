@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fjórar hönnunarákvarðanir skráðar (#236)
+- Nýjar ákvarðanaskrár í `docs/adr/`: forritið er ein HTML-skrá sem keyrir án nets (0005), þjónninn
+  notar enga pakka frá þriðja aðila (0006), gögn þjónsins eru JSON-skrár á einum diski, með þekktum
+  takmörkum og hvenær á að endurskoða það (0007), og `server/server.mjs` er ein eining en sérstakir
+  hlutar í eigin einingum (0008). Vísað í þær úr `README.md` og `docs/ARCHITECTURE.md`.
+
 ### Yfirlestur kóðans: ESLint og Ruff, og `.editorconfig` (#178)
 - **`npm run lint`** keyrir ESLint (`eslint.config.mjs`: `recommended` og `eslint-plugin-no-unsanitized`)
   og **`ruff check`** keyrir Ruff (`ruff.toml`: pyflakes og bugbear) á `pipeline/`, `server/*.py` og

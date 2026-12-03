@@ -1,6 +1,6 @@
 # How Fallaskóli is put together
 
-Where every part of the program lives, how the data is shaped, how the parse guard works and how to see why the app thinks what it does about a word. The content files themselves are described in `docs/CONTENT.md`; the rules for changing anything are in `CLAUDE.md`.
+Where every part of the program lives, how the data is shaped, how the parse guard works and how to see why the app thinks what it does about a word. The content files themselves are described in `docs/CONTENT.md`; the rules for changing anything are in `CLAUDE.md`. The largest design choices, and when to revisit them, are recorded in `docs/adr/`: one HTML file that runs offline (0005), no third-party packages on the server (0006), JSON files on one disk as the store (0007), and `server/server.mjs` kept as one module (0008).
 
 ## Where things are
 
