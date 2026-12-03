@@ -47,6 +47,16 @@
     "src/js/core/html.js",
     "src/js/tasks/namsord.js",
     "src/js/tasks/registry.js",
-    "src/js/tasks/shared.js"
+    "src/js/tasks/shared.js",
+    "server/node.d.ts",
+    "server/types.d.ts",
+    "server/auth.mjs",
+    "server/store.mjs",
+    "server/guard.mjs",
+    "server/privacy.mjs",
+    "server/reader.mjs",
+    "server/reader-claude.mjs",
+    "server/reader-fake.mjs",
+    "server/reader-greynir.mjs"
   ]
 }

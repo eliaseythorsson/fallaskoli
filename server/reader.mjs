@@ -1,3 +1,4 @@
+// @ts-check
 /* The text reader: the server reading a pupil's own text (issue #47).
  *
  * The server reads what a pupil wrote with more than one reader — today
@@ -70,21 +71,37 @@
  * to read and easy to delete: removing a plug is removing its one file (and
  * the line that hands it in). */
 
+/** @typedef {import("./types").ReaderFault} ReaderFault */
+/** @typedef {import("./types").ReaderFinding} ReaderFinding */
+/** @typedef {import("./types").Plug} Plug */
+/** @typedef {import("./types").ReadResult} ReadResult */
+
+/** @type {readonly ReaderFault[]} */
 export const FAULTS = Object.freeze(["off", "unavailable", "busy", "timeout", "failed", "cancelled"]);
 
-/** An Error carrying a fault's code: what a plug throws. */
+/** An Error carrying a fault's code: what a plug throws.
+    @param {ReaderFault} code @returns {Error & { code: ReaderFault }} */
 export const fault = (code) => Object.assign(new Error(code), { code });
 
+/** @param {any} e what was thrown @param {ReaderFault} otherwise @returns {ReaderFault} */
 const codeOf = (e, otherwise) => (e && FAULTS.includes(e.code) ? e.code : otherwise);
 
 /**
- * @param {{ plugs: Record<string, object>, maxChars: number, maxQueue?: number, timeoutMs: number }} opts
+ * @param {{ plugs: Record<string, Plug>, maxChars: number, maxQueue?: number, timeoutMs: number }} opts
+ * @returns {{ read: (kind: string, text: unknown, context?: unknown, opts?: { signal?: AbortSignal }) => Promise<ReadResult> }}
  */
 export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
-  const inflight = new Map();     // kind -> texts being read now (or waiting)
-  const turns = new Map();        // kind -> settles when the last text in line is done (serial plugs)
+  /** @type {Map<string, number>} kind -> texts being read now (or waiting) */
+  const inflight = new Map();
+  /** @type {Map<string, Promise<unknown>>} kind -> settles when the last text in line is done (serial plugs) */
+  const turns = new Map();
   const waitMs = (maxQueue - 1) * timeoutMs;
 
+  /**
+   * @param {string} kind @param {unknown} text @param {unknown} [context]
+   * @param {{ signal?: AbortSignal }} [opts]
+   * @returns {Promise<ReadResult>}
+   */
   async function read(kind, text, context = null, { signal } = {}) {
     const plug = Object.hasOwn(plugs, kind) ? plugs[kind] : null;
     if (!plug) return { fault: "off" };
@@ -102,8 +119,14 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
          signal aborts ("cancelled": the pupil has gone). A text that gave up
          passes the turn straight on. */
       const ahead = turns.get(kind) || Promise.resolve();
-      let done = () => {}, waiting = true, decide;
+      /** @type {(value?: unknown) => void} */
+      let done = () => {};
+      let waiting = true;
+      /** @type {(why: "busy"|"cancelled"|null) => void} */
+      let decide;
+      /** @type {Promise<"busy"|"cancelled"|null>} */
       const decided = new Promise((r) => { decide = r; });
+      /** @param {"busy"|"cancelled"} why */
       const giveUp = (why) => { if (waiting) { waiting = false; decide(why); } };
       const mine = ahead.then(() => {
         if (!waiting) return undefined;
@@ -112,7 +135,7 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
       });
       turns.set(kind, mine);
       mine.then(() => { if (turns.get(kind) === mine) turns.delete(kind); });
-      const wt = setTimeout(() => giveUp("busy"), waitMs);
+      const wt = /** @type {NodeTimer} */ (setTimeout(() => giveUp("busy"), waitMs));
       wt.unref?.();
       const onAbort = () => giveUp("cancelled");
       signal?.addEventListener("abort", onAbort, { once: true });
@@ -125,12 +148,15 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
     } finally { inflight.set(kind, inflight.get(kind) - 1); }
   }
 
+  /** @param {Plug} plug @param {string} text @param {unknown} context @returns {Promise<ReadResult>} */
   async function readOne(plug, text, context) {
     if (plug.start) {
       try { await plug.start(); } catch (e) { return { fault: codeOf(e, "unavailable") }; }
     }
     const ac = new AbortController();
+    /** @type {NodeTimer} */
     let timer;
+    /** @type {Promise<null>} */
     const late = new Promise((resolve) => {
       timer = setTimeout(() => { resolve(null); ac.abort(); }, timeoutMs);
       timer.unref?.();
@@ -149,8 +175,12 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
   return { read };
 }
 
-/** The quote check (see the header): every finding kept points at the text. */
+/** The quote check (see the header): every finding kept points at the text.
+    @param {any[]} findings  what a plug answered; anything not an object is dropped
+    @param {string} text
+    @returns {ReaderFinding[]} */
 export function checkQuotes(findings, text) {
+  /** @type {ReaderFinding[]} */
   const out = [];
   for (const f of findings) {
     if (!f || typeof f !== "object") continue;

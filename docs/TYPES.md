@@ -93,6 +93,37 @@ The pure modules, where the shared shapes matter most:
 | `tasks/registry.js` | the catalogue joined with each category's `BUILDERS` (`Builder`): every type must fit `TaskType` |
 | `tasks/shared.js` | the builders' helpers: `View`, `Rng`, `Lexicon` |
 
+### The server
+
+The modules that hold accounts, password hashes, sessions, pupils' progress
+and the texts they write (#179):
+
+| module | what it holds |
+|---|---|
+| `server/auth.mjs` | passwords (`hashPassword`, `verifyPassword`), tokens, cookies, the client address (`clientIp`), the login throttle, Google sign-in |
+| `server/store.mjs` | the files on disk: `writeAtomic`, accounts (`Account`), sessions (`Sessions`), a pupil's stored record (`StateRecord`: revision, write log `w`, `reset`) and the reset record (`ResetRecord`), `putState` (`PutResult`), erasure, backup |
+| `server/guard.mjs` | what is stored of a sent state (`cleanState`, `formatOf`) and what is believed (`suspicion`), `progressSizeWatch` |
+| `server/privacy.mjs` | the privacy notice and its settings (`PrivacyConfig`, `RETENTION`, `CONSENT_AGE`) |
+| `server/reader.mjs` | the text reader's socket (`Plug`, `ReadResult`, `ReaderFault`) and the quote check (`checkQuotes` → `ReaderFinding[]`) |
+| `server/reader-greynir.mjs` | the GreynirCorrect plug: remarks (`RemarkFinding`) and the `unread` note (`UnreadFinding`, #195) |
+| `server/reader-claude.mjs` | the Claude plug: a rubric (`Rubric`) and its points (`RubricFinding`), name stripping, cost |
+| `server/reader-fake.mjs` | the plug the tests use |
+
+Two declaration files go with them, both read by tsc only:
+
+- **`server/types.d.ts`** — the shapes above. The saved progress itself is
+  still `State` from `src/js/types.d.ts`; this file names what the server
+  keeps around it. A module names them as `import("./types").Account`.
+- **`server/node.d.ts`** — the part of Node's API these modules call
+  (`node:crypto`, `node:fs/promises`, `node:path`, `node:url`,
+  `node:child_process`, `Buffer`, `process`), written from Node 22's
+  documentation. It stands in for `@types/node`, which would be a new
+  devDependency and so a change to the licence list (`data/licenses.js`) and
+  the data manifest. A module that needs more of Node adds it there, in
+  Node's own shape. `lib` is still `dom`, so `setTimeout` returns a
+  `number` to tsc; a server module that calls `unref` casts the timer to
+  `NodeTimer`.
+
 ## What is not checked (yet)
 
 - **`app.js`** and everything under **`ui/`** (the renderers, panels,
@@ -108,7 +139,9 @@ The pure modules, where the shared shapes matter most:
   `duel.js`, `grading.js`, `leniency.js`, `lexicon.js`, `policy.js`,
   `progress.js`, `marks.js`, `mending.js`, `examples.js` and the
   rest. They are read for inferred types, not checked.
-- **`server/`**, **`tools/`**, **`tests/`**, and the generated `data/`.
+- **The rest of `server/`** (`server.mjs`, the routes, the rubrics, the
+  duels, `admin.mjs` …). They are read for inferred types, not checked.
+- **`tools/`**, **`tests/`**, and the generated `data/`.
 
 A one-off run with `--checkJs` over everything (left out of the gate) found
 about 450 complaints in these files. Almost all of them are inferred types

@@ -1,3 +1,4 @@
+// @ts-check
 /* The privacy notice — `/personuvernd`.
  *
  * Written for the person it is about: a teenager. Short sentences, "þú", and
@@ -48,10 +49,23 @@ const ASSIGN_KEEP_DAYS = ASSIGN.keepDays;
 const LIVE_KEEP_MIN = Math.round(LIVE.keepMs / 60000);
 const TEAM_KEEP_DAYS = TEAM.keepDays;
 
+/**
+ * @typedef {object} PrivacyConfig
+ * @property {string} controller  who is responsible, by name (FALLASKOLI_CONTROLLER)
+ * @property {string} contact     how to reach them (FALLASKOLI_CONTACT)
+ * @property {string} hosting     who hosts the machine (FALLASKOLI_HOSTING)
+ * @property {boolean} ready      the first two are set
+ * @property {number} pendingDays
+ * @property {number} inactiveMonths
+ * @property {number} backupDays
+ */
+
+/** @param {Record<string, string|undefined>} [env] @returns {PrivacyConfig} */
 export function privacyConfig(env = process.env) {
   const controller = String(env.FALLASKOLI_CONTROLLER || "").trim();
   const contact = String(env.FALLASKOLI_CONTACT || "").trim();
   const hosting = String(env.FALLASKOLI_HOSTING || "").trim();
+  /** @param {string|undefined} v @param {number} d */
   const num = (v, d) => (Number(v) > 0 ? Math.round(Number(v)) : d);
   return {
     controller, contact, hosting,
@@ -93,7 +107,9 @@ export const PRIVACY_VERSION = "2026-11-16";
    be later than PRIVACY_VERSION (a test holds it). */
 export const CALIBRATION_NOTICE = "2026-11-16";
 
+/** @param {PrivacyConfig} cfg @returns {string} the whole page */
 export function privacyPage(cfg) {
+  /** @param {string} what */
   const missing = (what) => `<mark>[vantar: ${what}]</mark>`;
   const who = cfg.controller ? esc(cfg.controller) : missing("nafn ábyrgðaraðila");
   const how = cfg.contact

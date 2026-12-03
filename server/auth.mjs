@@ -1,3 +1,4 @@
+// @ts-check
 /* Authentication: passwords, sessions and Google.
  *
  * The rules the owner set, which everything here serves:
@@ -25,12 +26,20 @@ import crypto from "node:crypto";
 
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 };
 
+/** @typedef {{ salt: string, hash: string }} PasswordHash scrypt, both hex */
+
+/**
+ * @param {unknown} pw
+ * @param {string} [salt]  a new random one by default
+ * @returns {Promise<PasswordHash>}
+ */
 export const hashPassword = (pw, salt = crypto.randomBytes(16).toString("hex")) =>
   new Promise((res, rej) => {
     crypto.scrypt(String(pw), salt, SCRYPT.keylen, SCRYPT, (e, key) =>
       e ? rej(e) : res({ salt, hash: key.toString("hex") }));
   });
 
+/** @param {unknown} pw @param {string|undefined} salt @param {string|undefined} hash @returns {Promise<boolean>} */
 export async function verifyPassword(pw, salt, hash) {
   if (!salt || !hash) return false;
   const got = await hashPassword(pw, salt);
@@ -40,7 +49,8 @@ export async function verifyPassword(pw, salt, hash) {
 }
 
 /** The same rule as `passwordProblem` in core/profile.js. The browser check is
-    a courtesy; this is the defence. Both have to exist. */
+    a courtesy; this is the defence. Both have to exist.
+    @param {unknown} pw @returns {string|null} */
 export function passwordProblem(pw) {
   const s = String(pw || "");
   if (s.length < 10) return "Lykilorðið þarf að vera að minnsta kosti tíu stafir.";
@@ -49,12 +59,15 @@ export function passwordProblem(pw) {
   return null;
 }
 
+/** @returns {string} 64 hex digits */
 export const newToken = () => crypto.randomBytes(32).toString("hex");
+/** @returns {string} 18 hex digits */
 export const newId = () => crypto.randomBytes(9).toString("hex");
 
 /* Sessions are stored under the HASH of the token, not the token (v6.3). The
    token is a password in everything but name: whoever reads `sessions.json` —
    or a backup of it — would otherwise be logged in as every child at once. */
+/** @param {unknown} token @returns {string} */
 export const hashToken = (token) =>
   crypto.createHash("sha256").update(String(token)).digest("hex");
 
@@ -80,6 +93,7 @@ export const WORDS = `hestur fjall alda gluggi kaffi bátur sæti lampi refur m�
 
 const pick = () => WORDS[crypto.randomInt(WORDS.length)];
 const PASSWORD_WORDS = 5;
+/** @type {[number, number]} */
 const PASSWORD_NUMBER = [1000, 10000]; // four digits, never a leading zero to mishear
 export const PASSWORD_BITS = PASSWORD_WORDS * Math.log2(WORDS.length)
   + Math.log2(PASSWORD_NUMBER[1] - PASSWORD_NUMBER[0]);
@@ -108,6 +122,12 @@ export const makeInviteCode = () =>
                                           which the edge sets itself, and no
                                           other header; the socket if it is
                                           absent (a request from inside Fly). */
+/**
+ * @param {{ headers: Record<string, string|string[]|undefined>, socket?: { remoteAddress?: string } }} req
+ *   an http.IncomingMessage, or what a test makes of one
+ * @param {Record<string, string|undefined>} [env]
+ * @returns {string}
+ */
 export function clientIp(req, env = process.env) {
   const mode = String(env.FALLASKOLI_TRUST_PROXY || "").trim().toLowerCase();
   if (mode === "fly") {
@@ -123,6 +143,7 @@ export function clientIp(req, env = process.env) {
 
 /* The last address in X-Forwarded-For. Node joins repeated headers with ", ",
    so a second header line the visitor sent is earlier in the list, not later. */
+/** @param {string|string[]|undefined} header @returns {string} */
 function lastForwardedFor(header) {
   const parts = String(header || "").split(",").map((s) => s.trim()).filter(Boolean);
   return parts.length ? parts[parts.length - 1] : "";
@@ -131,6 +152,7 @@ function lastForwardedFor(header) {
 export const SESSION_DAYS = 30;
 export const COOKIE = "fallaskoli";
 
+/** @param {string} token @param {{ secure?: boolean, maxAge?: number }} [opts] @returns {string} */
 export function cookieHeader(token, { secure = true, maxAge = SESSION_DAYS * 86400 } = {}) {
   const bits = [
     `${COOKIE}=${token}`, "Path=/", "HttpOnly", "SameSite=Lax",
@@ -140,8 +162,10 @@ export function cookieHeader(token, { secure = true, maxAge = SESSION_DAYS * 864
   return bits.join("; ");
 }
 
+/** @param {boolean} [secure] @returns {string} */
 export const clearCookie = (secure) => cookieHeader("", { secure, maxAge: 0 });
 
+/** @param {string|undefined} header @param {string} [name] @returns {string|null} */
 export function readCookie(header, name = COOKIE) {
   const raw = String(header || "");
   for (const part of raw.split(";")) {
@@ -158,7 +182,9 @@ export function readCookie(header, name = COOKIE) {
  * counting is in memory: it is lost on restart, and that is fine — this is a
  * brake, not an audit log.
  */
+/** @param {{ max?: number, windowMs?: number }} [opts] */
 export function createThrottle({ max = 8, windowMs = 15 * 60 * 1000 } = {}) {
+  /** @type {Map<string, { n: number, until: number }>} key -> failures in this window */
   const hits = new Map();
   const sweep = () => {
     if (hits.size < 5000) return;
@@ -167,13 +193,15 @@ export function createThrottle({ max = 8, windowMs = 15 * 60 * 1000 } = {}) {
   };
   return {
     /** `limit` lets one throttle hold keys with different ceilings (a name and
-        address together get few guesses; an address alone gets more). */
+        address together get few guesses; an address alone gets more).
+        @param {string} key @param {number} [limit] @returns {boolean} */
     blocked(key, limit = max) {
       const rec = hits.get(key);
       if (!rec) return false;
       if (Date.now() > rec.until) { hits.delete(key); return false; }
       return rec.n >= limit;
     },
+    /** @param {string} key */
     fail(key) {
       sweep();
       const rec = hits.get(key) || { n: 0, until: Date.now() + windowMs };
@@ -181,6 +209,7 @@ export function createThrottle({ max = 8, windowMs = 15 * 60 * 1000 } = {}) {
       if (Date.now() > rec.until) { rec.n = 1; rec.until = Date.now() + windowMs; }
       hits.set(key, rec);
     },
+    /** @param {string} key */
     ok(key) { hits.delete(key); },
   };
 }
@@ -198,12 +227,16 @@ export function createThrottle({ max = 8, windowMs = 15 * 60 * 1000 } = {}) {
  * to be verified against Google's keys — that day arrives if an `id_token` is
  * ever accepted from the front end.
  */
+/** @typedef {{ id: string, secret: string, enabled: boolean }} GoogleConfig */
+
+/** @param {Record<string, string|undefined>} [env] @returns {GoogleConfig} */
 export function googleConfig(env = process.env) {
   const id = env.GOOGLE_CLIENT_ID || "";
   const secret = env.GOOGLE_CLIENT_SECRET || "";
   return { id, secret, enabled: !!(id && secret) };
 }
 
+/** @param {GoogleConfig} cfg @param {string} redirectUri @param {string} state @returns {string} */
 export function googleAuthUrl(cfg, redirectUri, state) {
   const q = new URLSearchParams({
     client_id: cfg.id,
@@ -218,6 +251,11 @@ export function googleAuthUrl(cfg, redirectUri, state) {
   return "https://accounts.google.com/o/oauth2/v2/auth?" + q;
 }
 
+/**
+ * @param {GoogleConfig} cfg @param {string} code @param {string} redirectUri
+ * @param {typeof fetch} [fetchImpl]
+ * @returns {Promise<{ sub: string }>}
+ */
 export async function googleExchange(cfg, code, redirectUri, fetchImpl = globalThis.fetch) {
   const r = await fetchImpl("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -234,6 +272,7 @@ export async function googleExchange(cfg, code, redirectUri, fetchImpl = globalT
   return { sub: payload.sub };
 }
 
+/** @param {unknown} jwt @returns {any} the payload, or null */
 export function decodeJwtPayload(jwt) {
   const parts = String(jwt || "").split(".");
   if (parts.length !== 3) return null;
