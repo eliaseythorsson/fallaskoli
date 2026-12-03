@@ -78,6 +78,7 @@ The full list, with versions, is in `data/licenses.js`, and the app shows it und
 ```
 src/            the app: core/ (pure rules), tasks/ (question builders), ui/, content/
 server/         the optional multi-user server (Node, JSON files on disk)
+lib/            run-time code the server and the build share: version, pwa
 pipeline/       the Python half of the build: BÍN, Greynir, the parse guard
 content/        hand-written sentences, exercises and texts (plain TSV/TXT)
 sources/        inputs the build cannot make: frequency list, LÍNO-2, ÍNO

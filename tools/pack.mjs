@@ -17,7 +17,7 @@ const name = `fallaskoli-v${pkg.version.split(".").slice(0, 2).join(".")}`;
 /* Not node_modules (npm ci fetches those) and not .git. */
 const INCLUDE = [
   "scripts", "requirements", "docker", "mac", "package.json", "package-lock.json",
-  "README.md", "CHANGES.md", "CLAUDE.md", "CONTEXT.md", "docs", "src", "tests", "tools", "server",
+  "README.md", "CHANGES.md", "CLAUDE.md", "CONTEXT.md", "docs", "src", "tests", "tools", "lib", "server",
   "Dockerfile", ".dockerignore", "fly.toml",
   /* the Python half of the build (critique item 79), its two fixed sources
      and the generated data; the hand-written content (item 82) is read by

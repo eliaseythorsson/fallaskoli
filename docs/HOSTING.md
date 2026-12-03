@@ -247,7 +247,7 @@ All optional except the first two. Set them under `[env]` in `fly.toml`.
 | `FALLASKOLI_CALIBRATION` | `0` switches off the anonymous counting of answers and the weekly adjustment of difficulty; `strict` counts only consent given to the notice that describes it (`docs/SERVER.md` §4.3) | on |
 | `FALLASKOLI_SAMPLES` | `0` forbids the sample of wrong answers a teacher can otherwise switch on for their group | allowed |
 | `FALLASKOLI_DATA` | Where the data lives | `/data` in the container |
-| `FALLASKOLI_TRUST_PROXY` | Believe the proxy about the visitor's address | `1` in the container |
+| `FALLASKOLI_TRUST_PROXY` | Believe the proxy about the visitor's address: `fly` (Fly-Client-IP, which Fly's edge sets), `1` (one proxy such as Caddy or nginx: the last X-Forwarded-For entry). Unset, the headers are ignored | `fly` in fly.toml; unset in the container |
 | `FALLASKOLI_UID` | The user the server becomes after starting | `1000` in the container |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google login. Use `fly secrets set`, not `[env]`. Not recommended for children — see `docs/PRIVACY.md` §4 | off |
 | `ANTHROPIC_API_KEY` | Claude reads explanations in a pupil's own words, for pupils the administrator switches on one by one (#37). A secret: `fly secrets set ANTHROPIC_API_KEY=…`, never in `[env]` or a file. **Read `docs/PRIVACY.md` §1h first** (zero data retention, the notice, the processor) | off |

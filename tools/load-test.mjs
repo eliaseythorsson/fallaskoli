@@ -65,7 +65,7 @@ import { hashPassword, newId } from "../server/auth.mjs";
 import { cleanState } from "../server/guard.mjs";
 import { TASKS } from "../src/js/tasks/index.js";
 import { blankState } from "../src/js/core/state.js";
-import { VERSION } from "./version.mjs";
+import { VERSION } from "../lib/version.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 

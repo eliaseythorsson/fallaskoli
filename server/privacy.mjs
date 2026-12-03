@@ -20,6 +20,7 @@
  */
 
 import { ASSIGN } from "../src/js/core/assignment.js";
+import { esc } from "../src/js/core/html.js";
 import { SAMPLE } from "../src/js/core/classifiercheck.js";
 import { TEAM } from "../src/js/core/teamduel.js";
 import { LIVE } from "../src/js/core/live.js";
@@ -61,8 +62,6 @@ export function privacyConfig(env = process.env) {
   };
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* The version of the notice. v6.12 shipped "2026-11-11"; v6.13 changes it
    ONCE, to "2026-11-16", for everything v6.13 adds that a family must be told

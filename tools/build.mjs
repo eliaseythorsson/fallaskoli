@@ -9,8 +9,8 @@ import { build } from "esbuild";
 import { readFile, writeFile, stat, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { htmlPath, VERSION } from "./version.mjs";
-import { pwaFiles } from "./pwa.mjs";
+import { htmlPath, VERSION } from "../lib/version.mjs";
+import { pwaFiles } from "../lib/pwa.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const p = (...x) => path.join(root, ...x);
@@ -84,7 +84,7 @@ console.log(`built ${path.relative(root, OUT)} — ${(size / 1024).toFixed(0)} K
 /* ---------- dist/web/: the same program, installable (item 54) ----------
    The HTML above stays the one file that opens by a double click. Beside it,
    a folder for a web host: the same bytes as index.html, with the manifest,
-   the icons and the service worker (tools/pwa.mjs, src/sw.js). Put the
+   the icons and the service worker (lib/pwa.mjs, src/sw.js). Put the
    folder's contents anywhere on the web and the program can be installed and
    opened offline. Written only for the normal build, not for a build to a
    path of one's own (`node tools/build.mjs some/where.html`). */

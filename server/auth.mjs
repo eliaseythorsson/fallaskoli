@@ -93,17 +93,39 @@ export const makeInviteCode = () =>
 /* Whoever is on the other end of the connection. Behind a proxy (Fly, Caddy)
    the socket's address is the proxy's, the same for everybody — which turned
    the per-address login limit into a per-username one: eight wrong guesses
-   from anywhere locked a child out for a quarter of an hour. The forwarding
-   headers are believed ONLY when FALLASKOLI_TRUST_PROXY=1, because on a
-   server reached directly anybody can type them. */
+   from anywhere locked a child out for a quarter of an hour. So the proxy's
+   word is taken, but only where the administrator has said there is one,
+   because on a server reached directly anybody can type these headers:
+
+     FALLASKOLI_TRUST_PROXY unset or "0"  the socket's address; headers ignored.
+     FALLASKOLI_TRUST_PROXY=1             one proxy in front (Caddy, nginx):
+                                          the LAST X-Forwarded-For entry, the
+                                          one that proxy added. Earlier entries
+                                          are whatever the visitor sent.
+                                          Fly-Client-IP is ignored: Caddy passes
+                                          it through untouched from the visitor.
+     FALLASKOLI_TRUST_PROXY=fly           Fly.io's edge (fly.toml): Fly-Client-IP,
+                                          which the edge sets itself, and no
+                                          other header; the socket if it is
+                                          absent (a request from inside Fly). */
 export function clientIp(req, env = process.env) {
-  if (env.FALLASKOLI_TRUST_PROXY === "1") {
+  const mode = String(env.FALLASKOLI_TRUST_PROXY || "").trim().toLowerCase();
+  if (mode === "fly") {
     const fly = String(req.headers["fly-client-ip"] || "").trim();
     if (fly) return fly;
-    const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  }
+  if (mode === "1") {
+    const xff = lastForwardedFor(req.headers["x-forwarded-for"]);
     if (xff) return xff;
   }
   return req.socket?.remoteAddress || "";
+}
+
+/* The last address in X-Forwarded-For. Node joins repeated headers with ", ",
+   so a second header line the visitor sent is earlier in the list, not later. */
+function lastForwardedFor(header) {
+  const parts = String(header || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "";
 }
 
 export const SESSION_DAYS = 30;

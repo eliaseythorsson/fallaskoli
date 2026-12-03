@@ -12,7 +12,7 @@ import puppeteer from "puppeteer-core";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { htmlPath } from "./version.mjs";
+import { htmlPath } from "../lib/version.mjs";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import http from "node:http";
@@ -1451,7 +1451,10 @@ async function closeWindows(page) {
   await up(port);
   ok(await waitServerXp(xp0 + 12, 40000), "after the server came back an answer was missing: " + await serverXp());
   ok(!(await S.page.$("#savebar")), "the quiet line is there after the server came back");
-  ok(await S.page.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith("fallaskoli.unsaved."))),
+  /* The store holds the new state a moment before the page has its answer
+     and clears the copy: give the page that moment (seen once, #180). */
+  ok(await S.page.waitForFunction(() => !Object.keys(localStorage).some((k) => k.startsWith("fallaskoli.unsaved.")),
+    { timeout: 10000 }).then(() => true, () => false),
     "the unsaved copy stayed after the server confirmed it");
 
   /* …and the tab is closed during the outage, then opened after it. */

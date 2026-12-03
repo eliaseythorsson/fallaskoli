@@ -6,7 +6,7 @@ The detail behind the README's *Quick start* and *Building*: the three ways the 
 
 The app is one HTML file, `dist/fallaskoli-v<version>.html` (built by `./scripts/build.sh`; not
 committed — every release is a git tag and its file is attached to the release).
-The version is in `package.json` and nowhere else: `tools/version.mjs` reads it
+The version is in `package.json` and nowhere else: `lib/version.mjs` reads it
 for every tool that needs the file name, and the documents deliberately name no
 version or test count, which would only go stale. It works three ways, with
 nothing configured — the program looks at where it was loaded from:
@@ -36,7 +36,7 @@ logged in as all of them at once.
 **Installing it (v6.14).** Served over http(s), the program can sit on the
 home screen of a phone or a Chromebook and opens without a network. The build
 writes `dist/web/` for this: the same program as `index.html`, with a manifest,
-icons (the board's tally mark in chalk, drawn by `tools/pwa.mjs`) and a service
+icons (the board's tally mark in chalk, drawn by `lib/pwa.mjs`) and a service
 worker (`src/sw.js`). Put that folder's contents on any web host;
 `server/server.mjs` serves the same files by itself. The worker caches the
 program and nothing else — never an answer from the server — and when a new

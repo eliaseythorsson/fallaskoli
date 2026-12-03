@@ -4,12 +4,13 @@
 import { term, RESOURCES, glossify } from "../core/glossary.js";
 import { presentable } from "../core/definitions.js";
 import { lessonForTerm, lessonById } from "../core/lessons.js";
+import { esc } from "../core/html.js";
 
 export const $ = (id) => document.getElementById(id);
 
-export const esc = (s) =>
-  String(s ?? "").replace(/[&<>"]/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* One escape for the app and the server (core/html.js); re-exported here,
+   where every screen has always imported it from. */
+export { esc };
 
 const markdown = (s) =>
   s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<em>$1</em>");

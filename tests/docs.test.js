@@ -3,7 +3,7 @@
 
    README.md named `fallaskoli-v6.11.html` and 505 tests when package.json said
    6.12.0 and the suite had 513. The cure is to state neither: the version is in
-   package.json (tools/version.mjs reads it), the file is
+   package.json (lib/version.mjs reads it), the file is
    `dist/fallaskoli-v<version>.html`, and the test count is whatever
    `node --test` prints. These tests hold the documents to that, and check that
    every file a document names in backticks exists. */

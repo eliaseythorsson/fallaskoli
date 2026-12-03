@@ -40,7 +40,7 @@
 
 import puppeteer from "puppeteer-core";
 import path from "node:path";
-import { htmlPath } from "./version.mjs";
+import { htmlPath } from "../lib/version.mjs";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
