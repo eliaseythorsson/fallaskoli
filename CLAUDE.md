@@ -30,7 +30,7 @@ a working folder — `git worktree add ../fallaskoli-78 -b fix/78-git-setup`.
 
 ```
 npm ci                         # once per clone/worktree
-npm test                       # the quick run: 1,958 tests, about 4 min
+npm test                       # the quick run: 1,967 tests, about 4 min
 npm run typecheck              # tsc over the // @ts-check modules (docs/TYPES.md)
 node tools/build.mjs           # → dist/fallaskoli-v<version>.html
 ```
@@ -38,7 +38,7 @@ node tools/build.mjs           # → dist/fallaskoli-v<version>.html
 `npm test` skips the 57 tests marked `slow()` — sweeps and statistics over
 thousands of questions, each 2 s or more on its own (`tests/slow.js` has the
 rule; mark a new test that takes that long). `npm run test:all` runs every one
-of the 2,015 tests (about 7 min), as CI does on every pull request: run it too
+of the 2,024 tests (about 7 min), as CI does on every pull request: run it too
 when you change what a slow test covers — the question builders, the
 lexicon, the data, the duel or the level curve. While working,
 `node tools/test.mjs tests/x.test.js` runs one file.
