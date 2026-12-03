@@ -1,3 +1,4 @@
+// @ts-check
 /* Administration from the command line.
  *
  * There is an admin page inside the program, but the first account cannot be
@@ -111,6 +112,7 @@ if (cmd === "nyr") {
     const problem = passwordProblem(chosen);
     if (problem) { console.error(problem); process.exit(1); }
   }
+  /** @type {import("./types").Account} */
   const user = {
     id: newId(), username: String(name).toLowerCase(), name: String(name),
     role: admin ? "admin" : "learner", status: "active", group: "default",

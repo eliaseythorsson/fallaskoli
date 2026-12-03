@@ -1,3 +1,4 @@
+// @ts-check
 /* The server's grader: a pupil's answer to a server-graded question, read
  * (issue #48; docs/adr/0002, 0003, 0004).
  *
@@ -61,6 +62,13 @@ const SAY = {
   failed: "Ekki tókst að lesa svarið yfir.",
 };
 
+/**
+ * @param {object} o
+ * @param {Record<string, import("./types").Plug>} [o.plugs]  the readers, by question kind
+ * @param {(userId: string) => Promise<object|null>} o.ceilingFor  the pupil's curriculum ceiling (server.mjs `ceilingFor`)
+ * @param {(user: import("./types").Account) => Promise<string[]>} [o.namesFor]
+ * @param {number} [o.timeoutMs]
+ */
 export function createGrading({ plugs = {}, ceilingFor, namesFor = async () => [], timeoutMs = GRADER.timeoutMs }) {
   const reader = createReader({ plugs, maxChars: GRADER.maxChars, maxQueue: GRADER.maxQueue, timeoutMs });
   const kinds = Object.keys(plugs);

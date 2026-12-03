@@ -1,3 +1,4 @@
+// @ts-check
 /* The pupil's own sentences, read over by GreynirCorrect.
  *
  * What the task is, its limits and topics: src/js/core/writing.js. This file
@@ -61,12 +62,21 @@ import { createLog } from "./log.mjs";
  * `read(text)` → { sentences, findings } | { fault } (server/reader.mjs);
  * `check(text)` is the same throwing: → { sentences, annotations }, or an
  * Error whose `code` is "off", "unavailable", "busy", "timeout" or "failed".
+ * @param {object} [opts]
+ * @param {string} [opts.command]  the Python to run (server/reader-greynir.mjs)
+ * @param {string[]} [opts.args]
+ * @param {number} [opts.timeoutMs]
+ * @param {number} [opts.startMs]
+ * @param {number} [opts.maxQueue]
+ * @param {boolean} [opts.off]
+ * @param {import("./types").Log} [opts.log]
  */
 export function createChecker({
   command, args, timeoutMs = WRITING.timeoutMs, startMs, maxQueue = 4, off = false, log,
 } = {}) {
   const greynir = greynirPlug({ command, args, startMs, off, log });
   const reader = createReader({ plugs: { greynir }, maxChars: WRITING.maxChars, maxQueue, timeoutMs });
+  /** @param {unknown} text @param {{ signal?: AbortSignal }} [opts] */
   const read = (text, { signal } = {}) => reader.read("greynir", text, null, { signal });
   return {
     /** "off" | "idle" | "starting" | "ready" | "failed" */
@@ -79,12 +89,15 @@ export function createChecker({
     async check(text) {
       const out = await read(text);
       if (out.fault) throw fault(out.fault);
-      return { sentences: out.sentences, annotations: out.findings };
+      /* No fault: the plug's answer (tsc narrows on `fault` only with strictNullChecks). */
+      const answer = /** @type {import("./types").PlugAnswer} */ (out);
+      return { sentences: answer.sentences, annotations: answer.findings };
     },
   };
 }
 
-/** The checker as this server's environment configures it. */
+/** The checker as this server's environment configures it.
+    @param {NodeJS.ProcessEnv} [env] @param {import("./types").Log} [log] */
 export function checkerFromEnv(env = process.env, log = undefined) {
   const off = String(env.FALLASKOLI_WRITING || "").toLowerCase() === "off";
   const t = Number(env.FALLASKOLI_WRITING_TIMEOUT_MS);
