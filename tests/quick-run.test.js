@@ -45,6 +45,32 @@ test("npm test is the quick run and npm run test:all the whole suite", () => {
   const { scripts } = JSON.parse(read("package.json"));
   assert.equal(scripts.test, "node tools/test.mjs");
   assert.equal(scripts["test:all"], "node tools/test.mjs --all");
-  const runner = read("tools/test.mjs");
-  assert.match(runner, /if \(all\) delete env\.FALLASKOLI_TESTS; else env\.FALLASKOLI_TESTS = "fast";/);
+});
+
+/* tools/test.mjs itself, on two small files in tests/fixtures/, named from
+   another folder: the slow test is skipped only in the quick run, and a
+   failing test fails the run. */
+function runner(...args) {
+  /* Without NODE_TEST_CONTEXT, which this run sets: with it, the inner
+     node --test reports to this one instead of printing. */
+  const { FALLASKOLI_TESTS: _, NODE_TEST_CONTEXT: __, ...env } = process.env;
+  return spawnSync(process.execPath, [path.join(ROOT, "tools/test.mjs"), ...args],
+    { cwd: path.join(ROOT, "tests"), encoding: "utf8", env, timeout: 120000 });
+}
+
+test("tools/test.mjs: the quick run skips the slow test, --all runs it, a failure fails the run", () => {
+  const quick = runner("fixtures/quick-run-pass.mjs");
+  assert.equal(quick.status, 0, quick.stdout + quick.stderr);
+  assert.match(quick.stdout, /fixture: a slow test.*# slow — npm run test:all/);
+  assert.match(quick.stdout, /ℹ pass 1\b/);
+  assert.match(quick.stdout, /ℹ skipped 1\b/);
+
+  const all = runner("--all", "fixtures/quick-run-pass.mjs");
+  assert.equal(all.status, 0, all.stdout + all.stderr);
+  assert.match(all.stdout, /ℹ pass 2\b/);
+  assert.match(all.stdout, /ℹ skipped 0\b/);
+
+  const bad = runner("fixtures/quick-run-pass.mjs", "fixtures/quick-run-fail.mjs");
+  assert.notEqual(bad.status, 0, "a failing test must fail the run");
+  assert.match(bad.stdout, /ℹ fail 1\b/);
 });

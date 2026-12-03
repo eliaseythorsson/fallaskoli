@@ -13,8 +13,9 @@
    cores, at least 2 — node's own default is one fewer than the cores, which
    on a two-core machine is one file at a time, while many files spend part
    of their time waiting on a server, a child process or the disk). After
-   the run, tools/test-times.mjs lists any test that took 2 s or more
-   without the slow() mark. */
+   a quick run, tools/test-times.mjs lists any test that took 5 s or more
+   without the slow() mark (the rule is 2 s on its own; files side by side
+   on a busy machine take longer). */
 
 import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -28,7 +29,7 @@ const all = args.includes("--all");
 const ci = args.indexOf("--concurrency");
 const concurrency = ci >= 0 ? Number(args[ci + 1]) : Math.max(2, os.availableParallelism());
 const named = args.filter((a, i) => !a.startsWith("--") && !(ci >= 0 && i === ci + 1));
-const files = named.length ? named
+const files = named.length ? named.map((f) => path.resolve(f))
   : readdirSync(path.join(ROOT, "tests")).filter((f) => f.endsWith(".test.js")).sort().map((f) => path.join("tests", f));
 
 const env = { ...process.env };
