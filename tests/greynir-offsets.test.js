@@ -45,13 +45,14 @@ import greynir_worker as w
 class O:
     def __init__(self, **k): self.__dict__.update(k)
 
+sys.stdout.reconfigure(encoding="utf-8")  # as the plug runs it: PYTHONIOENCODING=utf-8
 out = []
 for case in json.load(sys.stdin):
     toks = [O(original=t, txt=t) for t in case["tokens"]]
     notes = [O(start=a, end=b, code="X", text="", detail=None, suggest=None) for a, b in case["marks"]]
     sent = O(tokens=toks, annotations=notes)
     out.append(w.check(lambda text: {"sentences": [sent]}, case["text"])["annotations"])
-sys.stdout.write(json.dumps(out))
+w.say(out)  # the worker's own line writer
 `;
 
 const CASES = [
@@ -61,8 +62,10 @@ const CASES = [
   ["Ég 🎉 vill fá 🐶🐱 svarið.", ["Ég", "🎉", "vill", "fá", "🐶🐱", "svarið", "."], [[0, 2], [5, 5]], ["Ég 🎉 vill", "svarið"]],
   ["Hún fór til 😀læknirs😀 í morgun.", ["Hún", "fór", "til", "😀", "læknirs", "😀", "í", "morgun", "."], [[4, 4], [7, 7]], ["læknirs", "morgun"]],
   ["Mér 𐐀 sá 𝔄lfa. Mér langar.", ["Mér", "𐐀", "sá", "𝔄lfa", ".", "Mér", "langar", "."], [[3, 3], [5, 5]], ["𝔄lfa", "Mér"]],
-  /* A lone surrogate (JSON can carry one) is one unit in JavaScript too. */
+  /* A lone surrogate (JSON can carry one) is one unit in JavaScript too, and
+     the worker can write it back, here inside a quote. */
   ["\ud83dMér langar.", ["\ud83d", "Mér", "langar", "."], [[1, 1]], ["Mér"]],
+  ["Ég sá \ud83dhest\udc00 í gær.", ["Ég", "sá", "\ud83dhest\udc00", "í", "gær", "."], [[2, 2], [4, 4]], ["\ud83dhest\udc00", "gær"]],
 ];
 
 test("worker: start and end are UTF-16 offsets, so text.slice(start, end) is the quote", { skip: !HAVE_PY && "python3 is not installed" }, () => {

@@ -1551,7 +1551,14 @@ async function closeWindows(page) {
     await P.page.click("#wr-check");
     await P.page.waitForSelector(".wrnote mark", { timeout: 90000 })
       .catch(() => ok(false, "item 46: no remark came back from GreynirCorrect"));
-    const mark = await P.page.$eval(".wrnote mark", (e) => e.textContent).catch(() => null);
+    /* The note for "Mér", whichever place it has among the remarks: skip the
+       others (at most ten). */
+    let mark = null;
+    for (let k = 0; k < 10; k++) {
+      mark = await P.page.$eval(".wrnote mark", (e) => e.textContent).catch(() => null);
+      if (mark === "Mér" || !(await P.page.$("#wr-skip"))) break;
+      await P.page.click("#wr-skip");
+    }
     ok(mark === "Mér", `item 46: GreynirCorrect should mark "Mér" (langa takes the accusative): ${mark}`);
     const quote = await P.page.$eval(".wrnote .wrquote", (e) => e.textContent).catch(() => null);
     ok(quote === "Mér langar að fara í sund.", `#171: the remark is shown in the wrong sentence: ${quote}`);

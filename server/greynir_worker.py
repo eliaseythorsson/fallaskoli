@@ -265,7 +265,11 @@ def versions():
 
 
 def say(obj):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    """One JSON line on stdout. ASCII only: a lone surrogate (JSON can carry
+    one in, and a quote can carry it back) cannot be encoded as UTF-8, but as
+    an escape it reaches Node as the same lone unit, so text.slice(start,
+    end) === quote still holds (#171)."""
+    sys.stdout.write(json.dumps(obj, ensure_ascii=True) + "\n")
     sys.stdout.flush()
 
 
