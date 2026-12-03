@@ -1306,6 +1306,191 @@ for (const vp of [SMALL, SIDE]) {
   await ctx.close();
 }
 
+/* ============ 7. one pointer per feature, when it becomes relevant (#153) ===== */
+
+/* A pupil whose intro is done (or skipped), with some progress: the state
+   such a pupil has some days after the first run. */
+const TODAY_KEY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+const laterPupil = ({ st = "done", pattern = false } = {}) => ({
+  v: 11, xp: 420, totalAnswers: 40, totalCorrect: 31, bestLevel: 3,
+  skills: { nafnord: { xp: 300, c: 25, w: 6, bestRun: 7 }, sagnord: { xp: 120, c: 6, w: 3, bestRun: 3 } },
+  days: { "2026-10-01": { a: 40, c: 31, xp: 420, ms: 900000, nw: 12, sk: { nafnord: 31, sagnord: 9 } } },
+  difficulty: { nafnord: { d: 3, r: 0, h: "110111", at: 1790000000000, src: "play" } },
+  lastActive: "2026-10-01",
+  tour: { st, at: Date.now() - 3 * 86400000, d: "2026-10-01", placed: 1, year: 8, ...(st === "done" ? { after: 2 } : {}) },
+  ...(pattern ? { diag: { thf_thgf: { n: 12, w: 6, h: "010101010101", last: TODAY_KEY, ex: [] } } } : {}),
+});
+const PATTERN = (today) => ({ n: 12, w: 6, h: "010101010101", last: today, ex: [] });
+
+/** The badge windows a pupil meets on opening the page, closed as a pupil
+    would — and while one is open, no pointer is on the screen. */
+async function closeBadges(page, W) {
+  for (let k = 0; k < 20 && await page.$("#badgeok"); k++) {
+    ok(await page.$("#tour") === null, `${W}: a pointer is on the screen with a badge window`);
+    await click(page, "#badgeok");
+    await sleep(150);
+  }
+}
+
+/** A pointer at a feature: round its element, in its view, the board inside
+    the window, a dialog, the intro active (no new version is loaded under
+    it), and written in the record at once. */
+async function featurePointerOK(page, vp, id, sel, view) {
+  const W = `[${vp.name}] pointer "${id}"`;
+  await waitStep(page, id);
+  await sleep(350);
+  const m = await page.evaluate((sel, view) => {
+    const t = document.querySelector(sel);
+    const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const ring = document.querySelector("#tour .tourring"), tip = document.querySelector("#tour .tourtip");
+    return {
+      T: t && rect(t), R: ring && rect(ring), P: tip && rect(tip),
+      vw: document.documentElement.clientWidth, vh: window.innerHeight,
+      viewOpen: !document.getElementById("view-" + view).hidden,
+      title: document.querySelector("#tour h2")?.textContent || "",
+      scrim: !!document.querySelector(".scrim"), active: window.FALLASKOLI.tour.active(),
+      skip: !!document.querySelector("#tour [data-skip]"),
+      run: !!window.FALLASKOLI.run, cur: !!window.FALLASKOLI.cur,
+      rec: window.FALLASKOLI.S.tour,
+    };
+  }, sel, view);
+  ok(m.T && m.T.w > 0 && m.T.h > 0, `${W}: its element (${sel}) is not on the page`);
+  if (!m.T || !m.R || !m.P) return m;
+  ok(m.viewOpen, `${W}: ${view} is not open`);
+  ok(m.title === TEXT.steps[id].title, `${W}: titled "${m.title}"`);
+  const cut = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  ok(Math.abs(m.R.l - m.T.l) <= 10 && Math.abs(m.R.r - m.T.r) <= 10
+    && Math.abs(m.R.t - cut(m.T.t, 0, m.vh)) <= 10 && Math.abs(m.R.b - cut(m.T.b, 0, m.vh)) <= 10,
+    `${W}: the ring is not round its element (ring ${JSON.stringify(m.R)}, element ${JSON.stringify(m.T)})`);
+  ok(m.P.l >= 0 && m.P.r <= m.vw && m.P.t >= 0 && m.P.b <= m.vh, `${W}: its board is outside the window (${JSON.stringify(m.P)})`);
+  ok(m.active && !m.scrim && m.skip && !m.run && !m.cur, `${W}: not the intro's, over a window or a question, or no "Sleppa kynningunni": ${JSON.stringify(m)}`);
+  ok((m.rec.pointers || []).includes(id), `${W}: not written in the record when shown: ${JSON.stringify(m.rec)}`);
+  await dialogOK(page, W);
+  await noSideways(page, W);
+  await shot(page, vp, `11-pointer-${id}`);
+  return m;
+}
+
+/* 7a. Villurnar mínar: not while a session runs, nor over its summary; at the
+   picker once the first error pattern is there; once. */
+for (const vp of [PHONE, DESK]) {
+  const W = `[${vp.name}] Villurnar mínar`;
+  const { ctx, page } = await pupil(vp, { state: laterPupil() });
+  try {
+    await closeBadges(page, W);
+    await sleep(600);
+    ok(await page.$("#tour") === null, `${W}: a pointer with nothing to point at`);
+    /* The first error pattern comes in the middle of a session. */
+    await page.evaluate(() => window.FALLASKOLI.startRun("nafnord", 2));
+    await page.evaluate((p) => { const A = window.FALLASKOLI; A.S.diag = { ...(A.S.diag || {}), thf_thgf: p }; A.tour.atRest(); }, PATTERN(TODAY_KEY));
+    await sleep(500);
+    ok(await page.$("#tour") === null, `${W}: a pointer over a question`);
+    if (await finishSession(page, W)) {
+      await closeBadges(page, W);
+      await sleep(500);
+      ok(await page.$("#tour") === null, `${W}: a pointer over the summary`);
+    }
+    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.next(); });
+    await featurePointerOK(page, vp, "mine", "#task .runpick .topic.mine", "practice");
+    await click(page, "#tour-next");
+    await sleep(250);
+    const a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour, active: window.FALLASKOLI.tour.active(),
+      picker: !!document.querySelector("#task .runpick"), practice: !document.getElementById("view-practice").hidden }));
+    ok(await tourGone(page) && !a.active && a.picker && a.practice, `${W}: "${TEXT.ok}" did not put it away: ${JSON.stringify(a)}`);
+    ok(JSON.stringify(a.rec.pointers) === '["mine"]' && a.rec.st === "done" && a.rec.after === 2, `${W}: the record: ${JSON.stringify(a.rec)}`);
+    await page.evaluate(() => window.FALLASKOLI.save(true));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await closeBadges(page, W);
+    await sleep(800);
+    ok(await page.$("#tour") === null, `${W}: came again after a reload`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* 7b. Orðakort: at the first card, before it, at Merki og framvinda; the card
+   comes when it is put away; and the next time the card comes alone. */
+{
+  const vp = DESK;
+  const W = `[${vp.name}] Orðakort`;
+  const { ctx, page } = await pupil(vp, { state: laterPupil() });
+  try {
+    await closeBadges(page, W);
+    await sleep(500);
+    ok(await page.evaluate(() => !!window.FALLASKOLI.cardDue()), `${W}: no card is due, so this tests nothing`);
+    ok(await page.$("#tour") === null, `${W}: a pointer before the card is about to open`);
+    await click(page, "#todaystart");
+    await featurePointerOK(page, vp, "words", 'nav.tabs button[data-view="progress"]', "practice");
+    ok(await page.$(".okort") === null, `${W}: the card is open under the pointer`);
+    ok(TEXT.next === await page.$eval("#tour-next", (e) => e.textContent), `${W}: the button does not say the card comes next`);
+    await click(page, "#tour-next");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null && await tourGone(page), `${W}: the card did not come after the pointer`);
+    ok(JSON.stringify((await tourRec(page)).pointers) === '["words"]', `${W}: the record: ${JSON.stringify(await tourRec(page))}`);
+    await page.evaluate(() => window.FALLASKOLI.save(true));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await closeBadges(page, W);
+    await click(page, "#todaystart");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null && await page.$("#tour") === null, `${W}: the next card did not come alone`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* 7c. A pupil who skipped the intro: no pointer, at any trigger. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] the intro skipped`;
+  const { ctx, page } = await pupil(vp, { state: laterPupil({ st: "skipped", pattern: true }) });
+  try {
+    await closeBadges(page, W);
+    await sleep(800);
+    ok(await page.$("#task .runpick .topic.mine") !== null, `${W}: no Villurnar mínar, so this tests nothing`);
+    ok(await page.$("#tour") === null, `${W}: a pointer at Villurnar mínar`);
+    await click(page, "#todaystart");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null && await page.$("#tour") === null, `${W}: a pointer before the Orðakort`);
+    ok(!("pointers" in (await tourRec(page))), `${W}: the record: ${JSON.stringify(await tourRec(page))}`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* 7d. Escape puts one away; "Sleppa kynningunni" all of them — and what
+   waited for the pointer (the card) still comes. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] leaving a pointer`;
+  const { ctx, page } = await pupil(vp, { state: laterPupil({ pattern: true }) });
+  try {
+    await closeBadges(page, W);
+    await waitStep(page, "mine");
+    await sleep(300);
+    await page.keyboard.press("Escape");
+    await sleep(250);
+    ok(await tourGone(page), `${W}: Escape did not put it away`);
+    ok(JSON.stringify((await tourRec(page)).pointers) === '["mine"]', `${W}: Escape: ${JSON.stringify(await tourRec(page))}`);
+    await click(page, "#todaystart");
+    await waitStep(page, "words");
+    await sleep(300);
+    await click(page, "#tour [data-skip]");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null && await tourGone(page), `${W}: the card did not come after "Sleppa kynningunni"`);
+    const rec = await tourRec(page);
+    ok(JSON.stringify(rec.pointers) === JSON.stringify(["mine", "duel", "words", "endless", "writing"]) && rec.st === "done",
+      `${W}: "Sleppa kynningunni" did not end all of them: ${JSON.stringify(rec)}`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
 /* ============ 6. on a server ==================================================== */
 /* The same file served by server/server.mjs, behind a login: the first run
    meets a new pupil's account and not a teacher's; what it wrote is stored
@@ -1316,11 +1501,11 @@ for (const vp of [SMALL, SIDE]) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-tour-"));
   const app = createApp({ dataDir: dir, htmlFile: HTML, secureCookies: false, env: {} });
   await app.store.init();
-  const mkUser = async (username, role) => {
+  const mkUser = async (username, role, board = false) => {
     const { salt, hash } = await hashPassword("lykilordid-mitt");
     await app.store.updateUsers((users) => {
       users.push({ id: newId(), username, name: username, role, status: "active", salt, hash,
-        group: "default", share: { board: false, minutes: false },
+        group: "default", share: { board, minutes: false },
         consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } });
       return users;
     });
@@ -1329,6 +1514,9 @@ for (const vp of [SMALL, SIDE]) {
   await mkUser("nyr2", "learner");
   await mkUser("nyr3", "learner");
   await mkUser("nyr4", "learner");
+  await mkUser("einvigi1", "learner", true);
+  await mkUser("einvigi2", "learner", true);
+  await mkUser("ritun1", "learner");
   await mkUser("kennari", "teacher");
   await new Promise((r) => app.server.listen(0, r));
   const BASE = "http://127.0.0.1:" + app.server.address().port;
@@ -1440,6 +1628,67 @@ for (const vp of [SMALL, SIDE]) {
       await sleep(500);
       ok((await tourRec(X.page))?.after === 2, `${W}: the third device does not know they were shown: ${JSON.stringify(await tourRec(X.page))}`);
       await X.ctx.close();
+    }
+
+    /* #153: Einvígi, once there is somebody to challenge — on one device,
+       and so on none other; Ritun vikunnar, once the teacher switches the
+       check on for the group. */
+    {
+      const ready153 = async (D) => {
+        await D.page.evaluate((rec) => { const A = window.FALLASKOLI; A.S.tour = rec; A.save(true); },
+          { st: "done", at: Date.now() - 86400000, d: "2026-10-01", placed: 0, year: null, after: 2 });
+        await sleep(600);
+        await D.page.reload({ waitUntil: "domcontentloaded" });
+        await ready(D.page);
+      };
+      /* The other side is on the board (share.board, set when the user was made). */
+      const O = await device("einvigi2");
+      await ready153(O);
+      await O.ctx.close();
+      const D = await device("einvigi1", PHONE);
+      await ready153(D);
+      await D.page.waitForFunction(() => document.getElementById("tour")?.dataset.step === "duel" || document.querySelector("#badgeok"), { timeout: 10000 }).catch(() => {});
+      await closeBadges(D.page, "[server] Einvígi");
+      await featurePointerOK(D.page, PHONE, "duel", "#duelroom .duelform", "class");
+      await click(D.page, "#tour-next");
+      await sleep(250);
+      ok(await tourGone(D.page) && await D.page.evaluate(() => !document.getElementById("view-practice").hidden),
+        "[server] Einvígi: put away, the pupil is not back on Æfa");
+      await D.page.evaluate(() => window.FALLASKOLI.save(true));
+      await sleep(600);
+      await D.ctx.close();
+      const D2 = await device("einvigi1");
+      await sleep(1500);
+      await closeBadges(D2.page, "[server] Einvígi, another device");
+      await sleep(800);
+      ok(await D2.page.$("#tour") === null, "[server] Einvígi: the pointer came again on another device");
+      ok(((await tourRec(D2.page))?.pointers || []).includes("duel"), `[server] Einvígi: the server did not keep it: ${JSON.stringify(await tourRec(D2.page))}`);
+      await D2.ctx.close();
+
+      const R = await device("ritun1", PHONE);
+      await ready153(R);
+      await closeBadges(R.page, "[server] Ritun vikunnar, off");
+      await sleep(1000);
+      ok(await R.page.$("#tour") === null, "[server] Ritun vikunnar: a pointer while the check is off");
+      await R.ctx.close();
+      await app.store.updateGroups((g) => {
+        g.default = { ...(g.default || { name: "default" }), writing: { check: true, keep: false } };
+        return g;
+      });
+      const R2 = await device("ritun1", PHONE);
+      await R2.page.waitForFunction(() => document.getElementById("tour")?.dataset.step === "writing" || document.querySelector("#badgeok"), { timeout: 10000 }).catch(() => {});
+      await closeBadges(R2.page, "[server] Ritun vikunnar");
+      await featurePointerOK(R2.page, PHONE, "writing", "#task .runpick .writebox", "practice");
+      await click(R2.page, "#tour-next");
+      await sleep(250);
+      ok(await tourGone(R2.page), "[server] Ritun vikunnar: not put away");
+      await R2.page.reload({ waitUntil: "domcontentloaded" });
+      await ready(R2.page);
+      await closeBadges(R2.page, "[server] Ritun vikunnar, again");
+      await sleep(1200);
+      ok(await R2.page.$("#tour") === null, "[server] Ritun vikunnar: came again after a reload");
+      await R2.ctx.close();
+      await app.store.updateGroups((g) => { g.default = { ...g.default, writing: { check: false, keep: false } }; return g; });
     }
 
     /* A teacher is not a pupil to be placed. */

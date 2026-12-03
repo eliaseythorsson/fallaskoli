@@ -39,7 +39,12 @@
         are marked) and one line saying what and why, Merki og framvinda
         with what was won, and a card: Lota dagsins waits for tomorrow.
 
-   Every pointer and card has "Sleppa kynningunni", and Escape does the same.
+     7. Later, on whatever day: one pointer per feature the first time it
+        is relevant — Villurnar mínar, Einvígi, Orðakort, Ritun vikunnar
+        (and Endalaus lota once it exists, #147) — see section 7 (#153).
+
+   Every pointer and card has "Sleppa kynningunni", and Escape does the same
+   (on a pointer of section 7, Escape puts that one away).
    Done or skipped, it never opens by itself again (`S.tour`; written "done"
    when the pupil starts that Lota dagsins, so a reload in it does not start
    over); skipped on the first question, the session goes on without it.
@@ -70,6 +75,7 @@ import {
   placementTypes, startPlacement, placementQuestion, placementAnswer, placementDrop,
   placementResult, applyPlacement, suggestYear, shouldOfferTour, noteTour,
   TOUR_STEPS, QUESTION_STEPS, MIN_ANSWERS, shownBand, AFTER_STEPS, afterDue, noteAfterShown,
+  POINTERS, pointerDue, notePointer, notePointersSkipped,
 } from "../core/placement.js";
 
 /* The builders' random source, as in control/rng.js: looked up at each call, so the
@@ -219,7 +225,28 @@ export const TEXT = {
       body: "Á morgun er ný Lota dagsins tilbúin, valin eftir því hvernig gekk í dag. Ef þú vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.",
       pick: "Velja efni →",
     },
+    /* #153: one pointer per feature, the first time it is relevant
+       (core/placement.js POINTERS; POINTER_TEXTS below). Endalaus lota has
+       none until it exists (#147). */
+    mine: {
+      title: "🎯 Villurnar mínar",
+      body: "Forritið hefur fundið villumynstur hjá þér, villu sem kemur aftur og aftur. Hér getur þú æft einmitt það sem fer úrskeiðis. Spurningar um það koma líka oftar þangað til það lagast.",
+    },
+    duel: {
+      title: "⚔️ Einvígi",
+      body: "Nú getur þú skorað á einhvern í hópnum þínum. Þið fáið jafnmargar spurningar um sama efnið, jafnþungar en ekki þær sömu, og það ykkar sem hefur fleiri rétt vinnur einvígismerki.",
+    },
+    words: {
+      title: "Orðakort",
+      body: "Áður en lotan byrjar kynnist þú nýju orði á Orðakorti, skref fyrir skref. Orðin sem þú ert að læra eru svo undir Merki og framvinda, í Orðasafni: Orðin mín.",
+    },
+    writing: {
+      title: "✍️ Ritun vikunnar",
+      body: "Kennarinn þinn hefur kveikt á yfirlestri. Einu sinni í viku skrifar þú þrjár setningar og getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar textann sjálf(ur).",
+    },
   },
+  pointerEyebrow: "Ábending",
+  ok: "Allt í lagi",
   afterEyebrow: "Eftir fyrstu lotuna",
   eyebrow: "Kynning",
   firstQuestion: "Fyrsta spurningin",
@@ -240,6 +267,12 @@ export const TEXT = {
     until a feature that opens at a level exists — #147 adds Endalaus lota
     here ("Endalaus lota … opnast á stigi 4", below level 4). */
 export const WON_MORE = [];
+
+/** The pointers after the intro that exist (#153): every one of
+    core/placement.js POINTERS but Endalaus lota's, which #147 adds here —
+    with its text in TEXT.steps.endless and its trigger in `pointerAt`
+    (when the pupil reaches level 4). */
+export const POINTER_TEXTS = POINTERS.filter((id) => id !== "endless");
 
 /* ---------- where each pointer points -------------------------------------------
 
@@ -358,6 +391,9 @@ export function createTour(app) {
     /* #152: what the steps after the first Lota dagsins say (`whatChanged`),
        and which of them is on the screen. */
     after: null, ai: 0,
+    /* #153: the pointer on the screen: its id, the view to go back to, and
+       what waits for it (the Orðakort and the session after it). */
+    pointer: null,
     root: null, cleanup: null,
   });
   let T = fresh();
@@ -383,7 +419,12 @@ export function createTour(app) {
       /* A sheet of the app's own on top (there is none while a card is up,
          but be sure): it has the keyboard. */
       if (document.querySelector(".scrim")) return;
-      if (e.key === "Escape") { e.preventDefault(); end("skipped"); return; }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        /* #153: Escape puts one pointer away; "Sleppa kynningunni" all of them. */
+        if (T.phase === "pointer") closePointer(); else end("skipped");
+        return;
+      }
       if (e.key !== "Tab") return;
       const stops = [...root.querySelectorAll("button:not([disabled])")].filter(visible);
       if (!stops.length) return;
@@ -927,6 +968,8 @@ export function createTour(app) {
   /** control/session.js `startRun` (and `startQuestion`): a Lota dagsins
       begins. If the steps after it are owed, note where every ring stands. */
   function runStarted(r) {
+    /* #153: a session the pupil began: pointers may come again after it. */
+    if (r && !T.phase) quiet = false;
     if (!r || r.topic !== TODAY.id || !afterDue(app.S)) return;
     if (before && before.startedAt === r.startedAt) return;
     try { before = { startedAt: r.startedAt, levels: ringLevels() }; } catch { before = null; }
@@ -976,6 +1019,7 @@ export function createTour(app) {
         return;
       }
       setBadgeGate(hold);
+      quiet = true;
       drawAfter(0);
     });
     return true;
@@ -1063,6 +1107,155 @@ export function createTour(app) {
     focusFirst(root);
   }
 
+  /* ---- 7. one pointer per feature, when it becomes relevant (#153) ----
+
+     The intro goes on past its first day: each feature in core/placement.js
+     POINTERS gets one pointer, the first time it is relevant to the pupil —
+     shown once, written in `S.tour.pointers` at once (so it is shown on no
+     other device either), and never to a pupil who skipped the intro.
+
+       mine     Villurnar mínar is in the picker: the first error pattern
+       duel     there is somebody in the group to challenge (GET /duels says
+                the pupil is on the board, not held for review, and names
+                somebody): the duel room in Skólastofan
+       words    the first Orðakort is about to open (`beforeCard`): a pointer
+                at Merki og framvinda, where Orðin mín is, and then the card
+       endless  Endalaus lota (#147): nothing until it exists
+       writing  the teacher has switched the check of Ritun vikunnar on for
+                the group (GET /writing): the offer in the picker
+
+     All but `words` are looked for at rest (`atRest`): the picker on the Æfa
+     tab, nothing running, no window open or waiting (badges included), and
+     the page in sight; one at a time, and none in the visit the intro's own
+     steps were shown in until a session has begun since — the pupil has
+     just read a dozen of them. While one is up, badge windows wait for it
+     and `active()` is true, so a new version is not loaded under it. */
+
+  /* Shown in this visit, and no session begun since. */
+  let quiet = false;
+  /* GET /writing: asked once a visit, for a pupil still owed its pointer. */
+  let writingAsked = false;
+  let restTimer = null;
+
+  /** Who duels are open to: GET /duels said so. */
+  const duelsOpen = () => {
+    const info = app.duelInfo;
+    return !!(app.server && info && info.shown && !info.review && (info.canChallenge || []).length);
+  };
+
+  /** Where each pointer looked for at rest points, and when it is due. */
+  const pointerAt = {
+    mine: {
+      view: "practice",
+      target: () => document.querySelector("#task .runpick .topic.mine"),
+      due: () => true,
+    },
+    duel: {
+      view: "class",
+      target: () => document.querySelector("#duelroom .duelform"),
+      due: duelsOpen,
+    },
+    writing: {
+      view: "practice",
+      target: () => document.querySelector("#task .runpick .writebox"),
+      due: () => app.writingCheck === true,
+    },
+  };
+
+  const learner = () => !(app.profile && app.profile.role && app.profile.role !== "learner");
+  const noTour = () => typeof window !== "undefined" && !!window.FALLASKOLI_NO_TOUR;
+  const anyDue = () => POINTERS.some((id) => pointerDue(app.S, id));
+
+  /** Nothing going on, nothing open: a pointer may be shown. */
+  function calm() {
+    heal();
+    return !T.phase && !noTour() && learner() && document.visibilityState !== "hidden"
+      && !app.run && !app.drill && !app.duelRun && !app.liveRun && !app.streak && !app.cardOpen
+      && !document.querySelector(".scrim, [role=dialog], #tour");
+  }
+
+  /** ui/session.js `renderPicker`, and the server's answers about duels and
+      Ritun: the board may be at rest. Looked at once the moment has passed
+      and any badge window is closed. */
+  function atRest() {
+    if (restTimer || quiet || noTour() || !anyDue()) return;
+    restTimer = setTimeout(() => {
+      restTimer = null;
+      whenBadgesDone(() => setTimeout(tryPointer, 0));
+    }, 0);
+  }
+
+  function tryPointer() {
+    if (quiet || !calm() || app.runDone || app.writing) return;
+    const view = $("view-practice");
+    if (!view || view.hidden || !document.querySelector("#task .runpick")) return;
+    /* Ritun: is the check on for the group? Asked once a visit. */
+    if (!writingAsked && app.server && app.server.writingStatus && pointerDue(app.S, "writing")) {
+      writingAsked = true;
+      app.server.writingStatus()
+        .then((st) => { app.writingCheck = !!(st && st.check); if (app.writingCheck) atRest(); })
+        .catch(() => {});
+    }
+    for (const id of POINTERS) {
+      const P = pointerAt[id];
+      if (!P || !pointerDue(app.S, id) || !P.due()) continue;
+      if (P.view !== "practice") app.openView(P.view);
+      if (!visible(P.target())) {
+        if (P.view !== "practice") app.openView("practice");
+        continue;
+      }
+      return showPointer(id, P.target, { back: P.view !== "practice" ? "practice" : null });
+    }
+  }
+
+  /** control/session.js `withCard`: an Orðakort is about to open. The first
+      time, a pointer comes first, at Merki og framvinda (where Orðin mín
+      is), and `go` opens the card when it is put away. True if it did. */
+  function beforeCard(go) {
+    if (!pointerDue(app.S, "words") || !calm()) return false;
+    const tab = () => tabButton("progress");
+    if (!visible(tab())) return false;
+    showPointer("words", tab, { then: go, next: TEXT.next });
+    return true;
+  }
+
+  function showPointer(id, target, { back = null, then = null, next = TEXT.ok } = {}) {
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    T.phase = "pointer";
+    T.pointer = { id, back, then };
+    notePointer(app.S, id);
+    app.save(true);
+    setBadgeGate(hold);
+    drawPointer({
+      id, W: TEXT.steps[id], target, eyebrow: TEXT.pointerEyebrow, count: "",
+      next, onNext: () => closePointer(),
+    });
+    T.phase = "pointer";
+  }
+
+  /** The pointer is put away (its button, Escape, or "Sleppa kynningunni" —
+      `skip`: none of the others comes either). Back to where the pupil was,
+      the badges that waited, and what waited for it. */
+  function closePointer({ skip = false } = {}) {
+    if (T.phase !== "pointer") return;
+    const was = T;
+    unmount();
+    setBadgeGate(null);
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    if (skip && notePointersSkipped(app.S)) app.save(true);
+    const p = was.pointer || {};
+    if (p.back) app.openView(p.back);
+    if (was.held.length) {
+      const { show, quiet: q } = badgeWindows(was.held, app.badgeStats);
+      if (show.length) queueBadges(show, p.then || focusQuestion, q);
+      else if (p.then) p.then(); else focusQuestion();
+      return;
+    }
+    if (p.then) p.then(); else focusQuestion();
+  }
+
   /* ---- the badges that wait ---- */
 
   /* The round's session can be taken away from under the tour — "Núllstilla
@@ -1073,7 +1266,9 @@ export function createTour(app) {
     const gone = T.phase === "placing" ? !(app.run && app.run.placement)
       : IN_SESSION.includes(T.phase) ? !sameRun(app.run)
       /* …and the summary the steps after it go on from (a session begun). */
-      : AFTER.includes(T.phase) ? !!app.run : false;
+      : AFTER.includes(T.phase) ? !!app.run
+      /* …and a pointer (#153) is not over a session or a round of any kind. */
+      : T.phase === "pointer" ? !!(app.run || app.duelRun || app.liveRun || app.drill) : false;
     if (!gone) return;
     unmount();
     setBadgeGate(null);
@@ -1098,6 +1293,7 @@ export function createTour(app) {
    */
   function end(how, { keep = false } = {}) {
     if (!T.phase) return;
+    if (T.phase === "pointer") return closePointer({ skip: how === "skipped" });
     const was = T;
     if (how !== "closed" && was.pendingYear) was.pendingYear();
     const step = was.phase === "steps" ? STEPS[was.steps[was.step]] : null;
@@ -1113,6 +1309,9 @@ export function createTour(app) {
     else if (how !== "closed" && !(was.replay && how === "skipped"))
       noteTour(S, how, { day: todayKey(), year: was.replay ? undefined : was.year });
     if (!was.after && how === "skipped") noteAfterShown(S);
+    /* #153: a replay left with "Sleppa kynningunni" ends the pointers too (a
+       first run left so is "skipped", which has none). */
+    if (was.replay && how === "skipped") notePointersSkipped(S);
     setBadgeGate(null);
     T = fresh();
     STEPS = stepsFor(app, T);
@@ -1148,6 +1347,7 @@ export function createTour(app) {
     STEPS = stepsFor(app, T);
     T.replay = replay;
     T.phase = "card";
+    quiet = true;
     setBadgeGate(hold);
     if (!replay) { noteTour(app.S, "open", { day: todayKey() }); app.save(); }
     app.openView("practice");
@@ -1198,5 +1398,6 @@ export function createTour(app) {
       if (b) b.onclick = () => this.replay();
     },
     pick, answered, placementOver, quitPlacement, questionEnded, runOver, runStarted, afterRun,
+    atRest, beforeCard,
   };
 }

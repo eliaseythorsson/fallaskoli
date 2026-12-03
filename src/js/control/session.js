@@ -162,6 +162,9 @@ export function sessionControl() {
       const free = !!word && serverGradingNow(this.S);
       const card = word ? buildCard(this.lex, word, { free }) : null;
       if (!card) { then(); return; }
+      /* #153: the first card has a pointer first (ui/tour.js `beforeCard`);
+         when it is put away, this runs again and opens the card. */
+      if (this.tour && this.tour.beforeCard && this.tour.beforeCard(() => this.withCard(then))) return;
       this.cardOpen = true;
       openWordCard(card, (done) => {
         this.cardOpen = false;

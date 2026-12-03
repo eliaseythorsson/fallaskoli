@@ -21,7 +21,7 @@ import {
   placementTypes, placementPlan, startPlacement, placementDone, placementQuestion,
   placementAnswer, placementDrop, placementResult, applyPlacement, SKILL_UP_MIN, shownBand,
   YEAR_FROM, yearOfLevel, suggestYear,
-  TOUR_STEPS, QUESTION_STEPS, AFTER_STEPS, afterDue, noteAfterShown, cleanTour, mergeTour, isNewPupil, shouldOfferTour, noteTour, UNLOCKED_BY_THYNGD,
+  TOUR_STEPS, QUESTION_STEPS, AFTER_STEPS, afterDue, noteAfterShown, POINTERS, pointerDue, notePointer, notePointersSkipped, cleanTour, mergeTour, isNewPupil, shouldOfferTour, noteTour, UNLOCKED_BY_THYNGD,
 } from "../src/js/core/placement.js";
 import { MIN, MAX, storedLevel, levelRecord, cleanLevels, levelRanges, bumpDiff } from "../src/js/core/difficulty.js";
 import { blankState, migrate, newSession, effectivePolicy } from "../src/js/core/state.js";
@@ -36,7 +36,7 @@ import { judge, retryAllowed } from "../src/js/core/answer.js";
 import { simulatePlacement, meanLevel } from "../tools/sim/placement.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
-import { TEXT, PLACEMENT_TOPIC, WON_MORE } from "../src/js/ui/tour.js";
+import { TEXT, PLACEMENT_TOPIC, WON_MORE, POINTER_TEXTS } from "../src/js/ui/tour.js";
 import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
@@ -721,6 +721,119 @@ test("the steps after the first Lota dagsins have their words", () => {
   assert.match(A.won.body({ xp: 10, badges: 1, level: 1, rank: "Byrjandi" }), /eitt merki/);
 });
 
+/* ---------- #153: one pointer per feature, when it becomes relevant ---------------- */
+
+test("#153: each pointer is due once, to a pupil whose intro is done, and never again", () => {
+  assert.deepEqual(POINTERS, ["mine", "duel", "words", "endless", "writing"]);
+  const S = blankState();
+  /* Nobody who has not met the intro, or is in the middle of it. */
+  for (const id of POINTERS) assert.equal(pointerDue(S, id), false, id);
+  noteTour(S, "open", { now: T0 });
+  assert.equal(pointerDue(S, "mine"), false);
+  noteTour(S, "done", { now: T0 + 1, after: 1 });
+  for (const id of POINTERS) assert.equal(pointerDue(S, id), true, id);
+  assert.equal(pointerDue(S, "nonsense"), false);
+  /* Shown: never again, and the others are still due. */
+  assert.equal(notePointer(S, "duel"), true);
+  assert.equal(pointerDue(S, "duel"), false);
+  assert.equal(notePointer(S, "duel"), false);
+  assert.equal(pointerDue(S, "mine"), true);
+  notePointer(S, "mine");
+  assert.deepEqual(S.tour.pointers, ["mine", "duel"]);
+  /* A later write of the record keeps them; so do the other fields' writes. */
+  noteTour(S, "done", { now: T0 + 2 });
+  noteAfterShown(S);
+  assert.deepEqual(S.tour.pointers, ["mine", "duel"]);
+  assert.equal(S.tour.after, 2);
+  /* "Sleppa kynningunni" on a pointer: none of them again. */
+  assert.equal(notePointersSkipped(S), true);
+  for (const id of POINTERS) assert.equal(pointerDue(S, id), false, id);
+  assert.deepEqual(S.tour.pointers, POINTERS);
+});
+
+test("#153: a pupil who skipped the intro gets no pointers; one from before it existed none either", () => {
+  const K = blankState();
+  noteTour(K, "open", { now: T0 });
+  noteTour(K, "skipped", { now: T0 + 1 });
+  for (const id of POINTERS) assert.equal(pointerDue(K, id), false, id);
+  assert.equal(notePointer(K, "mine"), false);
+  assert.equal("pointers" in K.tour, false);
+  /* No record at all: a pupil with progress from before the intro. */
+  const old = blankState();
+  old.totalAnswers = 400;
+  for (const id of POINTERS) assert.equal(pointerDue(old, id), false, id);
+  assert.equal(notePointersSkipped(old), false);
+  assert.equal(old.tour, null);
+  /* The intro replayed to its end from Stillingar makes it done: then they come. */
+  noteTour(K, "done", { now: T0 + 2 });
+  assert.equal(pointerDue(K, "words"), true);
+});
+
+test("#153: the list is believed only as known ids, in order, without repeats; the server keeps it", () => {
+  assert.deepEqual(cleanTour({ st: "done", pointers: ["writing", "mine", "mine", "x", 3, null, "<b>"] }).pointers, ["mine", "writing"]);
+  for (const junk of [[], "mine", 7, null, { mine: 1 }, ["nope"]])
+    assert.equal("pointers" in cleanTour({ st: "done", pointers: junk }), false, JSON.stringify(junk));
+  /* A record from before #153 is the same object it always was. */
+  assert.deepEqual(cleanTour({ st: "done", at: T0, d: "2026-11-16", placed: 1, year: 9, after: 2 }),
+    { st: "done", at: T0, d: "2026-11-16", placed: 1, year: 9, after: 2 });
+  const S = blankState();
+  noteTour(S, "done", { now: T0, day: "2026-11-16", after: 2 });
+  notePointer(S, "words");
+  const stored = cleanState(JSON.parse(JSON.stringify(S)), { today: new Date(T0) });
+  assert.deepEqual(stored.tour.pointers, ["words"]);
+  const back = migrate(stored);
+  assert.equal(pointerDue(back, "words"), false);
+  assert.equal(pointerDue(back, "mine"), true);
+});
+
+test("#153: two devices: a pointer shown on either is shown on both, whatever the base", () => {
+  const base = blankState();
+  noteTour(base, "done", { now: T0, day: "2026-11-16", after: 1 });
+  const phone = JSON.parse(JSON.stringify(base)), laptop = JSON.parse(JSON.stringify(base));
+  notePointer(phone, "mine");
+  notePointer(laptop, "writing");
+  noteAfterShown(laptop);
+  for (const [l, r] of [[phone, laptop], [laptop, phone]]) {
+    const m = migrate(mergeStates(base, l, r));
+    assert.deepEqual(m.tour.pointers, ["mine", "writing"]);
+    assert.equal(m.tour.after, 2);
+  }
+  /* No usable base: the base may be the remote copy itself (core/server.js
+     `recoverUnsaved`). Nothing is lost and nothing comes back. */
+  assert.deepEqual(mergeTour(phone.tour, laptop.tour, laptop.tour).pointers, ["mine", "writing"]);
+  assert.deepEqual(mergeTour(laptop.tour, phone.tour, phone.tour).pointers, ["mine", "writing"]);
+  assert.deepEqual(mergeTour(phone.tour, base.tour).pointers, ["mine"]);
+  assert.deepEqual(mergeTour(base.tour, phone.tour).pointers, ["mine"]);
+  /* A copy from before #153 (no list) never takes one away. */
+  const pre = { ...phone.tour }; delete pre.pointers;
+  assert.deepEqual(mergeTour(pre, phone.tour, phone.tour).pointers, ["mine"]);
+  assert.deepEqual(mergeTour(phone.tour, pre, pre).pointers, ["mine"]);
+  /* Skipped on one: none on either. */
+  const skipped = JSON.parse(JSON.stringify(phone));
+  notePointersSkipped(skipped);
+  const m = migrate(mergeStates(base, laptop, skipped));
+  for (const id of POINTERS) assert.equal(pointerDue(m, id), false, id);
+  /* A device that has never met the intro does not erase the list. */
+  const fresh = blankState();
+  assert.deepEqual(migrate(mergeStates(blankState(), fresh, phone)).tour.pointers, ["mine"]);
+});
+
+test("#153: the pointers have their words, short, and none for a feature that does not exist yet", () => {
+  for (const id of POINTER_TEXTS) assert.ok(TEXT.steps[id] && TEXT.steps[id].title && TEXT.steps[id].body, id);
+  /* Endalaus lota (#147) is not here until it exists; its id is kept for it. */
+  assert.deepEqual(POINTER_TEXTS, POINTERS.filter((id) => id !== "endless"));
+  assert.equal(TEXT.steps.endless, undefined);
+  assert.doesNotMatch(allText(TEXT).join(" "), /Endalaus/);
+  for (const id of POINTER_TEXTS) assert.ok(TEXT.steps[id].body.length < 260, id);
+  /* Each is titled as the page names its feature. */
+  assert.match(TEXT.steps.mine.title, /Villurnar mínar/);
+  assert.match(TEXT.steps.duel.title, /Einvígi/);
+  assert.match(TEXT.steps.words.title, /Orðakort/);
+  assert.match(TEXT.steps.words.body, /Orðin mín/);
+  assert.match(TEXT.steps.writing.title, /Ritun vikunnar/);
+  assert.ok(TEXT.pointerEyebrow && TEXT.ok);
+});
+
 /* ---------- the round inside the app's rules -------------------------------------- */
 
 test("a question of the round is not offered a second try", () => {
@@ -776,7 +889,7 @@ test("#148: one pointer per tab, in the order of the tabs, each titled with the 
     .map((m) => ({ view: m[1], name: m[2].replace(/<[^>]+>/g, "") }));
   assert.equal(tabs.length, 6);
   assert.deepEqual(TOUR_STEPS, [...tabs.map((t) => t.view), "line"]);
-  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS, ...AFTER_STEPS]);
+  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS, ...AFTER_STEPS, ...POINTER_TEXTS]);
   for (const t of tabs) assert.equal(TEXT.steps[t.view].title, t.name, `the pointer at ${t.view} is not titled as its tab`);
   assert.match(TEXT.steps.practice.body, /Lotu dagsins/);
   assert.match(TEXT.steps.settings.body, /bekkinn/);
