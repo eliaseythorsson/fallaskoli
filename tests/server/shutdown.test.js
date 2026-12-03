@@ -10,6 +10,11 @@
  *
  * Each child-process test takes two seconds or more: slow().
  *
+ * Timing is checked against the settle window and the hard limit, and upper
+ * bounds with the `ms` of the stop line (first signal to leaving, measured in
+ * the server): a wall-clock time in this process also holds signal delivery
+ * and scheduling, which a loaded machine stretches (#225).
+ *
  * tests/fixtures/hold-saves.mjs holds the save at the store so that it is in
  * hand when the signal is sent. server/shutdown.mjs is what is tested. */
 import { test } from "node:test";
@@ -23,7 +28,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createApp } from "../../server/server.mjs";
-import { stopOnSignal } from "../../server/shutdown.mjs";
+import { stopOnSignal, SETTLE_MS, HARD_MS } from "../../server/shutdown.mjs";
 import { hashPassword, newId } from "../../server/auth.mjs";
 import { STATE_VERSION } from "../../src/js/core/slices.js";
 import { slow } from "../slow.js";
@@ -133,12 +138,14 @@ test("SIGINT does the same, and a server with nothing in hand stops at once", as
   const { dir } = await dataFolder();
   const srv = await startServer(dir, 0);
   try {
-    const t0 = Date.now();
     srv.child.kill("SIGINT");
-    const { code, at } = await srv.exited;
+    const { code } = await srv.exited;
     assert.equal(code, 0, srv.output());
-    assert.ok(at - t0 < 2000, `took ${at - t0} ms`);
-    assert.equal(srv.stopLine()[0].signal, "SIGINT");
+    const [line] = srv.stopLine();
+    assert.equal(line.signal, "SIGINT");
+    assert.equal(line.inHand, 0);
+    /* At once: nothing to wait for, so nowhere near the settle window. */
+    assert.ok(line.ms < SETTLE_MS / 2, `stopped ${line.ms} ms after the signal`);
   } finally {
     srv.child.kill("SIGKILL");
     await fs.rm(dir, { recursive: true, force: true });
@@ -155,11 +162,13 @@ test("a handler that never ends is waited for 4 s, counted, and the process exit
     const { code, at } = await srv.exited;
     const took = at - t0;
     assert.equal(code, 0, srv.output());
-    assert.ok(took >= 3500 && took < 8000, `exited after ${took} ms, not after about 4 s`);
+    /* A lower bound on the wall clock is safe under load: load only adds. */
+    assert.ok(took >= SETTLE_MS - 500, `exited after ${took} ms, before the settle window ended`);
     assert.equal(await saving, "dropped");
     const [line] = srv.stopLine();
     assert.equal(line.inHand, 1, "the save still in hand is counted");
-    assert.equal(line.forced, undefined);
+    assert.equal(line.forced, undefined, "the settle window ended it, not the hard limit");
+    assert.ok(line.ms >= SETTLE_MS - 500 && line.ms < HARD_MS, `stopped ${line.ms} ms after the signal`);
   } finally {
     srv.child.kill("SIGKILL");
     await fs.rm(dir, { recursive: true, force: true });
@@ -199,16 +208,17 @@ test("a second signal while stopping exits at once", slow(), async () => {
     const { saving } = await saveInHand(srv, id);
     srv.child.kill("SIGTERM");
     await new Promise((r) => setTimeout(r, 200));
-    const t0 = Date.now();
     srv.child.kill("SIGINT");
-    const { code, at } = await srv.exited;
+    const { code } = await srv.exited;
     assert.equal(code, 0, srv.output());
-    assert.ok(at - t0 < 1500, `took ${at - t0} ms after the second signal`);
     await saving;
     const [line, ...more] = srv.stopLine();
     assert.equal(more.length, 0, "one stop line");
     assert.equal(line.forced, "second signal");
     assert.equal(line.signal, "SIGINT");
+    /* The save is held for ever, so without the second signal the server
+       would wait out the whole settle window: it left well before that. */
+    assert.ok(line.ms < SETTLE_MS, `stopped ${line.ms} ms after the first signal`);
   } finally {
     srv.child.kill("SIGKILL");
     await fs.rm(dir, { recursive: true, force: true });

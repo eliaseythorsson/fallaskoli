@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Stöðvunarprófin standast álag (#225)
+- **Tímamörkin í `tests/server/shutdown.test.js` miðast við biðtímann og hámarkið** í `server/shutdown.mjs`
+  (`SETTLE_MS`, `HARD_MS`, nú flutt út), ekki við þröng föst mörk á klukku prófsins. Efri mörk eru lesin úr
+  `ms` í stöðvunarlínunni (frá fyrsta merki þar til þjónninn hættir, mælt í þjóninum), svo að seinkun á merkjum
+  og tímaúthlutun á hlaðinni vél felli ekki prófið. „Annað merki hættir strax“ féll einu sinni á 1533 ms á móti
+  1500 ms; nú er sannað að þjónninn hætti áður en biðtímanum (4 s) lauk. Hegðun þjónsins er óbreytt.
+
 ### Prófin flokkuð eftir því sem þau prófa (#177)
 - **Prófaskrárnar eru í möppum eftir sviði** og heita eftir því sem þær prófa, ekki eftir verkbeiðninni sem
   bætti þeim við (`item27`, `pools23b`, `levels67`, `smallux` …): `tests/core/` (reglurnar í `src/js/core/`),
