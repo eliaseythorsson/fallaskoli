@@ -24,6 +24,8 @@ import { SKILL_IDS } from "./skills.js";
 import { nodeSession } from "./skillmap.js";
 import { nodeById } from "./curriculum.js";
 import { practiceSkills } from "./lessons.js";
+import { overallLevel } from "./progress.js";
+import { answersText } from "./wordknowledge.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Policy} Policy */
@@ -42,6 +44,48 @@ export const TOPIC = Object.freeze({
   TODAY: "dagsins",       // "Lota dagsins" (item 21, core/today.js)
   ASSIGNED: "verkefni",   // an assignment the teacher set (item 65)
 });
+
+/**
+ * Endalaus lota ♾️ (#147): a session with no end, which the pupil stops when
+ * they want. A fourth size in the picker beside 10 · 15 · 20, for any topic
+ * the picker offers (not Lota dagsins, not an assignment), open from overall
+ * level `level` (Sveinn, roughly a hundred right answers).
+ *
+ * Its record is an ordinary one with `endless: true` and `n: Infinity`, so
+ * every "is it over?" (`i >= n`) is simply never true. What needs a size —
+ * the mix rule (core/mix.js), the room for a missed cloze's noun to come
+ * back, the opening reviews — sees it as a session of `block` questions,
+ * counted again from every tenth answer (`mixWindow`, `blockSize`).
+ *
+ * It ends when the pupil quits: no summary, a line saying how it went, the
+ * session written into `S.runs` (with `e: 1`) like any other.
+ */
+export const ENDLESS = Object.freeze({ id: "endless", level: 4, block: 10 });
+
+/** Is Endalaus lota open to this pupil? By the best level reached, as the
+    leaderboard's frame is: a break that lets XP fade does not lock it again.
+    @param {State} S */
+export const endlessOpen = (S) =>
+  Math.max((S && S.bestLevel) || 1, overallLevel((S && S.xp) || 0).level) >= ENDLESS.level;
+
+/** How long a session is to the rules that need a size: its own `n`, or
+    for Endalaus lota one block. @param {Run} r */
+export const blockSize = (r) => (r.endless ? ENDLESS.block : r.n);
+
+/**
+ * The line Endalaus lota ends with, in place of a summary (#147):
+ * "34 svör · 28 rétt · +240 XP". A session with nothing graded (Orðaforði's
+ * own words) has no "rétt".
+ * @param {{i: number, c: number, j: number}} r @param {number} xp
+ */
+export const endlessLine = (r, xp) =>
+  [answersText(r.i), r.j ? `${r.c} rétt` : null, `+${xp} XP`].filter(Boolean).join(" · ");
+
+/** Are the badges won in this session kept for its summary (item 61)? Not
+    in Endalaus lota (#147), which has none: there a badge's window opens
+    after the question, by the rule outside sessions (app.js `finish`).
+    @param {Run|null} r */
+export const badgesWait = (r) => !!r && !r.endless;
 
 /** The question types of one skill, including those that may ask about it
     among others (`anyOf`). */
@@ -64,12 +108,13 @@ export function typesOfSkill(id, TASKS) {
  * open with exactly; `types` (with `skills`, `attrs`) narrows the session to
  * exactly those question types and `label` names it in the bar; `lesson` the
  * Lesefni page it came from; `assignment` the homework it answers (item 65);
- * `placement` the first run's placement round (item 84).
+ * `placement` the first run's placement round (item 84); `endless`
+ * Endalaus lota (#147), which `n` is then ignored for.
  *
  * @param {State} S
  * @param {string} topic @param {number} n @param {string[]|null} focus
  * @param {{review?: boolean|string[], types?: string[], skills?: string[], attrs?: any,
- *          label?: string, lesson?: string, assignment?: any, placement?: any}} opts
+ *          label?: string, lesson?: string, assignment?: any, placement?: any, endless?: boolean}} opts
  * @param {{ n: number, reviews: string[], slots: any[] }|null} today
  * @param {(run: Run) => string[]} opening
  * @param {number} now
@@ -79,6 +124,9 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
   if (topic === TOPIC.MINE && !(focus && focus.length))
     focus = activePatterns(S, 3).map((p) => p.id);
   if (today) { n = today.n; focus = null; }
+  /* #147: never Lota dagsins or an assignment, which keep their length. */
+  const endless = !!opts.endless && !today && !opts.assignment && !opts.placement;
+  if (endless) n = Infinity;
   /** @type {Run} */
   const run = {
     topic, n, focus: focus && focus.length ? focus : null,
@@ -103,6 +151,8 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
     label: opts.label || null, lesson: opts.lesson || null,
     /* Item 84: the placement round of the first run (ui/tour.js). */
     placement: opts.placement || null,
+    /* #147: Endalaus lota. */
+    endless,
   };
   if (today) run.review = today.reviews.slice();
   else if (Array.isArray(opts.review)) run.review = opts.review.slice();
@@ -115,12 +165,12 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
  * today's session, an assignment, "Villurnar mínar" nor a Lesefni page's five
  * (item 41, `opts.types`) is one. Writes into `S.settings`.
  * @param {State} S @param {string} topic @param {number} n
- * @param {{types?: any, placement?: any}} opts
+ * @param {{types?: any, placement?: any, endless?: boolean}} opts
  */
 export function notePick(S, topic, n, opts) {
   const picked = !opts.types && !opts.placement && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED;
   if (picked && topic !== TOPIC.MINE) S.settings.runTopic = topic;
-  if (picked) S.settings.runSize = n;
+  if (picked) S.settings.runSize = opts.endless ? ENDLESS.id : n;
 }
 
 /** The policy a session on these types runs under — the pupil's own
@@ -189,6 +239,21 @@ export function mixCounts(r) {
 }
 
 /**
+ * What the mix rule judges the next question by: the session's size and
+ * what it has had. Endalaus lota (#147) is judged block by block, as if it
+ * were always a session of ENDLESS.block: the counts start again at every
+ * tenth answer.
+ * @param {Run} r @returns {{ n: number, counts: Record<string, number> }}
+ */
+export function mixWindow(r) {
+  if (!r.endless) return { n: r.n, counts: mixCounts(r) };
+  const counts = {};
+  r.items.slice(r.items.length - (r.items.length % ENDLESS.block))
+    .forEach((it) => { counts[it.type] = (counts[it.type] || 0) + 1; });
+  return { n: ENDLESS.block, counts };
+}
+
+/**
  * One question of the session answered: counted, once. `correct` is the
  * verdict on the question as a whole (true, false, or null for one with no
  * right answer); `chances` the error patterns it tested and `findings` those
@@ -247,6 +312,8 @@ export function writeRun(S, r, report, day, now) {
   (S.runs ||= []).push({
     at: now, d: day, topic: r.topic, n: r.i, c: r.c, j: r.j, xp,
     top: report.found.slice(0, 3).map((f) => f.id),
+    /* #147: Endalaus lota, so the list of recent sessions can say so. */
+    ...(r.endless ? { e: 1 } : {}),
   });
   S.runs = S.runs.slice(-40);
   return xp;

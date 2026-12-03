@@ -282,7 +282,7 @@ export interface Session {
  */
 export interface Run {
   topic: string;                  // a skill, or core/run.js TOPIC
-  n: number;                      // its size
+  n: number;                      // its size (Infinity in Endalaus lota)
   focus: string[] | null;         // the error patterns it is aimed at
   assignment: { id: string; target: any; scope: any } | null;   // item 65
   i: number;                      // questions answered
@@ -307,6 +307,7 @@ export interface Run {
   label: string | null;
   lesson: string | null;
   placement: any;                 // item 84: the first run's placement round
+  endless?: boolean;              // #147: Endalaus lota — `n` is Infinity
 }
 
 /* ---------- questions -------------------------------------------------------- */

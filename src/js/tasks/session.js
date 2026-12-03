@@ -43,7 +43,7 @@
    Like every builder it is pure: building a candidate uses nothing up, and
    only the effects of the one that is shown are returned. */
 
-import { runPolicy, reviewPolicy, mixCounts, questionSig } from "../core/run.js";
+import { runPolicy, reviewPolicy, mixWindow, questionSig } from "../core/run.js";
 import { activePatterns, huntPreferFor, focusTypes, pickTargeted } from "../core/diagnosis.js";
 import { narrowPolicy } from "../core/policy.js";
 import { maxOf } from "../core/mix.js";
@@ -70,11 +70,13 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
   const r = { ...run, review: copyList(run.review), reask: copyList(run.reask), plan: copyList(run.plan) };
   const policy = runPolicy(S, r);
   const ids = r.focus || activePatterns(S, 3).map((p) => p.id);
-  /* v6.11: the mix rule (core/mix.js) sees what the session has had. */
-  const counts = mixCounts(r);
+  /* v6.11: the mix rule (core/mix.js) sees what the session has had —
+     Endalaus lota (#147) what its block of ten has had (core/run.js). */
+  const mix = mixWindow(r);
+  const counts = mix.counts;
   const view = makeView({
     S, sess, policy, today,
-    mix: { n: r.n, counts }, inRun: true, huntPrefer: huntPreferFor(ids), cal,
+    mix, inRun: true, huntPrefer: huntPreferFor(ids), cal,
     /* #13: ordinary practice — and only it — prefers the words in learning
        (tasks/view.js). The review queue below clears it. */
     learning: wordsInLearning(S),
@@ -102,7 +104,7 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
   /* 1. The review queue. */
   const rv = withView(view, { policy: reviewPolicy(S, r), mix: null, learning: null });
   let due = nextOpening(lex, rv, rng, r)
-    || nextReask(lex, rv, rng, r, (counts.fill || 0) + 1 <= maxOf("fill", r.n));
+    || nextReask(lex, rv, rng, r, (counts.fill || 0) + 1 <= maxOf("fill", mix.n));
   if (due && last && questionSig(due.task) === last) due = null;
   if (due) {
     if (r.plan) due.task.today = "review";
