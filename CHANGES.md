@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Þjónninn: skriftarregla eftir tætigildi, `Origin: null` hafnað, viðvörun um slökkta öryggisrofa (#232)
+- **Content-Security-Policy forritsins leyfir ekki lengur hvaða innfellda skrift sem er**
+  (`'unsafe-inline'` er farið úr `script-src`). Í staðinn er SHA-256-tætigildi skriftarinnar í
+  forritsskránni reiknað þegar þjónninn les skrána (`server/csp.mjs`), svo endurbyggð skrá fær alltaf
+  rétt gildi. Skrift sem einhverjum tækist að lauma inn í síðuna keyrir ekki. Forritið hefur engin
+  `on…`-eigindi og enga `javascript:`-tengla, sem tætigildi nær ekki yfir; próf gætir þess.
+  `style-src` er óbreytt. Skráin opnuð af diski (`file:`) hefur enga reglu, eins og áður.
+- **Skrifbeiðni (POST, PUT, DELETE, PATCH) með `Origin: null` er hafnað** (403). Það gildi kemur frá
+  sandkassarömmum, síðum opnuðum af diski og ógagnsæjum framsendingum, aldrei frá forritinu sjálfu.
+  Beiðni án `Origin` er áfram hleypt í gegn.
+- **Ræsing skrifar eina viðvörunarlínu** (`"evt":"warning"`, `server/log.mjs`) fyrir hvorn rofa sem er
+  slökktur: `FALLASKOLI_ORIGIN_CHECK=0` og `FALLASKOLI_INSECURE=1`.
+
 ### Fjórar hönnunarákvarðanir skráðar (#236)
 - Nýjar ákvarðanaskrár í `docs/adr/`: forritið er ein HTML-skrá sem keyrir án nets (0005), þjónninn
   notar enga pakka frá þriðja aðila (0006), gögn þjónsins eru JSON-skrár á einum diski, með þekktum
