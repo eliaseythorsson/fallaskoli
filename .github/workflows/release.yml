@@ -1,4 +1,4 @@
-# Pushing a tag like v6.13.0 builds that exact commit and attaches the HTML
+# Pushing a tag like v6.17.0 builds that exact commit and attaches the HTML
 # file to a GitHub release. This replaces keeping fallaskoli-v6.x.html files
 # side by side: every old version is one click away under Releases.
 name: Release
