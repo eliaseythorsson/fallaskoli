@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Endalaus lota: villur og erfið orð (#150)
+- **Engin „Þrjár í röð“ í endalausri lotu**, hvorki á villumynstri né á orði (`streaksOffered` í
+  `src/js/core/run.js`). Undir greindu röngu svari stendur nafn villumynstursins eins og í öðrum lotum
+  („🔎 Villugreining: …“, `showFindings`) og skýringin óbreytt; lotan heldur svo áfram.
+- **Orð sem verður erfitt í fyrsta sinn í lotunni (#17)** hefði fengið „Þrjár í röð“ einu sinni. Í staðinn er það
+  geymt (`noteRescueWords`, `run.rescue`) og þegar nemandinn hættir býðst björgunaræfing á því, sama boð og utan
+  lotu: einn borði í valinu, undir línunni sem lotan endar á, aldrei gluggi og því aldrei yfir merkjaglugga.
+  Fleiri orð en eitt eru öll í sama borðanum („Þessi orð eru í hættu: …“), með hnapp („Bjarga orðinu …“) fyrir
+  hvert af fyrstu þremur, „og N til viðbótar“ um hin, og eitt „Ekki núna“. Þegar björgunaræfingu á einu þeirra
+  lýkur (eða hætt er í henni) birtist borðinn aftur með orðunum sem eftir eru; aðeins „Ekki núna“ og ný lota leggja þau
+  til hliðar (`offerRescue`, `restoreRescue` í `src/js/control/drill.js`). Hvert orð er boðið einu sinni, og
+  boðið telst ekki með í þeim þremur boðum sem heimsókn gerir annars (`rescueOffered`).
+- Aðrar lotur eru óbreyttar: „Þrjár í röð“ býðst þar eins og áður.
+- Prófin: `tests/endless.test.js` (hvenær „Þrjár í röð“ býðst, orðin geymd einu sinni, boðið eftir að hætt er,
+  venjuleg lota óbreytt) og `tools/browser-test.mjs` (greind villa í endalausri lotu: nafnið, ekkert boð; eftir
+  að hætt er: borðinn með orðunum og björgunaræfingin af hnappi).
+
 ### Endalaus lota ♾️: lota sem heldur áfram þar til nemandinn hættir (#147)
 - **Í valinu á Æfa er ∞ fjórða stærðin**, við hlið 10 · 15 · 20, og gengur með hvaða efni sem er (flokk, Blandað,
   Villurnar mínar). Lota dagsins og verkefni kennarans halda sinni lengd. ∞ opnast á heildarstigi 4 (Sveinn, um

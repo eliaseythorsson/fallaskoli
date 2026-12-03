@@ -87,6 +87,34 @@ export const endlessLine = (r, xp) =>
     @param {Run|null} r */
 export const badgesWait = (r) => !!r && !r.endless;
 
+/**
+ * May "Þrjár í röð" (item 36, #17) be offered in this session? Not in the
+ * placement round, and not in Endalaus lota (#150): there a diagnosed miss
+ * shows the pattern's name under the verdict (ui/verdict.js `showFindings`)
+ * and the session goes on, with nothing to step aside into.
+ * @param {Run|null} r
+ */
+export const streaksOffered = (r) => !!r && !r.endless && !r.placement;
+
+/**
+ * #150: in Endalaus lota a word that is hard (#17, core/wordknowledge.js
+ * `noteHard`, action "streak") is not offered "Þrjár í röð" under the
+ * verdict. It is noted in `r.rescue`, once, and after the pupil quits the
+ * rescue drill on it is offered — the offer a pupil gets on such a word
+ * outside a session (control/drill.js `offerRescue`). Pure but for `r`.
+ * @param {Run|null} r
+ * @param {{word: string, action: string}[]} [hard]  what `settle` reported
+ * @returns {string[]} the words noted now
+ */
+export function noteRescueWords(r, hard) {
+  if (!r || !r.endless) return [];
+  const fresh = (hard || []).filter((h) => h && h.word && h.action === "streak").map((h) => h.word);
+  const list = (r.rescue ||= []);
+  const added = [];
+  for (const w of fresh) if (!list.includes(w)) { list.push(w); added.push(w); }
+  return added;
+}
+
 /** The question types of one skill, including those that may ask about it
     among others (`anyOf`). */
 export function typesOfSkill(id, TASKS) {

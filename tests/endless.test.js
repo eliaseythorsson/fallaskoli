@@ -20,8 +20,12 @@ import { runsSlice } from "../src/js/core/runlog.js";
 import { weekSessions, CLASS_GOAL } from "../src/js/core/classgoal.js";
 import {
   ENDLESS, endlessOpen, newRun, notePick, mixWindow, mixCounts, blockSize, endlessLine,
-  badgesWait, writeRun, reportOf, countAnswer, TOPIC,
+  badgesWait, writeRun, reportOf, countAnswer, TOPIC, streaksOffered, noteRescueWords,
 } from "../src/js/core/run.js";
+import { drillControl } from "../src/js/control/drill.js";
+import { sessionControl } from "../src/js/control/session.js";
+import { rescueListHTML, RESCUE_SHOWN } from "../src/js/ui/drill.js";
+import { settle } from "../src/js/core/answer.js";
 import { practise } from "./helpers.js";
 
 const lex = buildLexicon(DATA);
@@ -211,6 +215,181 @@ test("#147: the line it ends with holds off a new version until it is gone (ui/p
     assert.equal(safeMoment(momentOf(app)), false, "with the line on the screen");
     globalThis.document = doc(false);
     assert.equal(safeMoment(momentOf(app)), true, "once it has gone");
+  } finally {
+    if (was === undefined) delete globalThis.document; else globalThis.document = was;
+  }
+});
+
+/* ---------- #150: errors and hard words ------------------------------------ */
+
+test("#150: Þrjár í röð is offered in an ordinary session, never in Endalaus lota or the placement round", () => {
+  const { S } = pupil();
+  assert.equal(streaksOffered(null), false);
+  assert.equal(streaksOffered(newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0)), true);
+  assert.equal(streaksOffered(start(S, TOPIC.MIXED)), false);
+  assert.equal(streaksOffered(newRun(S, TOPIC.MIXED, 10, null, { placement: { step: 0 } }, null, () => [], 0)), false);
+});
+
+test("#150: a word hard in Endalaus lota is noted once; an ordinary session notes nothing", () => {
+  const { S } = pupil();
+  const r = start(S, TOPIC.MIXED);
+  const h = (word, action = "streak") => ({ word, action, times: 1, why: "" });
+  assert.deepEqual(noteRescueWords(r, [h("hestur|kk")]), ["hestur|kk"]);
+  assert.deepEqual(noteRescueWords(r, [h("hestur|kk"), h("kona|kvk")]), ["kona|kvk"], "once per word");
+  assert.deepEqual(noteRescueWords(r, [h("borð|hk", "learning")]), [],
+    "a word sent back to the words in learning is not one Þrjár í röð would have had");
+  assert.deepEqual(noteRescueWords(r, undefined), []);
+  assert.deepEqual(r.rescue, ["hestur|kk", "kona|kvk"]);
+  const plain = newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0);
+  assert.deepEqual(noteRescueWords(plain, [h("hestur|kk")]), []);
+  assert.equal(plain.rescue, undefined);
+});
+
+/** The drill controller on a stand-in app: no page, no other controller. */
+function host(run) {
+  const { S, sess } = pupil();
+  const app = { ...drillControl(), S, sess, lex, run, cur: { typeId: "fill", skill: "nafnord" } };
+  const calls = [];
+  app.offerWordStreak = (w) => { calls.push(["word", w]); return true; };
+  app.offerStreak = (f) => { calls.push(["pattern", f]); };
+  return { app, calls };
+}
+
+test("#150: a diagnosed miss in Endalaus lota offers no Þrjár í röð; its hard word waits for the quit", () => {
+  const { S } = pupil();
+  const { app, calls } = host(start(S, TOPIC.MIXED));
+  const hard = [{ word: "hestur|kk", action: "streak", times: 1, why: "" }];
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, hard);
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, hard);
+  assert.deepEqual(calls, [], "neither on the word nor on the pattern");
+  assert.equal(app.streakOffer, null);
+  assert.deepEqual(app.run.rescue, ["hestur|kk"]);
+  /* The quit (control/session.js endRun): one offer listing the words. */
+  app.run.rescue.push("kona|kvk");
+  app.offerRescue(app.run.rescue);
+  assert.deepEqual(app.drillOffer.words.map((w) => w.key), ["hestur|kk", "kona|kvk"]);
+  assert.equal(app.drillOffer.key, "hestur|kk");
+  /* Offered once: the same words after the next session are not offered again. */
+  app.drillOffer = null;
+  app.offerRescue(["hestur|kk", "kona|kvk"]);
+  assert.equal(app.drillOffer, null);
+});
+
+test("#150: an ordinary session still offers Þrjár í röð — the word first, else the pattern", () => {
+  const { S } = pupil();
+  const { app, calls } = host(newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0));
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, [{ word: "hestur|kk", action: "streak", times: 1, why: "" }]);
+  assert.deepEqual(calls, [["word", "hestur|kk"]]);
+  app.offerWordStreak = (w) => { calls.push(["word", w]); return false; };
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, []);
+  assert.deepEqual(calls.at(-1), ["pattern", [{ p: "thf_thgf" }]]);
+  assert.equal(app.run.rescue, undefined);
+});
+
+test("#150: the words not drilled come back when a drill on one of them ends; only Ekki núna drops them", () => {
+  const { S } = pupil();
+  const { app } = host(start(S, TOPIC.MIXED));
+  app.openView = () => {};
+  app.next = () => {};
+  /* stopDrill draws the strip (ui/drill.js): a page with no #drillbar. */
+  const was = globalThis.document;
+  globalThis.document = /** @type {any} */ ({ getElementById: () => null });
+  try {
+    const words = ["hestur|kk", "kona|kvk", "borð|hk", "hús|hk"];
+    app.offerRescue(words);
+    assert.equal(app.drillOffer.words.length, 4);
+    /* A word picked: the drill begins, the other three wait. */
+    app.startDrill("kona|kvk");
+    assert.equal(app.drill.key, "kona|kvk");
+    assert.equal(app.drillOffer, null);
+    /* Stopped half-way: the three are offered again, in their order. */
+    app.stopDrill();
+    assert.deepEqual(app.drillOffer.words.map((w) => w.key), ["hestur|kk", "borð|hk", "hús|hk"]);
+    /* Done to the end: the two left come back under the result. */
+    app.startDrill("borð|hk");
+    app.cur = { drill: true };
+    for (let k = 0; k < 40 && app.drill; k++) app.drillAnswered(true);
+    assert.equal(app.drill, null);
+    assert.ok(app.drillDone, "the result is shown");
+    assert.deepEqual(app.drillOffer.words.map((w) => w.key), ["hestur|kk", "hús|hk"]);
+    /* The last two: one drilled, then the one left is the plain one-word offer. */
+    app.drillDone = null;
+    app.startDrill("hús|hk");
+    app.stopDrill();
+    assert.deepEqual(app.drillOffer.words.map((w) => w.key), ["hestur|kk"]);
+    /* "Ekki núna" (ui/drill.js) sets the offer aside, and nothing brings it back. */
+    app.drillOffer = null;
+    app.startDrill("kona|kvk");
+    app.stopDrill();
+    assert.equal(app.drillOffer, null);
+  } finally {
+    if (was === undefined) delete globalThis.document; else globalThis.document = was;
+  }
+});
+
+test("#150: the offer after Endalaus lota does not use up the visit's own rescue offers", () => {
+  const { S } = pupil();
+  const { app } = host(start(S, TOPIC.MIXED));
+  app.offerRescue(["hestur|kk", "kona|kvk", "borð|hk", "hús|hk"]);
+  assert.equal(app.drillOffered.size, 0, "considerOffer's budget of three is untouched");
+  assert.equal(app.rescueOffered.size, 4);
+  /* … and a word in it is not offered again outside a session the same visit. */
+  app.run = null; app.drillOffer = null;
+  app.offerHardDrill([{ word: "hestur|kk", action: "streak", times: 1, why: "" }]);
+  assert.equal(app.drillOffer, null);
+});
+
+test("#150: the strip names at most three words, each with its button, and says how many more", () => {
+  const w = (lemma, cls = "kk") => ({ key: `${lemma}|${cls}`, lemma });
+  const two = rescueListHTML([w("hestur"), w("kona", "kvk")]);
+  assert.equal(RESCUE_SHOWN, 3);
+  assert.equal((two.match(/data-rescue=/g) || []).length, 2);
+  assert.match(two, /Bjarga orðinu <em>hestur<\/em>/);
+  assert.doesNotMatch(two, /til viðbótar/);
+  const five = rescueListHTML([w("hestur"), w("kona", "kvk"), w("borð", "hk"), w("hús", "hk"), w("bíll")]);
+  assert.equal((five.match(/data-rescue=/g) || []).length, 3);
+  assert.match(five, /<em>borð<\/em> og 2 til viðbótar/);
+  assert.doesNotMatch(five, /hús|bíll/);
+  assert.equal((five.match(/id="drillno"/g) || []).length, 1, "one Ekki núna for them all");
+});
+
+test("#150: real misses through settle make a word hard; Endalaus lota notes it once", () => {
+  const S = blankState();
+  const sess = newSession(S);
+  const run = start(S, TOPIC.MIXED);
+  const app = { ...drillControl(), S, sess, lex: { lookup: () => null }, run, cur: { typeId: "fill" } };
+  const word = "hestur|kk";
+  for (let i = 0; i < 5; i++) {
+    const task = { type: "gap", typeId: ["fill", "parse", "fill", "parse", "fill"][i], skill: "nafnord", word };
+    const j = { ok: false, findings: [], xp: 0, finish: { correct: false },
+      effects: [{ do: "record", skill: "nafnord", word, ok: false }] };
+    const out = settle(S, sess, task, j);
+    app.streakAnswered(false, [], true, out.hard || []);
+  }
+  assert.deepEqual(run.rescue, [word]);
+});
+
+test("#150: a new session sets aside the words left from the offer; a drill after it does not bring them back", () => {
+  const { S, sess } = pupil();
+  const { app } = host(start(S, TOPIC.MIXED));
+  const session = sessionControl();
+  Object.assign(app, {
+    startRun: session.startRun, openView: () => {}, next: () => {}, save: () => {},
+    fillLearning: () => {}, tour: { runStarted: () => {} }, sess: { ...sess, visitDay: null },
+  });
+  const was = globalThis.document;
+  globalThis.document = /** @type {any} */ ({ getElementById: () => null });
+  try {
+    app.run = null;
+    app.offerRescue(["hestur|kk", "kona|kvk"]);
+    app.startDrill("kona|kvk");
+    assert.equal(app.rescueLeft.length, 1, "hestur waits for the drill to end");
+    app.startRun(TOPIC.MIXED, 10, null, { review: false });
+    assert.deepEqual(app.rescueLeft, []);
+    app.run = null;
+    app.startDrill("borð|hk");
+    app.stopDrill();
+    assert.equal(app.drillOffer, null, "an unrelated drill brings nothing back");
   } finally {
     if (was === undefined) delete globalThis.document; else globalThis.document = was;
   }

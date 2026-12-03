@@ -589,3 +589,16 @@ spurningarnar halda áfram þangað til þú hættir, opnast á stigi 4.“ Ábe
 spurninga. Þá halda spurningarnar áfram eins lengi og þú vilt. Þú hættir með ×
 og svörin teljast eins og í hverri annarri lotu.“ Er „Endalaus lota“ gott heiti
 (eða „Endalaus æfing“)? Fer „Svörin eru öll geymd og lotan skráð“ vel?
+
+## Endalaus lota: villur og erfið orð (#150)
+Úr: feat/150-endless-errors-hard-words (verk #150)
+
+Nýr texti í viðmótinu, í borðanum sem birtist í valinu á Æfa eftir að nemandinn
+hættir í endalausri lotu, þegar fleiri en eitt orð lenti í vandræðum í henni:
+„Þessi orð eru í hættu: *hestur*, *kona*“ (fleiri en þrjú: „Þessi orð eru í
+hættu: *hestur*, *kona*, *borð* og 2 til viðbótar“), undir því „Björgunaræfing:
+10–20 spurningar um eitt orð. Veldu orð og bjargaðu því — það gefur XP, merki
+og stig í Orðaforða.“, og hnappar „Bjarga orðinu *hestur*“, „Bjarga orðinu
+*kona*“ og „Ekki núna“. Sé orðið eitt kemur sami borði og utan lotu („*hestur*
+er orð í hættu“). Er „Veldu orð og bjargaðu því“ eðlilegt, og fer „og 2 til
+viðbótar“ vel?

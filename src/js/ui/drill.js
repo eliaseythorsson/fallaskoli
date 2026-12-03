@@ -19,6 +19,30 @@ function dots(marks) {
   return `<span class="drilldots" aria-hidden="true">${cells.join("")}</span>`;
 }
 
+/** #150: how many words of the offer after Endalaus lota get a button. */
+export const RESCUE_SHOWN = 3;
+
+/** "og 2 til viðbótar" — the words of that offer past RESCUE_SHOWN. @param {number} k */
+const moreText = (k) => `og ${k} til viðbótar`;
+
+/**
+ * #150: the strip offering the rescue drill on several words at once, after
+ * Endalaus lota: the first RESCUE_SHOWN by name, each with its button, and
+ * how many more there are.
+ * @param {{key: string, lemma: string}[]} words
+ */
+export function rescueListHTML(words) {
+  const shown = words.slice(0, RESCUE_SHOWN);
+  const more = words.length - shown.length;
+  return `<div class="drillstrip offer rescuelist" role="status"><span class="drillico">⚠️</span>
+      <div class="drilltext"><b>Þessi orð eru í hættu: ${shown.map((w) => `<em>${esc(w.lemma)}</em>`).join(", ")}${
+        more ? ` ${moreText(more)}` : ""}</b>
+        <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um eitt orð.
+          Veldu orð og bjargaðu því — það gefur XP, merki og stig í <b>Orðaforða</b>.</span></div>
+      ${shown.map((w, i) => `<button type="button" class="${i ? "ghost" : "go"}" data-rescue="${esc(w.key)}">Bjarga orðinu <em>${esc(w.lemma)}</em></button>`).join("")}
+      <button type="button" class="ghost" id="drillno">Ekki núna</button></div>`;
+}
+
 export function renderDrillBar(app) {
   const el = $("drillbar");
   if (!el) return;
@@ -54,6 +78,18 @@ export function renderDrillBar(app) {
           <span class="drillneed">Orðið er enn erfitt. Reyndu aftur á morgun — það verður léttara.</span></div>
           <button type="button" class="ghost" id="drillclose">Loka</button></div>`;
     $("drillclose").onclick = () => { app.drillDone = null; renderDrillBar(app); };
+    return;
+  }
+
+  /* #150: after Endalaus lota, the words that were hard in it — one strip,
+     a button for each of the first RESCUE_SHOWN, and one "Ekki núna" for
+     them all. The rest come back when a drill on one of these ends. */
+  if (app.drillOffer && app.drillOffer.words && app.drillOffer.words.length > 1) {
+    el.innerHTML = rescueListHTML(app.drillOffer.words);
+    el.querySelectorAll("[data-rescue]").forEach((b) => {
+      b.onclick = () => app.startDrill(/** @type {HTMLElement} */ (b).dataset.rescue);
+    });
+    $("drillno").onclick = () => { app.drillOffer = null; renderDrillBar(app); };
     return;
   }
 
