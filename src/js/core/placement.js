@@ -1,5 +1,4 @@
-/* The placement round and the record of the guided first run (critique
-   item 84, which replaces item 40).
+/* The placement round and the record of the guided first run.
 
    A new pupil used to land on the picker with every skill at level 1 and no
    word of explanation. The first run now does three things (ui/tour.js draws
@@ -54,7 +53,7 @@
        evidence the skill is above the rest (it is mostly the three inflection
        skills, asked twice, that can earn it); before this, a pupil who never
        saw a question above 4.5 was shown "þyngd 5" in seven skills on one
-       answer each (review of v6.13, S5).
+       answer each.
    The result is held inside the skill's own range (`ranges`, from
    core/difficulty.js `levelRanges`). A skill that is switched on but could
    not be asked (every question type the round may use is switched off for
@@ -537,7 +536,7 @@ export function noteTour(S, how, { now = Date.now(), day = null, placed = null, 
 }
 
 /* ---------- the slice (issue #50) -------------------------------------------
- * `S.tour`, the record of the guided first run (item 84), or null, as a slice of the saved state (core/slices.js): moved here from
+ * `S.tour`, the record of the guided first run, or null, as a slice of the saved state (core/slices.js): moved here from
  * core/state.js `migrate`, core/merge.js `mergeStates` and server/guard.mjs
  * `cleanState`, unchanged. */
 

@@ -4,7 +4,7 @@
  *   days        one record per day the program was used:
  *               { "2026-11-18": {a, c, xp, ms, nw, sk, g, lg, wg} }
  *   goal        the daily goal, in answers (default 10)
- *   weekGoal    the weekly goal (item 57): days of seven on which the daily
+ *   weekGoal    the weekly goal: days of seven on which the daily
  *               goal is met. The main streak counts weeks in which it was met
  *               (core/state.js `weekStreak`).
  *   lastActive  the last day something was answered, or null
@@ -33,7 +33,7 @@ function mergeDay(b, l, r) {
     out.sk[k] = add(obj(obj(b).sk)[k], obj(obj(l).sk)[k], obj(obj(r).sk)[k]);
   out.g = obj(l).g ?? obj(r).g ?? null;
   out.lg = obj(l).lg || obj(r).lg ? 1 : 0;
-  /* The weekly goal in force that day (item 57): the lower, as `weekGoalFor`
+  /* The weekly goal in force that day: the lower, as `weekGoalFor`
      judges a week by the lowest stamped on it. */
   const wl = obj(l).wg, wr = obj(r).wg;
   if (wl || wr) out.wg = wl && wr ? Math.min(wl, wr) : (wl || wr);
@@ -93,7 +93,7 @@ export const goalSlice = {
   ownText: false,
 };
 
-/* ---------- the weekly goal (critique item 57) ---------- */
+/* ---------- the weekly goal ---------- */
 
 export const WEEK_GOAL_DEFAULT = 4, WEEK_GOAL_MIN = 2, WEEK_GOAL_MAX = 7;
 

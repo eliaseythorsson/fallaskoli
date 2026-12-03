@@ -1,4 +1,4 @@
-/* Fallaskóli's service worker (item 54).
+/* Fallaskóli's service worker.
 
    What it is for: once the program has been opened from a web host or from
    server/server.mjs, it opens again without a network, and a phone or a
@@ -36,7 +36,7 @@ const APP = "index.html";
 
 const SCOPE = new URL(self.registration.scope);
 /* The cache's name carries the scope: two copies of the program in two
-   folders of one host (say /v6.12/ and /v6.13/) must not delete each
+   folders of one host (say /v6.15/ and /v6.16/) must not delete each
    other's cache when they update. */
 const PREFIX = "fallaskoli:" + SCOPE.pathname + ":";
 const CACHE = PREFIX + BUILD;

@@ -97,7 +97,7 @@ export function renderPolicyEditor(el, policy, {
     </label>`;
   };
 
-  /* The three years (item 39). One press sets categories, types and levels
+  /* The three years. One press sets categories, types and levels
      to what the curriculum map says the year covers; the switches below show
      the result and can still be changed one by one. Under a ceiling that is
      itself a year, the years above it are drawn but cannot be chosen. */
@@ -110,7 +110,7 @@ export function renderPolicyEditor(el, policy, {
       title="${esc(over ? PRESET_CAP_NOTE : p.ds)}" ${over ? "disabled" : ""}>${esc(p.nm)}</button>`;
   };
 
-  /* Item 50: for the pupil the year and the categories are in the open and
+  /* For the pupil the year and the categories are in the open and
      the fine switches — question types, levels, inflection features — sit
      behind a disclosure meant for a teacher or parent. Nothing is locked:
      who may change what is still decided by the ceiling (the administrator),

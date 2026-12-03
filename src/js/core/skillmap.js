@@ -1,5 +1,5 @@
 // @ts-check
-/* The skill map (critique item 83): where a pupil stands, node by node.
+/* The skill map: where a pupil stands, node by node.
  *
  * Framvinda showed four separate views — Styrkleikar eftir efni, Villumynstur,
  * Hvar liggja mistökin and Orð sem þarf að æfa. None was tied to the
@@ -7,7 +7,7 @@
  * The map is one view in their place: every node of the curriculum map
  * (core/curriculum.js) with three facts on it —
  *
- *   HOW WELL    the mastery mark of item 44 (core/mastery.js): accuracy on
+ *   HOW WELL    the mastery mark (core/mastery.js): accuracy on
  *               recent answers at the pupil's level, and reviews kept
  *   WHEN LAST   when a question of the node was last answered
  *   NEEDS WORK  an error pattern of the node is active (core/diagnosis.js),
@@ -23,7 +23,7 @@
  *
  * ---- which answers belong to a node ----------------------------------------
  *
- * A node is a set of question types, and `S.byType` (item 44) keeps the last
+ * A node is a set of question types, and `S.byType` keeps the last
  * twenty answers of every type, so for most nodes the mark is
  * `masteryOfTypes(S, node.types)` and nothing new is saved.
  *
@@ -241,7 +241,7 @@ export function entriesOfNode(node, S, now = Date.now()) {
 /** @type {(S: State, skill: string) => number} */
 const bandNow = (S, skill) => Math.min(MAX, Math.max(MIN, Math.round(storedLevel(S, skill))));
 
-/* ---------- the step a ring measures (owner feedback 6.14) ------------------
+/* ---------- the step a ring measures ------------------
 
    A ring reads the answers near one step of difficulty (core/mastery.js
    NEAR). Until 6.14 that was the step the skill is at NOW — and the level
@@ -568,7 +568,7 @@ export function mapOf(S, now = Date.now(), policy = null) {
 
   const cats = lanes.map((lane) => {
     const r = summary.get(lane.id) || null;
-    /* A rise not shown yet (owner feedback 6.14): every node also carries the
+    /* A rise not shown yet: every node also carries the
        mark it had at the old step, for the map to play the change from. */
     const rise = lane.planned ? null : riseOf(S, lane.id);
     const before = rise ? (skill) => (skill === lane.id ? rise.from : ringBand(S, skill)) : null;
@@ -622,8 +622,8 @@ export function mapOf(S, now = Date.now(), policy = null) {
 /* ---------- the teacher's copy ------------------------------------------------ */
 
 /**
- * The map of one pupil as their teacher gets it (item 83 d; the route is
- * server/server.mjs GET /teacher/skillmap, authorised as item 37's).
+ * The map of one pupil as their teacher gets it (the route is
+ * server/server.mjs GET /teacher/skillmap, authorised as the class's error patterns are).
  *
  * LESS than the pupil sees, on purpose, and in keeping with what the privacy
  * notice already promises of the teacher's view (core/classview.js):
@@ -684,7 +684,7 @@ export function nodeSession(node, S, now = Date.now(), n = NODE_RUN) {
   const today = dayOf(now);
   const due = entriesOfNode(node, S, now).filter((e) => e.due <= today)
     .sort((a, b) => (a.s || 0) - (b.s || 0) || (a.due < b.due ? 1 : a.due > b.due ? -1 : 0));
-  /* A node asked inside a broader type keeps to its word classes (owner feedback, 6.13). */
+  /* A node asked inside a broader type keeps to its word classes. */
   const attrs = node.classes ? { ...(node.attrs || {}), ofl: [...node.classes] } : node.attrs || null;
   return { id: node.id, n, types: [...node.types], cats: [node.cat], attrs,
     review: due.slice(0, openingSize(n)).map((e) => e.k),
@@ -692,8 +692,8 @@ export function nodeSession(node, S, now = Date.now(), n = NODE_RUN) {
 }
 
 /* ---------- the slice (issue #50) -------------------------------------------
- * `S.byNode` (the record per curriculum node, item 83) and `S.mapBand`
- * (the highest step the map has shown per skill, owner feedback 6.14) as a slice of the saved state (core/slices.js): moved here from
+ * `S.byNode` (the record per curriculum node) and `S.mapBand`
+ * (the highest step the map has shown per skill) as a slice of the saved state (core/slices.js): moved here from
  * core/state.js `migrate`, core/merge.js `mergeStates` and server/guard.mjs
  * `cleanState`, unchanged. */
 

@@ -127,7 +127,7 @@ export function buildBadges() {
     });
   });
 
-  /* ---- 3b. The same three ladders, counted in weeks (critique item 57) ----
+  /* ---- 3b. The same three ladders, counted in weeks ----
    * Days in a row punish a school child for weekends, holidays and a cold, so
    * the three ladders above are retired (below): nobody can win them again,
    * everybody who did keeps them, and `LEGACY_STREAKS` credits the weeks they
@@ -588,7 +588,7 @@ export function buildBadges() {
   social("soc_twins", "👯", "Samferða",
     "Þú og einhver annar funduð sama leynimerkið í sömu vikunni",
     0.12, (s) => s.twins, { once: true });
-  /* v6.13, item 59: the one badge on this shelf nobody wins against anybody.
+  /* The one badge on this shelf nobody wins against anybody.
      The group's teacher sets a weekly goal (core/classgoal.js); when the
      group's bar is full, every learner in it gets this, whatever each put
      in. Once a week (`goalweek`: the week the goal was met, from the
@@ -765,7 +765,7 @@ export function buildBadges() {
         (c.collection.health || 0) >= 90 },
   );
 
-  /* ---- 14j. Getting better (v6.13, critique item 56) ----
+  /* ---- 14j. Getting better ----
      Everything above pays for turning up and for collecting; these pay for
      the thing that went wrong going right. Three kinds, all visible from the
      start, because each is a signpost to something worth doing:
@@ -850,7 +850,7 @@ const RETIRED_RULES = [
   /^slvl_.*_(3|7)$/,                   // per skill: keep level 5
   /^run_.*_20$/,                       // per skill: keep 10 in a row
   /^coll_(kk|kvk|hk|lo|so|ao)_(25|250)$/,
-  /* v6.13, item 57: the three ladders of calendar days in a row. Kept on the
+  /* The three ladders of calendar days in a row. Kept on the
      shelf of whoever won them, never awarded again; `wk*` replaces them. */
   /^day\d+$/, /^login\d+$/, /^ansday\d+$/,
 ];
@@ -899,7 +899,7 @@ export const RETIRED_IDS = new Set([
   "s_solstodur", "s_late", "th_eltingaleikur", "th_morgunmatur", "th_attir",
   "rescue10", "drill_three", "tot2500",
 ]);
-/* v6.13, item 56: room for the badges of §14j. The thinnest rungs of the
+/* Room for the badges of §14j. The thinnest rungs of the
    collection: the six per-class word counts, single rungs left of ladders
    already cut in v6.9 and saying again what the overall count says; the
    first overall rung (25 words, met in the first sessions), and 1,500, which
@@ -943,7 +943,7 @@ export function periodKey(badge, time, ctx = null) {
     const wk = ctx && ctx.social && ctx.social.lastWeek;
     return wk ? `week:${wk}` : null;
   }
-  /* The class goal (item 59): the week in which the group met it. */
+  /* The class goal: the week in which the group met it. */
   if (badge.period === "goalweek") {
     const wk = ctx && ctx.social && ctx.social.goalWeek;
     return wk ? `goal:${wk}` : null;
@@ -1070,8 +1070,9 @@ export function celebrate(held, won, correct) {
 
 /**
  * The accident badges (§14d above), counted when a question has ended —
- * app.js `finish`, the one place that knows it (moved here from app.js,
- * critique item 76). Writes into the session; returns what goes into the
+ * app.js `finish`, the one place that knows it (moved here from app.js
+ * so that app.js only wires the parts together). Writes into the session;
+ * returns what goes into the
  * badge context of this answer.
  *
  *   slipRun    answers in a row accepted with a slip (`extra.slip`)
@@ -1112,7 +1113,7 @@ const BADGE_IDS = new Set(BADGES.map((b) => b.id));
 export const badgesSlice = {
   key: "badges",
   blank: () => ({}),
-  /* Item 57: whoever won a day-streak badge keeps it, and is credited the
+  /* Whoever won a day-streak badge keeps it, and is credited the
      week badges it stands for (`legacyStreakCredit`). */
   migrate(raw) {
     const own = raw && typeof raw === "object" ? raw : {};
@@ -1162,7 +1163,7 @@ export const lastSessionSkillsSlice = {
 };
 
 /** `S.counters`: counts some badges are judged on. `retries`, `retryFixed`:
-    second tries made, and right (item 42, core/answer.js `judgeRetry`).
+    second tries made, and right (core/answer.js `judgeRetry`).
     @type {Slice} */
 export const countersSlice = {
   key: "counters",

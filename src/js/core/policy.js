@@ -254,8 +254,8 @@ export function createPolicy(allowed, chosen,
         cannot turn it off: it is the administrator's switch alone, which is
         the point of it.
 
-        ON unless an administrator has explicitly written `false` (v6.13,
-        item 9). Before v6.13 it was off unless written `true`, and the
+        ON unless an administrator has explicitly written `false`.
+        Formerly it was off unless written `true`, and the
         subtitle corpus served *píka* and *tík* to a pupil whose teacher had
         never opened the settings. A saved ceiling carries `safeVocab` only
         when somebody clicked the box (`sanitisePolicy` keeps booleans and
@@ -295,13 +295,13 @@ export function narrowPolicy(P, { skills = null, types = null, attrs = null } = 
     skill: (id) => (!S || S.has(id)) && P.skill(id),
     type: (id) => (!T || T.has(id)) && P.type(id),
   };
-  /* `attrs` (item 41, and the nodes of item 83): { group: [keys] } — only
+  /* `attrs` (and the nodes of the skill map): { group: [keys] } — only
      these keys of these groups, e.g. { tid: ["ÞT"] } for a session on the
      past tense. `mark` reads the features itself, as the policy's own does,
      so a cell is held to both. */
   const A = attrs && Object.keys(attrs).length
     ? Object.fromEntries(Object.entries(attrs).map(([g, keys]) => [g, new Set(keys)])) : null;
-  /* `attrs.ofl` (owner feedback, 6.13): the word classes the question may be
+  /* `attrs.ofl`: the word classes the question may be
      about, e.g. { ofl: ["nafnorð"] } for "Kyn og tala nafnorða", which is
      asked inside the word-class analysis. Not an inflectional feature, so the
      marks below never see it. */
@@ -322,7 +322,7 @@ export function narrowPolicy(P, { skills = null, types = null, attrs = null } = 
 /**
  * The child's own switches with these categories and question types switched
  * ON — for a session the child asked for by name ("Æfa þetta" on a Lesefni
- * page, item 41): reading a page and pressing its button is a clearer choice
+ * page): reading a page and pressing its button is a clearer choice
  * than a box left unticked in the settings. Only the child's layer: the
  * administrator's ceiling still applies (`createPolicy(allowed, …)`). Levels
  * and attributes stay as the child set them. Pure; returns a new policy.
@@ -346,7 +346,7 @@ export function openFor(chosen, { skills = [], types = [] } = {}) {
  * in `S.enabled`, which starts from defaults that say `false` for the
  * categories of later years, and loading a saved state lays the saved keys
  * over those defaults: a deleted key there does not mean yes, it means
- * "whatever the default says". Before v6.13 the editor deleted the key, so a
+ * "whatever the default says". Formerly the editor deleted the key, so a
  * child who switched Setningafræði on found it off again after a reload.
  */
 export function setPolicyFlag(policy, dim, key, value) {
@@ -356,7 +356,7 @@ export function setPolicyFlag(policy, dim, key, value) {
   else bag[key] = false;
 }
 
-/* ---------- the three year presets (item 39) ------------------------------ */
+/* ---------- the three year presets ------------------------------ */
 
 /* What each year switches on is not written here: it is read off the
  * curriculum nodes (core/curriculum.js), so the map in docs/CURRICULUM.md and

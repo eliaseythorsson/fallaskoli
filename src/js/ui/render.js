@@ -3,7 +3,7 @@
    Each type has its pair: RENDER.x draws the question and submitX() collects
    the pupil's response, has it judged, and draws the verdict.
 
-   v6.13: nothing is graded here any more. core/answer.js `judge` decides —
+   Nothing is graded here any more. core/answer.js `judge` decides —
    right or wrong, what is forgiven, the XP, the error patterns — and
    `conclude` below is the one path by which a judgement reaches the pupil's
    state and `app.finish`. A submit handler that calls `record` or `bumpDiff`
@@ -36,14 +36,14 @@ export const RENDER = {};
  * its heading and usually again in its text. In "Í hvaða orðflokki" the
  * shortened definition stays on the page as context; the hover window, the
  * class and the lookup links go, and come back with the verdict
- * (`unlockDefBox`). v6.13: "Greindu orðið" shows no definition at all until
+ * (`unlockDefBox`). "Greindu orðið" shows no definition at all until
  * the class is answered — even the short text gave it away ("vera í
  * láréttri stellingu" is a verb) — see RENDER.parse. */
 const CLASS_IS_THE_ANSWER = new Set(["parse", "indecl"]);
 export const definitionLocked = (task) =>
   !!task && CLASS_IS_THE_ANSWER.has(task.type);
 
-/* Item 41: the first time a pupil meets a type of question, its card opens
+/* The first time a pupil meets a type of question, its card opens
    with one worked example (core/examples.js, content/examples.js). Decided
    once per question — a card drawn again keeps it — and the type is written
    down as met when the example is shown. A `details` element, open: it
@@ -66,7 +66,7 @@ function showExample(app) {
     const ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
     examples.set(t, ex);
     if (ex) markTypeSeen(app.S, t.typeId, todayKey(), exampleKind(t));
-    /* Item 17: a card that opens with its worked example is a first meeting,
+    /* A card that opens with its worked example is a first meeting,
        answered with a model beside it — not a measure of how hard the type
        is, so it is not offered to the count (app.js `noteAnswer`). */
     if (ex) delete t.calBand;
@@ -84,18 +84,18 @@ export function renderTask(app) {
   stopConfetti();
   const fn = RENDER[app.cur.type];
   if (!fn) throw new Error("Enginn birtir fyrir " + app.cur.type);
-  /* Item 45: in the second-language mode every content word of the sentence
+  /* In the second-language mode every content word of the sentence
      carries its gloss (ui/secondlang.js). Set for the whole life of the
      question, so the sentence drawn again with the answer keeps them. */
   glossFor = l2On(app) ? glossToken(app) : null;
   /* *sterk*, *veik*, *beyging* in a question of nafnorð or sagnorð are that
-     class's (v6.13 review, S4). Set for the life of the question: its verdict
+     class's. Set for the life of the question: its verdict
      is drawn later, under the same subject. */
   setGlossContext(app.cur.skill);
   fn(app);
   showExample(app);
   decorateTask(app);
-  /* Item 51: the verdict is a live region, so a screen reader says "Rétt" or
+  /* The verdict is a live region, so a screen reader says "Rétt" or
      "Ekki alveg" when it is written. Set here, once, rather than in each of
      the renderers that draw an empty #verdict: the region is in the page
      before anything is put into it, which is what makes it announce. */
@@ -107,7 +107,7 @@ export function renderTask(app) {
      the neutral Orðflokkar page, not to the page of the class it is about.
      The specific page comes with the verdict (suggestLesson). */
   const link = definitionLocked(app.cur) ? lessonLinkHTML(app.cur, "ordflokkar") : lessonLinkHTML(app.cur);
-  /* v6.13: a question the review queue asked for says so (core/review.js). */
+  /* A question the review queue asked for says so (core/review.js). */
   if (eb && app.cur.review && !eb.querySelector(".reviewtag"))
     eb.insertAdjacentHTML("beforeend", `<b class="reviewtag">upprifjun</b>`);
   if (eb && link && !eb.querySelector(".lessonlink")) eb.insertAdjacentHTML("beforeend", link);
@@ -134,12 +134,12 @@ export function revealTopic(app) {
 /* A full stop, a question mark or a comma stands against the word before it. */
 const PUNCT = new Set([".", "?", "!", ","]);
 
-/* Item 45: a token → its HTML with a gloss (second-language mode), or null.
+/* A token → its HTML with a gloss (second-language mode), or null.
    Null whenever the mode is off, and then every word is plain text. */
 let glossFor = null;
 const wordHTML = (t) => (glossFor && glossFor(t)) || esc(t.w);
 
-/* Item 45: a line of text that is not the bank sentence itself (the passive
+/* A line of text that is not the bank sentence itself (the passive
    of Umritun germynd, the two lines of tenging) with a gloss on its content
    words. The builder hands over the tokens the text was written from
    (`fromTok`, `linesTok`); the words of the text are matched to them one for
@@ -232,21 +232,21 @@ function conclude(app, task, j, draw) {
     return;
   }
   const took = j.effects.some((e) => e.timed) ? spend(app) : 0;
-  /* Item 17: a first answer to a fresh question is offered to the anonymous
+  /* A first answer to a fresh question is offered to the anonymous
      count (app.js `noteAnswer` decides whether it goes anywhere). Here, on
      the one path, so a second try (`endRetry`) is never counted. */
   if (app.noteAnswer) app.noteAnswer(task, j);
   const extra = settle(app.S, app.sess, task, j, { ms: took });
-  /* A duel keeps the answer itself: the server grades it (item 62). */
+  /* A duel keeps the answer itself: the server grades it. */
   if (task.duel && app.duelAnswer) app.duelAnswer(task, j.given);
-  /* …and so does a live round's (item 64): sent now, the verdict hidden
+  /* …and so does a live round's: sent now, the verdict hidden
      until the question closes on every screen (ui/live.js). */
   if (task.live && app.liveAnswer) app.liveAnswer(task, j.given);
   draw();
   app.finish(extra);
 }
 
-/* ---------- a second try (critique item 42) ------------------------------
+/* ---------- a second try ------------------------------
  *
  * Which types offer one, and what is recorded, is decided and explained in
  * core/answer.js (`retryAllowed`, `judgeRetry`). The screen's part:
@@ -262,7 +262,7 @@ function conclude(app, task, j, draw) {
  *      the pupil's form and the right one side by side, in the paradigm
  *      where one is shown — and only then arms Áfram.
  *
- * The verdict is a live region (`role="status"`, item 51): the prompt is
+ * The verdict is a live region (`role="status"`): the prompt is
  * written into it, so a screen reader says "Ekki alveg — reyndu aftur", and
  * the box points at the prompt (`aria-describedby`) when it takes the focus. */
 
@@ -508,7 +508,7 @@ RENDER.fill = function (app) {
 };
 
 /* The first judgement or the second try's, for the same box: `t.retrying`
-   says which (item 42). */
+   says which. */
 const judgeTry = (app, t, response) =>
   t.retrying ? judgeRetry(t, response, t.retrying.first, app) : judge(t, response, app);
 
@@ -538,7 +538,7 @@ function submitFill(app) {
   if (t.retrying) return endRetry(app, t, j, draw);
   if (offerRetry(app, t, j, {
     response, note: nearNote(j.detail.v), inputs: [$("ans")], lock: [$("hint")], reveal: draw,
-    /* Item 19: when the noun comes back is planned at the miss, where the
+    /* When the noun comes back is planned at the miss, where the
        session's count still stands at this question. */
     onMiss: () => { t.later = app.planReask ? app.planReask(t) : false; },
   })) return;
@@ -566,13 +566,13 @@ function drawFill(app, t, j, val) {
     ${whyBox(t.why)}
     <p class="streakline">${app.S.run} í röð${multLine(app, xp)}. Enter fyrir næstu.</p></div>`;
   } else {
-    /* v6.13 (critique item 19): the noun used to be the very next question
+    /* The noun used to be the very next question
        — a test of what the pupil had read a second ago. It now comes back
        three to five questions on, if the session is that long, and the
        review queue has it for tomorrow either way (core/review.js). A
        cloze asked for another category (Fallstjórn, `noRepeat`) does not
        bring its noun back as a Nafnorð question. A right second try is
-       still a miss (item 42), so it comes back too. */
+       still a miss, so it comes back too. */
     const later = t.later ?? (app.planReask ? app.planReask(t) : false);
     $("verdict").innerHTML = `<div class="verdict ${ok ? v.klass : "no"}">
     ${ok ? retryRightHTML(xp) : `<h3>${cheer(CHEERS_NO)}</h3>`}
@@ -754,7 +754,7 @@ function drawVerbSlot(app, t, j, val) {
 /* Which rows a word is asked about, with their labels, options and answers,
    is decided in core/answer.js (`parseRows`) — the judge needs the same rows.
 
-   v6.13 (items 1 and 49). The question used to show every row at once, and
+   The question used to show every row at once, and
    only the rows that fit the right answer: a verb arrived with Mynd, Háttur,
    Tíð and Persóna under the class chips, and the definition beside it read
    "vera í láréttri stellingu". On a 390 px phone the eleven class chips and
@@ -950,11 +950,11 @@ function submitParse(app) {
 
 /* ================= 4. Setningarhlutar ================================== */
 
-/* Item 25: the hint. "Vísbending" marks the structure of the sentence in the
+/* The hint. "Vísbending" marks the structure of the sentence in the
    picker — every part the build vouches for (core/structure.js) EXCEPT the one
    asked for, which stays for the pupil to find. Like every hint it halves the
    XP and is not an error. After the answer the asked part is marked too.
-   Item 26: whether it is shown, offered or left out, and what more it hides
+   Whether it is shown, offered or left out, and what more it hides
    so that it never leaves only the answer open, the builder planned
    (`t.coding`, core/hint.js); ui/hint.js draws it, as on every Setningafræði
    question. */
@@ -1608,7 +1608,7 @@ function submitWorkshop(app) {
   if (j.pending) return;
   const draw = () => drawWorkshop(app, t, j);
   if (t.retrying) return endRetry(app, t, j, draw);
-  /* Item 42, extended (review of v6.13, S7): the cards whose word is not
+  /* The cards whose word is not
      right go red, and that is all — not the form, not the case. The pupil
      then writes those forms from nothing, as in a cloze's second try. */
   const { g, right, total } = j.detail;
@@ -1655,7 +1655,7 @@ function drawWorkshop(app, t, j) {
 
 RENDER.umritun = function (app) {
   const t = app.cur;
-  /* v6.13: some kinds show something other than the bank sentence — a
+  /* Some kinds show something other than the bank sentence — a
      passive (`from`), two sentences to join (`lines`), a quotation. */
   const shown = t.lines ? t.lines.map((l, k) => glossedText(l, t.linesTok && t.linesTok[k])).join("<br>")
     : t.from ? glossedText(t.from, t.fromTok) : t.s.tok.map((tok, j) => {
@@ -1724,7 +1724,7 @@ function submitTransform(app) {
   if (j.ok === false) (t.tries ||= []).push({ typed: val });
   const draw = () => drawTransform(app, t, j, val);
   if (t.retrying) return endRetry(app, t, j, draw);
-  /* Item 42: the rule is the kind's own (the hint's text), and the note on
+  /* The rule is the kind's own (the hint's text), and the note on
      what this rewrite got wrong (`transformNote`) — not `t.why`, which
      explains the answer by quoting it. */
   if (offerRetry(app, t, j, {
@@ -1783,8 +1783,8 @@ function drawTransform(app, t, j, val) {
 
 /* v6.11: shared with the renderers in ui/render-more.js. */
 export { sentenceHTML, wordHTML, whyBox, conclude, enterToSubmit, skillTag, slipNote, nearNote, multLine, PUNCT };
-/* Item 42: the second try, shared with the gap and the boðháttur. */
+/* The second try, shared with the gap and the boðháttur. */
 export { offerRetry, endRetry, say, SAME_AGAIN, judgeTry, noteTry, compareHTML, retryRightHTML, RETRY_STILL_MISS };
-/* Moved to core/answer.js in v6.13; still exported from here for the tests
+/* Defined in core/answer.js; still exported from here for the tests
    and tools that read them beside the renderers. */
 export { parseRows, judgeSyntax };

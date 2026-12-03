@@ -7,10 +7,10 @@
    applies them: the app (control/*.js) for practice, core/duel.js for a duel.
 
    This is what stops a candidate that is built and thrown away from using
-   anything up. Until v6.13 `pickTargeted` built up to five candidates and
+   anything up. Formerly `pickTargeted` built up to five candidates and
    each one marked its vocabulary item as asked; over 30 simulated days 461
    items were marked and at most 273 shown, and every discarded one was then
-   locked for a week (critique items 4 and 70). That week's lock is gone
+   locked for a week. That week's lock is gone
    since #10; the rule is the same.
 
    An effect is a plain object, so a test can read it and a server can ignore
@@ -73,7 +73,7 @@ export function applyEffects(host, effects) {
         host.sess.sinceMeaning = e.meaning ? 0 : host.sess.sinceMeaning + 1;
         break;
       case "frame": {
-        /* critique item 24: a sentence carries one question a session, and
+        /* A sentence carries one question a session, and
            the ones this pupil has met least are preferred next time */
         const used = (host.sess.frames ||= []);
         used.push(e.key);

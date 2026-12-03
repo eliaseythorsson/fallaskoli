@@ -4,7 +4,7 @@
      fn_eyda   a personal pronoun written in the right case ("Ég gaf ___ (hún) bókina")
      fn_stad   a noun in a bank sentence replaced by a personal pronoun
      fn_aftur  sér or honum, sína or hans — the reflexive or not
-     fn_flokkar  which kind of pronoun a word of a bank sentence is (item 27)
+     fn_flokkar  which kind of pronoun a word of a bank sentence is
 
    fn_eyda and fn_aftur are hand-written items (data/exercises.js: every
    answer, option and cue a BÍN form, checked by pipeline/build_exercises.py). */
@@ -29,8 +29,8 @@ const SINGULAR_TABLE_ONLY = new Set(["sérhver"]);
    than any other table, *mestallur* four times in one test (v6.10). */
 const PRONOUN_TABLE_SKIP = new Set(["vor", "mestallur"]);
 
-/* What the table asks about at each difficulty (critique item 13; until
-   v6.13 every pronoun at every band): at þyngd 1 the personal pronouns, the
+/* What the table asks about at each difficulty (it
+   once asked every pronoun at every band): at þyngd 1 the personal pronouns, the
    article and the eight commonest other pronouns (hver, allur, þessi, sá,
    enginn, þinn, einhver, minn), singular only; the plural from þyngd 2; the
    next eight (neinn … annar) from 3; all of them from 4. `r` is the
@@ -69,7 +69,7 @@ export function tablePronoun(lex, view, rng) {
     if (!view.policy.marks(cells.map((c) => c.m))) continue;
     const withHelper = withKyn && wantsHelper(w, num);
     /* The noun beside it: *maður / kona / barn* or another everyday noun of
-       the gender (core/helpers.js, item 23). */
+       the gender (core/helpers.js). */
     const noun = withHelper ? pick(helperChoices(w, kyn), rng) : null;
     const lead = withHelper ? phrase(lex, w, `${kyn}-${(num === "ET" ? "NFET" : "NFFT")}`, noun) : null;
     return built({
@@ -91,8 +91,9 @@ export function tablePronoun(lex, view, rng) {
 const PRONOUN_CUES = ["ég", "þú", "hann", "hún", "það"].flatMap((l) => [[l, "ET"], [l, "FT"]]);
 
 /* fn_eyda's items: the 32 hand-written sentences of PRONOUN_GAP, and the
-   frames of PRONOUN_VERBS and PRONOUN_PREPS (pipeline/exercises.py, v6.13, critique
-   item 23), each said by twelve subjects, with every personal pronoun but
+   frames of PRONOUN_VERBS and PRONOUN_PREPS (pipeline/exercises.py,
+   so that a band has enough items to choose among), each said by twelve
+   subjects, with every personal pronoun but
    the subject's own person in the blank: not *ég* (*mig*, *okkur*) after
    *ég* or *við*, not *hann* after *hann*, *þau* after *þau* — that would be
    *sig* — and no *það* in the singular where only a person reads naturally
@@ -211,7 +212,7 @@ export function fnReplace(lex, view, rng) {
 
 /* The reflexive bank holds each sentence twice, once where the subject is
    meant and once where somebody else is (`reflexive` true / false, the
-   `gloss` line says which). Item 43 asks the two together. */
+   `gloss` line says which). They are asked together (shared.js `pairOf`). */
 let REFLEX_PAIRS = null;
 const reflexPairs = () => {
   if (REFLEX_PAIRS) return REFLEX_PAIRS;
@@ -220,10 +221,10 @@ const reflexPairs = () => {
     if (!by.has(x.t)) by.set(x.t, {});
     by.get(x.t)[x.reflexive ? "same" : "other"] = x;
   }
-  /* A pair is as hard as its harder reading (item 13: chosen by band). */
+  /* A pair is as hard as its harder reading (chosen by band). */
   const hand = [...by.values()].filter((p) => p.same && p.other)
     .map((p) => ({ ...p, lvl: Math.max(p.same.lvl, p.other.lvl) }));
-  /* v6.13 (critique item 23): and the pairs made from frames
+  /* And the pairs made from frames
      (pipeline/exercises.py REFLEX_OBJECT, REFLEX_POSSESSIVE), both readings and both
      lines out of BÍN. */
   const made = (EX.reflexivePairs || []).map((x) => ({
@@ -266,7 +267,7 @@ export function fnReflex(lex, view, rng) {
   }, B), [FX.exSeen(pairKey(pr))]);
 }
 
-/* ================= Hvers konar fornafn? (item 27) ======================== */
+/* ================= Hvers konar fornafn? ======================== */
 
 /* The six kinds Lesefni teaches (content/lessons.js, "Fornöfn"), with the
    words it names for each. A pronoun the lesson does not name (*sjálfur*,

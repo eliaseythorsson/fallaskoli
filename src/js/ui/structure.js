@@ -1,4 +1,4 @@
-/* A sentence drawn with its structure marked (item 25).
+/* A sentence drawn with its structure marked.
 
    core/structure.js says what is marked; this turns it into HTML, and the
    stylesheet (src/head.html, "bygging setningar") gives each mark its look.

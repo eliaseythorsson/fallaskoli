@@ -13,7 +13,7 @@ import { TASKS, typeById, enabled, weightOf } from "./registry.js";
 import { bandOf, diffOf, clamp, MIN, MAX } from "../core/difficulty.js";
 import { typeShift } from "../core/calibration.js";
 
-/* ---------- calibration (critique item 17, core/calibration.js) -----------
+/* ---------- calibration (core/calibration.js) -----------
  *
  * The table says of some types that pupils at a certain level find them
  * harder, or easier, than the other questions asked at that level. Such a

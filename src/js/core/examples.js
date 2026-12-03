@@ -1,4 +1,4 @@
-/* Worked examples, and which question types a pupil has met (item 41).
+/* Worked examples, and which question types a pupil has met.
 
    The first time a pupil meets a type of question, its card opens with one
    example done for them (content/examples.js). `S.seenTypes` is
@@ -33,8 +33,8 @@ const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
 /** The worked example of a question type, or null. A type whose questions
     come in kinds (umritun: past, passive, indirect speech …) has one example
-    per kind, `byKind`, and the question's `kind` chooses it (v6.13 review,
-    S3); a kind not listed gets the type's own. */
+    per kind, `byKind`, and the question's `kind` chooses it (an example of
+    another kind confuses more than it helps); a kind not listed gets the type's own. */
 export function exampleFor(typeId, kind = null) {
   const ex = (KNOWN.has(typeId) && EXAMPLES[typeId]) || null;
   if (!ex) return null;
@@ -118,7 +118,7 @@ export function mergeSeenTypes(local, remote) {
 }
 
 /* ---------- the slice (issue #50) -------------------------------------------
- * `S.seenTypes`, the question types (and kinds, #146) met, { key: day } (item 41), as a slice of the saved state (core/slices.js): moved here from
+ * `S.seenTypes`, the question types (and kinds, #146) met, { key: day }, as a slice of the saved state (core/slices.js): moved here from
  * core/state.js `migrate`, core/merge.js `mergeStates` and server/guard.mjs
  * `cleanState`, unchanged. */
 

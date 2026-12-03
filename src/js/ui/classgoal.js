@@ -1,4 +1,4 @@
-/* The class goal in Skólastofan (v6.13, critique item 59).
+/* The class goal in Skólastofan.
 
    One bar for the whole group, at the top of Skólastofan, above every board
    that ranks: what the teacher set, how far the group has got this week, and

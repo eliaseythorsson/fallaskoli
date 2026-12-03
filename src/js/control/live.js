@@ -1,5 +1,5 @@
-/* The live round controller (critique item 76): a live class round (v6.13,
-   item 64). The teacher starts it in the lesson; every pupil in the group is
+/* The live round controller: a live class round.
+   The teacher starts it in the lesson; every pupil in the group is
    offered it, and the questions come from the teacher, not from Áfram. The
    round itself — joining, the event stream, the strip, sending each answer —
    is ui/live.js; this is its place in the app: its state, its turn in `next`,
@@ -12,7 +12,7 @@ import { pollLive, liveAnswer as sendLiveAnswer, renderLiveBar } from "../ui/liv
 
 export function liveControl() {
   return {
-    /* ---- a live class round (v6.13, item 64; ui/live.js) ----
+    /* ---- a live class round (ui/live.js) ----
        `liveRun` is the round this pupil has joined: its id, the server's last
        picture of it and the event stream; `liveOffer` a round in the group not
        yet joined; `liveNote` a line to show when one has ended. None of it is

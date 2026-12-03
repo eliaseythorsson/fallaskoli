@@ -1,5 +1,5 @@
 // @ts-check
-/* A practice session, the parts with no screen (critique item 76).
+/* A practice session, the parts with no screen.
 
    app.js used to hold all of a session in one object with the drills, the
    duels and the wiring. What a session IS — the record it keeps, the policy
@@ -41,8 +41,8 @@ import { answersText } from "./wordknowledge.js";
 export const TOPIC = Object.freeze({
   MIXED: "blandad",       // everything switched on
   MINE: "villur",         // "Villurnar mínar": the pupil's own error patterns
-  TODAY: "dagsins",       // "Lota dagsins" (item 21, core/today.js)
-  ASSIGNED: "verkefni",   // an assignment the teacher set (item 65)
+  TODAY: "dagsins",       // "Lota dagsins" (core/today.js)
+  ASSIGNED: "verkefni",   // an assignment the teacher set
 });
 
 /**
@@ -81,14 +81,14 @@ export const blockSize = (r) => (r.endless ? ENDLESS.block : r.n);
 export const endlessLine = (r, xp) =>
   [answersText(r.i), r.j ? `${r.c} rétt` : null, `+${xp} XP`].filter(Boolean).join(" · ");
 
-/** Are the badges won in this session kept for its summary (item 61)? Not
+/** Are the badges won in this session kept for its summary? Not
     in Endalaus lota (#147), which has none: there a badge's window opens
     after the question, by the rule outside sessions (app.js `finish`).
     @param {Run|null} r */
 export const badgesWait = (r) => !!r && !r.endless;
 
 /**
- * May "Þrjár í röð" (item 36, #17) be offered in this session? Not in the
+ * May "Þrjár í röð" (#17) be offered in this session? Not in the
  * placement round, and not in Endalaus lota (#150): there a diagnosed miss
  * shows the pattern's name under the verdict (ui/verdict.js `showFindings`)
  * and the session goes on, with nothing to step aside into.
@@ -135,8 +135,8 @@ export function typesOfSkill(id, TASKS) {
  * `opts`: `review: false` (no opening reviews), or a list of review keys to
  * open with exactly; `types` (with `skills`, `attrs`) narrows the session to
  * exactly those question types and `label` names it in the bar; `lesson` the
- * Lesefni page it came from; `assignment` the homework it answers (item 65);
- * `placement` the first run's placement round (item 84); `endless`
+ * Lesefni page it came from; `assignment` the homework it answers;
+ * `placement` the first run's placement round; `endless`
  * Endalaus lota (#147), which `n` is then ignored for.
  *
  * @param {State} S
@@ -158,7 +158,7 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
   /** @type {Run} */
   const run = {
     topic, n, focus: focus && focus.length ? focus : null,
-    /* item 65: the assignment this session answers, with its scope. */
+    /* The assignment this session answers, with its scope. */
     assignment: opts.assignment || null,
     i: 0, c: 0, j: 0, xp0: S.xp, badges: [], items: [],
     chances: {}, misses: {}, found: [],
@@ -168,16 +168,17 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
        keys of the due entries this session opens with, `reask` the nouns of
        missed clozes waiting for their turn three to five questions on. */
     review: [], reask: [],
-    /* item 21: the slots after the opening ({kind: "pattern", p} or
+    /* The slots after the opening ({kind: "pattern", p} or
        {kind: "new", skill}), taken one per question; null outside today's
-       session. item 36: the patterns offered "Þrjár í röð" in this session
+       session. `streaked`, `streaks`: the patterns offered "Þrjár í röð"
+       in this session
        (once each), and how each run of three went. */
     plan: today ? today.slots.filter((x) => x.kind !== "review") : null,
     streaked: [], streaks: [],
-    /* Item 41: a session on given question types, and its name. */
+    /* A session on given question types, and its name. */
     types: opts.types || null, skills: opts.skills || null, attrs: opts.attrs || null,
     label: opts.label || null, lesson: opts.lesson || null,
-    /* Item 84: the placement round of the first run (ui/tour.js). */
+    /* The placement round of the first run (ui/tour.js). */
     placement: opts.placement || null,
     /* #147: Endalaus lota. */
     endless,
@@ -191,7 +192,7 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
 /**
  * The picker remembers the CATEGORY last chosen there, and its size; neither
  * today's session, an assignment, "Villurnar mínar" nor a Lesefni page's five
- * (item 41, `opts.types`) is one. Writes into `S.settings`.
+ * (`opts.types`) is one. Writes into `S.settings`.
  * @param {State} S @param {string} topic @param {number} n
  * @param {{types?: any, placement?: any, endless?: boolean}} opts
  */
@@ -218,13 +219,13 @@ export function typesPolicy(S, { skills, types, attrs }) {
 /** The curriculum policy, narrowed to what this session is about.
     @param {State} S @param {Run|null} r @returns {Policy} */
 export function runPolicy(S, r) {
-  /* item 65: an assignment's material, whatever the pupil has switched off
+  /* An assignment's material, whatever the pupil has switched off
      (the teacher chose it), within the ceiling (core/assignment.js). */
   if (r && r.assignment) return narrowPolicy(assignmentPolicy(S, r.assignment.target),
     { types: r.focus ? [...focusTypes(r.focus)] : null });
   const P = effectivePolicy(S);
   if (!r) return P;
-  /* Item 41: asked for by name, so the child's own switches give way for
+  /* Asked for by name, so the child's own switches give way for
      these types (core/policy.js openFor); the administrator's do not. */
   if (r.types) return typesPolicy(S, r);
   return narrowPolicy(P, {
@@ -363,7 +364,7 @@ export function summaryOf(r, report, xp, early, now) {
     topic: r.topic, n: r.n, i: r.i, c: r.c, j: r.j, xp, focus: r.focus,
     badges: r.badges, items: r.items, report, early,
     ms: now - r.startedAt, streaks: r.streaks || [],
-    /* Item 41: "Önnur lota" repeats a page's session as it was. */
+    /* "Önnur lota" repeats a page's session as it was. */
     label: r.label, again: r.types
       ? { review: false, types: r.types, skills: r.skills, attrs: r.attrs, label: r.label, lesson: r.lesson }
       : null,
@@ -383,8 +384,8 @@ export function lastStory(d) {
 }
 
 /**
- * What makes two questions "the same question" to a pupil (owner feedback
- * 6.14): the type, the word, the cell asked and the sentence it stands in.
+ * What makes two questions "the same question" to a pupil:
+ * the type, the word, the cell asked and the sentence it stands in.
  * A session never shows the same one twice in a row (control/session.js).
  * @param {any} t @returns {string}
  */

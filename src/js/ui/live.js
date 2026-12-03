@@ -1,4 +1,4 @@
-/* A live class round on the screen (critique item 64).
+/* A live class round on the screen.
 
    Three screens, one round (server/live.mjs runs it; core/live.js holds the
    rules and decides what each screen is sent):

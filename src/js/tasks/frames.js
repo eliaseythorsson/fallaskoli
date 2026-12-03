@@ -236,7 +236,7 @@ export function fillFrame(frame, word, form) {
 
 /**
  * The key a bank sentence is remembered by when it carries a question — as
- * a frame or as itself (v6.13, critique item 24): a short hash of its text,
+ * a frame or as itself: a short hash of its text,
  * so a pupil's tally of sentences seen stays small in the saved state and
  * survives a rebuild that reorders the bank. "f" and up to seven base-36
  * digits.

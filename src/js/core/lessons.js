@@ -57,7 +57,7 @@ export function lessonFor(task) {
       if (task.type === "parse" && /^(FSB|FVB)-/.test(m)) return first("lo-beyging");
       return first("lo-beyging", "samraemi");
     case "sagnord":
-      /* item 27: a question about one thing a page teaches says which page. */
+      /* A question about one thing a page teaches says which page. */
       if (task.lesson && BY_ID.has(task.lesson)) return task.lesson;
       if (/(^|\s|-)MM-/.test(m) || /^MM-/.test(m)) return first("mynd");
       if (/-(VH|BH)(-|\b)|GM-BH|LHÞT|LHNT|SAGNB|-NH\b/.test(m)) return first("hattur");
@@ -85,7 +85,7 @@ export function lessonFor(task) {
     case "fallstjorn": return first("fallstjorn");
     case "ordaford": return first("ordafordi");
     case "namsord": return first("namsord", "ordafordi");
-    /* item 28: the three year-10 pages. The cell says which question it is. */
+    /* The three year-10 pages. The cell says which question it is. */
     case "setningafraedi":
       return /^lidur:/.test(task.cell || "") ? first("lidir", "setningarhlutar") : first("setningarhlutar");
     case "setningagerd":
@@ -231,7 +231,7 @@ export function brokenTables(lex) {
   return out;
 }
 
-/* ---------- "Æfa þetta": practice on exactly what a page teaches (item 41) -- */
+/* ---------- "Æfa þetta": practice on exactly what a page teaches -- */
 
 /**
  * Pages that teach and have nothing to practise, by decision rather than by
@@ -251,7 +251,7 @@ export const PRACTICE_SIZE = 5;
 /**
  * What a page's "Æfa þetta" session asks, read off the curriculum nodes
  * (core/curriculum.js) whose Lesefni page it is — never typed by hand, so the
- * map, the skill map of item 83 and this button cannot drift apart.
+ * map, the skill map and this button cannot drift apart.
  *
  *   types  every question type of those nodes
  *   cats   the nodes' categories (a type that serves several, the reverse
@@ -322,7 +322,7 @@ export const readCount = (S) => Object.keys((S && S.read) || {}).filter((k) => B
  * and server/guard.mjs. */
 
 /* Pages whose id changed: the pupil's read mark moves with the page
-   (v6.13 review, S12: *setningalidir* → *setningarhlutar*). */
+   (*setningalidir* → *setningarhlutar*). */
 const READ_RENAMED = { setningalidir: "setningarhlutar" };
 function renamedRead(raw) {
   const out = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};

@@ -3,7 +3,7 @@
    control/session.js (the run itself), core/diagnosis.js (what went wrong and why), core/today.js
    (today's session) and core/streak.js ("Þrjár í röð"); this file draws.
 
-   A session is today's session (v6.13, item 21: the one big button), or one
+   A session is today's session (the one big button), or one
    category (or all of them mixed, or the child's own error patterns) of 10,
    15 or 20 questions — or, from overall level 4, of no fixed length
    (Endalaus lota ♾️, #147, core/run.js ENDLESS); and a summary: what went
@@ -47,10 +47,10 @@ export function endlessChipHTML(open, pressed) {
 export const MIXED = { id: TOPIC.MIXED, nm: "Blandað", ico: "🎲", ds: "Allt sem er kveikt á, í bland" };
 export const MINE = { id: TOPIC.MINE, nm: "Villurnar mínar", ico: "🎯",
   ds: "Spurningar sem prófa einmitt það sem hefur farið úrskeiðis hjá þér" };
-/* v6.13 (item 21): today's session — not a card among the others but the
+/* Today's session — not a card among the others but the
    button above them (core/today.js plans it). */
 export const TODAY = { id: TOPIC.TODAY, nm: "Lota dagsins", ico: "☀️" };
-/* v6.13 (item 65): a session that answers an assignment the teacher set. */
+/* A session that answers an assignment the teacher set. */
 export const ASSIGNED = { id: TOPIC.ASSIGNED, nm: "Verkefni", ico: "📌" };
 
 export function topicName(id) {
@@ -88,7 +88,7 @@ export function usable(app, ids) {
     (t.anyOf ? t.anyOf.some((x) => P.skill(x)) : P.skill(t.skill)));
 }
 
-/* ---------- assignments (item 65) ------------------------------------------
+/* ---------- assignments ------------------------------------------
 
    The homework the group's teacher set, at the very top of Æfa: above today's
    session, because it is the one thing somebody else asked for. One tap
@@ -141,7 +141,7 @@ export function assignmentsHTML(list, { usable = () => true, now = Date.now() } 
 /* ---------- the picker ----------------------------------------------------- */
 
 export function renderPicker(app) {
-  /* Item 46: not over a text the pupil is writing (an assignment arriving
+  /* Not over a text the pupil is writing (an assignment arriving
      redraws the picker). Only while the box is really on the board. */
   if (app.writing && document.getElementById("wr-text")) return;
   const list = topics(app);
@@ -174,7 +174,7 @@ export function renderPicker(app) {
   };
   const dueText = dueLine(dueNow(app.S));
   const recent = (app.S.runs || []).slice(-4).reverse();
-  /* v6.13 (item 21): today's session first, as the one primary button; it
+  /* Today's session first, as the one primary button; it
      says what it holds. The categories stay below it for a pupil who wants
      to choose, drawn as the second thing on the board. */
   const plan = app.todayPlan ? app.todayPlan() : null;
@@ -235,7 +235,7 @@ export function renderPicker(app) {
   el.querySelectorAll("[data-assign]").forEach((b) => {
     b.onclick = () => app.startAssignment(b.dataset.assign);
   });
-  wireWritingOffer(app, () => renderPicker(app));        // item 46, ui/writing.js
+  wireWritingOffer(app, () => renderPicker(app));        // ui/writing.js
   (el.querySelector(".assigngo.go") || go || $("runstart")).focus();
   /* #153: the picker is the board at rest, where a pointer at a feature may
      come (ui/tour.js `atRest`). */
@@ -244,7 +244,7 @@ export function renderPicker(app) {
 
 /* ---------- the line above a session --------------------------------------
 
-   v6.13 (items 2, 47, 48): while a session runs, the question gets the
+   While a session runs, the question gets the
    screen. On a 390 px phone the title, the four stat tiles, the level bar,
    the tabs, the date and the old session strip took 590 px before the
    question began, and the answer box ended up under the letter pad. Now the
@@ -338,7 +338,7 @@ function endlessBar(app, el) {
   }
 }
 
-/* v6.13 (item 36): during "Þrjár í röð" the session's line steps aside for
+/* During "Þrjár í röð" the session's line steps aside for
    one of the three's own, so the session's count is never seen to grow or
    jump: "💪 Þrjár í röð: Þolfall og þágufall ruglast · 2/3", and the × goes
    back to the session. When the three are over the session's line returns
@@ -390,7 +390,7 @@ export function showStreakOffer(app, p) {
 
 /**
  * Before the first of the three: the pattern's rule, and its Lesefni page
- * where it has one (critique item 36: "the rule shown before the first").
+ * where it has one (a rule is easier to use when it comes first).
  */
 export function renderStreakIntro(app) {
   const st = app.streak;
@@ -467,7 +467,7 @@ export function renderSummary(app) {
     Object.entries(byType).filter(([, v]) => v.c === v.n && v.n >= 2)
       .forEach(([id, v]) => good.push(`<li>${esc(typeName(id))}: ${v.c} af ${v.n} rétt.</li>`));
   }
-  /* v6.13 (item 36): "Þrjár í röð" that went well. Not one that did not:
+  /* "Þrjár í röð" that went well. Not one that did not:
      the pupil chose to do extra work, and that is not a thing to list. */
   (d.streaks || []).filter((x) => x.n === STREAK_N && x.c >= x.n - 1).forEach((x) => {
     const p = x.w ? { nm: x.w } : patternById(x.p);

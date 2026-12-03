@@ -1,7 +1,7 @@
 // @ts-check
 /* Which bank sentences have carried a question for this pupil, and how
  * often: `S.frames`, { frame key: count } (tasks/frames.js `frameKey`). The
- * reverse analysis prefers the ones seen least (v6.13, critique item 24).
+ * reverse analysis prefers the ones seen least.
  *
  * A slice of the saved state (core/slices.js), in a module of its own:
  * moved here unchanged from core/state.js (which re-exports `cleanFrames`,

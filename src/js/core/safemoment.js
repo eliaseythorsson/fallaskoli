@@ -1,5 +1,5 @@
 // @ts-check
-/* When may the page swap itself for a new version? (#157, owner's decision Q11b)
+/* When may the page swap itself for a new version? (#157)
  *
  * A new build is taken without the pupil pressing anything, but only at a
  * moment when a reload costs them nothing: the home screen (the picker on the

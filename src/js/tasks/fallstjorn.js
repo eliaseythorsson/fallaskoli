@@ -45,9 +45,9 @@ function governed(lex, sentences) {
 export function taskGovern(lex, view, rng) {
   const P = view.policy;
   /* From the sentences at the pupil's difficulty, like every other sentence
-     question (shared.js `sentPool`). Until v6.13 it drew from the whole bank
+     question (shared.js `sentPool`). Formerly it drew from the whole bank
      at every band, so a beginner met level-5 sentences as often as level-1
-     ones (critique item 13). The whole bank stays the fallback: the window
+     ones. The whole bank stays the fallback: the window
      never leaves a pupil without a question. */
   let cands = governed(lex, sentPool(lex, view, "fallstjorn"));
   if (!cands.length) cands = governed(lex, lex.sentences.filter((s) => P.level(s.lvl)));
@@ -99,11 +99,12 @@ export function fsPrepNoun(lex, view, rng) {
 }
 
 /* The motion/rest sentences that come in a contrast: the same preposition and
-   noun once with motion (þolfall) and once at rest (þágufall). Item 43 asks
-   them as that pair. A sentence with no partner (yfir girðing, yfir fjall) is
+   noun once with motion (þolfall) and once at rest (þágufall). They are
+   asked as that pair (shared.js `pairOf`). A sentence with no partner
+   (yfir girðing, yfir fjall) is
    not asked on its own any more: alone it is a coin toss.
 
-   Two sources (critique item 23): the hand-written pairs of MOTION_REST, and
+   Two sources: the hand-written pairs of MOTION_REST, and
    the sets of MOTION_SETS — every motion sentence of a set × every rest
    sentence × every noun, each sentence with every noun checked by the build.
    Fifteen pairs became some six hundred. */
@@ -116,7 +117,7 @@ export const motionPairs = () => {
     if (!by.has(k)) by.set(k, {});
     by.get(k)[x.motion ? "go" : "stay"] = x;
   }
-  /* A pair is as hard as its harder sentence (item 13: chosen by band). */
+  /* A pair is as hard as its harder sentence (chosen by band). */
   const out = [...by.values()].filter((p) => p.go && p.stay)
     .map((p) => ({ ...p, lvl: Math.max(p.go.lvl, p.stay.lvl), key: p.go.t + p.stay.t }));
   for (const set of EX.motionSets || []) {
@@ -150,7 +151,7 @@ function motionHalf(x) {
 }
 
 /** í/á + motion (þolfall) or rest (þágufall) — both sentences of the contrast
-    on one card; right only when both are (item 43). */
+    on one card; right only when both are. */
 export function fsMotion(lex, view, rng) {
   const P = view.policy;
   if (!P.attr("fall", "ÞF") || !P.attr("fall", "ÞGF")) return null;
@@ -178,7 +179,7 @@ export function fsMotion(lex, view, rng) {
 /** A verb that governs a case: "Ég hjálpaði ___ (kennarinn)". */
 export function fsVerb(lex, view, rng) {
   const P = view.policy;
-  /* VERB_CASE by hand and VERB_FRAMES × noun groups (critique item 23). A
+  /* VERB_CASE by hand and VERB_FRAMES × noun groups. A
      review asks for the very item, the verb (`force.cell`) or the noun. */
   const want = forcedItem(view), cell = forcedCell(view), dw = view.askedWord();
   const key = (y) => y.t + y.noun;
@@ -198,9 +199,9 @@ export function fsVerb(lex, view, rng) {
   }, [FX.exSeen(key(x))]);
 }
 
-/* ---------- the impersonal subject (critique item 23) -----------------------
+/* ---------- the impersonal subject -----------------------
  *
- * Until v6.13 twenty hand-written sentences, and a pupil met the same ones
+ * Formerly twenty hand-written sentences, and a pupil met the same ones
  * again within a week. Now frames × subjects × tense (pipeline/exercises.py
  * IMPERSONAL_FRAMES, IMPERSONAL_SUBJECTS): pipeline/build_exercises.py took every
  * form from BÍN — the verb in each tense (and, for the two traps, in each

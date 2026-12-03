@@ -91,7 +91,7 @@ export const PATTERNS = [
   { id: "sogn_frumlag", ok: "persónu og tölu sagna", nm: "Persóna og tala sagnar",
     rule: "Finndu frumlagið fyrst. Sögnin lagar sig að því í persónu og tölu: *ég fer, við förum, kennarinn segir, kennararnir segja*.",
     lesson: "persona-tala", tags: ["verb:agree"], types: ["verb", "verbslot", "tbl_so", "villur", "umritun", "smidja"], hunt: "sögn" },
-  /* v6.13 (critique 34): the verb's twin of "Nefnifall þar sem á að beygja" —
+  /* The verb's twin of "Nefnifall þar sem á að beygja" —
      the dictionary form copied off the card where a finite form was asked. */
   { id: "sogn_obeygd", ok: "að beygja sögnina", nm: "Sögnin ekki beygð",
     rule: "Sögnin á spjaldinu eða í orðabókinni stendur í **nafnhætti** (*hlaupa, klæðast*). Í setningunni lagar hún sig að frumlaginu og tíðinni — beygðu hana áður en þú skrifar hana: *ég hleyp, hún hljóp*.",
@@ -120,7 +120,7 @@ export const PATTERNS = [
   { id: "stafsetning", ok: "stafsetningu", nm: "Stafsetning",
     rule: "Einn stafur var rangur, of mikið eða vantaði — í stofninum, ekki í endingunni (*villtuð*, ekki *viltuð*). Beygingin var rétt; lestu svarið yfir áður en þú sendir það.",
     lesson: null, tags: ["form"], types: FORM_TYPES },
-  /* v6.13 (critique 32): three spelling patterns of their own. Each is a word
+  /* Three spelling patterns of their own. Each is a word
      inflected right and spelt wrong in one known way, so it is told apart
      from "Stafsetning" (any one-letter slip) and, above all, from the vowel
      and ending patterns it used to be filed under: *firir* is not a vowel
@@ -140,8 +140,9 @@ export const PATTERNS = [
   { id: "ao_fs", ok: "atviksorð og forsetningar", nm: "Atviksorð eða forsetning",
     rule: "**Forsetning** stendur með fallorði og stýrir falli þess: *í húsinu*. **Atviksorð** stendur eitt og stýrir engu: *hann fór inn*.",
     lesson: "obeygjanleg", tags: ["ofl:ao_fs"], types: ["indecl", "parse", "ob_fsao", "ob_smella", "ob_flokka"] },
-  /* The id is the old name of the Lesefni page (now *Setningarhlutar*, v6.13
-     review S12). It is never shown, and it is stored in pupils' progress
+  /* The id is the old name of the Lesefni page (now *Setningarhlutar*, a
+     name less like the next page's *Setningarliðir*). It is never shown,
+     and it is stored in pupils' progress
      and in the teacher's pattern exports, so it stays. */
   { id: "setningalidir", ok: "setningarhluta", nm: "Frumlag, andlag og umsögn",
     rule: "Finndu sögnina (umsögnina) fyrst. Spyrðu svo *hver/hvað gerir?* → frumlag, og *hvern/hvað?* → andlag.",
@@ -203,7 +204,7 @@ export const PATTERNS = [
   { id: "ordmyndun", ok: "orðmyndun", nm: "Orðmyndun",
     rule: "Forskeyti og viðskeyti breyta orðum: *ó-* snýr merkingunni við (*heppinn – óheppinn*), *-ari* er sá sem gerir (*kenna – kennari*), *-ing/-un* gera nafnorð úr sögn (*æfa – æfing*).",
     lesson: "ordafordi", tags: ["wordform"], types: ["or_myndun"] },
-  /* item 27: two question types the lessons taught and practice never asked.
+  /* Two question types the lessons taught and practice never asked.
      Each has its general pattern and the one mistake its Lesefni page warns
      about by name. */
   { id: "fn_flokkar", ok: "flokka fornafna", nm: "Flokkar fornafna",
@@ -218,7 +219,7 @@ export const PATTERNS = [
   { id: "beyging_no_nf", ok: "að láta eignarfallið ráða", nm: "Nefnifallið látið ráða beygingunni",
     rule: "Ekki horfa bara á nefnifallið. *Herbergi* endar á sérhljóði, en eignarfallið er *herbergis*: það endar á *-s* og þess vegna er beygingin **sterk**.",
     lesson: "nafnord-beyging", tags: ["nobeyg:nf"], types: ["no_beyging"] },
-  /* item 27, second half: strong and weak verbs, the three myndir, the
+  /* Strong and weak verbs, the three myndir, the
      boðháttur — each with the mistake its Lesefni page warns of. */
   { id: "beyging_so", ok: "sterkar og veikar sagnir", nm: "Sterk og veik sögn",
     rule: "Segðu *í gær* og sögnina með *ég*. Fær þátíðin endingu með *ð*, *d* eða *t* (*kallaði, heyrði, kenndi, keypti*)? Þá er sögnin **veik**. Engin ending, og sérhljóðið breytist (*tók, fór, beit*)? Þá er hún **sterk**.",
@@ -241,7 +242,7 @@ export const PATTERNS = [
   { id: "bodh_nh", ok: "að mynda boðhátt", nm: "Boðháttur myndaður af nafnhætti",
     rule: "Boðhátturinn er ekki nafnhátturinn með *-ðu*: ekki *komaðu* heldur *komdu*, ekki *lesaðu* heldur *lestu*. Taktu *-a* af nafnhættinum (*kom-*, *les-*) og festu *þú* aftan á. Sagnir eins og *kalla* halda *a*-inu: *kallaðu*.",
     lesson: "hattur", tags: ["bodh:nh"], types: ["so_bodhattur"] },
-  /* item 28: material for years 9 and 10. As with item 27, each new type has
+  /* Material for years 9 and 10. As with the types above, each new type has
      its general pattern and the one mistake its Lesefni page warns of. */
   { id: "aukasetn_tegund", ok: "tegundir aukasetninga", nm: "Tegundir aukasetninga",
     rule: "Horfðu á **tenginguna** sem aukasetningin hefst á. *Að* → skýringarsetning, *hvort* eða spurnarorð → spurnarsetning (báðar eru **fallsetningar**). *Sem* → **tilvísunarsetning**. Hinar eru **atvikssetningar**: *þegar, áður en* (tíð), *ef, nema* (skilyrði), *af því að* (orsök), *þótt* (viðurkenning), *svo að, til þess að* (tilgangur eða afleiðing).",
@@ -258,7 +259,7 @@ export const PATTERNS = [
   { id: "obein_raeda", ok: "óbeina ræðu", nm: "Bein og óbein ræða",
     rule: "Í óbeinni ræðu hverfa gæsalappirnar, *ég* verður *hann* eða *hún* og sögnin fer í **viðtengingarhátt**. Á eftir *sagði*: *væri, kæmi, hefði farið*. Á eftir *segir*: *sé, komi, hafi farið*.",
     lesson: "raeda", tags: ["speech"], types: ["raeda", "umritun"] },
-  /* v6.13 (critique 26): two patterns that only the hand-written error hunt
+  /* Two patterns that only the hand-written error hunt
      (pipeline/exercises.py HUNT) exercises. Both are among the best-known slips of
      Icelandic teenagers and nothing above describes them: neither is a wrong
      case or a wrong form — the words are right and the choice between them
@@ -269,7 +270,7 @@ export const PATTERNS = [
   { id: "ad_af", ok: "að og af", nm: "Að eða af",
     rule: "*Að* og *af* hljóma líkt en eru tvö orð. Með *að*: *leita að, hlæja að, spyrja að, gera grín að, dást að, komast að því, að mínu mati, að sjálfsögðu*. Með *af*: *stoltur af, hafa gaman af, nóg af, mikið af, missa af*.",
     lesson: "obeygjanleg", tags: [], types: [] },
-  /* v6.13 (critique 31): not an error of the child's but a count of the
+  /* Not an error of the child's but a count of the
      classifier's blind spot. A wrong answer nothing above could read is
      written here and NOWHERE else — before, it counted as a success for every
      pattern the question tested. `n` is every wrong answer, `w` the ones left
@@ -372,7 +373,7 @@ export function tagsOf(t) {
       (t.tags || []).forEach((x) => tags.add(x));
       break;
     case "tap": case "sort":
-    /* item 27: the builder says what it tests (the typed genitive only from
+    /* The builder says what it tests (the typed genitive only from
        þyngd 5; the written kennimyndir from þyngd 3). */
     case "kenni": case "slots":
       (t.tags || []).forEach((x) => tags.add(x));
@@ -400,7 +401,7 @@ export function tagsOf(t) {
       if (t.kind === "plural") { tags.add("verb:agree"); tags.add("num"); }
       if (t.kind === "passive") tags.add("passive");
       if (t.kind === "igaer" || t.kind === "amorgun") { tags.add("v2"); tags.add("verb:tense"); }
-      /* v6.13 (item 29) */
+      /* the other kinds */
       if (t.kind === "active") tags.add("passive");
       if (t.kind === "question" || t.kind === "join") tags.add("v2");
       if (t.kind === "indirect") { tags.add("verb:vh"); tags.add("speech"); }
@@ -452,7 +453,7 @@ export function patternsForCells(target, others) {
   if (!target || !others || !others.length) return [];
   /* A form usually belongs to several cells; the nearest reading is the one
      the child most likely meant. On a tie, a dative target prefers the
-     accusative reading (v6.13, critique 33): *barn* for *barni* is both
+     accusative reading: *barn* for *barni* is both
      nominative and accusative, and the error teachers see there is the
      accusative and dative confused, not a word left in the nominative. */
   const tgtCase = caseKey(readMark(target).fall);
@@ -468,7 +469,7 @@ export function patternsForCells(target, others) {
     .sort((x, y) => x.d.length - y.d.length || weakFirst(x.d) - weakFirst(y.d) || pref(x.m) - pref(y.m))[0];
   if (!best) return [];
   const a = readMark(target), b = readMark(best.m);
-  /* v6.13 (critique 34): the infinitive — the form on the card — typed where
+  /* The infinitive — the form on the card — typed where
      a finite verb was asked is one error, "not inflected", not a wrong person
      plus a wrong tense. *hlaupa* for *hljóp*. */
   const inf = others.find((m) => /(^|-)NH$/.test(m));
@@ -495,9 +496,9 @@ const FINITE = new Set(["framsöguháttur", "viðtengingarháttur", "boðháttur
 
 const VOWELS = /[aáeéiíoóuúyýæö]/g;
 /* The endings of the weak past, every person and number, active and middle:
-   -aði/-ði/-di/-ti and their plurals. Until v6.13 the plural persons were
+   -aði/-ði/-di/-ti and their plurals. Formerly the plural persons were
    missing (*-uðum, -uðuð, -ðum, -dum, -tum* …), so a regularised strong past
-   like *ganguðum* or *hefjuðuð* got no diagnosis at all (critique 8). The
+   like *ganguðum* or *hefjuðuð* got no diagnosis at all. The
    regex finds the LONGEST weak ending at the end of a word: the engine tries
    the earliest start first. */
 const WEAK_PAST = new RegExp("(" + [
@@ -540,7 +541,7 @@ export function patternsForForm(typed, accepted, target, conj = null) {
   const r = right.split(" ").pop();
   if (w === r) return [];
   if (strongMadeWeak(w, r, target, conj)) return ["sterk_veik_sogn"];
-  /* v6.13 (critique 32): the spelling patterns come before the vowel test,
+  /* The spelling patterns come before the vowel test,
      which would otherwise read *firir* as a vowel change. */
   const sp = spellingPattern(w, r);
   if (sp) return [sp];
@@ -572,7 +573,7 @@ function strongMadeWeak(w, r, target, conj) {
  * change in the stem? Yes if it falls in the first vowel group (the root:
  * *bókur/bækur*, *tók/taka*), or if every vowel that differs is an umlaut
  * pair (*kennarum/kennurum*). No for *börninum/börnunum*: *i/u* in the
- * second syllable is the article's ending, not hljóðvarp (critique 32).
+ * second syllable is the article's ending, not hljóðvarp.
  */
 export function vowelChange(w, r) {
   /* One vowel letter is one group, but for the diphthongs au, ei, ey:
@@ -593,7 +594,7 @@ const sameBut = (w, r, ok) => w.length === r.length && w !== r &&
   [...w].every((c, k) => c === r[k] || ok(c, r[k]));
 
 /**
- * A known spelling error, not an inflection error (v6.13, critique 32):
+ * A known spelling error, not an inflection error:
  *   y_i   only i ↔ y and í ↔ ý differ (*firir, lísa, heira*)
  *   dh_d  only ð ↔ d differ (*kalladi, dæmði*)
  *   n_nn  one n doubled or undoubled (*hestin, konann*)
@@ -793,7 +794,7 @@ export const UNREAD = "ogreint";
  * accent on an answer accepted as right) counts as a miss of its own
  * pattern and nothing else. `verdict` is the question's: true, false or null.
  *
- * v6.13 (critique 31): a WRONG answer with no real finding says nothing
+ * A WRONG answer with no real finding says nothing
  * about the patterns the question tested — the child got something wrong
  * that the classifier could not read, and that is not a success for each of
  * them. Nothing is written to them; the miss is counted under "ogreint"
@@ -839,7 +840,7 @@ export function noteDiagnosis(S, task, findings, verdict, today) {
   return [...chances].filter((id) => BY_ID.has(id));
 }
 
-/* When is a pattern "active"? (v6.13, critique 35.) Until v6.12: two misses
+/* When is a pattern "active"? Until v6.12: two misses
    in the window and a rate of at least one in five — so two slips in ten
    questions flagged a pattern. Now the window needs at least MIN_CHANCES
    answers, and the LOWER bound of the miss rate must clear ACTIVE_RATE: we
@@ -928,7 +929,7 @@ export function focusTypes(ids) {
  * chance `p`, up to `tries` candidates are built and the first that tests one
  * is kept (marked `targeted`); otherwise the first candidate. A vocabulary
  * question is never thrown away, so it ends the search. `next` builds one
- * question or returns null; since v6.13 building changes nothing (the
+ * question or returns null; building changes nothing (the
  * builders are pure, tasks/view.js), so the candidates that are dropped use
  * nothing up — the caller applies the effects of the one that is returned.
  *
@@ -979,7 +980,7 @@ export function runReport(run, S, only = null) {
     .map((id) => ({ id, ...BY_ID.get(id), chances: chances[id] }));
   /* Clean: tested at least three times in the session without a miss.
      Not the catch-alls and slips, which every written form "tests" — no
-     "Rétt í öllu um y, ý og ey" after ten nouns without a y (v6.13). */
+     "Rétt í öllu um y, ý og ey" after ten nouns without a y. */
   const clean = Object.keys(chances).filter((id) => BY_ID.has(id) && chances[id] >= 3 && !misses[id]
     && !mended.some((m) => m.id === id) && !NO_PRAISE.has(id))
     .map((id) => ({ id, ...BY_ID.get(id), chances: chances[id] }))

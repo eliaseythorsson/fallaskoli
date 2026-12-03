@@ -146,7 +146,7 @@
 
    In ordinary practice (the view's `learning` is set) a question that
    COULD be about a word in learning is about one LEARNING_SHARE of the
-   time — a share, not a multiplier (owner, 2026-11-24): a multiplier gives
+   time — a share, not a multiplier: a multiplier gives
    a word with weight 0.01 nothing and a word that is already common far
    too much. It is decided in one place, for every category:
 

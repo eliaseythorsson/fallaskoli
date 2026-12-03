@@ -1,4 +1,4 @@
-/* Lesefni — one-page lessons for Fallaskóli (24 since item 28).
+/* Lesefni — one-page lessons for Fallaskóli (24 pages).
    Paradigms are never typed by hand: `table` blocks name a word and the app
    fills in the forms from BÍN. */
 
@@ -949,7 +949,7 @@ export const LESSONS = [
 
   /* ----------------------------------------------------------------- 19 */
   {
-    /* "Setningarliðir" until the v6.13 review (S12): Málvísir's
+    /* Formerly "Setningarliðir": Málvísir's
        setningarliðir are the phrases of the page after this one (nafnliður,
        sagnliður …), and two pages with names that close were confusing.
        Frumlag, umsögn, andlag and sagnfylling are setningarhlutar. The old
@@ -1012,7 +1012,7 @@ export const LESSONS = [
     related: ["lidir", "setningagerdir", "fallstjorn", "foll"],
   },
 
-  /* --------------------------------------------------- (item 28, year 10) */
+  /* --------------------------------------------------- (year 10) */
   {
     id: "lidir",
     skill: "setningafraedi",
@@ -1136,7 +1136,7 @@ export const LESSONS = [
     ],
     related: ["aukasetningar", "setningarhlutar", "hattur", "obeygjanleg"],
   },
-  /* --------------------------------------------------- (item 28, year 10) */
+  /* --------------------------------------------------- (year 10) */
   {
     id: "aukasetningar",
     skill: "setningagerd",
@@ -1249,7 +1249,7 @@ export const LESSONS = [
     ],
     related: ["raeda", "fallstjorn", "samraemi", "tid", "mynd"],
   },
-  /* --------------------------------------------------- (item 28, year 10) */
+  /* --------------------------------------------------- (year 10) */
   {
     id: "raeda",
     skill: "malbeiting",

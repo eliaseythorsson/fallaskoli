@@ -1,6 +1,7 @@
 /* What appears under a verdict once the question has ended, and the Áfram
-   button that leads on (critique item 76: moved here from app.js, which calls
-   them from `finish`, unchanged). The verdict itself is the renderer's
+   button that leads on (moved here from app.js, which calls
+   them from `finish`, so that app.js only wires the parts together). The
+   verdict itself is the renderer's
    (ui/render.js `conclude`); these add a line to it. */
 
 import { $, esc, freshEnter } from "./dom.js";
@@ -22,7 +23,7 @@ export function showFindings(findings, verdict) {
 }
 
 /**
- * One line under the answer that mended an error pattern (items 56 and 58):
+ * One line under the answer that mended an error pattern:
  * the pupil sees it the moment it happens, not only on the badge shelf.
  */
 export function showMended(ids) {
@@ -47,7 +48,7 @@ export function showReview(review) {
 }
 
 /**
- * The line under the last of "Þrjár í röð" (item 36), and the button that
+ * The line under the last of "Þrjár í röð", and the button that
  * goes on says where it goes: back to the session, or to its summary if the
  * miss that started the three was the session's last question.
  */

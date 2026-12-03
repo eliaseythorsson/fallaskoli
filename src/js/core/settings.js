@@ -18,10 +18,10 @@ export const settingsSlice = {
   migrate(raw) {
     const settings = settingsSlice.blank();
     if (raw) Object.assign(settings, raw);
-    /* Item 55: `settings.audio` was saved as true and never read by anything.
+    /* `settings.audio` was saved as true and never read by anything.
        Dropped from every state that carries it. */
     delete settings.audio;
-    /* Item 22: XP decay is off by default now ("N atriði bíða upprifjunar"
+    /* XP decay is off by default now ("N atriði bíða upprifjunar"
        replaces it). Every state saved before had `decay: true`, which was the
        old default and not a choice anybody made, so it is switched off once;
        `settingsRev` records that, and a pupil who then ticks the box again

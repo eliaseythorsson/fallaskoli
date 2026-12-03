@@ -4,10 +4,10 @@
      verbslot  the same inside a whole sentence from the bank
      tbl_so    beygingartafla: all six persons of one tense
      so_beyging   sterk or veik verb by its past, and the kennimyndir, as
-                  Lesefni teaches them (item 27)
+                  Lesefni teaches them
      so_mynd      germynd, miðmynd or þolmynd: a verb phrase of a bank
-                  sentence, only where the analysis is certain (item 27)
-     so_bodhattur the boðháttur written, singular and plural (item 27) */
+                  sentence, only where the analysis is certain
+     so_bodhattur the boðháttur written, singular and plural */
 
 import { readMark } from "../core/marks.js";
 import { diffOf } from "../core/difficulty.js";
@@ -43,7 +43,7 @@ const VERB_SPECS = [
   ["MM-FH-ÞT", "þátíð, miðmynd"],
 ];
 
-/* The miðmynd asked of a pupil in all six persons (v6.13 review, S1).
+/* The miðmynd asked of a pupil in all six persons.
 
    `mm` is set by the build where the corpus has the verb's miðmynd at all,
    and that lets in what is never said of *ég* and *þú*: the impersonal
@@ -117,7 +117,7 @@ export function taskVerb(lex, view, rng) {
 
   const P = view.policy;
   /* A session asked for by name (the skill map, a Lesefni page) gets its
-     mood or voice at any þyngd (owner feedback, 6.13). */
+     mood or voice at any þyngd. */
   const vh = P.focus("hattur", "VH"), mm = P.focus("mynd", "MM");
   const specs = [
     ["GM-FH-NT", "nútíð, framsöguháttur, germynd"],
@@ -136,7 +136,7 @@ export function taskVerb(lex, view, rng) {
   const subs = v.t3 ? THIRD_ONLY_SUBJECTS : SUBJECTS;
 
   /* Among the tenses that are open, and among the persons, the easier cells
-     come more often at a low level (`cellEase`, item 16): the present before
+     come more often at a low level (`cellEase`): the present before
      the subjunctive, *ég* before *þið*. A tense is weighed by its third
      person singular. */
   const ease = (m) => cellEase(lex, view, "sagnord", m);
@@ -248,8 +248,8 @@ export function verbConjugation(v) {
 
 /* ================= Beygingartafla ======================================== */
 
-/** What the table's *af hverju* says, for the tense the table asks (v6.13
-    review, S1: a present-tense table said how the strong PAST is made).
+/** What the table's *af hverju* says, for the tense the table asks (a
+    present-tense table once said how the strong PAST is made).
     Every example is the verb's own form from BÍN; null where the forms do
     not show the rule. */
 export function tableNote(v, pref) {
@@ -310,9 +310,9 @@ export function tableVerb(lex, view, rng) {
   return null;
 }
 
-/* ================= item 27, second half ================================= *
+/* ================= what Lesefni teaches, asked ========================== *
  *
- * Three things Lesefni teaches and practice did not ask (critique item 27):
+ * Three things Lesefni teaches and practice did not ask:
  * strong and weak verbs with their kennimyndir ("sterkar-veikar"), the
  * þolmynd as something to recognise ("mynd"), and the boðháttur
  * ("hattur"). Every form shown or accepted is BÍN's (the lexicon); every
@@ -705,7 +705,7 @@ const BH_SKIP = new Set(["munu", "skulu", "mega", "kunna", "unna", "þurfa", "vi
   "þykja", "deyja", "drepa", "myrða", "stela", "ljúga", "berja", "lemja", "meiða", "skjóta", "svíkja",
   "hata", "ræna", "særa", "drekkja", "kæfa", "eitra", "pynta", "nauðga", "slátra", "míga", "skíta",
   "pissa", "kúka", "æla", "hrækja",
-  /* v6.13 review (S2): *kúgaðu* was asked at þyngd 5. The pool was read
+  /* *kúgaðu* was once asked at þyngd 5. The pool was read
      verb by verb down to the commonest 60 %, which is now also the cap at
      þyngd 5. Left out: harm, cruelty and contempt (kúga, kvelja, pína,
      hræða, móðga, niðurlægja, áreita, ógna, hóta, skaða, kýla …); cheating
@@ -818,7 +818,7 @@ export function soBodhattur(lex, view, rng) {
     let pool = all;
     if (b < 3) pool = commonestVerbs(lex, pool, 0.25).filter((y) => bodhatturBase(y.v));
     else {
-      /* never beyond the commonest 60 % (v6.13 review, S2): below that the
+      /* never beyond the commonest 60 %: below that the
          list was not read, and the rarest verbs were the likeliest */
       pool = commonestVerbs(lex, pool, 0.6);
       if (b >= 5 && rng() < 0.5) {

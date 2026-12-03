@@ -6,7 +6,7 @@
      no_val   the same cloze as a choice between the noun's case forms
      tbl_no   beygingartafla: all four cases of one column
      no_beyging  sterk or veik, by the genitive singular as Lesefni teaches
-              it (item 27); from þyngd 5 the pupil writes the genitive too
+              it; from þyngd 5 the pupil writes the genitive too
 
    The cloze itself is in tasks/cloze.js (Fallstjórn uses it too). */
 
@@ -133,7 +133,7 @@ export function tableNoun(lex, view, rng) {
   /* When a review asks for a cell, the noun is chosen AMONG THE NOUNS THAT
      HAVE IT. Picking any noun first and then finding it has no plural turned
      a large share of reviews into nothing once the frequency ranks favoured
-     singular-only abstract nouns (item 9) — a pupil's mistake in the plural
+     singular-only abstract nouns — a pupil's mistake in the plural
      then waited for a lucky draw. A forced word is still honoured as it is. */
   const n = view.pickWord(lex,
     fc ? lex.nouns.filter((x) => colsOf(x).some(hasCell)) : lex.nouns, "nafnord", rng, ["kk", "kvk", "hk"]);
@@ -155,7 +155,7 @@ export function tableNoun(lex, view, rng) {
   });
 }
 
-/* ================= Sterk eða veik beyging (item 27) ===================== */
+/* ================= Sterk eða veik beyging ===================== */
 
 /* The rule exactly as Lesefni teaches it (content/lessons.js,
    "nafnord-beyging"): decline the word in the singular without the article
@@ -258,7 +258,7 @@ export function noDeclension(lex, view, rng) {
     /* Common words at þyngd 1–2 (the commonest fifth of the nouns), every
        noun from 3. A noun's rank is counted within its gender, so the fifth
        is taken gender by gender: over the three at once the ranks collide
-       and nearly half the nouns passed. (Until v6.13 the cap read `.r` off
+       and nearly half the nouns passed. (Formerly the cap read `.r` off
        the `{ n, kind, trap }` wrapper, found none, and let every noun in.) */
     let pool = all.filter((y) => !fc || fc === "beyging:" + y.kind);
     if (b < 3) pool = ["kk", "kvk", "hk"].flatMap((g) =>

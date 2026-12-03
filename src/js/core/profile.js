@@ -17,7 +17,7 @@ export const ROLES = {
     canTeach: false,
   },
   /* The group's own adult: a parent for a family, a teacher for a class.
-     `canTeach` (v6.13, items 37 and 65): sees the error patterns of the
+     `canTeach`: sees the error patterns of the
      learners in their OWN group and sets them assignments. The server holds
      it to the group (server/server.mjs `needTeacher`). */
   guardian: {
@@ -66,7 +66,7 @@ export function passwordProblem(pw) {
   return null;
 }
 
-/* ---------- Icelandic as a second language (v6.13, critique item 45) -------
+/* ---------- Icelandic as a second language -------
  *
  * Many pupils in years 8–10 learn Icelandic as a second language, and both
  * what they get wrong and what helps them differ from a native teenager.
@@ -87,7 +87,7 @@ export function passwordProblem(pw) {
  * What the mode changes, and where:
  *   - Villuveiðar keeps the GENERATED error hunts at every þyngd rather than
  *     the bank of native teenagers' slips (tasks/malbeiting.js `huntSource`,
- *     the hook item 26 left);
+ *     a hook kept for this);
  *   - every content word of a question's sentence can be tapped for its
  *     dictionary entry (ui/secondlang.js `glossToken`);
  *   - the level rises in quarter steps instead of half (core/difficulty.js

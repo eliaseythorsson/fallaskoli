@@ -1,5 +1,5 @@
 // @ts-check
-/* "Lota dagsins" — today's session (critique item 21).
+/* "Lota dagsins" — today's session.
 
    The picker used to offer ten categories and no advice. A pupil who did not
    think of choosing "Villurnar mínar" met their own error patterns in 6–22 %
@@ -82,7 +82,7 @@
    skills answered right, so "least practised" meant the skills the pupil had
    just missed or that are farthest from the core, and one new pupil's first
    session was three Töluorð, three Málbeiting, three Orðaforði, one Sagnorð
-   and no noun, adjective, pronoun or Fallstjórn at all (review of v6.13, S6).
+   and no noun, adjective, pronoun or Fallstjórn at all.
 
    The plan respects the curriculum policy (the year preset and the switches):
    a review whose question type is switched off is not counted as due, a

@@ -1,6 +1,6 @@
 /* Progress: the header, the tiles and the charts. The per-skill scoreboard,
-   the error patterns, the heat map and the words to practise are the skill
-   map since v6.13 (item 83, ui/skillmap.js). */
+   the error patterns, the heat map and the words to practise are on the skill
+   map (ui/skillmap.js). */
 
 import { overallLevel, overallRank, dayMult } from "../core/progress.js";
 import { dayStreak, weekStreak, weekProgress, dkey, todayKey, effectivePolicy } from "../core/state.js";
@@ -83,7 +83,7 @@ export function renderHeader(app) {
   $("s-xp").textContent = S.xp.toLocaleString("is-IS");
   $("s-acc").textContent = d.a ? Math.round(100 * d.c / d.a) + "%" : "—";
   $("s-run").textContent = S.run;
-  /* Item 57: the streak is weeks in which the weekly goal was met. */
+  /* The streak is weeks in which the weekly goal was met. */
   $("s-days").textContent = weekStreak(S);
   const wp = weekProgress(S);
   $("s-weeks").title = `${weeksInARow(weekStreak(S))} · ${weekLine(wp)}`;
@@ -106,7 +106,7 @@ export function renderHeader(app) {
       : cr.legendary ? "Öll önnur merki unnin." : "";
   }
   $("lvlnext").textContent = (L.need - L.into).toLocaleString("is-IS") + " XP í stig " + (L.level + 1);
-  /* Item 22: what the XP decay used to say, said with the queue instead. */
+  /* What the XP decay used to say, said with the queue instead. */
   const due = $("duenow");
   if (due) due.textContent = dueLine(dueNow(S));
   const skill = app.cur?.skill;

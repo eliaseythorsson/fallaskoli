@@ -3,8 +3,8 @@
      syntax       click the word that has the role asked for
      setn_hlut    which part of the sentence is the marked word
      setn_flokka  sort the heads of the parts of one sentence
-     setn_lidir   what kind of phrase the marked words are (item 28)
-     lid_finna    click every word of the forsetningarliður (item 28)
+     setn_lidir   what kind of phrase the marked words are
+     lid_finna    click every word of the forsetningarliður
      hver_gerdi   who did what to whom, in a passive or a relative clause
                   (issue 27)
 
@@ -100,7 +100,7 @@ export function synSort(lex, view, rng) {
   return null;
 }
 
-/* ================= Phrases: nafnliður, sagnliður, forsetningarliður (item 28)
+/* ================= Phrases: nafnliður, sagnliður, forsetningarliður
  *
  * The phrases come from the build (`ph` on the sentence, pipeline/phrases.py), which
  * records one only where the parser's node and the word classes inside it
@@ -330,7 +330,7 @@ export function synFindPP(lex, view, rng) {
   }, [FX.exSeen("finna:" + x.s.t)]);
 }
 
-/* ================= The structure hint (item 26) ===========================
+/* ================= The structure hint ===========================
  *
  * Every question here may carry `coding`: the structure of its sentence
  * (core/structure.js) as a hint — shown, offered or left out by the pupil's
@@ -403,7 +403,7 @@ const withHint = (id, build) => (lex, view, rng) => {
  *
  * The newest structure is asked most; the earlier ones stay as review.
  *
- * The scaffold is the structure of the sentence, drawn (item 25), and it
+ * The scaffold is the structure of the sentence, drawn, and it
  * fades by the one rule of every Setningafræði question (core/hint.js,
  * `withHint` above): shown from the start at þyngd 1–2, behind "Vísbending"
  * for half the XP at 3–5, gone from 6. So the passive is met with its

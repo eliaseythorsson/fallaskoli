@@ -1,10 +1,10 @@
 /* The leaderboard — a pure transformation from state into sortable numbers,
    with no DOM and no web requests, so the server and the browser produce the
-   same ordering. Nine metrics: this week's progress (v6.13), this week's XP,
+   same ordering. Nine metrics: this week's progress, this week's XP,
    level, XP, badges, words found, the vocabulary score (v6.6), duels and
    time.
 
-   v6.13 (critique item 58): every metric until then grew with time spent, so
+   Every metric until then grew with time spent, so
    the board rewarded whoever practised most. "Framfarir" comes first and is
    the default: error patterns mended and reviews passed THIS WEEK
    (core/mending.js says how, and why more answers cannot raise it). Like the
@@ -53,7 +53,7 @@ export function scorecard(S, lex, now = new Date()) {
     level: Math.max(S.bestLevel || 1, overallLevel(S.xp).level),
     /* XP earned since Monday. A number about a week, never about a day. */
     week: weekXp(S, weekKey(now)),
-    /* Patterns mended and reviews passed since Monday (item 58), one
+    /* Patterns mended and reviews passed since Monday, one
        number: never which patterns, never which day. */
     framfarir: framfarir(S, weekKey(now)),
     xp: S.xp || 0,
@@ -93,7 +93,7 @@ export function scorecard(S, lex, now = new Date()) {
   };
 }
 
-/** The metric a board opens on (item 58). */
+/** The metric a board opens on. */
 export const DEFAULT_METRIC = "framfarir";
 
 /** Ordering by one metric, highest first, with equal placings on a tie. */

@@ -1,7 +1,7 @@
 // @ts-check
 /* Judging an answer — every question type, in one place, without a screen.
  *
- * Until v6.13 each of the seventeen submit handlers in ui/render.js and
+ * Formerly each of the seventeen submit handlers in ui/render.js and
  * ui/render-more.js graded its own answer, worked out its own XP and wrote
  * its own records. Nothing could say whether an answer was right without a
  * DOM, so a duel had to believe the score the browser sent, and a simulation
@@ -41,7 +41,7 @@
  *   sort                        { picks: { 0: bucket, 1: bucket, … }, hinted? }
  *   syntax                      { picked: tokenIndex, hinted? }
  *   govern, indecl, clause,
- *   choice                      { picked: value, hinted? }   (hinted: item 26,
+ *   choice                      { picked: value, hinted? }   (hinted:
  *                               the structure hint of a Setningafræði question)
  *   hver                        { picked: value, hinted? }
  *   kenni                       { picked: "sterk" | "veik", text? } — the
@@ -63,7 +63,7 @@
  *   findings  the error patterns, from core/diagnosis.js
  *   xp        everything the answer earns, a table's bonus included
  *
- * The critique asked for those four. The code needs five more, and why:
+ * Those four are what every question needs. The code needs five more, and why:
  *
  *   pending   true when there is nothing to settle yet: an empty box, a row
  *             without a pick, several forms written in the hope that one is
@@ -487,13 +487,13 @@ export function unusual(input, task) {
 }
 
 /* The kinds where an unchanged end may be left out (`tailLeftOut`). Not the
-   kinds of v6.13: a join without its second half, a question without its
+   other kinds: a join without its second half, a question without its
    object, an indirect speech without the rest of what was said are not
    finished — and for *active* and *join* the bank sentence is the answer,
    so "the end as it stood" would be any end at all. */
 const SHORT_OK = new Set(["past", "plural", "passive", "igaer", "amorgun", "opener"]);
 
-/* The kinds of v6.13 (critique item 29), and how each is graded. The
+/* The other kinds, and how each is graded. The
    builder (tasks/malbeiting.js) lists every right answer in `answers`, read
    out of the bank and BÍN — every form of a cell BÍN gives, the optional
    *að* of indirect speech, the second subject a join with *og*, *en* or
@@ -693,7 +693,7 @@ JUDGES.gap = (t, r, h) => writtenForm(t, r, h, { gap: true, flags: () => ({}) })
 
 /* ---- Greining ------------------------------------------------------------ */
 
-/* v6.13 (items 1, 49): the word class is asked FIRST and alone. Until then
+/* The word class is asked FIRST and alone. Until then
  * the pupil sees no other row — Mynd, Háttur, Tíð and Persóna above the
  * class chips said "sagnorð" before it was asked — and no definition.
  *
@@ -766,7 +766,7 @@ JUDGES.syntax = (t, response, hist) => {
       detail: { kind, good },
     });
   const ok = kind === "right";
-  /* Item 25: the structure hint (ui/render.js) halves the XP, like every hint. */
+  /* The structure hint (ui/render.js) halves the XP, like every hint. */
   const hinted = !!response.hinted;
   return result(t, {
     ok, verdict: VERDICT(ok),
@@ -863,7 +863,7 @@ function onePick(t, response, hist, { answer, word = true, respFor }) {
   const picked = response.picked;
   if (picked == null || picked === "") return pending("incomplete");
   const ok = picked === answer;
-  /* Item 26: the structure hint of a Setningafræði question halves the XP, like every hint. */
+  /* The structure hint of a Setningafræði question halves the XP, like every hint. */
   const hinted = !!response.hinted;
   /** @type {{ skill: any, cell: any, ok: boolean, xp: number, timed: boolean, hinted?: boolean, word?: any }} */
   const spec = { skill: t.skill, cell: t.cell, ok, xp: xpFor(hist, t, { ok, hinted }), timed: true, ...(hinted ? { hinted } : {}) };
@@ -891,7 +891,7 @@ JUDGES.clause = (t, r, h) => onePick(t, r, h, { answer: t.answer, word: false,
    mark, paradigm, optMarks, miss) are the half's own. */
 function choiceResp(t, sub, picked, ok) {
   const ex = { said: picked, right: sub.answer };
-  /* `missFor`: a wrong option that is itself a known mistake (item 27:
+  /* `missFor`: a wrong option that is itself a known mistake (say,
      *hans* taken for an eignarfornafn) names its own patterns. */
   const also = ok ? [] : (sub.missFor && sub.missFor[picked]) || sub.miss || t.miss || [];
   if (!(sub.m && sub.paradigm)) return { kind: "patterns", ids: also, ex };
@@ -905,7 +905,7 @@ function choiceResp(t, sub, picked, ok) {
   return { kind: "form", items: [{ m: sub.m, typed: picked, accepted: [sub.answer], g }], also, ex };
 }
 
-/* Item 43: a choice with `second` is a PAIR — the two sentences of a contrast,
+/* A choice with `second` is a PAIR — the two sentences of a contrast,
  * each with its own two options (fs_hreyf, ob_fsao, fn_aftur: tasks/shared.js
  * `pairOf`). The response is `{ picked, picked2 }` and the answer is right
  * only when both are; one right half is not paid and not counted as a right
@@ -956,7 +956,7 @@ JUDGES.hver = (t, r, h) => {
   });
 };
 
-/* ---- kenni: strong or weak noun (item 27) --------------------------------
+/* ---- kenni: strong or weak noun --------------------------------
  *
  * One pick (sterk / veik) and, from þyngd 5 (`askGen`), the genitive
  * singular written first. Right only when both are; the written form is
@@ -996,7 +996,7 @@ JUDGES.kenni = (t, response, hist) => {
   });
 };
 
-/* ---- slots: forms written in boxes, and perhaps a pick (item 27) ----------
+/* ---- slots: forms written in boxes, and perhaps a pick ----------
  *
  * Sterk eða veik sögn and the boðháttur (tasks/sagnord.js). Each box is one
  * BÍN cell (`slot.m`), graded like any written form (core/grading.js; a
@@ -1080,8 +1080,8 @@ JUDGES.tap = (t, response, hist) => {
   const extra = sel.filter((j) => !want.has(j));
   const missed = t.targets.filter((j) => !has.has(j));
   const ok = !extra.length && !missed.length;
-  const hinted = !!response.hinted;     // item 26: the structure hint, half XP
-  /* `miss`: the builder names the pattern (item 28: the phrases). */
+  const hinted = !!response.hinted;     // the structure hint, half XP
+  /* `miss`: the builder names the pattern (the phrases do). */
   const ids = ok ? [] : t.miss ? t.miss : t.tags.includes("clause") ? ["setningagerd"]
     : (AO_FS.includes(t.cls) && [...extra, ...missed].some((j) => AO_FS.includes(t.s.tok[j].c))
       ? ["ao_fs"] : ["ordflokkur"]);
@@ -1104,7 +1104,7 @@ JUDGES.sort = (t, response, hist) => {
   const wrong = [];
   t.items.forEach((it, k) => { if (picks[k] !== it.cls) wrong.push({ it, said: picks[k] }); });
   const ok = !wrong.length;
-  const hinted = !!response.hinted;     // item 26: the structure hint, half XP
+  const hinted = !!response.hinted;     // the structure hint, half XP
   /* `miss`: the builder names the pattern (issue #31: the story map), as in tap. */
   const ids = ok ? [] : t.miss ? t.miss : t.tags.includes("syn") ? ["setningalidir"]
     : wrong.some((x) => AO_FS.includes(x.it.cls) && AO_FS.includes(x.said))
@@ -1344,7 +1344,7 @@ export function judgeBonus(task, text, pupil = null) {
 }
 
 /* ========================================================================
- * 8. A second try (critique item 42)
+ * 8. A second try
  * ======================================================================
  *
  * A wrong WRITTEN answer is not answered for the pupil at once. The verdict
@@ -1360,7 +1360,7 @@ export function judgeBonus(task, text, pupil = null) {
  *   slots without options       yes (the boðháttur): forms written in boxes.
  *   umritun                     yes: a sentence rewritten; the note on what
  *                               went wrong (`transformNote`) is the hint.
- *   smidja                      yes (review of v6.13, S7): a sentence built
+ *   smidja                      yes: a sentence built
  *                               from dictionary forms. The retry marks the
  *                               cards whose word is wrong and says how many
  *                               were right — not the form, not the case — so
@@ -1428,7 +1428,7 @@ export const RETRY_TYPES = {
     @param {?Task} task @param {?Judgement} j @returns {boolean} */
 export function retryAllowed(task, j) {
   if (!task || !j || j.pending || j.ok !== false) return false;
-  /* Not in the placement round either (item 84, ui/tour.js): its first
+  /* Not in the placement round either (ui/tour.js): its first
      answer is the one it learns from. */
   if (task.duel || task.retried || task.placement) return false;
   const rule = RETRY_TYPES[task.type];
@@ -1514,7 +1514,7 @@ export const firstSaid = (response) =>
  */
 export function settle(S, sess, task, j, { ms = 0 } = {}) {
   if (!j || j.pending) return null;
-  /* Item 44: the step the pupil was at in this skill BEFORE the answer
+  /* The step the pupil was at in this skill BEFORE the answer
      moves it — the level the question was asked at (core/mastery.js). */
   const band = sess && sess.diff && task && task.skill ? bandOf(sess, task.skill) : null;
   for (const e of j.effects) {
@@ -1554,12 +1554,12 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
     }
   }
   if (!j.finish) return null;
-  /* Item 44: one answer to this question type, at that step — what the
+  /* One answer to this question type, at that step — what the
      mastery mark reads (core/mastery.js). A duel is asked at the duel's
      level, not the pupil's, and does not count. */
   if (!task.duel && band != null) {
     noteTypeAnswer(S, task.typeId, band, j.ok);
-    /* Item 83: and to the curriculum nodes that are told apart by the
+    /* And to the curriculum nodes that are told apart by the
        feature asked, not by the type (core/skillmap.js). */
     noteNodeAnswer(S, task.typeId, partsOf(task, j), band);
   }
@@ -1568,7 +1568,7 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      answer takes, so that a new question type cannot forget it. `review`
      says what happened, for the line under the verdict. */
   const review = noteReview(S, task, j, todayKey());
-  /* Items 56 and 58: reviews passed, by day — this week's "Framfarir"
+  /* Reviews passed, by day — this week's "Framfarir"
      (core/mending.js). A duel's answers count too: a due entry answered
      right is a review passed wherever it happens. */
   noteReviewsPassed(S, review.passed.length + review.done.length, todayKey());

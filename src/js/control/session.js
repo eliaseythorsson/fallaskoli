@@ -1,8 +1,8 @@
-/* The session controller (critique item 76): practice in sessions (v6.10) —
+/* The session controller: practice in sessions (v6.10) —
    starting one, drawing its questions, counting its answers and ending it with
-   its summary — and the ways in: the picker, "Lota dagsins" (item 21), an
-   assignment (item 65), "Æfa þetta" on a Lesefni page (item 41), a node of
-   the skill map (item 83) and the placement round of the first run (item 84).
+   its summary — and the ways in: the picker, "Lota dagsins", an
+   assignment, "Æfa þetta" on a Lesefni page, a node of
+   the skill map and the placement round of the first run.
 
    What a session IS is pure and lives in core/run.js; this file is the part
    that touches the screen and the other controllers. Its fields and methods
@@ -47,7 +47,7 @@ export function sessionControl() {
     runDone: null,
     runNotice: null,
 
-    /* ---- assignments (item 65, core/assignment.js) ----
+    /* ---- assignments (core/assignment.js) ----
        `assignments` is the server's last answer to GET /assignments: the open
        homework of this pupil's group, each with the pupil's own result. Only on
        a server — a pupil with no server has no teacher. `assignmentPending` is
@@ -221,9 +221,9 @@ export function sessionControl() {
      * opens with (core/review.js) — for a caller whose few questions are all
      * spoken for. `opts.types` (with `opts.skills`, `opts.attrs`) narrows the
      * session to exactly those question types, and `opts.label` names it in
-     * the bar — "Æfa þetta" on a Lesefni page (item 41, `practiceLesson`).
+     * the bar — "Æfa þetta" on a Lesefni page (`practiceLesson`).
      * `opts.review` may also be a list of review keys: the session opens with
-     * exactly those (a node of the skill map opens with its own, item 83).
+     * exactly those (a node of the skill map opens with its own).
      * `opts.endless`: Endalaus lota (#147) — only once it is open to the
      * pupil (core/run.js `endlessOpen`); before that, a session of `n`.
      * The record itself is core/run.js `newRun`.
@@ -242,7 +242,7 @@ export function sessionControl() {
         Object.assign(this.sess, visitLevels(this.S, todayKey()));
       this.streak = null; this.streakOffer = null;
       this.fillLearning();
-      /* Today's session (item 21) is planned slot by slot: its reviews are the
+      /* Today's session is planned slot by slot: its reviews are the
          opening, and `plan` is what each question after them is about. */
       const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : null;
       this.run = RUN.newRun(this.S, topic, n, focus, opts, today,
@@ -263,7 +263,7 @@ export function sessionControl() {
     /** The policy a review is asked under (core/run.js `reviewPolicy`). */
     reviewPolicy() { return RUN.reviewPolicy(this.S, this.run); },
 
-    /** Item 42: the question ends after its second try, not in `finish`. */
+    /** The question ends after its second try, not in `finish`. */
     armNext() {
       const rearm = armNext(this);
       const r = this.run, b = $("check");
@@ -275,7 +275,7 @@ export function sessionControl() {
 
     /**
      * A wrong cloze: its noun comes back three to five questions on, not at
-     * once (critique item 19). Called by the cloze's renderer, which says under
+     * once. Called by the cloze's renderer, which says under
      * the verdict which of the two it will be. True if the session is long
      * enough; otherwise the review queue has it for tomorrow.
      */
@@ -287,7 +287,7 @@ export function sessionControl() {
     /**
      * The next question of a session: tasks/session.js `nextQuestion`
      * decides (issue #124); this draws it. The placement round of the first
-     * run asks what its staircase says (item 84, ui/tour.js).
+     * run asks what its staircase says (ui/tour.js).
      */
     pickTask() {
       if (this.run.placement) return this.tour.pick();
@@ -335,7 +335,7 @@ export function sessionControl() {
     runAnswered(correct, findings, chances) {
       const r = this.run;
       if (!RUN.countAnswer(r, this.cur, correct, chances, findings)) return false;
-      /* Item 84: one step of the placement staircase (ui/tour.js). */
+      /* One step of the placement staircase (ui/tour.js). */
       if (r.placement) this.tour.answered(correct ?? null);
       renderRunBar(this);
       if (r.i >= r.n) {
@@ -356,7 +356,7 @@ export function sessionControl() {
       this.streak = null; this.streakOffer = null;
       if (!r) return;
       this.flushAnswers();
-      /* Item 84: the placement round has no summary of the usual kind — the
+      /* The placement round has no summary of the usual kind — the
          first run says what it found and goes on (ui/tour.js). */
       if (r.placement) { this.tour.placementOver(r); return; }
       if (!r.i) {
@@ -389,7 +389,7 @@ export function sessionControl() {
         toast(RUN.endlessLine(r, xp));
         return;
       }
-      /* item 65: the teacher gets the numbers — answered, graded, right — and
+      /* The teacher gets the numbers — answered, graded, right — and
          nothing else. Sent whether or not the pupil finished: how far they
          got is worth knowing too (core/assignment.js `better`). */
       const sending = r.assignment && this.server
@@ -408,7 +408,7 @@ export function sessionControl() {
         if (this.runDone === done && !this.run && !this.cur) renderSummary(this);
       });
       this.next();
-      /* Item 61: the one celebration of the session. The summary is on the
+      /* The one celebration of the session. The summary is on the
          screen and lists every badge the session won; the windows come now, over
          it, within the usual ceiling (`badgeWindows`: the rare ones all, then two
          more) and the rest are named on the last. Badges still held from a
@@ -434,7 +434,7 @@ export function sessionControl() {
     },
 
     /**
-     * "Æfa þetta" on a Lesefni page (item 41): five questions on exactly the
+     * "Æfa þetta" on a Lesefni page: five questions on exactly the
      * question types of that page's curriculum nodes (core/lessons.js
      * lessonPractice), without the reviews a session opens with — all five
      * are the page's.
@@ -449,7 +449,7 @@ export function sessionControl() {
       });
     },
 
-    /* ---- the skill map (item 83, core/skillmap.js, ui/skillmap.js) -------- */
+    /* ---- the skill map (core/skillmap.js, ui/skillmap.js) -------- */
 
     /** The policy a session on these types runs under (core/run.js). */
     typesPolicy(on) { return RUN.typesPolicy(this.S, on); },

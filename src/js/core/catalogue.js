@@ -50,7 +50,7 @@
                question.) It says WHERE a type changes, not how much: for
                that, tools/sim/pools.mjs counts the distinct questions per
                band, and tests/pools.js holds a type to at least 150 at
-               every band it declares (critique item 23).
+               every band it declares.
 
      door      (optional) true for a type that does not follow the level but
                is unlocked by it: nothing below a þyngd, the same questions
@@ -212,8 +212,8 @@ const LIST = [
     bands: [1, 2, 3, 4, 5, 6, 7] },
   /* lo_beyging, lo_stig and lo_samr choose a bank sentence near the band
      (`adjSlot`), and the rank cap on the adjectives tried in a frame lets in
-     more words at each step. Until v6.13 only the cap read the band, and the
-     critique (item 13) rightly counted these three as ignoring difficulty. */
+     more words at each step. Formerly only the cap read the band, and these
+     three in effect ignored difficulty. */
   { id: "lo_beyging", skill: "lysingarord",
     nm: "Sterk eða veik beyging",
     ds: "Lýsingarorð skrifað í eyðu, með eða án greinis",
@@ -382,10 +382,10 @@ const LIST = [
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["clause"],
     bands: [1, 5, 6, 7] },
-  /* item 27: what Lesefni teaches and practice did not ask.
+  /* What Lesefni teaches and practice did not ask.
      fn_flokkar: six kinds from þyngd 3, the genitive trap from 5, and bank
      sentences up to one level above the band — like fn_stad, so at 6 the
-     level-7 sentences (item 14) come in, and 7 adds nothing new. */
+     level-7 sentences come in, and 7 adds nothing new. */
   { id: "fn_flokkar", skill: "fornofn",
     nm: "Hvers konar fornafn?",
     ds: "Persónu-, afturbeygt, eignar-, ábendingar-, spurnar- eða óákveðið fornafn í setningu",
@@ -393,7 +393,7 @@ const LIST = [
     tags: ["fnkind", "fnkind:gen"],
     bands: [1, 2, 3, 4, 5, 6] },
   /* no_beyging: its own steps are 3 (every noun, the traps) and 5 (write the
-     genitive); the word is chosen by `wordWeight`, which since item 16 reads
+     genitive); the word is chosen by `wordWeight`, which reads
      the level at every step to 5 (regular words first), so 2 and 4 move too.
      The same is true of so_beyging and so_bodhattur below. */
   { id: "no_beyging", skill: "nafnord",
@@ -420,7 +420,7 @@ const LIST = [
     renderer: "slots", weight: 5, recall: false, grader: "app",
     tags: ["bodh", "bodh:nh", "bodh:st", "form"],
     bands: [1, 2, 3, 4, 5] },
-  /* item 28: years 9 and 10 */
+  /* Years 9 and 10 */
   { id: "gerd_tegund", skill: "setningagerd",
     nm: "Hvers konar aukasetning?",
     ds: "Fall-, tilvísunar- eða atvikssetning; frá þyngd 4 skýringar-, spurnar-, tíðar-, skilyrðis-, orsakar- og viðurkenningarsetning; frá þyngd 6 líka tilgangs- og afleiðingarsetning",
@@ -439,7 +439,7 @@ const LIST = [
     renderer: "tap", weight: 4, recall: false, grader: "app",
     tags: ["lidir"],
     bands: [1, 3, 4, 6] },
-  /* raeda (item 28): bein og óbein ræða, on its own */
+  /* raeda: bein og óbein ræða, on its own */
   { id: "raeda", skill: "malbeiting",
     nm: "Bein og óbein ræða",
     ds: "Settu orð annarra í óbeina ræðu: Hún sagði að hún væri þreytt. Frá þyngd 4 er beina ræðan í þátíð: hefði farið",

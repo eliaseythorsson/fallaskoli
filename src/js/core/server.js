@@ -187,24 +187,24 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     /* --- duels (v6.7) --- */
     duels: () => call("GET", "/duels"),
     challenge: (opponent, topic, n) => call("POST", "/duels", { opponent, topic, n }),
-    /* v6.13: the seeds come when the pupil presses play, and what goes back
+    /* The seeds come when the pupil presses play, and what goes back
        is the answers — the server grades them (core/duel.js). */
     duelStart: (id) => call("POST", `/duels/${enc(id)}/start`),
     duelResult: (id, answers, sig) => call("POST", `/duels/${enc(id)}/result`, { answers, sig }),
-    /* --- assignments and the class's patterns (v6.13, items 37 and 65) ---
+    /* --- assignments and the class's patterns ---
        The pupil's side first; the rest is the teacher's (guardian or
        administrator), and the server holds it to their own group. */
     assignments: () => call("GET", "/assignments"),
     assignmentResult: (id, r) => call("POST", `/assignments/${enc(id)}/result`, r),
     teacherGroups: () => call("GET", "/teacher/groups"),
     classPatterns: (group) => call("GET", `/teacher/patterns?group=${enc(group)}`),
-    /* Item 83: the skill map of one pupil of the group (core/skillmap.js teacherMap). */
+    /* The skill map of one pupil of the group (core/skillmap.js teacherMap). */
     pupilSkillMap: (group, pupil) => call("GET", `/teacher/skillmap?group=${enc(group)}&pupil=${enc(pupil)}`),
     classPatternsCsvUrl: (group) => url(`/teacher/patterns.csv?group=${enc(group)}`),
     teacherAssignments: (group) => call("GET", `/teacher/assignments?group=${enc(group)}`),
     setAssignment: (form) => call("POST", "/teacher/assignments", form),
     removeAssignment: (id) => call("DELETE", `/teacher/assignments/${enc(id)}`),
-    /* --- a live class round (v6.13, item 64; server/live.mjs) ---
+    /* --- a live class round (server/live.mjs) ---
        The teacher's routes, then the pupil's. The two `…Url` are event
        streams, opened with `new EventSource(url)`. */
     teacherLive: (group) => call("GET", `/teacher/live?group=${enc(group)}`),
@@ -217,7 +217,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     joinLive: (id) => call("POST", `/live/${enc(id)}/join`),
     liveAnswer: (id, q, response) => call("POST", `/live/${enc(id)}/answer`, { q, response }),
     liveEventsUrl: (id) => url(`/live/${enc(id)}/events`),
-    /* --- team duels (v6.13, item 67; server/teamduel.mjs) --- */
+    /* --- team duels (server/teamduel.mjs) --- */
     teacherTeamDuels: (group) => call("GET", `/teacher/teamduels?group=${enc(group)}`),
     setTeamDuel: (form) => call("POST", "/teacher/teamduels", form),
     acceptTeamDuel: (id) => call("POST", `/teacher/teamduels/${enc(id)}/accept`),
@@ -225,7 +225,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     teamDuels: () => call("GET", "/teamduels"),
     teamDuelStart: (id) => call("POST", `/teamduels/${enc(id)}/start`),
     teamDuelResult: (id, answers, sig) => call("POST", `/teamduels/${enc(id)}/result`, { answers, sig }),
-    /* --- calibration and the answer sample (v6.13, items 17 and 38) ---
+    /* --- calibration and the answer sample ---
        `calibration()` is asked once per load: the table to apply, and
        whether this account's answers are counted at all. */
     calibration: () => call("GET", "/calibration"),
@@ -236,13 +236,13 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     calibrationReport: () => call("GET", "/admin/calibration"),
     samplesUrl: () => url("/admin/classifier/samples.json"),
     clearSamples: () => call("DELETE", "/admin/classifier/samples"),
-    /* --- the class goal (v6.13, item 59): totals only, core/classgoal.js --- */
+    /* --- the class goal: totals only, core/classgoal.js --- */
     classGoal: () => call("GET", "/classgoal"),
     teacherClassGoal: (group) => call("GET", `/teacher/classgoal?group=${enc(group)}`),
-    /* Item 45: the second-language mode of each pupil, set by the teacher. */
+    /* The second-language mode of each pupil, set by the teacher. */
     teacherSecondLanguage: (group) => call("GET", `/teacher/secondlanguage?group=${enc(group)}`),
     setSecondLanguage: (group, user, on) => call("POST", "/teacher/secondlanguage", { group, user, on }),
-    /* Item 46: the week's three sentences, read over by GreynirCorrect. */
+    /* The week's three sentences, read over by GreynirCorrect. */
     writingStatus: () => call("GET", "/writing"),
     checkWriting: (text) => call("POST", "/writing/check", { text }),
     teacherWriting: (group) => call("GET", `/teacher/writing?group=${enc(group)}`),

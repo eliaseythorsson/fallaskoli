@@ -1,4 +1,4 @@
-/* Team duels in the teacher's part of Skólastofan (critique item 67).
+/* Team duels in the teacher's part of Skólastofan.
 
    Set one — the group split into two even teams, or the group against
    another — and follow it: how many of each team have played, each team's

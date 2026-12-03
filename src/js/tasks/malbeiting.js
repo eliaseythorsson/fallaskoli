@@ -11,7 +11,7 @@
                  every word
      umritun     Umritun — put this sentence in the past tense, in the
                  plural, in the passive, or start it with *Í gær* / *Á morgun*;
-                 from v6.13 also: a passive back to the active, a statement
+                 also: a passive back to the active, a statement
                  to a yes/no question, two sentences joined with a given
                  conjunction, and direct speech to indirect
      sameina     Sameina og skipta (issue #29) — two short sentences made
@@ -133,8 +133,8 @@ function block(s, role) {
 /* Time adverbials. A sentence that already says when (*í gær*, *á morgun*,
    *í dag*) or how often (*alltaf*, *á hverjum degi*) cannot be moved to
    another time without contradicting itself: v6.12 turned *Ég man vel eftir
-   ferðinni í fyrra* into *Í gær mundi ég vel eftir ferðinni í fyrra* (critique
-   item 29), because *í fyrra* was not on a list of strings.
+   ferðinni í fyrra* into *Í gær mundi ég vel eftir ferðinni í fyrra*,
+   because *í fyrra* was not on a list of strings.
 
    The test reads the parsed tokens, not the text. Greynir gives a time
    adverb of two words as ONE token (*í gær*, *á morgun*, *á kvöldin*, lemma
@@ -463,7 +463,7 @@ export function transformPassive(lex, s) {
   const withAgent = adv.length || particle ? null
     : capFirst(joinTokens([...object.map((o) => o[0]), veraForm[0], part[0],
       ...restWords.slice(0, -1), "af", ...agent.map((a) => a[0]), "."]));
-  /* Item 45 (second-language mode): the same words of `withAgent` as tokens,
+  /* For the second-language mode: the same words of `withAgent` as tokens,
      one for each word that is not punctuation, in order, so the card can gloss
      them. The text is written from forms the passive needed (the object in the
      nominative, the agent in the dative, *var* and the participle), which are
@@ -548,7 +548,7 @@ export function transformOpener(lex, s, opener = "Í gær") {
 
 const OPENER_SKIP_VERB = new Set(["vera", "heita", "standa", "liggja", "kosta", "búa", "eiga"]);
 
-/* ----------------------------------------- v6.13: four more kinds (item 29)
+/* ----------------------------------------- four more kinds
 
    Each of these is built from a sentence of the bank, which Greynir parsed
    and the build checked; what changes is read out of BÍN. Where the answer
@@ -830,7 +830,7 @@ export function transformJoin(lex, s) {
     note: `Þegar aukasetningin stendur fremst er hún fyrsti liðurinn, og sögnin í aðalsetningunni kemur strax á eftir henni — á undan frumlaginu: *${aVerb} ${aSubj.join(" ")}*.` });
   if (!coord && b.F.from !== b.vi) checks.push({ has: [conjText, bVerb, ...bSubj],
     note: `Í aukasetningu á eftir *${conjText}* stendur frumlagið á undan sögninni, eins og í venjulegri fullyrðingu: *${conjText} ${bSubj.join(" ")} ${bVerb}*.` });
-  /* Item 45: the tokens of each line, in the order of `lines` (the words are
+  /* The tokens of each line, in the order of `lines` (the words are
      those of the bank sentence; only a capital letter moves). */
   const aTok = first === "main"
     ? s.tok.slice(A[0], A[1] + 1)
@@ -877,7 +877,7 @@ const GENDER_OF = (m) => { const x = /(?:^|-)(KK|KVK|HK)-/.exec(m || ""); return
 export function transformIndirect(lex, s, opts = {}) {
   /* `opts.frame` ("past" | "present") fixes the tense of *segja*; without it
      the sentence's own hash chooses, as Umritun has it. `opts.quote: "past"`
-     asks for a quote in the PAST tense instead (item 28): see below. */
+     asks for a quote in the PAST tense instead: see below. */
   const quotePast = opts.quote === "past";
   if (!endsPlain(s) || hasConjunction(s) || !mainOnly(s) || saysWhen(lex, s)) return null;
   if (s.tok.some((t) => DEIXIS.has(lower(t.l)) || DEIXIS.has(lower(t.w)))) return null;
@@ -927,7 +927,7 @@ export function transformIndirect(lex, s, opts = {}) {
   const changes = [];
   const checks = [];
   let finite = 0;
-  /* A quote in the past tense (item 28). What was said in the past is over
+  /* A quote in the past tense. What was said in the past is over
      when it is reported, so the verb becomes *hafa* in the subjunctive and
      the supine: *„Ég fór heim.“* → *að hún hefði farið heim* (after *segir*:
      *hafi farið*). One finite verb only, and nothing after it that would
@@ -1028,7 +1028,7 @@ export const TRANSFORMS = {
   passive: { nm: "þolmynd", build: transformPassive, minLevel: 2 },
   igaer: { nm: "Í gær …", build: (lex, s) => transformOpener(lex, s, "Í gær") },
   amorgun: { nm: "Á morgun …", build: (lex, s) => transformOpener(lex, s, "Á morgun") },
-  /* v6.13 (item 29) */
+  /* the other kinds */
   active: { nm: "germynd", build: transformActive, minLevel: 2 },
   question: { nm: "spurning", build: transformQuestion },
   join: { nm: "tenging", build: transformJoin, minLevel: 2 },
@@ -1137,7 +1137,7 @@ export function workshop(lex, s) {
 
 /* ========================================================== VILLUVEIÐAR === */
 
-/* Two sources of errors (v6.13, critique item 26).
+/* Two sources of errors.
 
    THE BANK — pipeline/exercises.py HUNT, built into EX.hunt: sentences written by hand,
    each with one slip a native teenager really makes (*mér langar*, *ég vill*,
@@ -1484,7 +1484,7 @@ const PROD = "malbeiting";
  * the sentences are long enough that its errors read as nonsense, and the
  * pupil is ready for the slips heard in every school corridor.
  *
- * THE SECOND-LANGUAGE PROFILE (critique items 26 and 45). A pupil learning
+ * THE SECOND-LANGUAGE PROFILE. A pupil learning
  * Icelandic as a second language makes the generator's errors, not the
  * bank's, at every þyngd. Whether the mode is on — the pupil's own switch or
  * the teacher's — is decided in one place, core/profile.js
@@ -1611,7 +1611,7 @@ export function taskWorkshop(lex, view, rng) {
   const P = view.policy;
   /* From þyngd 4 the sentences are nine words and more, mostly with a clause
      or a two-case preposition that cannot be put on a card, and only three
-     were buildable (critique item 3). Grouping the unchanging words on one
+     were buildable. Grouping the unchanging words on one
      card was tried and gave four. So the higher bands draw from the pool of
      þyngd 2–3, which has about eighty. */
   const pool = sentPool(lex, view, PROD, Math.min(bandFor(view, PROD), WORKSHOP_TOP_BAND)).filter((s) => !s.nf);
@@ -1640,8 +1640,8 @@ export function taskTransform(lex, view, rng) {
   const band = bandFor(view, PROD);
   const pool = sentPool(lex, view, PROD);
   /* A review (tasks/review.js) asks for the kind of rewrite that was missed:
-     "umritun:passive". Until item 28 the builder did not know the hook and
-     the review built at random until the kind came up — or did not. */
+     "umritun:passive". Without the hook the builder would not know it, and
+     the review would build at random until the kind came up — or did not. */
   const fc = forcedCell(view);
   const wanted = fc && fc.startsWith("umritun:") ? fc.slice(8) : null;
   if (fc && !(wanted && TRANSFORMS[wanted])) return null;
@@ -1668,7 +1668,7 @@ export function taskTransform(lex, view, rng) {
   return null;
 }
 
-/* ============================================ BEIN OG ÓBEIN RÆÐA (item 28) ==
+/* ============================================ BEIN OG ÓBEIN RÆÐA ==
  *
  * "Settu í óbeina ræðu" as a question type of its own, so that the node
  * *Bein og óbein ræða* (core/curriculum.js `mb-raeda`) can be practised on
@@ -1770,7 +1770,7 @@ export function taskSpeech(lex, view, rng) {
  * counts neither way (`open: true`; core/answer.js JUDGES.umritun). The one
  * answer that IS wrong is what was shown, written back unchanged.
  *
- * RIGHT, BUT UNUSUAL (the owner's native review, November 2026). Two kinds of
+ * RIGHT, BUT UNUSUAL (found by a native speaker's review). Two kinds of
  * answer are good Icelandic that people seldom say, and a pupil who writes
  * one should hear the usual way too — kindly, and without losing anything:
  *

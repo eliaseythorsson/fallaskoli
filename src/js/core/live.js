@@ -1,4 +1,4 @@
-/* A live class round (critique item 64): the rules, shared by the server
+/* A live class round: the rules, shared by the server
    (server/live.mjs, which runs the round) and the browser (ui/live.js, which
    draws it).
 
@@ -9,7 +9,8 @@
    round ends on the class's commonest error pattern with its rule.
 
    EVERY PUPIL GETS THE SAME QUESTIONS. A live round is the one place where
-   identical questions are right (item 63 says so): everybody answers at the
+   identical questions are right (in a duel they are not, core/duel.js):
+   everybody answers at the
    same moment, in the same room, with the teacher watching, and the board
    after each question is about one question the class can talk about. The
    questions are a duel's PLAN (core/duel.js `duelPlan`): the same builders,
@@ -223,7 +224,7 @@ export function answerText(task) {
 const playersOf = (r) => [...((r && r.players && r.players.values) ? r.players.values() : (r && r.players) || [])];
 
 /** How many on the board. Enough to cheer the top of the class, few enough
-    that nobody is shown at the bottom of a list on the wall (item 59: the
+    that nobody is shown at the bottom of a list on the wall (the
     pupils near the bottom have every reason to stay away). */
 export const BOARD_TOP = 5;
 

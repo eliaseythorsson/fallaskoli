@@ -19,7 +19,7 @@
  *                              question is over (a double click, a late key)
  *   q.keep()                   in "revise": settle on the first reading
  *
- * ---- when the grader does not answer (owner's decision 4) ----------------
+ * ---- when the grader does not answer: never leave the pupil waiting ----
  * Every reading is tried twice: one automatic retry. If the second try fails
  * too, `judge` is handed the fault and the question ends as "not judged",
  * and server-graded types are left out for the rest of the visit

@@ -23,7 +23,7 @@ import { readMark } from "./marks.js";
 /* How much of the XP survives. */
 export const SLIP_XP = { accents: 0.95, greinir: 0.90, tid: 0.90 };
 
-/* v6.13 (critique item 42): a written answer that was wrong may be tried once
+/* A written answer that was wrong may be tried once
  * more, with the rule in view, before the right form is shown. A right second
  * try earns this share of what a right first try would have earned now — the
  * answer is still a miss in every record (core/answer.js `judgeRetry` says

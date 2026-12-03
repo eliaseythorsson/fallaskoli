@@ -37,7 +37,7 @@
 </nav>
 
 <!-- ================= 0. Færnikort ==================================== -->
-<!-- Item 83: the skill map (ui/skillmap.js). It carries what four panels used
+<!-- The skill map (ui/skillmap.js). It carries what four panels used
      to show apart: Styrkleikar eftir efni, Villumynstur, Hvar liggja mistökin
      and Orð sem þarf að æfa. Owner feedback 6.14: its own tab, the first. -->
 <section class="view" id="view-map" hidden>
@@ -131,9 +131,9 @@
 
 <!-- ================= 3. Skólastofan ================================== -->
 <section class="view" id="view-class" hidden>
-  <!-- Items 37 and 65: the teacher's part (ui/teacher.js). Empty for a pupil. -->
+  <!-- The teacher's part (ui/teacher.js). Empty for a pupil. -->
   <div id="teacher"></div>
-  <!-- Item 59: the group's weekly goal, one bar for everybody (ui/classgoal.js). -->
+  <!-- The group's weekly goal, one bar for everybody (ui/classgoal.js). -->
   <div id="classgoal"></div>
   <h2 class="sec first">Stigatafla</h2>
   <p class="sub">Þeir í hópnum þínum sem hafa valið að vera með. <b>Framfarir</b> telja villumynstur sem
@@ -177,7 +177,7 @@
       <button class="ghost" id="goalsave">Vista dagsmarkmið</button>
     </div>
   </div>
-  <!-- Item 57: the main streak counts weeks in which this many days met the daily goal. -->
+  <!-- The main streak counts weeks in which this many days met the daily goal. -->
   <div class="setrow">
     <label for="weekin">Vikumarkmið, dagar í viku sem dagsmarkmiði er náð</label>
     <div class="answer">
@@ -190,18 +190,18 @@
   <div class="filters">
     <label><input type="checkbox" id="set-gloss"> Sýna skýringar á málfræðihugtökum þegar bendillinn stoppar á þeim</label>
     <label><input type="checkbox" id="set-decay"> Láta XP fjara hægt út eftir langt hlé (mest eitt stig) — slökkt nema þú kveikir á því; upprifjun kemur í staðinn</label>
-    <!-- Item 52. Off by default; body.comfort in head.html. -->
+    <!-- Off by default; body.comfort in head.html. -->
     <label><input type="checkbox" id="set-comfort"> Þægilegur lestur: stærra letur, meira bil milli stafa og orða, og orðmyndir í venjulegu letri í stað tölvuleturs</label>
-    <!-- Item 53. Off at first on a touch device set to Icelandic (ui/dom.js). -->
+    <!-- Off at first on a touch device set to Icelandic (ui/dom.js). -->
     <label><input type="checkbox" id="set-keys"> Sýna hnappa með íslensku stöfunum (á ð é í ó ú ý þ æ ö) undir svarreitnum</label>
   </div>
-  <!-- Item 45: the second-language mode (core/profile.js, ui/secondlang.js). -->
+  <!-- The second-language mode (core/profile.js, ui/secondlang.js). -->
   <div class="filters" id="l2set">
     <label><input type="checkbox" id="set-l2"> Íslenska er annað tungumálið mitt: skýring á orðunum í setningunni þegar ýtt er á þau, setningin lesin upphátt ef tækið á íslenska rödd, og þyngdin hækkar hægar</label>
     <p class="sub faint" id="set-l2-note" hidden>Kennari hópsins kveikti á þessu. Aðeins kennarinn getur slökkt á því.</p>
   </div>
 
-  <!-- Item 84: the guided first run, to be seen again (ui/tour.js). -->
+  <!-- The guided first run, to be seen again (ui/tour.js). -->
   <h2 class="sec">Kynning</h2>
   <p class="sub">Stutt kynning á því helsta í forritinu. Þar getur þú líka svarað byrjunarspurningunum
     aftur til að stilla þyngdina í hverju efni upp á nýtt.</p>

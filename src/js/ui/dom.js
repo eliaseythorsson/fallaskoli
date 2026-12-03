@@ -269,7 +269,7 @@ if (typeof document !== "undefined") {
   });
 }
 
-/* Item 53: the pad only where it helps. A phone or tablet set to Icelandic
+/* The pad only where it helps. A phone or tablet set to Icelandic
    almost always has an Icelandic keyboard with every one of these letters on
    it, and there the pad only pushes the rest of the question down. So the
    guess is: off on a touch device whose language is Icelandic, on everywhere
@@ -298,7 +298,7 @@ export function keypadEnv() {
   };
 }
 
-/* Item 52: reading comfort. One class on <body>; head.html does the rest
+/* Reading comfort. One class on <body>; head.html does the rest
    (larger type, wider spacing, the proportional face where mono was used). */
 export function applyComfort(settings) {
   if (typeof document === "undefined") return;
@@ -427,7 +427,7 @@ export function setBadgeGate(fn) { badgeGate = typeof fn === "function" ? fn : n
  *                             kept out of the queue; the LAST window names them
  */
 export function queueBadges(list, onClose, quiet = []) {
-  /* Item 84: while the guided first run is on the screen no window opens
+  /* While the guided first run is on the screen no window opens
      over it; the tour keeps the badges and shows them when it ends. */
   if (badgeGate && badgeGate([...list, ...quiet], onClose)) return;
   const wasIdle = badgeQueue.length === 0;

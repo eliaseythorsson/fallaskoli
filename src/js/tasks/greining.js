@@ -85,7 +85,7 @@ function isAmbiguousForm(lex, t) {
        A nafnháttur (*koma*), a sagnbót (*komið*) or a bare lýsingarháttur
        þátíðar is spelt like a form with a number (*þeir koma*, *barnið er
        komið*) and was therefore never asked — none of the fallhættir came up
-       in "Greindu orðið" (owner feedback, 6.13). The sentence settles them. */
+       in "Greindu orðið". The sentence settles them. */
     return a.tala && b.tala && (b.tala !== a.tala || b.greinir !== a.greinir);
   });
 }
@@ -127,8 +127,8 @@ export function grSort(lex, view, rng) {
   const items = [];
   /* The lists run from the commonest word; each step of difficulty lets in
      ten more. The question is labelled by its rarest word: within the first
-     25 → 1, then a level for every ten (v6.13: it said þyngd 1 at every
-     band, critique item 13). */
+     25 → 1, then a level for every ten (it once said þyngd 1 at
+     every band). */
   let deepest = 0;
   chosen.forEach((c) => {
     const words = shuffle((src[c] || []).slice(0, 15 + 10 * bandFor(view, "greining"))

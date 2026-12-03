@@ -9,7 +9,7 @@
                   einnig says (issue #28)
 
    The hand-written items carry a level each and are chosen near the pupil's
-   band, as the sentences of the bank are (critique item 13).
+   band, as the sentences of the bank are.
      ob_flokka  sort the indeclinable words of one sentence */
 
 import { EX } from "../../../data/exercises.js";
@@ -19,7 +19,7 @@ import { tapTask } from "./tap.js";
 import { pairOf, pick, shuffle, bandFor, levelFor, sentPool, nearBand, itemsForBand, tokenKey, tokensOf, cap1, textSentence, lexWord,
          clean, forcedItem, fresh, cellWanted } from "./shared.js";
 
-/** The fewest items or sentences a band chooses among (critique item 23):
+/** The fewest items or sentences a band chooses among:
     ob_st and ob_flokka have too few at the low levels for a window of the
     band alone. */
 const POOL_FLOOR = 150;
@@ -97,7 +97,7 @@ const advPrepPairs = () => {
   return (ADVPREP_PAIRS = out);
 };
 
-/** Forsetning eða atviksorð? Asked as a pair (item 43): the same word in two
+/** Forsetning eða atviksorð? Asked as a pair: the same word in two
     sentences, once in each role; right only when both are. */
 export function obAdvPrep(lex, view, rng) {
   const P = view.policy;
@@ -145,7 +145,7 @@ export function obAdvPrep(lex, view, rng) {
   const inBand = words.filter((w) => close(byWord.get(w).fs) && close(byWord.get(w).ao));
   const l = pick(inBand.length ? inBand : words, rng);
   /* Each half by the sentence's level, like the hand-written half by its
-     items' (critique item 13); item 43 asks them as a pair. */
+     items'; they are asked as a pair. */
   const near = (xs) => pick(nearBand(xs, (x) => x.s.lvl, bandFor(view, "obeygjanleg"), 1), rng);
   const [A, B] = shuffle([near(byWord.get(l).fs), near(byWord.get(l).ao)], rng)
     .map((h) => ({ ...half(h.s, h.i, h.t.c), t: h.t }));
@@ -158,8 +158,9 @@ export function obAdvPrep(lex, view, rng) {
 /** Choose the conjunction: every wrong option makes the sentence wrong. */
 export function obConj(lex, view, rng) {
   const P = view.policy;
-  /* The hand-written items and the generated contrast sets (critique item
-     23), the nearest 150 to the band at least; a review asks for the very
+  /* The hand-written items and the generated contrast sets (so that
+     a band has enough to choose among), the nearest 150 to the band at
+     least; a review asks for the very
      item (`force.item`). */
   const want = forcedItem(view);
   const items = want ? EX.conjunction.filter((y) => y.t === want) : EX.conjunction;
@@ -269,9 +270,9 @@ const sortableSentences = (lex) => {
 
 export function obSort(lex, view, rng) {
   const P = view.policy;
-  /* The sentences near the band (critique item 13: until v6.13 any sentence
-     of the bank, level 1 or 5, at every band) — the nearest 150 at least
-     (critique item 23). A short sentence seldom holds three indeclinable
+  /* The sentences near the band (formerly any sentence
+     of the bank, level 1 or 5, at every band) — the nearest 150 at least.
+     A short sentence seldom holds three indeclinable
      words: the bank has about thirty at levels 1-3, and a window of twelve
      gave a pupil the same thirty sentences week after week. So a low band
      reaches up to the longer sentences until it has 150 to choose from,

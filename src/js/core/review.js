@@ -1,7 +1,7 @@
 // @ts-check
-/* The review queue: what was missed comes back, spaced out (critique 18–20).
+/* The review queue: what was missed comes back, spaced out.
  *
- * Until v6.13 the program had no spaced repetition for grammar. After a wrong
+ * Formerly the program had no spaced repetition for grammar. After a wrong
  * answer the same inflection cell came back after a median of 37–41 questions
  * — two days of practice — and the very thing that was missed (this word in
  * this cell) came back the next day once in fifty times. (core/spacing.js,
@@ -26,7 +26,7 @@
  *     items: [ entry, … ],             at most REVIEW_MAX
  *     stats: { "p:<pattern>": tally,   per error pattern (core/diagnosis.js)
  *              "s:<skill>":   tally,   per category
- *              "t:<type>":    tally }  per question type (since item 44: the
+ *              "t:<type>":    tally }  per question type (for the
  *                                      mastery mark of a curriculum node,
  *                                      core/mastery.js)
  *   }
@@ -70,7 +70,7 @@
  * passes its entry if that entry is due.
  *
  * ONLY A DUE ENTRY MOVES OUT. A right answer the same afternoon is
- * short-term memory (critique 19), so it changes nothing. A right answer on
+ * short-term memory, so it changes nothing. A right answer on
  * a due entry counts wherever it happens — as a review at the start of a
  * session, or because the same word and cell came up by chance.
  *
@@ -95,7 +95,7 @@
  * STALE ENTRIES EXPIRE. An entry more than STALE_DAYS = 60 days overdue is
  * dropped. After the summer the queue should not open with June's mistakes:
  * what is still not known will be missed again within days and come back as a
- * fresh entry, and "12 atriði bíða upprifjunar" (item 22) stays a number a
+ * fresh entry, and "12 atriði bíða upprifjunar" stays a number a
  * pupil can clear.
  */
 
@@ -393,7 +393,7 @@ export function noteReview(S, task, j, now) {
 
 /**
  * Put an error pattern in the queue without an answer having been missed —
- * for "Þrjár í röð" (item 36), which practises a pattern and then wants it
+ * for "Þrjár í röð", which practises a pattern and then wants it
  * back tomorrow. `t` is the question type to ask it in; the entry is that
  * type and pattern, as a hunt's is. If it is already there it is left alone:
  * practice is not a miss.
@@ -470,7 +470,7 @@ export function dueLine(n) {
 }
 
 /** How many entries are waiting to be reviewed today — "N atriði bíða
-    upprifjunar" (item 22). */
+    upprifjunar". */
 export const dueCount = (S, now, can = null) => dueEntries(S, now, can).length;
 
 /** How many reviews open a session of `n` questions: up to three, and never
@@ -484,7 +484,7 @@ export const openingReviews = (S, now, n, can = null) =>
 /** The entry with this key, or null. */
 export const entryByKey = (S, k) => itemsOf(S).find((e) => e.k === k) || null;
 
-/* ---------- the same noun again, later in the session (item 19) -------------
+/* ---------- the same noun again, later in the session -------------
  *
  * After a wrong cloze the same noun used to be the very next question; the
  * pupil had just read the answer, so the second try tested short-term
@@ -508,7 +508,7 @@ export function reaskAt(at, n, rng) {
   return Math.min(at + gap, last);
 }
 
-/* ---------- figures for the screens (items 22, 36, 44, 83) ----------------- */
+/* ---------- figures for the screens ----------------- */
 
 const TALLY = { a: "added", l: "lapsed", p: "passed", t: "onTime", g: "learned", x: "dropped" };
 
@@ -542,12 +542,12 @@ function figures(S, now, prefix, field) {
 export const patternReviewStats = (S, now) => figures(S, now, "p:", "p");
 
 /** The same per category (skill id) — the "reviews passed on time" of the
-    mastery mark (item 44). */
+    mastery mark. */
 export const skillReviewStats = (S, now) => figures(S, now, "s:", "sk");
 
 /** The same per question type — for a curriculum node, which is a set of
-    types (core/mastery.js `masteryOfTypes`). Tallied since item 44; entries
-    made before then count under their pattern and category only. */
+    types (core/mastery.js `masteryOfTypes`). Tallied only since the mastery mark came in;
+    older entries count under their pattern and category only. */
 export const typeReviewStats = (S, now) => figures(S, now, "t:", "t");
 
 /** The whole queue in one line: how much waits, how much is due. */
@@ -688,7 +688,7 @@ const KNOWN_TYPES = new Set(TYPE_IDS);
  * — and here the dates are held to the calendar as well: an entry cannot be
  * due further ahead than the longest interval allows, nor answered or added
  * after tomorrow, and one whose category the program does not have is
- * dropped. Tallies per pattern, per category and (item 44) per question type:
+ * dropped. Tallies per pattern, per category and per question type:
  * a category or a type the program does not have is dropped.
  * @param {any} value  what `migrate` made of the saved queue
  * @param {import("../types").CleanContext} ctx

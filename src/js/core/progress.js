@@ -7,8 +7,8 @@ import { num, obj, keys, add, pot, counters, thisDevice, n, isObj, pairs } from 
    The first levels come quickly, so a new child levels up several times in
    the first weeks; after that each level is a longer event.
 
-   What the curve is measured against (critique item 60, tools/sim/levels.mjs,
-   v6.13, with everything the app pays: retries, the day multiplier, a perfect
+   What the curve is measured against (tools/sim/levels.mjs,
+   with everything the app pays: retries, the day multiplier, a perfect
    table's bonus). A "session" is ten questions, which is what Lota dagsins is:
 
      one session earns about  60 XP (weak, 50% right)
@@ -168,7 +168,7 @@ export function decayFloor(bestLevel, needFn) {
  * Returns a report so the UI can tell the child gently what happened.
  */
 export function applyDecay(S, todayKey) {
-  /* Item 22: off unless somebody switched it on. A missing value is "off" —
+  /* Off unless somebody switched it on. A missing value is "off" —
      the old test (`=== false`) made it default to on. */
   if (!S.settings || S.settings.decay !== true) return null;
   const idle = daysBetween(S.lastActive, todayKey);

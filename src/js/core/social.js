@@ -243,7 +243,7 @@ export const MIN_PIONEER = 3;
  * @param board    GET /leaderboard, any metric — every row carries xp and week
  * @param result   GET /social `lastWeek`
  * @param memo     S.social: who was ahead of me the last time I looked
- * @param goal     GET /classgoal (item 59): the group's goal and its total
+ * @param goal     GET /classgoal: the group's goal and its total
  * @returns { ctx, memo } — `memo` is the new value to save
  */
 export function socialContext({ me, roster = [], board = [], result = null, memo = null, week = weekKey(),

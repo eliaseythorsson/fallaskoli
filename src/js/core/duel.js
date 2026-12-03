@@ -7,21 +7,21 @@
    server and the browser use the question generator. Nothing here touches
    the DOM, the network or the clock except through arguments.
 
-   v6.13 changed three things, and they hang together:
+   Three rules, and they hang together:
 
-   THE SERVER GRADES (critique item 62). The browser used to post "c right of
+   THE SERVER GRADES. The browser used to post "c right of
    n" and was believed. Now it posts the answers; the server builds the same
    questions from the same seeds (`duelTasks`) and judges them with the same
    code (core/answer.js). `gradeDuel` below is that step.
 
-   EQUAL QUESTIONS, NOT THE SAME ONES (item 63). Both players used to get the
+   EQUAL QUESTIONS, NOT THE SAME ONES. Both players used to get the
    same questions and had a day to answer, so the first could tell the second
    the answers. Now the duel's seed makes a PLAN — which type of question,
    at which level, about which inflection cell, in which order — and each
    player is built their own question for every line of it, from their own
    seed, about other words and other sentences (`duelTasks`, `halfOf`).
 
-   A FAIR RESULT BETWEEN UNEQUAL PLAYERS (item 66). A duel is played at the
+   A FAIR RESULT BETWEEN UNEQUAL PLAYERS. A duel is played at the
    mean of the two players' levels, which suits the stronger one. The player
    on the lower level is therefore given a few right answers in advance — a
    handicap, *forgjöf* (`handicap`).
@@ -102,7 +102,7 @@ export const duelLevel = (Sa, Sb, topic) =>
  */
 export const duelDifficulty = (level) => clamp(1.5 + 0.35 * ((level || 1) - 1), 2.5, 5);
 
-/* ---------- a fair result between unequal players (item 66) ----------------
+/* ---------- a fair result between unequal players ----------------
  *
  * The duel is played at the mean of the two levels: easier than the stronger
  * player's own practice, harder than the weaker one's. With nothing done
@@ -118,7 +118,7 @@ export const duelDifficulty = (level) => clamp(1.5 + 0.35 * ((level || 1) - 1), 
  * forgjöf = 9".
  *
  * Within one level (`free`) nothing is given: the levels are not that exact,
- * and the critique's own remedy was to pair players within one level. The
+ * and the usual remedy is to pair players within one level anyway. The
  * cap keeps a beginner from beating an expert by answering three questions.
  *
  * `perLevel` is a judgement, not a measurement — there is no data yet on how
@@ -129,7 +129,7 @@ export const duelDifficulty = (level) => clamp(1.5 + 0.35 * ((level || 1) - 1), 
 /** A duel's handicap: the right answers each side is given in advance —
     `{ a, b }`, one of them 0 and usually both. `d.lv` holds the two players'
     levels in the topic when the duel was made; a duel without it (made
-    before v6.13) has none. */
+    before handicaps existed) has none. */
 export function handicap(d) {
   const lv = d && d.lv;
   const out = { a: 0, b: 0 };
@@ -178,7 +178,7 @@ export function outcomeFor(d, side, now) {
   const me = d.res[side], them = d.res[side === "a" ? "b" : "a"];
   if (me && !them) return "w";            // they did not answer in time
   if (!me && them) return "l";            // I did not
-  /* Right answers plus the handicap (item 66). Both sides have the same n —
+  /* Right answers plus the handicap. Both sides have the same n —
      the server counts every question, answered or not — and the share is
      compared only for the sake of results stored before that was so. */
   const h = handicap(d), other = side === "a" ? "b" : "a";
@@ -215,7 +215,7 @@ export function prune(duels, now) {
  * until this user has answered or the duel is over — knowing the number to
  * beat would make the second player's duel a different game.
  *
- * The seeds are NOT here (v6.13). A browser that has the seed has the
+ * The seeds are NOT here. A browser that has the seed has the
  * questions and their answers, so it gets them only when the pupil presses
  * play (POST /duels/:id/start), never with the list.
  */
@@ -236,7 +236,7 @@ export function viewFor(d, userId, names, now) {
     mine: pub(mine),
     theirs: mine || status === "done" ? pub(theirs) : null,
     theyPlayed: !!theirs,
-    /* Right answers given in advance (item 66) — known from the start, so
+    /* Right answers given in advance — known from the start, so
        that nobody is surprised by the sum at the end. */
     handicap: { mine: h[side], theirs: h[other] },
     outcome: outcomeFor(d, side, now),
@@ -278,14 +278,14 @@ export function signature(tasks) {
   return fnv(text).toString(36) + "." + tasks.length;
 }
 
-/* ---- the plan, and each player's own questions (item 63) ------------------
+/* ---- the plan, and each player's own questions ------------------
  *
  * `deps` carries what lives elsewhere, so this module stays free of the task
  * builders: { nextTask, buildTask, makeView, applyEffects, blankState,
  * newSession, createPolicy }.
  *
  * The random source is a seeded generator, handed to the builders as their
- * `rng`. Until v6.13 Math.random itself was swapped for it while the questions
+ * `rng`. Formerly Math.random itself was swapped for it while the questions
  * were built; that worked only because nothing else ran in between, and would
  * have broken without a sound the day a builder became asynchronous or a
  * library drew a number of its own. Now nothing global is touched, and no
@@ -311,7 +311,7 @@ function duelHost(duel, deps) {
   const sess = newSession(S);
   const D = duelDifficulty(duel.level);
   Object.keys(sess.diff).forEach((k) => { sess.diff[k] = D; });
-  /* v6.13 (items 64, 67): a live class round or a team duel is set by a
+  /* A live class round or a team duel is set by a
      teacher, on a node of the curriculum map or a year as well as a whole
      category. `types` narrows the plan to the node's question types, and
      `allowed` holds it to the server's default ceiling. A duel between two
@@ -398,13 +398,13 @@ export const shapeKey = (t) => { const s = shapeOf(t); return `${s.type}~${s.lvl
  *     always takes the dative), every "which kind is this?" choice, and
  *     "find the subject" (it is nearly always the first word);
  *   - the cell is one hand-written item (fs_sogn): the same cell is the
- *     same question. (fs_operson was here until critique item 23 asked each
- *     impersonal verb with two dozen subjects: *stjórn:langa* is now *mig*,
+ *     same question. (fs_operson was here until each impersonal
+ *     verb came to be asked with two dozen subjects: *stjórn:langa* is now *mig*,
  *     *okkur*, *strákinn* …, and the cell no longer gives the answer.);
  *   - so few words share a cell that it comes to the same thing: *four* in
  *     the masculine accusative is *fjóra* whatever the sentence (to_samr,
- *     to_val, fn_stad). (lo_beyging was one until v6.13: its frames now put
- *     a different adjective into every cell, item 23.)
+ *     to_val, fn_stad). (lo_beyging was one once: its frames now put
+ *     a different adjective into every cell.)
  *
  * For them a line of the plan fixes the type, the level and the KIND of cell
  * (`cellFamily`), and each player's own cell is drawn by their own generator
@@ -642,7 +642,7 @@ export function duelTasks(lex, duel, deps) {
   });
 }
 
-/* ---------- grading (item 62) ---------------------------------------------- */
+/* ---------- grading ---------------------------------------------- */
 
 /* What a response may look like before it is allowed near `judge`. The
    shapes are those listed at the top of core/answer.js; anything else is

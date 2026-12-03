@@ -1,13 +1,13 @@
 // @ts-check
-/* The mastery mark (critique item 44): how well a pupil knows something, not
+/* The mastery mark: how well a pupil knows something, not
  * how much they have practised it.
  *
  * A skill's "stig" is its XP, so it rises with any practice — a pupil who
  * gets half wrong climbs as surely as one who gets everything right, only a
  * little slower. A teacher and a parent want the other figure: is this
  * secure? This file answers that, for a skill and for any set of question
- * types (a curriculum node, core/curriculum.js — the skill map of item 83,
- * the badges of item 56 and the leaderboard of item 58 build on it).
+ * types (a curriculum node, core/curriculum.js — the skill map,
+ * the badges for getting better and the leaderboard build on it).
  *
  * ---- what it is read from ---------------------------------------------------
  *
@@ -288,7 +288,7 @@ export function markFrom(recent, rev) {
 /**
  * The mark for any set of question types — a curriculum node is its `types`.
  * Reviews are read from the per-type tallies of the review queue
- * (core/review.js, kept since v6.13 item 44) and from the entries of these
+ * (core/review.js) and from the entries of these
  * types waiting in it.
  *
  * @param {State} S @param {Iterable<string>} typeIds @param {When} [now]
@@ -345,7 +345,7 @@ export function masteryLine(m) {
 }
 
 /* ---------- the slice (issue #50) -------------------------------------------
- * `S.byType`, per question type {n, c, h, at} (item 44), as a slice of the saved state (core/slices.js): moved here from
+ * `S.byType`, per question type {n, c, h, at}, as a slice of the saved state (core/slices.js): moved here from
  * core/state.js `migrate`, core/merge.js `mergeStates` and server/guard.mjs
  * `cleanState`, unchanged. */
 

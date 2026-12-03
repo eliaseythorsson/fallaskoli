@@ -229,7 +229,7 @@ export async function renderAccount(app) {
 
   let info = null;
   try { info = await app.server.account(); } catch { /* drawn without the extras */ }
-  /* Item 17: is this account's practice counted in the anonymous tally, and
+  /* Is this account's practice counted in the anonymous tally, and
      has the group's teacher switched on the sample of wrong answers? */
   let cal = null;
   try { cal = await app.server.calibration(); } catch { /* an older server: no switch */ }
@@ -869,7 +869,7 @@ async function backupPanel(app) {
   };
 }
 
-/* --- calibration and the classifier check (items 17 and 38) -------------
+/* --- calibration and the classifier check -------------
  * A record, not a task: the server counts, adjusts and checks by itself
  * (server/calibrate.mjs). This panel shows what it did and when, for whoever
  * wants to know — nothing on it waits for a decision. */

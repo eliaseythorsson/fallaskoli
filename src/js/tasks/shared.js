@@ -86,7 +86,7 @@ export const sentPool = (lex, view, skill, maxLvl) => {
   return p.length ? p : allowed.filter((s) => s.lvl <= b);
 };
 
-/* ---------- choosing by difficulty (v6.13, critique item 13) --------------
+/* ---------- choosing by difficulty --------------
  *
  * About twenty question types built the same questions at þyngd 1 and 5:
  * the hand-written ones (every item of pipeline/exercises.py now carries a level,
@@ -135,7 +135,7 @@ export function itemsForBand(view, skill, items, key, min = 4) {
   return nearBand(unseen.length ? unseen : pool, (x) => x.lvl, bandFor(view, skill), min);
 }
 
-/* ---------- a review (v6.13, tasks/review.js) -----------------------------
+/* ---------- a review (tasks/review.js) -----------------------------
  *
  * A review asks for one cell, one word, or both (tasks/view.js). The word is
  * the view's strict `mustAsk`, as in a rescue drill, and the view hands it
@@ -158,7 +158,7 @@ export const cellWanted = (view, m) => !forcedCell(view) || forcedCell(view) ===
 
 /** The top `share` of the pool by frequency. An empty pool -> the whole pool.
     `rankOf` reads the rank of an item that is not itself a lexicon entry
-    (no_beyging's pool is `{ n, kind, trap }`). Until v6.13 such a pool had
+    (no_beyging's pool is `{ n, kind, trap }`). Formerly such a pool had
     no `.r`, nothing passed the filter, and the whole pool came back: the
     cap did nothing and nobody noticed. An item without a rank now throws. */
 export function topByRank(pool, share, rankOf = (x) => x.r) {
@@ -206,10 +206,10 @@ function rankCut(lex, cls) {
   return (m[cls] ??= size());
 }
 
-/* ---------- the second axis: hard words, hard cells (item 16) -------------
+/* ---------- the second axis: hard words, hard cells -------------
  *
- * The level a skill runs at chooses the sentence (`sentPool`) and, since
- * v6.13, also how irregular the word may be and how hard the cell: see "the
+ * The level a skill runs at chooses the sentence (`sentPool`) and
+ * also how irregular the word may be and how hard the cell: see "the
  * second axis" at the top of core/difficulty.js. Both helpers return a
  * factor in [HARD_FLOOR, 1] to multiply into a weight (or to use as the odds
  * of keeping a draw); neither ever returns 0, so nothing is starved. */
@@ -234,13 +234,13 @@ export const cellEase = (lex, view, skill, m) =>
     number and the article add counts — not the case itself.
 
     For a builder that has already decided how often each case is asked
-    (the noun cloze, critique item 15: the dative and the genitive often, the
+    (the noun cloze: the dative and the genitive often, the
     nominative little). The cell table scores the genitive singular 3 and
     the dative 2, so `cellEase` alone put every genitive at its floor at
-    þyngd 1 and the genitive fell back to the rarest case — undoing item 15.
-    With this, a beginner is asked the genitive as often as item 15 wants,
+    þyngd 1 and the genitive fell back to the rarest case — undoing the cloze's odds.
+    With this, a beginner is asked the genitive as often as the cloze wants,
     and mostly *hests*, *bókar*; *hestanna* stays rare until the level reaches
-    it (item 16). A mark without a case, or without scores, counts 1. */
+    it. A mark without a case, or without scores, counts 1. */
 export function caseCellEase(lex, view, skill, m) {
   if (forcedCell(view) || !lex.cellHardness) return 1;
   const base = m.replace(/^(.*?(?:NF|ÞF|ÞGF|EF))(?:ET|FT)(?:gr)?$/, "$1ET");
@@ -347,9 +347,9 @@ export function fresh(view, key, list) {
  * words first, kept in `S.vocab`); DLD-PLAN §1 drops it, because a word
  * met again soon is a word learned, not a wasted question.
  *
- * Orðaforði only. Until v6.13 two Töluorð types (to_samr, to_flt) went
+ * Orðaforði only. Formerly two Töluorð types (to_samr, to_flt) went
  * through it too; numeral agreement is grammar, and they now use the
- * review queue and a same-session gate (tasks/toluord.js, critique item 20).
+ * review queue and a same-session gate (tasks/toluord.js).
  *
  * Returns { x }, the item. */
 export const RANK_CAP = [0, 700, 1500, 2600, 4000, 6000, 9000, Infinity];
@@ -443,7 +443,7 @@ export function headsTimePhrase(lex, s, i) {
   return isTimeNoun(lex.entryForToken ? lex.entryForToken(n) : null);
 }
 
-/* ---------- two-option questions asked in pairs (item 43) ------------------
+/* ---------- two-option questions asked in pairs ------------------
  *
  * A question with two options is right half the time by guessing and paid
  * the same XP. The three of them (fs_hreyf, ob_fsao, fn_aftur) are all

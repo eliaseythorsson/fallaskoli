@@ -1,17 +1,17 @@
-/* The skill map (critique item 83), drawn: the Færnikort tab (the first since owner feedback 6.14).
+/* The skill map, drawn: the Færnikort tab (the first tab).
  *
  * One board, chalk on green like the board in Æfa. Every category is a trail
  * down it and every curriculum node a ring on the trail, in the order of the
  * school years. A ring says three things without being opened:
  *
- *   how well    the ring fills in quarters with the mastery mark (item 44):
+ *   how well    the ring fills in quarters with the mastery mark:
  *               dashed and empty for "Of fá svör", then a quarter, a half,
  *               three quarters and whole. Shape first, colour second — it
  *               reads the same without colour.
  *   when last   "í gær", "fyrir 3 vikum", under the name
  *   waiting     a yellow disc at the end of the row: the number of reviews
  *               due there, or "!" when one of its error patterns is active
- *   which step  the number in the ring (owner feedback 6.14): the step of
+ *   which step  the number in the ring: the step of
  *               difficulty the ring measures. It only goes up; when it has,
  *               the map plays the rise once (`playRises`, at the bottom)
  *
@@ -56,7 +56,7 @@ const WEDGE = {
 };
 
 /** The ring of one node. `level`: 0–4, or "locked"; `band`: the step it
-    measures, written in it (owner feedback 6.14), or null. Decorative: the
+    measures, written in it, or null. Decorative: the
     words are beside it and in the button's label. */
 export function ringSVG(level, size = 32, band = null) {
   /* The stylesheet sizes every svg to its box (`svg{width:100%}`), so the
@@ -75,7 +75,7 @@ export function ringSVG(level, size = 32, band = null) {
       : k === 4 ? `<path class="tick" d="M11 16.5 L14.6 20 L21.5 12.5" fill="none"/>` : ""}</svg>`;
 }
 
-/* ---------- the mastery mark of a category (item 44) --------------------------- */
+/* ---------- the mastery mark of a category --------------------------- */
 
 /** Four pips and a word, with what it rests on in the title. */
 export function masteryHTML(m) {
@@ -154,7 +154,7 @@ function laneHTML(c, opts) {
   </section>`;
 }
 
-/* ---------- a rise, announced (owner feedback 6.14) ----------------------------- */
+/* ---------- a rise, announced ----------------------------- */
 
 /** One line over the board when any category has gone up a step since the
     map was last looked at: which ones, each a button to its trail — on a
@@ -473,7 +473,7 @@ export function drawTeacherMap(el, data) {
   wireMap(el, { view });
 }
 
-/* ---------- playing a rise (owner feedback 6.14) ----------------------------------
+/* ---------- playing a rise ----------------------------------
  *
  * The step of difficulty is a category's, so a rise moves every ring of its
  * trail at once — and between two looks at the map several categories may

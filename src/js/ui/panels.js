@@ -63,7 +63,7 @@ const GROUPS = [
      be visible from day one so the child knows they exist. */
   ["yfir", "Það sem allt endar í"],
   ["fyrst", "Fyrstu skrefin"],
-  /* Item 56: what pays for getting better, high on the page on purpose. */
+  /* What pays for getting better, high on the page on purpose. */
   ["framfarir", "Framfarir"],
   ["röð", "Réttar í röð"],
   ["dagar", "Dagar og þrautseigja"],
@@ -238,7 +238,7 @@ export function renderBadges(app) {
 /** Skólastofan: the board and the people. Drawn when that tab is opened and
     again when the server's picture arrives (app.js `redrawOpenView`). */
 export function renderClass(app) {
-  renderClassGoal(app);               // item 59: ui/classgoal.js
+  renderClassGoal(app);               // ui/classgoal.js
   renderLeaderboard(app);
   renderRoster(app);
 }
@@ -626,7 +626,7 @@ export function renderLeaderboard(app) {
   };
 }
 
-/* The sentence above "Framfarir" (item 58): what it counts, and this pupil's
+/* The sentence above "Framfarir": what it counts, and this pupil's
    own week in words — so a zero says where the points are, not that the
    pupil is last. Read from the pupil's own state, the same function the
    board's number comes from (core/mending.js `weekGains`). */
@@ -803,10 +803,10 @@ export function renderSettings(app) {
   $("set-decay").checked = S.settings.decay === true;
   $("set-gloss").checked = S.settings.glossary !== false;
   $("set-comfort").checked = S.settings.comfort === true;
-  /* Item 53: the box shows what is in force, the guess included, so ticking
+  /* The box shows what is in force, the guess included, so ticking
      it always does what it looks like it will. */
   $("set-keys").checked = keypadOn(S.settings, keypadEnv());
-  renderL2Setting(app);                     // item 45, ui/secondlang.js
+  renderL2Setting(app);                     // ui/secondlang.js
 
   S.policy ||= { skills: {}, types: {}, levels: {}, attrs: {}, safeVocab: null };
   const view = {
@@ -817,7 +817,7 @@ export function renderSettings(app) {
   };
   renderPolicyEditor($("policyeditor"), view, {
     ceiling: S.allowed || null,
-    teacherFold: true,        // item 50: types, levels and features behind a disclosure
+    teacherFold: true,        // types, levels and features behind a disclosure
     /* The policy app.js keeps for the builders is now stale — say so, or the next
        question is drawn from the material that was just switched off. */
     onChange: () => { app.reloadPolicy(); app.save(); },

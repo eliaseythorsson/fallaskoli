@@ -1,4 +1,4 @@
-/* The structure hint on a Setningafræði question (item 26).
+/* The structure hint on a Setningafræði question.
 
    The builder has planned it (`t.coding`, core/hint.js): at a low þyngd the
    structure is SHOWN from the start, at a middle þyngd it is OFFERED behind

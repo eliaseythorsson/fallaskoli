@@ -46,7 +46,7 @@ export const SKILLS = [
   { id: "ordaford",     nm: "Orðaforði",        cur: "8.b", ico: "💬", placement: 9,
     ds: "Merking orða með eigin orðum" },
   /* Year 10: the school plans and the year-10 textbook that could be read put
-     setningarhlutar and aðal-/aukasetningar there (v6.13; they said 9.b). */
+     setningarhlutar and aðal-/aukasetningar there (they said 9.b). */
   { id: "setningafraedi", nm: "Setningafræði",  cur: "10.b", ico: "🌳", placement: 11,
     ds: "Frumlag, umsögn, andlag, aðal- og aukasetningar" },
   /* v6.9: the grammar used, not just named — find and fix errors in a text,

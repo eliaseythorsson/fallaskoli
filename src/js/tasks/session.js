@@ -28,7 +28,7 @@
         with, then a missed cloze's noun whose turn has come — both ordinary
         questions built by the ordinary builders (tasks/review.js), outside
         the mix rule.
-     2. Lota dagsins (item 21): the next slot of the plan. A pattern slot is
+     2. Lota dagsins: the next slot of the plan. A pattern slot is
         drawn from the pattern's own types and must test it; a slot of new
         material comes from one of the least-practised skills. Either falls
         back to the plain mix.
@@ -37,7 +37,7 @@
         `pickTargeted`) — most of the time in a session aimed at them, now
         and then in any other.
 
-   Never the same question twice in a row (owner feedback 6.14): a candidate
+   Never the same question twice in a row: a candidate
    equal to the last question shown is built again, a few times.
 
    Like every builder it is pure: building a candidate uses nothing up, and
