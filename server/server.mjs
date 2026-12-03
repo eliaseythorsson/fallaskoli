@@ -2274,8 +2274,14 @@ export function createApp({
     const st = await fs.stat(htmlFile);
     const stamp = st.mtimeMs + ":" + st.size;
     if (!appFile || appFile.stamp !== stamp) {
-      const entry = fs.readFile(htmlFile).then((raw) =>
-        Object.assign(precompress(raw), { stamp, csp: appPolicy(inlineScriptHashes(raw)) }));
+      const entry = fs.readFile(htmlFile).then((raw) => {
+        const hashes = inlineScriptHashes(raw);
+        /* The program is one inline script. Any other count means the build's
+           format changed, and the policy may refuse the program (#232). */
+        if (hashes.length !== 1) log("warning", { area: "csp", inlineScripts: hashes.length,
+          effect: "the program's policy allows " + hashes.length + " inline scripts, expected 1" });
+        return Object.assign(precompress(raw), { stamp, csp: appPolicy(hashes) });
+      });
       entry.then((f) => { servedBuild = f.etag.slice(3, 15); }, () => {});
       appFile = { stamp, entry };
       /* A failed read or a failed compression is tried again on the next request. */

@@ -9,9 +9,10 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { createApp, safetyWarnings } from "../../server/server.mjs";
 import { appPolicy, inlineScriptHashes } from "../../server/csp.mjs";
+import { slow } from "../slow.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sha = (s) => "'sha256-" + crypto.createHash("sha256").update(s, "utf8").digest("base64") + "'";
@@ -162,5 +163,31 @@ test("node server/server.mjs writes one structured warning line for each switch 
   } finally {
     child.kill("SIGKILL");
     await fs.rm(d, { recursive: true, force: true });
+  }
+});
+
+test("the real build has exactly one inline script, and the server warns when a file has another count", slow(), async () => {
+  /* Built here, to a path of its own: CI runs the tests before it bundles. */
+  const out = path.join(dir, "built.html");
+  execFileSync(process.execPath, [path.join(ROOT, "tools", "build.mjs"), out], { cwd: ROOT, stdio: "ignore" });
+  const raw = await fs.readFile(out);
+  assert.equal(inlineScriptHashes(raw).length, 1, "the built program must be one inline script");
+
+  const lines = [];
+  const two = path.join(dir, "two.html");
+  await fs.writeFile(two, "<!DOCTYPE html><script>a()</script><script>b()</script>");
+  for (const [file, warned] of [[out, false], [two, true]]) {
+    lines.length = 0;
+    const d = await fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-csp-n-"));
+    const a = createApp({ dataDir: d, htmlFile: file, secureCookies: false, env: {}, log: (evt, f) => lines.push({ evt, ...f }) });
+    try {
+      await (await a.warm()).ready;
+      const w = lines.filter((l) => l.evt === "warning" && l.area === "csp");
+      assert.equal(w.length, warned ? 1 : 0, file);
+      if (warned) assert.equal(w[0].inlineScripts, 2);
+    } finally {
+      await new Promise((r) => a.server.close(r));
+      await fs.rm(d, { recursive: true, force: true });
+    }
   }
 });
