@@ -31,6 +31,11 @@
  * cut-off save is a save not made, never a damaged file; the page's journal
  * sends it again (#197). */
 
+/** How long the requests in hand are given after the first signal, and when
+    the process is gone whatever happens (ms). Exported for the tests. */
+export const SETTLE_MS = 4000;
+export const HARD_MS = 8000;
+
 /** @typedef {{ server: import("node:http").Server,
  *    settle: (o?: { within?: number }) => Promise<string[]>,
  *    keepWorkerOnClose?: () => void,
@@ -44,7 +49,7 @@
  * @returns {(signal: string) => Promise<void>} the stop itself (for tests)
  */
 export function stopOnSignal({ app, log, proc = process, exit = (code) => process.exit(code),
-  settleMs = 4000, hardMs = 8000, now = Date.now }) {
+  settleMs = SETTLE_MS, hardMs = HARD_MS, now = Date.now }) {
   const { server } = app;
   /** @type {number|null} */
   let since = null;
