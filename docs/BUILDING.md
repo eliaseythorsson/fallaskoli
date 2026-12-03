@@ -201,7 +201,7 @@ python3 -m unittest discover -s pipeline/tests      # about a second, standard l
 (`pipeline/parse_guard.py`: every check, against a small stand-in for BÍN, so no
 grammar library is needed), the reader of `content/` (`pipeline/content_io.py`: every
 column type, the errors that name the file and line, a text of `content/textar/`), and
-the scripts themselves (`test_scripts.py`). They use the standard library's
+the scripts themselves (`pipeline/tests/test_scripts.py`). They use the standard library's
 `unittest`, so `requirements/build.txt` and its hash-locked twin stay as they are.
 `./scripts/build.sh` runs them first in stage 3, and so CI's reproducible-data job
 (`.github/workflows/reproducible.yml`) runs them on every pull request that touches
@@ -211,4 +211,4 @@ Every script in `pipeline/` finds `data/`, `content/` and `sources/` from its ow
 place (`Path(__file__)`), not from the working folder: `python3 pipeline/build_bundle.py`
 and `python3 ~/fallaskoli/pipeline/build_bundle.py` from any folder do the same.
 Importing one does no work; it runs under `if __name__ == "__main__": main()`.
-`test_scripts.py` holds all of this, and that every file is opened with `with`.
+`pipeline/tests/test_scripts.py` holds all of this, and that every file is opened with `with`.

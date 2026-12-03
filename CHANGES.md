@@ -12,7 +12,7 @@
   fingraför Python-skránna sem breyttust.
 - **Einingapróf í `pipeline/tests/`** með `unittest` úr staðalsafninu (engin ný háðni): vörðurinn
   (`parse_guard.py`, á móti lítilli eftirlíkingu af BÍN), lesarinn á `content/` (`content_io.py`) og forritin
-  sjálf (`test_scripts.py`). `./scripts/build.sh` keyrir þau fyrst í 3. þrepi og þar með endurgerðarprófið í CI.
+  sjálf (`pipeline/tests/test_scripts.py`). `./scripts/build.sh` keyrir þau fyrst í 3. þrepi og þar með endurgerðarprófið í CI.
   `docs/BUILDING.md` segir frá.
 
 ### Endalaus lota: villur og erfið orð (#150)
