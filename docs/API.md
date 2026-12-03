@@ -422,7 +422,8 @@ POST /teacher/writing         { group?, check, keep? } -> { ok, check, keep }
 ```
 
 An annotation is `{ start, end, code, msg, detail, suggest }`: `start`/`end`
-character offsets `[start, end)` into the text **as tidied** (`cleanText`:
+offsets `[start, end)` in UTF-16 code units (JavaScript string indices: an
+emoji counts two, #171) into the text **as tidied** (`cleanText`:
 line breaks and runs of spaces become one space), or both null when a remark
 could not be placed. `available` is true (the worker is up), false (it cannot
 start, or `FALLASKOLI_WRITING=off`) or null (not started yet; GET starts it).

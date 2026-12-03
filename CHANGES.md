@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Ritun: athugasemd lendir á réttum stað á eftir broskalli (#171)
+- GreynirCorrect-starfsmaðurinn taldi staðsetningu athugasemda í Unicode-táknum (Python) en vafrinn í
+  UTF-16-einingum (JavaScript); broskall og annað tákn utan grunnsviðsins eru eitt tákn en tvær einingar.
+  Hver broskall á undan athugasemd færði merkinguna því um einn staf til vinstri, og þegar orðið kom
+  oftar fyrir í textanum var merkt fyrsta tilvik þess, ekki það sem athugasemdin átti við. Starfsmaðurinn
+  breytir nú `start`/`end` í UTF-16-einingar áður en hann sendir þær (`utf16` í `server/greynir_worker.py`);
+  `quote` er óbreytt, svo að `text.slice(start, end) === quote` í JavaScript. Próf:
+  `tests/greynir-offsets.test.js` (broskallar á undan, inni í og á milli athugasemda, bókstafur utan
+  grunnsviðsins og venjulegur íslenskur texti) og ferðin í vafranum í `tools/server-test.mjs`.
+
 ### Sýnidæmi við hinar gerðir spurninga (#149)
 - **Hver gerð spurningar á sitt sýnidæmi** í sjö spurningagerðum sem áður opnuðu alltaf með dæmi af einni
   gerð: Andheiti og samheiti, Smelltu á orðin (sjö orðflokkar í orðflokkagreiningu, þrír í óbeygjanlegum
