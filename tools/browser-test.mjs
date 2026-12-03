@@ -3577,6 +3577,9 @@ await page.setViewport({ width: 1100, height: 900 });
         if (at("Mér") >= 0) notes.push({ start: at("Mér"), end: at("Mér") + 3, code: "P_WRONG_CASE_þgf_þf", msg: "Á líklega að vera 'Mig'", detail: "Sögnin 'að langa' er ópersónuleg.", suggest: "Mig" });
         if (at("skólan ") >= 0) notes.push({ start: at("skólan "), end: at("skólan ") + 6, code: "N4NN-END", msg: "Stafsetningarvilla: 'skólan' -> 'skólann'", suggest: "skólann" });
         if (at("vill") >= 0) notes.push({ start: at("vill"), end: at("vill") + 4, code: "S005", msg: "Rita á 'vill' sem 'vil'", suggest: "vil" });
+        /* #195: a sentence the checker could not read, as the server passes it on. */
+        const hv = "Þeir hjálpuðu hvor öðrum.";
+        if (at(hv) >= 0) notes.push({ kind: "unread", code: "E001", start: at(hv), end: at(hv) + hv.length, quote: hv });
         return { sentences: 3, annotations: notes, kept: false };
       },
     };
@@ -3612,6 +3615,42 @@ await page.setViewport({ width: 1100, height: 900 });
   await tapIn("#wr-check");
   await page.waitForFunction(() => /Athugasemd 1 af 1/.test((document.querySelector(".wrnote .eyebrow") || {}).innerText || ""), { timeout: 3000 })
     .catch(() => ok(false, "item 46: reading over again did not show the one remark left"));
+
+  /* #195: a sentence the checker could not read gets a quiet note under the
+     remarks: not counted among them, nothing to fix, no XP or badge. */
+  const progress = () => page.evaluate(() => { const S = window.FALLASKOLI.S; return JSON.stringify([S.xp, S.badges, S.skills]); });
+  const p0 = await progress();
+  const unreadCard = () => page.evaluate(() => {
+    const u = document.querySelector(".wrunread");
+    return { n: document.querySelectorAll(".wrunread").length, text: u ? u.innerText : "",
+      inside: u ? u.querySelectorAll("button, mark, a, input").length : -1,
+      head: (document.querySelector(".wrnote .eyebrow") || {}).innerText || "",
+      fix: !!document.getElementById("wr-fix"), notes: document.getElementById("wr-notes").innerText };
+  });
+  await page.evaluate(() => { const b = document.getElementById("wr-text"); b.value = "Þeir hjálpuðu hvor öðrum. Ég fór í skólan í gær. Við lékum okkur."; b.dispatchEvent(new Event("input")); });
+  await tapIn("#wr-check");
+  await page.waitForSelector(".wrunread", { timeout: 3000 }).catch(() => ok(false, "#195: no note on the sentence the checker could not read"));
+  const u1 = await unreadCard();
+  ok(u1.n === 1 && /Þeir hjálpuðu hvor öðrum\./.test(u1.text) && /ekki að hún sé röng/.test(u1.text),
+    `#195: the note should show its sentence and say it is not wrong: ${u1.text}`);
+  ok(u1.inside === 0, "#195: the note has a button or a mark, as a remark does");
+  ok(/Athugasemd 1 af 1/.test(u1.head), `#195: the note is counted among the remarks: ${u1.head}`);
+  ok(!/villa|Laga|Sleppa/i.test(u1.text), `#195: the note reads like an error: ${u1.text}`);
+  await tapIn("#wr-skip");
+  const u2 = await unreadCard();
+  ok(/lagaðir 0 og slepptir 1/.test(u2.notes) && u2.n === 1, `#195: the summary counts the note, or it went: ${u2.notes}`);
+  /* Only the sentence it could not read: no remark, no fix, and no "well done". */
+  await page.evaluate(() => { const b = document.getElementById("wr-text"); b.value = "Þeir hjálpuðu hvor öðrum. Ég fór heim. Við lékum okkur."; b.dispatchEvent(new Event("input")); });
+  await tapIn("#wr-check");
+  await page.waitForFunction(() => /Engar athugasemdir/.test(document.getElementById("wr-notes").innerText), { timeout: 3000 })
+    .catch(() => ok(false, "#195: a text with only the note did not get its summary"));
+  const u3 = await unreadCard();
+  ok(u3.n === 1 && !u3.fix && !/Vel gert|fann ekkert að/.test(u3.notes), `#195: only the note: ${u3.notes}`);
+  /* Editing that sentence lets the note go. */
+  await page.evaluate(() => { const b = document.getElementById("wr-text"); b.focus(); b.setSelectionRange(4, 4); });
+  await page.keyboard.type(" tveir");
+  ok((await unreadCard()).n === 0, "#195: the note stayed after its sentence was edited");
+  ok(await progress() === p0, "#195: the check changed XP, badges or skills");
   ok(errors.length === 0, `item 46: errors: ${errors.join(" | ")}`);
   await page.close();
 }
