@@ -27,7 +27,7 @@ import { nodeSession } from "../core/skillmap.js";
 import { nodeById } from "../core/curriculum.js";
 import { badgeWindows } from "../core/rarity.js";
 import * as RUN from "../core/run.js";
-import { $, queueBadges } from "../ui/dom.js";
+import { $, queueBadges, toast } from "../ui/dom.js";
 import { renderTask } from "../ui/render.js";
 import { renderDrillBar } from "../ui/drill.js";
 import { armNext } from "../ui/verdict.js";
@@ -224,10 +224,13 @@ export function sessionControl() {
      * the bar — "Æfa þetta" on a Lesefni page (item 41, `practiceLesson`).
      * `opts.review` may also be a list of review keys: the session opens with
      * exactly those (a node of the skill map opens with its own, item 83).
+     * `opts.endless`: Endalaus lota (#147) — only once it is open to the
+     * pupil (core/run.js `endlessOpen`); before that, a session of `n`.
      * The record itself is core/run.js `newRun`.
      */
     startRun(topic, n, focus = null, opts = {}) {
       if (this.duelRun || this.liveRun) { this.openView("practice"); return; }
+      if (opts.endless && !RUN.endlessOpen(this.S)) { const { endless, ...rest } = opts; opts = rest; }
       this.drill = null; this.drillOffer = null; this.drillDone = null;
       this.runDone = null;
       /* A tab left open overnight: today is a new visit, and each skill starts
@@ -240,7 +243,7 @@ export function sessionControl() {
          opening, and `plan` is what each question after them is about. */
       const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : null;
       this.run = RUN.newRun(this.S, topic, n, focus, opts, today,
-        (run) => planOpening(this.S, todayKey(), run.n, RUN.reviewPolicy(this.S, run), run.focus),
+        (run) => planOpening(this.S, todayKey(), RUN.blockSize(run), RUN.reviewPolicy(this.S, run), run.focus),
         Date.now());
       RUN.notePick(this.S, topic, this.run.n, opts);
       /* #152: where the rings stand, if the steps after this session are owed. */
@@ -370,6 +373,17 @@ export function sessionControl() {
       const report = RUN.reportOf(r, this.S, TASKS);
       const xp = RUN.writeRun(this.S, r, report, todayKey(), Date.now());
       this.save();
+      /* #147: Endalaus lota has no summary. One line says how it went, and
+         the board goes back to the picker, where the session is now the
+         newest of the recent ones. Its badges had their windows after the
+         questions they were won on (app.js `finish`); any still held for a
+         right answer wait for one, as outside a session. */
+      if (r.endless) {
+        this.runDone = null;
+        this.next();
+        toast(RUN.endlessLine(r, xp));
+        return;
+      }
       /* item 65: the teacher gets the numbers — answered, graded, right — and
          nothing else. Sent whether or not the pupil finished: how far they
          got is worth knowing too (core/assignment.js `better`). */
