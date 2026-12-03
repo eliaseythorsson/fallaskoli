@@ -160,13 +160,13 @@ npm run test:all                  # every test, as CI, deploy and release run th
 node tools/test.mjs tests/x.test.js   # one file (--all: its slow tests too)
 ```
 
-The suite is 1,998 tests in 153 files. Two thirds of their time is 54 tests
+About two thirds of the suite's time is a few dozen tests
 that sweep a whole bank or count over thousands of built questions: every
 question type at every band, a simulated school year, the Python build fed a
 bad item. They are marked `slow()` (`tests/slow.js`, which also says the rule:
 2 s or more on its own), and `npm test` skips them and says how many it
 skipped. CI and `./scripts/build.sh` run `node --test tests/*.test.js`, where
-nothing is skipped, so a pull request is always checked against every test;
+nothing is skipped as slow, so a pull request is always checked against every test;
 run `npm run test:all` yourself before a data PR or when you change what a
 slow test covers. `tools/test.mjs` runs at least two files side by side (Node's
 own default is one fewer than the cores) and, after a quick run, lists any
@@ -175,10 +175,10 @@ unmarked test that took 5 s or more.
 Measured on 2 December 2026, one after the other on the same two-core Linux
 machine, which other work kept busy (load 4–5), so an idle one is faster:
 
-| command | tests | time |
-|---|---|---|
-| `node --test tests/*.test.js` on main before #160 (one file at a time) | 1,995 | 14 min 20 s |
-| `npm test` | 1,945 run, 53 skipped | 4 min 11 s |
-| `npm run test:all` | 1,998 | 6 min 45 s |
+| command | time |
+|---|---|
+| `node --test tests/*.test.js` on main before #160 (one file at a time) | 14 min 20 s |
+| `npm test` | 4 min 11 s |
+| `npm run test:all` | 6 min 45 s |
 
 `tests/quick-run.test.js` fails if a workflow stops running every test.
