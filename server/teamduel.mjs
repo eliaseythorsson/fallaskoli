@@ -1,3 +1,4 @@
+// @ts-check
 /* Team duels, on the server.
  *
  * The rules are in src/js/core/teamduel.js; the questions and the grading
@@ -23,11 +24,18 @@ import { cleanTarget } from "../src/js/core/assignment.js";
 import { duelTasks, gradeDuel, signature, ANSWER_LIMITS } from "../src/js/core/duel.js";
 
 /**
- * @param o.store, o.lexFor, o.deps, o.judge, o.groupOf, o.ceiling, o.audit —
- *        as server/live.mjs
- * @param o.dataPrint  the fingerprint of the data the questions come from
- * @param o.groupsNow  async () → { id: { name } }
- * @param o.can        core/profile.js `can`
+ * @param {object} o  `store`, `lexFor`, `deps`, `judge`, `groupOf`, `ceiling`, `audit`:
+ *   as server/live.mjs
+ * @param {import("./types").Store} o.store
+ * @param {() => import("../src/js/types").Lexicon} o.lexFor
+ * @param {object} o.deps
+ * @param {typeof import("../src/js/core/answer.js").judge} o.judge
+ * @param {(user: import("./types").Account) => string} o.groupOf
+ * @param {() => Promise<object|null>} o.ceiling
+ * @param {import("./types").Audit} o.audit
+ * @param {string} o.dataPrint  the fingerprint of the data the questions come from
+ * @param {() => Promise<Record<string, { name: string }>>} o.groupsNow  every group, by id
+ * @param {typeof import("../src/js/core/profile.js").can} o.can  core/profile.js `can`
  */
 export function createTeamDuels(o) {
   const { store, lexFor, deps, judge, groupOf, ceiling, audit, dataPrint, groupsNow, can } = o;

@@ -1,3 +1,4 @@
+// @ts-check
 /* A live class round, on the server.
  *
  * The rules — the questions, the score, the error tally, what each screen is
@@ -38,17 +39,18 @@ import { cleanTarget } from "../src/js/core/assignment.js";
 import { cleanResponse, ANSWER_LIMITS } from "../src/js/core/duel.js";
 
 /**
- * @param o.store      server/store.mjs
- * @param o.lexFor     () → the lexicon duels are built from (the filtered one)
- * @param o.deps       the builders, as core/duel.js `duelTasks` takes them
- * @param o.judge      core/answer.js `judge`
- * @param o.groupOf    user → group id
- * @param o.shownOf    async user → may this user's nickname be shown to the
- *                     class (on the leaderboard, not hidden, not held)?
- * @param o.ceiling    async () → the server's default curriculum ceiling
- * @param o.audit      (by, act, target, note) → the audit trail
- * @param o.clock      { now() } — for the tests; Date.now otherwise
- * @param o.limits     overrides of LIVE — for the tests
+ * @param {object} o
+ * @param {import("./types").Store} o.store
+ * @param {() => import("../src/js/types").Lexicon} o.lexFor  the lexicon duels are built from (the filtered one)
+ * @param {object} o.deps  the builders, as core/duel.js `duelTasks` takes them
+ * @param {typeof import("../src/js/core/answer.js").judge} o.judge  core/answer.js `judge`
+ * @param {(user: import("./types").Account) => string} o.groupOf  the user's group id
+ * @param {(user: import("./types").Account) => Promise<boolean>} o.shownOf  may this
+ *   user's nickname be shown to the class (on the leaderboard, not hidden, not held)?
+ * @param {() => Promise<object|null>} o.ceiling  the server's default curriculum ceiling
+ * @param {import("./types").Audit} o.audit  the audit trail
+ * @param {{ now(): number }} [o.clock]  for the tests; Date.now otherwise
+ * @param {Partial<typeof LIVE>} [o.limits]  overrides of LIVE — for the tests
  */
 export function createLive(o) {
   const { store, lexFor, deps, judge, groupOf, shownOf, ceiling, audit } = o;
