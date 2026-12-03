@@ -171,7 +171,7 @@ export function drillControl() {
       const tasks = three(this.reviewPolicy()) || three(effectivePolicy(this.S));
       if (!tasks) return;
       this.streakOffer = { p, tasks, t: from.typeId || from.type, sk: from.skill || null };
-      showStreakOffer(this, p);
+      showStreakOffer(this);
     },
 
     /**
@@ -194,7 +194,7 @@ export function drillControl() {
       const tasks = three(this.reviewPolicy()) || three(effectivePolicy(this.S));
       if (!tasks) return false;
       this.streakOffer = { p: null, w: word, nm: entry.o, tasks };
-      showStreakOffer(this, null);
+      showStreakOffer(this);
       return true;
     },
 

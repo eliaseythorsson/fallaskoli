@@ -155,9 +155,7 @@ def classify_clauses(toks, spans):
     """The subordinate clauses of a sentence whose KIND is certain."""
     n = len(toks)
     word = lambda i: toks[i]['w'] not in PUNCT
-    last_word = max((i for i in range(n) if word(i)), default=-1)
     cps = [(tag, a, b) for (tag, a, b) in spans if tag.startswith('CP-')]
-    infs = [(a, b) for (tag, a, b) in spans if tag.startswith('IP-INF')]
     out = []
     for tag, a, b in cps:
         a0, b0 = a, b                         # the node's own span

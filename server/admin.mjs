@@ -44,7 +44,6 @@
  */
 
 import path from "node:path";
-import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createStore } from "./store.mjs";
 import { hashPassword, newId, makePassword, passwordProblem } from "./auth.mjs";

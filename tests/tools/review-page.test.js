@@ -64,7 +64,7 @@ test("review page: every Lesefni page and every worked example is an item", () =
     const [type, kind] = it.fields.find(([k]) => k === "gerð")[1].split(" · ");
     assert.equal(esrc[it.line - 1].trim(), (kind || type) + ": {", type);
     /* a kind's line is inside its own type: several types have a kind of the same name (#149) */
-    if (kind) assert.equal(esrc.slice(0, it.line).reverse().map((l) => /^  (\S+): \{$/.exec(l)).find(Boolean)[1], type, `${type} · ${kind}`);
+    if (kind) assert.equal(esrc.slice(0, it.line).reverse().map((l) => /^ {2}(\S+): \{$/.exec(l)).find(Boolean)[1], type, `${type} · ${kind}`);
     assert.equal(it.answer, kind ? EXAMPLES[type].byKind[kind].a : EXAMPLES[type].a);
   }
   /* and every item belongs to a kind the page knows */

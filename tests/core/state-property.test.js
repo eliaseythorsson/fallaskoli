@@ -68,7 +68,6 @@ const chosen = (S) => {
   return o;
 };
 
-const fail = (seed, msg) => assert.fail(`seed ${seed}: ${msg}`);
 
 test("merge: nothing either device did is missing, and nothing is counted twice", () => {
   for (const seed of SEEDS) {

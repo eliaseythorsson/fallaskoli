@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";
-import { blankState, newSession, record, migrate, grantXp } from "../../src/js/core/state.js";
+import { blankState, newSession, migrate, grantXp } from "../../src/js/core/state.js";
 import { wordRecord, noteWords } from "../../src/js/core/wordknowledge.js";
 import { HEALTH, DRILL, pushHistory, recentOf, statusOf, weakWords, vocabScore,
          startDrill, drillStep, drillReward, settleDrill, keptAfloat, drillable,

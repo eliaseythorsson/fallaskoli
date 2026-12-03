@@ -8,15 +8,12 @@ import { buildLexicon } from "../../src/js/core/lexicon.js";
 import { blankState, newSession } from "../../src/js/core/state.js";
 import { SKILL_IDS } from "../../src/js/core/skills.js";
 import { normalise, judge } from "../../src/js/core/grading.js";
-import { readMark } from "../../src/js/core/marks.js";
 import { BADGES, celebrate } from "../../src/js/core/badges.js";
-import { TASKS } from "../../src/js/tasks/index.js";
 import { taskGovern } from "../../src/js/tasks/fallstjorn.js";
 import { headsTimePhrase } from "../../src/js/tasks/shared.js";
 import { ask, show } from "../helpers.js";
 import { explainSlot } from "../../src/js/tasks/explain.js";
-import { TRANSFORMS, workshop, errorHunt, errorCandidates, confirmed, joinTokens, taskHunt, taskWorkshop,
-         taskTransform } from "../../src/js/tasks/malbeiting.js";
+import { TRANSFORMS, workshop, errorHunt, errorCandidates, confirmed, joinTokens } from "../../src/js/tasks/malbeiting.js";
 import { gradeWorkshop, gradeHunt, gradeTransform } from "../../src/js/core/answer.js";
 import { slow } from "../slow.js";
 

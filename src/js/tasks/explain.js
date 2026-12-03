@@ -3,7 +3,7 @@
    and an explanation only names a governor (a preposition, a verb) that the
    build confirmed (`pg`, `g`). */
 
-import { CASES, readMark, caseName } from "../core/marks.js";
+import { readMark, caseName } from "../core/marks.js";
 
 const CASEWORD = { þf: "ÞF", þgf: "ÞG", ef: "EF" };
 const dative = (k) => caseName(k) + "i";          // "þolfall" -> "þolfalli"

@@ -42,6 +42,18 @@ const KNOWN = {
   "@types/node": { nm: "@types/node", who: "DefinitelyTyped", lic: "MIT",
     url: "https://github.com/DefinitelyTyped/DefinitelyTyped",
     what: "Lýsing á Node fyrir villuleit í kóða þjónsins við smíði. Fylgir ekki afurðinni." },
+  eslint: { nm: "ESLint", who: "OpenJS Foundation og aðrir", lic: "MIT",
+    url: "https://github.com/eslint/eslint",
+    what: "Yfirlestur JavaScript-kóðans (lint). Fylgir ekki afurðinni." },
+  "@eslint/js": { nm: "@eslint/js", who: "OpenJS Foundation og aðrir", lic: "MIT",
+    url: "https://github.com/eslint/eslint",
+    what: "Grunnreglur ESLint. Fylgir ekki afurðinni." },
+  "eslint-plugin-no-unsanitized": { nm: "eslint-plugin-no-unsanitized", who: "Mozilla (Frederik Braun o.fl.)",
+    lic: "MPL-2.0", url: "https://github.com/mozilla/eslint-plugin-no-unsanitized",
+    what: "Gætir þess að texti fari ekki óhreinsaður inn í innerHTML. Fylgir ekki afurðinni." },
+  globals: { nm: "globals", who: "Sindre Sorhus", lic: "MIT",
+    url: "https://github.com/sindresorhus/globals",
+    what: "Heiti innbyggðra breyta vafra og Node fyrir ESLint. Fylgir ekki afurðinni." },
 };
 
 /* Data sets and other things that are not packages. */

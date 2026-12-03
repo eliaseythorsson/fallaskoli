@@ -21,7 +21,10 @@ writing check, `docs/HOSTING.md`). A payment card is required.
 
 Every time `main` on GitHub changes — from your Mac, or when you merge a pull
 request on GitHub — GitHub runs the tests, and if they pass the website is
-updated by itself in about 10 minutes. If a test fails, the website simply
+updated by itself in about 10 minutes. The checks before the tests (the
+guards, `.github/actions/guards`) include the linters, ESLint and Ruff, so a
+lint error also keeps the website on the previous version; the double-click
+runs `npm run lint` before it sends anything, when `node_modules` is there. If a test fails, the website simply
 keeps the previous version. The pupils' accounts and progress are on the
 website's own disk and are never touched by an update.
 

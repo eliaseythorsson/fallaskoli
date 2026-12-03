@@ -68,7 +68,7 @@ async function mkUser(username, role, status = "active") {
   });
   return user;
 }
-const admin = await mkUser("umsjon", "admin");
+await mkUser("umsjon", "admin");
 const child = await mkUser("barn", "learner");
 
 await new Promise((r) => app.server.listen(0, r));
@@ -1741,11 +1741,11 @@ async function closeWindows(page) {
   }
   ok(steps.includes("tengsl") && steps.includes("eigin") && !steps.includes("skyring") && !steps.includes("skyld") && !steps.includes("setning"),
     "#38: the steps of a switched-on pupil's card: " + steps.join(","));
-  const saved = await G.page.evaluate((w) => {
+  const saved = await G.page.evaluate(() => {
     const A = window.FALLASKOLI;
     const k = Object.keys(A.S.wordCards)[0];
     return { k, card: A.S.wordCards[k], run: !!A.run, open: !!document.querySelector(".okort") };
-  }, card.word);
+  });
   const t = saved.card && saved.card.a.tengsl;
   ok(!saved.open && saved.run, "#38: the session did not start after the card: " + JSON.stringify({ open: saved.open, run: saved.run }));
   ok(t && t.c.join() === "breyta,umskipti,stöðugleiki" && /^1\. breyta – sögnin\n2\. umskipti – merkir það sama\n3\. stöðugleiki – hið gagnstæða$/.test(t.t) && t.ok === true,

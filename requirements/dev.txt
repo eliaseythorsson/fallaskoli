@@ -1,0 +1,8 @@
+# Tools for working on the code, not for building or running it: Ruff, the
+# Python linter (#178; `ruff check`, configured in ruff.toml). Nothing here
+# goes into the data, the HTML file or the server, so it is not in
+# requirements/build.txt (whose pins the data manifest fingerprints) and not in
+# the licence list. CI installs it by hash from requirements/dev.lock.txt:
+#   pip install --require-hashes --only-binary=:all: -r requirements/dev.lock.txt
+# Changing a line here: change requirements/dev.lock.txt with it.
+ruff==0.17.6

@@ -38,7 +38,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { substitutable, slotFrame, acceptsNoun, repeatsNoun, frameIndex } from "../../src/js/tasks/frames.js";
+import { acceptsNoun, repeatsNoun, frameIndex } from "../../src/js/tasks/frames.js";
 import { recallGaps, gapForms } from "../../src/js/tasks/recall.js";
 import { API_VERSION, cost, addCosts } from "./lib.mjs";
 import { REDO_THRESHOLD, readRows } from "./check-lib.mjs";

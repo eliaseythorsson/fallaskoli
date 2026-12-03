@@ -388,7 +388,7 @@ test("every type: a wrong answer is wrong, earns nothing (or its share), and is 
 });
 
 test("written types: an accent short is accepted at 95% — unless the accent makes it another form", () => {
-  let near = 0, other = 0;
+  let near = 0;
   for (const t of BANK) {
     if (!["fill", "verb", "verbslot", "gap"].includes(t.type)) continue;
     const right = t.answers[0], plain = stripAccents(right);
@@ -407,7 +407,6 @@ test("written types: an accent short is accepted at 95% — unless the accent ma
       /* With a BÍN mark the slip is also noted as a (soft) spelling finding. */
       assert.deepEqual(ids(j), t.m ? ["broddar"] : [], at);
     } else if (g.verdict === "otherform") {
-      other++;
       assert.equal(j.ok, false, at); assert.equal(j.xp, 0, at);
     }
   }
@@ -497,7 +496,7 @@ test("an unfinished answer is pending for every type that can be unfinished", ()
 });
 
 test("production: shares, slips and the other end of an agreement error", () => {
-  let twoErr = 0, alt = 0, slips = 0, smidjaSlip = 0, umritunSlip = 0;
+  let twoErr = 0, umritunSlip = 0;
   for (const t of BANK) {
     const pupil = freshPupil(), S = pupil.S;
     if (t.type === "villur") {
@@ -532,7 +531,6 @@ test("production: shares, slips and the other end of an agreement error", () => 
       /* Mended at its other end: right. */
       const viaAlt = errs.find(([, tk]) => tk.err.alt && tk.err.alt.answers);
       if (viaAlt) {
-        alt++;
         const edits = rightResponse(t).edits;
         delete edits[viaAlt[0]];
         edits[viaAlt[1].err.alt.key] = viaAlt[1].err.alt.answers[0];
@@ -543,7 +541,6 @@ test("production: shares, slips and the other end of an agreement error", () => 
       const accented = errs.find(([, tk]) => stripAccents(tk.err.answers[0]) !== normalise(tk.err.answers[0]) &&
         stripAccents(tk.err.answers[0]) !== stripAccents(tk.w));
       if (accented) {
-        slips++;
         const j = judge(t, { edits: { ...rightResponse(t).edits, [accented[0]]: stripAccents(accented[1].err.answers[0]) } }, pupil);
         assert.equal(j.ok, true, "an accent short in a hunt is a slip");
         assert.equal(j.xp, all.xp);
@@ -565,7 +562,7 @@ test("production: shares, slips and the other end of an agreement error", () => 
       const plain = stripAccents(t.answers[0]);
       if (plain !== normalise(t.answers[0])) {
         const s = judge(t, { text: plain }, pupil);
-        if (s.ok) { smidjaSlip++; assert.equal(s.xp, all.xp, "Setningasmiðja takes nothing off for an accent"); }
+        if (s.ok) { assert.equal(s.xp, all.xp, "Setningasmiðja takes nothing off for an accent"); }
       }
     }
     if (t.type === "umritun") {

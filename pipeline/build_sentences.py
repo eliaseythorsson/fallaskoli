@@ -1169,7 +1169,7 @@ def main():
         allow, lines = frame_allow.resolve(frame_allow.read(sentences.S), out, load_json('lexicon.json'),
                                            noun_classes)
     except frame_allow.ContentError as e:
-        raise SystemExit('Villa / error: %s' % e)
+        raise SystemExit('Villa / error: %s' % e) from None
     for o in out:
         if o['t'] in allow:
             o['al'] = allow[o['t']]

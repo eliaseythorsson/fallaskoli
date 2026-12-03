@@ -16,7 +16,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";
-import { blankState, newSession, wordKey } from "../../src/js/core/state.js";
+import { blankState, newSession } from "../../src/js/core/state.js";
 import { SKILL_IDS } from "../../src/js/core/skills.js";
 import { createPolicy, QUESTION_TYPES, presetPolicy } from "../../src/js/core/policy.js";
 import { seeded } from "../../src/js/core/duel.js";

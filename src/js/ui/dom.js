@@ -552,6 +552,26 @@ export function openSheet(title, bodyHTML, { onClose } = {}) {
    windows are not allowed (an app's built-in browser, some school devices).
    It now opens inside the program; the link stays a real link, so a middle
    click or "open in new tab" still works. */
+/**
+ * What the privacy page brings that must not run inside the app: scripts,
+ * styles, embedded frames and objects go, and so do event-handler attributes
+ * (onclick=…) and javascript: links. The page is the server's own, so this is
+ * a second line of defence, not the first (#178).
+ * @param {{ querySelectorAll(sel: string): Iterable<{ remove(): void,
+ *   attributes: Iterable<{ name: string, value: string }>, removeAttribute(n: string): void }> }} root
+ */
+export function stripActive(root) {
+  [...root.querySelectorAll("script, style, link, meta, iframe, object, embed, base, form")].forEach((x) => x.remove());
+  for (const el of root.querySelectorAll("*")) {
+    for (const { name, value } of [...el.attributes]) {
+      const n = name.toLowerCase();
+      if (n.startsWith("on")) el.removeAttribute(name);
+      else if (/^(href|src|action|formaction|xlink:href)$/.test(n)
+        && /^(javascript|vbscript|data):/i.test([...value].filter((c) => c.charCodeAt(0) > 32).join(""))) el.removeAttribute(name);
+    }
+  }
+}
+
 export function wirePrivacyLinks() {
   document.addEventListener("click", async (e) => {
     const a = e.target.closest("a[data-privacy]");
@@ -562,7 +582,7 @@ export function wirePrivacyLinks() {
       const r = await fetch(a.getAttribute("href"), { credentials: "same-origin" });
       if (!r.ok) throw new Error(String(r.status));
       const doc = new DOMParser().parseFromString(await r.text(), "text/html");
-      doc.querySelectorAll("script, style, link, meta").forEach((x) => x.remove());
+      stripActive(doc);
       sheet.el.innerHTML = `<div class="privacytext">${doc.body ? doc.body.innerHTML : ""}</div>`;
     } catch {
       sheet.el.innerHTML = `<p>Ekki tókst að sækja yfirlýsinguna.

@@ -160,7 +160,7 @@ test("les_smaatridi: the main idea shown and not tappable; every [smáatriði] a
     const tx = textOf(t);
     seen.add(tx.id);
     const main = tx.s.findIndex((s) => s.p === "aðalatriði");
-    assert.deepEqual(t.s.tok.map((x, j) => !!x.still), tx.s.map((_, j) => j === main));
+    assert.deepEqual(t.s.tok.map((x) => !!x.still), tx.s.map((_, j) => j === main));
     assert.deepEqual(t.targets, tx.s.flatMap((s, j) => (s.p === "smáatriði" ? [j] : [])));
     assert.ok(t.targets.length >= 2);
     assert.match(t.question, /tvær|þrjár|fjórar/);

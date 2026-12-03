@@ -459,7 +459,7 @@ export function attachNotes(items, notes) {
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;");
 
-export function renderHtml({ items, lists }, notes, when = new Date()) {
+export function renderHtml({ items }, notes, when = new Date()) {
   const flagged = items.filter((it) => it.notes.length).length;
   const data = {
     items: items.map((it) => ({

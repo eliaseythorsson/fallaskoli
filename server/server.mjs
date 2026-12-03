@@ -344,6 +344,7 @@ export function createApp({
   /** A display name: short, one line, and not somebody else's in the group. */
   function nameProblem(name, users, self = null, group = DEFAULT_GROUP) {
     if (name.length < 2 || name.length > 24) return "Gælunafn: 2–24 stafir.";
+    // eslint-disable-next-line no-control-regex -- refuses control characters in a name on purpose
     if (/[\u0000-\u001f<>@]/.test(name)) return "Gælunafnið má ekki innihalda @, < eða >.";
     const taken = users.some((u) => u.id !== self && groupOf(u) === group &&
       String(u.name || u.username).toLowerCase() === name.toLowerCase());

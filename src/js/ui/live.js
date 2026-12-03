@@ -394,7 +394,7 @@ function onState(app, v) {
   else if (v.phase === "open" && run.q !== v.q) {
     /* Answered already, on this device before a reload or on another. */
     run.q = v.q; run.answered = true;
-    coverCard(app);
+    coverCard();
   }
   if ((v.phase === "shown" || v.phase === "done") && v.result) revealCard(app, v);
   renderLiveBar(app);
@@ -423,7 +423,7 @@ export function liveAnswer(app, task, response) {
   const run = app.liveRun;
   if (!run || !task || !task.live || task.liveQ !== run.q || run.answered) return;
   run.answered = true;
-  coverCard(app);
+  coverCard();
   const body = JSON.parse(JSON.stringify(response ?? null));
   app.server.liveAnswer(run.id, run.q, body).catch((e) => {
     if (app.liveRun !== run) return;
@@ -435,7 +435,7 @@ export function liveAnswer(app, task, response) {
 
 /** Hide the card (and the verdict about to be drawn on it) until the
     question closes. */
-function coverCard(app) {
+function coverCard() {
   const box = $("task");
   if (!box) return;
   if (!box.querySelector(":scope > .livewaitmsg")) {

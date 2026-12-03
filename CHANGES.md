@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Yfirlestur kóðans: ESLint og Ruff, og `.editorconfig` (#178)
+- **`npm run lint`** keyrir ESLint (`eslint.config.mjs`: `recommended` og `eslint-plugin-no-unsanitized`)
+  og **`ruff check`** keyrir Ruff (`ruff.toml`: pyflakes og bugbear) á `pipeline/`, `server/*.py` og
+  `tools/**/*.py`. Bæði keyra í CI (`.github/actions/guards`), ESLint með athugasemdum á skrá og línu.
+  Bæði eru eingöngu þróunartól: ESLint og viðbætur þess eru `devDependencies` (og því í leyfalistanum
+  með „Fylgir ekki afurðinni“), Ruff er sett upp eftir tætigildi úr `requirements/dev.lock.txt`.
+- Lagað það sem fannst: ónotaðar breytur og innflutningar, tvítekinn lykill („ná“) í
+  `pipeline/government.py` (sama gildi), athugun í `core/answer.js` sem var alltaf sönn, og fleira smálegt.
+  Gögnin eru bæti fyrir bæti óbreytt; manifestið breytist aðeins í fingraförum Python-skránna og
+  pakkalistanum.
+- Um 220 staðir þar sem HTML er sett inn eru skráðir í `eslint-suppressions.json`; nýr staður sem
+  reglan sér ekki að sé öruggur fellur á yfirlestrinum. Tvær `eslint-disable`-athugasemdir, hvor með ástæðu.
+- `.editorconfig` lýsir núverandi venju (UTF-8, LF, tvö bil, fjögur í Python).
+- Yfirlesturinn er hluti af vörðunum á undan uppfærslu vefsins, svo „mac/Update website.command“
+  keyrir `npm run lint` áður en það sendir (þegar `node_modules` er til).
+- Persónuverndarsíðan sem birt er inni í forritinu missir líka `on…`-eigindi og `javascript:`-tengla
+  (auk skrifta, ramma og forma), til vonar og vara (`stripActive` í `ui/dom.js`).
+
 ### Athugasemdir í kóðanum segja ástæðuna, ekki söguna (#176)
 - Athugasemdir í `src/`, `server/`, `lib/`, `pipeline/`, `tools/`, `content/` og `tests/` vísa ekki
   lengur í „critique item N“, „item N“, „v6.13“ (sem kom aldrei út) eða „owner's decision N“, heldur

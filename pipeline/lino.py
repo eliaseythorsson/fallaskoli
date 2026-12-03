@@ -111,7 +111,7 @@ def parse(text, name=LINO_CSV):
     try:
         dialect = csv.Sniffer().sniff(lines[0], delimiters=',;\t')
     except csv.Error:
-        raise LinoError(f'{name}:1: no delimiter (comma, semicolon or tab) in the header: {lines[0]!r}')
+        raise LinoError(f'{name}:1: no delimiter (comma, semicolon or tab) in the header: {lines[0]!r}') from None
     rows = list(csv.reader(io.StringIO('\n'.join(lines)), dialect))
     head = [h.strip().lower() for h in rows[0]]
     col = {}
@@ -184,7 +184,7 @@ def load(path=None, required=False):
         text = raw.decode('utf-8')
     except UnicodeDecodeError:
         raise LinoError(f'{name} is not UTF-8. Save it again as UTF-8 text '
-                        f'(do not re-type it), then update {LINO_SHA}.')
+                        f'(do not re-type it), then update {LINO_SHA}.') from None
     return parse(text, name)
 
 

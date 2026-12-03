@@ -48,12 +48,6 @@ function deepFreeze(o, seen = new Set()) {
   return Object.freeze(o);
 }
 
-const daysAgo = (n) => {
-  const [y, m, d] = TODAY.split("-").map(Number);
-  const x = new Date(Date.UTC(y, m - 1, d - n));
-  return x.toISOString().slice(0, 10);
-};
-
 /** A state and a session with a past: words met, cells missed, vocabulary
     asked on other days, hand-written items remembered, six words in learning
     (tests/learner.js: a type that asks about them builds nothing without). `band` is the session

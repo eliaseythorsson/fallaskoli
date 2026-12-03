@@ -95,7 +95,7 @@ VERB_CASES = {
     "nefna": {"þf"}, "skilja": {"þf"}, "velja": {"þf"}, "passa": {"þf"},
     "selja": {"þf"}, "vinna": {"þf"}, "fella": {"þf"},
     "smíða": {"þf"}, "mála": {"þf"}, "hugsa": {"þf"}, "spila": {"þf"},
-    "æfa": {"þf"}, "syngja": {"þf"}, "ná": {"þgf"},
+    "æfa": {"þf"}, "syngja": {"þf"},
     "henda": {"þgf"}, "týna": {"þgf"}, "skila": {"þgf"}, "safna": {"þgf"},
     "treysta": {"þgf"}, "hrósa": {"þgf"}, "aka": {"þgf"}, "stýra": {"þgf"},
     "nenna": {"þgf"}, "unna": {"þgf"}, "gleðja": {"þf"}, "vitja": {"ef"},

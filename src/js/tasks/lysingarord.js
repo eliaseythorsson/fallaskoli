@@ -167,7 +167,7 @@ export function taskReverse(lex, view, rng) {
     /* Only forms with a single analysis inside their own paradigm —
        otherwise the question has more than one correct answer. */
     const counts = new Map();
-    Object.entries(w.forms).forEach(([m, ff]) =>
+    Object.entries(w.forms).forEach(([_m, ff]) =>
       ff.forEach((f) => counts.set(f, (counts.get(f) || 0) + 1)));
     let marks = Object.keys(w.forms)
       .filter((m) => w.forms[m].some((f) => counts.get(f) === 1));

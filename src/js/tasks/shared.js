@@ -12,7 +12,6 @@ import { bandOf, diffOf, hardnessWeight } from "../core/difficulty.js";
 import { skillLevel } from "../core/progress.js";
 import { wordKey } from "../core/state.js";
 import { wordRecord } from "../core/wordknowledge.js";
-import { FX } from "./effects.js";
 
 /** @typedef {import("../types").View} View */
 /** @typedef {import("../types").Rng} Rng */

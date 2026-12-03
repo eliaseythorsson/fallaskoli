@@ -1,0 +1,29 @@
+# How the files are written, for editors (https://editorconfig.org) (#178).
+# It states the current practice; nothing checks it in CI.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+# Tab-separated content (content/**/*.tsv, docs/CONTENT.md describes it): the tab is the
+# column separator, never indentation.
+[*.{tsv,csv}]
+indent_style = tab
+
+# Markdown: two trailing spaces can be a line break.
+[*.md]
+trim_trailing_whitespace = false
+
+# Written by tools, byte for byte (./scripts/build.sh, test fixtures, the
+# sources as downloaded): an editor must not touch them.
+[{data/**,sources/**,tests/fixtures/**}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset

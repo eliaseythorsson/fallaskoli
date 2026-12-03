@@ -56,7 +56,7 @@ function pupil(diff = 3) {
 }
 
 /** A question of this type, shown, with its type id as the app stamps it. */
-function taskOf(ctx, id, ok = (t) => true, tries = 60) {
+function taskOf(ctx, id, ok = () => true, tries = 60) {
   const spec = TASKS.find((t) => t.id === id);
   for (let k = 0; k < tries; k++) {
     const t = show(ctx, spec.build);

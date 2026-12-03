@@ -13,7 +13,7 @@ import {
 } from "../../src/js/core/badges.js";
 import {
   blankState, migrate, newSession, record, settleDays, daySummary, todayKey,
-  prevKey, dayRec, noteQuestion, badgeContext,
+  prevKey, noteQuestion, badgeContext,
 } from "../../src/js/core/state.js";
 
 /* A time context for a given date, in the shape core/calendar.js produces. */

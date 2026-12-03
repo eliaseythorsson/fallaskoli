@@ -113,7 +113,7 @@ class Tables(unittest.TestCase):
         self.assertEqual((got[1].file, got[1].line), ("content/flokkur/listi.tsv", 6))
         self.assertEqual(got[1].setning, "Hann á hest.")
         with self.assertRaises(AttributeError):
-            got[1].nothing
+            _ = got[1].nothing
 
     def test_missing_trailing_cells_are_empty(self):
         rel = self.write(HEADER + "\n1\tÉg sé hestinn.\thestur|kk|ÞFETgr\n")

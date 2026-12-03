@@ -424,7 +424,7 @@ const slipNote = (slip, xp, full) =>
 /* The wrong article or tense: wrong, but say which one feature was off. */
 const nearNote = (v) => !v || !v.near ? "" : `<div class="why"><b>athugið</b>${fmt(v.near.note)}</div>`;
 
-function multLine(app, xp) {
+function multLine(app) {
   const rm = runMult(app.S.run), dm = dayMult(dayStreak(app.S));
   const bits = [];
   if (rm > 1) bits.push("röð ×" + rm.toFixed(1));
@@ -564,7 +564,7 @@ function drawFill(app, t, j, val) {
     ${g.helpers.length ? `<p class="streakline">Hjálparorðin þín: ${g.helpers.map(esc).join(", ")} — þau breyta engu um matið.</p>` : ""}
     ${note ? whyBox(note, "ábending") : ""}
     ${whyBox(t.why)}
-    <p class="streakline">${app.S.run} í röð${multLine(app, xp)}. Enter fyrir næstu.</p></div>`;
+    <p class="streakline">${app.S.run} í röð${multLine(app)}. Enter fyrir næstu.</p></div>`;
   } else {
     /* The noun used to be the very next question
        — a test of what the pupil had read a second ago. It now comes back
@@ -736,7 +736,7 @@ function drawVerbSlot(app, t, j, val) {
     ${slipNote(v.slip, xp, xpFull)}
     <div class="why"><b>mark í BÍN</b><span class="forms mk">${markHTML(t.m)}</span> — ${fmt(describeMark(t.m))}</div>
     ${whyBox(t.why)}${whyBox(conj, "beyging")}
-    <p class="streakline">${app.S.run} í röð${multLine(app, xp)}. Enter fyrir næstu.</p></div>`;
+    <p class="streakline">${app.S.run} í röð${multLine(app)}. Enter fyrir næstu.</p></div>`;
   } else {
     $("verdict").innerHTML = `<div class="verdict ${ok ? v.klass : "no"}">
     ${ok ? retryRightHTML(xp) : `<h3>${cheer(CHEERS_NO)}</h3>`}
