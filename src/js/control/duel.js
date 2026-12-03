@@ -1,5 +1,5 @@
-/* The duel controller (critique item 76): duels between two pupils (v6.7,
-   core/duel.js) and team duels (v6.13, item 67, core/teamduel.js), which are
+/* The duel controller: duels between two pupils (v6.7,
+   core/duel.js) and team duels (core/teamduel.js), which are
    played and settled the same way and ride in the same list, marked `team`.
 
    The server holds the duels; this fetches them, settles what has finished
@@ -47,7 +47,7 @@ export function duelControl() {
     /** The lexicon duels are built from: the filtered vocabulary, for everyone,
         so both players' browsers build the same questions. */
     lexForDuels() {
-      /* v6.13 (item 17): …and never with calibrated scores. This browser's
+      /* …and never with calibrated scores. This browser's
          table may be a week older than the opponent's, and the server builds
          from none; `this.lex` is only shared when it carries no table. */
       const plain = !lexHardness(this.cal);
@@ -62,7 +62,7 @@ export function duelControl() {
       if (this.duelPending) await this.sendDuel(this.duelPending);
       let info;
       try { info = await this.server.duels(); } catch { return; }
-      /* v6.13 (item 67): a team duel is played and settled as a duel is; it
+      /* A team duel is played and settled as a duel is; it
          rides in the same list, marked `team`. */
       const team = await this.server.teamDuels().then((r) => r.duels || []).catch(() => []);
       this.duelInfo = info;

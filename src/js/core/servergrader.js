@@ -12,7 +12,8 @@
  *
  * When the grader does not answer a question (twice, control/serverask.js),
  * the question ends as "not judged" and server-graded types are left out for
- * the rest of the visit (owner's decision 4): `serverGraderLost`. Nothing
+ * the rest of the visit, so a grader that is down costs the pupil one
+ * wait and not one per question: `serverGraderLost`. Nothing
  * turns them back on until the page is opened again.
  *
  * Default: down. A program opened from a file, or a server that never said

@@ -1,4 +1,4 @@
-/* "Skrifaðu þrjár setningar um …" — the pupil's own sentences (v6.13, item 46).
+/* "Skrifaðu þrjár setningar um …" — the pupil's own sentences.
  *
  * Every other task is a sentence the program wrote. Once a week this one asks
  * the pupil for three of their own, on an everyday topic. Where the group's
@@ -46,7 +46,7 @@ export const WRITING = {
  * accusative. Everyday things a pupil of 13–16 can write about without
  * special words and without telling anything private. Every word form checked
  * in BÍN, and every prompt run through GreynirCorrect with nothing flagged
- * (a native reader should still read them once: see the report of item 46).
+ * (a native reader should still read them once).
  * "ferðalag sem þig langar að fara í" was left out on purpose: correct, but
  * GreynirCorrect flags *þig langar*, and a pupil who echoes the prompt would
  * be told it is wrong. Order is fixed: a week's topic depends on it. */

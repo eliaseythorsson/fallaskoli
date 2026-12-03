@@ -1,4 +1,4 @@
-/* Team duels (critique item 67): half the class against the other half, or
+/* Team duels: half the class against the other half, or
    one class against another, scored on the mean so that everybody's answers
    count. Set by a teacher; played by each pupil on their own, whenever they
    like before the deadline, exactly as a duel is.
@@ -14,7 +14,7 @@
      - the server grades the answers (`gradeDuel` with `judge`) and keeps the
        numbers, never the answers;
      - the team on the lower level is given right answers in advance
-       (`handicap`, item 66), per player, on the team's mean.
+       (`handicap`), per player, on the team's mean.
 
    THE MEAN. A team's score is the mean number of right answers of the
    pupils who played, plus its handicap. The mean and not the sum, so a team

@@ -81,7 +81,7 @@ export function drillTask(lex, view, rng, entry, turn = 0) {
 /* ---------- "Þrjár í röð": three questions on one error pattern ------------
  *
  * The rescue drill above is about one WORD; this is about one error pattern
- * (critique item 36, core/streak.js). It asks what a session aimed at the
+ * (core/streak.js). It asks what a session aimed at the
  * pattern asks — the pattern's question types, and the Villuveiðar items
  * that exercise it — but keeps only a question that really tests the
  * pattern: a candidate that does not is built again, and if none comes the

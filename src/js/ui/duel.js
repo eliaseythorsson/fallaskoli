@@ -18,7 +18,7 @@ const left = (v, now = Date.now()) => {
 };
 const score = (r) => (r ? `${r.c}/${r.n}` : "—");
 
-/* ---- the handicap (critique item 66, core/duel.js `handicap`) -------------
+/* ---- the handicap (core/duel.js `handicap`) -------------
  *
  * A duel is played at the mean of the two players' levels, so the one on the
  * lower level is given a few right answers in advance. That has to be said —
@@ -32,7 +32,7 @@ const score = (r) => (r ? `${r.c}/${r.n}` : "—");
 const answers = (h) => (h === 1 ? "1 rétt svar" : `${h} rétt svör`);
 const given = (v) => (v && v.handicap) || { mine: 0, theirs: 0 };
 
-/* ---- team duels (item 67, core/teamduel.js) --------------------------------
+/* ---- team duels (core/teamduel.js) --------------------------------
  * The same strip, other words: the opponent is a team, the score a mean,
  * and a handicap is given to every player of the team on the lower level.
  * Means are written with a decimal comma. */

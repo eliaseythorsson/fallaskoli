@@ -106,8 +106,8 @@ export const TERMS = [
   { id: "veiksogn", nm: "Veik sögn", q: "veik sögn",
     keys: ["veik sögn", "veikri sögn", "veik beyging sagnar", "veikar sagnir", "veikra sagna"],
     ds: "Veik sögn myndar þátíð með **endingu**, *-aði*, *-ði*, *-di* eða *-ti*: *kalla → **kallaði***, *heyra → **heyrði***, *kenna → **kenndi***, *kaupa → **keypti***." },
-  /* v6.13 review (S4): nouns and verbs have a strong and a weak declension
-     too. Until then "sterk" in "Er beygingin sterk eða veik?" (Sterkt eða
+  /* Nouns and verbs have a strong and a weak declension
+     too. Formerly "sterk" in "Er beygingin sterk eða veik?" (Sterkt eða
      veikt nafnorð?) opened "Sterk beyging lýsingarorðs". The phrases that
      name the word class resolve here everywhere; the bare words (*sterk*,
      *veik*, *beygingin*) by the subject being shown (`setGlossContext`). */
@@ -254,7 +254,7 @@ const CASE_SENSITIVE_ABBR = [
 
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/* ---------- the subject being shown (v6.13 review, S4) ------------------
+/* ---------- the subject being shown ------------------
 
    *sterk*, *veik* and *beyging* mean one thing beside an adjective, another
    beside a noun and a third beside a verb. On a page or a question of

@@ -1,5 +1,5 @@
 // @ts-check
-/* The curriculum map as data (item 39). The prose, the sources and what could
+/* The curriculum map as data. The prose, the sources and what could
  * and could not be verified are in docs/CURRICULUM.md; read that first.
  *
  * Three things live here:
@@ -12,10 +12,10 @@
  *
  *   NODES     the fine-grained things a pupil actually learns, each tied to
  *             one criterion, one category, the question types that test it
- *             and the Lesefni page that teaches it. The skill map of item 83
+ *             and the Lesefni page that teaches it. The skill map
  *             draws one node per entry. A node with no question types is
- *             material the app does not ask about yet: the backlog of items
- *             27 and 28, drawn as a locked node.
+ *             material the app does not ask about yet: the backlog (see
+ *             `item` below), drawn as a locked node.
  *
  *   PRESETS   8., 9. and 10. bekkur, derived from the nodes (never typed by
  *             hand): which categories and question types a year switches on.
@@ -26,7 +26,7 @@
  * and schools differ. It is a sensible default, not a rule; the switches
  * stay available to the adult.
  *
- * Node ids are STABLE. Saved progress will be keyed by them (item 83), so an
+ * Node ids are STABLE. Saved progress will be keyed by them, so an
  * id is never renamed or reused; a node that is no longer wanted is removed
  * and its id retired. tests/core/curriculum-map.test.js pins the list.
  *
@@ -62,7 +62,7 @@ export const YEARS = [8, 9, 10];
 
 /**
  * Categories the nodes need that are not skills yet. Spelling has an official
- * criterion and no category in the app; item 28 decides whether it gets one.
+ * criterion and no category in the app; whether it gets one is still open.
  */
 export const PLANNED_CATEGORIES = [
   { id: "stafsetning", nm: "Stafsetning og greinarmerki" },
@@ -85,8 +85,10 @@ export const PLANNED_CATEGORIES = [
  *           "none"  nothing asks it
  *   attrs   optional: the inflectional features that single this node out
  *           inside its types, in the keys of policy.js ATTRIBUTES. A session
- *           on the node narrows to these (item 83).
- *   item    for backlog nodes: the improvement item that would close the gap
+ *           on the node narrows to these.
+ *   item    for backlog nodes: the batch of work that would close the gap
+ *           (27: what Lesefni teaches and practice does not ask; 28: the
+ *           material of years 9 and 10)
  *   classes optional: the word classes a question on the node may be about,
  *           for a node asked inside a broader type (Kyn og tala nafnorða is
  *           "Greindu orðið" on nouns only). A session on the node narrows to
@@ -152,7 +154,7 @@ export const NODES = [
     cover: "part", item: 27, attrs: { hattur: ["NH", "LHNT", "LHÞT", "SAGNB"] },
     /* "Greindu orðið" on verbs in a sentence too: a nafnháttur is the same
        form as the 3rd person plural (*koma*), so the bare-form question can
-       hardly ever ask it; in *Ég ætla að koma* it is plain (owner feedback, 6.13). */
+       hardly ever ask it; in *Ég ætla að koma* it is plain. */
     classes: ["sagnorð"] },
   { id: "so-midmynd", nm: "Germynd og miðmynd", cat: "sagnord", year: 9, hv: "ordflokkar",
     types: ["verb", "verbslot", "tbl_so"], lesson: "mynd", cover: "full",
@@ -311,7 +313,7 @@ export const nodesOfYear = (year) => NODES.filter((n) => n.year === year);
     @type {(type: string) => Node[]} */
 export const nodesOfType = (type) => NODES.filter((n) => n.types.includes(type));
 
-/** The backlog: everything that is not fully covered, for items 27 and 28.
+/** The backlog: everything that is not fully covered, or only one `item` batch of it.
     @type {(item?: ?number) => Node[]} */
 export const backlog = (item = null) =>
   NODES.filter((n) => n.cover !== "full" && (item == null || n.item === item));
@@ -320,7 +322,7 @@ export const backlog = (item = null) =>
 
 /* Difficulty by year. This is the app's own convention, written down in
  * core/difficulty.js long before this file: 1–5 is year 8, 6 is year 9 and
- * 7 is year 10. Since v6.13 the bank has sentences at 6 and 7 (pipeline/sentences.py),
+ * 7 is year 10. The bank has sentences at 6 and 7 (pipeline/sentences.py),
  * so the three presets differ in how hard the sentences get as well as in
  * categories and types. */
 const TOP_LEVEL = { 8: 5, 9: 6, 10: 7 };

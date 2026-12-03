@@ -1,7 +1,7 @@
 // @ts-check
 /* The structure of a sentence, read out of its parse — for showing, not asking.
 
-   Item 25 (docs/DLD-PLAN.md §3): a sentence is shown with its parts marked —
+   docs/DLD-PLAN.md §3: a sentence is shown with its parts marked —
    the setningarhlutar, the forsetningarliðir, the samtengingar and a box round
    each aukasetning — so that a pupil SEES how it is built. The principle is
    explicit, visual teaching of structure (docs/DLD-RESEARCH.md §C); the scheme

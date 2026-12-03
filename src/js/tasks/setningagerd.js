@@ -3,7 +3,7 @@
      clause       what kind of clause is the marked run of words
      gerd_finna   click every word of the subordinate clause
      gerd_upphaf  on which word does the clause begin
-     gerd_tegund  what KIND of subordinate clause the marked one is (item 28)
+     gerd_tegund  what KIND of subordinate clause the marked one is
 
    The clause type (`k` on each token) comes from the parse and passed the
    guard like everything else; the builders read it and infer nothing. */
@@ -34,9 +34,9 @@ function clauseSpans(s) {
    year-10 sentence with a relative clause inside indirect speech are not the
    same task. So the pool follows the session's difficulty like every other
    sentence pool (shared.js `sentPool`): the band's own level and the one
-   below it. Until v6.13 it was every sentence up to level 5 whatever the
+   below it. Formerly it was every sentence up to level 5 whatever the
    band, and every question was stamped þyngd 6 — no gradation, and the
-   þyngd-6 bonus on a six-word sentence (item 14).
+   þyngd-6 bonus on a six-word sentence.
 
    The floor is the one difference from `sentPool`. Clauses need room: the
    bank has one sentence with two clause types at level 1, one at level 2 and
@@ -183,7 +183,7 @@ export function clStart(lex, view, rng) {
   });
 }
 
-/* ================= Kinds of subordinate clause (item 28) ==================
+/* ================= Kinds of subordinate clause ==================
  *
  * "Hvers konar aukasetning?" — a subordinate clause of a bank sentence is
  * underlined and the pupil names its kind.

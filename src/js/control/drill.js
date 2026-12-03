@@ -1,11 +1,11 @@
-/* The drill controller (critique item 76): the two short runs of questions on
+/* The drill controller: the two short runs of questions on
    one thing that went wrong.
 
    * The rescue drill (v6.6, core/wordhealth.js): a few questions on one word
      in trouble, offered after a question outside a session, or started from
      the collection or the skill map. It has no summary; its result is shown
      on its own strip (ui/drill.js).
-   * "Þrjár í röð" (item 36, core/streak.js): after a diagnosed miss in a
+   * "Þrjár í röð" (core/streak.js): after a diagnosed miss in a
      session, the rule and three questions on its error pattern — inside the
      session, outside its count.
 
@@ -43,7 +43,7 @@ export function drillControl() {
     rescueOffered: new Set(),
     rescueLeft: [],
 
-    /* ---- "Þrjár í röð" (item 36, core/streak.js) ----
+    /* ---- "Þrjár í röð" (core/streak.js) ----
        `streakOffer` is the offer under the verdict just shown, with its three
        questions already built (it is only made when all three can be);
        `streak` the three in progress. Neither is saved: what is answered is in
@@ -152,7 +152,7 @@ export function drillControl() {
       return drill;
     },
 
-    /* ---- "Þrjár í röð" (critique item 36, core/streak.js) ---------------- */
+    /* ---- "Þrjár í röð" (core/streak.js) ---------------- */
 
     /**
      * After a diagnosed wrong answer in a session: offer three questions on its
@@ -262,7 +262,7 @@ export function drillControl() {
     streakNext() {
       /* An offer under the last verdict lapses when the child goes on. */
       this.streakOffer = null;
-      /* Item 36: "Þrjár í röð" — the rule, then three questions on one error
+      /* "Þrjár í röð" — the rule, then three questions on one error
          pattern, inside the session but outside its count (core/streak.js). */
       if (this.streak && this.run) {
         const st = this.streak;

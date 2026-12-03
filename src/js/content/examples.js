@@ -1,4 +1,4 @@
-/* Worked examples — one per question type (critique item 41).
+/* Worked examples — one per question type.
 
    The first time a pupil meets a type of question, its card opens with one
    example done for them: what the question looks like, the answer, and how
@@ -502,8 +502,8 @@ export const EXAMPLES = {
     forms: ["hundur|kk|NFETgr=hundurinn", "fylgja|so|GM-FH-NT-3P-ET=fylgir", "strákur|kk|ÞGFETgr=stráknum"],
   },
   /* Umritun asks nine kinds of rewrite, and an example of another kind
-     than the question confused more than it helped (v6.13 review, S3: the
-     first question was indirect speech, the example "Á morgun …"). The
+     than the question confused more than it helped (say, a question on
+     indirect speech with the example "Á morgun …"). The
      example is chosen by the question's `kind` (core/examples.js
      `exampleFor`); the one at the top is for any kind not listed. */
   umritun: {

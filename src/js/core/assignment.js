@@ -1,4 +1,4 @@
-/* Assignments (critique item 65): homework a teacher sets for a group.
+/* Assignments: homework a teacher sets for a group.
 
    The teacher picks WHAT (a category, an error pattern, a node of the
    curriculum map or a whole year), HOW MANY questions and BY WHEN. The pupils

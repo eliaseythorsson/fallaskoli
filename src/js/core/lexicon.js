@@ -8,7 +8,7 @@
 import { ordKey, CLASSNAME, readMark } from "./marks.js";
 import { normalise } from "./grading.js";
 
-/* The scores of the second difficulty axis (critique item 16) are read here
+/* The scores of the second difficulty axis are read here
    and nowhere else:
 
      w.irr                 how irregular the word's paradigm is, 1–5 (nouns,
@@ -16,8 +16,9 @@ import { normalise } from "./grading.js";
      lex.cellHardness(m)   how hard the cell with BÍN mark `m` is, 1–5
 
    Both come out of the build (pipeline/irregularity.py explains how they are
-   measured; `DATA.lex.cellh` is the cell table). Item 17 — calibration from
-   what pupils actually get wrong — changes them by passing `hardness` below:
+   measured; `DATA.lex.cellh` is the cell table). Calibration from
+   what pupils actually get wrong (core/calibration.js) changes them by
+   passing `hardness` below:
    the builders never see where a score came from.
 
    A word on LÍNO-2, the Icelandic academic word list, carries `w.lino`: its
@@ -37,7 +38,7 @@ const hardScore = (v) => (typeof v === "number" && Number.isFinite(v)
  *                      not the noun). Removed before anything indexes the
  *                      corpus, so they are absent from the exercises, the
  *                      collection and the totals alike.
- * @param opts.hardness scores that replace the build's (item 17):
+ * @param opts.hardness scores that replace the build's:
  *                      { words: { "maður|kk": 4.5 }, cells: { "EFFT": 4 } } —
  *                      a word by `wordKey` (lemma|class), a cell by its BÍN
  *                      mark. Fractions are fine; values are held to 1–5 and

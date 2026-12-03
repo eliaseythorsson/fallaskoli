@@ -70,14 +70,14 @@
  * roughly two years, a typical pupil in many more. The test fails when a
  * heavy year comes within 50% of the limit, and /admin/health reports the
  * largest progress file and its share of the limit (`progress`), so the
- * owner sees it coming long before saving fails.
+ * whoever runs the site sees it coming long before saving fails.
  *
  * What to do when the share nears 0.5: lower ENTRIES_MAX, which changes
  * nothing else in the file's shape — but first check what the rules built on
  * the entries need (#10, #12, #17) and that tests/wordknowledge*.test.js
  * still agree.
  *
- * ---- the decisions (owner, 2026-11-24), and how they are kept ------------
+ * ---- the decisions, and how they are kept --------------------------------
  *
  *  1. ONE HISTORY PER WORD, keyed by `wordKey` ("lemma|class"): the same
  *     lemma in another class is another word (CONTEXT.md). Since #132 it is
@@ -107,7 +107,7 @@
  *  6. RESET ON UPGRADE. Saved progress older than RESET_BEFORE (the
  *     STATE_VERSION this module arrived in, core/slices.js) starts word
  *     knowledge empty. XP, badges, levels and everything else are kept.
- *     (#132, owner: the old `S.words` is dropped, not converted — it never
+ *     (#132: the old `S.words` is dropped, not converted — it never
  *     said which question an answer came from; only test accounts had it.)
  *
  *  7. WHAT COUNTS. Duels and live rounds count: an answer is an answer.
@@ -205,7 +205,7 @@ export const LEARNED_TYPES = 4;
     Leonard 2019/2021: the advantage is largest for word forms). */
 export const LEARNED_RECALL = 1;
 /** On this many different days: an answer the same afternoon is short-term
-    memory (core/review.js, critique 19). One night between is the smallest
+    memory (core/review.js). One night between is the smallest
     sign that the word was kept (McGregor 2020: a 1-day review helps). */
 export const LEARNED_DAYS = 2;
 /** The last this many judged answers about the word, of any type, all
@@ -218,14 +218,14 @@ export const LEARNED_LAST = 3;
    types, within HARD_DAYS days. It stops being hard when its last
    HARD_CLEAR judged answers since then were right, on a later day. */
 
-/** This many wrong answers … (owner, docs/DLD-PLAN.md §1). One miss is a
+/** This many wrong answers … (docs/DLD-PLAN.md §1). One miss is a
     slip and two can be one bad afternoon; the third, across whatever
     question types asked about the word, says the word itself is the trouble
     — and three answers are also the fewest word health judges a word on
     (core/wordhealth.js `shakyMinSeen`). */
 export const HARD_WRONG = 3;
 /** … within this many days, counted back from the day of the last of them,
-    that day included (owner). Two weeks is two school weeks: misses further
+    that day included. Two weeks is two school weeks: misses further
     apart than that are forgetting between meetings, which the review queue
     (1 → 3 → 7 → 21 days) is already there for. */
 export const HARD_DAYS = 14;
@@ -464,7 +464,7 @@ const dayText = (day) => {
  * `enterLearning` and `leaveLearning` are the only writes; both are pure
  * apart from changing `S.learning`, with the day handed in.            */
 
-/** How many words are in learning at once (owner, docs/DLD-PLAN.md §1). */
+/** How many words are in learning at once (docs/DLD-PLAN.md §1). */
 export const LEARNING_SIZE = 6;
 
 /** The word classes a word in learning may have: the open classes LÍNO-2

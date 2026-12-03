@@ -161,8 +161,9 @@ export function explainDegree(stig) {
 }
 
 /** One sentence on how a verb is conjugated, or null. */
-/** `conjugationNote` where it says something about the form asked (v6.13
-    review, S1): the strong/weak note is about how the PAST indicative is
+/** `conjugationNote` where it says something about the form asked (a
+    present-tense table once said how the strong PAST is made): the
+    strong/weak note is about how the PAST indicative is
     made, so it goes under a past-indicative form only; the núþáleg note is
     about the present. Under *ég fer* (present) "þátíðin er mynduð með
     hljóðskiptum" answered a question nobody asked, and under *þótt ég

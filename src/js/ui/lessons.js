@@ -33,7 +33,7 @@ function blockHTML(app, b) {
   return "";
 }
 
-/* "Æfa þetta" (item 41): five questions on exactly what the page teaches,
+/* "Æfa þetta": five questions on exactly what the page teaches,
    with the kinds of question named, so a child knows what is coming. The
    types come from the curriculum nodes (core/lessons.js lessonPractice). */
 const typeNm = (id) => (QUESTION_TYPES.find((q) => q.id === id) || {}).nm || id;
@@ -189,7 +189,7 @@ export function wireLessons(app) {
   document.addEventListener("click", (e) => {
     const back = e.target.closest("[data-backtopractice]");
     if (back) { app.openView("practice"); return; }
-    /* Item 41: "Æfa þetta" starts the page's session (app.practiceLesson). */
+    /* "Æfa þetta" starts the page's session (app.practiceLesson). */
     const pr = e.target.closest("[data-practice]");
     if (pr) { e.preventDefault(); hideTip(); if (app.practiceLesson) app.practiceLesson(pr.dataset.practice); return; }
     const b = e.target.closest("[data-lesson]");

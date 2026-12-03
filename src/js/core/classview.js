@@ -1,4 +1,4 @@
-/* The class's error patterns, for the teacher (critique item 37).
+/* The class's error patterns, for the teacher.
 
    The diagnosis (core/diagnosis.js) is kept per pupil and was shown only to
    the pupil. A teacher's most useful screen did not exist: pupils down the

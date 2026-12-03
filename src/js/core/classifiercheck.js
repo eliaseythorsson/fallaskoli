@@ -1,8 +1,8 @@
-/* Checking the error classifier against real wrong answers (critique item 38).
+/* Checking the error classifier against real wrong answers.
 
    core/diagnosis.js sorts a wrong answer into an error pattern. Its tests
-   use errors somebody invented. The critique asked for two hundred real
-   ones, labelled by a teacher; the owner's condition for all of this work is
+   use errors somebody invented. The obvious check is two hundred real
+   ones, labelled by a teacher; but the condition for all of this work is
    that nobody labels or reviews anything by hand. So the teacher's label is
    replaced by a second opinion that needs no person:
 

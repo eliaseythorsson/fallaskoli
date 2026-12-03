@@ -1,4 +1,4 @@
-/* The shapes everything shares, for the type checker (critique item 74).
+/* The shapes everything shares, for the type checker.
  *
  * This file is never bundled and never run: tools/build.mjs starts from
  * src/js/app.js and nothing imports a .d.ts at run time. It exists so that
@@ -63,7 +63,7 @@ export interface LevelRecord {
   r: number;                      // right in a row towards the next rise
   h: string;                      // last dozen outcomes, "1"/"0"
   at: number;                     // ms of the last change
-  src: "play" | "xp" | "cal" | "placement";   // "placement": the first run (item 84)
+  src: "play" | "xp" | "cal" | "placement";   // "placement": the first run
 }
 
 /** Answers to one question type or curriculum node (`S.byType`, `S.byNode`;
@@ -176,7 +176,7 @@ export interface State {
   /** The question types met: typeId, or "typeId:kind" for a type with examples per kind (core/examples.js). */
   seenTypes: Record<string, DayKey>;
   mend: any;
-  /** The guided first run (item 84, core/placement.js `cleanTour`). */
+  /** The guided first run (core/placement.js `cleanTour`). */
   tour: TourRecord | null;
   /** One history per word (issue #8, core/wordknowledge.js). */
   wordKnowledge: WordKnowledge;
@@ -284,12 +284,12 @@ export interface Run {
   topic: string;                  // a skill, or core/run.js TOPIC
   n: number;                      // its size (Infinity in Endalaus lota)
   focus: string[] | null;         // the error patterns it is aimed at
-  assignment: { id: string; target: any; scope: any } | null;   // item 65
+  assignment: { id: string; target: any; scope: any } | null;
   i: number;                      // questions answered
   c: number;                      // …right
   j: number;                      // …graded (not those with no right answer)
   xp0: number;                    // S.xp when it began
-  badges: any[];                  // won during it, celebrated at its summary (item 61)
+  badges: any[];                  // won during it, celebrated at its summary
   items: { type: string; skill?: SkillId; ok: boolean | null }[];
   chances: Record<string, number>;
   misses: Record<string, number>;
@@ -299,14 +299,14 @@ export interface Run {
   review: string[];               // the review keys it opens with
   reask: any[];                   // missed clozes waiting for their turn
   plan: any[] | null;             // today's session: the slots after the opening
-  streaked: string[];             // "Þrjár í röð" offered (item 36)
+  streaked: string[];             // "Þrjár í röð" offered
   streaks: { p: string; c: number; n: number }[];
-  types: string[] | null;         // item 41: exactly these question types
+  types: string[] | null;         // exactly these question types
   skills: SkillId[] | null;
   attrs: any;
   label: string | null;
   lesson: string | null;
-  placement: any;                 // item 84: the first run's placement round
+  placement: any;                 // the first run's placement round
   endless?: boolean;              // #147: Endalaus lota — `n` is Infinity
   rescue?: string[];              // #150: words hard in it, offered a rescue drill after quit
 }

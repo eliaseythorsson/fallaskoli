@@ -8,9 +8,9 @@
 
    All but the table are hand-written items (data/exercises.js), each with
    its level; outside a review they are chosen near the pupil's band
-   (shared.js `itemsForBand`, critique item 13).
+   (shared.js `itemsForBand`).
 
-   v6.13 (critique item 20): to_samr and to_flt are GRAMMAR, and are no
+   to_samr and to_flt are GRAMMAR, and are no
    longer spaced like vocabulary. Until now they went through `pickVocab`
    (tasks/shared.js): never the same item twice in a day, never within a
    week, a month after two showings. That suits the meaning of a word —
@@ -48,8 +48,8 @@ const numeralAsked = (view) => {
 
 /* ================= Beygingartafla ======================================== */
 
-/* What the table asks about at each difficulty (critique item 13; until
-   v6.13 every numeral at every band): the cardinals that inflect (einn …
+/* What the table asks about at each difficulty (it
+   once asked every numeral at every band): the cardinals that inflect (einn …
    fjórir) at þyngd 1; the five commonest ordinals (annar, þriðji, fjórði,
    sjötti, fimmti) join them from 2; every ordinal from 3. `r` is the rank
    within the class. */
@@ -77,8 +77,8 @@ export function tableNumeral(lex, view, rng) {
   const made = numeralCells(view, w, kyn, fc);
   if (!made) return null;
   const { num } = made;
-  /* A noun beside every cell, as in the adjective table (item 23): *tveir
-     hestar, tvo hesta, tveimur hestum, tveggja hesta*. Until v6.13 the table
+  /* A noun beside every cell, as in the adjective table: *tveir
+     hestar, tvo hesta, tveimur hestum, tveggja hesta*. Formerly the table
      was the bare numeral, and at þyngd 1 there were twelve tables in all.
      An ordinal stands with the article: *þriðji dagurinn*. A review asks for
      the cell, not the noun, so it gets one too. */
@@ -139,7 +139,7 @@ function numeralCells(view, w, kyn, fc = null) {
 
 /* ================= In a sentence (v6.11) ================================= */
 
-/* v6.13 (critique item 23): the hand-written items and the frames of
+/* The hand-written items and the frames of
    pipeline/exercises.py NUMERAL_FRAMES and PLURAL_ONLY_FRAMES, with nouns chosen by
    meaning (pipeline/noun_classes.py) and every form out of BÍN (pipeline/build_exercises.py).
    The frames are expanded here, once per data file, into items of the same
@@ -278,7 +278,7 @@ export function toDate(lex, view, rng) {
   let mi, d;
   if (f.when && f.when.length) {
     /* A frame on the school calendar takes only the days it can be true on
-       (content/toluord/dagsetningar.tsv `dagar`; v6.13 review, S2: "Skólinn
+       (content/toluord/dagsetningar.tsv `dagar`; not "Skólinn
        byrjar sextánda júní"). Within them the band's cap where it leaves any. */
     const [m0, a, z] = pick(f.when, rng);
     const hi = cap(m0) >= a ? Math.min(z, cap(m0)) : z;

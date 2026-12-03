@@ -1,4 +1,4 @@
-/* The second-language mode on the screen (v6.13, critique item 45).
+/* The second-language mode on the screen.
  *
  * Whether the mode is on is core/profile.js `secondLanguage` — the pupil's
  * own switch or the teacher's. This file is what the mode SHOWS:

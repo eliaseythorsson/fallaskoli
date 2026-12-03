@@ -12,8 +12,8 @@ import { explainSlot } from "./explain.js";
 import { substitutable, acceptsNoun, slotFrame, candidateNouns, settled, repeatsNoun } from "./frames.js";
 import { pick, shuffle, askable, sentPool, forcedCell, isTimeNoun, bandFor, caseCellEase } from "./shared.js";
 
-/* How often a slot of each case is let through when the cloze is `balanced`
-   (critique item 15). The bank is full of subjects, so left alone 37% of the
+/* How often a slot of each case is let through when the cloze is `balanced`.
+   The bank is full of subjects, so left alone 37% of the
    clozes asked for the nominative, which a child hardly ever gets wrong, and
    the dative and genitive, which are the hard cases, came to 18% and 15%.
    These are acceptance odds for a randomly drawn sentence, not shares. */
@@ -55,8 +55,8 @@ export function nounCloze(lex, view, rng, { noun = null, only = null, balanced =
     if (!askable(P, t.m)) continue;
     /* Not in a drill: that asks about one word and takes the sentence it can get. */
     const weigh = balanced && !given;
-    /* Two intents, one each: item 15 decides HOW OFTEN each case is asked
-       (CASE_ODDS), and the second axis (item 16) decides WHICH CELL of that
+    /* Two intents, one each: CASE_ODDS decides HOW OFTEN each case is asked
+       (the hard cases often), and the second axis decides WHICH CELL of that
        case — at a low level the plural and the article are kept less often
        (*hestanna* after *hests*), never shut out (a floor). The cell is
        scored within its case (`caseCellEase`): scored on its own, the

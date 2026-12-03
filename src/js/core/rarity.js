@@ -63,7 +63,7 @@ export const FAMILIES = {
      answering is easier than hitting the target. `CONSISTENCY` pins this. */
   loginstreak:  { at: 3, share: 0.88, half: 9 },    // consecutive days opened
   answerstreak: { at: 3, share: 0.78, half: 8 },    // consecutive days answered
-  /* Item 57: the same three ladders in weeks (rungs 2, 4, 8, 12, 20, 30), with
+  /* The same three ladders in weeks (rungs 2, 4, 8, 12, 20, 30), with
      the same order at every step: opened > answered > met the goal. */
   weekstreak:  { at: 2,  share: 0.45, half: 7 },    // consecutive weeks at the weekly goal
   weekanswer:  { at: 2,  share: 0.53, half: 8 },    // consecutive weeks of answering
@@ -87,7 +87,7 @@ export const FAMILIES = {
   rescue:      { at: 1,  share: 0.35, half: 6 },    // different words rescued
   strong:      { at: 25, share: 0.55, half: 110 },  // words held at 80%+
   vocab:       { at: 250, share: 0.60, half: 450 }, // the leaderboard's Orðaforði
-  /* v6.13, item 56 (badges.js §14j). A mending needs a pattern to go wrong
+  /* Getting better (badges.js §14j). A mending needs a pattern to go wrong
      often first, and then ten right over two days: even the first is green,
      and different patterns run out fast. Reviews on time come to everyone
      who misses things and comes back. The mastery mark: "Gott vald" is where
@@ -149,7 +149,7 @@ export const CONSISTENCY = [
   ["ansday7", "day7"],
   ["ansday30", "day30"],
   ["ansday3", "day3"],
-  /* The same ladders in weeks (item 57). */
+  /* The same ladders in weeks. */
   ["wklogin2", "wkans2"], ["wkans2", "wk2"],
   ["wklogin4", "wkans4"], ["wkans4", "wk4"],
   ["wklogin8", "wkans8"], ["wkans8", "wk8"],
@@ -324,7 +324,7 @@ export function badgeWindows(won, stats = null) {
 }
 
 /**
- * Where the windows of a batch of won badges go (critique item 61).
+ * Where the windows of a batch of won badges go.
  *
  * Every badge is in the cabinet the moment it is won; this decides only WHEN
  * its window opens. A window between two questions breaks the thought the

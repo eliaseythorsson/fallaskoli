@@ -1,4 +1,4 @@
-/* A goal the class reaches together (v6.13, critique item 59).
+/* A goal the class reaches together.
  *
  * Every social feature until now ranked pupils against each other, and a
  * pupil near the bottom has every reason to stay off a board. This is the
@@ -7,7 +7,7 @@
  * learner in the group gets the same badge (core/badges.js "soc_classgoal"),
  * whatever each of them put in.
  *
- * Two kinds, the two the critique names:
+ * Two kinds:
  *
  *   rett    "2.000 rétt svör saman" — the right answers of the whole group
  *           this week (Monday to Sunday), added up from the day records.

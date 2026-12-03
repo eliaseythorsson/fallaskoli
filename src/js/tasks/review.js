@@ -185,7 +185,7 @@ export function nextOpening(lex, view, rng, run) {
 
 /**
  * A cloze was missed at position `run.i`: plan its noun's return, three to
- * five questions on (critique item 19). Returns true if the session is long
+ * five questions on. Returns true if the session is long
  * enough for it to come back; if not, the review queue brings it tomorrow.
  * A cloze asked for another category (Fallstjórn, `noRepeat`) is not brought
  * back as a Nafnorð question, as before.

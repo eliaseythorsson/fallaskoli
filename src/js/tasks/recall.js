@@ -26,7 +26,7 @@
 
    No definition is shown. The lexicon keeps only a word's FIRST dictionary
    sense, and a bank sentence may mean another (*heimild* "leyfi, réttur"
-   beside *leita að heimildum*): the v6.13 review (M1) took such a line out
+   beside *leita að heimildum*): such a line was taken out
    of "Orð í samhengi", and it is not put back here.
 
    ---- which sentences (`recallGaps`) ---------------------------------------

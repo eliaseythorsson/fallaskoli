@@ -22,7 +22,7 @@ const eyebrow = (t) =>
 const blankHTML = (t) =>
   `<span class="blank">?</span>${t.cue ? ` <span class="cue">(${esc(t.cue)})</span>` : ""}`;
 
-/* Item 26: a Setningafræði question may draw its sentence with the structure
+/* A Setningafræði question may draw its sentence with the structure
    marked (ui/hint.js). The words the question points at keep their own look. */
 const pointedWord = (t) => (tok, j) => {
   const span = t.markSpan && t.span && j >= t.span.from && j <= t.span.to;
@@ -41,14 +41,14 @@ function questionSentence(t) {
   if (!t.s) return "";
   const coded = codedHTML(t, pointedWord(t));
   if (coded != null) return `<p class="sentence coded">${coded}</p>`;
-  /* Several words marked as one (item 27: the verb phrase *var byggt*). The
+  /* Several words marked as one (the verb phrase *var byggt*). The
      marked words are what the question is about and are never glossed; the
-     rest carry the second-language gloss like any sentence (item 45 — they
-     were plain text here, so a Germynd/miðmynd/þolmynd question showed no
+     rest carry the second-language gloss like any sentence (they
+     were plain text here once, so a Germynd/miðmynd/þolmynd question showed no
      glosses with the mode on). */
   if (t.marks) return `<p class="sentence">${t.s.tok.map((x, j) => (PUNCT.has(x.w) ? x.w
     : (j ? " " : "") + (t.marks.includes(j) ? `<span class="target">${esc(x.w)}</span>` : wordHTML(x)))).join("")}</p>`;
-  /* item 28: a run of words underlined (a clause, a phrase), as the clause
+  /* A run of words underlined (a clause, a phrase), as the clause
      question marks its clause. */
   if (t.markSpan && t.span) {
     return `<p class="sentence">${t.s.tok.map((tok, j) => {
@@ -56,7 +56,7 @@ function questionSentence(t) {
       const inside = j >= t.span.from && j <= t.span.to;
       /* the space between two marked words is underlined with them */
       const sp = j === 0 ? "" : inside && j > t.span.from ? `<span class="clausemark"> </span>` : " ";
-      /* glossed inside the mark too, as RENDER.clause does (item 45) */
+      /* glossed inside the mark too, as RENDER.clause does */
       return sp + (inside ? `<span class="clausemark">${wordHTML(tok)}</span>` : wordHTML(tok));
     }).join("")}</p>`;
   }
@@ -121,7 +121,7 @@ function submitGap(app) {
   noteTry(t, j, val);
   const draw = () => drawGap(app, t, j, val);
   if (t.retrying) return endRetry(app, t, j, draw);
-  /* Item 42. The tip behind the hint button (word formation: the affix) is
+  /* The tip behind the hint button (word formation: the affix) is
      opened with the rule: the pupil is trying again with help in view. */
   /* `retryWhy` (tasks/recall.js): the *af hverju* line names the word that
      was to be recalled, so the second try is shown this instead — the first
@@ -169,7 +169,7 @@ function drawGap(app, t, j, val) {
 /* ================= choice =============================================== */
 
 /* One half of a choice card: the sentence, the gloss, the question, the two
-   options. A plain choice has one; a pair (item 43, tasks/shared.js `pairOf`)
+   options. A plain choice has one; a pair (tasks/shared.js `pairOf`)
    has two, one under the other, each with its own `.opts`. */
 /* A whole text above the question (Lesskilningur, issue #30): the sentences
    of a short story or subject text as one paragraph. */
@@ -274,7 +274,7 @@ function submitChoice(app) {
   });
 }
 
-/* ================= kenni: sterkt eða veikt nafnorð (item 27) ============
+/* ================= kenni: sterkt eða veikt nafnorð ============
  *
  * The word's singular forms as the lesson writes them (hér er … til …), or
  * only the nominative; from þyngd 5 a box for the genitive (`askGen`). Then
@@ -352,7 +352,7 @@ function submitKenni(app) {
   });
 }
 
-/* ================= slots: forms in boxes, perhaps a pick (item 27) ========
+/* ================= slots: forms in boxes, perhaps a pick ========
  *
  * Sterk eða veik sögn and the boðháttur. What is shown of the word, then one
  * box per form asked (the words around a box as the lesson says them: *í gær
@@ -428,7 +428,7 @@ function submitSlots(app) {
     (t.tries ||= []).push(j.detail.items.filter((x) => !x.ok).map((x) => x.typed).join(" · "));
   const draw = () => drawSlots(app, t, j, ins);
   if (t.retrying) return endRetry(app, t, j, draw);
-  /* Item 42 (the boðháttur only: `retryAllowed`). The wrong box takes the
+  /* A second try (the boðháttur only: `retryAllowed`). The wrong box takes the
      focus; which box was wrong is not marked, as no answer is. */
   const items = j.detail.items;
   const near = items.map((it) => it.v).find((v) => v && v.near) || null;
@@ -479,7 +479,7 @@ function drawSlots(app, t, j, ins) {
 /* ================= tap ================================================== */
 
 /* The words of a tap question, clickable; with the structure drawn when the
-   question has it (item 26: lid_finna). */
+   question has it (lid_finna). */
 const tapWord = (tok, j) => `<span class="pickw" data-j="${j}" role="button" tabindex="0" aria-pressed="false">${esc(tok.w)}</span>`;
 /* `readtext` (Lesskilningur, issue #32): each token is a whole sentence of a
    text; a `still` one is shown marked and is not tapped. A `plain` one
@@ -545,7 +545,7 @@ function submitTap(app) {
   });
   const words = (js) => js.map((j) => `<span class="forms">${esc(t.s.tok[j].w)}</span>`).join(", ");
   /* `what`: the heading over the right words, where the name of the class
-     does not take the article *-in* (item 28: *forsetningarliðurinn*). */
+     does not take the article *-in* (*forsetningarliðurinn*). */
   const what = t.what || (t.whole ? `${t.cls}in` : `${t.cls}${t.targets.length > 1 ? "" : ""}`);
   /* `readtext` (#32): each token is a sentence — listed one to a line. */
   const sents = (js) => `<ul class="exlist">${js.map((j) => `<li>${esc(t.s.tok[j].w)}</li>`).join("")}</ul>`;
@@ -580,7 +580,7 @@ const sortSentence = (t) => {
   const coded = codedHTML(t, pointedWord(t));
   if (coded != null) return `<p class="sentence coded">${coded}</p>`;
   /* The words to sort are what the question is about: never glossed. The
-     rest carry the second-language gloss like any sentence (item 45). */
+     rest carry the second-language gloss like any sentence. */
   const marked = new Set((t.items || []).map((x) => x.j).filter((j) => j != null));
   return `<p class="sentence">${t.s.tok.map((tok, j) => PUNCT.has(tok.w) ? tok.w
     : `${j ? " " : ""}${marked.has(j) ? `<span class="target">${esc(tok.w)}</span>` : wordHTML(tok)}`).join("")}</p>`;
@@ -655,7 +655,7 @@ function submitSort(app) {
  * bonus is are decided in core/answer.js; skipping costs nothing: Enter on
  * Áfram goes on as always. */
 
-/* Moved to core/answer.js in v6.13; exported from here too for the tests. */
+/* Defined in core/answer.js; exported from here too for the tests. */
 export { bonusVerdict, BONUS_XP };
 
 function bonusBox(app, t) {

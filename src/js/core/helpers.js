@@ -7,7 +7,7 @@
 
 export const HELPER_NOUNS = { kk: "maður", kvk: "kona", hk: "barn" };
 
-/* v6.13 (critique item 23): the pronoun table at þyngd 1 was the same 32
+/* The pronoun table at þyngd 1 was the same 32
    tables over and over — eight pronouns, three genders, always *maður /
    kona / barn*. These everyday nouns, a person, an animal and things, stand
    beside every pronoun that takes a noun (*þessi hundur, enginn bíll, allar
@@ -88,7 +88,7 @@ export function helperForm(lex, kyn, mark, noun = null) {
 
 /* ---------- adjectives -----------------------------------------------------
  *
- * An adjective is not said of everything. Until v6.13 the adjective table put
+ * An adjective is not said of everything. Formerly the adjective table put
  * *maður / kona / barn* beside every adjective there is — "ferskustu börnin",
  * "augljós kona", "hálf börn". Now every adjective carries the nouns it is
  * shown with (`h`, written by pipeline/adj_classes.py: "ávöxtur/appelsína/epli", one

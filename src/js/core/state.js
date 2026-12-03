@@ -178,7 +178,7 @@ function streakBack(S, from, qualifies) {
   return n;
 }
 
-/* ---- the weekly goal and the week streak (critique item 57) ------------
+/* ---- the weekly goal and the week streak ------------
  *
  * Calendar days in a row punish a school child for weekends, holidays and a
  * cold. The main streak is now counted in WEEKS: a week (Monday to Sunday) is
@@ -611,7 +611,7 @@ export function badgeContext(S, sess, extra = {}, now = new Date()) {
     correct: null, pickChanges: 0, goldfish: false,
     social: null,
     allOtherBadges: false,
-    /* ---- getting better (items 56 and 58, core/mending.js) ----
+    /* ---- getting better (core/mending.js) ----
        Different error patterns ever mended, reviews ever passed on time,
        and a skill's mastery mark (core/mastery.js, 0–4). The mark is read
        only for the skill a badge asks about, and once per context. */

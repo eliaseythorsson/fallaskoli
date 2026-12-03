@@ -11,8 +11,7 @@ const pad = (n) => String(n).padStart(2, "0");
     day on any machine; the server's records (last seen, the daily quotas, an
     assignment's deadline) are kept by it. Not `keyOf` below, nor
     core/review.js `dayOf`, which read the device's local day. One function
-    for the server and the app (review of v6.13, S11: it was written four
-    times). @param {number|Date} [when] @returns {string} */
+    for the server and the app. @param {number|Date} [when] @returns {string} */
 export const utcDay = (when = Date.now()) => new Date(when).toISOString().slice(0, 10);
 
 export const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -96,7 +95,7 @@ export function isSchoolBreak(d = new Date()) {
   return false;
 }
 
-/* ---- weeks (critique item 57) ----------------------------------------
+/* ---- weeks ----------------------------------------
    The streak is counted in WEEKS met, not in calendar days in a row: a school
    week has weekends, holidays and sick days in it. A week runs Monday to
    Sunday, as the Icelandic calendar does. */

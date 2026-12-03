@@ -1,4 +1,4 @@
-/* Installing the program, from the page's side (item 54).
+/* Installing the program, from the page's side.
 
    Served over http(s) with the worker's files beside it (dist/web/ on a web
    host, or server/server.mjs), the page registers src/sw.js, links the
@@ -47,7 +47,7 @@ const realTimers = {
 const sessionStore = () => { try { return sessionStorage; } catch { return null; } };
 
 /**
- * Taking a new version at a safe moment (#157, owner's decision Q11b).
+ * Taking a new version at a safe moment (#157).
  *
  * `waiting()` is called when a new worker has installed and waits. From then
  * on the page looks every CHECK_MS for a safe moment (`safeNow`, built on

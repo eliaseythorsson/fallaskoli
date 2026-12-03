@@ -1,4 +1,4 @@
-/* The guided first run (critique item 84): a welcome, a placement round, and
+/* The guided first run: a welcome, a placement round, and
    a pointer at each tab. The rules — which questions the
    round asks, how its level moves, what it writes and which year it suggests,
    and the record that says the first run is over — are in core/placement.js;
@@ -1368,8 +1368,8 @@ export function createTour(app) {
       }
     }
     const focusBack = focusQuestion;
-    /* The badges that waited: in a session they belong to its summary
-       (item 61); otherwise their windows open now, within the usual ceiling. */
+    /* The badges that waited: in a session they belong to its summary;
+       otherwise their windows open now, within the usual ceiling. */
     if (was.held.length) {
       if (app.run) {
         was.held.forEach((b) => { if (!app.run.badges.some((x) => x.id === b.id)) app.run.badges.push(b); });

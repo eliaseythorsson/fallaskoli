@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Athugasemdir í kóðanum segja ástæðuna, ekki söguna (#176)
+- Athugasemdir í `src/`, `server/`, `lib/`, `pipeline/`, `tools/`, `content/` og `tests/` vísa ekki
+  lengur í „critique item N“, „item N“, „v6.13“ (sem kom aldrei út) eða „owner's decision N“, heldur
+  segja í stuttu máli hvers vegna kóðinn er eins og hann er, eða vísa í GitHub-mál (#N) eða ADR. Aðeins
+  athugasemdir breytast: kóðinn, prófin og smíðin eru óbreytt.
+
 ### Stöðvunarprófin standast álag (#225)
 - **Tímamörkin í `tests/server/shutdown.test.js` miðast við biðtímann og hámarkið** í `server/shutdown.mjs`
   (`SETTLE_MS`, `HARD_MS`, nú flutt út), ekki við þröng föst mörk á klukku prófsins. Efri mörk eru lesin úr

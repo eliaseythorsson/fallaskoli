@@ -1,7 +1,7 @@
 // @ts-check
-/* The structure hint in Setningafræði, and how it fades with þyngd (item 26).
+/* The structure hint in Setningafræði, and how it fades with þyngd.
 
-   Item 25 marks a sentence's structure from its parse (core/structure.js).
+   A sentence's structure is marked from its parse (core/structure.js).
    Here it becomes a hint on EVERY Setningafræði question: what the hint may
    show on a given question, and whether it is shown, offered or left out at
    the pupil's þyngd. Pure: no DOM, no clock, no state; the builders call

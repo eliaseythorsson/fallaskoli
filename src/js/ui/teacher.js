@@ -1,4 +1,4 @@
-/* The teacher's part of Skólastofan (v6.13, critique items 37 and 65).
+/* The teacher's part of Skólastofan.
 
    Shown only to somebody with `canTeach` — the guardian of a group (a
    teacher, or a parent for a family) and the administrator — and filled from
@@ -26,9 +26,9 @@ import { YEARS } from "../core/curriculum.js";
 import { utcDay as dayOf } from "../core/calendar.js";
 import { ASSIGN, ASSIGNABLE_PATTERNS, ASSIGNABLE_NODES, KIND_NAME, targetName, dueText }
   from "../core/assignment.js";
-/* Item 64: the live class round has its own file; its section sits here. */
+/* The live class round has its own file; its section sits here. */
 import { drawLiveTeacher } from "./live.js";
-/* …and so has the team duel (item 67). */
+/* …and so has the team duel. */
 import { drawTeamTeacher } from "./teamduel.js";
 import { CLASS_GOAL, GOAL_OPTIONS, goalText, progressText } from "../core/classgoal.js";
 import { renderClassGoal } from "./classgoal.js";
@@ -138,7 +138,7 @@ export function targetOptionsHTML(worst = []) {
     <optgroup label="Allt efni bekkjar">${YEARS.map((y) => opt("year", y, targetName({ kind: "year", id: y }))).join("")}</optgroup>`;
 }
 
-/* ---------- the sample of wrong answers (item 38) ---------------------------
+/* ---------- the sample of wrong answers ---------------------------
  *
  * The one place in the program where something a pupil typed can be kept,
  * and so it is the teacher's decision for their own group, off until they
@@ -178,7 +178,7 @@ async function drawSamples(app, group) {
   };
 }
 
-/* ---------- the class goal (item 59) ---------------------------------------- */
+/* ---------- the class goal ---------------------------------------- */
 
 /** The teacher's card for the weekly goal, from GET /teacher/classgoal. */
 export function goalCardHTML(info) {
@@ -329,12 +329,12 @@ export async function renderTeacher(app) {
       const t = await app.server.classPatterns(group);
       worst = t.columns;
       $("tc-table").innerHTML = patternTableHTML(t.pupils, t.columns);
-      /* The same pupils, by name, are whose map may be opened (item 83). */
+      /* The same pupils, by name, are whose map may be opened. */
       $("tc-pupil").innerHTML = `<option value="">Veldu nemanda…</option>` +
         t.pupils.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
     } catch (e) { $("tc-table").innerHTML = verdict(e.message); }
     $("tc-what").innerHTML = targetOptionsHTML(worst);
-    /* The same material, the class's worst patterns first (item 64). */
+    /* The same material, the class's worst patterns first. */
     await Promise.all([drawLiveTeacher(app, group, targetOptionsHTML(worst)),
       drawTeamTeacher(app, group, targetOptionsHTML(worst))]);
   };
@@ -362,7 +362,7 @@ export async function renderTeacher(app) {
     });
   };
 
-  /* Item 83 (d): one pupil's skill map, fetched when they are chosen. Not
+  /* One pupil's skill map, fetched when they are chosen. Not
      kept: choosing again asks the server again, so it is never stale. */
   $("tc-pupil").onchange = async () => {
     const id = $("tc-pupil").value, el = $("tc-map");
@@ -391,6 +391,6 @@ export async function renderTeacher(app) {
 
   $("tc-what").innerHTML = targetOptionsHTML();
   await Promise.all([drawTable(), drawList(), drawSamples(app, group), drawGoal(app, group),
-    drawTeacherL2(app, group),                      // item 45, ui/secondlang.js
-    drawTeacherWriting(app, group)]);               // item 46, ui/writing.js
+    drawTeacherL2(app, group),                      // ui/secondlang.js
+    drawTeacherWriting(app, group)]);               // ui/writing.js
 }

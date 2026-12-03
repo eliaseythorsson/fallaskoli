@@ -174,9 +174,9 @@ export function ordContext(lex, view, rng) {
   /* The item's level (exercises.py: length, and how rare the words are)
      stands in for a rank: an item of level L sits in band L's window of
      `pickVocab`, so the band chooses among the items at it and one below,
-     and widens from there (critique item 13). Until v6.13 the rank was the
+     and widens from there. Formerly the rank was the
      answer word's alone, and nearly every answer is a common word. */
-  /* Since critique item 23 also the generated items (WORD_IN_CONTEXT_FRAMES:
+  /* Also the generated items (WORD_IN_CONTEXT_FRAMES:
      one per noun that fits, the same sentence with another answer); the
      window is the items nearest the band, at least VOCAB_FLOOR
      (`nearVocab`). */
@@ -192,7 +192,7 @@ export function ordContext(lex, view, rng) {
   /* The definition printed is the item's own (`x.d`, the sense the sentence
      means, chosen in content/ordafordi/samhengi*.tsv), never the word's
      first sense: *lagið í útvarpinu* printed "*lag*: partur af stafla …"
-     until the v6.13 review (M1). An item without one says only why. */
+     before this. An item without one says only why. */
   return built({
     type: "choice", skill: "ordaford", s, i,
     title: "Orð í samhengi", question: "Hvaða orð passar í setninguna?",
@@ -203,7 +203,7 @@ export function ordContext(lex, view, rng) {
   });
 }
 
-/* ---------- the window of a vocabulary list (critique item 23) -----------
+/* ---------- the window of a vocabulary list -----------
  *
  * `pickVocab` (shared.js) asks within the band's window of rarity and widens
  * only when NOTHING in it may be asked. For a list whose items are few at a
@@ -270,8 +270,9 @@ export function ordMeaning(lex, view, rng) {
 /* Word formation, every pair checked in the lexicon (both words in BÍN) and,
    where the dictionary defines the derived word, against that definition:
    *óheppinn* is defined with "ekki", *kennari* with "kennir", *æfing* with
-   "æfa", *heppni* with "heppinn". Five kinds (critique item 23 added the
-   last two and the agents in *-andi*):
+   "æfa", *heppni* with "heppinn". Five kinds (the
+   last two and the agents in *-andi* were added so that a band has enough
+   to choose among):
      neg    ó- makes the opposite             heppinn – óheppinn
      agent  -ari, -andi: who does it           kenna – kennari, nema – nemandi
      ing    -ing, -un: the doing of it         æfa – æfing, mennta – menntun
@@ -381,7 +382,7 @@ export function ordFormation(lex, view, rng) {
 
 /** Odd one out: three nouns of one kind and one of a kind far from it.
 
-    The explanation (v6.13 review, M2) was "*a, b, c* eru öll ${KIND}", which
+    The explanation was "*a, b, c* eru öll ${KIND}", which
     agrees with almost nothing: "eru öll drykkir", "eru öll matur". It is now
     built from two fixed phrases per kind that are right whatever the words:
     "*hundur*, *köttur* og *hestur*: þetta eru allt dýr. *Stóll* er ekki dýr."
@@ -418,7 +419,7 @@ const ODD_FAR = {
   building: ["animal", "drink", "food", "clothing", "body", "plant", "weather", "job"],
 };
 /* Nouns of a kind (pipeline/noun_classes.py) that are not what the sentence
-   says they are, read one by one for the v6.13 review (M2). The classes are
+   says they are, read one by one. The classes are
    made for generated sentences, where a mirror stands where a sofa stands;
    here the label is a claim. Never used in this question, in either role:
    - the kind's own name or a word for the whole (*dýr*, *matur*, *drykkur*,
@@ -463,16 +464,17 @@ export const oddMember = (w, k) => !!KIND[k] && w.s === k && !w.nx && !ODD_SKIP[
 export const ODD_KINDS = Object.keys(KIND);
 /* The words come from the band's window of rarity: at least one of the four
    from inside it when the kind has one, the rest from anything commoner.
-   Until v6.13 all four came from one cap of 600 + 500 × band, and a noun's
+   Formerly all four came from one cap of 600 + 500 × band, and a noun's
    rank (its place among the nouns) never goes above about 1,400 — so from
-   þyngd 2 on every question drew from all of them alike (critique item 13).
+   þyngd 2 on every question drew from all of them alike.
    The windows are counted among the nouns of the eleven kinds themselves
    (#9): the commonest 70, 151, 220, 300 of them, then all. They used to be
    ranks among all nouns (shared.js `CLASS_RANK_CAP`, 150/350/600/950), which
    held exactly those numbers of kind nouns until LÍNO-2 lifted academic
    nouns — none of them of a kind — into the same ranks, and the commonest
    150 nouns then held 57 kind nouns instead of 70 (134 different questions
-   at þyngd 1 where item 23 asks for 150). Counted among the kind nouns, a
+   at þyngd 1 where a band should have 150 to choose among). Counted among
+   the kind nouns, a
    window no longer moves when an unclassed word is lifted. The question is
    labelled by its rarest word, on the same count. */
 export const ODD_WINDOW = [0, 70, 151, 220, 300, Infinity];
@@ -495,8 +497,8 @@ export function ordOdd(lex, view, rng) {
   const b = Math.min(bandFor(view, "ordaford"), 5);
   const cap = ODD_WINDOW[b], floor = ODD_WINDOW[b - 1];
   const place = oddPlace(lex);
-  /* The odd one out may be a band rarer than the three it stands out from
-     (critique item 23): the eleven kinds hold only some eighty nouns among
+  /* The odd one out may be a band rarer than the three it stands out from:
+     the eleven kinds hold only some eighty nouns among
      the commonest 150, and a pupil at þyngd 1 kept meeting the same eighty.
      The group of three stays in the band's window. */
   const capOdd = ODD_WINDOW[Math.min(b + 1, 5)];

@@ -1,4 +1,4 @@
-/* Getting better, counted (critique items 56 and 58).
+/* Getting better, counted.
  *
  * The rewards paid for turning up and collecting; almost nothing paid for
  * getting better at the thing that went wrong. This file keeps the two

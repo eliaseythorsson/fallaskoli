@@ -131,7 +131,7 @@ const REVERSE_POOLS = [
   { cls: "hk", skill: "nafnord", fl: "nafnorð" },
 ];
 
-/* Which sentence carries the question (v6.13, critique item 24). Ten frames
+/* Which sentence carries the question. Ten frames
    made 60% of these questions: *Þetta gengur ekki án ___* and *Ferðin
    tafðist vegna ___* were the only frames for the indefinite genitive of
    most nouns, and abstract nouns (a third of them) fit almost nothing else.
@@ -176,7 +176,7 @@ export function taskReverse(lex, view, rng) {
     /* Harder forms as the difficulty rises. */
     const d = diffOf(sess, p.skill);
     /* …unless the session was asked for that feature by name (a node of the
-       skill map, a Lesefni page): then it comes at any þyngd (owner feedback, 6.13). */
+       skill map, a Lesefni page): then it comes at any þyngd. */
     const named = (g) => P.focus(g);
     if (p.cls === "lo" && d < 2.5 && !named("stig")) marks = marks.filter((m) => /^FSB|^FVB/.test(m));
     else if (p.cls === "lo" && d < 3.5 && !named("stig")) marks = marks.filter((m) => !/^E(SB|VB)/.test(m));
@@ -190,7 +190,7 @@ export function taskReverse(lex, view, rng) {
     if (p.cls === "so" && !w.mm) marks = marks.filter((m) => !/^MM/.test(m));
     /* …and the first and second person of a miðmynd said only impersonally,
        reciprocally or of things (*líst* is a word, *ég líst* is not):
-       tasks/sagnord.js `personalMM` (v6.13 review, S1). */
+       tasks/sagnord.js `personalMM`. */
     if (p.cls === "so" && !personalMM(w)) marks = marks.filter((m) => !/^MM-.*-(1P|2P)-/.test(m));
     if (p.cls === "so" && w.t3) marks = marks.filter((m) => !/-(1P|2P)-|-3P-FT$|-BH-/.test(m));
     marks = marks.filter((m) => askable(P, m) && cellWanted(view, m));
@@ -222,11 +222,11 @@ export function taskReverse(lex, view, rng) {
     marks = marks.filter((mm) => reach.get(mm) > 0);
     if (!marks.length) continue;
     /* Cells this pupil gets wrong come more often; at a low level the
-       easier cells do (`cellEase`, item 16); and a form whose sentences are
-       fresh more than one whose sentences are worn (item 24). */
+       easier cells do (`cellEase`); and a form whose sentences are
+       fresh more than one whose sentences are worn. */
     /* A session on one feature by name ("Fallhættir") takes its cells evenly:
        the hardness axis would otherwise starve the lýsingarhættir in favour
-       of the sagnbót (owner feedback, 6.13). */
+       of the sagnbót. */
     const evenly = named("hattur") || named("mynd") || named("stig");
     const ease = (mm) => (evenly ? 1 : cellEase(lex, view, p.skill, mm));
     const m = wpick(marks, (mm) => {
@@ -328,7 +328,7 @@ function headSettles(lex, s, i) {
   return new Set(marks.map((a) => a.tala)).size <= 1 && new Set(marks.map((a) => !!a.greinir)).size <= 1;
 }
 
-/* ---------- frames × adjectives (v6.13, critique item 23) -----------------
+/* ---------- frames × adjectives -----------------
 
    lo_stig built 12-16 different questions at any band, lo_beyging and
    lo_samr 25-48: the bank has two or three sentences with a comparative or a
@@ -458,8 +458,8 @@ function adjSlot(lex, view, rng, want, { pred = null, frames = true, place = nul
     }
     return null;
   }
-  /* The bank slots near the band, as every sentence question chooses
-     (critique item 13). Until v6.13 these were all the bank's slots at every
+  /* The bank slots near the band, as every sentence question chooses.
+     Formerly these were all the bank's slots at every
      band — about 97 questions in 100 — so a beginner met as many level-5
      sentences as level-1 ones. Not above band + 1, the frames' own ceiling,
      unless the bank has nothing lower: there are only two or three sentences
@@ -467,7 +467,7 @@ function adjSlot(lex, view, rng, want, { pred = null, frames = true, place = nul
      reached level 4 at þyngd 1 (and level 6 for the predicative). */
   const low = bank.filter((r) => r.s.lvl <= b + 1);
   const near = nearBand(low.length ? low : bank, (r) => r.s.lvl, b, 12);
-  /* Real sentences a third of the time, the ADJ_FRAMES the rest (item 23):
+  /* Real sentences a third of the time, the ADJ_FRAMES the rest:
      at 55% the dozen bank sentences near a band were most of what a pupil
      met. */
   if (near.length && rng() < BANK_SHARE) {

@@ -1,4 +1,4 @@
-/* "Ritun vikunnar" on the screen (v6.13, item 46).
+/* "Ritun vikunnar" on the screen.
  *
  * The rules, topics and the following of remarks through an edit are
  * core/writing.js; the server's half is server/writing.mjs. This file draws:
@@ -38,7 +38,7 @@ const SO_FAR = ["Engin setning er komin enn.", "Ein setning er komin.", "Tvær s
 
 /** The line on the offer where there is no server at all (opened from a
     file, or from a plain web host): nothing can read the text over there,
-    and the offer says so before the pupil starts (review of v6.13, S14). The
+    and the offer says so before the pupil starts. The
     card stays: three sentences read over against the checklist (`modeHTML`)
     are still worth writing. */
 export const SELF_ONLY = "Hér er enginn yfirlestur. Þú lest textann sjálf(ur) yfir.";

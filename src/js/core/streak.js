@@ -1,6 +1,6 @@
-/* "Þrjár í röð" — three questions on a pattern, at once (critique item 36).
+/* "Þrjár í röð" — three questions on a pattern, at once.
 
-   Until v6.13 a diagnosed miss put the pattern's name under the wrong answer
+   Formerly a diagnosed miss put the pattern's name under the wrong answer
    ("🔎 Villugreining: Þolfall og þágufall ruglast") and the session moved on.
    The pupil had been told WHAT went wrong at the one moment they cared, and
    was given nothing to do about it. Now the line carries an offer: three

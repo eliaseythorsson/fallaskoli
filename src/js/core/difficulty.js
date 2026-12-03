@@ -2,11 +2,11 @@
 /* Difficulty is tracked per skill, and kept between visits.
 
    Doing well at declining nouns should not hand out harder verb moods. Each
-   skill has its own level on the 1–7 scale (þyngd), and since v6.13 that
+   skill has its own level on the 1–7 scale (þyngd), and that
    level is SAVED with the progress (`S.difficulty`) instead of being rebuilt
    from the skill's XP on every page load.
 
-   Why (critique items 11 and 12): the old number started each visit between
+   Why: the old number started each visit between
    1.0 and 3.5 according to XP and rose 0.25–0.3 per right answer in that
    skill only. In Blandað a skill meets one or two questions a day, so it
    never climbed: over 40 simulated days a pupil who got 86% right and one who
@@ -14,13 +14,14 @@
 
    ---- the rule ------------------------------------------------------------
 
-   Inside a visit (item 12), per skill:
+   Inside a visit, per skill:
      * two right in a row raise the level half a step (STEP);
      * one wrong lowers it half a step;
      * the level does not rise while fewer than 80% of the skill's last dozen
        answers were right (UP_GATE, WINDOW). A plain "two up, one down"
-       staircase settles where p² = ½, about 71% right — below the 75–85% the
-       critique aims for. Holding the rise back while recent accuracy is low
+       staircase settles where p² = ½, about 71% right — below the 75–85% that
+       keeps practice hard enough to teach and easy enough to keep at.
+       Holding the rise back while recent accuracy is low
        moves the balance point to about 79% (simulated with several slopes of
        accuracy against level; it barely depends on the slope). A wrong
        answer is never forgiven, so "one wrong lowers half" holds literally.
@@ -28,7 +29,7 @@
    read only once, to place a pupil who had progress before this existed
    (`levelsFromXp`).
 
-   Between visits (item 11):
+   Between visits:
      * a visit starts half a step below where the last one ended (WARMUP);
      * the first RIGHT answer in that skill gives the half step back — it has
        shown the level still holds — and counts as the first of a pair.
@@ -62,12 +63,12 @@
        at   when it last changed (ms) — the later record wins a merge
        src  what set it: "play" (answers), "xp" (the one-off migration),
             "cal" (a calibration, `setSkillLevel`), "placement" (the
-            placement round of the first run: item 84, core/placement.js)
+            placement round of the first run: core/placement.js)
    A skill with no record is at level 1 with no history.
 
-   ---- the second axis: how hard the word and the cell are (item 16) ---------
+   ---- the second axis: how hard the word and the cell are ---------
 
-   The level above was, until v6.13, only the length of the sentence. But
+   The level above was at first only the length of the sentence. But
    *maður*, *kýr* and *bók* are harder than *hestur* in a sentence of any
    length, and the genitive plural is harder than the accusative singular.
    The build now scores both on a scale of 1–5 (pipeline/irregularity.py: `irr` on
@@ -87,7 +88,7 @@
    excluded: a pupil at a low level still meets hard words now and then, and
    a word answered wrong comes back whatever its score.
 
-   What that does, measured on the v6.13 vocabulary (share of the weight of
+   What that does, measured on the vocabulary of the time (share of the weight of
    all nouns / verbs that falls on words scored 4–5):
        level 1   nouns  under 2%   verbs about 18%
        level 5   nouns  6–7%       verbs about 38%
@@ -112,18 +113,18 @@ import { secondLanguage } from "./profile.js";
 /** @typedef {import("../types").Policy} Policy */
 
 /* Difficulty runs 1-7: 1-5 is year 8, 6 is year 9 and 7 is year 10
- * (core/curriculum.js TOP_LEVEL). Levels 6 and 7 have sentences of their own
- * since v6.13: two subordinate clauses, þolmynd, viðtengingarháttur þátíðar,
+ * (core/curriculum.js TOP_LEVEL). Levels 6 and 7 have sentences of their own:
+ * two subordinate clauses, þolmynd, viðtengingarháttur þátíðar,
  * óbein ræða (pipeline/sentences.py says what earns a sentence its level). A pupil
  * reaches them only where the policy has them switched on: `levelRanges`
  * below stops each skill at the policy's highest þyngd. */
 export const MIN = 1, MAX = 7;
 export const clamp = (v, a = MIN, b = MAX) => Math.max(a, Math.min(b, v));
 
-/** The step up after two right in a row, and down after one wrong (item 12). */
+/** The step up after two right in a row, and down after one wrong. */
 export const STEP = 0.5;
 
-/* The second-language mode (item 45, core/profile.js) climbs more gently: a
+/* The second-language mode (core/profile.js) climbs more gently: a
    QUARTER step up after two right in a row; a wrong answer still costs the
    full half step. Two things follow, and both are meant:
      * the climb is half as fast — an all-right run of twenty answers goes
@@ -139,7 +140,7 @@ export const STEP_L2 = 0.25;
 
 /** The step up for this pupil: STEP, or STEP_L2 in the second-language mode. */
 export const riseStep = (S) => (secondLanguage(S) ? STEP_L2 : STEP);
-/** How far below its last level a skill starts a new visit (item 11). */
+/** How far below its last level a skill starts a new visit. */
 export const WARMUP = 0.5;
 /** Right answers in a row that earn a step up. */
 export const RUN_UP = 2;
@@ -173,7 +174,7 @@ export function recentAccuracy(h) {
 
 /**
  * THE way to set a skill's level from outside the answer loop — a placement
- * round or a guided first run (critique items 40 and 84) calls this and
+ * round or a guided first run calls this and
  * nothing else.
  *
  * Writes `S.difficulty[skill]` (clamped to 1–7, two decimals) with `src` and
@@ -414,7 +415,7 @@ export const diffOf = (sess, skill) => sess.diff[skill] ?? 1;
 /** @param {Pick<Session, "diff">} sess @param {string} skill @returns {number} */
 export const bandOf = (sess, skill) => clamp(Math.round(diffOf(sess, skill)), MIN, MAX);
 
-/* ---------- the second axis: word and cell hardness (item 16) ---------------- */
+/* ---------- the second axis: word and cell hardness ---------------- */
 
 /** The scale of the build's scores: `irr` of a word, the hardness of a cell. */
 export const HARD_MIN = 1, HARD_MAX = 5;
@@ -448,7 +449,7 @@ export function hardnessWeight(level, score) {
 export const difficultySlice = {
   key: "difficulty",
   blank: () => ({}),
-  /* A state from before saved levels existed (v6.13) is placed once from its
+  /* A state from before saved levels existed is placed once from its
      skills' XP; from then on the saved levels are used and XP is not read
      again. */
   migrate: (raw, whole) => (raw && typeof raw === "object" ? cleanLevels(raw) : levelsFromXp(whole.skills)),

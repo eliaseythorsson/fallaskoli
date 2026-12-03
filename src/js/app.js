@@ -1,6 +1,6 @@
 /* Start-up and wiring. This is the only place that holds the state.
 
-   `app` is where the parts of the program meet (critique item 76). What it
+   `app` is where the parts of the program meet. What it
    holds itself: the saved state and the session, the server and the account,
    the calibration counts, the badges, saving, the tabs and the settings, and
    start-up. Practice is in four controllers, each mixed into `app` by `meet`
@@ -88,10 +88,10 @@ const app = {
   rights: null,
   roster: [],
   board: [],
-  /* Item 58: the class board opens on "Framfarir" (core/leaderboard.js). */
+  /* The class board opens on "Framfarir" (core/leaderboard.js). */
   boardMetric: DEFAULT_METRIC,
   social: null,
-  /* GET /classgoal (item 59): the group's weekly goal, totals only. */
+  /* GET /classgoal: the group's weekly goal, totals only. */
   classGoal: null,
   badgeStats: null,
 
@@ -104,7 +104,7 @@ const app = {
   sess: null,
   cur: null,
 
-  /* ---- calibration (item 17, core/calibration.js) ----
+  /* ---- calibration (core/calibration.js) ----
      `cal` is the table the server published, cleaned — or null: no server,
      no table yet, the switch is off, or the answer was not a table. With
      null everything runs on the values the program was built with.
@@ -257,7 +257,7 @@ const app = {
    */
   finish(extra = {}) {
     /* v6.10: what went wrong, and which of the child's error patterns it
-       belongs to (core/diagnosis.js). v6.13: the judge has already made the
+       belongs to (core/diagnosis.js). Now the judge has already made the
        findings (core/answer.js) and they arrive here; a caller that still
        hands over the raw `resp` gets it diagnosed as before. Neither goes
        further than here — the badge context below is built from `extra`. */
@@ -265,7 +265,7 @@ const app = {
     extra = rest;
     const findings = judged || diagnose(this.cur, resp);
     const chances = noteDiagnosis(this.S, this.cur, findings, extra.correct ?? null, todayKey());
-    /* Items 56 and 58: an active pattern now right ten times in a row, on a
+    /* An active pattern now right ten times in a row, on a
        later day than it went wrong, is mended (core/mending.js) — before the
        badge context below is built, so the badge comes with this answer. */
     const mendedNow = noteMending(this.S, chances, todayKey());
@@ -274,7 +274,7 @@ const app = {
     showMended(mendedNow);
     /* A question of the session: counted once (control/session.js). */
     const runQuestion = this.runAnswered(extra.correct, findings, chances);
-    /* Item 36: one of "Þrjár í röð" answered — or a diagnosed miss in the
+    /* One of "Þrjár í röð" answered — or a diagnosed miss in the
        session, which may offer them (control/drill.js); #17: so may a word
        that this miss made hard (`hard`, core/answer.js). */
     this.streakAnswered(extra.correct, findings, runQuestion, hard);
@@ -309,7 +309,7 @@ const app = {
     this.save();
     this.refresh();
     renderDrillBar(this);
-    /* Item 42: a wrong written answer may be tried once more (ui/render.js
+    /* A wrong written answer may be tried once more (ui/render.js
        `offerRetry`); the box stays open and Áfram waits for the reveal. */
     const rearm = this.cur && this.cur.retrying ? () => {} : armNext(this);
     /* #151: the first question of the first run's Lota dagsins has ended;
@@ -324,7 +324,7 @@ const app = {
        word just missed) is already in the cabinet above, but its window and
        its confetti wait for the next answer that is right. Two pop-ups on a
        child's first two answers, both wrong, read as a reward for missing. */
-    /* Item 61: inside a session NO window opens between questions. Everything
+    /* Inside a session NO window opens between questions. Everything
        won is already in the cabinet and in `run.badges` (`awardBadge`); the
        summary lists it and celebrates it once (`endRun`). That covers "Þrjár í
        röð" and the worked example too, which are parts of a session. The
@@ -347,7 +347,7 @@ const app = {
 
 /* ---------- the controllers ---------------------------------------------
  *
- * Critique item 76: each part of the practice board has its own controller
+ * Each part of the practice board has its own controller
  * (control/*.js), and `app` is where they meet. A controller is a set of
  * fields and methods mixed into `app`, so `this` in each is the app, they
  * reach each other through it, and everything else — the renderers, the tour,
@@ -451,14 +451,14 @@ function wireSettings() {
     const v = parseInt($("goalin").value, 10);
     if (v > 0 && v < 500) { app.S.goal = v; app.save(true); renderStats(app); app.refresh(); }
   };
-  /* Item 57: the weekly goal, 2-7 days; the week streak is read from it at once. */
+  /* The weekly goal, 2-7 days; the week streak is read from it at once. */
   $("weekin").onchange = (e) => {
     app.S.weekGoal = cleanWeekGoal(e.target.value);
     app.save(true); renderStats(app); app.refresh();
   };
   $("set-decay").onchange = (e) => { app.S.settings.decay = e.target.checked; app.save(true); };
   $("set-gloss").onchange = (e) => { app.S.settings.glossary = e.target.checked; app.save(true); };
-  /* Item 53: the letter pad. Once switched either way it is the child's
+  /* The letter pad. Once switched either way it is the child's
      choice, kept with the settings; until then ui/dom.js guesses. Redrawn at
      once, so a pad under the open question comes or goes with the switch. */
   $("set-comfort").onchange = (e) => { app.S.settings.comfort = e.target.checked; app.save(true); applyComfort(app.S.settings); };
@@ -483,7 +483,7 @@ function wireSettings() {
     app.sess = newSession(app.S);
     await app.save(true);
     renderStats(app); renderSettings(app); app.next();
-    /* Item 84: starting over is starting as a new pupil. */
+    /* Starting over is starting as a new pupil. */
     app.tour.maybeStart();
   };
 
@@ -559,7 +559,7 @@ async function connectServer() {
   const candidate = createServer("", { onBuild: (b) => updater && updater.build(b) });
   const found = await candidate.probe();
   if (!found.server) {
-    /* Item 54: opened offline from the worker's cache. On an address that
+    /* Opened offline from the worker's cache. On an address that
        was a server, local progress would be a second, separate one: say
        there is no connection instead (ui/pwa.js). A host that ANSWERED
        without being a server is a plain web host, and is remembered so. */
@@ -635,7 +635,7 @@ async function loadSocial() {
     app.server.roster().catch(() => null),
     app.server.leaderboard(app.boardMetric).catch(() => null),
     app.server.social().catch(() => null),
-    /* Item 59: the group's goal and its total (ui/classgoal.js draws it). */
+    /* The group's goal and its total (ui/classgoal.js draws it). */
     app.server.classGoal().catch(() => null),
   ]);
   app.badgeStats = stats && stats.measurable ? stats : null;
@@ -680,7 +680,7 @@ function judgeSocial() {
 }
 
 async function init() {
-  /* Item 54: served from a host with the worker's files, the program can be
+  /* Served from a host with the worker's files, the program can be
      installed and opened offline, and offers a new version when there is
      one. From a file this does nothing at all. */
   updater = startPWA({ beforeReload: () => store.flush(), safeNow }) ||
@@ -736,7 +736,7 @@ async function init() {
      program still obeys it offline; the server never trusts the cached copy
      on the way back up (PUT /state/:id). */
   if (app.server) {
-    /* …and with it the calibration table (item 17): one small request, and
+    /* …and with it the calibration table: one small request, and
        anything but a table — an older server, a refusal, no answer — leaves
        the program on the values it was built with. */
     const [ceiling, cal] = await Promise.all([
@@ -789,7 +789,7 @@ async function init() {
   else if (app.S.lastSessionSkills != null) app.S.multiSessionRun = 0;
   app.S.lastSessionSkills = 0;
 
-  /* Item 45: the glosses of the second-language mode open in the same
+  /* The glosses of the second-language mode open in the same
      window, whatever the box for grammatical terms says. */
   wireGlossary(() => app.S.settings.glossary !== false || l2On(app));
   wireSecondLanguage(app);
@@ -799,7 +799,7 @@ async function init() {
   wireTabs();
   wireLessons(app);
   wireSettings();
-  /* Item 84: the guided first run, and its button under Stillingar. */
+  /* The guided first run, and its button under Stillingar. */
   app.tour = createTour(app);
   app.tour.wire();
   renderSettings(app);
@@ -837,7 +837,7 @@ async function init() {
   decayNotice(report);
   app.refresh();
   app.next();
-  /* Item 84: a new pupil is welcomed here, before the badges judged below —
+  /* A new pupil is welcomed here, before the badges judged below —
      while the first run is on the screen their windows wait (ui/dom.js
      `setBadgeGate`) and open when it ends. */
   app.tour.maybeStart();
