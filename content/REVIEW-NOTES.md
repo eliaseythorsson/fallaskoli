@@ -472,3 +472,17 @@ hvað hefur gerst og hvað gerist næst.* (src/js/tasks/frasogn.js); reglan
 *Tengiorð og hugsanir í sögu* (src/js/core/diagnosis.js), heiti hnútsins
 *Tengiorð og orð um hugsanir í sögu* (src/js/core/curriculum.js) og lýsingar
 tegundanna tveggja í src/js/core/catalogue.js.
+
+## Kynningin: einn bendill á hvern flipa (#148)
+Úr: feat/148-intro-all-tabs (verk #148)
+
+Textar bendlanna í `TEXT.steps` í src/js/ui/tour.js, sem nýr nemandi les.
+Nýir eru textarnir við *Æfa* („Hér byrjar þú á hverjum degi. Í Lotu dagsins eru
+tíu spurningar valdar fyrir þig …“), *Merki og framvinda* („Hér sérðu merkin
+sem þú hefur unnið og hvernig þér gengur. Í Orðasafni eru orðin sem þú hefur
+æft.“), *Skólastofan* („Hér er hópurinn þinn: markmið vikunnar, stigataflan og
+einvígi. Enginn í hópnum sér þig á töflunni nema þú veljir það.“) og
+*Stillingar* („Hér velur þú bekkinn þinn og hvaða efni er kveikt á. Neðar á
+síðunni er hnappurinn „Sýna kynninguna aftur“ ef þú vilt sjá þetta allt
+aftur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára? Á „Í Lotu dagsins“ að
+beygjast svona, þótt hnappurinn heiti „Lota dagsins“?
