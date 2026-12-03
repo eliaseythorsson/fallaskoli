@@ -3,10 +3,10 @@
 ## Unreleased
 
 ### Fljótlegri prófakeyrsla: `npm test` og `npm run test:all` (#160)
-- **`npm test` er nú fljótlega keyrslan** fyrir hverja PR-beiðni: hún sleppir 56 prófum sem eru merkt
+- **`npm test` er nú fljótlega keyrslan** fyrir hverja PR-beiðni: hún sleppir 57 prófum sem eru merkt
   `slow()` (`tests/slow.js`): yfirferðum yfir heila banka og tölfræði yfir þúsundir spurninga, hvert 2 s
   eða meira. Á tveggja kjarna vél, sem annað var keyrt á um leið: um 4 mín. í stað 14 (öll
-  2.007 prófin í `npm run test:all`: tæpar 7 mín., því tvær skrár eru keyrðar samtímis).
+  2.015 prófin í `npm run test:all`: tæpar 7 mín., því tvær skrár eru keyrðar samtímis).
 - **`npm run test:all`** keyrir öll prófin. CI, `deploy.yml`, `release.yml` og `./scripts/build.sh` keyra
   áfram `node --test tests/*.test.js`, þar sem engu er sleppt; `tests/quick-run.test.js` gætir þess.
 - `tools/test.mjs` keyrir að minnsta kosti tvær prófaskrár samtímis og nefnir eftir fljótlega keyrslu
