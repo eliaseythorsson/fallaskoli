@@ -244,6 +244,35 @@ test("the checker: more than maxQueue texts at once are turned away, not queued 
   ck.stop();
 });
 
+test("the checker: one slow text fails only itself, not the texts queued behind it (#172)", async () => {
+  const lines = [];
+  const log = (evt, f) => lines.push(JSON.stringify({ evt, ...f }));
+  const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 500, maxQueue: 4, log });
+  await ck.check("Hæ.");                          // the worker is up
+  const four = await Promise.allSettled([
+    ck.check("Ég fór í skólan. BÍDDU"),
+    ck.check("SOFÐU vel."),
+    ck.check("Ég fór í skólan. BÍDDU"),
+    ck.check("Ég fór í skólan. BÍDDU"),
+  ]);
+  assert.deepEqual(four.map((r) => r.status === "fulfilled" ? "ok" : r.reason.code),
+    ["ok", "timeout", "ok", "ok"]);
+  for (const k of [0, 2, 3]) assert.equal(four[k].value.annotations[0].code, "N4NN-END");
+  assert.equal(lines.filter((l) => JSON.parse(l).event === "killed").length, 1, "the worker is killed once");
+  for (const l of lines) assert.ok(!/skólan|SOFÐU|BÍDDU|Hæ/.test(l), "a text reached the log: " + l);
+  ck.stop();
+});
+
+test("the checker: each text's time is counted from when the worker gets it, not from the queue (#172)", async () => {
+  /* Four texts of 200 ms each, sent together: the fourth is answered 800 ms
+     after it arrived, but took the worker only 200 ms of its 500. */
+  const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 500, maxQueue: 4 });
+  await ck.check("Hæ.");
+  const four = await Promise.allSettled(Array.from({ length: 4 }, () => ck.check("Ég fór í skólan. BÍDDU")));
+  assert.deepEqual(four.map((r) => r.status === "fulfilled" ? "ok" : r.reason.code), ["ok", "ok", "ok", "ok"]);
+  ck.stop();
+});
+
 /* ---------- the routes ------------------------------------------------------------------------- */
 
 let base, dir, srv, base2, srv2;

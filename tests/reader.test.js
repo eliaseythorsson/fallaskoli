@@ -86,6 +86,23 @@ test("reader: more than maxQueue texts at once are 'busy', and the queue frees a
   assert.deepEqual(await c, { findings: [] }, "after the burst a text is read again");
 });
 
+test("reader: a serial plug gets one text at a time, and each text's time starts when it gets it (#172)", async () => {
+  let now = 0, most = 0;
+  const plug = fakePlug({ answer: (text, { signal }) => new Promise((resolve) => {
+    most = Math.max(most, ++now);
+    const done = () => { now--; resolve({ findings: [] }); };
+    if (text === "hangir") signal.addEventListener("abort", () => { now--; });
+    else setTimeout(done, 120);
+  }) });
+  plug.serial = true;
+  const rd = reader(plug, { maxQueue: 4, timeoutMs: 200 });
+  const got = await Promise.all([TEXT, "hangir", TEXT, TEXT].map((t) => rd.read("fake", t)));
+  assert.deepEqual(got, [{ findings: [] }, { fault: "timeout" }, { findings: [] }, { findings: [] }],
+    "the hanging text fails alone; the last one waited 440 ms but took only 120 of its 200");
+  assert.equal(most, 1, "never two texts in the plug at once");
+  assert.deepEqual(await rd.read("fake", TEXT), { findings: [] }, "and the queue is free again");
+});
+
 test("reader: a plug that cannot start is 'unavailable'; an unknown kind is 'off'; errors are faults", async () => {
   assert.deepEqual(await reader(fakePlug({ unavailable: true })).read("fake", TEXT), { fault: "unavailable" });
   assert.deepEqual(await reader(fakePlug()).read("claude", TEXT), { fault: "off" });

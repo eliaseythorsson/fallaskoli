@@ -21,10 +21,17 @@
  *     such a text itself first, with its own words);
  *   - the queue limit: at most `maxQueue` texts per plug at once, counted from
  *     the moment a text arrives; past that "busy", never a queue for ever;
+ *   - one at a time for a SERIAL plug (`serial: true`, Greynir's one worker):
+ *     the texts wait their turn here, in arrival order, and each is handed to
+ *     the plug only when the one ahead of it is answered or has timed out
+ *     (#172). So a plug that kills its work on a timeout kills only the
+ *     text that ran out, and the others are not failed with it;
  *   - the timeout: `timeoutMs` per text, counted once the plug is up (its
- *     start, e.g. loading GreynirCorrect, is the plug's own affair). Past it
+ *     start, e.g. loading GreynirCorrect, is the plug's own affair) and the
+ *     text is handed to it, never the time spent waiting in line. Past it
  *     the answer is "timeout" and the plug's `signal` is aborted, so the plug
- *     can drop the work (Greynir kills its worker);
+ *     can drop the work (Greynir kills its worker). A text waits at most
+ *     (maxQueue - 1) timeouts, plus restarts, for its turn;
  *   - FORGET THE TEXT: the text lives in memory for one call and is handed to
  *     the plug; this file writes it to no file and no log, keeps no
  *     reference to it, and logs nothing at all (a caller logs a fault by its
@@ -43,6 +50,7 @@
  * An object with
  *   read(text, { context, signal }) → Promise<{ findings: object[], ... }>
  *   start()?  → Promise   getting ready (not counted in the timeout)
+ *   serial?   true        it reads one text at a time (see above)
  * that throws (rejects with) an Error whose `code` is one of the faults;
  * anything else counts as "failed". What else a plug offers its caller
  * (Greynir: state, warm, available, stop) is between the two of them.
@@ -66,7 +74,8 @@ const codeOf = (e, otherwise) => (e && FAULTS.includes(e.code) ? e.code : otherw
  * @param {{ plugs: Record<string, object>, maxChars: number, maxQueue?: number, timeoutMs: number }} opts
  */
 export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
-  const inflight = new Map();     // kind -> texts being read now
+  const inflight = new Map();     // kind -> texts being read now (or waiting)
+  const turns = new Map();        // kind -> settles when the last text in line is done (serial plugs)
 
   async function read(kind, text, context = null) {
     const plug = Object.hasOwn(plugs, kind) ? plugs[kind] : null;
@@ -75,8 +84,18 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
     const n = inflight.get(kind) || 0;
     if (n >= maxQueue) return { fault: "busy" };
     inflight.set(kind, n + 1);
-    try { return await readOne(plug, text, context); }
-    finally { inflight.set(kind, inflight.get(kind) - 1); }
+    try {
+      if (!plug.serial) return await readOne(plug, text, context);
+      /* One text at a time: wait for the text ahead in line, and only then
+         start the plug and the timer (#172). */
+      const ahead = turns.get(kind) || Promise.resolve();
+      let done = () => {};
+      const mine = ahead.then(() => new Promise((r) => { done = r; }));
+      turns.set(kind, mine);
+      await ahead;
+      try { return await readOne(plug, text, context); }
+      finally { done(); if (turns.get(kind) === mine) turns.delete(kind); }
+    } finally { inflight.set(kind, inflight.get(kind) - 1); }
   }
 
   async function readOne(plug, text, context) {

@@ -761,8 +761,10 @@ How it runs, so you know what to expect from the machine:
 - Every text has a strict limit: 600 characters, 8 seconds. A text that takes
   longer gets "tók of langan tíma", and the worker is killed and started
   again for the next one, so one odd text cannot hold up the class. At most
-  four texts are checked at once (more get "reyndu aftur eftir smástund"),
-  and one account may ask 30 times an hour.
+  four texts are taken at once (more get "reyndu aftur eftir smástund");
+  they wait in line in Node and the worker reads one at a time, each with
+  its own 8 seconds from when the worker gets it, so a text that runs out
+  of time fails alone (#172). One account may ask 30 times an hour.
 - If Python or the package is missing, the teacher's card says the check is
   not installed, and pupils simply write without it. The server tries again
   five minutes later.

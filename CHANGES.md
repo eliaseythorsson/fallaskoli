@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Ritun: einn hægur texti fellir ekki lengur yfirlestur hinna sem bíða (#172)
+- GreynirCorrect-starfsmaðurinn les einn texta í einu, en allt að fjórir textar voru sendir til hans í
+  einu og tími hvers taldist frá því að hann var sendur. Fjórði textinn eyddi því tímanum sínum í að bíða
+  eftir hinum þremur, og þegar tími einhvers textans rann út var starfsmanninum lokað og **allir** textarnir
+  í röðinni féllu. Nú bíða textarnir í röð í Node (`serial` í `server/reader.mjs`), starfsmaðurinn fær
+  einn í einu og tími hvers texta (8 s) telst frá því að starfsmaðurinn fær hann. Sá sem rennur út á tíma
+  fellur einn; hinir fá nýjan starfsmann. Mörkin eru óbreytt: fjórir textar í röð, átta sekúndur á texta.
+  Próf: `tests/writing.test.js` (gervistarfsmaður, fjórir textar í einu, einn hangir) og
+  `tests/reader.test.js`.
+
 ### Fljótlegri prófakeyrsla: `npm test` og `npm run test:all` (#160)
 - **`npm test` er nú fljótlega keyrslan** fyrir hverja PR-beiðni: hún sleppir nokkrum tugum prófa sem eru merkt
   `slow()` (`tests/slow.js`): yfirferðum yfir heila banka og tölfræði yfir þúsundir spurninga, hvert 2 s

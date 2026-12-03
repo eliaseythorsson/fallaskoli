@@ -33,9 +33,10 @@
  * The text is read by the server's text reader (server/reader.mjs, #47) with
  * its GreynirCorrect plug (server/reader-greynir.mjs): ONE long-lived Python
  * worker (server/greynir_worker.py). The reader holds the limits for every
- * plug: a strict timeout per text (WRITING.timeoutMs; past it 504, and the
- * worker is killed and the next text starts a fresh one), at most `maxQueue`
- * texts in flight (past that 503 "busy"), the text's size, and that a remark
+ * plug: a strict timeout per text (WRITING.timeoutMs, counted from when the
+ * worker gets the text; past it 504, and the worker is killed and the next
+ * text starts a fresh one), at most `maxQueue` texts in flight, handed to the
+ * worker one at a time (past that 503 "busy"), the text's size, and that a remark
  * points at the pupil's own text. The body's size (WRITING.maxBody) and the
  * text's (WRITING.maxChars) are also checked here first, with Ritun's words.
  * A worker that cannot start leaves the check unavailable, and the app
