@@ -146,11 +146,13 @@ accepted as before; the merges between devices (409) are unchanged.
 `docs/ARCHITECTURE.md`, "Deploys and the version rule", explains why.
 
 **Write ids (#157).** A page names each write (`X-Write-Id`, random). The
-server keeps the last eight with the state and lists them on every state
-answer, 409 included (`X-State-Writes: id@rev,…`). A page whose write landed
-but whose answer was lost — the tab closed, the network dropped — sees its own
-id there and counts its answers from what that write carried, not from its
-older base, so nothing is merged in twice.
+server remembers its last 256 writes with the state — every write, `-` for
+one that came without an id — and lists them on GET and on 409
+(`X-State-Writes: id@rev,…`). A write sent with `If-Match: n` can only have
+become revision n + 1: a page whose answer was lost (the tab closed, the
+network dropped) looks at that revision, and if it is its own it counts its
+answers from what that write carried, so nothing is merged in twice. A 413
+leaves one `too-large` line in the log.
 
 ## Leaderboard, roster and rarity
 

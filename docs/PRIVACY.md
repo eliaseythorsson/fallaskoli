@@ -65,7 +65,7 @@ What it does **not** do, and you should know:
 - **Unsaved progress waits in the browser (#157).** When the server cannot be
   reached (a deploy restarts it for 10–30 s), the pupil's latest progress is
   kept in that browser's storage, under the account's id, until the server
-  confirms it; logging out removes it. It is the same progress the open page
+  confirms it; logging out, deleting the account and 30 days remove it. It is the same progress the open page
   already holds, and nothing is sent anywhere else
   (`src/js/storage/unsaved.js`). On a computer several pupils share, a pupil
   who logs out while the server is away leaves it there for their own next

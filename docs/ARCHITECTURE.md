@@ -343,26 +343,41 @@ There is one server, so every deploy restarts it and nothing answers for
 - **Nothing unsaved is lost.** A write that fails is not dropped: the store
   (`src/js/storage/index.js`) keeps the latest progress pending and tries
   again by itself (1, 2, 4, 8, 15, then every 30 s), and until the server
-  confirms it the progress is also kept in the browser, per account
-  (`src/js/storage/unsaved.js`, written on a failure, while failing, and on
-  `pagehide`; removed on confirmation and at logout). The next load merges that
-  copy into what the server holds with the ordinary three-way merge
-  (`recoverUnsaved` in `src/js/core/server.js`): the copy carries the base it
-  is counted from, in the same format, so the other device's work and this
-  device's answers are both kept and nothing is counted twice. Each write
-  carries its own id (`X-Write-Id`), and the server names its last eight back:
-  a write that landed after its page closed, or whose answer was lost, is
-  recognised by its id, and what it carried becomes the base — so it is not
-  merged in a second time (the same holds in the 409 merge of an open page).
+  confirms it the progress is also kept in the browser, per account and per
+  tab (`src/js/storage/unsaved.js`, written on a failure, while failing, and
+  on `pagehide`; removed on confirmation, at logout, when the account is gone,
+  and after 30 days). A page that opens takes in the copies of closed tabs —
+  an open tab holds a Web Lock named after it — and merges each into what the
+  server holds with the ordinary three-way merge (`recoverAll` in
+  `src/js/core/server.js`): a copy carries the base it is counted from, in the
+  same format, so the other device's work and this device's answers are both
+  kept and nothing is counted twice. Without a usable base each number is the
+  larger of the two.
+- **Each write has a name.** Every PUT carries its own id (`X-Write-Id`); the
+  server remembers its last 256 writes (`"-"` for one without an id) and names
+  them back on GET and on 409. A write sent with `If-Match: n` can only have
+  become revision n + 1, so a page whose answer was lost — the tab closed
+  during a `keepalive` write, the network dropped — asks about that one
+  revision (`ownWrite`): if it was its own, what it carried is the base, so
+  nothing is merged in twice; if the list no longer reaches back, the copy is
+  not applied again. `keepalive` is used only for a body under 48 KB in bytes
+  (Chrome's limit is 64 KB, and an Icelandic letter is two bytes), and a
+  refused keepalive request is sent once more without it.
+- **What is not an outage is not retried.** 401 (the session ended): the page
+  goes to the login at the next safe moment and merges the copy after it. 403
+  or 404 (the account is gone): the copy is removed. 400 or 413 (a state the
+  server will not take): saving stops, the pupil is told at once, the copy
+  stays, and the server logs a `too-large` line.
 - **Silence unless it lasts.** Nothing is shown while saving fails; after a
   minute one quiet line says the answers are kept on the device
   (`src/js/ui/saving.js`), and it goes at the first write that succeeds. A
   restarting server answers `/auth/me` with a 5xx; that is a server that is
-  away, never "no server here".
+  away, never "no server here". A page opened during the outage shows its
+  "Ekkert samband" card and asks again by itself (2, 4, 8, 15, 30 s).
 - **A new version at a safe moment.** A waiting service worker is taken by
   itself when the moment is safe (`src/js/core/safemoment.js`): the picker on
-  the Æfa tab with nothing open, or the page out of sight between sessions —
-  never during a question, a session, a drill, a duel, a live round, the first
+  the Æfa tab with nothing open, or the page out of sight between sessions on
+  that tab — never on another tab (a half-filled form), never during a question, a session, a drill, a duel, a live round, the first
   run, a badge window or typed text. The page looks for the new worker as soon
   as a state answer names a new `X-Build`. The old button appears only on a
   page that found no safe moment for half an hour (`createUpdater` in

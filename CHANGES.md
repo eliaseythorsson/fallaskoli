@@ -169,16 +169,22 @@
   (eftir 1, 2, 4, 8, 15 og síðan 30 s), og þar til þjónninn staðfestir hana geymir vafrinn nýjustu framvinduna,
   fyrir hvern aðgang (`src/js/storage/unsaved.js`). Sé flipanum lokað á meðan er afritið sameinað því sem
   þjónninn geymir við næstu opnun, með sömu þríhliða sameiningu og milli tækja, svo ekkert tvítelst.
-  Afritið hverfur þegar þjónninn hefur staðfest og við útskráningu. Hver vistun ber eigið auðkenni
-  (`X-Write-Id`) og þjónninn man síðustu átta, svo vistun sem komst til skila en svarið við henni týndist
-  (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
+  Afritið hverfur þegar þjónninn hefur staðfest, við útskráningu, þegar aðgangi er eytt og eftir 30 daga.
+  Hver flipi á sitt eigið afrit, svo tveir flipar sama aðgangs skrifa ekki hvor yfir annan.
+  Hver vistun ber eigið auðkenni (`X-Write-Id`) og þjónninn man síðustu 256 vistanir, svo vistun sem komst
+  til skila en svarið við henni týndist (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
+  `keepalive` er aðeins notað undir 48 KB í bætum (íslenskur stafur er tvö bæti).
+- **Það sem er ekki rof er ekki reynt aftur og aftur.** Útrunnin innskráning fer á innskráningarsíðuna á
+  öruggu augnabliki (afritið bíður og sameinast eftir innskráningu); aðgangur sem er horfinn tekur afritið
+  með sér; framvinda sem þjónninn tekur ekki við (413) er sögð strax og skráð í `fly logs` (`too-large`).
+- **Síða sem opnast meðan þjónninn er að endurræsa** sýnir „Ekkert samband“ og reynir sjálf aftur.
 - **Ekkert sést nema það vari.** Fyrstu mínútuna segir forritið ekkert; eftir það birtist ein lágstemmd lína,
   „Svörin þín eru geymd í tækinu og verða vistuð um leið og samband næst.“, sem hverfur við fyrstu vistun.
   Villusvar (5xx) frá þjóni sem er að endurræsa er ekki lengur tekið sem „enginn þjónn hér“ (sem hefði hafið
   sérstaka framvindu í vafranum).
 - **Ný útgáfa tekin á öruggu augnabliki, án þess að ýtt sé á neitt.** Á valskjá Æfa-flipans, eða milli lota
-  þegar síðan er ekki á skjánum; aldrei í miðri spurningu, lotu, einvígi, upprifjunaræfingu, með merkjaglugga
-  opinn eða texta í reit (`src/js/core/safemoment.js`). Síðan leitar að nýju útgáfunni um leið og þjónninn
+  á Æfa-flipanum þegar síðan er ekki á skjánum; aldrei á öðrum flipa (hálfútfyllt eyðublað), í miðri spurningu,
+  lotu, einvígi, upprifjunaræfingu, með merkjaglugga opinn eða texta í reit (`src/js/core/safemoment.js`). Síðan leitar að nýju útgáfunni um leið og þjónninn
   nefnir nýja smíð (`X-Build`). Hnappurinn „Ný útgáfa er tilbúin“ kemur aðeins ef ekkert öruggt augnablik
   hefur gefist í hálftíma.
 - **Gömul síða skrifar aldrei yfir nýrri framvindu.** Þjónninn segir í hverju svari um framvindu á hvaða sniði

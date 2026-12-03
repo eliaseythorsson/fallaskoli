@@ -25,8 +25,8 @@ import { renderDrillBar } from "./ui/drill.js";
 import { createStore } from "./storage/index.js";
 import { createClock } from "./core/timing.js";
 import { createDefinitions, bundledSource, remoteSource } from "./core/definitions.js";
-import { serverMode, createServer, serverDriver, liftLocalState, recoverUnsaved } from "./core/server.js";
-import { createUnsaved } from "./storage/unsaved.js";
+import { serverMode, createServer, serverDriver, liftLocalState, recoverAll } from "./core/server.js";
+import { createUnsaved, holdTab, liveTabs } from "./storage/unsaved.js";
 import { createQuietLine } from "./ui/saving.js";
 import { safeMoment } from "./core/safemoment.js";
 import { CAL, eventOf, cleanTable, tableIsEmpty, lexHardness } from "./core/calibration.js";
@@ -177,7 +177,9 @@ const app = {
   isSaved() { return store.saved !== false; },
   /** Logging out: the unsaved copy of this account leaves the device, if the
       server has it all (storage/unsaved.js). */
-  forgetUnsaved() { if (this.profile && this.isSaved()) createUnsaved().clear(this.profile.id); },
+  forgetUnsaved() { if (this.profile && this.isSaved() && unsaved) unsaved.clear(this.profile.id); },
+  /** The account was deleted: nothing of it stays on the device. */
+  dropUnsaved() { if (this.profile && unsaved) unsaved.clearAll(this.profile.id); },
 
   refresh() { renderHeader(this); },
 
@@ -558,7 +560,7 @@ async function connectServer() {
        was a server, local progress would be a second, separate one: say
        there is no connection instead (ui/pwa.js). A host that ANSWERED
        without being a server is a plain web host, and is remembered so. */
-    if (found.offline && wasServer()) { renderOffline(); return "gate"; }
+    if (found.offline && wasServer()) { renderOffline({ probe: () => candidate.probe() }); return "gate"; }
     if (!found.offline) rememberServer(false);
     return false;
   }
@@ -580,14 +582,21 @@ async function connectServer() {
   /* #157: a write that fails is tried again, and kept on the device until
      the server confirms it; a page older than the stored state never writes
      and fetches the new version instead. */
-  driver = serverDriver(app.server, { onMerged: foldIn, unsaved: createUnsaved(), normalize: migrate });
+  unsaved = createUnsaved();
+  holdTab(unsaved.tab);
+  driver = serverDriver(app.server, { onMerged: foldIn, unsaved, normalize: migrate });
   store = createStore(driver, { key: (id) => id, retry: true, onStatus: createQuietLine(),
-    onNewer: () => updater && updater.upgrade() });
+    onNewer: () => updater && updater.upgrade(),
+    /* The session ended: to the login at the next safe moment; the answers
+       wait on the device and are merged in after it. */
+    onLogin: () => (updater ? updater.reloadWhenSafe() : location.reload()) });
   return true;
 }
 
 /* Taking a new version at a safe moment (ui/pwa.js, core/safemoment.js). */
 let updater = null;
+/* This tab's unsaved copy (storage/unsaved.js), on a server. */
+let unsaved = null;
 const safeNow = () => safeMoment(momentOf(app));
 
 /* The server driver, kept so start-up can tell it what the server holds. */
@@ -689,7 +698,9 @@ async function init() {
     /* #157: answers an earlier visit could not save (the server was away,
        or the tab closed first) are merged in — never written over the
        server's state, never the server's over them. */
-    loaded = recoverUnsaved(createUnsaved().load(app.profile.id), state, rev, { writes }).state;
+    const taken = recoverAll(unsaved.copies(app.profile.id, { alive: await liveTabs() }), state, rev, { writes });
+    unsaved.adopt(taken.used);
+    loaded = taken.state;
     /* The stored state is newer than this page: nothing is written from here
        (core/server.js), and the new version is fetched. */
     if (driver.newer && updater) updater.upgrade();

@@ -384,6 +384,7 @@ export async function renderAccount(app) {
       clearTimeout(armed); armed = null;
       try {
         await app.server.deleteAccount(byPassword ? { password: proof } : { username: proof });
+        if (app.dropUnsaved) app.dropUnsaved();
         location.reload();
       } catch (e) {
         del.textContent = "Eyða aðganginum mínum";

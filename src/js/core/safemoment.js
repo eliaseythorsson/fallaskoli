@@ -3,7 +3,8 @@
  *
  * A new build is taken without the pupil pressing anything, but only at a
  * moment when a reload costs them nothing: the home screen (the picker on the
- * Æfa tab), or a moment between sessions when the page is out of sight.
+ * Æfa tab), or a moment between sessions on that tab when the page is out of
+ * sight. Never on another tab, where a form may be half filled.
  * Never during a question, a session, a rescue drill, a duel, a live round,
  * the first run, with a badge window open, or with text being typed.
  *
@@ -25,10 +26,11 @@
 /** @param {Moment} m @returns {boolean} */
 export function safeMoment(m) {
   if (!m || m.busy || m.typing || m.modal) return false;
-  /* Out of sight, with nothing open: whatever tab it was on, the pupil comes
-     back to the home screen of the new version and loses nothing. */
+  /* Only on the Æfa tab: a Lesefni page, the settings or a teacher's form
+     half filled in Skólastofan would be lost, in sight or not. */
+  if (m.view !== "practice") return false;
+  /* Out of sight, between sessions: the summary is not being read. */
   if (m.hidden) return true;
-  /* In sight: only the home screen. The summary is being read, and a Lesefni
-     page or the settings would jump back to the start. */
-  return m.view === "practice" && m.board === "picker";
+  /* In sight: only the home screen, not the summary being read. */
+  return m.board === "picker";
 }

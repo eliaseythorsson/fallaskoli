@@ -61,10 +61,16 @@ const realTimers = {
  *     when it works again (ui/saving.js decides what, if anything, to show);
  *   - a driver that answers "newer" (core/server.js: this page is older than
  *     the stored state) freezes the store: nothing more is sent, everything
- *     is kept on the device, and `onNewer()` is called once.
+ *     is kept on the device, and `onNewer()` is called once;
+ *   - answers that are no moment's absence are not tried again: "login" (the
+ *     session ended: kept on the device, `onLogin()` once — the page goes to
+ *     the login and merges the copy after it), "gone" (the account no longer
+ *     exists: the copy goes too), "refused" (a state the server will never
+ *     take, 413/400: kept on the device, and `onStatus` says `problem:
+ *     "refused"` so the pupil is told at once).
  */
 export function createStore(driver = pickDriver(), { key = keyFor, retry = false, onStatus = null,
-  onNewer = null, timers = realTimers } = {}) {
+  onNewer = null, onLogin = null, timers = realTimers } = {}) {
   /* The key is not always the same. In browser storage it needs a prefix so
      that two programs on one domain do not tread on each other; on a server the
      key IS the user's id and a prefix would only break the path. That is why it
@@ -72,9 +78,11 @@ export function createStore(driver = pickDriver(), { key = keyFor, retry = false
   let timer = null, pending = null, pendingKey = null;
   let inflight = null;                  // { k, v } being written now
   let chain = Promise.resolve();
-  let since = null, tries = 0, frozen = false;
+  let since = null, tries = 0, frozen = false, problem = null;
 
-  const status = () => { if (onStatus) onStatus({ unsaved: since != null || frozen, since }); };
+  const status = () => {
+    if (onStatus) onStatus({ unsaved: problem !== "gone" && (since != null || frozen), since, problem });
+  };
   const stash = () => {
     const u = pending != null ? { k: pendingKey, v: pending } : inflight;
     if (u && driver.keep) driver.keep(u.k, u.v);
@@ -93,10 +101,22 @@ export function createStore(driver = pickDriver(), { key = keyFor, retry = false
     try { r = await driver.set(k, v); } catch { r = false; }
     inflight = null;
     const requeue = () => { if (pending == null) { pending = v; pendingKey = k; } };
-    if (r === "newer") {
+    if (r === "newer" || r === "login" || r === "refused") {
       frozen = true;
+      if (r === "refused") {
+        problem = "refused";
+        if (typeof console !== "undefined") console.warn("Fallaskóli: the server refused to store the progress");
+      }
       requeue(); stash(); status();
-      if (onNewer) onNewer();
+      if (r === "newer" && onNewer) onNewer();
+      if (r === "login" && onLogin) onLogin();
+      return;
+    }
+    if (r === "gone") {
+      /* The account is gone: nothing to save it to, nothing to keep. */
+      frozen = true; problem = "gone"; pending = null; pendingKey = null; since = null;
+      if (driver.forget) driver.forget(k);
+      status();
       return;
     }
     if (r === false && retry) {

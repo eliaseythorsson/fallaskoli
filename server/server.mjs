@@ -812,7 +812,7 @@ export function createApp({
         await audit("kerfi", "sett í yfirferð", id, why);
       }
     }
-    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean, out.w));
+    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean));
   });
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
@@ -2319,11 +2319,15 @@ export function createApp({
     handler(req, res).catch((e) => {
       /* What the user can act on goes to the user; everything else goes to the
          log, because it can contain paths and internal detail. */
-      if (e && e.expose && !res.headersSent)
+      if (e && e.expose && !res.headersSent) {
+        /* A progress too large to store is lost to its pupil until somebody
+           looks: one line, by route pattern (#157). */
+        if (e.status === 413) log("too-large", { id, method: req.method, route: req.route || "?" });
         /* No "Connection: close" on a 413: readBody keeps draining the upload so
            the answer can be delivered, and closing the socket under a client that
            is still writing turns the 413 into ECONNRESET (macOS: errno -54). */
         return json(res, e.status || 400, { error: e.message });
+      }
       /* One line, by route pattern — never req.url, which can carry an OAuth
          code, an invitation code or a user id (server/log.mjs). */
       let route = req.route;

@@ -8,14 +8,19 @@
 
 export const QUIET_AFTER = 60000;
 export const QUIET_TEXT = "Svörin þín eru geymd í tækinu og verða vistuð um leið og samband næst.";
+/* A save the server will never take (413/400): said at once, plainly. The
+   answers stay on the device. */
+export const REFUSED_TEXT = "Ekki tókst að vista framvinduna. Svörin eru geymd í tækinu — láttu umsjónarmanninn vita.";
 
-function showLine() {
-  if (typeof document === "undefined" || document.getElementById("savebar")) return;
+function showLine(text = QUIET_TEXT) {
+  if (typeof document === "undefined") return;
+  const old = document.getElementById("savebar");
+  if (old) { old.textContent = text; return; }
   const bar = document.createElement("div");
   bar.id = "savebar";
   bar.className = "savebar";
   bar.setAttribute("role", "status");
-  bar.textContent = QUIET_TEXT;
+  bar.textContent = text;
   document.body.appendChild(bar);
 }
 function hideLine() {
@@ -31,7 +36,12 @@ const realTimers = { setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: (id
  */
 export function createQuietLine({ timers = realTimers, show = showLine, hide = hideLine } = {}) {
   let timer = null, on = false;
-  return function status({ unsaved, since }) {
+  return function status({ unsaved, since, problem = null }) {
+    if (unsaved && problem === "refused") {
+      if (timer) { timers.clearTimeout(timer); timer = null; }
+      on = true; show(REFUSED_TEXT);
+      return;
+    }
     if (!unsaved) {
       if (timer) { timers.clearTimeout(timer); timer = null; }
       if (on) { on = false; hide(); }
@@ -39,6 +49,6 @@ export function createQuietLine({ timers = realTimers, show = showLine, hide = h
     }
     if (on || timer) return;
     const wait = Math.max(0, (since ?? timers.now()) + QUIET_AFTER - timers.now());
-    timer = timers.setTimeout(() => { timer = null; on = true; show(); }, wait);
+    timer = timers.setTimeout(() => { timer = null; on = true; show(QUIET_TEXT); }, wait);
   };
 }

@@ -18,13 +18,17 @@ import { migrate as migrateState } from "./state.js";
 export const serverMode = () =>
   typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 
-/* A state write small enough for `keepalive` (the browser's limit is 64 KB
-   for everything a page sends while it goes away): it can then finish after
-   the tab is closed. Larger ones rely on the unsaved copy (storage/unsaved.js). */
-const KEEPALIVE_MAX = 60000;
+/* A state write small enough for `keepalive` can finish after the tab is
+   closed. The browser's limit is 64 KB in BYTES for everything a page has in
+   flight with keepalive — and an Icelandic letter is two bytes — so the body
+   is measured in bytes and kept well under it. Larger writes rely on the
+   unsaved copy (storage/unsaved.js). */
+export const KEEPALIVE_MAX = 48 * 1024;
+const byteLength = (t) => (typeof TextEncoder !== "undefined" ? new TextEncoder().encode(t).length : t.length * 3);
 
 /** `X-State-Writes: id@rev,…` → `[{ id, rev }]`: the last writes the server
-    stored for this state, by the ids their pages gave them. */
+    stored for this state, by the ids their pages gave them ("-" for a write
+    that came without one: it still holds its revision's place). */
 export function parseWrites(h) {
   if (!h) return [];
   return String(h).split(",").map((x) => /^([A-Za-z0-9_-]+)@(\d+)$/.exec(x.trim()))
@@ -54,7 +58,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
   async function send(method, p, body, headers = null) {
     const h = { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(headers || {}) };
     const text = body === undefined ? undefined : JSON.stringify(body);
-    const r = await fetchImpl(url(p), {
+    const opts = {
       method,
       /* The access token lives in an HttpOnly cookie that javascript cannot
          reach. `credentials: "include"` is all that is needed — and all that is
@@ -62,8 +66,18 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
       credentials: "include",
       headers: Object.keys(h).length ? h : undefined,
       body: text,
-      ...(method === "PUT" && text && text.length < KEEPALIVE_MAX ? { keepalive: true } : {}),
-    });
+    };
+    const ka = method === "PUT" && !!text && byteLength(text) < KEEPALIVE_MAX;
+    let r;
+    try { r = await fetchImpl(url(p), ka ? { ...opts, keepalive: true } : opts); }
+    catch (e) {
+      /* A browser may refuse a keepalive request outright (its own budget
+         is shared with whatever else is in flight): the same write, once
+         more, without it. Its id (X-Write-Id) is the same, so the server's
+         list tells whether either landed. */
+      if (!ka) throw e;
+      r = await fetchImpl(url(p), opts);
+    }
     const head = (n) => (r.headers && r.headers.get ? r.headers.get(n) : null);
     const build = head("x-build");
     if (build && onBuild) onBuild(build);
@@ -310,15 +324,6 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
     named = [...named, { wid, text }].slice(-2);
     return wid;
   };
-  /** Which of `list` ({wid, state}) did the server store last, by `writes`? */
-  const landed = (list, writes) => {
-    let best = null;
-    for (const c of list) {
-      const w = (writes || []).find((x) => x.id === c.wid);
-      if (w && (!best || w.rev > best.rev)) best = { rev: w.rev, state: c.state };
-    }
-    return best;
-  };
   const driver = {
     name: "server",
     /** Is the stored state newer than this page? Then it never writes. */
@@ -349,12 +354,19 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
           if (merged && onMerged) onMerged(next, first);
           return true;
         } catch (e) {
+          const st = e && e.status;
           /* The server's version rule: this page is older than what it holds. */
-          if (e && e.status === 426) { driver.newer = true; return "newer"; }
+          if (st === 426) { driver.newer = true; return "newer"; }
+          /* Not a moment's absence, so not tried again (storage/index.js):
+             logged out, the account gone, or a state it will never take. */
+          if (st === 401) return "login";
+          if (st === 403 || st === 404) return "gone";
+          if (st === 400 || st === 413) return "refused";
           const theirs = e && e.status === 409 && e.data ? e.data.state : null;
           /* No answer at all: it may still have landed; `sent` remembers it. */
           if (!theirs) return false;
           sent = sent.filter((x) => x !== mine);
+          /* (`mine` was answered with a 409: it did not land.) */
           /* Written meanwhile by a newer page: merging it here would drop what
              this page does not know. `base` stays what this page's answers
              are counted from, so the new page can merge them. */
@@ -362,8 +374,9 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
           /* One of this page's own writes landed although its answer was lost:
              that, not `base`, is what this page and the server have in common,
              or its answers would be added a second time. */
-          const own = landed(sent, e.writes);
-          if (own) base = own.state;
+          const own = ownWrite(sent, e.writes, rev, e.data.rev);
+          if (own === "unknown") base = sent.length ? sent[sent.length - 1].state : base;
+          else if (own) base = own.state;
           sent = [];
           next = merge(base, next, theirs);
           base = snap(theirs); rev = e.data.rev;
@@ -392,12 +405,62 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
   return driver;
 }
 
+/* ---------- writes whose answer never came back (#157) ---------- */
+
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+/** Something that can be a saved state: an object with a numeric version and
+    XP (every state the program saves has both). Anything else is damage. */
+const isState = (x) => isObj(x) && typeof x.v === "number" && Number.isFinite(x.v)
+  && typeof x.xp === "number" && Number.isFinite(x.xp);
+
+/**
+ * Did one of this page's own writes land, although its answer never came
+ * back? `mine` are the writes sent since the page last agreed with the server
+ * (`[{ wid, state }]`); every one of them was sent with `If-Match: since`, so
+ * it can only have become revision `since + 1`. `writes` is the server's list
+ * (`X-State-Writes`), `now` its revision.
+ *
+ * @returns {{state: object}|null|"unknown"} the write that landed, none, or
+ *   "unknown" when the list no longer reaches back to `since + 1`
+ */
+export function ownWrite(mine, writes, since, now) {
+  const list = (Array.isArray(mine) ? mine : []).filter((c) => c && typeof c.wid === "string" && isState(c.state));
+  if (!list.length) return null;
+  const known = Array.isArray(writes) ? writes : [];
+  if (since == null) {
+    /* Sent with no If-Match (the very first upload): it may be anywhere. */
+    let best = null;
+    for (const c of list) {
+      const w = known.find((x) => x.id === c.wid);
+      if (w && (!best || w.rev > best.rev)) best = { rev: w.rev, state: c.state };
+    }
+    return best && { state: best.state };
+  }
+  if (now != null && now <= since) return null;
+  const at = known.find((x) => x.rev === since + 1);
+  if (!at) return "unknown";
+  const hit = list.find((c) => c.wid === at.id);
+  return hit ? { state: hit.state } : null;
+}
+
+/** Every number the larger of the two, object by object; anything else
+    `a`'s. The merge when there is no base to count from. */
+function largest(a, b) {
+  if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+  if (isObj(a) && isObj(b)) {
+    const out = { ...b, ...a };
+    for (const k of Object.keys(a)) if (k in b) out[k] = largest(a[k], b[k]);
+    return out;
+  }
+  return a === undefined ? b : a;
+}
+
 /**
  * The unsaved copy of an earlier visit (storage/unsaved.js), put together with
  * what the server holds now (#157) — through the ordinary three-way merge,
  * never by overwriting either:
  *
- *   - no copy                      → the server's state
+ *   - no copy, or a damaged one    → the server's state
  *   - a copy newer than this page  → the server's state; the copy is left for
  *                                     a page that can read it
  *   - nothing on the server        → the copy
@@ -407,37 +470,49 @@ export function serverDriver(server, { merge = mergeStates, onMerged = null, ver
  *                                     has not moved, since the copy may be
  *                                     from an older page that lacked a slice
  *
- * `writes` are the server's last write ids (`X-State-Writes`): if one of the
- * copy's own writes is among them, what it carried is the base instead.
+ * If one of the copy's own writes landed (`ownWrite`), what it carried is the
+ * base instead, or its answers would count twice; if that cannot be known,
+ * the copy is not applied again. Without a usable base (a full device, a
+ * damaged copy) every number is the larger of the copy's and the server's:
+ * neither device's work is dropped, nothing is doubled.
  *
  * `migrate` brings base and copy into this page's format first; they were
- * made by one page, so they are alike. A copy kept without its base (a full
- * device) is taken as it is if the server has not moved, and otherwise
- * counted against the server's state: this device's numbers win.
+ * made by one page, so they are alike.
  *
- * @returns {{ state: object|null, from: "none"|"newer"|"same"|"merged" }}
+ * @returns {{ state: object|null, from: "none"|"newer"|"same"|"merged"|"unknown" }}
  */
 export function recoverUnsaved(kept, remote, remoteRev, { writes = [], merge = mergeStates,
   migrate = migrateState, version = STATE_VERSION } = {}) {
-  if (!kept || !kept.state) return { state: remote, from: "none" };
-  if (typeof kept.state.v === "number" && kept.state.v > version) return { state: remote, from: "newer" };
+  if (!kept || !isState(kept.state)) return { state: remote, from: "none" };
+  if (kept.state.v > version) return { state: remote, from: "newer" };
   if (!remote) return { state: migrate(kept.state), from: "same" };
-  /* A write of this copy (or of an earlier state it kept beside it) that
-     landed although its answer never came back — a tab closed during the
-     write: what it carried is the base, or its answers would count twice. */
-  let own = null;
-  for (const c of [{ wid: kept.wid, state: kept.state }, ...(Array.isArray(kept.sent) ? kept.sent : [])]) {
-    const w = c && c.wid && c.state ? writes.find((x) => x.id === c.wid) : null;
-    if (w && (!own || w.rev > own.rev)) own = { rev: w.rev, state: c.state };
+  const since = typeof kept.rev === "number" ? kept.rev : null;
+  const mine = [{ wid: kept.wid, state: kept.state }, ...(Array.isArray(kept.sent) ? kept.sent : [])];
+  const own = ownWrite(mine, writes, since, remoteRev);
+  if (own === "unknown") return { state: remote, from: "unknown" };
+  const local = migrate(kept.state);
+  const base = own ? own.state : isState(kept.base) && kept.base.v === kept.state.v ? kept.base : null;
+  if (base) return { state: merge(migrate(base), local, remote), from: "merged" };
+  return { state: largest(merge(remote, local, remote), remote), from: "merged" };
+}
+
+/**
+ * Every copy on the device (storage/unsaved.js `copies`), oldest first, each
+ * merged into the result of the one before — each counts only its own
+ * answers since its own base, so the order does not double anything.
+ * `used` are the keys of the copies that were taken in.
+ */
+export function recoverAll(copies, remote, remoteRev, opts = {}) {
+  let state = remote;
+  const used = [];
+  const list = [...(copies || [])].sort((a, b) => (a.at || 0) - (b.at || 0));
+  for (const c of list) {
+    let r;
+    try { r = recoverUnsaved(c, state, remoteRev, opts); } catch { r = { state, from: "none" }; }
+    state = r.state;
+    if (r.from !== "newer") used.push(c.key);
   }
-  if (own) return { state: merge(migrate(own.state), migrate(kept.state), remote), from: "merged" };
-  /* With its base, always the merge: even when the server has not moved, the
-     copy may come from an older page that did not know every slice, and the
-     merge keeps what only the server's copy has. */
-  if (kept.base) return { state: merge(migrate(kept.base), migrate(kept.state), remote), from: "merged" };
-  if (kept.rev != null && kept.rev === remoteRev && kept.state.v === remote.v)
-    return { state: migrate(kept.state), from: "same" };
-  return { state: merge(remote, migrate(kept.state), remote), from: "merged" };
+  return { state, used };
 }
 
 /**

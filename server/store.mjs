@@ -146,8 +146,10 @@ export function createStore(root) {
   const samplesFile = smallFile(file.samples, { list: [], seen: 0 });
   const writingFile = smallFile(file.writing, []);
 
-  /* How many write ids are kept with a state (`putState`, #157). */
-  const WRITE_IDS = 8;
+  /* How many writes are remembered with a state (`putState`, #157): enough
+     that another device can save many times while a closed tab's write is
+     still being asked about. About 6 KB per pupil at most. */
+  const WRITE_IDS = 256;
   const safeId = (id) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(id));
   const statePath = (id) => path.join(dir.states, id + ".json");
 
@@ -215,8 +217,9 @@ export function createStore(root) {
      * revision is still that one; otherwise nothing is written and the caller
      * gets what IS stored, to merge with (core/merge.js).
      *
-     * `writeId` (#157) is the page's own name for this write. The last few are
-     * kept with the state (`w`: `[{ id, rev }]`), so a page whose write landed
+     * `writeId` (#157) is the page's own name for this write. The last 256
+     * writes are kept with the state (`w`: `[{ id, rev }]`, "-" for a write
+     * without a name), so a page whose write landed
      * but whose answer never came back (the tab closed, the network dropped)
      * can tell — and does not merge its own answers in a second time.
      * @returns {{ok:true, rev:number, w:Array} | {ok:false, rev:number, state:object, w:Array}}
@@ -231,7 +234,9 @@ export function createStore(root) {
         if (expectRev != null && cur && Number(expectRev) !== curRev)
           return { ok: false, rev: curRev, state: cur.state, w };
         const rec = { rev: curRev + 1, at: new Date().toISOString(), state: value,
-          w: writeId ? [...w, { id: String(writeId), rev: curRev + 1 }].slice(-WRITE_IDS) : w };
+          /* Every write takes its revision's place, with or without an id
+             ("-"): the page asks about one revision (core/server.js ownWrite). */
+          w: [...w, { id: writeId ? String(writeId) : "-", rev: curRev + 1 }].slice(-WRITE_IDS) };
         await writeJSON(statePath(id), rec);
         m.set(String(id), deepFreeze(clone(rec)));
         return { ok: true, rev: rec.rev, w: rec.w };

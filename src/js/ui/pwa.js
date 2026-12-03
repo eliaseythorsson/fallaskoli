@@ -73,7 +73,7 @@ export function createUpdater({ reg = null, ready = null, safeNow = () => false,
   timers = realTimers, session = sessionStore() } = {}) {
   const whenReady = ready || Promise.resolve(reg);
   whenReady.then((r) => { reg = r; }, () => {});
-  let since = null, ticker = null, offered = false, firstBuild = null;
+  let since = null, ticker = null, offered = false, firstBuild = null, plain = false;
   const u = {
     /** True once the page has asked the new worker to take over. */
     applying: false,
@@ -94,9 +94,12 @@ export function createUpdater({ reg = null, ready = null, safeNow = () => false,
       u.applying = true;
       if (ticker) { timers.clearInterval(ticker); ticker = null; }
       try { await beforeReload(); } catch { /* the reload saves what it can */ }
-      if (reg && reg.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
+      if (!plain && reg && reg.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
       else reload();
     },
+    /** A plain reload at the next safe moment, not a new version: the
+        session ended and the page must go to the login (storage/index.js). */
+    reloadWhenSafe() { plain = true; u.waiting(); },
     upgrade() {
       whenReady.then(async (r) => {
         const last = Number(session?.getItem(UPGRADED) || 0);
@@ -224,9 +227,36 @@ export function wasServer() {
   try { return localStorage.getItem(MARK) === "1"; } catch { return false; }
 }
 
+/* A server restarting for a deploy is away for 10–30 s; a sleeping machine
+   wakes in a few. The card asks again by itself, quickly at first. */
+export const OFFLINE_RETRY = [2000, 4000, 8000, 15000, 30000];
+
+/**
+ * Ask `probe()` again after each of `delays` until it finds the server
+ * (`server: true`, or an answer that is not "nobody there"), then call
+ * `onBack()` once. Returns a function that stops it.
+ */
+export function retryUntilBack({ probe, onBack, delays = OFFLINE_RETRY, timers = realTimers }) {
+  let i = 0, timer = null, done = false;
+  const next = () => {
+    if (done || i >= delays.length) return;
+    timer = timers.setTimeout(async () => {
+      timer = null;
+      let r = null;
+      try { r = await probe(); } catch { r = null; }
+      if (done) return;
+      if (r && (r.server || !r.offline)) { done = true; onBack(); return; }
+      next();
+    }, delays[i++]);
+  };
+  next();
+  return () => { done = true; if (timer) timers.clearTimeout(timer); };
+}
+
 /** The card shown instead of the login or the program. Tries again by
-    itself when the browser says the network is back. */
-export function renderOffline() {
+    itself for about a minute (`retryUntilBack`), and when the browser says
+    the network is back. */
+export function renderOffline({ probe = null } = {}) {
   $("task").innerHTML = `
   <div class="card" id="offline">
     <p class="eyebrow"><span>Ekkert samband</span></p>
@@ -237,4 +267,5 @@ export function renderOffline() {
   </div>`;
   $("offline-retry").onclick = () => location.reload();
   addEventListener("online", () => location.reload(), { once: true });
+  if (probe) retryUntilBack({ probe, onBack: () => location.reload() });
 }
