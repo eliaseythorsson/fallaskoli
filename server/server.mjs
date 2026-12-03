@@ -356,7 +356,16 @@ export function createApp({
   /* ---------- routes ---------- */
 
   const routes = [];
-  const on = (method, pattern, fn) => routes.push({ method, pattern, fn });
+  /* Every GET route answers HEAD too (#194; RFC 9110 9.3.2): the same handler,
+     so the same status and headers, and Node's http server sends no body for a
+     HEAD. A GET whose handler must not run for a HEAD (it mints or spends
+     something, or opens a stream that never ends) passes `{ head: false }`
+     and HEAD gets 405 with `Allow: GET`. */
+  const noHead = (req, res) => { res.writeHead(405, { Allow: "GET" }); res.end(); };
+  const on = (method, pattern, fn, { head = true } = {}) => {
+    routes.push({ method, pattern, fn });
+    if (method === "GET") routes.push({ method: "HEAD", pattern, fn: head ? fn : noHead });
+  };
 
   /* --- authentication --- */
 
@@ -510,7 +519,7 @@ export function createApp({
     const redirect = publicOrigin(req) + "/auth/google/callback";
     res.writeHead(302, { Location: googleAuthUrl(google, redirect, state) });
     res.end();
-  });
+  }, { head: false });   // mints an OAuth state
 
   on("GET", "/auth/google/callback", async (req, res, { url }) => {
     const state = url.searchParams.get("state");
@@ -555,7 +564,7 @@ export function createApp({
       "Set-Cookie": cookieHeader(token, { secure: cookieSecure(req) }),
     });
     res.end();
-  });
+  }, { head: false });   // spends the state, may create an account
 
   /* --- my own account (v6.3) ---------------------------------------------
    * The rights the privacy notice promises, as buttons the child can press
@@ -2333,11 +2342,12 @@ export function createApp({
         if (m) { req.route = String(r.pattern); return r.fn(req, res, { url, params: m.slice(1) }); }
       }
     }
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
+    const get = req.method === "GET" || req.method === "HEAD";
+    if (get && (url.pathname === "/" || url.pathname === "/index.html"))
       return serveApp(req, res);
-    if (req.method === "GET" && PWA_NAMES.has(url.pathname.slice(1)))
+    if (get && PWA_NAMES.has(url.pathname.slice(1)))
       return servePWA(req, res, url.pathname.slice(1)).catch(() => serveApp(req, res));
-    if (req.method === "GET" && url.pathname === "/favicon.ico") {
+    if (get && url.pathname === "/favicon.ico") {
       res.writeHead(204, { "Cache-Control": "max-age=86400" }); return res.end();
     }
     return json(res, 404, { error: "Engin slík slóð." });

@@ -333,7 +333,10 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
     on("GET", "/calibration", async (req, res) => {
       const u = await needUser(req, res);
       if (!u) return;
-      await run().catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
+      /* A HEAD answers as GET does but does not start the weekly run: it is
+         a monitor or a cache looking, not a browser loading (#194). */
+      if (req.method !== "HEAD")
+        await run().catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
       return json(res, 200, {
         on: cfg.on, table: await table(),
         collect: counted(u), samples: await sampled(u),
