@@ -44,7 +44,7 @@ lexicon, the data, the duel or the level curve. While working,
 `node tools/test.mjs tests/core/x.test.js` runs one file; `tests/` is grouped by
 what a test checks (`docs/BUILDING.md` lists the folders).
 (Measured 2 December 2026 on two cores shared with other work, load 4–5. There
-`node --test "tests/**/*.test.js"` runs one file at a time and took 14 min.)
+the plain `node --test tests/*.test.js` of the time ran one file at a time and took 14 min.)
 
 The full `./scripts/build.sh` also regenerates all data with Python (Greynir/BÍN; needs
 Python 3.10+, and the grammar libraries only ship x86_64 Linux and macOS wheels).
