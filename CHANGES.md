@@ -13,6 +13,9 @@
 - Úreltar slóðir: `content/REVIEW-NOTES.md` vísar í `content/sogukort/sogukort.tsv` í stað
   `src/js/core/storymap.js`, sem er ekki lengur til; endurheimtardæmið í `docs/HOSTING.md` notar `<app>`.
 - `CONTEXT.md`: hlutverkið `"learner"` á þjóninum er undantekning frá „avoid learner“ (vistað gildi).
+- Athugasemdir í kóðanum (`src/`, `server/`, `pipeline/`, `tools/`, `tests/`) segja ástæðuna í stað
+  útgáfumerkja eins og „(v6.7)“ eða „v6.10:“ (sérstök PR). Aðeins athugasemdir breytast; strengir, heiti
+  prófa og gögnin eru óbreytt.
 
 ### Manifestið nefnir ÍNO og `pipeline/phrases.py` sem inntak smíðarinnar (#240)
 - `tools/manifest.mjs` telur nú með í inntaki (`INPUTS`) tvær skrár sem smíðin les en manifestið
