@@ -13,9 +13,15 @@
  *          next page merges `state − base` into whatever the server holds by
  *          then, through the ordinary three-way merge (core/merge.js)
  *   rev    the server's revision `base` came with
- *   wid    the id a write of `state` goes out under; `sent` an earlier write
- *          that may have landed — so a write that landed although its
- *          answer never came back is not merged in a second time
+ *   wid    the id a write of `state` goes out under (with If-Match `rev`);
+ *          `sent` writes since that may have landed, each `{ wid, state,
+ *          since }`: the state whose answers it carried and its If-Match —
+ *          so a write that landed although its answer never came back is
+ *          not merged in a second time
+ *
+ * State, base and rev only ever change together (core/server.js).
+ * A copy found in this tab's place that a newer page kept is moved aside
+ * under a fresh key when this page keeps its own, for a page that can read it.
  *   at     when it was kept: a copy older than EXPIRE_MS is dropped
  *
  * Each tab has its own key, so two tabs of one account never overwrite each
@@ -158,6 +164,14 @@ export function createUnsaved(storage = browserStorage(), { tab = null, now = ()
     keep(id, rec) {
       if (!storage) return false;
       const k = unsavedKey(id, me), at = now();
+      /* This tab's copy was kept by a newer page (the server went back a
+         version): it is moved aside, under a key no open tab holds, for a
+         page that can read it — and this page's copy takes its place. */
+      const own = read(k);
+      if (own && rec && rec.state && typeof own.state.v === "number" && typeof rec.state.v === "number"
+        && own.state.v > rec.state.v) {
+        try { storage.setItem(unsavedKey(id, newTab()), JSON.stringify(own)); } catch { return false; }
+      }
       let ok = false;
       for (const r of [{ ...rec, at }, { ...rec, sent: undefined, at }, { ...rec, sent: undefined, base: null, at }]) {
         try { storage.setItem(k, JSON.stringify(r)); ok = true; break; } catch { /* full: smaller */ }
@@ -171,9 +185,10 @@ export function createUnsaved(storage = browserStorage(), { tab = null, now = ()
       adopted = [];
     },
     /** The server has it all (or the pupil logs out): this tab's copy goes,
-        and the copies it took in. */
-    clear(id) {
-      drop(unsavedKey(id, me));
+        and the copies it took in — always those, even when this tab's own
+        copy stays (`keepOwn`: a newer page's, core/server.js `forget`). */
+    clear(id, { keepOwn = false } = {}) {
+      if (!keepOwn) drop(unsavedKey(id, me));
       for (const a of adopted) drop(a);
       adopted = [];
     },

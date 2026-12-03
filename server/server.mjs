@@ -801,7 +801,9 @@ export function createApp({
     }
     if (u.id !== id) keepOwnText(clean, before ? before.state : null);
     const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
-    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null });
+    /* `If-None-Match: *`: a page's first write, only if nothing is stored. */
+    const fresh = !m && String(req.headers["if-none-match"] || "").trim() === "*";
+    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
     /* Reset by an administrator since this page's revision: what it holds
        was counted from progress that is gone, and is not written back. */
     if (!out.ok && out.reset != null)

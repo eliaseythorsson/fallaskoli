@@ -338,7 +338,21 @@ the question is answered.
 ## Deploys and the version rule
 
 There is one server, so every deploy restarts it and nothing answers for
-10–30 s. The pupil should notice nothing but the new version (#157):
+10–30 s. The pupil should notice nothing but the new version (#157).
+
+**The rule everything below rests on: a copy's state, base and rev only ever
+change together.** `base` and `rev` are one pair — what the server held at
+revision `rev` — and every state the program hands the server driver
+(`serverDriver` in `src/js/core/server.js`) is counted from that pair. The
+pair moves only when the server confirms a write of a value the program holds
+(or when the state is fetched). A merge after a 409 is a value to send, not a
+new pair: if that write fails, nothing has moved and the program's own value
+is still counted from the old pair. Every copy kept in the browser is
+`{ state, base, rev }` of that one pair, plus the writes since that may have
+landed (each with the If-Match it went out with and the state whose answers it
+carried); when a copy exists it is rewritten before each such write is sent.
+A write whose answer was lost is settled with the server (`ownWrite`) before
+the next one goes out.
 
 - **Nothing unsaved is lost.** A write that fails is not dropped: the store
   (`src/js/storage/index.js`) keeps the latest progress pending and tries
@@ -355,7 +369,14 @@ There is one server, so every deploy restarts it and nothing answers for
   copy at once (removing the one it took) and saves. A copy carries the base
   it is counted from, in the same format, so the other device's work and this
   device's answers are both kept and nothing is counted twice. Without a
-  usable base each number is the larger of the two. Where Web Locks are
+  usable base the counters (XP, answer totals, the tallies — `COUNTED` in
+  `src/js/core/server.js`) take the larger of the two and everything else —
+  a setting, a level that went down, a streak — follows the merge. When both
+  sides added, the smaller side's answers are then lost: without a base that
+  cannot be told apart from counting one twice. A copy that a newer page wrote
+  in this tab (the server went back a version) is moved aside for a page that
+  can read it; the closed tabs' copies this page took in are removed all the
+  same once their answers are saved. Where Web Locks are
   missing, a copy not rewritten for ten minutes counts as a closed tab's (an
   unconfirmed copy is rewritten every minute); a tab the browser suspended,
   or two pages opened in the same moment, can then double count — the limit
@@ -367,11 +388,14 @@ There is one server, so every deploy restarts it and nothing answers for
   `keepalive` write, the network dropped — asks about that one revision
   (`ownWrite`; `X-Ask-Writes`, and a 409 names it by itself): if it was its
   own, what it carried is the base, so nothing is merged in twice. If the
-  server no longer remembers it, each number is the larger of the two —
-  never a dropped answer.
+  server no longer remembers it, the counters take the larger of the two. A
+  page's first write on an account with no state is sent with
+  `If-None-Match: *`, so two first writes (two tabs, or after a reset) cannot
+  overwrite each other: the second gets the 409 and merges.
 - **A reset stays reset.** An administrator's `DELETE /state/:id` keeps the
-  revision counting; a write based on an earlier revision is refused (409 with
-  `reset`), the open page drops its copy and reloads, and a copy counted from
+  revision counting, and nothing else (not the write list); a write based on a
+  revision from before the reset is refused (409 with `reset`) — also after a
+  fresh start has been written since — the open page drops its copy and reloads, and a copy counted from
   before the reset — or from a revision when the server has no state — is
   dropped on the next load. `keepalive` is used only for a body under 48 KB in bytes
   (Chrome's limit is 64 KB, and an Icelandic letter is two bytes), and a

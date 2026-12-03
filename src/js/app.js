@@ -25,7 +25,7 @@ import { renderDrillBar } from "./ui/drill.js";
 import { createStore } from "./storage/index.js";
 import { createClock } from "./core/timing.js";
 import { createDefinitions, bundledSource, remoteSource } from "./core/definitions.js";
-import { serverMode, createServer, serverDriver, liftLocalState, recoverAll } from "./core/server.js";
+import { serverMode, createServer, serverDriver, liftLocalState, recoverAll, asksFor } from "./core/server.js";
 import { createUnsaved, claimTab } from "./storage/unsaved.js";
 import { createQuietLine } from "./ui/saving.js";
 import { safeMoment } from "./core/safemoment.js";
@@ -177,7 +177,7 @@ const app = {
   isSaved() { return store.saved !== false; },
   /** Logging out: the unsaved copy of this account leaves the device, if the
       server has it all (storage/unsaved.js). */
-  forgetUnsaved() { if (this.profile && this.isSaved() && unsaved) unsaved.clear(this.profile.id); },
+  forgetUnsaved() { if (this.profile && this.isSaved() && driver) driver.forget(this.profile.id); },
   /** The account was deleted: nothing of it stays on the device. */
   dropUnsaved() { if (this.profile && unsaved) unsaved.clearAll(this.profile.id); },
 
@@ -699,7 +699,7 @@ async function init() {
        of closed tabs whose locks it has now claimed. The server is asked who
        wrote the one revision each copy's write could have become. */
     const copies = await unsaved.take(app.profile.id);
-    const ask = copies.filter((c) => typeof c.rev === "number").map((c) => c.rev + 1);
+    const ask = asksFor(copies);
     const { state, rev, writes, reset, lifted } = await liftLocalState(
       app.server, app.profile.id, legacy ? migrate(legacy) : null, { ask });
     app.liftedLocal = lifted;

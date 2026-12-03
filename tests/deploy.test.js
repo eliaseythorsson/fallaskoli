@@ -23,7 +23,7 @@ import os from "node:os";
 import path from "node:path";
 import { createApp } from "../server/server.mjs";
 import { createLog } from "../server/log.mjs";
-import { createServer, serverDriver, recoverUnsaved, recoverAll, ownWrite, KEEPALIVE_MAX } from "../src/js/core/server.js";
+import { createServer, serverDriver, recoverUnsaved, recoverAll, ownWrite, asksFor, KEEPALIVE_MAX } from "../src/js/core/server.js";
 import { createStore } from "../src/js/storage/index.js";
 import { createUnsaved, unsavedKey, EXPIRE_MS } from "../src/js/storage/unsaved.js";
 import { createQuietLine, QUIET_AFTER } from "../src/js/ui/saving.js";
@@ -150,8 +150,7 @@ async function reopen(storage, server, { locks = fakeLocks(), tab = "page" + ++p
   locks.open(tab);
   const u = createUnsaved(storage, { tab, locks });
   const copies = await u.take("u1");
-  const ask = copies.filter((c) => typeof c.rev === "number").map((c) => c.rev + 1);
-  const rec = await server.getStateRec("u1", ask);
+  const rec = await server.getStateRec("u1", asksFor(copies));
   const r = recoverAll(copies, rec ? rec.state : null, rec ? rec.rev : null,
     { writes: rec ? rec.writes : [], reset: rec ? rec.reset : null });
   u.adopt(r.used);
@@ -738,7 +737,8 @@ test("an open page offline through 300 writes elsewhere keeps its answers when i
 
 test("an open page whose write the server no longer remembers: each number the larger, never dropped", async () => {
   const server = fakeServer(start());
-  const forgetful = { ...server, getStateRec: server.getStateRec,
+  const forgetful = { ...server,
+    async getStateRec(id, ask) { return { ...(await server.getStateRec(id, ask)), writes: [] }; },
     async putState(id, next, ifMatch, wid) {
       try { return await server.putState(id, next, ifMatch, wid); }
       catch (e) { if (e.status === 409) e.writes = []; throw e; }
@@ -1101,4 +1101,188 @@ test("a new build named by the server makes the page look for it at once", async
   assert.equal(reg.updates, 0);
   u.build("bbb"); await clock.advance(10);
   assert.equal(reg.updates, 1, "a deploy was not looked for");
+});
+
+/* ==================== third review of #197 ====================
+ * One rule underlies all of these: a stored copy's state, base and rev only
+ * ever change together (core/server.js, docs/ARCHITECTURE.md). */
+
+test("a 409, then the merged write fails (the deploy starts): the other device's work is not overwritten (P1)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock });
+  const S = await d.get("u1");
+  const lap = copy(server.held); lap.xp += 50; server.elsewhere(lap);
+  const orig = server.putState; let n = 0;
+  server.putState = async (...a) => { n++; if (n === 2) server.down = true; return orig(...a); };
+  answer(S); store.save("u1", S, { immediate: true });
+  await clock.advance(100);
+  /* Kept on the device meanwhile: state, base and rev belong together. */
+  const k = createUnsaved(storage, { tab: "t1", locks: null }).load("u1");
+  server.down = false;
+  const now = await server.getStateRec("u1", asksFor([k]));
+  assert.equal(recoverUnsaved(k, now.state, now.rev, { writes: now.writes }).state.xp, 160, "the copy pairs the wrong base");
+  server.down = false; server.putState = orig;
+  await clock.advance(60000);
+  assert.equal(server.held.xp, 100 + 50 + 10, "lost the laptop's or the page's work");
+});
+
+test("the page is closed while its merged write is on the way, and it did not land: merged right on reopen (P2)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock });
+  const S = await d.get("u1");
+  const lap = copy(server.held); lap.xp += 50; server.elsewhere(lap);
+  const orig = server.putState; let n = 0;
+  server.putState = async (...a) => {
+    n++;
+    if (n === 2) { store.stash(); throw new TypeError("aborted: page gone"); }
+    return orig(...a);
+  };
+  answer(S); store.save("u1", S, { immediate: true });
+  await clock.advance(100);
+  server.putState = orig;
+  const { state } = await reopen(storage, server, { tab: "new" });
+  assert.equal(state.xp, 160, "reopened state lost work: " + state.xp);
+});
+
+test("the merged write lands but its answer is lost, then the page closes: not counted twice on reopen", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  const store = createStore(d, { key: (id) => id, retry: true, timers: clock });
+  const S = await d.get("u1");
+  answer(S);
+  d.keep("u1", S);                                   // a copy holds it already (an earlier outage)
+  const lap = copy(server.held); lap.xp += 50; server.elsewhere(lap);
+  const orig = server.putState; let n = 0;
+  /* The page dies while the merged write is on the way, without a pagehide:
+     what is on the device is what was written before the send. */
+  const left = memoryStorage();
+  server.putState = async (...a) => {
+    n++;
+    if (n === 2) {
+      server.loseAnswer = true;
+      try { return await orig(...a); } finally {
+        server.loseAnswer = false;
+        for (const k of storage.keys()) left.setItem(k, storage.getItem(k));
+      }
+    }
+    return orig(...a);
+  };
+  store.save("u1", S, { immediate: true });
+  await clock.advance(100);
+  server.putState = orig;
+  assert.equal(server.held.xp, 160);
+  const { state } = await reopen(left, server, { tab: "new2" });
+  assert.equal(state.xp, 160, "the merged write was counted twice: " + state.xp);
+});
+
+test("all four tries answered 409: the copy still pairs this page's state with the base it is counted from", async () => {
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const d = serverDriver(server, { unsaved: createUnsaved(storage, { tab: "t1", locks: null }), normalize: migrate });
+  const S = await d.get("u1");
+  const orig = server.putState;
+  server.putState = async (...a) => { const x = copy(server.held); x.xp += 50; server.elsewhere(x); return orig(...a); };
+  answer(S);
+  assert.equal(await d.set("u1", S), false);
+  server.putState = orig;
+  d.keep("u1", S);
+  const k = createUnsaved(storage, { tab: "t1", locks: null }).load("u1");
+  const now = await server.getStateRec("u1", asksFor([k]));
+  assert.equal(recoverUnsaved(k, now.state, now.rev, { writes: now.writes }).state.xp, server.held.xp + 10);
+  assert.equal(await d.set("u1", S), true);
+  assert.equal(server.held.xp, 100 + 4 * 50 + 10);
+});
+
+test("no base: only counters take the larger of the two; a lowered goal and a lowered level stay (P3)", () => {
+  const remote = start(); remote.xp = 500;
+  const local = copy(remote);
+  local.goal = 5; local.settingsRev = (local.settingsRev || 0) + 1;
+  local.difficulty.nafnord.d = 1;
+  local.xp = 120;
+  const r = recoverUnsaved({ state: local, base: null, rev: 1, wid: "x1234567" }, remote, 1, { writes: [] });
+  assert.equal(r.state.goal, 5, "the lowered goal was raised again");
+  assert.equal(r.state.difficulty.nafnord.d, 1, "the demoted level was raised again");
+  assert.equal(r.state.xp, 500, "a counter fell");
+});
+
+test("a page open since before a reset, after a fresh start: its old progress is not merged in (P4)", async () => {
+  const { user, call } = await pupil("p4reset");
+  const admin = await pupil("p4admin");
+  await app.store.updateUsers((users) => { users.find((x) => x.id === admin.user.id).role = "admin"; return users; });
+  const old = start(); old.read = { ...old.read, extra_lesson: true };
+  const rev = Number((await call("PUT", `/state/${user.id}`, old)).headers.get("x-state-rev"));
+  assert.equal((await admin.call("DELETE", `/state/${user.id}`)).status, 204);
+  const fresh = migrate({}); fresh.xp = 10;
+  assert.equal((await call("PUT", `/state/${user.id}`, fresh)).status, 200);
+  const stale = await call("PUT", `/state/${user.id}`, answer(copy(old)), { "If-Match": `"${rev}"` });
+  assert.equal(stale.status, 409);
+  const body = await stale.json();
+  assert.equal(typeof body.reset, "number", "the stale page was asked to merge into the fresh start");
+  assert.equal(body.state, undefined);
+});
+
+test("the reset record holds no activity history (P5)", async () => {
+  const { user, call } = await pupil("p5reset");
+  const admin = await pupil("p5admin");
+  await app.store.updateUsers((users) => { users.find((x) => x.id === admin.user.id).role = "admin"; return users; });
+  let rev = Number((await call("PUT", `/state/${user.id}`, start())).headers.get("x-state-rev"));
+  for (let i = 0; i < 3; i++)
+    rev = Number((await call("PUT", `/state/${user.id}`, answer(start()), { "If-Match": `"${rev}"`, "X-Write-Id": "abcdefgh" + i })).headers.get("x-state-rev"));
+  await admin.call("DELETE", `/state/${user.id}`);
+  const raw = JSON.parse(await fs.readFile(path.join(dir, "data", "states", user.id + ".json"), "utf8"));
+  assert.deepEqual(raw.w || [], [], "kept after the reset: " + JSON.stringify(raw.w));
+});
+
+test("two pages on an account with no state yet: the second first write does not overwrite the first (P6)", async () => {
+  const server = fakeServer(start());
+  const a = serverDriver(server), b = serverDriver(server);
+  a.prime(null, null); b.prime(null, null);
+  const A = start(); A.xp = 30; const B = start(); B.xp = 20;
+  assert.equal(await a.set("u1", A), true);
+  assert.equal(await b.set("u1", B), true);
+  assert.ok(server.held.xp >= 30, "the first page's work was overwritten: " + server.held.xp);
+  /* On the server: a first write is sent with If-None-Match: *, and a second one is refused with the state. */
+  const { user, call } = await pupil("p6first");
+  const one = await call("PUT", `/state/${user.id}`, { ...start(), xp: 30 }, { "If-None-Match": "*" });
+  assert.equal(one.status, 200);
+  const two = await call("PUT", `/state/${user.id}`, { ...start(), xp: 20 }, { "If-None-Match": "*" });
+  assert.equal(two.status, 409);
+  assert.equal((await two.json()).state.xp, 30);
+  assert.equal((await app.store.state(user.id)).xp, 30);
+  /* …and the client sends it when the driver knows nothing is stored. */
+  const seen = [];
+  const c = createServer("", { fetchImpl: async (u, o) => { seen.push(o.headers); return { status: 200, ok: true,
+    headers: { get: (h) => (h === "x-state-rev" ? "1" : null) }, json: async () => ({ ok: true }) }; } });
+  await serverDriver(c).set("u1", start());
+  assert.equal(seen[0]["If-None-Match"], "*");
+  assert.equal(seen[0]["If-Match"], undefined);
+});
+
+test("a newer page's copy in this tab: the closed tab's copy taken in is dropped all the same (P7)", async () => {
+  const clock = manualClock();
+  const server = fakeServer(start());
+  const storage = memoryStorage();
+  const newer = start(); newer.v = STATE_VERSION + 1;
+  storage.setItem(unsavedKey("u1", "me"), JSON.stringify({ state: newer, base: start(), rev: 1, wid: "nnnnnnnn", at: Date.now() }));
+  const dead = answer(answer(start()));
+  storage.setItem(unsavedKey("u1", "dead"), JSON.stringify({ state: dead, base: start(), rev: 1, wid: "dddddddd", at: Date.now() }));
+  const locks = fakeLocks();
+  const p = await reopen(storage, server, { locks, tab: "me" });
+  const st = createStore(p.d, { key: (id) => id, retry: true, timers: clock });
+  await st.save("u1", migrate(p.state), { immediate: true });
+  assert.equal(server.held.xp, 120);
+  locks.close("me"); locks.held.delete("fallaskoli.tab.dead");
+  const q = await reopen(storage, server, { locks, tab: "other" });
+  assert.equal(q.state.xp, 120, "the closed tab's answers were counted twice");
+  /* The newer page's copy is still on the device, for a page that can read it. */
+  assert.ok(storage.keys().some((k) => JSON.parse(storage.getItem(k)).state.v === STATE_VERSION + 1),
+    "the newer page's copy was lost");
 });

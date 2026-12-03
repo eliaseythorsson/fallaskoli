@@ -176,8 +176,16 @@
   Hver vistun ber eigið auðkenni (`X-Write-Id`) og þjónninn man vistanir í 30 daga (mest 1.000); síða spyr um
   þá einu útgáfu sem vistun hennar gat orðið, svo vistun sem komst til skila en svarið við henni týndist
   (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
+  Afrit í tækinu ber alltaf saman framvinduna og þann grunn sem hún er talin frá: grunnurinn færist aðeins
+  þegar þjónninn hefur staðfest vistun, svo framvinda úr öðru tæki tapast ekki þótt vistun eftir sameiningu
+  mistakist (t.d. þegar þjónninn fer niður í miðri vistun). Fyrsta vistun á aðgangi sem á enga framvindu
+  (`If-None-Match: *`) skrifar ekki yfir fyrstu vistun annars flipa.
+  Án grunns tekur aðeins teljari (XP, fjöldi svara) það hærra af tvennu; lækkað dagsmarkmið eða lækkað þrep
+  helst lækkað.
 - **Endurstilling umsjónarmanns stendur.** Útgáfunúmer framvindunnar heldur áfram eftir endurstillingu, og
-  vistun opinnar síðu eða afrit í tæki sem byggir á eldri útgáfu er hafnað; framvindan kemur ekki aftur.
+  vistun opinnar síðu eða afrit í tæki sem byggir á útgáfu frá því fyrir endurstillingu er hafnað, líka eftir
+  að ný framvinda hefur verið vistuð; framvindan kemur ekki aftur. Endurstillingin geymir ekki lista yfir
+  vistanir nemandans.
   `keepalive` er aðeins notað undir 48 KB í bætum (íslenskur stafur er tvö bæti).
 - **Það sem er ekki rof er ekki reynt aftur og aftur.** Útrunnin innskráning fer á innskráningarsíðuna á
   öruggu augnabliki (afritið bíður og sameinast eftir innskráningu); aðgangur sem er horfinn tekur afritið

@@ -256,11 +256,15 @@ export function createStore(root) {
      * (`writeAt`) — and does not merge its own answers in a second time.
      *
      * After a reset (`deleteState`) the revisions go on counting, and a write
-     * based on any revision is refused with `reset`: it was counted from
-     * progress that is gone. A write with no `expectRev` starts afresh.
+     * based on a revision from before the reset is refused with `reset` — also
+     * once a fresh start has been written over the reset record: it was
+     * counted from progress that is gone, and merging it into the fresh start
+     * would bring that progress back. A write with no `expectRev` starts
+     * afresh; with `fresh` (If-None-Match: *, a page's first write) only if no
+     * state is stored, so two first writes cannot overwrite each other.
      * @returns {{ok:true, rev:number} | {ok:false, rev:number, state:object|null, reset?:number}}
      */
-    async putState(id, value, { expectRev = null, writeId = null } = {}) {
+    async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
       return serial(async () => {
         const m = await loadStates();
@@ -268,10 +272,12 @@ export function createStore(root) {
         const tomb = cur ? null : resets.get(String(id)) || null;
         const was = cur || tomb;
         const curRev = was ? was.rev : 0;
-        if (expectRev != null && tomb)
-          return { ok: false, rev: curRev, state: null, reset: tomb.reset };
+        const reset = was && typeof was.reset === "number" ? was.reset : null;
+        if (expectRev != null && (tomb || (reset != null && Number(expectRev) < reset)))
+          return { ok: false, rev: curRev, state: null, reset };
         if (expectRev != null && cur && Number(expectRev) !== curRev)
           return { ok: false, rev: curRev, state: cur.state };
+        if (fresh && cur) return { ok: false, rev: curRev, state: cur.state };
         const now = Date.now();
         const rec = { rev: curRev + 1, at: new Date(now).toISOString(), state: value,
           ...(was && typeof was.reset === "number" ? { reset: was.reset } : {}),
@@ -298,8 +304,9 @@ export function createStore(root) {
         const cur = m.get(String(id)) || resets.get(String(id)) || null;
         m.delete(String(id)); resets.delete(String(id));
         if (reset && cur) {
-          const rec = { rev: cur.rev + 1, at: new Date().toISOString(), state: null, reset: cur.rev + 1,
-            w: keepWrites(cur.w || [], Date.now()) };
+          /* No write list: the times of a child's writes are activity
+             history, and a reset leaves nothing about the pupil. */
+          const rec = { rev: cur.rev + 1, at: new Date().toISOString(), state: null, reset: cur.rev + 1, w: [] };
           await writeJSON(statePath(id), rec);
           resets.set(String(id), deepFreeze(clone(rec)));
         } else await fs.rm(statePath(id), { force: true });

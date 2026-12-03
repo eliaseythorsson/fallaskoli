@@ -70,6 +70,13 @@ What it does **not** do, and you should know:
   (`src/js/storage/unsaved.js`). On a computer several pupils share, a pupil
   who logs out while the server is away leaves it there for their own next
   login; nobody else's login reads it.
+- **The server keeps a list of state writes for 30 days (#157).** With each
+  pupil's progress it stores, for every save of the last 30 days (at most
+  1,000), the revision number, the page's random id for that save and the time
+  (`w` in `server/store.mjs`). It exists so that a save whose answer was lost is
+  not counted twice; the times are activity history, so the list is pruned on
+  every write, removed with the progress by an administrator's reset, and
+  erased with the account.
 
 ---
 
