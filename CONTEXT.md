@@ -10,6 +10,7 @@ being singled out.
 **Pupil** (nemandi):
 A child who practises. Never shown a label about why a question was chosen for them.
 _Avoid_: student, user, learner
+_Exception_: the server's role id for a pupil's account is `"learner"` (`server/`, saved accounts). It is a stored value, so it keeps its name.
 
 **Administrator**:
 The person who runs the website and sets each pupil's ceiling, including whether server-graded questions are on.
