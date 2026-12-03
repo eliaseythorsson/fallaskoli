@@ -27,6 +27,7 @@
 import { createHash } from "node:crypto";
 import { substitutable, slotFrame, acceptsNoun, repeatsNoun, fillFrame } from "../../src/js/tasks/frames.js";
 import { markGloss, API_VERSION } from "./lib.mjs";
+import { pctIs } from "../lib.mjs";
 
 export { API_VERSION };
 export const SECOND_MODEL = "claude-fable-5-2";
@@ -471,11 +472,10 @@ export function decide(checked, queue) {
   return { problems, sample, redo, disagreements, read, unread: redo ? [] : unread };
 }
 
-const pct = (x) => `${(Math.round(x * 1000) / 10).toString().replace(".", ",")}%`;
 
 /** What decide() found, in the owner's language, for the terminal and batch.json. */
 export function verdictSummary(d) {
-  const L = [`úrtak: ${d.sample.n} pör lesin, nei: ${d.sample.wrong} (${pct(d.sample.rate)}; mörkin eru ${pct(REDO_THRESHOLD)})`,
+  const L = [`úrtak: ${d.sample.n} pör lesin, nei: ${d.sample.wrong} (${pctIs(d.sample.rate)}; mörkin eru ${pctIs(REDO_THRESHOLD)})`,
     `ósammála: ${d.disagreements.n} pör lesin, já: ${d.disagreements.yes}`];
   L.push(d.redo
     ? "KEYRSLAN ER MERKT TIL ENDURGERÐAR: of margar villur í úrtakinu. Pörin sem enginn las fara ekki inn."

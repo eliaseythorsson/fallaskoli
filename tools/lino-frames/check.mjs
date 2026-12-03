@@ -31,6 +31,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readTsv } from "./lib.mjs";
 import * as C from "./check-lib.mjs";
+import { sleep } from "../lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -53,7 +54,6 @@ function args(argv) {
   return o;
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** POST to the Messages API, with retries on overload and rate limits (as run.mjs). */
 async function post(body, key) {

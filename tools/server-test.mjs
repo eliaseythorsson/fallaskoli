@@ -20,6 +20,7 @@ import http from "node:http";
 import { createApp } from "../server/server.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
 import { fakePlug } from "../server/reader-fake.mjs";
+import { sleep } from "./lib.mjs";
 /* Requests the server was still handling when a test took it down and
    waited for them (`app.settle`, #215): shown, not counted as a problem. */
 const inHand = (left) => { if (left.length) console.log("  (still in hand at cleanup: " + left.join(", ") + ")"); };
@@ -137,7 +138,7 @@ async function openTab(page, view) {
 async function closeWindows(page) {
   for (let k = 0; k < 15 && await page.$(".scrim .modal button"); k++) {
     await page.evaluate(() => document.querySelector(".scrim .modal button")?.click());
-    await new Promise((r) => setTimeout(r, 250));
+    await sleep(250);
   }
 }
 
@@ -168,7 +169,7 @@ async function closeWindows(page) {
     "the wrong user is logged in");
 
   await page.evaluate(() => { window.FALLASKOLI.S.xp = 777; return window.FALLASKOLI.save(true); });
-  await new Promise((r) => setTimeout(r, 400));
+  await sleep(400);
   const stored = await app.store.state(child.id);
   ok(stored && stored.xp === 777, "the progress did not reach the server");
 
@@ -241,7 +242,7 @@ async function closeWindows(page) {
   const { ctx, page } = await fresh();
   await login(page, "barn");
   await openTab(page, "settings");
-  await new Promise((r) => setTimeout(r, 500));
+  await sleep(500);
   ok(await page.$eval("#admin", (e) => e.innerText.trim().length) === 0,
     "a child can see the admin page");
   const direct = await page.evaluate(async (b) => {
@@ -256,7 +257,7 @@ async function closeWindows(page) {
 {
   const { ctx, page } = await fresh();
   await login(page, "barn");
-  await new Promise((r) => setTimeout(r, 600));
+  await sleep(600);
   ok(await page.evaluate(() => window.FALLASKOLI.badgeStats) === null,
     "rarity was computed even though there are too few users");
   await ctx.close();
@@ -309,7 +310,7 @@ async function closeWindows(page) {
   await page.waitForFunction(
     () => document.querySelector('[data-metric="xp"]')?.getAttribute("aria-pressed") === "true",
     { timeout: 8000 });
-  await new Promise((r) => setTimeout(r, 400));
+  await sleep(400);
 
   const byXp = await page.$$eval("#board table.board tr td:nth-child(2)",
     (tds) => tds.map((t) => t.innerText.trim().split("\n")[0]));
@@ -323,7 +324,7 @@ async function closeWindows(page) {
   await page.waitForFunction(
     () => document.querySelector('[data-metric="words"]')?.getAttribute("aria-pressed") === "true",
     { timeout: 8000 });
-  await new Promise((r) => setTimeout(r, 400));
+  await sleep(400);
   const byWords = await page.$$eval("#board table.board tr td:nth-child(2)",
     (tds) => tds.map((t) => t.innerText.trim().split("\n")[0]));
   ok(byWords[0].includes("stigb"),
@@ -403,7 +404,7 @@ async function closeWindows(page) {
   await page.waitForFunction(
     () => document.querySelector('[data-metric="week"]')?.getAttribute("aria-pressed") === "true",
     { timeout: 10000 });
-  await new Promise((r) => setTimeout(r, 500));
+  await sleep(500);
 
   const seen = await page.evaluate(() => {
     const names = [...document.querySelectorAll("#board table.board tr td:nth-child(2) .who")]
@@ -461,7 +462,7 @@ async function closeWindows(page) {
   ok(cmp.length === 3 && cmp[2].n === 1, "the shared badge (run5) is not in the third column");
 
   /* The server holds the badge too — it was saved, not just drawn. */
-  await new Promise((r) => setTimeout(r, 1200));
+  await sleep(1200);
   const saved = await app.store.state(ceci.id);
   ok(saved.badges && saved.badges.soc_overtake, "Framúrakstur did not reach the server");
   await ctx.close();
@@ -481,7 +482,7 @@ async function closeWindows(page) {
   await login(page, "barn");
   await openTab(page, "progress");
   await page.evaluate(() => document.querySelector('[data-bview="group"]')?.click());
-  await new Promise((r) => setTimeout(r, 400));
+  await sleep(400);
 
   const before = await page.evaluate(() => ({
     stats: window.FALLASKOLI.badgeStats,
@@ -509,7 +510,7 @@ async function closeWindows(page) {
   await page.waitForFunction("window.FALLASKOLI.badgeStats !== null", { timeout: 15000 });
   await openTab(page, "progress");
   await page.evaluate(() => document.querySelector('[data-bview="group"]')?.click());
-  await new Promise((r) => setTimeout(r, 400));
+  await sleep(400);
 
   const after = await page.evaluate(() => {
     const chips = [...document.querySelectorAll("#badgegrid .rar")];
@@ -579,7 +580,7 @@ async function closeWindows(page) {
   await page.type("#rg-pass", "langtlykilord-1");
   await page.click("#rg-under");
   await page.click("#rg-go");
-  await new Promise((r) => setTimeout(r, 300));
+  await sleep(300);
   ok((await app.store.users()).every((u) => u.username !== "bodsbarn"),
     "an account under sixteen was created with no guardian named");
   await page.type("#rg-gname", "Foreldri Foreldrisson");
@@ -626,7 +627,7 @@ async function closeWindows(page) {
   }, xp);
   await answer(A.page, 40);
   await answer(B.page, 25);          // B still holds the state from before A's answer
-  await new Promise((r) => setTimeout(r, 1200));
+  await sleep(1200);
   const held = await app.store.state(twin.id);
   ok(held.xp === 65, `two devices answered for 40 and 25 XP and the server holds ${held.xp}, not 65`);
   ok(held.totalAnswers === 2, `the server counts ${held.totalAnswers} answers, not 2`);
@@ -732,7 +733,7 @@ async function closeWindows(page) {
       }
       if (app.duelRun) app.next();
     }
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, 1500));   // in the page: tools/lib.mjs is not there
     return { started: true, sig, n, types, strip, typed, left: !!app.duelRun,
       sent: app.duelSent && { c: app.duelSent.c, n: app.duelSent.n, error: app.duelSent.error || null } };
   }, answers, right);
@@ -778,7 +779,7 @@ async function closeWindows(page) {
   ok(/Þú fékkst 1 rétt svar í forgjöf \(5 \+ 1 = 6\)/.test(rb.bar), "B is not shown the sum with the handicap: " + rb.bar);
 
   await A.page.evaluate(() => window.FALLASKOLI.save(true));
-  await new Promise((r) => setTimeout(r, 600));
+  await sleep(600);
   await openTab(A.page, "class");
   /* The window announcing the duel badges may lie over the tabs, so the view
      is opened by the call the tab makes. */
@@ -790,7 +791,7 @@ async function closeWindows(page) {
   await A.page.evaluate(() => document.querySelector('[data-metric="duels"]').click());
   await A.page.waitForFunction(() => document.querySelector('[data-metric="duels"]')?.getAttribute("aria-pressed") === "true",
     { timeout: 8000 });
-  await new Promise((r) => setTimeout(r, 500));
+  await sleep(500);
   const board = await A.page.$eval("#board", (el) => el.innerText);
   ok(/⚔️ 1/.test(board), "the board does not show the duel won");
   await A.ctx.close(); await B.ctx.close();
@@ -899,13 +900,13 @@ async function closeWindows(page) {
   /* A first session wins badges, and their windows cover the tabs: close them. */
   for (let k = 0; k < 10 && await P.page.$(".scrim .modal button"); k++) {
     await P.page.evaluate(() => document.querySelector(".scrim .modal button")?.click());
-    await new Promise((r) => setTimeout(r, 250));
+    await sleep(250);
   }
   ok(res && res.done && res.i === 5 && res.c === 4, "the result on the server is " + JSON.stringify(res));
 
   /* The pupil sees nothing of the teacher's part, and the routes refuse. */
   await openTab(P.page, "class");
-  await new Promise((r) => setTimeout(r, 500));
+  await sleep(500);
   ok(await P.page.$eval("#teacher", (e) => e.innerText.trim().length) === 0, "a pupil can see the teacher's part");
   const refused = await P.page.evaluate(() => Promise.all(["/teacher/patterns", "/teacher/assignments",
     "/teacher/patterns.csv"].map((p) => fetch(p).then((r) => r.status))));
@@ -1139,7 +1140,7 @@ async function closeWindows(page) {
   for (let t = 0; t < 100; t++) {
     graded = (await app.store.teamDuels()).find((d) => d.id === td.id).res || {};
     if (graded[lifaId]) break;
-    await new Promise((r) => setTimeout(r, 100));
+    await sleep(100);
   }
   ok(graded[lifaId] && graded[lifaId].c === 10 && graded[lifaId].n === 10,
     "the server did not grade the team duel as played: " + JSON.stringify(graded));
@@ -1209,7 +1210,7 @@ async function closeWindows(page) {
   for (let k = 0; k < 40; k++) {
     counts = (await app.store.calibration()).counts;
     if (Object.keys(counts.types).length) break;
-    await new Promise((r) => setTimeout(r, 150));
+    await sleep(150);
   }
   const fills = Object.entries(counts.types).filter(([key]) => key.startsWith("fill|"));
   const total = fills.reduce((n, [, v]) => n + v[1], 0), right = fills.reduce((n, [, v]) => n + v[0], 0);
@@ -1406,7 +1407,7 @@ async function closeWindows(page) {
      none of it may end up in the cache. */
   await S.page.evaluate(() => { window.FALLASKOLI.S.xp = 321; return window.FALLASKOLI.save(true); });
   await S.page.evaluate(() => fetch("/auth/me").then((r) => r.json()));
-  await new Promise((r) => setTimeout(r, 800));
+  await sleep(800);
   const onServer = (await papp.store.users()).find((u) => u.username === "heima");
   ok((await papp.store.state(onServer.id))?.xp === 321, "the progress did not reach the server");
   const after = await cached(S.page);
@@ -1438,7 +1439,7 @@ async function closeWindows(page) {
   const heimaId = onServer.id;
   const serverXp = async () => (await papp.store.state(heimaId))?.xp;
   const waitServerXp = async (want, ms) => {
-    for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 500)))
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(500))
       if (await serverXp() === want) return true;
     return false;
   };
@@ -1446,7 +1447,7 @@ async function closeWindows(page) {
   await down();
   await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 7; return A.save(true); });
   await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 5; A.save(); });
-  await new Promise((r) => setTimeout(r, 6000));
+  await sleep(6000);
   ok(!(await S.page.$("#savebar")), "a short outage showed the pupil something");
   ok(await S.page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("fallaskoli.unsaved."))),
     "during the outage the unsaved answers were not kept on the device");
@@ -1478,7 +1479,7 @@ async function closeWindows(page) {
   const isNew = () => S.page.evaluate(() => [...document.childNodes].some((n) => n.nodeType === 8 && /ny-utgafa/.test(n.data)));
   await S.page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
   await S.page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !!r.waiting), { timeout: 60000 });
-  await new Promise((r) => setTimeout(r, 6000));
+  await sleep(6000);
   ok(!(await isNew()) && await S.page.evaluate(() => !!window.FALLASKOLI.cur),
     "the new version was taken in the middle of a question");
   ok(!(await S.page.$("#update-go")), "the button was shown although a safe moment will come");
@@ -1498,7 +1499,7 @@ async function closeWindows(page) {
   const newerState = { ...(await papp.store.state(heimaId)), v: STATE_VERSION + 1, fromTheFuture: { keep: 1 } };
   await papp.store.putState(heimaId, newerState);
   await S.page.evaluate(() => { const A = window.FALLASKOLI; A.S.xp += 3; return A.save(true); });
-  await new Promise((r) => setTimeout(r, 1500));
+  await sleep(1500);
   const after426 = await papp.store.state(heimaId);
   ok(after426.v === STATE_VERSION + 1 && after426.fromTheFuture?.keep === 1,
     "an older page wrote over a newer state: " + JSON.stringify({ v: after426.v, f: after426.fromTheFuture }));

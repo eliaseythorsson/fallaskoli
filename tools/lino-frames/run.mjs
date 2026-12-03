@@ -30,6 +30,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as L from "./lib.mjs";
+import { sleep } from "../lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const API = "https://api.anthropic.com/v1";
@@ -65,7 +66,6 @@ const readExclude = () => new Set(python("import sys,json; sys.path.insert(0,'pi
   + "json.dump(sorted(noun_classes.EXCLUDE), sys.stdout, ensure_ascii=False)"));
 
 const fileOf = (n) => `${n.o}.${n.c}.json`;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** POST to the Messages API, with retries on overload and rate limits. */
 async function post(endpoint, body, key) {

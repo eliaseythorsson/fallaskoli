@@ -66,6 +66,7 @@ import { cleanState } from "../server/guard.mjs";
 import { TASKS } from "../src/js/tasks/index.js";
 import { blankState } from "../src/js/core/state.js";
 import { VERSION } from "../lib/version.mjs";
+import { sleep } from "./lib.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -92,7 +93,6 @@ const BLANK = opt("states", "sim") === "blank";
 
 /* ---------- small things ---------- */
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* The script's own randomness only decides WHEN things happen; a fixed seed
    keeps two runs comparable. */
 let seed = 0x5eed;
@@ -138,7 +138,8 @@ function usageOf(pid) {
   }
 }
 
-const pct = (xs, p) => {
+/* The p-th percentile of xs (nearest rank). */
+const percentile = (xs, p) => {
   if (!xs.length) return NaN;
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))];
@@ -425,8 +426,8 @@ async function scenario(N, states) {
   /* The figures. */
   const steady = (k) => k.ms.filter((_, i) => k.at[i] > clock.arrived);
   const rows = Object.entries(stats).filter(([k]) => !k.startsWith("_")).map(([kind, k]) => ({
-    kind, n: k.ms.length, p50: pct(k.ms, 50), p95: pct(k.ms, 95), p99: pct(k.ms, 99),
-    max: Math.max(...k.ms), steadyN: steady(k).length, steadyP95: pct(steady(k), 95),
+    kind, n: k.ms.length, p50: percentile(k.ms, 50), p95: percentile(k.ms, 95), p99: percentile(k.ms, 99),
+    max: Math.max(...k.ms), steadyN: steady(k).length, steadyP95: percentile(steady(k), 95),
     errors: k.errors, expected: k.expected, codes: k.codes,
   }));
   const all = Object.entries(stats).filter(([k]) => !k.startsWith("_") && k !== "page load (all 11)" && k !== "login" && k !== "teacher: set");

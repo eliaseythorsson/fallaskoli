@@ -116,6 +116,9 @@ What the build does, in order:
    (pipeline/vocab_filter.py `SUBTITLE_REGISTER`, and ÍNO's *niðrandi*/*gróft*) ×0.1.
    It lists the LÍNO-2 lemmas BÍN does not have. Until `sources/lino2.csv` is added the
    build warns and goes on as if the list were empty (the data is then what it was before).
+   Before any of it is read, every file in `sources/` — the frequency list, ÍNO
+   (`sources/islensk_nutimamalsordabok_2026-02.xml`, whose register labels this step reads)
+   and LÍNO-2 — is checked against the checksum beside it (`<name>.sha256`).
 2. `pipeline/build_lexicon.py` — every attested lemma's paradigm out of BÍN → `data/lexicon.json`
    (and, by `pipeline/irregularity.py`, how irregular each paradigm is, `irr` 1–5, and
    how hard each cell is, `cellh` — the second axis of difficulty)
@@ -146,6 +149,32 @@ What the build does, in order:
    page (`dist/review.html`, see docs/CONTENT.md), then `tools/browser-test.mjs`,
    `tools/tour-test.mjs` (the guided first run) and `tools/server-test.mjs`
    drive it in a real Chromium.
+
+**Why `data/` holds both the bundle and what it is made of.** The app imports
+one generated file, `data/data_bundle.js` (with `data/exercises.js` and
+`data/licenses.js`). It is committed so that everything after stage 4 —
+`npm test`, `npm run typecheck`, `node tools/build.mjs`, CI's unit tests, a
+release — needs Node and nothing else: no Python, no BÍN, no Greynir, whose
+wheels exist only for x86_64 Linux and macOS. The stages it is built from,
+`data/freq_lemmas.json`, `data/lexicon.json` and `data/sentences.json`, are
+committed as well, for two reasons:
+
+- **Where a change happened.** `tools/manifest.mjs` hashes each of the five
+  files on its own and fingerprints every sentence's analysis out of
+  `data/sentences.json`, and CI's `reproducible.yml` rebuilds them all and
+  names each file that differs from the committed one. With only the bundle
+  committed, every difference — a parse, a paradigm, a frequency rank — would
+  be one changed 5 MB file; with its stages committed, it is the stage that
+  made it, and for a parse the sentence and its tokens.
+- **Their readers.** `pipeline/build_bundle.py` and `pipeline/build_exercises.py`
+  read them, so the last two steps run again without parsing again, and tools
+  and tests read them directly: `tools/ino.mjs` joins ÍNO to `data/lexicon.json`,
+  `tools/coverage.mjs`, `tools/lino-frames/`, `tools/greynir-corpus.mjs` and the
+  frame and definition tests read the lexicon or the sentences.
+
+They are generated all the same: never edit one, and never resolve a merge
+conflict in one by hand — take main's version and run `./scripts/build.sh`
+again (`CLAUDE.md`).
 
 `node tools/pack.mjs` writes `dist/fallaskoli-v<version>-src.zip` with everything
 the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the

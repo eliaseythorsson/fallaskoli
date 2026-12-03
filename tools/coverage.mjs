@@ -10,6 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pct } from "../src/js/core/html.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const p = (...x) => path.join(root, ...x);
@@ -173,7 +174,8 @@ if (process.argv.includes("--json")) {
   await writeFile(p("data/coverage.json"), JSON.stringify(r, null, 1) + "\n", "utf8");
 }
 
-const pct = (a, b) => (b ? ((100 * a) / b).toFixed(0) + "%" : "—");
+/* `a` of `b` as a whole percentage, or a dash when there is no `b`. */
+const share = (a, b) => (b ? pct(a, b) + "%" : "—");
 console.log("\nsentences per difficulty level (goal 40):");
 Object.entries(r.levels).forEach(([l, n]) =>
   console.log(`   ${l}: ${String(n).padStart(3)}  ${n >= 40 ? "✓" : (40 - n) + " short"}`));
@@ -184,7 +186,7 @@ console.log("\n" + "word class".padEnd(14) + "tokens".padStart(6) + "possib.".pa
 for (const [fl, c] of Object.entries(r.classes)) {
   const per = Object.entries(c.twicePerLevel).map(([, v]) => String(v).padStart(3)).join("");
   console.log(fl.padEnd(14) + String(c.tokens).padStart(6) + String(c.possible).padStart(8) +
-    pct(c.seen, c.possible).padStart(7) + pct(c.twiceAnywhere, c.possible).padStart(9) +
+    share(c.seen, c.possible).padStart(7) + share(c.twiceAnywhere, c.possible).padStart(9) +
     "   " + per);
 }
 /* The v5.5 goal: >=1 sentence per cell. This is the figure that matters
@@ -196,13 +198,13 @@ console.log("word class".padEnd(14) + "cells".padStart(8) + "filled".padStart(9)
   "  of those REACHABLE".padStart(28));
 for (const [fl, c] of Object.entries(r.classes)) {
   console.log(fl.padEnd(14) + String(c.cells).padStart(8) + String(c.filled).padStart(9) +
-    `   ${c.filled}/${c.reachableCells} ${pct(c.filled, c.reachableCells)}`.padStart(28) +
+    `   ${c.filled}/${c.reachableCells} ${share(c.filled, c.reachableCells)}`.padStart(28) +
     (c.reachable < c.possible
       ? `   (${c.possible - c.reachable} marks never appear)` : ""));
 }
 console.log("TOTAL".padEnd(14) + String(sum("cells")).padStart(8) +
   String(sum("filled")).padStart(9) +
-  `   ${sum("filled")}/${sum("reachableCells")} ${pct(sum("filled"), sum("reachableCells"))}`.padStart(28));
+  `   ${sum("filled")}/${sum("reachableCells")} ${share(sum("filled"), sum("reachableCells"))}`.padStart(28));
 
 console.log(`
 "possib." = combinations any word in the BÍN corpus actually has.

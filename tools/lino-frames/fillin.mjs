@@ -37,6 +37,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as F from "./fillin-lib.mjs";
+import { sleep } from "../lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -81,7 +82,6 @@ function parse(items) {
   return JSON.parse(r.stdout);
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** POST to the Messages API, with retries on overload and rate limits (as run.mjs). */
 async function post(endpoint, body, key) {

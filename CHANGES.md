@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Smásamræmi: gátsumma ÍNO, hvers vegna `data/` geymir bæði og eitt `esc`/`sleep`/`pct` í `tools/` (#234)
+- **ÍNO fær gátsummu** eins og hinar heimildirnar: `sources/islensk_nutimamalsordabok_2026-02.sha256`,
+  og `scripts/build.sh` athugar hana á undan gögnunum. Próf (`tests/build/reproducible.test.js`)
+  fellur ef skrá í `sources/` er án gátsummu, ef summan passar ekki eða ef smíðin athugar hana ekki.
+  Gögnin og manifestið eru óbreytt.
+- `docs/BUILDING.md` segir hvers vegna bæði `data/data_bundle.js` og skrárnar sem hann er gerður úr
+  (`lexicon.json`, `sentences.json`, `freq_lemmas.json`) eru í git.
+- **Tólin í `tools/` nota eitt `esc` og eitt `pct`** úr `src/js/core/html.js` og eitt `sleep` úr nýrri
+  `tools/lib.mjs`, í stað afritanna. Skriftan inni í yfirlestrarsíðunni (`dist/review.html`) fær
+  töfluna sína frá sama `esc` og breytir því nú líka gæsalöppum (hún gerði það ekki, en ein köllun
+  skrifar í eigind); skáletrið við gæsalappir helst eins. `pct` í `tools/load-test.mjs` reiknaði hundraðsmark (e. percentile)
+  og heitir nú `percentile`.
+- `docs/SERVER.md` (1.5) segir hvaða línur þjónninn skrifar fyrir þann sem ræsti hann (á íslensku)
+  og hverjar eru atburðaskráin (JSON, fyrir `fly logs`).
+
 ### Þjónninn: skriftarregla eftir tætigildi, `Origin: null` hafnað, viðvörun um slökkta öryggisrofa (#232)
 - **Content-Security-Policy forritsins leyfir ekki lengur hvaða innfellda skrift sem er**
   (`'unsafe-inline'` er farið úr `script-src`). Í staðinn er SHA-256-tætigildi skriftarinnar í
