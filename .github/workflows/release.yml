@@ -33,7 +33,7 @@ jobs:
           exit 1
       - run: node tools/build.mjs
       - run: node tools/pack.mjs
-      # Item 54: the program as a folder for a web host (index.html, the
+      # The program as a folder for a web host (index.html, the
       # manifest, the icons, the service worker), zipped beside the HTML.
       - name: The web folder
         run: |

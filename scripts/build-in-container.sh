@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fallaskóli — ./scripts/build.sh inside the build container (item 80, docker/build.Dockerfile).
+# Fallaskóli — ./scripts/build.sh inside the build container (docker/build.Dockerfile).
 #
 # The same build as ./scripts/build.sh, but with Python, Node, the grammar libraries
 # and the processor type pinned, so the data comes out byte for byte the same

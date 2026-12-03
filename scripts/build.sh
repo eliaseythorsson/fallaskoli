@@ -74,7 +74,7 @@ echo "── 3. data ───────────────────�
 # The parse guard and the content reader first, on their own (standard library
 # only, a second): a mistake there should not wait for Greynir (issue #181).
 "$PY" -m unittest discover -s pipeline/tests -q
-# The Python modules are in pipeline/ (item 79); each finds data/, content/ and
+# The Python modules are in pipeline/; each finds data/, content/ and
 # sources/ from its own place, so the working folder does not matter (#181).
 "$PY" pipeline/build_freq.py        # repair encoding, rank lemmas   -> data/freq_lemmas.json
 "$PY" pipeline/build_lexicon.py     # paradigms out of BÍN           -> data/lexicon.json
@@ -101,7 +101,7 @@ set +e; node tools/browser-test.mjs; RC=$?; set -e
 if [ "$RC" = "2" ]; then echo "  (skipped: no Chromium — set CHROME_PATH)"
 elif [ "$RC" != "0" ]; then echo "  THE BROWSER TEST FAILED (code $RC)."; exit "$RC"; fi
 
-# The guided first run (item 84) has a test of its own: the browser test
+# The guided first run has a test of its own: the browser test
 # above starts from a new pupil hundreds of times to check other things.
 set +e; node tools/tour-test.mjs; RC=$?; set -e
 if [ "$RC" = "2" ]; then echo "  (skipped: no Chromium — set CHROME_PATH)"
