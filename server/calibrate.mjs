@@ -1,5 +1,5 @@
-/* Calibration from real answers, and the sample of wrong answers
- * (critique items 17 and 38) — the server's part.
+/* Calibration from real answers, and the sample of wrong answers —
+ * the server's part.
  *
  * The arithmetic is in src/js/core/calibration.js and the classifier check in
  * src/js/core/classifiercheck.js; both explain themselves. This file holds
@@ -373,7 +373,7 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
       return json(res, 200, { ok: true, choice: want, collect: counted(after) });
     });
 
-    /* Item 38: the sample of wrong answers is the teacher's decision, per
+    /* The sample of wrong answers is the teacher's decision, per
        group, and off until they make it. Audited: it is the one switch on
        this server that lets something a child typed be kept. */
     on("GET", "/teacher/samples", async (req, res, { url }) => {

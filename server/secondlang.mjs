@@ -1,4 +1,4 @@
-/* The second-language mode, set by the teacher (v6.13, critique item 45).
+/* The second-language mode, set by the teacher.
  *
  * What the mode does is src/js/core/profile.js. A pupil can switch it on
  * themselves under Stillingar; these routes let the group's teacher switch

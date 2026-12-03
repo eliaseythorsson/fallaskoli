@@ -19,11 +19,11 @@
  *     back on the way in, so the quote check still finds it in the text.
  *   - THE ARRANGEMENT: no training, no retention. The API's commercial terms
  *     do not train on what is sent; zero data retention is an arrangement
- *     the owner makes with Anthropic for the organisation the key belongs to
+ *     whoever runs the server makes with Anthropic for the organisation the key belongs to
  *     (docs/PRIVACY.md §1h says how). Nothing in a request can ask for it.
  *     Claude Fable 5.2 is a model that needs 30-day retention and cannot be
  *     used under zero retention at all: it is a setting for comparing, not
- *     for pupils, unless the owner accepts that.
+ *     for pupils, unless whoever runs the server accepts that.
  *   - THE COST of every call, anonymously (`log`): the day, the model, the
  *     tokens and the price in dollars. No account, no group, no text.
  *   - THE MODEL: Opus 5.5 at low effort by default; Fable 5.2 as a setting
@@ -57,7 +57,7 @@ import { fault } from "./reader.mjs";
 export const API_URL = "https://api.anthropic.com/v1/messages";
 export const API_VERSION = "2026-10-21";
 
-/** The models the owner can choose, and their price in US dollars per
+/** The models the server can be set to use, and their price in US dollars per
     million tokens (input, output), for the cost log. */
 export const MODELS = Object.freeze({
   opus: { id: "claude-opus-5-5", in: 4, out: 20 },

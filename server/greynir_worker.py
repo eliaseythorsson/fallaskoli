@@ -1,4 +1,4 @@
-"""GreynirCorrect for the server's writing check (v6.13, critique item 46).
+"""GreynirCorrect for the server's writing check.
 
 A long-lived worker that server/reader-greynir.mjs starts on demand and talks to over
 stdin/stdout, one JSON object per line:

@@ -1,4 +1,4 @@
-/* The pupil's own sentences, read over by GreynirCorrect (v6.13, item 46).
+/* The pupil's own sentences, read over by GreynirCorrect.
  *
  * What the task is, its limits and topics: src/js/core/writing.js. This file
  * is the server's half — who may have a text checked, the checker itself and

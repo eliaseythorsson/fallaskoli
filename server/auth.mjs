@@ -1,7 +1,7 @@
 // @ts-check
 /* Authentication: passwords, sessions and Google.
  *
- * The rules the owner set, which everything here serves:
+ * The rules everything here serves:
  *   - logging in with a username and password **or** with Google,
  *   - passwords stored safely,
  *   - **one** administrator account that admits, excludes and sees everyone,

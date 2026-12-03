@@ -2,7 +2,7 @@
  *
  * `server/data` holds every child's progress and every password hash. A copy
  * of that folder on a laptop or in an email is the same thing, unprotected.
- * So a backup made here is ONE file, encrypted with a passphrase the owner
+ * So a backup made here is ONE file, encrypted with a passphrase the administrator
  * chooses: AES-256-GCM, the key stretched from the passphrase with scrypt.
  * Without the passphrase the file is noise — and there is no way to recover a
  * forgotten one, which is the point.

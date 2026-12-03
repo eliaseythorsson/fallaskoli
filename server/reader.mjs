@@ -65,7 +65,7 @@
  *   server/reader-greynir.mjs   GreynirCorrect, the long-lived Python worker
  *   server/reader-fake.mjs      prepared findings, for tests
  *
- * ---- deliberately small (owner's decision 4, #47) ---------------------------------
+ * ---- deliberately small (#47) -----------------------------------------------------
  * No framework for many providers, no registry, no settings nobody asked for.
  * Few pupils will ever have Claude reading their text, so this must stay easy
  * to read and easy to delete: removing a plug is removing its one file (and

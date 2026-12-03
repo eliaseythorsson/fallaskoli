@@ -22,16 +22,16 @@
  * sixteen or older and answers for themselves) or `--forsja="..."` (the
  * parent or guardian who agreed). See docs/PRIVACY.md.
  *
- * The subcommands and the printed output stay in Icelandic: this is a tool the
- * owner runs, not developer documentation.
+ * The subcommands and the printed output stay in Icelandic: this is a tool for
+ * whoever runs the server, not developer documentation.
  *
  * `nyr` and `lykilord` GENERATE the password and print it once. That is
  * deliberate: a password somebody picks in a hurry for a child ends up being
  * "1234", and a password printed once gets written down and kept.
  *
  * One exception, for one case: `--lesa-lykilord` with `nyr … --umsjon`. The
- * GitHub workflow "Set up website (once)" creates the owner's administrator
- * account with the password the owner chose and keeps as the GitHub secret
+ * GitHub workflow "Set up website (once)" creates the first administrator
+ * account with a password chosen beforehand and kept as the GitHub secret
  * ADMIN_PASSWORD — because whatever that workflow prints lands in a public
  * log. The password comes on standard input (the first line), never as an
  * argument a process list or a log could show, must pass `passwordProblem`,

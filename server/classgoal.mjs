@@ -1,4 +1,4 @@
-/* The class goal on the server (v6.13, critique item 59).
+/* The class goal on the server.
  *
  * What the goal is, how progress is counted and why only totals are shown:
  * src/js/core/classgoal.js. This file is who may set it, where it is kept,

@@ -8,9 +8,9 @@
  * FOUR RULES THAT MUST NOT BREAK, and why they are here rather than in a
  * document nobody reads:
  *
- * 1. **No third-party packages.** Only what ships with Node. The owner does not
- *    write code; every package is one more thing that can break, demand an
- *    upgrade or disappear. `npm install` is not part of running this server.
+ * 1. **No third-party packages.** Only what ships with Node, so that nothing
+ *    breaks, demands an upgrade or disappears under whoever runs the server:
+ *    every package is one more thing that can. `npm install` is not part of running this server.
  *
  * 2. **Ranking and rarity are computed with the SAME code the browser uses.**
  *    `rank`, `scorecard` and `aggregate` are imported straight out of
@@ -76,7 +76,7 @@ import { TASKS } from "../src/js/tasks/registry.js";
 import { DUEL, validTopic, validSize, duelSkills, duelLevel, topicLevel, dataPrint, sideOf, duelStatus,
          openCount, prune as pruneDuels, viewFor, duelTasks, gradeDuel, signature, ANSWER_LIMITS }
   from "../src/js/core/duel.js";
-/* Grading a duel (v6.13): the same builders and the same judge as the browser. */
+/* Grading a duel: the same builders and the same judge as the browser. */
 import { judge } from "../src/js/core/answer.js";
 import { nextTask, buildTask, makeView, applyEffects } from "../src/js/tasks/index.js";
 /* #37: Claude reads an explanation in the pupil's own words, when the key is set. */
@@ -266,7 +266,7 @@ export function createApp({
     provider: u.google ? "google" : "password",
     group: groupOf(u), share: shareOf(u),
     review: !!u.review,
-    /* Item 45: the teacher switched the second-language mode on (secondlang.mjs). */
+    /* The teacher switched the second-language mode on (secondlang.mjs). */
     secondLanguage: u.l2 === true,
   });
 
@@ -436,7 +436,7 @@ export function createApp({
       created = {
         id: newId(), username, name, role: "learner",
         /* With an invitation the door is already open; without one (only when
-           the owner has switched open registration on) the account waits. */
+           the administrator has switched open registration on) the account waits. */
         status: invite ? "active" : "pending",
         group, salt, hash, consent,
         created: new Date().toISOString(), lastSeen: dayOf(),
@@ -607,15 +607,15 @@ export function createApp({
         consent: u.consent || null,
         share: shareOf(u),
         hiddenFromBoardByAdmin: hidden.includes(u.id),
-        /* v6.13 (item 17): their own switch for the anonymous counting;
+        /* Their own switch for the anonymous counting;
            null when they never touched it. */
         countedInStatistics: typeof u.stats === "boolean" ? u.stats : null,
         heldForReview: u.review || null,
-        /* Item 45: the teacher switched the second-language mode on. */
+        /* The teacher switched the second-language mode on. */
         secondLanguageByTeacher: u.l2 === true,
       },
       curriculumCeiling: policies[u.id] || null,
-      /* Item 46: texts they wrote that their teacher keeps (none unless the
+      /* Texts they wrote that their teacher keeps (none unless the
          teacher switched keeping on). */
       keptTexts: (await store.writing()).filter((x) => x.user === u.id)
         .map(({ user, ...x }) => x),
@@ -625,12 +625,12 @@ export function createApp({
         .map(({ seed, keys, ...d }) => d),
       errorReports: (await store.reports()).filter((r) => r.by === u.id)
         .map(({ reviewedBy, ...r }) => r),
-      /* v6.13 (item 67): the team duels they are in — the team and their
+      /* The team duels they are in — the team and their
          own result; not the seeds, not anybody else's. */
       teamDuels: (await store.teamDuels()).filter((d) => teamOf(d, u.id))
         .map((d) => ({ id: d.id, kind: d.kind, team: d.names[teamOf(d, u.id)], target: d.target, n: d.n,
           created: d.created, deadline: d.deadline || null, result: (d.res || {})[u.id] || null })),
-      /* v6.13: the result of each assignment they have sent one for. */
+      /* The result of each assignment they have sent one for. */
       assignments: (await store.assignments()).filter((a) => a.res && a.res[u.id])
         .map((a) => ({ id: a.id, target: a.target, n: a.n, due: a.due, created: a.created,
           result: a.res[u.id] })),
@@ -650,7 +650,7 @@ export function createApp({
       consent: u.consent ? { by: u.consent.by, over16: !!u.consent.over16, at: u.consent.at } : null,
       retention: { inactiveMonths: privacy.inactiveMonths, backupDays: privacy.backupDays },
       canDelete: !(u.role === "admin"),
-      /* v6.13 (items 37, 65): who can see this learner's error patterns and
+      /* Who can see this learner's error patterns and
          assignment results — the guardians of their group, by nickname. The
          page says so in the pupil's own words. */
       teachers: u.role === "learner"
@@ -939,7 +939,7 @@ export function createApp({
   on("GET", "/leaderboard", async (req, res, { url }) => {
     const u = await needUser(req, res);
     if (!u) return;
-    /* Item 58: a board opens on "Framfarir", not on volume. */
+    /* A board opens on "Framfarir", not on volume. */
     const metric = url.searchParams.get("metric") || DEFAULT_METRIC;
     let list = await cards(u);
     if (metric === "minutes") list = list.filter((c) => c.minutes != null);
@@ -957,8 +957,8 @@ export function createApp({
    *
    * The share itself has never been stored on a badge and is not stored now: it
    * is added up from the states on every request, so a badge won last March is
-   * shown with today's number. That is the owner's *"even those already
-   * achieved by the users are updated"*, and it needed no schedule.
+   * shown with today's number. Badges already won are updated too, as they
+   * should be, and it needed no schedule.
    *
    * What the calendar month adds is a **record**. The first request in a new
    * month files what the picture looks like now, and every request gets the
@@ -1060,7 +1060,7 @@ export function createApp({
    * and no job has to run at midnight. The only limit is `DUEL.maxOpen`
    * open duels per person, which is what keeps the file small.
    *
-   * v6.13: THE SERVER GRADES. A browser gets its seeds when the pupil presses
+   * THE SERVER GRADES. A browser gets its seeds when the pupil presses
    * play (`/start`), builds its questions, and posts its ANSWERS; the server
    * builds the same questions from the same seeds and judges them with the
    * same code. What the browser says the score was is not asked for. What
@@ -1191,7 +1191,7 @@ export function createApp({
       if (d.res[side]) { problem = [409, "Þú hefur þegar skilað í þessu einvígi."]; return null; }
       duel = d;
       if (d.keys && d.started && d.started[side]) return null;      // nothing new to write
-      /* A duel made before v6.13 has no keys of its own yet. */
+      /* A duel made before duels had keys has none of its own yet. */
       d.keys ||= { a: newSeed(), b: newSeed() };
       (d.started ||= {})[side] ||= now;
       return list;
@@ -1220,7 +1220,7 @@ export function createApp({
     const answers = body?.answers;
     const sig = typeof body?.sig === "string" ? body.sig.slice(0, 40) : null;
     if (!Array.isArray(answers) || !sig) {
-      /* A browser still running the program from before v6.13 sends a score. */
+      /* A browser still running a program from before the server graded duels sends a score. */
       return json(res, 400, { error: "Ógild niðurstaða. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
     }
     const now = Date.now();
@@ -1260,10 +1260,9 @@ export function createApp({
     return json(res, 200, { ok: true, duel: viewFor(view, u.id, await duelNames(u), now) });
   });
 
-  /* --- the teacher: the class's patterns and assignments (v6.13) ----------
+  /* --- the teacher: the class's patterns and assignments ----------
    *
-   * Items 37 and 65 of the critique. Two things a teacher needs and the
-   * program did not have: the error patterns of the whole class on one
+   * Two things a teacher needs: the error patterns of the whole class on one
    * screen, and homework they can set and check.
    *
    * WHO: a guardian of the group (`canTeach`, the group's own adult — the
@@ -1344,7 +1343,7 @@ export function createApp({
     });
   });
 
-  /* Item 37: the class's error patterns. `columns` is the class's worst
+  /* The class's error patterns. `columns` is the class's worst
      first (core/classview.js `classColumns`); "Ógreint" rides in each
      pupil's `diag` under its own id and is drawn last. */
   on("GET", "/teacher/patterns", async (req, res, { url }) => {
@@ -1369,7 +1368,7 @@ export function createApp({
     res.end(buf);
   });
 
-  /* Item 83 (d): the skill map of ONE pupil, for their teacher — the same
+  /* The skill map of ONE pupil, for their teacher — the same
      map the pupil has under Framvinda, drawn by the same code from what
      `teacherMap` (core/skillmap.js) leaves in: per curriculum node the
      mastery mark and the counts it rests on, reviews due and waiting, the
@@ -1402,7 +1401,7 @@ export function createApp({
       hard: hardWords(S).map(({ lemma, word, why }) => ({ lemma, cls: word.slice(lemma.length + 1), why })) });
   });
 
-  /* Item 65: the assignments of a group, with who has done them, their
+  /* The assignments of a group, with who has done them, their
      scores, and the class's patterns on each one's material. */
   on("GET", "/teacher/assignments", async (req, res, { url }) => {
     const t = await needTeacher(req, res, url.searchParams.get("group"));
@@ -1519,14 +1518,14 @@ export function createApp({
     return json(res, 200, { ok: true, assignment: view });
   });
 
-  /* --- the class goal (v6.13, critique item 59) --------------------------
+  /* --- the class goal --------------------------
    * A weekly target the group reaches together, set by its teacher; one bar
    * of totals, one badge for everyone. Everything is in server/classgoal.mjs.
    * Routes: GET /classgoal, GET+POST+DELETE /teacher/classgoal. */
   createClassGoal({ store, groupOf, groupsNow, audit })
     .routes({ on, json, readBody, needUser, needTeacher });
 
-  /* --- a live class round (v6.13, critique item 64) -------------------------
+  /* --- a live class round -------------------------
    * Everything is in server/live.mjs — the rounds, the clock, the event
    * streams, the limits — so that this file only lends it the helpers that
    * decide who is logged in, who teaches whom, and who may be named in front
@@ -1541,7 +1540,7 @@ export function createApp({
   });
   live.routes({ on, json, readBody, needUser, needTeacher, securityHeaders });
 
-  /* --- team duels (v6.13, critique item 67) — server/teamduel.mjs ---------
+  /* --- team duels — server/teamduel.mjs ---------
    * A class split in two, or one class against another, on the duel's own
    * questions and grading. Routes: GET+POST /teacher/teamduels,
    * POST /teacher/teamduels/:id/accept, DELETE /teacher/teamduels/:id;
@@ -1552,12 +1551,12 @@ export function createApp({
   });
   teamDuels.routes({ on, json, readBody, needUser, needTeacher, securityHeaders });
 
-  /* --- the second-language mode, set by the teacher (item 45) -------------
+  /* --- the second-language mode, set by the teacher -------------
    * GET + POST /teacher/secondlanguage. Everything is in server/secondlang.mjs. */
   createSecondLanguage({ store, groupOf, audit })
     .routes({ on, json, readBody, needTeacher });
 
-  /* --- the pupil's own sentences, read over by GreynirCorrect (item 46) ----
+  /* --- the pupil's own sentences, read over by GreynirCorrect ----
    * Off by default, per group; the text is checked and forgotten unless the
    * teacher keeps texts. GET /writing, POST /writing/check, GET + POST
    * /teacher/writing. Everything — the Python worker, the limits, the
@@ -1567,9 +1566,9 @@ export function createApp({
 
   /* --- the curriculum ceiling ------------------------------------------
    *
-   * The owner: *"The admin and local admin decide what is possible, within what
-   * is allowed, the user can choose to enable and disable, i.e. he or she cannot
-   * enable things the local admin or admin has not enabled."*
+   * The rule: the administrator and the local administrator decide what is
+   * possible; within that, users switch things on and off for themselves, and
+   * cannot switch on what an administrator has not allowed.
    *
    * Two levels, one file (`policies.json`): `*` is the default for everybody,
    * and a user id overrides it for that child alone.
@@ -2014,7 +2013,7 @@ export function createApp({
       const rest = list.filter((a) => a.group !== id);
       return rest.length !== list.length ? rest : null;
     });
-    await writing.dropGroup(id);              // item 46: its kept texts
+    await writing.dropGroup(id);              // its kept texts
     await audit(me.id, "eyddi hópi");
     res.writeHead(204, securityHeaders(req)); res.end();
   });
@@ -2087,7 +2086,7 @@ export function createApp({
   });
 
   /* --- the data set: ONE button, ONCE ---
-     The owner's request, verbatim: one button to upload the data set once and
+     One button to upload the data set once and
      see whether it has been done — no API requests per word. Hence one PUT with
      the whole file and one GET with a status. */
 
@@ -2139,8 +2138,8 @@ export function createApp({
     return json(res, 200, status);
   });
 
-  /* --- calibration from real answers, and the answer sample (v6.13) ------
-   * Critique items 17 and 38. Everything is in server/calibrate.mjs — who is
+  /* --- calibration from real answers, and the answer sample ------
+   * Everything is in server/calibrate.mjs — who is
    * counted, the caps, the weekly run, the routes — so that this file only
    * lends it the helpers that decide who is logged in and who teaches whom.
    * Routes: GET /calibration, POST /calibration/answers, POST /account/stats,
@@ -2204,7 +2203,7 @@ export function createApp({
       for (const [k, v] of Object.entries(s)) if (v.exp < now.getTime()) { delete s[k]; hit = true; }
       return hit ? s : null;
     });
-    /* Item 46: kept texts past their days (server/writing.mjs pruneKept). */
+    /* Kept texts past their days (server/writing.mjs pruneKept). */
     await writing.prune(now.getTime());
     return { erased };
   }
@@ -2301,7 +2300,7 @@ export function createApp({
     });
   }
 
-  /* Item 54: the manifest, the icons and the service worker (lib/pwa.mjs),
+  /* The manifest, the icons and the service worker (lib/pwa.mjs),
      made from the program this server actually serves — the worker's stamp
      is that file's hash, so a new build is a new worker and the pupil is
      offered it. Remade when the file changes, as loadApp is. Nothing in them
@@ -2430,7 +2429,7 @@ export function createApp({
   const closeServer = server.close.bind(server);
   server.close = (cb) => { live.stop(); return closeServer(cb); };
 
-  /* Item 46: the GreynirCorrect worker goes with the server. "close" can come
+  /* The GreynirCorrect worker goes with the server. "close" can come
      before the requests in hand have finished, so on a signal
      server/shutdown.mjs takes this off and stops the worker itself, after
      `settle` (#220). */
