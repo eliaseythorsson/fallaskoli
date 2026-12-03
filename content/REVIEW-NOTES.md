@@ -515,3 +515,15 @@ yfirskriftin „Fyrsta spurningin“ eru líka nýjar. Lok textans við línu lo
 breyttust úr „Gangi þér vel!“ í „Fyrsta lotan þín er tilbúin og við skoðum
 fyrstu spurninguna saman.“ Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
 „Stendur á gati“ er orðatiltæki; er það skýrt fyrir yngstu nemendurna?
+
+## Ritun vikunnar: setning sem yfirlesturinn gat ekki lesið (#195)
+Úr: feat/195-unreadable-note (verk #195)
+
+Þegar GreynirCorrect getur ekki lesið setningu (oft rétta setningu, t.d. *Jón og
+Gunnar hjálpuðu hvor öðrum*) birtist nú hljóðlát athugasemd undir setningunni, ekki
+sem villa: *Yfirlesturinn gat ekki lesið þessa setningu til fulls. Það þýðir ekki að
+hún sé röng, en lestu hana sjálf(ur) yfir.* Ef engar aðrar athugasemdir eru kemur
+fyrirsögnin *Engar athugasemdir* og *Lestu samt yfir setninguna sem yfirlesturinn gat
+ekki lesið, og textann allan einu sinni áður en þú lýkur.* (src/js/core/writing.js og
+src/js/ui/writing.js). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára, og er *til
+fulls* skýrt?
