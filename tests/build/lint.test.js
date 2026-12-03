@@ -21,6 +21,8 @@ test("CI's guards run ESLint and Ruff, Ruff installed by hash", () => {
   assert.match(g, /npx eslint \. /);
   assert.match(g, /pip" install[^\n]*--require-hashes --only-binary=:all: -r requirements\/dev\.lock\.txt/);
   assert.match(g, /ruff" check\b/);
+  /* Python is set up (pinned), not assumed, before the venv is made. */
+  assert.ok(g.indexOf("uses: actions/setup-python@") >= 0 && g.indexOf("uses: actions/setup-python@") < g.indexOf("-m venv"));
   assert.equal(JSON.parse(read("package.json")).scripts.lint, "eslint .");
 });
 
@@ -51,10 +53,13 @@ test("every eslint-disable comment gives its reason", () => {
       if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "fixtures") walk(rel); continue; }
       if (!/\.(m?js)$/.test(e.name)) continue;
       read(rel).split("\n").forEach((line, i) => {
-        if (/eslint-disable/.test(line) && !/eslint-disable[\w-]*\s+[^\n]*\s--\s+\S/.test(line)) bare.push(`${rel}:${i + 1}`);
+        /* A comment that disables a rule, not a line that mentions one. */
+        if (/(\/\/|\/\*)\s*eslint-disable/.test(line) && !/eslint-disable[\w-]*\s+[^\n]*\s--\s+\S/.test(line)) {
+          bare.push(`${rel}:${i + 1}`);
+        }
       });
     }
   };
-  for (const dir of ["src", "server", "tools", "lib"]) walk(dir);
+  for (const dir of ["src", "server", "tools", "lib", "tests"]) walk(dir);
   assert.deepEqual(bare, []);
 });

@@ -164,8 +164,12 @@ attaches the HTML, the zip and the web folder to a release.
 
 ```
 npm run lint                      # ESLint over the JavaScript (eslint.config.mjs)
-python3 -m pip install --require-hashes --only-binary=:all: -r requirements/dev.lock.txt
-ruff check                        # Ruff over pipeline/, server/*.py, tools/**/*.py (ruff.toml)
+
+# Ruff, as CI installs it: by hash, in a venv of its own (.venv/, git-ignored),
+# since a system or Homebrew Python refuses a plain pip install (PEP 668).
+python3 -m venv .venv
+.venv/bin/pip install --require-hashes --only-binary=:all: -r requirements/dev.lock.txt
+.venv/bin/ruff check         # Ruff over pipeline/, server/*.py, tools/**/*.py (ruff.toml)
 ```
 
 Both are dev-only and run in CI's guards (ESLint's problems as annotations,

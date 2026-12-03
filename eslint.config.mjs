@@ -64,6 +64,9 @@ export default [
   // per file, in eslint-suppressions.json: a file may not gain a sink this
   // rule cannot see is safe, and when one goes the count must come down
   // with it (`npx eslint --prune-suppressions`, which ESLint asks for).
+  // The ratchet counts per file and per rule, not per line: a sink moved or
+  // swapped inside a file passes unseen, and raising a count lets new ones
+  // in. So any change to eslint-suppressions.json deserves a reviewer's look.
   {
     files: ["src/**/*.js"],
     plugins: { "no-unsanitized": nounsanitized },

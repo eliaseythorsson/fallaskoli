@@ -46,10 +46,14 @@ runs:
       run: npx eslint . --format ./tools/eslint-github.mjs
 
     # Ruff over the Python (ruff.toml), installed by hash like the build's
-    # grammar libraries; dev-only, nothing else uses it.
+    # grammar libraries; dev-only, nothing else uses it. The Python of the
+    # build container (docker/build.Dockerfile), set up rather than assumed.
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: "3.13"
     - name: Lint Python (Ruff)
       shell: bash
       run: |
-        python3 -m venv "$RUNNER_TEMP/lint"
+        python -m venv "$RUNNER_TEMP/lint"
         "$RUNNER_TEMP/lint/bin/pip" install -q --require-hashes --only-binary=:all: -r requirements/dev.lock.txt
         "$RUNNER_TEMP/lint/bin/ruff" check --output-format github

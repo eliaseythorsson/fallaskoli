@@ -15,6 +15,10 @@
 - Um 220 staðir þar sem HTML er sett inn eru skráðir í `eslint-suppressions.json`; nýr staður sem
   reglan sér ekki að sé öruggur fellur á yfirlestrinum. Tvær `eslint-disable`-athugasemdir, hvor með ástæðu.
 - `.editorconfig` lýsir núverandi venju (UTF-8, LF, tvö bil, fjögur í Python).
+- Yfirlesturinn er hluti af vörðunum á undan uppfærslu vefsins, svo „mac/Update website.command“
+  keyrir `npm run lint` áður en það sendir (þegar `node_modules` er til).
+- Persónuverndarsíðan sem birt er inni í forritinu missir líka `on…`-eigindi og `javascript:`-tengla
+  (auk skrifta, ramma og forma), til vonar og vara (`stripActive` í `ui/dom.js`).
 
 ### Athugasemdir í kóðanum segja ástæðuna, ekki söguna (#176)
 - Athugasemdir í `src/`, `server/`, `lib/`, `pipeline/`, `tools/`, `content/` og `tests/` vísa ekki

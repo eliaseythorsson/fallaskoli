@@ -77,6 +77,18 @@ fi
 green "  this folder now has everything that is on GitHub"
 
 bold "3. Sending to GitHub"
+if [ "$(git rev-list --count origin/main..main)" != "0" ]; then
+  # The deploy runs ESLint among its guards (.github/actions/guards): a lint
+  # error would stop the website from updating, so look for one here first.
+  if [ -d node_modules ] && command -v npm >/dev/null; then
+    echo "  checking the code with ESLint (npm run lint) …"
+    npm run -s lint || stop "ESLint found problems (listed above), so nothing was sent: the website would not have updated. Your changes are saved in this folder. Ask Claude to fix them."
+    green "  ESLint: no problems"
+  else
+    echo "  (ESLint not checked: node_modules is missing here — run  npm ci  once to check before sending."
+    echo "   If it finds something on GitHub, the website keeps the previous version.)"
+  fi
+fi
 if [ "$(git rev-list --count origin/main..main)" = "0" ]; then
   echo "  nothing new to send"
   echo
