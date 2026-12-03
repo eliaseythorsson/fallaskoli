@@ -168,14 +168,14 @@ test("scorecard sends nothing the child wrote", () => {
      meta badges to be visible in the leaderboard and users to see each other's
      badges. They are all derived numbers and ids — none of them can carry text
      the child wrote. */
-  /* `week`, `title`, `showcase` and `tiers` arrived in v6.1 with the weekly
+  /* `week`, `title`, `showcase` and `tiers` came with the weekly
      board and the shelf beside each name. A number for the week, ids for the
      rest — tests/core/social.test.js pins their shapes, and that a title can never
      be free text. */
-  /* `vocab`, `health` and `rescued` arrived in v6.6 with the word-health
+  /* `vocab`, `health` and `rescued` came with the word-health
      leaderboard: two numbers and a share (or null), all derived from the
      right/wrong counts per word. No word itself leaves the state. */
-  /* `duels` and `duelsPlayed` arrived in v6.7: duels won and played, two
+  /* `duels` and `duelsPlayed` came with duels: duels won and played, two
      counts. Nothing about whom, when or on what. */
   /* `framfarir`: one number for the week. */
   const allowed = new Set(["profile", "name", "level", "xp", "badges", "words", "framfarir",

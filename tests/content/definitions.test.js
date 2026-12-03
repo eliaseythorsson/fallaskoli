@@ -105,7 +105,7 @@ test("no entry disagrees with the vocabulary about the word class", () => {
   }
 });
 
-/* v6.9 — the owner's list of 493 words with no meaning. Most were simply
+/* The owner's list of 493 words with no meaning. Most were simply
    newer than data/ino.json; these are the shapes the converter itself lost. */
 
 test("a two-class label attaches to each class it names, and only those", () => {

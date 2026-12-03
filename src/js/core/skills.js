@@ -49,7 +49,7 @@ export const SKILLS = [
      setningarhlutar and aðal-/aukasetningar there (they said 9.b). */
   { id: "setningafraedi", nm: "Setningafræði",  cur: "10.b", ico: "🌳", placement: 11,
     ds: "Frumlag, umsögn, andlag, aðal- og aukasetningar" },
-  /* v6.9: the grammar used, not just named — find and fix errors in a text,
+  /* The grammar used, not just named — find and fix errors in a text,
      build a sentence from word cards, rewrite a sentence. */
   { id: "malbeiting",   nm: "Málbeiting",       cur: "8.b", ico: "✍️", placement: 10,
     ds: "Villuveiðar, setningasmiðja og umritun: tíð, tala, þolmynd, orðaröð" },

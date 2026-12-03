@@ -1,4 +1,4 @@
-/* Duels on the screen (v6.7): the strip on the blackboard — a challenge
+/* Duels on the screen: the strip on the blackboard — a challenge
    waiting, a duel in progress, a result — and the duel room in Skólastofan,
    where a challenge is made. The rules are in core/duel.js; control/duel.js
    runs the duel; this file only draws and wires buttons. */
@@ -73,7 +73,7 @@ function handicapAfter(v) {
   return `${esc(v.opponent.name)} er á lægra stigi en þú í þessu efni og fékk því ${answers(h.theirs)}
     í forgjöf (${v.theirs.c} + ${h.theirs} = ${v.theirs.c + h.theirs}). Þannig verður einvígið jafnara.`;
 }
-/* Names are never declined by the program (v6.10): *Þú vannst Dísa!* needs
+/* Names are never declined by the program: *Þú vannst Dísa!* needs
    *Dísu*. So a name stands alone, in the nominative, after a "·" or a colon. */
 const RESULT = {
   w: ["win", "🏆", "Sigur"], l: ["endure", "⚔️", "Tap"],

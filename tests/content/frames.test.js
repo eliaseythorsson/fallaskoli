@@ -58,7 +58,7 @@ test("bílstjórana can be shown inside a sentence", () => {
    Icelandic anyone says. Each line is a decision; none of them is "no one
    got round to it" — the test below fails for any other gap. */
 const BARE_ON_PURPOSE = [
-  /* v6.4: the indefinite dative of a time word ("fyrir mánuði" / "fyrir
+  /* The indefinite dative of a time word ("fyrir mánuði" / "fyrir
      kvöld": no frame is right for all of them) and of a sum of money */
   [/^(time|money)$/, /^ÞGF(ET|FT)$/],
   /* From narrowing the frames that took any noun
@@ -85,7 +85,7 @@ test("every concrete noun form the analysis can ask about has a sentence", () =>
   for (const w of lex.nouns) {
     if (w.nx || w.s === "abstract") continue;
     for (const m of askableMarks(w)) {
-      /* v6.4: a cell nobody is shown (no plural, no article) needs no frame;
+      /* A cell nobody is shown (no plural, no article) needs no frame;
          nor do the cells listed above. */
       if (!showable(w, m)) continue;
       if (BARE_ON_PURPOSE.some(([cls, mark]) => cls.test(w.s) && mark.test(m))) continue;
@@ -119,7 +119,7 @@ test("abstract nouns are covered in every form but one", () => {
 });
 
 test("an adjective is only put into a sentence beside a noun it suits", () => {
-  /* v6.4. Any adjective used to go into any adjective slot: "Þetta er
+  /* Any adjective used to go into any adjective slot: "Þetta er
      svangasta hjólið". Now only the short list of adjectives that suit the
      kind of noun described (FITTING in tasks/frames.js), and only right
      before that noun; everything else is shown as a bare form. */
@@ -171,7 +171,7 @@ test("the analysis question almost always has a sentence now", () => {
   assert.ok(n > 500, `only ${n} questions built`);
   /* Everything left is a verb form the bank has never seen. Before frames this
      was above 80%. */
-  /* v6.4: adjectives now go into a sentence only where they suit the noun, so
+  /* Adjectives now go into a sentence only where they suit the noun, so
      most adjective forms are shown bare again. Nouns are not. */
   /* #28: the line is 55%, not 50%. The share is 46–50% whatever the seed
      (ten seeds: mean 48.0% before the connectives' words were ranked as

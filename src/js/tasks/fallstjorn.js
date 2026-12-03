@@ -78,7 +78,7 @@ export function taskGovernWord(lex, view, rng, entry) {
   });
 }
 
-/* ================= In a sentence (v6.11) ================================= */
+/* ================= In a sentence ========================================= */
 
 /** Preposition + noun in the right case: the cloze, only where the slot
     stands right after a preposition whose case the build confirmed. */

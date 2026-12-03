@@ -123,7 +123,7 @@ export function togglePin(S, id) {
    story to them — the secrets, the sets, the social ones and the two meta
    badges. "Náttugla" is a title; "25 í lotu" is not. */
 const TITLE_GROUPS = new Set(["leyni", "saman", "jól", "yfir", "spakmæli"]);
-/* v6.6: a few badges outside those groups carry a name worth wearing
+/* A few badges outside those groups carry a name worth wearing
    ("Landhelgisgæslan", "Stálminni") and say so with `title: true`. */
 export const grantsTitle = (b) => !!b && (TITLE_GROUPS.has(b.group) || b.title === true);
 

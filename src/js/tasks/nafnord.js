@@ -89,7 +89,7 @@ function fillWith(lex, view, rng, noun) {
 /** The cloze on one given noun — a rescue drill (tasks/drill.js). */
 const fillWord = (lex, view, rng, entry) => fillWith(lex, view, rng, entry);
 
-/* ================= Choice between case forms (v6.11) ==================== */
+/* ================= Choice between case forms ============================ */
 
 /** The cloze as a choice between the noun's case forms. */
 export function noChoice(lex, view, rng) {

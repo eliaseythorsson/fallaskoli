@@ -1,5 +1,5 @@
 // @ts-check
-/* The log of practice sessions (v6.10), `S.runs`: the last forty, newest
+/* The log of practice sessions, `S.runs`: the last forty, newest
  * last — {at: ms, d: date, topic, n, c, j: judged, xp, top: [pattern ids],
  * e: 1 for Endalaus lota (#147)}.
  * core/run.js writes it when a session ends (`logRun`); the session screen

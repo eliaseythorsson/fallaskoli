@@ -1,4 +1,4 @@
-/* v6.7: duels — the rules (core/duel.js), the questions, and the server's
+/* Duels — the rules (core/duel.js), the questions, and the server's
    endpoints through real HTTP.
 
    The server grades the answers, each

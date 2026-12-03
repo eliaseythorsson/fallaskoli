@@ -65,7 +65,7 @@ export function collectionByClass(S, lex) {
       rare: isRareScore(q),
       def: entry ? entry.d : null,
       s: entry ? entry.s || null : null,
-      /* v6.6: how the word is doing now (core/wordhealth.js), and whether a
+      /* How the word is doing now (core/wordhealth.js), and whether a
          rescue drill has ever saved it. */
       status: statusOf(rec).status,
       recent: recentOf(rec).acc,
@@ -113,7 +113,7 @@ export function collectionSummary(S, lex) {
   const lettersAll = new Set(lex.all.map((w) => initial(w.o)).filter(isLetter));
   const lettersHeld = new Set(groups.flatMap((g) => g.words.map((w) => initial(w.lemma)))
     .filter((ch) => lettersAll.has(ch)));
-  /* v6.6: which words, not how many — themes, sayings, opposites, oddities —
+  /* Which words, not how many — themes, sayings, opposites, oddities —
      and how the collection is doing (core/wordsets.js, core/wordhealth.js). */
   const held = groups.flatMap((g) => g.words);
   const health = vocabScore(S, lex);

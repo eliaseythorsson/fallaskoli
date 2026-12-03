@@ -101,7 +101,7 @@ export function renderTask(app) {
      before anything is put into it, which is what makes it announce. */
   const vd = document.getElementById("verdict");
   if (vd) { vd.setAttribute("role", "status"); vd.setAttribute("aria-live", "polite"); }
-  /* Lesefni (v6.7): every question links to the page that teaches it. */
+  /* Lesefni: every question links to the page that teaches it. */
   const eb = document.querySelector("#task .eyebrow");
   /* Same reason as skillTag: before the answer, a word-class question links to
      the neutral Orðflokkar page, not to the page of the class it is about.
@@ -111,7 +111,7 @@ export function renderTask(app) {
   if (eb && app.cur.review && !eb.querySelector(".reviewtag"))
     eb.insertAdjacentHTML("beforeend", `<b class="reviewtag">upprifjun</b>`);
   if (eb && link && !eb.querySelector(".lessonlink")) eb.insertAdjacentHTML("beforeend", link);
-  /* v6.8: every question can be reported (ui/reports.js). */
+  /* Every question can be reported (ui/reports.js). */
   if (eb && !eb.querySelector(".reportflag")) eb.insertAdjacentHTML("beforeend", reportButtonHTML());
   app.refresh();
 }
@@ -170,7 +170,7 @@ function sentenceHTML(s, i, replacement) {
     if (PUNCT.has(t.w)) return t.w;
     const sp = j === 0 ? "" : " ";
     /* The answer put in first place starts with a capital, as the word it
-       replaces did (v6.10: "nunnan liggur á stólnum."). */
+       replaces did (not "nunnan liggur á stólnum."). */
     if (j === i) return sp + (/^\p{Lu}/u.test(t.w)
       ? replacement.replace(/^((?:<[^>]*>)*)(\p{Ll})/u, (_, tags, c) => tags + c.toUpperCase())
       : replacement);
@@ -1092,7 +1092,7 @@ RENDER.table = function (app) {
     ${defBox(app, t.w)}
     <table class="decl">${t.cells.map((c, k) => `<tr><th class="rowh">${esc(c.label)}</th>
       <td><div class="cellrow">${t.sample && k === 0
-        /* v6.10: the nominative shown above is not asked for again. */
+        /* The nominative shown above is not asked for again. */
         ? `<input type="text" class="given" data-given="1" value="${esc((t.w.forms[c.m] || [""])[0])}" disabled>`
         : `<input type="text" data-m="${esc(c.m)}" autocomplete="off" autocapitalize="off" spellcheck="false">`}${
         c.helper ? `<span class="helpernoun"${helperStyle}>${esc(c.helper)}</span>` : ""}</div>
@@ -1197,7 +1197,7 @@ function submitMeaning(app) {
   const t = app.cur;
   const n = t.n;
   /* Nothing grades the text, but the same sentence pasted every time, or a
-     word or two, earns no XP (v6.10) — core/answer.js. */
+     word or two, earns no XP — core/answer.js. */
   /* Three related words (#38) are one text, and only once all three are there. */
   const text = t.links ? linksFrom($("task")).text : $("freetext").value;
   if (t.links && !text) {
@@ -1239,7 +1239,7 @@ RENDER.govern = function (app) {
     <p class="gloss">${t.t.c === "sagnorð"
       ? `Sögnin <b>${esc(t.t.l)}</b> — í hvaða falli stendur andlagið hennar?`
       : `Forsetningin <b>${esc(t.t.w.toLowerCase())}</b> — í hvaða falli stendur orðið sem hún stýrir?`}</p>
-    ${/* v6.9: not for a preposition. ÍNO defines *í* and *á* BY their
+    ${/* Not for a preposition. ÍNO defines *í* and *á* BY their
          government ("um hreyfingu … (með þolfalli) og dvöl … (með þágufalli)"),
          so the dictionary line handed over the rule the question asks about. */
       t.t.c === "forsetning" ? "" : defBox(app, focusEntry(app, t))}
@@ -1277,7 +1277,7 @@ function submitGovern(app) {
   const cs = CASES.find((c) => c.k === t.fall);
   const prep = String(t.t.w).toLowerCase();
   /* The motion/rest rule is for í, á, undir, yfir. með, eftir and fyrir
-     also take two cases, but by MEANING, not by motion (v6.10). */
+     also take two cases, but by MEANING, not by motion. */
   const MOTION = ["í", "á", "undir", "yfir"];
   const BY_MEANING = ["með", "eftir", "fyrir"];
   const body = t.t.c === "sagnorð"
@@ -1417,7 +1417,7 @@ function submitClause(app) {
   });
 }
 
-/* ================= 12. Málbeiting (v6.9) ===============================
+/* ================= 12. Málbeiting ======================================
  *
  * Three questions where the child writes the Icelandic. Builders in
  * tasks/malbeiting.js, grading in core/answer.js; what is graded is always
@@ -1426,7 +1426,7 @@ function submitClause(app) {
 
 /* ---------- Villuveiðar --------------------------------------------------- */
 
-/* v6.10: two sentences, one above the other — no chat, news or game frame.
+/* Two sentences, one above the other — no chat, news or game frame.
    After the verdict the text reads as it should: every error shows its right
    form, green if the child fixed it and red if it was missed. An agreement
    error mended at its other end (`g.viaAlt`) keeps its form, and the word the
@@ -1781,7 +1781,7 @@ function drawTransform(app, t, j, val) {
   <p class="streakline">Enter fyrir næstu.</p></div>`;
 }
 
-/* v6.11: shared with the renderers in ui/render-more.js. */
+/* Shared with the renderers in ui/render-more.js. */
 export { sentenceHTML, wordHTML, whyBox, conclude, enterToSubmit, skillTag, slipNote, nearNote, multLine, PUNCT };
 /* The second try, shared with the gap and the boðháttur. */
 export { offerRetry, endRetry, say, SAME_AGAIN, judgeTry, noteTry, compareHTML, retryRightHTML, RETRY_STILL_MISS };

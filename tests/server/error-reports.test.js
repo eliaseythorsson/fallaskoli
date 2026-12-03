@@ -1,4 +1,4 @@
-/* Error reports (v6.8): a logged-in user sends one; only an administrator
+/* Error reports: a logged-in user sends one; only an administrator
    reads, judges and deletes them; they leave with the user's own export and
    go with the account. */
 import { test, before, after } from "node:test";

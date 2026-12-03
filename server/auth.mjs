@@ -64,7 +64,7 @@ export const newToken = () => crypto.randomBytes(32).toString("hex");
 /** @returns {string} 18 hex digits */
 export const newId = () => crypto.randomBytes(9).toString("hex");
 
-/* Sessions are stored under the HASH of the token, not the token (v6.3). The
+/* Sessions are stored under the HASH of the token, not the token. The
    token is a password in everything but name: whoever reads `sessions.json` —
    or a backup of it — would otherwise be logged in as every child at once. */
 /** @param {unknown} token @returns {string} */
@@ -242,7 +242,7 @@ export function googleAuthUrl(cfg, redirectUri, state) {
     client_id: cfg.id,
     redirect_uri: redirectUri,
     response_type: "code",
-    /* Identity only (v6.3). `email` and `profile` handed the server a child's
+    /* Identity only. `email` and `profile` handed the server a child's
        address and real name, and the name went straight onto the leaderboard. */
     scope: "openid",
     state,

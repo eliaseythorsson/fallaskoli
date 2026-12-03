@@ -395,7 +395,7 @@ export function renderMyCard(app) {
 }
 
 /* ---------- other people's badges -----------------------------------------
- * Rarest first, ten shown and the rest behind a door, as before. New in v6.1:
+ * Rarest first, ten shown and the rest behind a door. Also:
  * a hidden badge is a RUMOUR here (name and icon, no condition), each person
  * has their shelf and title in the head, "Bera saman" lays two cabinets side
  * by side, and the top of the section says what was found this week. */
@@ -544,7 +544,7 @@ function compareHTML(ctx, mine, u) {
  * no one to compare against, and the section says so instead of showing an
  * empty table.
  *
- * v6.1: the board opens on THE WEEK — XP earned since Monday — because that is
+ * The board opens on THE WEEK — XP earned since Monday — because that is
  * the race a newcomer can win. A long board is cut to the top three and the
  * rows around you (core/social.js `windowed`): being 14th of 30 is a fact,
  * being two places behind a friend is a reason to do one more question. */
@@ -564,11 +564,11 @@ export function renderLeaderboard(app) {
   const S = app.S;
   const held = holders(app.roster || []), people = (app.roster || []).length;
   /* Beside the two word metrics, the share of each collection in good
-     health (v6.6) — a large collection let slide shows here. */
+     health — a large collection let slide shows here. */
   const wordy = metric.id === "vocab" || metric.id === "words";
   /* Two context columns beside the chosen one, never repeating it: level and
      badges, and this week's XP in place of whichever of them is the metric.
-     (Until v6.7 the board always added Merki and Stig, so choosing Stig showed
+     (Formerly the board always added Merki and Stig, so choosing Stig showed
      Stig twice.) */
   const CTX = [
     { id: "level",  nm: "Stig",  cell: (v) => String(v) },
@@ -732,7 +732,7 @@ function renderCollection(app) {
 }
 
 /**
- * v6.6: the collection's health above the collection itself — the score the
+ * The collection's health above the collection itself — the score the
  * leaderboard sorts by, its parts, and the words in trouble, each one a button
  * that starts a rescue drill.
  */

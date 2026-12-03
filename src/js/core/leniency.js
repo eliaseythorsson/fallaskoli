@@ -1,9 +1,9 @@
 /* Answers that are right enough.
  *
- * v6.10: ONE near miss is accepted as correct with a small XP deduction — a
+ * ONE near miss is accepted as correct with a small XP deduction — a
  * missing acute accent (5%). The wrong article on a noun and the wrong tense
  * on a verb are recognised (`slipFor`) but counted wrong, with a note naming
- * the one feature that was off (`verdictOf(...).near`). Until v6.10 they were
+ * the one feature that was off (`verdictOf(...).near`). Formerly they were
  * accepted at 90%. The article and the tense are
  * the two features stated in the instructions above the box rather than
  * derivable from the sentence — a child who gets one wrong read too fast; a
@@ -133,7 +133,7 @@ export function verdictOf(g, target) {
   const slip = slipFor(g, target);
   if (g.verdict === "correct")
     return { ok: true, factor: 1, klass: "ok", slip: null, near: null };
-  /* v6.10: only the accent is forgiven. The wrong article or tense is a
+  /* Only the accent is forgiven. The wrong article or tense is a
      wrong answer — in a Nafnorð session the article IS the topic, and in a
      duel *hótelin* for *hótel* must not score — but it is told kindly, with
      the note that names the one feature that was off (`near`). */

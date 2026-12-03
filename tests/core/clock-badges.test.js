@@ -83,7 +83,7 @@ test("a period key names the period, so next Christmas is winnable again", () =>
 
 test("the day-end badges are exactly the three that are about a whole day", () => {
   assert.deepEqual(DAY_END_BADGES.map((b) => b.id).sort(),
-    ["s_exactgoal", "s_perfectday"]);   // v6.9: s_42 is retired
+    ["s_exactgoal", "s_perfectday"]);   // s_42 is retired
 });
 
 test("a day-end badge is never tested on an answer", () => {

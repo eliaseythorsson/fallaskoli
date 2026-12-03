@@ -1,4 +1,4 @@
-/* Error reports (v6.8).
+/* Error reports.
 
    Every question carries a 🚩 button. The child says in their own words what
    looks wrong; everything else is captured automatically — the question as the

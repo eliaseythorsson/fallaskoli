@@ -42,7 +42,7 @@ export function nounCloze(lex, view, rng, { noun = null, only = null, balanced =
     /* `nf`: the case after the preposition depends on what is meant ("koma
        með hundinn" / "koma með hundinum"), so the sentence is never a cloze. */
     if (s.slot == null || s.nf) continue;
-    /* v6.11: a builder may ask for one kind of slot only (Fallstjórn: the
+    /* A builder may ask for one kind of slot only (Fallstjórn: the
        noun right after a preposition). */
     if (only && !only(s, s.slot)) continue;
     const t = s.tok[s.slot];

@@ -1,4 +1,4 @@
-/* v6.9: the production questions (Villuveiðar, Setningasmiðja, Umritun), the
+/* The production questions (Villuveiðar, Setningasmiðja, Umritun), the
    time-phrase fix, the dictionary-sense fix and celebrations that follow
    success. Every one of these runs against the real data. */
 import { test } from "node:test";

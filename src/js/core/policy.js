@@ -284,7 +284,7 @@ export function createPolicy(allowed, chosen,
 }
 
 /**
- * A policy narrowed for one practice session (v6.10): only `skills` (if
+ * A policy narrowed for one practice session: only `skills` (if
  * given) and only `types` (if given), inside what `P` already allows.
  */
 export function narrowPolicy(P, { skills = null, types = null, attrs = null } = {}) {

@@ -25,7 +25,7 @@ import { sleep } from "./lib.mjs";
    waited for them (`app.settle`, #215): shown, not counted as a problem. */
 const inHand = (left) => { if (left.length) console.log("  (still in hand at cleanup: " + left.join(", ") + ")"); };
 
-/* v6.10: practice comes in sessions picked on the Æfa tab. The program now
+/* Practice comes in sessions picked on the Æfa tab. The program now
    opens on the picker, with no question; the checks below drive one long
    mixed session, started the way the picker starts one. */
 async function startPractice(page, timeout) {
@@ -283,7 +283,7 @@ async function closeWindows(page) {
     /* A word met: one right answer (#132: a word's record is its entries). */
     for (let i = 0; i < words; i++) S.wordKnowledge["w" + i + "|kk"] = { c: 1, w: 0, e: [["2026-03-01", "fill", "r"]] };
     /* Spread over ordinary days of 300 XP. One day of 9,000 is not practice,
-       and since v6.3 the server says so: it holds the account off the board
+       and the server says so: it holds the account off the board
        for the administrator to look at (server/guard.mjs). */
     for (let left = xp, i = 0; left > 0; left -= 300, i++) {
       const d = new Date(Date.UTC(2026, 2, 1 + i)).toISOString().slice(0, 10);
@@ -332,7 +332,7 @@ async function closeWindows(page) {
   await ctx.close();
 }
 
-/* ---------- 7b. What users see of each other (v6.1), on the screen --------
+/* ---------- 7b. What users see of each other, on the screen ---------------
  *
  * The same rule as §7: an endpoint that works is not a feature that works.
  * Three children with a week, a shelf, a secret and a first find between them;
@@ -553,7 +553,7 @@ async function closeWindows(page) {
   await ctx.close();
 }
 
-/* ---------- v6.3: an invitation, consent, and choosing to be seen ----------
+/* ---------- an invitation, consent, and choosing to be seen ----------------
  * Through the screen, with the server's defaults: nobody registers without a
  * code, nobody under sixteen without a guardian's name, and nobody is on the
  * board until they press the button. */
@@ -607,8 +607,8 @@ async function closeWindows(page) {
   await ctx.close();
 }
 
-/* ---------- v6.3: two devices, one child -------------------------------------
- * Both open, both answer, both save. Before v6.3 the second save erased the
+/* ---------- two devices, one child -------------------------------------------
+ * Both open, both answer, both save. Formerly the second save erased the
  * first. `window.FALLASKOLI` is the program's own state; `record()` is what an
  * answer calls, so this is two devices each answering, not two edited files. */
 {
@@ -636,7 +636,7 @@ async function closeWindows(page) {
   await A.ctx.close(); await B.ctx.close();
 }
 
-/* ---------- 9. A duel, end to end (v6.7; graded by the server) -------
+/* ---------- 9. A duel, end to end (graded by the server) -------------
  * One child challenges another from Skólastofan; the challenge appears on the
  * other's blackboard. Each presses play, gets their OWN questions (the same
  * types in the same order, other words) and answers; the browser sends the

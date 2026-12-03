@@ -1,4 +1,4 @@
-/* v6.10: the error diagnosis (core/diagnosis.js), practice sessions and what
+/* The error diagnosis (core/diagnosis.js), practice sessions and what
    they keep. Against the real data wherever a word is needed. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

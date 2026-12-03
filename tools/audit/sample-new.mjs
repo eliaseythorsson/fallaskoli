@@ -1,4 +1,4 @@
-/* Prints what the v6.11 question types produce, as text, so a person can
+/* Prints what the question types in NEW (gap, choice, tap, sort) produce, as text, so a person can
    read it: node tools/audit/sample-new.mjs [per-type] [type-id …] */
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";

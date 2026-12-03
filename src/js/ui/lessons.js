@@ -1,4 +1,4 @@
-/* The Lesefni tab (v6.7): an index of the pages by skill on the left, one
+/* The Lesefni tab: an index of the pages by skill on the left, one
    page on the right. Pages are reached from the tab, from the 📖 link on a
    question, from the line under a wrong answer and from the glossary window.
    The rules — which page belongs to which question, how a table is filled —
@@ -93,7 +93,7 @@ export function renderLessons(app, id) {
   watchReading(app, l.id);
 }
 
-/* ---------- when does a page count as read? (v6.8) ---------------------
+/* ---------- when does a page count as read? ----------------------------
    Opening a page used to mark it read at once, so the three Lesefni badges
    came for clicking through the index. A page now counts when the reader has
    scrolled to its end and has had it open for at least MIN_DWELL. A page so

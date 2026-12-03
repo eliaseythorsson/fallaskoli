@@ -1,7 +1,7 @@
 /* The drill controller: the two short runs of questions on
    one thing that went wrong.
 
-   * The rescue drill (v6.6, core/wordhealth.js): a few questions on one word
+   * The rescue drill (core/wordhealth.js): a few questions on one word
      in trouble, offered after a question outside a session, or started from
      the collection or the skill map. It has no summary; its result is shown
      on its own strip (ui/drill.js).
@@ -28,7 +28,7 @@ import { streaksOffered, noteRescueWords } from "../core/run.js";
 
 export function drillControl() {
   return {
-    /* ---- the rescue drill (v6.6, core/wordhealth.js) ----
+    /* ---- the rescue drill (core/wordhealth.js) ----
        `drill` is the drill in progress, `drillOffer` a word offered for one,
        `drillDone` the result of the last one, shown until it is closed. None of
        it is saved: a drill abandoned by closing the tab is simply not counted. */

@@ -41,7 +41,7 @@ export function taskSyntax(lex, view, rng) {
   });
 }
 
-/* ================= Choose and sort (v6.11) =============================== */
+/* ================= Choose and sort ======================================= */
 
 const ROLES = ["frumlag", "umsögn", "andlag", "sagnfylling"];
 /* The head of the part, not a word inside it: *miklu* in *miklu máli* carries

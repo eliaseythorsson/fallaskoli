@@ -1,4 +1,4 @@
-/* Word sets (v6.6): the collection read for patterns.
+/* Word sets: the collection read for patterns.
 
    A badge here is not about how MANY words have been found but WHICH: a whole
    family, the four seasons, every word of a saying, a pair of opposites, two

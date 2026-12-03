@@ -91,7 +91,7 @@ export function newSession(S, today = todayKey()) {
     lastAsked: null,
     tableRun: 0, fastRun: 0, accentFreeRun: 0,
     idleDays: idleDaysOf(S),
-    /* accidents (v6.1): accepted-with-a-slip answers in a row, and which of
+    /* accidents: accepted-with-a-slip answers in a row, and which of
        the four cases each word has been answered in this session */
     slipRun: 0, wordCases: {}, wordCasesBest: 0,
   };
@@ -348,7 +348,7 @@ export function record(S, sess, {
   /* `counts`: the answer is right or wrong for its skill, cell and word.
      `tally`: it is one ANSWER — the day's count, the run, the session. A table
      records each cell with tally:false and is tallied once (`tallyAnswer`),
-     so a 10-cell table is one answer, not ten (v6.10). */
+     so a 10-cell table is one answer, not ten. */
   const day = dayRec(S);
   day.sk ||= {};
   if (ms > 0) day.ms = (day.ms || 0) + ms;
@@ -604,7 +604,7 @@ export function badgeContext(S, sess, extra = {}, now = new Date()) {
     fastRun: sess.fastRun || 0,
     idleDays: sess.idleDays || 0,
     foundRareWord: false,
-    /* ---- accidents (v6.1); the last four are filled in by app.finish() ---- */
+    /* ---- accidents; the last four are filled in by app.finish() ----------- */
     xp: S.xp || 0,
     slipRun: sess.slipRun || 0,
     wordCases: sess.wordCasesBest || 0,

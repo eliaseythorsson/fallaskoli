@@ -1,4 +1,4 @@
-/* Duels (v6.7): one child challenges another in the same group to 10, 15 or
+/* Duels: one child challenges another in the same group to 10, 15 or
    20 questions on one topic. Each answers on their own, whenever they like
    within 24 hours; the server compares the two scores.
 
@@ -73,7 +73,7 @@ export const skillsOf = (topic) => (topic === "blandad"
 
 /**
  * The skills a duel may ask about: the topic's, less any that either player
- * has switched off or is not allowed (v6.10 — Year-9 topics were duelled by
+ * has switched off or is not allowed (Year-9 topics were duelled by
  * 8th graders). `pa`/`pb` are the two players' effective policies (or null).
  */
 export const duelSkills = (topic, pa, pb) =>

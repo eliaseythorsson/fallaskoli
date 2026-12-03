@@ -1,4 +1,4 @@
-/* Renderers for the v6.11 question shapes — gap, choice, tap and sort, which
+/* Renderers for the shared question shapes — gap, choice, tap and sort, which
    every category in tasks/ builds (tasks/registry.js names the renderer of
    each question type) — and for the optional Orðaforði bonus sentence.
 
@@ -649,7 +649,7 @@ function submitSort(app) {
 
 /* ================= Orðaforði: the bonus sentence =========================
  *
- * v6.11: the free-text sentence is no longer a question of its own in a
+ * The free-text sentence is no longer a question of its own in a
  * session. After a graded Orðaforði question the child MAY write a sentence
  * with the word. Whether it earns the bonus (`bonusVerdict`) and what the
  * bonus is are decided in core/answer.js; skipping costs nothing: Enter on

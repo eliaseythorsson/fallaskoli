@@ -15,7 +15,7 @@
  *   node server/admin.mjs loka <username>
  *   node server/admin.mjs lykilord <username>
  *
- * From v6.3 the admin page does all of this too (Umsjón → Nýr notandi), and
+ * The admin page does all of this too (Umsjón → Nýr notandi), and
  * this tool is needed for exactly two things: the very first account, and
  * getting back in when the administrator's own password is lost.
  *

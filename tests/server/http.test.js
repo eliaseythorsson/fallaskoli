@@ -18,7 +18,7 @@ let base, dir, app;
 
 before(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-"));
-  /* Open registration is the pre-v6.3 behaviour (anybody may ask, and waits).
+  /* Open registration (anybody may ask, and waits) is switched on here.
      The default — invitation required — has its own tests in accounts.test.js. */
   app = createApp({ dataDir: dir, secureCookies: false,
     env: { FALLASKOLI_OPEN_REGISTRATION: "1" } });

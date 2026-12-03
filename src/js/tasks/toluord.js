@@ -137,7 +137,7 @@ function numeralCells(view, w, kyn, fc = null) {
   return null;
 }
 
-/* ================= In a sentence (v6.11) ================================= */
+/* ================= In a sentence ========================================= */
 
 /* The hand-written items and the frames of
    pipeline/exercises.py NUMERAL_FRAMES and PLURAL_ONLY_FRAMES, with nouns chosen by

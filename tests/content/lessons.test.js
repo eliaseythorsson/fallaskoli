@@ -1,4 +1,4 @@
-/* v6.7: Lesefni — the pages, their tables out of BÍN, and which page each
+/* Lesefni — the pages, their tables out of BÍN, and which page each
    question links to. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

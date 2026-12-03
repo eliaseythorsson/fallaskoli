@@ -20,7 +20,7 @@ const EXAMPLE_TYPES = new Set(Object.keys(EXAMPLES));
    for the pupil (ui/policyui.js); this browser has no server. */
 const QT_COUNT = QUESTION_TYPES.filter((t) => t.grader !== "server").length;
 
-/* v6.10: practice comes in sessions picked on the Æfa tab. The program now
+/* Practice comes in sessions picked on the Æfa tab. The program now
    opens on the picker, with no question; the checks below drive one long
    mixed session, started the way the picker starts one. */
 async function startPractice(page, timeout) {
@@ -286,7 +286,7 @@ async function dismissModals() {
   problems.push("the badge window will not close — the queue never drains");
 }
 
-/* v6.11: answer, and stay on the verdict (to try the bonus box). */
+/* Answer, and stay on the verdict (to try the bonus box). */
 let stayAfter = false;
 /* Answer wrong and stay in the second try, not revealing. */
 let keepRetry = false;
@@ -327,13 +327,13 @@ async function answerOne(correct) {
       type: c.type, skill: c.skill,
       answers: c.answers || null,
       cells: c.cells && c.w ? c.cells.map((x) => ({ m: x.m, f: c.w.forms[x.m] })) : null,
-      /* v6.9: the hunt's errors, as "line:token" -> the fix */
+      /* The hunt's errors, as "line:token" -> the fix */
       fixes: c.hunt ? Object.fromEntries(c.hunt.lines.flatMap((ln, li) => ln.toks
         .map((tk, ti) => (tk.err ? [`${li}:${ti}`, tk.err.answers[0]] : null)).filter(Boolean))) : null,
       rows: c.rows ? c.rows.map((r) => ({ key: r.key, answer: r.answer })) : null,
       fall: c.fall || null, answer: c.answer || null,
       askRole: c.askRole || null,
-      /* v6.11 shapes */
+      /* the gap, choice, tap and sort shapes */
       options: c.options || null, targets: c.targets || null,
       second: c.second ? { options: c.second.options, answer: c.second.answer } : null,
       items: c.items ? c.items.map((x) => x.cls) : null,
@@ -353,7 +353,7 @@ async function answerOne(correct) {
         const el = document.querySelectorAll("table.decl input")[idx];
         return el.disabled || el.readOnly ? null : window.FALLASKOLI.cur.w.forms[el.dataset.m];
       }, i);
-      /* v6.10.1: a cell the table gives (the nominative) has no input to fill. */
+      /* A cell the table gives (the nominative) has no input to fill. */
       if (!forms) continue;
       await inputs[i].type(correct ? forms[0] : "xx");
     }
@@ -379,7 +379,7 @@ async function answerOne(correct) {
     await page.type("#freetext", "Þetta orð þýðir eitthvað sem ég þekki.");
     await tap("#check");
   } else if (t.type === "gap") {
-    /* v6.11: a sentence with a blank, typed like the cloze. */
+    /* A sentence with a blank, typed like the cloze. */
     await page.type("#ans", correct ? t.answers[0] : "xxrangt");
     await tap("#check");
   } else if (t.type === "choice" || t.type === "hver") {
@@ -437,11 +437,11 @@ async function answerOne(correct) {
     }, t.items, correct);
     await tap("#check");
   } else if (t.type === "smidja" || t.type === "umritun") {
-    /* v6.9: typed whole, like the cloze. */
+    /* Typed whole, like the cloze. */
     await page.type("#ans", correct ? t.answers[0] : "xxrangt orð hér");
     await tap("#check");
   } else if (t.type === "villur") {
-    /* v6.9: click each wrong word, type the fix into the box that opens. */
+    /* Click each wrong word, type the fix into the box that opens. */
     const keys = Object.keys(t.fixes);
     for (const k of (correct ? keys : keys.slice(0, 1))) {
       await tap(`.huntw[data-k="${k}"]`);
@@ -627,7 +627,7 @@ async function forceNounCloze() {
       return { cls: v.className, note: v.textContent || "",
                xp: v.querySelector(".xpop")?.textContent || "" };
     });
-    /* v6.10.1: the wrong article is WRONG, told kindly with a note that
+    /* The wrong article is WRONG, told kindly with a note that
        names the one feature that was off (core/leniency.js NEAR_NOTE). */
     ok(/\bno\b/.test(got.cls),
       `"${wrong}" is the same cell with the other article and drew "${got.cls}"`);
@@ -1587,7 +1587,7 @@ await openTab("progress");
   ok(board.length > 20, "the leaderboard section is empty even of an explanation");
 }
 
-/* ---------- 4f. The card, the shelf, medals and rumours (v6.1) -----------
+/* ---------- 4f. The card, the shelf, medals and rumours ------------------
  *
  * The parts of the social side that work from a file: the child's own card
  * with its three slots, pinning a badge onto it, the medal on a badge won many
@@ -1861,7 +1861,7 @@ for (const d of DEVICES) {
   }
 }
 
-/* ---------- the rescue drill (v6.6) ------------------------------------
+/* ---------- the rescue drill -------------------------------------------
  *
  * A word answered seven times and right once is in trouble. It must show up
  * in the collection as a button, the button must start a drill on THAT word,
@@ -1909,7 +1909,7 @@ await page.setViewport({ width: 1100, height: 900 });
   ok(started.word === "hestur|kk", "the first drill question is about " + started.word);
   ok(/hestur/.test(started.bar), "the drill strip does not name the word");
 
-  /* v6.7: the fifth question is the meaning question, which has no wrong
+  /* The fifth question is the meaning question, which has no wrong
      answer and does not count — so ten counted answers take eleven. */
   const words = new Set(), kinds = [];
   for (let i = 0; i < 12; i++) {
@@ -1950,12 +1950,12 @@ await page.setViewport({ width: 1100, height: 900 });
   ok(endured.ledger && endured.ledger.f === 1 && endured.ledger.p === 0, "the endured drill is not in the ledger");
 }
 
-/* ---------- Lesefni (v6.7) ----------------------------------------------
+/* ---------- Lesefni -----------------------------------------------------
  * The 📖 link on a question opens the page that teaches it, the page has its
  * BÍN tables, and the page is remembered as read. */
 await page.setViewport({ width: 1100, height: 900 });
 await tap('nav.tabs button[data-view="practice"]');
-await startPractice(page, 5000);      // the drill above reset the state; v6.10 opens on the picker
+await startPractice(page, 5000);      // the drill above reset the state; the program opens on the picker
 {
   const link = await page.evaluate(() => {
     const b = document.querySelector("#task .eyebrow .lessonlink");
@@ -1964,9 +1964,9 @@ await startPractice(page, 5000);      // the drill above reset the state; v6.10 
   ok(!!link, "the question has no 📖 link to Lesefni");
   if (link) {
     await tap("#task .eyebrow .lessonlink");
-    /* v6.8: opening a page does not mark it read; reaching its end and
-       staying eight seconds does. This test had not caught up (it failed on
-       v6.8 too); it now reads the page the way a child would. */
+    /* Opening a page does not mark it read; reaching its end and
+       staying eight seconds does. This test had not caught up; it now
+       reads the page the way a child would. */
     const early = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.read || {}));
     ok(!early.includes(link), "the page was marked read the moment it opened");
     /* Let the watcher see the page as it opened (its end below the fold)
@@ -2002,7 +2002,7 @@ await startPractice(page, 5000);      // the drill above reset the state; v6.10 
   await tap('nav.tabs button[data-view="practice"]');
 }
 
-/* ---------- practice sessions (v6.10) ----------------------------------
+/* ---------- practice sessions ------------------------------------------
  * The Æfa tab opens on the picker; a ten-question session on one category
  * asks only about that category, ends in a summary with its four parts, is
  * written down, and the error diagnosis has kept something. Real clicks. */
@@ -2603,7 +2603,7 @@ await page.setViewport({ width: 1100, height: 900 });
   });
 }
 
-/* ---------- v6.11: every category mixes its questions ------------------
+/* ---------- every category mixes its questions -------------------------
  * A ten-question session on each category the request was about: at least
  * three kinds of question, none over its share, every question drawn and
  * answered by real clicks, a summary at the end. Orðaforði: the free-text
@@ -3083,7 +3083,7 @@ await page.setViewport({ width: 1100, height: 900 });
 }
 
 /* The tabs must stay reachable at the narrowest width — they scroll sideways
-   there, or (since v6.2) wrap their long names onto two lines so that all of them
+   there, or wrap their long names onto two lines so that all of them
    fit; a tab that has been pushed off the screen is the same as a tab that is
    gone. */
 await page.setViewport({ width: 360, height: 740, isMobile: true, hasTouch: true });

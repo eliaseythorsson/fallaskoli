@@ -1,4 +1,4 @@
-/* What users see of each other (v6.1): the week, the shelf, the title, the
+/* What users see of each other: the week, the shelf, the title, the
    rumours and the badges only other people can give. Rules, not particular
    children — and the one rule that matters most is pinned first: nothing here
    sends a date or a word the child wrote. */
@@ -337,7 +337,7 @@ test("thirteen Yule Lads, one a day from 12 December, and one badge to close the
 test("the calendar badges land on their days", () => {
   const on = (id, y, m, d) => fires(id, ctxAt(new Date(y, m, d, 15)));
   assert.ok(on("s_tunga", 2026, 10, 16) && !on("s_tunga", 2026, 10, 15));
-  /* v6.9: bóndadagur, konudagur, skammdegi, sólstöður and pí-dagur are
+  /* Bóndadagur, konudagur, skammdegi, sólstöður and pí-dagur are
      retired and never fire again. */
   for (const id of ["s_bondadagur", "s_konudagur", "s_skammdegi", "s_solstodur", "s_pi"])
     assert.ok(!on(id, 2026, 0, 23) && !on(id, 2026, 11, 21), id);
@@ -345,7 +345,7 @@ test("the calendar badges land on their days", () => {
 
 test("the accident badges read the shape of what happened", () => {
   const now = new Date(2026, 4, 5, 15);
-  /* v6.9: the XP-number badges and "Gullfiskaminni" (a badge FOR a wrong
+  /* The XP-number badges and "Gullfiskaminni" (a badge FOR a wrong
      answer) are retired. */
   assert.ok(!fires("s_xp1944", ctxAt(now, { xp: 1944 })));
   assert.ok(!fires("s_goldfish", ctxAt(now, { goldfish: true })));
