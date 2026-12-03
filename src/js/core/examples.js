@@ -52,9 +52,24 @@ export function seenKey(typeId, kind = null) {
     the task's `kind` means something else, else its `kind`. */
 export const exampleKind = (task) => (task && (task.exampleKind || task.kind)) || null;
 
-/** Has this pupil met this type (this kind of it) before? */
-export const hasSeenType = (S, typeId, kind = null) =>
-  !!(S && isObj(S.seenTypes) && S.seenTypes[seenKey(typeId, kind)]);
+/** The kind whose example is the type's own (the one a pupil met under the
+    bare type id before the type had examples per kind), or null. */
+function ownKind(typeId) {
+  const ex = (KNOWN.has(typeId) && EXAMPLES[typeId]) || null;
+  const hit = ex && ex.byKind && Object.entries(ex.byKind).find(([, k]) => k.q === ex.q);
+  return hit ? hit[0] : null;
+}
+
+/** Has this pupil met this type (this kind of it) before? A type met under
+    its bare id has had its own example shown: that counts as its kind met,
+    so a pupil who met a type before it had examples per kind is not shown
+    the same example again. */
+export function hasSeenType(S, typeId, kind = null) {
+  if (!S || !isObj(S.seenTypes)) return false;
+  const key = seenKey(typeId, kind);
+  if (S.seenTypes[key]) return true;
+  return key !== typeId && !!S.seenTypes[typeId] && ownKind(typeId) === kind;
+}
 
 /**
  * Should this question open with its worked example? Only for a type with an
