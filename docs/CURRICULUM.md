@@ -303,8 +303,8 @@ cannot practise it on its own and the skill map cannot measure it.
 
 Notes for whoever takes these on:
 
-- **Item 27's list is confirmed**, with three additions the
-  check found: `no-kyn-tala`, `fn-greinir` and `so-fallhaettir` are taught on
+- **The list of what Lesefni teaches and practice does not ask (item 27) is
+  confirmed**, with three additions the check found: `no-kyn-tala`, `fn-greinir` and `so-fallhaettir` are taught on
   their own Lesefni pages and are asked only inside the word-class analysis,
   a paradigm table and the reverse analysis; `so-samsettar-tidir` is taught on
   the *Tíð sagna* page and never asked.
@@ -324,16 +324,16 @@ Notes for whoever takes these on:
   sentences are at level 6–7, so at þyngd 1–2 `so_mynd` asks the eight
   shortest of them; more short þolmynd sentences in the bank (`content/setningar/`) would
   widen that.
-- **Item 28's candidates are all confirmed** as material that textbooks or
+- **The candidates for new material (item 28) are all confirmed** as material that textbooks or
   plans for years 9–10 cover: kinds of subordinate clause, phrases, word parts
   and compounds, direct and indirect speech, spelling, punctuation. The check
-  adds four that were not on it: `or-hljodbreytingar` (one year-10
+  adds four that were not among the candidates: `or-hljodbreytingar` (one year-10
   plan, Málvísir), `ob-atviksord` (Neistar ch. 2), `mb-malsnid` and
   `or-ordtok` (each an official criterion in its own right).
 - **Built (item 28):** `gerd-tegundir`, `setn-lidir` and `mb-raeda`. What was
   built, what was left out of each and why is under "What item 28 built"
   below. The other candidates were not built, for the reasons given there.
-- **Root and stem** are on that list. Málvísir has rót, stofn,
+- **Root and stem** are among those candidates (`or-ordhlutar`). Málvísir has rót, stofn,
   forskeyti, viðskeyti and beygingarending; they are one node,
   `or-ordhlutar`, to be split when the questions are designed.
 - **Spelling** needs a decision before it needs questions: it is a category

@@ -208,7 +208,7 @@ browser*. After that it never asks again.
 |---|---|
 | A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Click the ✗, then the red step: its log names the check or test that failed. The same checks run on your Mac with `npm test` and `npm run lint` (`CLAUDE.md`, "Checks before every PR"). |
 | The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, and read the log (below). |
-| You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. The middle line it prints is the new password (`docs/HOSTING.md` step 5). |
+| You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. It prints one line, *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again (`docs/HOSTING.md` step 5). |
 | You want your own address (e.g. fallaskoli.is) | Possible at any time: `docs/HOSTING.md`, "Your own domain". |
 | Someone says "it said there was an error" | Read the log (below). Every answer from the server carries a short code, its *request id*; the error line has the same one. |
 
@@ -219,16 +219,26 @@ fix is typed in Terminal, in the project folder (`cd ~/Projects/fallaskoli`);
 double-click the file again afterwards.
 
 - **"on the branch '…' (not main) and has unsaved changes".** Carry the
-  changes over to main: `git stash && git switch main && git stash pop`. If
+  changes, new files included, over to main:
+
+  ```
+  n=$(git stash list | wc -l); git stash push -u -m update-website && [ "$(git stash list | wc -l)" -gt "$n" ] && git switch main && git stash pop
+  ```
+
+  It switches and brings the changes back only if it really put them aside
+  (a plain `git stash` skips new files, and when it has nothing to save,
+  `git stash pop` would bring back an older, unrelated stash). If
   `git stash pop` reports a conflict, the changes are still kept
-  (`git stash list`); mend the files it names as in the next point, without
-  the last command.
+  (`git stash list`): mend the files it names as in the next point, then
+  `git add` them and `git stash drop`.
 - **"Your changes and the ones on GitHub touch the same lines".** Your
   changes are saved in this folder. Type `git pull --rebase origin main`; git
-  names the files in conflict. In each, keep the right text between the
-  `<<<<<<<` and `>>>>>>>` lines and delete those marker lines, then type
-  `git add <file>` for each and `git rebase --continue`. `git rebase --abort`
-  goes back to where you were before the pull.
+  names the files in conflict. In each, a conflict is marked by three lines:
+  `<<<<<<<`, `=======` and `>>>>>>>`. During this kind of pull the part above
+  `=======` (marked `HEAD`) is GitHub's version and the part below it is
+  yours. Keep the right text and delete the three marker lines, then type
+  `git add <file>` for each and `GIT_EDITOR=true git rebase --continue`.
+  `git rebase --abort` goes back to where you were before the pull.
 - **"ESLint found problems".** `npm run lint -- --fix` mends most of them
   (spacing, quotes); the rest are listed with file and line, and
   `npm run lint` shows whether any are left.

@@ -122,7 +122,7 @@ src/js/core/mastery.js  the mastery mark: per question type the
                       "Fullt vald", from recent accuracy at the pupil's
                       level and reviews passed on time; thresholds at the
                       top of the file
-src/js/core/mending.js  getting better, counted (items 56, 58): an error
+src/js/core/mending.js  getting better, counted: an error
                       pattern is *mended* when it was active and has since
                       been right ten times in a row, the last on a later day;
                       reviews passed per day; this week's "Framfarir" (the

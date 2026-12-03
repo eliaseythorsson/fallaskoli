@@ -34,7 +34,7 @@ if [ "$branch" != "main" ]; then
     bold "Switching this folder back to main (it was on '$branch')"
     git switch -q main || stop "Could not switch to main."
   else
-    stop "This folder is on the branch '$branch' (not main) and has unsaved changes. Nothing was changed. To bring them to main, type in Terminal:  cd ~/Projects/fallaskoli && git stash && git switch main && git stash pop  — then double-click this again (docs/WEBSITE.md, \"If Update website stops\")."
+    stop "This folder is on the branch '$branch' (not main) and has unsaved changes. Nothing was changed. To bring them to main, follow docs/WEBSITE.md, \"If Update website stops\": in Terminal, in this folder, type  n=\$(git stash list | wc -l); git stash push -u -m update-website && [ \"\$(git stash list | wc -l)\" -gt \"\$n\" ] && git switch main && git stash pop  — then double-click this again."
   fi
 fi
 

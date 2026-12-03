@@ -339,7 +339,7 @@ handicap.
 
 ## The teacher: the class's patterns and assignments (v6.14)
 
-Items 37 and 65. A **teacher** is a user with the `canTeach` right: a
+A **teacher** is a user with the `canTeach` right: a
 `guardian` for **their own group only**, the `admin` for any group. Every
 `/teacher/…` route takes `?group=<id>` (default: the caller's own group) and
 answers 401 to nobody, 403 to a learner, 403 to a guardian asking about
@@ -412,9 +412,9 @@ the patterns the assignment's material tests, ordered as above.
 Which result counts: until the pupil has done the whole assignment, the latest
 attempt that got at least as far; after that, a later complete attempt only if
 it has a higher share right. The browser sends one result when a session on the
-assignment ends, finished or not (`control/session.js endRun`). Like a duel's result it is
+assignment ends, finished or not (`control/session.js endRun`). Unlike a duel's result, which the server grades from the answers (`core/duel.js`), it is
 the browser's word: the server checks the numbers are possible, not that they
-are true (the server grades duels because a duel is a contest; homework is not).
+are true.
 
 Setting and deleting an assignment is written to the audit trail; looking at
 the table is not. Erasing a user removes their results; an assignment a
@@ -721,7 +721,7 @@ result; the backup holds the file.
 
 ## Calibration from real answers, and the answer sample (v6.14)
 
-Items 17 and 38. `server/calibrate.mjs` holds the routes; the arithmetic is
+`server/calibrate.mjs` holds the routes; the arithmetic is
 `src/js/core/calibration.js` and the classifier check
 `src/js/core/classifiercheck.js`.
 
