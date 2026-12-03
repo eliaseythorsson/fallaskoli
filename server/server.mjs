@@ -2396,7 +2396,7 @@ export function createApp({
   /** After `server.close`: resolves once every request still being handled,
       and every write queued, has finished — so a data folder can then be
       removed or copied. Waits at most `within` ms for the requests; returns
-      those still in hand then ("PUT /state/:id"), [] when all finished.
+      those still in hand then, by route pattern, [] when all finished.
       @param {{ within?: number }} [opts] @returns {Promise<string[]>} */
   const settle = async ({ within = 10000 } = {}) => {
     const until = Date.now() + within;
