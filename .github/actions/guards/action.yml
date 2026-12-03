@@ -3,11 +3,11 @@
 # push from "mac/Update website.command") before anything is deployed. One list,
 # so the two cannot drift.
 #
-# Quick on purpose (no browser checks): together about a minute. It also sets up
+# Quick on purpose (no browser checks): together about a minute and a half. It also sets up
 # Node and installs the packages, so the steps after it can use both.
 # Needs the repository checked out first (actions/checkout).
 name: Guards
-description: No personal data or built files, the data manifest, the type check.
+description: No personal data or built files, the data manifest, the type check, the linters.
 
 runs:
   using: composite
@@ -38,3 +38,18 @@ runs:
     - name: Type check (tsc --noEmit, docs/TYPES.md)
       shell: bash
       run: npm run typecheck
+
+    # ESLint over the JavaScript (eslint.config.mjs), each problem an
+    # annotation on the file and line (tools/eslint-github.mjs).
+    - name: Lint JavaScript (ESLint)
+      shell: bash
+      run: npx eslint . --format ./tools/eslint-github.mjs
+
+    # Ruff over the Python (ruff.toml), installed by hash like the build's
+    # grammar libraries; dev-only, nothing else uses it.
+    - name: Lint Python (Ruff)
+      shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/lint"
+        "$RUNNER_TEMP/lint/bin/pip" install -q --require-hashes --only-binary=:all: -r requirements/dev.lock.txt
+        "$RUNNER_TEMP/lint/bin/ruff" check --output-format github

@@ -1,0 +1,144 @@
+{
+  "src/js/app.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "src/js/ui/account.js": {
+    "no-unsanitized/property": {
+      "count": 21
+    }
+  },
+  "src/js/ui/classgoal.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "src/js/ui/dom.js": {
+    "no-unsanitized/property": {
+      "count": 6
+    }
+  },
+  "src/js/ui/drill.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "src/js/ui/duel.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "src/js/ui/hint.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "src/js/ui/hver.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "src/js/ui/lessons.js": {
+    "no-unsanitized/method": {
+      "count": 1
+    },
+    "no-unsanitized/property": {
+      "count": 5
+    }
+  },
+  "src/js/ui/live.js": {
+    "no-unsanitized/property": {
+      "count": 12
+    }
+  },
+  "src/js/ui/panels.js": {
+    "no-unsanitized/property": {
+      "count": 16
+    }
+  },
+  "src/js/ui/policyui.js": {
+    "no-unsanitized/property": {
+      "count": 2
+    }
+  },
+  "src/js/ui/progress.js": {
+    "no-unsanitized/property": {
+      "count": 9
+    }
+  },
+  "src/js/ui/render-more.js": {
+    "no-unsanitized/method": {
+      "count": 1
+    },
+    "no-unsanitized/property": {
+      "count": 18
+    }
+  },
+  "src/js/ui/render.js": {
+    "no-unsanitized/method": {
+      "count": 7
+    },
+    "no-unsanitized/property": {
+      "count": 46
+    }
+  },
+  "src/js/ui/reports.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "src/js/ui/secondlang.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "src/js/ui/serverask.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "src/js/ui/session.js": {
+    "no-unsanitized/property": {
+      "count": 6
+    }
+  },
+  "src/js/ui/skillmap.js": {
+    "no-unsanitized/method": {
+      "count": 1
+    },
+    "no-unsanitized/property": {
+      "count": 9
+    }
+  },
+  "src/js/ui/teacher.js": {
+    "no-unsanitized/property": {
+      "count": 18
+    }
+  },
+  "src/js/ui/teamduel.js": {
+    "no-unsanitized/property": {
+      "count": 2
+    }
+  },
+  "src/js/ui/tour.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "src/js/ui/verdict.js": {
+    "no-unsanitized/method": {
+      "count": 2
+    }
+  },
+  "src/js/ui/wordcard.js": {
+    "no-unsanitized/property": {
+      "count": 11
+    }
+  },
+  "src/js/ui/writing.js": {
+    "no-unsanitized/property": {
+      "count": 8
+    }
+  }
+}

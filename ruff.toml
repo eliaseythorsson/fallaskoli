@@ -1,0 +1,26 @@
+# Ruff, the Python linter (#178): `ruff check` from the repository root, run by
+# CI's guards. Installed by hash from requirements/dev.lock.txt; dev-only.
+#
+# A small rule set on purpose: what finds mistakes, not what changes the
+# style. The pipeline is written compactly (`if x: continue` on one line,
+# lambdas as local helpers, short loop names), and the pycodestyle rules
+# against that would rewrite most of it for no gain. No formatter either.
+target-version = "py310"       # ./scripts/build.sh needs Python 3.10 or newer
+include = ["pipeline/**/*.py", "server/*.py", "tools/**/*.py"]
+
+[lint]
+select = [
+  "E9",   # the file does not parse
+  "F",    # pyflakes: undefined and unused names, repeated dict keys, …
+  "B",    # flake8-bugbear: likely bugs
+]
+ignore = [
+  # A closure over a loop variable is a bug only if it outlives the
+  # iteration; every one here is called within it (checked by hand, #178).
+  "B023",
+  # Style, not bugs: unused loop names (`for i_, x in …`) …
+  "B007",
+  # … and zip() without strict=, which would change what the build does
+  # where lengths may differ on purpose.
+  "B905",
+]
