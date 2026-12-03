@@ -830,7 +830,7 @@ export function createApp({
     const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
     /* Reset by an administrator since this page's revision: what it holds
        was counted from progress that is gone, and is not written back. */
-    /* `=== false`, not `!out.ok`: tsc tells PutResult's two shapes apart by it. */
+    /* `=== false`, not `!out.ok`: without strictNullChecks, tsc tells PutResult's two shapes apart only by it. */
     if (out.ok === false && out.reset != null)
       return json(res, 409, { error: "Framvindan var endurstillt.", rev: out.rev, reset: out.reset },
         { "X-State-Reset": String(out.reset) });

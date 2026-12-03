@@ -8,8 +8,10 @@
   `secondlang`, `csp`, `static`, `log`, `admin`, `backup`, `privs`, reglurnar (`rubric-*`) og
   `greynir-veto`. Próf (`tests/build/typecheck.test.js`) fellur ef ný eining í `server/` er ekki með.
   Hegðun er óbreytt; engin villa fannst sem kæmi fram við keyrslu.
-- Lagfært í lýsingum: staða reiknings getur líka verið `"blocked"` (lokað af umsjónarmanni), og
-  JSDoc-lýsingar á `createLive`, `createTeamDuels`, `createCalibration`, `createGrading` og
+- **Eina raunverulega villan sem fannst var í tegundalýsingu:** staða reiknings getur líka verið
+  `"blocked"` (lokað af umsjónarmanni), en `Account` í `server/types.d.ts` leyfði aðeins `"active"` og
+  `"pending"`. Lýsingin er leiðrétt; kóðinn fór alls staðar rétt með stöðuna.
+- Lagfært í lýsingum: JSDoc-lýsingar á `createLive`, `createTeamDuels`, `createCalibration`, `createGrading` og
   `createChecker` lesast nú rétt (tsc hunsaði þær áður).
 - `strictNullChecks` er ekki kveikt fyrir þjóninn: það gefur 354 athugasemdir, þar af 134 í
   `server/server.mjs` og 131 í einingum forritsins sem þjónninn flytur inn. `docs/TYPES.md` telur þær

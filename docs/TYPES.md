@@ -259,7 +259,22 @@ typed `null` or `never[]` (`TS2322`/`TS2345`, about 120); and what follows
 from those (`TS2339` "does not exist on type 'never'", about 70).
 It is left off: the fix would touch more than a hundred lines of
 `server/server.mjs`, the file most branches edit, and the app modules' share
-belongs with the app's own step above. Two places in the
+belongs with the app's own step above.
+
+The plan, in order (#242). Measure each step with
+`npx tsc -p server/tsconfig.json --strictNullChecks | grep -c "error TS"`, and
+per file by piping the output through
+`grep -o '^[a-z/]*[a-z-]*\.m\?js' | sort | uniq -c`:
+
+1. **The app's step** clears the 131 errors in `core/*`. Done when no
+   `src/js/` file is listed.
+2. **One PR for the small server modules**: `store`, `reader*`, `rubric-*`,
+   `static`, `live`, `privs`, `guard`, `admin` (about 45). Done when none of
+   them is listed.
+3. **`calibrate.mjs` and `teamduel.mjs`** (about 45). Done when neither is listed.
+4. **`server.mjs` last** (about 134), in a quiet window with few branches open
+   on it. Done when the count is 0.
+5. **Turn the flag on** in `server/tsconfig.json`, with a test that keeps it on. Two places in the
 server are written so that tsc narrows without it: `out.ok === false` on
 `putState`'s answer, and `writing.mjs` casting the reader's answer to
 `PlugAnswer` after its fault check.
