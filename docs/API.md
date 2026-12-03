@@ -66,8 +66,11 @@ routes below.
 A wrong password and an unknown username produce the same 401, after the same
 amount of work. The login limit is per address and per name-and-address, never
 per name alone, so nobody can lock a child out by guessing badly. Behind a
-proxy the address is read from `Fly-Client-IP` / `X-Forwarded-For`, and only
-when `FALLASKOLI_TRUST_PROXY=1`.
+proxy the address is read from the proxy's headers, and only when the server
+is told there is one: `FALLASKOLI_TRUST_PROXY=1` takes the last
+`X-Forwarded-For` entry (the one the proxy added; earlier ones are the
+visitor's to choose), `FALLASKOLI_TRUST_PROXY=fly` takes `Fly-Client-IP`
+(set by Fly's edge; fly.toml). Without it the headers are ignored.
 
 Sessions are stored under the SHA-256 of the token; the token itself exists
 only in the cookie.
@@ -924,7 +927,7 @@ GET /sw.js                   -> the service worker, stamped with the hash of the
 GET /icon-192.png, /icon-512.png, /icon-maskable-512.png, /apple-touch-icon.png
 ```
 
-No session; the same for everybody (`tools/pwa.mjs` makes them from the HTML
+No session; the same for everybody (`lib/pwa.mjs` makes them from the HTML
 file being served). `Cache-Control: no-cache` with an `ETag`, so a new build is
 seen on the next visit. `sw.js` carries its own policy,
 `default-src 'none'; connect-src 'self'`. The worker answers only the program

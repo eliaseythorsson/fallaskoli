@@ -318,6 +318,13 @@ name does not change with every version. Run the admin tool as the same user
 and with the same data folder:
 `sudo -u fallaskoli FALLASKOLI_DATA=/var/lib/fallaskoli node server/admin.mjs listi`.)
 
+`FALLASKOLI_TRUST_PROXY=1` tells the server that Caddy (2.8) stands in front of
+it, so the login limit counts each visitor's own address — the last entry of
+`X-Forwarded-For`, the one Caddy adds — and not Caddy's, which is the same for
+everybody. Leave the line out if nothing stands in front of the server: then a
+visitor could type that header themselves. (On Fly.io the value is `fly`;
+fly.toml sets it.)
+
 Then:
 
 ```

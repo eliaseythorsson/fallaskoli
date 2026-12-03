@@ -406,7 +406,7 @@ before(async () => {
   const html = path.join(dir, "app.html");
   await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
   app = createApp({ dataDir: path.join(dir, "data"), htmlFile: html, secureCookies: false,
-    env: { FALLASKOLI_TRUST_PROXY: "1", FALLASKOLI_CONTROLLER: "Prófari", FALLASKOLI_CONTACT: "p@example.is" } });
+    env: { FALLASKOLI_TRUST_PROXY: "fly", FALLASKOLI_CONTROLLER: "Prófari", FALLASKOLI_CONTACT: "p@example.is" } });
   await app.store.init();
   await new Promise((r) => app.server.listen(0, r));
   base = "http://127.0.0.1:" + app.server.address().port;
