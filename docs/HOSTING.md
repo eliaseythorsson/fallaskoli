@@ -222,6 +222,15 @@ Two kinds, and you want both.
    The restart is not optional: the running server holds everybody's progress
    in memory and would write the old picture back over the restored one.
 
+3. **A weekly encrypted copy outside Fly** — `.github/workflows/backup.yml`
+   runs `node server/backup.mjs taka` on the server every Monday (so it is
+   encrypted there, with the Fly secret `FALLASKOLI_BACKUP_KEY`), fetches the
+   file over `fly ssh sftp` and uploads it to a private Cloudflare R2 bucket.
+   Each run deletes copies older than `FALLASKOLI_BACKUP_DAYS` − 8 days
+   (22 with the default), so none outlives the notice; the bucket's own
+   lifecycle rule is the safety net. Setting it up: `docs/WEBSITE.md`,
+   "Backup outside Fly". A copy from the bucket restores like the one above.
+
 ## Settings
 
 All optional except the first two. Set them under `[env]` in `fly.toml`.
