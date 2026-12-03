@@ -2430,11 +2430,16 @@ export function createApp({
   const closeServer = server.close.bind(server);
   server.close = (cb) => { live.stop(); return closeServer(cb); };
 
-  /* Item 46: the GreynirCorrect worker goes with the server. */
-  server.on("close", () => writing.checker.stop());
+  /* Item 46: the GreynirCorrect worker goes with the server. "close" can come
+     before the requests in hand have finished, so on a signal
+     server/shutdown.mjs takes this off and stops the worker itself, after
+     `settle` (#220). */
+  const stopWorker = () => writing.checker.stop();
+  server.on("close", stopWorker);
+  const keepWorkerOnClose = () => { server.off("close", stopWorker); };
   /** Starts compressing the program now, so the first visitor does not wait for it. */
   const warm = () => loadApp();
-  return { server, store, handler, settle, lex, google, privacy, sweep, calibration, live, writing, warm };
+  return { server, store, handler, settle, keepWorkerOnClose, lex, google, privacy, sweep, calibration, live, writing, warm };
 }
 
 /* ---------- start-up when this file is run directly ---------- */

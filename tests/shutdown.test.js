@@ -1,10 +1,14 @@
 /* Stopping on a deploy (#220): the real server, as Fly runs it, in a child
  * process on a data folder of its own.
  *
- *   - a save in hand when the signal comes is finished and stored;
+ *   - a save in hand when the signal comes is finished and stored, and its
+ *     connection is not used for another request;
  *   - a handler that never ends is waited for about 4 s, counted, and the
  *     process exits (slow); under that, a hard limit of 8 s whatever happens;
- *   - a second signal ends it at once.
+ *   - a second signal ends it at once;
+ *   - the exit code is 0 every time (1 is a crash, server/log.mjs).
+ *
+ * Each child-process test takes two seconds or more: slow().
  *
  * tests/fixtures/hold-saves.mjs holds the save at the store so that it is in
  * hand when the signal is sent. server/shutdown.mjs is what is tested. */
@@ -12,6 +16,7 @@ import { test } from "node:test";
 import { EventEmitter } from "node:events";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import http from "node:http";
 import fs from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
@@ -99,7 +104,7 @@ async function saveInHand(srv, id) {
   return { saving };
 }
 
-test("a save in hand when SIGTERM comes is finished and stored; the server then exits 0", async () => {
+test("a save in hand when SIGTERM comes is finished and stored; the server then exits 0", slow(), async () => {
   const { dir, id } = await dataFolder();
   const srv = await startServer(dir, 600);
   try {
@@ -149,7 +154,7 @@ test("a handler that never ends is waited for 4 s, counted, and the process exit
     srv.child.kill("SIGTERM");
     const { code, at } = await srv.exited;
     const took = at - t0;
-    assert.equal(code, 1, srv.output());
+    assert.equal(code, 0, srv.output());
     assert.ok(took >= 3500 && took < 8000, `exited after ${took} ms, not after about 4 s`);
     assert.equal(await saving, "dropped");
     const [line] = srv.stopLine();
@@ -168,7 +173,8 @@ test("the hard limit: a settle that never returns cannot keep the process alive"
   const lines = [], exits = [];
   let closed = 0, idle = 0, workerStopped = 0;
   const app = {
-    server: /** @type {any} */ ({ close: () => { closed++; }, closeIdleConnections: () => { idle++; } }),
+    server: /** @type {any} */ (Object.assign(new EventEmitter(),
+      { close: () => { closed++; }, closeIdleConnections: () => { idle++; } })),
     settle: () => new Promise(() => {}),
     writing: { checker: { stop: () => { workerStopped++; } } },
   };
@@ -177,16 +183,16 @@ test("the hard limit: a settle that never returns cannot keep the process alive"
   assert.equal(closed, 1, "no new connections");
   assert.equal(idle, 1, "idle connections closed");
   await new Promise((r) => setTimeout(r, 150));
-  assert.deepEqual(exits, [1]);
+  assert.deepEqual(exits, [0], "asked to stop, so 0: forced is in the line");
   assert.equal(lines.length, 1);
   assert.equal(lines[0].evt, "stop");
   assert.equal(lines[0].forced, "hard limit");
   assert.equal(workerStopped, 1, "the Greynir worker is stopped on the way out");
   proc.emit("SIGINT");
-  assert.deepEqual(exits, [1], "nothing more once gone");
+  assert.deepEqual(exits, [0], "nothing more once gone");
 });
 
-test("a second signal while stopping exits at once", async () => {
+test("a second signal while stopping exits at once", slow(), async () => {
   const { dir, id } = await dataFolder();
   const srv = await startServer(dir, "forever");
   try {
@@ -196,7 +202,7 @@ test("a second signal while stopping exits at once", async () => {
     const t0 = Date.now();
     srv.child.kill("SIGINT");
     const { code, at } = await srv.exited;
-    assert.equal(code, 1, srv.output());
+    assert.equal(code, 0, srv.output());
     assert.ok(at - t0 < 1500, `took ${at - t0} ms after the second signal`);
     await saving;
     const [line, ...more] = srv.stopLine();
@@ -204,6 +210,53 @@ test("a second signal while stopping exits at once", async () => {
     assert.equal(line.forced, "second signal");
     assert.equal(line.signal, "SIGINT");
   } finally {
+    srv.child.kill("SIGKILL");
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a keep-alive connection busy when the signal comes is closed after its answer, not used again", slow(), async () => {
+  const { dir, id } = await dataFolder();
+  const srv = await startServer(dir, 600);
+  /* One socket, kept alive: the second request goes down the first one's
+     connection if the server lets it — as a pooling proxy would send it. */
+  const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
+  try {
+    const login = await fetch(srv.base + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "nemi", password: PW }) });
+    assert.equal(login.status, 200);
+    const cookie = String(login.headers.get("set-cookie")).split(";")[0];
+    const { port } = new URL(srv.base);
+    /** @returns {Promise<{ status: number, connection: string|undefined, socket: object }|string>} */
+    const ask = (method, p, body) => new Promise((resolve) => {
+      const req = http.request({ host: "127.0.0.1", port, method, path: p, agent,
+        headers: { Cookie: cookie, ...(body ? { "Content-Type": "application/json" } : {}) } }, (res) => {
+        res.resume();
+        res.on("end", () => resolve({ status: res.statusCode, connection: res.headers.connection, socket: req.socket }));
+      });
+      req.on("error", (e) => resolve(e.code || "error"));
+      req.end(body ? JSON.stringify(body) : undefined);
+    });
+    /* The connection is opened and kept alive by a first, quick request. */
+    const warm = await ask("GET", "/health");
+    assert.equal(typeof warm, "object");
+    const first = ask("PUT", "/state/" + id, { v: STATE_VERSION, xp: 9 });
+    await srv.until((o, e) => e.includes("hold-saves: held"), "the save held");
+    srv.child.kill("SIGTERM");
+    const second = ask("GET", "/health");
+    const a = await first;
+    assert.equal(typeof a, "object", String(a));
+    assert.equal(a.status, 200, "the save in hand completes");
+    assert.equal(a.connection, "close", "its answer closes the connection");
+    assert.equal(a.socket, warm.socket, "it was the kept-alive connection");
+    const b = await second;
+    assert.equal(typeof b, "string", "the next request is not served after the signal: " + JSON.stringify(b?.status));
+    const { code } = await srv.exited;
+    assert.equal(code, 0, srv.output());
+    const raw = JSON.parse(await fs.readFile(path.join(dir, "states", id + ".json"), "utf8"));
+    assert.equal(raw.state.xp, 9);
+  } finally {
+    agent.destroy();
     srv.child.kill("SIGKILL");
     await fs.rm(dir, { recursive: true, force: true });
   }
