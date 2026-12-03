@@ -324,6 +324,37 @@ class Lemma(unittest.TestCase):
         self.assertFalse(g.check_lemma("s", 0, t, "hk"))
         self.assertIn("hús·hk", g.relemma[0][-1])
 
+    def test_a_rival_less_than_lemma_ratio_times_commoner_keeps_the_reading(self):
+        # 5,000 against 1,000: commoner, but not LEMMA_RATIO (25) times commoner
+        b = FakeBin({"bóla": [E("bóla", "kvk", "NFET"), E("bólur", "kvk", "NFET")]})
+        score = {("bóla", "kvk"): 1000, ("bólur", "kvk"): 5000}
+        g = PG.Guard(b, score=lambda lemma, ofl: score.get((lemma, ofl), 0))
+        t = tok("bóla", "bóla", "nafnorð", "NFET")
+        self.assertTrue(g.check_lemma("s", 0, t, "kvk"))
+        self.assertEqual(t["m"], "NFET")
+        self.assertEqual(g.relemma, [])
+
+    def test_a_far_commoner_function_word_withdraws_a_noun_reading(self):
+        # *úti* read as a noun where the adverb stands
+        b = FakeBin({"úti": [E("úti", "hk", "ÞGFET"), E("úti", "ao", "OBEYGJANLEGT")]})
+        score = {("úti", "hk"): 10, ("úti", "ao"): 10000}
+        g = PG.Guard(b, score=lambda lemma, ofl: score.get((lemma, ofl), 0))
+        t = tok("úti", "úti", "nafnorð", "ÞGFET")
+        self.assertFalse(g.check_lemma("Það rignir úti.", 3, t, "hk"))
+        self.assertTrue(t["rj"])
+        self.assertIn("úti·ao", g.relemma[0][-1])
+
+    def test_a_reading_outside_the_core_is_no_rival(self):
+        for kind, rival in (("another domain (hluti)", E("hestar", "kk", "NFFT", hluti="örn")),
+                            ("not core (birting)", E("hestar", "kk", "NFFT", birting="V"))):
+            with self.subTest(kind):
+                b = FakeBin({"hesta": [E("hestur", "kk", "ÞFFT"), rival]})
+                score = {("hestur", "kk"): 100, ("hestar", "kk"): 1000000}
+                g = PG.Guard(b, score=lambda lemma, ofl: score.get((lemma, ofl), 0))
+                t = tok("hesta", "hestur", "nafnorð", "ÞFFT")
+                self.assertTrue(g.check_lemma("s", 0, t, "kk"))
+                self.assertEqual(g.relemma, [])
+
     def test_only_nouns_and_verbs_are_weighed(self):
         g = PG.Guard(FakeBin({}))
         self.assertTrue(g.check_lemma("s", 0, tok("síðari", "síðastur", "lýsingarorð", "MST-KK-NFET"), "lo"))
