@@ -149,7 +149,9 @@ src/js/core/placement.js  the guided first run's rules (item 84): the
                       ordinary session on the board), what it found, and
                       a pointer at each of the six tabs (Skólastofan only
                       for a pupil with a class), then the slim session
-                      line. A pupil with no answers meets it once; Stillingar has "Sýna kynninguna aftur"
+                      line, the first Lota dagsins to its summary, and after
+                      it what changed, what was won and tomorrow (#152;
+                      `S.tour.after`). A pupil with no answers meets it once; Stillingar has "Sýna kynninguna aftur"
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%
 src/js/core/curriculum.js  the curriculum map as data: the official

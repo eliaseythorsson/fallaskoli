@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Kynningin eftir fyrstu Lotu dagsins: hvað breyttist (#152)
+- **Eftir samantektina heldur kynningin áfram.** Þegar fyrstu Lotu dagsins lýkur og merkjagluggarnir hafa
+  verið lokaðir kemur bendill á samantektina, svo *Færnikort* opnað með því sem breyttist: þyngd sem hækkaði
+  spilast eins og alltaf, hringirnir sem breyttust í lotunni eru merktir með gulu og ein lína segir hvað
+  breyttist og af hverju. Lota sem breytti engu segir það líka, og að hringur fyllist á næstu dögum.
+  Þá *Merki og framvinda*: XP og merki lotunnar, stig og titill, og að Endalaus lota opnist á stigi 4
+  (aðeins undir stigi 4). Síðast spjald: „Lota dagsins bíður þín á morgun“, með *Ljúka kynningunni* og
+  *Velja efni →*. Hver bendill hefur „Sleppa kynningunni“ og Escape.
+- **Hætt í miðri fyrstu lotu:** skrá kynningarinnar (`S.tour`) fær reitinn `after` (1: skrefin eru eftir,
+  2: sýnd eða sleppt), skrifaðan um leið og fyrsta spurning lotunnar birtist. Skrefin koma þá eftir fyrstu
+  Lotu dagsins sem lýkur, hvenær sem er og á hvaða tæki sem er: reiturinn fer um þjóninn og sameinast milli
+  tækja (sá sem breytti honum ræður, annars það sem lengra er komið). Skrár frá því fyrir #152 hafa hann
+  ekki, svo að eldri nemendur fá skrefin ekki. Lota sem hætt er í, eða lota um annað efni, kallar ekki á þau.
+- Nýju textarnir eru í `TEXT.steps` í `src/js/ui/tour.js` og í `content/REVIEW-NOTES.md` til yfirlestrar.
+- Próf: `tests/placement.test.js` (skráin, sameining milli tækja, þjónninn, textarnir) og
+  `tools/tour-test.mjs` (öll skrefin við báðar stærðir, hætt í fyrstu lotu og lokið síðar, sleppt, og
+  tvö tæki á þjóni).
 ### Afritið utan Fly hafnar ekki lengur ósviknu dulkóðuðu afriti (#207)
 - `tools/offsite-backup.mjs check` hafnaði dulkóðuðu afriti ef fyrsta bæti dulkóðaða textans var `{`, `[` eða `"`
   (eða bil á undan einhverju þeirra). Dulkóðaður texti er handahófskenndur, svo að þetta gerðist í um 1 af 80

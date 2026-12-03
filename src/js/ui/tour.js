@@ -31,6 +31,14 @@
         verdict. The rest of the session is the pupil's own, and the first
         run ends with it (`runOver`).
 
+     6. After the summary of the first Lota dagsins that is finished — that
+        one, or, for a pupil who left it, the first one finished later on
+        any device (#152; `S.tour.after`, core/placement.js) — and once its
+        badge windows are closed: a pointer at the summary, Færnikort with
+        what changed (a rise plays as it always does; the rings that moved
+        are marked) and one line saying what and why, Merki og framvinda
+        with what was won, and a card: Lota dagsins waits for tomorrow.
+
    Every pointer and card has "Sleppa kynningunni", and Escape does the same.
    Done or skipped, it never opens by itself again (`S.tour`; written "done"
    when the pupil starts that Lota dagsins, so a reload in it does not start
@@ -47,19 +55,21 @@
    the focus, and nothing moves for a pupil who asked for no motion (the
    stylesheet's reduced-motion rule; nothing here scrolls smoothly). */
 
-import { $, esc, setBadgeGate, queueBadges, openSheet, hideTip } from "./dom.js";
+import { $, esc, setBadgeGate, queueBadges, openSheet, hideTip, whenBadgesDone } from "./dom.js";
 import { SKILLS, SKILL_IDS } from "../core/skills.js";
 import { effectivePolicy, chosenPolicy, todayKey } from "../core/state.js";
 import { PRESETS, applyPreset, presetOf, policyProblem, narrowPolicy } from "../core/policy.js";
 import { visitLevels, MIN, MAX } from "../core/difficulty.js";
 import { TASKS, nextTask, makeView, applyEffects } from "../tasks/index.js";
 import { badgeWindows } from "../core/rarity.js";
+import { mapOf } from "../core/skillmap.js";
+import { overallLevel, overallRank } from "../core/progress.js";
 import { renderSettings } from "./panels.js";
 import { TODAY } from "./session.js";
 import {
   placementTypes, startPlacement, placementQuestion, placementAnswer, placementDrop,
   placementResult, applyPlacement, suggestYear, shouldOfferTour, noteTour,
-  TOUR_STEPS, QUESTION_STEPS, MIN_ANSWERS, shownBand,
+  TOUR_STEPS, QUESTION_STEPS, MIN_ANSWERS, shownBand, AFTER_STEPS, afterDue, noteAfterShown,
 } from "../core/placement.js";
 
 /* The builders' random source, as in control/rng.js: looked up at each call, so the
@@ -184,7 +194,34 @@ export const TEXT = {
       title: "Skýringin",
       body: "Hér sérðu hvort svarið var rétt og af hverju. Lestu skýringuna, líka þegar þú svarar rétt. Svo heldur þú áfram, spurningu fyrir spurningu, þar til samantekt lotunnar birtist.",
     },
+    /* #152: after the summary of the first finished Lota dagsins
+       (core/placement.js AFTER_STEPS). "changed" says what moved on
+       Færnikort, and why, in one line; "won" what the session earned. */
+    summary: {
+      title: "Fyrsta lotan er búin",
+      body: "Hér er samantekt lotunnar: það sem gekk vel, eitt atriði til að muna og hvað er gott að æfa næst. Nú skoðum við hvað breyttist eftir lotuna.",
+    },
+    changed: {
+      title: "Færnikort",
+      rise: (nm, from, to) => `Þyngdin í flokknum ${nm} hækkaði úr ${from} í ${to} af því að þú svaraðir vel. Hringirnir þar mæla nú svörin á nýju þyngdinni.`,
+      rises: (n, nm, from, to) => `Þyngdin hækkaði í ${n} flokkum af því að þú svaraðir vel, til dæmis í flokknum ${nm} úr ${from} í ${to}. Hringirnir þar mæla nú svörin á nýju þyngdinni.`,
+      moved: "Hringirnir sem breyttust í lotunni eru merktir með gulu. Hver hringur sýnir hve gott vald þú hefur á efninu, eftir svörunum þínum.",
+      practised: "Hringirnir sem lotan æfði eru merktir með gulu. Hringur fyllist eftir því sem svörunum um efnið fjölgar, svo það tekur nokkrar lotur að fylla hann.",
+      none: "Í þessari lotu hækkaði engin þyngd og enginn hringur breyttist. Það er eðlilegt: hringur breytist ekki fyrr en nógu mörg svör eru komin um efnið, og það gerist á næstu dögum.",
+    },
+    won: {
+      title: "Merki og framvinda",
+      body: ({ xp, badges, level, rank }) => `Í lotunni fékkstu ${xp} XP${badges ? ` og ${badges === 1 ? "eitt merki" : badges + " merki"}` : ""}. ` +
+        `Þú ert á stigi ${level} og titillinn þinn er ${rank}.` +
+        (level < 4 ? " Endalaus lota, sem heldur áfram eins lengi og þú vilt, opnast á stigi 4." : ""),
+    },
+    tomorrow: {
+      title: "Lota dagsins bíður þín á morgun",
+      body: "Á morgun er ný Lota dagsins tilbúin, valin eftir því hvernig gekk í dag. Ef þú vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.",
+      pick: "Velja efni →",
+    },
   },
+  afterEyebrow: "Eftir fyrstu lotuna",
   eyebrow: "Kynning",
   firstQuestion: "Fyrsta spurningin",
   toAnswer: "Svara spurningunni →",
@@ -277,6 +314,10 @@ const QUESTION_TARGETS = {
    ("playing"). The intro is over when the session is (`runOver`). */
 const IN_SESSION = ["question", "answering", "ended", "explain", "playing"];
 
+/* #152: the phases after the first finished Lota dagsins — waiting for its
+   badge windows to close, then its pointers and its last card. */
+const AFTER = ["waiting", "after"];
+
 /* ---------- small pieces ---------------------------------------------------------- */
 
 const visible = (el) => {
@@ -309,10 +350,17 @@ export function createTour(app) {
     /* `applied`: the year whose preset this run has set, or null;
        `pendingYear`: the year pressed on the result card, set on the way out. */
     applied: null, pendingYear: null,
+    /* #152: what the steps after the first Lota dagsins say (`whatChanged`),
+       and which of them is on the screen. */
+    after: null, ai: 0,
     root: null, cleanup: null,
   });
   let T = fresh();
   let STEPS = stepsFor(app, T);
+  /* #152: the mastery of every ring when a Lota dagsins that the steps
+     after it are owed for began, to say afterwards which rings moved. Kept
+     apart from `T`: the intro is over (`runOver`) before they are shown. */
+  let before = null;
 
   /* ---- the overlay: one root, drawn over everything, the page inert ---- */
 
@@ -769,8 +817,9 @@ export function createTour(app) {
     if (!app.run || !app.cur) return end("done", { keep: true });
     /* Written now, so a reload in the middle of the session does not offer
        the whole first run again. */
-    noteTour(app.S, "done", { day: todayKey(), year: T.replay ? undefined : T.year });
+    noteTour(app.S, "done", { day: todayKey(), year: T.replay ? undefined : T.year, after: 1 });
     app.save(true);
+    runStarted(app.run);
     T.run = { topic: app.run.topic, startedAt: app.run.startedAt }; T.q = app.cur;
     T.qsteps = QUESTION_STEPS.filter((id) => id !== "explain" && visible(QUESTION_TARGETS[id]()));
     T.phase = "question";
@@ -860,6 +909,154 @@ export function createTour(app) {
     if (el) el.focus({ preventScroll: !app.run });
   }
 
+  /* ---- 6. after the first finished Lota dagsins (#152) ---- */
+
+  /** The mastery of every ring that can be answered, by node. */
+  function ringLevels() {
+    const out = {};
+    for (const c of mapOf(app.S, Date.now(), effectivePolicy(app.S)).cats)
+      for (const g of c.groups) for (const n of g.nodes) if (!n.locked) out[n.id] = n.mastery.level;
+    return out;
+  }
+
+  /** control/session.js `startRun` (and `startQuestion`): a Lota dagsins
+      begins. If the steps after it are owed, note where every ring stands. */
+  function runStarted(r) {
+    if (!r || r.topic !== TODAY.id || !afterDue(app.S)) return;
+    if (before && before.startedAt === r.startedAt) return;
+    try { before = { startedAt: r.startedAt, levels: ringLevels() }; } catch { before = null; }
+  }
+
+  /** What the step at Færnikort says and points at: the categories that
+      rose a step and the map has not shown yet; else the rings whose mark
+      moved in the session (or, with no note of where they stood — the page
+      was loaded in the middle of it — the rings it practised); else
+      nothing, which is said too. */
+  function whatChanged(r) {
+    const view = mapOf(app.S, Date.now(), effectivePolicy(app.S));
+    const rises = view.cats.filter((c) => c.rise).map((c) => ({ id: c.id, nm: c.nm, from: c.rise.from, to: c.rise.to }));
+    const was = before && before.startedAt === r.startedAt ? before.levels : null;
+    const nodes = view.cats.flatMap((c) => c.groups.flatMap((g) => g.nodes)).filter((n) => !n.locked);
+    const rings = was
+      ? nodes.filter((n) => n.id in was && was[n.id] !== n.mastery.level).map((n) => n.id)
+      : nodes.filter((n) => n.last != null && n.last >= r.startedAt).map((n) => n.id);
+    const W = TEXT.steps.changed;
+    const line = rises.length === 1 ? W.rise(rises[0].nm, rises[0].from, rises[0].to)
+      : rises.length ? W.rises(rises.length, rises[0].nm, rises[0].from, rises[0].to)
+      : rings.length ? (was ? W.moved : W.practised) : W.none;
+    return { rises, rings, line };
+  }
+
+  /** control/session.js `endRun`, after the summary is drawn and its badge
+      windows are queued. A finished Lota dagsins, and the steps after the
+      first one owed: they come when the last window is closed. */
+  function afterRun(r, done) {
+    heal();
+    if (T.phase || !r || r.topic !== TODAY.id || !done || done.early || r.i < r.n) return false;
+    if (!afterDue(app.S)) return false;
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    T.phase = "waiting";
+    T.after = {
+      ...whatChanged(r),
+      xp: done.xp || 0, badges: (done.badges || []).length,
+    };
+    before = null;
+    const mine = T.after;
+    whenBadgesDone(() => {
+      if (T.phase !== "waiting" || T.after !== mine) return;
+      if (app.run || !app.runDone || !document.querySelector("#task .summary")) {
+        /* Something else took the board in the meantime: next time. */
+        T = fresh(); STEPS = stepsFor(app, T);
+        return;
+      }
+      setBadgeGate(hold);
+      drawAfter(0);
+    });
+    return true;
+  }
+
+  /* What each step after the first Lota dagsins points at, and opens. */
+  const AFTER_TARGETS = {
+    summary: () => document.querySelector("#task .summary .sumhead"),
+    changed: () => {
+      const a = T.after;
+      const lane = a && a.rises.length ? document.querySelector(`#skillmap .smlane[data-skill="${a.rises[0].id}"] .smhead`) : null;
+      const ring = a && a.rings.length ? document.querySelector(`#skillmap .smnode[data-node="${a.rings[0]}"]`) : null;
+      return lane || ring || document.querySelector("#skillmap .smboardhead");
+    },
+    won: () => document.querySelector("#mycard .mycard"),
+  };
+
+  function enterAfter(id) {
+    if (id === "summary") app.openView("practice");
+    if (id === "changed") {
+      app.openView("map");
+      /* The rings that moved, marked (a ring drawn again loses it). */
+      for (const n of T.after.rings) document.querySelector(`#skillmap .smnode[data-node="${n}"]`)?.classList.add("tourmoved");
+    }
+    if (id === "won") {
+      app.openView("progress");
+      /* The badges, not a pane looked at before. */
+      document.querySelectorAll("#panepick button").forEach((x) => x.setAttribute("aria-selected", x.dataset.pane === "badges"));
+      ["badges", "stats", "words"].forEach((p) => { const el = $("pane-" + p); if (el) el.hidden = p !== "badges"; });
+    }
+  }
+
+  /** Step `i` of AFTER_STEPS; one whose element is not there is passed over. */
+  function drawAfter(i, dir = 1) {
+    for (; i >= 0 && i < AFTER_STEPS.length; i += dir) {
+      const id = AFTER_STEPS[i];
+      if (id === "tomorrow") return showTomorrow();
+      enterAfter(id);
+      if (visible(AFTER_TARGETS[id]())) break;
+    }
+    if (i < 0) return drawAfter(0, 1);
+    T.ai = i;
+    const id = AFTER_STEPS[i], a = T.after;
+    const W = id === "changed" ? { title: TEXT.steps.changed.title, body: a.line }
+      : id === "won" ? { title: TEXT.steps.won.title, body: TEXT.steps.won.body(wonNow()) }
+      : TEXT.steps[id];
+    drawPointer({
+      id, W, target: AFTER_TARGETS[id], eyebrow: TEXT.afterEyebrow,
+      count: TEXT.of(i + 1, AFTER_STEPS.length),
+      next: TEXT.next,
+      onNext: () => drawAfter(i + 1, 1),
+      onPrev: i > 0 ? () => drawAfter(i - 1, -1) : null,
+    });
+    T.phase = "after";
+  }
+
+  /** What the step at Merki og framvinda says. */
+  function wonNow() {
+    const level = overallLevel(app.S.xp).level;
+    return { xp: T.after.xp, badges: T.after.badges, level, rank: overallRank(level) };
+  }
+
+  /** The last card: Lota dagsins waits for tomorrow — or a topic now. */
+  function showTomorrow() {
+    const W = TEXT.steps.tomorrow;
+    T.ai = AFTER_STEPS.length - 1;
+    const root = card({
+      title: W.title,
+      body: `<p>${esc(W.body)}</p>`,
+      actions: `<button type="button" class="go" id="tour-go">${esc(TEXT.finish)}</button>
+        <button type="button" class="ghost" id="tour-pick">${esc(W.pick)}</button>
+        <button type="button" class="ghost" id="tour-prev">${esc(TEXT.back)}</button>`,
+    });
+    root.dataset.step = "tomorrow";
+    T.phase = "after";
+    $("tour-go").onclick = () => end("done");
+    $("tour-pick").onclick = () => {
+      end("done");
+      /* The picker, not the summary. */
+      if (!app.run) { app.runDone = null; app.next(); app.openView("practice"); }
+      document.querySelector("#task .runpick button, #todaystart, #runstart")?.focus();
+    };
+    $("tour-prev").onclick = () => drawAfter(AFTER_STEPS.length - 2, -1);
+    focusFirst(root);
+  }
+
   /* ---- the badges that wait ---- */
 
   /* The round's session can be taken away from under the tour — "Núllstilla
@@ -868,7 +1065,9 @@ export function createTour(app) {
   function heal() {
     /* …and so can the first Lota dagsins the intro goes on in. */
     const gone = T.phase === "placing" ? !(app.run && app.run.placement)
-      : IN_SESSION.includes(T.phase) ? !sameRun(app.run) : false;
+      : IN_SESSION.includes(T.phase) ? !sameRun(app.run)
+      /* …and the summary the steps after it go on from (a session begun). */
+      : AFTER.includes(T.phase) ? !!app.run : false;
     if (!gone) return;
     unmount();
     setBadgeGate(null);
@@ -901,15 +1100,20 @@ export function createTour(app) {
     /* Left during the round with Escape cannot happen (no overlay then);
        left from a card or a pointer, any session of the tour's is gone. */
     const S = app.S;
-    if (how !== "closed" && !(was.replay && how === "skipped"))
+    /* #152: the steps after the first Lota dagsins are over when they have
+       been shown or skipped — and the record of the intro is otherwise as
+       it was. Skipping the intro (a replay's too) skips them as well. */
+    if (was.after) noteAfterShown(S);
+    else if (how !== "closed" && !(was.replay && how === "skipped"))
       noteTour(S, how, { day: todayKey(), year: was.replay ? undefined : was.year });
+    if (!was.after && how === "skipped") noteAfterShown(S);
     setBadgeGate(null);
     T = fresh();
     STEPS = stepsFor(app, T);
     app.save(true);
 
     if (!app.run) app.openView("practice");
-    if (how === "skipped" && !was.replay) {
+    if (how === "skipped" && !was.replay && !was.after) {
       const n = $("notice");
       if (n) {
         n.innerHTML = `<div class="notice" role="status">${esc(TEXT.skipped)}</div>`;
@@ -987,6 +1191,6 @@ export function createTour(app) {
       const b = $("tour-again");
       if (b) b.onclick = () => this.replay();
     },
-    pick, answered, placementOver, quitPlacement, questionEnded, runOver,
+    pick, answered, placementOver, quitPlacement, questionEnded, runOver, runStarted, afterRun,
   };
 }

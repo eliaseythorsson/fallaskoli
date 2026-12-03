@@ -396,6 +396,10 @@ export function freshEnter(e, notBefore = 0) {
  * the Áfram button (`armNext` in ui/verdict.js). */
 let badgeQueue = [];
 let queueDone = null;
+/* A window on the screen now, and who waits for the last one to close
+   (`whenBadgesDone`). */
+let badgeOpen = false;
+let drained = [];
 
 const MODAL_MONTHS = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí",
                       "ágúst", "september", "október", "nóvember", "desember"];
@@ -449,14 +453,27 @@ function alsoLine(list) {
     "Þau bíða"} í <b>Merkin þín</b>.</p>`;
 }
 
+/** `fn` once no badge window is open or waiting: now, if none is; else
+    after the last one closes, after the queue's own callback (#152: the
+    steps after the first Lota dagsins come after its badges). */
+export function whenBadgesDone(fn) {
+  if (!badgeOpen && !badgeQueue.length) { fn(); return; }
+  drained.push(fn);
+}
+
 function showNextBadge() {
   const b = badgeQueue.shift();
   if (!b) {
+    badgeOpen = false;
     const done = queueDone;
     queueDone = null;
     done?.();
+    const waiting = drained;
+    drained = [];
+    waiting.forEach((f) => f());
     return;
   }
+  badgeOpen = true;
   const scrim = document.createElement("div");
   scrim.className = "scrim";
   /* A badge that was decided after midnight carries the day it was earned, and

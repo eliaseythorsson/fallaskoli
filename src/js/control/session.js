@@ -239,6 +239,8 @@ export function sessionControl() {
         (run) => planOpening(this.S, todayKey(), run.n, RUN.reviewPolicy(this.S, run), run.focus),
         Date.now());
       RUN.notePick(this.S, topic, this.run.n, opts);
+      /* #152: where the rings stand, if the steps after this session are owed. */
+      this.tour.runStarted(this.run);
       this.save();
       this.openView("practice");
       this.next();
@@ -397,6 +399,9 @@ export function sessionControl() {
           document.querySelector("#task .summary .nextrow button")?.focus();
         }, quiet);
       }
+      /* #152: the first finished Lota dagsins of a pupil who met the intro:
+         what changed, what was won, and tomorrow — after the windows. */
+      this.tour.afterRun(r, done);
     },
 
     quitRun() {
