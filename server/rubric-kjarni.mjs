@@ -1,3 +1,4 @@
+// @ts-check
 /* What Claude is asked about the main idea of a subject text, written in the
  * pupil's own words (issue #39: the type `les_kjarni_eigin`; DLD-PLAN §4
  * "write a gist of at most about 15 words", §6 "summary: main point, key

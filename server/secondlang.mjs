@@ -1,3 +1,4 @@
+// @ts-check
 /* The second-language mode, set by the teacher.
  *
  * What the mode does is src/js/core/profile.js. A pupil can switch it on

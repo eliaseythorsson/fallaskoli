@@ -1,3 +1,4 @@
+// @ts-check
 /* Calibration from real answers, and the sample of wrong answers —
  * the server's part.
  *
@@ -106,16 +107,17 @@ const add = (map, key, ok) => {
 
 /**
  * @param {object} o
- *   store      server/store.mjs
- *   env        the environment (the two switches)
- *   lex        the server's lexicon — built WITHOUT a calibration table, so
- *              `cellHardness` is the build's own score: the prior
- *   cellMarks  every BÍN mark the bundle knows (`DATA.lex.orders`): the
- *              only cells an event may name
- *   audit      (by, act, target, note) → the audit trail
- *   groupOf    (user) → group id
- *   consentOk  (user) → has the consent the account needs
- *   random     for the sample; a test passes its own
+ * @param {import("./types").Store} o.store
+ * @param {NodeJS.ProcessEnv} [o.env]  the environment (the two switches)
+ * @param {import("../src/js/types").Lexicon} o.lex  the server's lexicon — built WITHOUT a calibration table, so
+ *   `cellHardness` is the build's own score: the prior
+ * @param {Iterable<string>} o.cellMarks  every BÍN mark the bundle knows
+ *   (`DATA.lex.orders`): the only cells an event may name
+ * @param {import("./types").Audit} o.audit  the audit trail
+ * @param {(user: import("./types").Account) => string} o.groupOf  the user's group id
+ * @param {(user: import("./types").Account) => boolean} o.consentOk  has the consent the account needs
+ * @param {() => number} [o.random]  for the sample; a test passes its own
+ * @param {import("./types").Log} [o.log]
  */
 export function createCalibration({ store, env = process.env, lex, cellMarks, audit, groupOf, consentOk,
   random = Math.random, log = createLog() }) {

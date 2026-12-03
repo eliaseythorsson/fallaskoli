@@ -1,3 +1,4 @@
+// @ts-check
 /* The program's Content-Security-Policy (#232).
  *
  * The program is one HTML file with its script inline. The policy used to

@@ -36,6 +36,8 @@ const REQUIRED = [
      progress and the texts they write. */
   "server/auth.mjs", "server/store.mjs", "server/guard.mjs", "server/privacy.mjs",
   "server/reader.mjs", "server/reader-claude.mjs", "server/reader-fake.mjs", "server/reader-greynir.mjs",
+  /* #235: the server itself, which holds the authorisation rules. */
+  "server/server.mjs",
 ];
 
 const PRAGMA = /^\/\/ @ts-check\s*$/;
@@ -76,6 +78,13 @@ test("two projects: the app sees no Node types, the server sees them and its sha
 
 test("every module item 74 put under the check is still listed", () => {
   for (const f of REQUIRED) assert.ok(listed.includes(f), `${f} was taken out of tsconfig.json "files"`);
+});
+
+test("every server module is under the check", () => {
+  /* Since #235 all of server/*.mjs is checked, so a new one is too:
+     add it to server/tsconfig.json "files" with // @ts-check. */
+  const mods = readdirSync(path.join(ROOT, "server")).filter((f) => f.endsWith(".mjs"));
+  for (const f of mods) assert.ok(serverConfig.files.includes(f), `server/${f} is not in server/tsconfig.json "files"`);
 });
 
 test("every listed module starts with // @ts-check", () => {

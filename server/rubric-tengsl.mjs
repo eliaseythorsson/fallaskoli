@@ -1,3 +1,4 @@
+// @ts-check
 /* What Claude is asked about three words the pupil relates to a word
  * (issue #38: the type `or_tengsl`, and the Orðakort's "tengsl" step —
  * "three related words, and how each one connects", docs/DLD-PLAN.md §1;

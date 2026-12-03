@@ -1,3 +1,4 @@
+// @ts-check
 /* The server's log: one JSON line per event, for `fly logs` (#161).
  *
  * What may be written here is decided here, not at each call site:
@@ -44,9 +45,11 @@ export function errorFields(e) {
  * `log(evt, fields)` writes `{ t, evt, ...fields }` as one line.
  * `write` is where lines go (default: stdout for events, stderr for errors and
  * crashes); the tests hand in an array's push.
+ * @param {{ write?: ((line: string) => void) | null, now?: () => Date }} [opts]
+ * @returns {import("./types").Log}
  */
 export function createLog({ write = null, now = () => new Date() } = {}) {
-  return function log(evt, fields = {}) {
+  return function log(/** @type {string} */ evt, /** @type {object} */ fields = {}) {
     const line = JSON.stringify({ t: now().toISOString(), evt, ...fields });
     if (write) return write(line);
     const loud = evt === "error" || evt === "crash";

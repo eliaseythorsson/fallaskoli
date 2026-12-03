@@ -1,3 +1,4 @@
+// @ts-check
 /* Every rubric the server reads with (issue #130): one list, for the server
  * (server.mjs, with the Claude plug when ANTHROPIC_API_KEY is set) and for
  * the test that holds it to the catalogue (tests/server/grading-rubrics.test.js):

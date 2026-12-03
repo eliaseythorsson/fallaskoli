@@ -1,3 +1,4 @@
+// @ts-check
 /* The class goal on the server.
  *
  * What the goal is, how progress is counted and why only totals are shown:

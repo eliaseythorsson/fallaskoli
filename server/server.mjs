@@ -1,3 +1,4 @@
+// @ts-check
 /* Fallaskóli — the web server.
  *
  * Run with:  node server/server.mjs
@@ -829,10 +830,11 @@ export function createApp({
     const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
     /* Reset by an administrator since this page's revision: what it holds
        was counted from progress that is gone, and is not written back. */
-    if (!out.ok && out.reset != null)
+    /* `=== false`, not `!out.ok`: without strictNullChecks, tsc tells PutResult's two shapes apart only by it. */
+    if (out.ok === false && out.reset != null)
       return json(res, 409, { error: "Framvindan var endurstillt.", rev: out.rev, reset: out.reset },
         { "X-State-Reset": String(out.reset) });
-    if (!out.ok) {
+    if (out.ok === false) {
       /* With the write that became the revision after this page's: was it
          this page's own, whose answer was lost? (core/server.js ownWrite) */
       return json(res, 409, {
@@ -2377,9 +2379,9 @@ export function createApp({
   /* Requests still being handled. A handler goes on after its connection is
      dropped, and `server.close` waits only for the connections: `settle`
      waits for the handlers too (#215). */
-  /** @type {Map<Promise<unknown>, http.IncomingMessage>} */
+  /** @type {Map<Promise<unknown>, import("./types").Request>} */
   const inFlight = new Map();
-  const server = http.createServer((req, res) => {
+  const server = http.createServer((/** @type {import("./types").Request} */ req, res) => {
     const id = requestId();
     res.setHeader("X-Request-Id", id);
     res.on("finish", () => { if (res.statusCode >= 500) serverErrors++; });
@@ -2421,7 +2423,7 @@ export function createApp({
         new Promise((r) => { t = setTimeout(r, until - Date.now()); })]);
       clearTimeout(t);
     }
-    const left = [...inFlight.values()].map((r) => `${r.method} ${/** @type {any} */ (r).route || "?"}`);
+    const left = [...inFlight.values()].map((r) => `${r.method} ${r.route || "?"}`);
     /** @type {NodeJS.Timeout|undefined} */
     let t;
     const queued = await Promise.race([store.settle().then(() => true),

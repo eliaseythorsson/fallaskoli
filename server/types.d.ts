@@ -37,7 +37,9 @@ export interface Account {
   /** the nickname others see */
   name: string;
   role: Role;
-  status: "active" | "pending";
+  /** "pending": signed up, waiting for a teacher; "blocked": closed by an
+      administrator (`POST /admin/users/:id`, `node server/admin.mjs loka`) */
+  status: "active" | "pending" | "blocked";
   group?: string;
   /** scrypt, hex (server/auth.mjs `hashPassword`); absent for a Google-only account */
   salt?: string;
@@ -160,5 +162,24 @@ export interface Plug {
   serial?: boolean;
 }
 
-/** `reader.read`'s answer: never a throw. */
-export type ReadResult = PlugAnswer | { fault: ReaderFault };
+/** `reader.read`'s answer: never a throw. A fault carries nothing else, and
+    an answer no fault, so `if (out.fault)` tells the two apart. */
+export type ReadResult = (PlugAnswer & { fault?: undefined }) | { fault: ReaderFault; findings?: undefined };
+
+/* ---------- the log (server/log.mjs) ---------- */
+
+/** `log(evt, fields)`: one JSON line. Fields are counts, durations, route
+    patterns and error details — never a name, an id or a pupil's text. */
+export type Log = (evt: string, fields?: object) => void;
+
+/* ---------- what server.mjs lends its feature modules ---------- */
+
+/** The data folder's API (server/store.mjs). */
+export type Store = ReturnType<typeof import("./store.mjs").createStore>;
+
+/** server.mjs `audit`: who did what, by id. Never throws (a failed write is logged). */
+export type Audit = (by: string, act: string, target?: string | null, note?: string | null) => Promise<unknown>;
+
+/** A request as server.mjs handles it: `route` is the pattern it matched,
+    once one has — what the log names instead of the URL (server/log.mjs). */
+export type Request = import("node:http").IncomingMessage & { route?: string };

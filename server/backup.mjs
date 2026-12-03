@@ -1,3 +1,4 @@
+// @ts-check
 /* Backups that can leave the machine.
  *
  * `server/data` holds every child's progress and every password hash. A copy

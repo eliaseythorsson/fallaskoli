@@ -1,3 +1,4 @@
+// @ts-check
 /* The veto on GreynirCorrect's remarks (#134): what the Greynir plug
  * (server/reader-greynir.mjs) drops before a pupil sees it.
  *

@@ -116,11 +116,35 @@ and the texts they write (#179):
 | `server/reader-fake.mjs` | the plug the tests use |
 | `server/shutdown.mjs` | stopping on SIGINT/SIGTERM (`stopOnSignal`): the saves in hand finish, within a hard limit (#220) |
 
+Since #235 the rest of `server/` is checked too, so every `server/*.mjs` is
+in the list (the test fails for one that is not):
+
+| module | what it holds |
+|---|---|
+| `server/server.mjs` | the HTTP server: every route and who may use it, sessions and cookies, the request handler (`Request`: the route pattern it matched, for the log), `settle` |
+| `server/live.mjs` | a live class round: rounds, the clock, the event streams |
+| `server/teamduel.mjs` | team duels |
+| `server/classgoal.mjs` | the class goal |
+| `server/secondlang.mjs` | the second-language mode, set by the teacher |
+| `server/writing.mjs` | Ritun: the GreynirCorrect checker (`createChecker`) and its routes |
+| `server/grading.mjs` | the server's grader (`createGrading`): reads, limits, faults |
+| `server/calibrate.mjs` | calibration from real answers, and the sample of wrong answers |
+| `server/csp.mjs` | the Content-Security-Policy and the app's script hash (#232) |
+| `server/static.mjs` | files the same for every visitor, compressed once |
+| `server/log.mjs` | one JSON line per event (`Log`), what an error line may carry |
+| `server/privs.mjs` | giving up root |
+| `server/backup.mjs` | backups that can leave the machine |
+| `server/admin.mjs` | administration from the command line |
+| `server/rubrics.mjs` | every rubric the server reads with |
+| `server/rubric-eigin.mjs`, `server/rubric-frasogn.mjs`, `server/rubric-kjarni.mjs`, `server/rubric-saga.mjs`, `server/rubric-setning.mjs`, `server/rubric-tengsl.mjs` | the rubrics, one per kind |
+| `server/greynir-veto.mjs` | the veto on GreynirCorrect's remarks |
+
 They are checked by **`server/tsconfig.json`**, with Node 22's own types
 (`@types/node`, pinned like `typescript`). A server module is added to that
 file's `files` (paths from `server/`), not to the root one.
 
-**`server/types.d.ts`** (read by tsc only) holds the shapes above. The saved
+**`server/types.d.ts`** (read by tsc only) holds the shapes above, and what
+`server.mjs` lends its feature modules (`Store`, `Audit`, `Log`). The saved
 progress itself is still `State` from `src/js/types.d.ts`; this file names
 what the server keeps around it. A module names them as
 `import("./types").Account`.
@@ -140,8 +164,6 @@ what the server keeps around it. A module names them as
   `duel.js`, `grading.js`, `leniency.js`, `lexicon.js`, `policy.js`,
   `progress.js`, `marks.js`, `mending.js`, `examples.js` and the
   rest. They are read for inferred types, not checked.
-- **The rest of `server/`** (`server.mjs`, the routes, the rubrics, the
-  duels, `admin.mjs` …). They are read for inferred types, not checked.
 - **`tools/`**, **`tests/`**, and the generated `data/`.
 
 A one-off run with `--checkJs` over everything (left out of the gate) found
@@ -219,6 +241,43 @@ Each of these flags, run once over the checked modules, gives:
 
 `strictNullChecks` is the useful next step. Do it one module at a time, by
 typing the `let x = null` variables and the `|| {}` fallbacks.
+
+**The server project and `strictNullChecks` (#235).** The flag is one
+setting for a whole program, and a program includes every checked module it
+imports, so switching it on in `server/tsconfig.json` also checks the app
+modules the server imports (`core/answer.js`, `core/review.js`,
+`core/skillmap.js`, `core/diagnosis.js`, `core/mastery.js`, `core/run.js`,
+`core/wordcard.js`, `core/difficulty.js`). Measured on 3 December 2026 it
+gives 354 errors: 223 in `server/` (`server.mjs` 134, `calibrate.mjs` 23,
+`teamduel.mjs` 22, `store.mjs` 15, `reader-claude.mjs` 7, `rubric-kjarni.mjs` 5,
+`static.mjs` 4, `live.mjs` 3, two each in `reader.mjs`, `reader-greynir.mjs`,
+`privs.mjs` and `rubric-frasogn.mjs`, one each in `guard.mjs` and `admin.mjs`)
+and 131 in those app modules. The kinds: a value that may be null or
+undefined used without a guard tsc can follow (`TS18047`/`TS18048`/`TS2531`,
+about 125); a variable, default or array written `= null` or `= []` and so
+typed `null` or `never[]` (`TS2322`/`TS2345`, about 120); and what follows
+from those (`TS2339` "does not exist on type 'never'", about 70).
+It is left off: the fix would touch more than a hundred lines of
+`server/server.mjs`, the file most branches edit, and the app modules' share
+belongs with the app's own step above.
+
+The plan, in order (#242). Measure each step with
+`npx tsc -p server/tsconfig.json --strictNullChecks | grep -c "error TS"`, and
+per file by piping the output through
+`grep -o '^[a-z/]*[a-z-]*\.m\?js' | sort | uniq -c`:
+
+1. **The app's step** clears the 131 errors in `core/*`. Done when no
+   `src/js/` file is listed.
+2. **One PR for the small server modules**: `store`, `reader*`, `rubric-*`,
+   `static`, `live`, `privs`, `guard`, `admin` (about 45). Done when none of
+   them is listed.
+3. **`calibrate.mjs` and `teamduel.mjs`** (about 45). Done when neither is listed.
+4. **`server.mjs` last** (about 134), in a quiet window with few branches open
+   on it. Done when the count is 0.
+5. **Turn the flag on** in `server/tsconfig.json`, with a test that keeps it on. Two places in the
+server are written so that tsc narrows without it: `out.ok === false` on
+`putState`'s answer, and `writing.mjs` casting the reader's answer to
+`PlugAnswer` after its fault check.
 
 The critique also asked for a linter (eslint). That is not part of this
 change.

@@ -1,3 +1,4 @@
+// @ts-check
 /* What Claude is asked about an explanation in the pupil's own words
  * (issue #37: the type `or_eigin`, and the Orðakort's "eigin" step).
  *
