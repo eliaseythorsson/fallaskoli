@@ -308,6 +308,7 @@ export interface Run {
   lesson: string | null;
   placement: any;                 // item 84: the first run's placement round
   endless?: boolean;              // #147: Endalaus lota — `n` is Infinity
+  rescue?: string[];              // #150: words hard in it, offered a rescue drill after quit
 }
 
 /* ---------- questions -------------------------------------------------------- */

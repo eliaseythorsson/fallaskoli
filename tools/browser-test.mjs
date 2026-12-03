@@ -2127,6 +2127,39 @@ await page.setViewport({ width: 1100, height: 900 });
       "Endalaus lota: the badge's window did not open after the next right answer: " + JSON.stringify(right));
   } finally { keepModals = false; }
   await dismissModals();
+  /* #150: a diagnosed miss shows the pattern's name under the verdict and
+     offers no "Þrjár í röð"; a word hard for the first time (#17) offers
+     nothing either, and is kept for the rescue offer after quit. The hard
+     detections go through the controller as `finish` hands them over —
+     making two words hard by real answers would take nine misses. */
+  if (!(await forceNounCloze())) problems.push(`Endalaus lota: could not draw a noun cloze on ${TEST_NOUN} — cannot test a diagnosed miss`);
+  else {
+    const other = await page.evaluate(() => {
+      const c = window.FALLASKOLI.cur;
+      const m = /^(NF|ÞF|ÞGF|EF)(.*)$/.exec(c.cell);
+      const right = new Set(c.answers.map((x) => x.toLowerCase()));
+      return ["ÞF", "ÞGF", "EF", "NF"].filter((f) => f !== m[1])
+        .map((f) => (c.n.forms[f + m[2]] || [])[0]).find((w) => w && !right.has(w.toLowerCase()));
+    });
+    await page.type("#ans", other);
+    await tap("#check");
+    await page.waitForSelector("#verdict .verdict", { timeout: 4000 });
+    await dismissModals();
+    const miss = await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      A.drillOffered = new Set();
+      A.streakAnswered(false, [], true, [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
+        { word: "kona|kvk", action: "streak", times: 1, why: "" }]);
+      return { diag: document.querySelector("#verdict .diagline")?.textContent || "",
+        offer: !!document.querySelector("#verdict .streakoffer, #streakgo"), streakOffer: !!A.streakOffer,
+        rescue: (A.run.rescue || []).slice(), drillOffer: !!A.drillOffer };
+    });
+    ok(/Villugreining/.test(miss.diag) && /\S/.test(miss.diag.replace(/.*Villugreining:/, "")),
+      `Endalaus lota: no pattern name under a diagnosed miss (${other}): ` + JSON.stringify(miss));
+    ok(!miss.offer && !miss.streakOffer, "Endalaus lota: „Þrjár í röð“ was offered: " + JSON.stringify(miss));
+    ok(miss.rescue.join() === "hestur|kk,kona|kvk" && !miss.drillOffer,
+      "Endalaus lota: the hard words were not kept for after quit: " + JSON.stringify(miss));
+  }
   await page.evaluate(() => window.FALLASKOLI.next());
   await page.waitForFunction("window.FALLASKOLI.cur && !window.FALLASKOLI.cur.closed", { timeout: 4000 });
   const BADGE_N = await page.evaluate(() => window.FALLASKOLI.run.i);
@@ -2186,6 +2219,27 @@ await page.setViewport({ width: 1100, height: 900 });
   ok(end.last && end.last.e === 1 && end.last.n === ENDLESS_N && end.last.c === mid.c && end.last.topic === endTopic,
     "Endalaus lota: the session was not written down: " + JSON.stringify(end.last));
   ok(/∞/.test(end.chip) && end.chip.includes(`${ENDLESS_N} svör`), "Endalaus lota: not first among the recent sessions: " + end.chip);
+  /* #150: the words hard in it — one strip at the picker, a button each, no
+     window; a button starts the rescue drill on its word. */
+  const rescue = await page.evaluate(() => {
+    const s = document.querySelector("#drillbar .drillstrip.rescuelist");
+    return s && { text: s.textContent.replace(/\s+/g, " ").trim(),
+      keys: [...s.querySelectorAll("[data-rescue]")].map((b) => b.dataset.rescue),
+      no: !!s.querySelector("#drillno"), scrim: !!document.querySelector(".scrim"),
+      strips: document.querySelectorAll("#drillbar .drillstrip").length };
+  });
+  ok(rescue && rescue.keys.join() === "hestur|kk,kona|kvk" && rescue.no && !rescue.scrim && rescue.strips === 1
+    && /hestur/.test(rescue.text) && /kona/.test(rescue.text) && /í hættu/.test(rescue.text),
+    "Endalaus lota: no rescue offer listing the hard words after quitting: " + JSON.stringify(rescue));
+  if (rescue) {
+    await tap('#drillbar [data-rescue="kona|kvk"]');
+    const drill = await page.evaluate(() => ({ key: window.FALLASKOLI.drill && window.FALLASKOLI.drill.key,
+      strip: !!document.querySelector("#drillbar .drillstrip.active"), offer: !!window.FALLASKOLI.drillOffer }));
+    ok(drill.key === "kona|kvk" && drill.strip && !drill.offer,
+      "Endalaus lota: the offer's button did not start the rescue drill on its word: " + JSON.stringify(drill));
+    if (await page.$("#drillstop")) await tap("#drillstop");
+  }
+  await page.evaluate(() => { const A = window.FALLASKOLI; A.drill = null; A.drillOffer = null; A.drillDone = null; });
   /* The picker is a safe moment for a new version again (#157). */
   ok(await page.evaluate(() => window.FALLASKOLI.tour && !window.FALLASKOLI.tour.active()), "Endalaus lota: the intro is active after quitting");
   await page.evaluate(() => { const A = window.FALLASKOLI; A.S.settings.runSize = 10; });

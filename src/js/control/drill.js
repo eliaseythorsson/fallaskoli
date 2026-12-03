@@ -24,6 +24,7 @@ import { renderRunBar, usable, showStreakOffer, renderStreakIntro } from "../ui/
 import { showStreakEnd } from "../ui/verdict.js";
 import { rng } from "./rng.js";
 import { wordRecord } from "../core/wordknowledge.js";
+import { streaksOffered, noteRescueWords } from "../core/run.js";
 
 export function drillControl() {
   return {
@@ -147,7 +148,7 @@ export function drillControl() {
      */
     offerStreak(findings) {
       const r = this.run, from = this.cur;
-      if (!r || !from || this.streak || this.drill || this.duelRun || this.liveRun) return;
+      if (!streaksOffered(r) || !from || this.streak || this.drill || this.duelRun || this.liveRun) return;
       const p = streakPattern(findings, false,
         { done: r.streaked, canPractise: (id) => usable(this, [id]) });
       if (!p) return;
@@ -169,7 +170,7 @@ export function drillControl() {
      */
     offerWordStreak(word) {
       const r = this.run;
-      if (!r || !word || this.streak || this.drill || this.duelRun || this.liveRun) return false;
+      if (!streaksOffered(r) || !word || this.streak || this.drill || this.duelRun || this.liveRun) return false;
       if (r.streaked.includes(`w:${word}`)) return false;
       const [lemma, cls] = String(word).split("|");
       const entry = this.lex.lookup(lemma, cls);
@@ -283,6 +284,10 @@ export function drillControl() {
     streakAnswered(correct, findings, runQuestion, hard = []) {
       const r = this.run;
       const st = this.streak;
+      /* #150: Endalaus lota offers no "Þrjár í röð". The pattern's name is
+         under the verdict already (ui/verdict.js `showFindings`); a word hard
+         for the first time is kept for the rescue offer after quit. */
+      if (r && r.endless) { noteRescueWords(r, hard); return; }
       if (st && this.cur && this.cur.streak && !this.cur.closed &&
           (correct === true || correct === false)) {
         this.cur.closed = true;
@@ -313,6 +318,28 @@ export function drillControl() {
       if (!drillable(this.lex, this.lex.lookup(lemma, cls))) return;
       this.drillOffered.add(first.word);
       this.drillOffer = { key: first.word, lemma };
+    },
+
+    /**
+     * #150: Endalaus lota is over (control/session.js `endRun`). The words
+     * that were hard in it (`run.rescue`, core/run.js `noteRescueWords`)
+     * would each have had "Þrjár í röð" once; instead they get the rescue
+     * drill offer, all in one strip at the picker (ui/drill.js), each word
+     * once — never as a window, so never over a badge's.
+     * @param {string[]} [words]
+     */
+    offerRescue(words) {
+      if (this.duelRun || this.liveRun || this.drill) return;
+      const list = [];
+      for (const key of words || []) {
+        if (this.drillOffered.has(key)) continue;
+        const [lemma, cls] = String(key).split("|");
+        if (!drillable(this.lex, this.lex.lookup(lemma, cls))) continue;
+        this.drillOffered.add(key);
+        list.push({ key, lemma });
+      }
+      if (!list.length) return;
+      this.drillOffer = { ...list[0], words: list };
     },
   };
 }

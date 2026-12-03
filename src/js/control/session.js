@@ -380,6 +380,8 @@ export function sessionControl() {
          right answer wait for one, as outside a session. */
       if (r.endless) {
         this.runDone = null;
+        /* #150: the words hard in it, offered the rescue drill at the picker. */
+        this.offerRescue(r.rescue);
         this.next();
         toast(RUN.endlessLine(r, xp));
         return;

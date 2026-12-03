@@ -57,6 +57,23 @@ export function renderDrillBar(app) {
     return;
   }
 
+  /* #150: after Endalaus lota, the words that were hard in it — one strip,
+     a button for each word, and one "Ekki núna" for them all. */
+  if (app.drillOffer && app.drillOffer.words && app.drillOffer.words.length > 1) {
+    const ws = app.drillOffer.words;
+    el.innerHTML = `<div class="drillstrip offer rescuelist" role="status"><span class="drillico">⚠️</span>
+      <div class="drilltext"><b>Þessi orð eru í hættu: ${ws.map((w) => `<em>${esc(w.lemma)}</em>`).join(", ")}</b>
+        <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um eitt orð.
+          Veldu orð og bjargaðu því — það gefur XP, merki og stig í <b>Orðaforða</b>.</span></div>
+      ${ws.map((w, i) => `<button type="button" class="${i ? "ghost" : "go"}" data-rescue="${esc(w.key)}">Bjarga <em>${esc(w.lemma)}</em></button>`).join("")}
+      <button type="button" class="ghost" id="drillno">Ekki núna</button></div>`;
+    el.querySelectorAll("[data-rescue]").forEach((b) => {
+      b.onclick = () => app.startDrill(/** @type {HTMLElement} */ (b).dataset.rescue);
+    });
+    $("drillno").onclick = () => { app.drillOffer = null; renderDrillBar(app); };
+    return;
+  }
+
   if (app.drillOffer) {
     const o = app.drillOffer;
     const rec = wordRecord(app.S, o.key);

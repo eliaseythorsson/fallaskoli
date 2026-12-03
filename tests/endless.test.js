@@ -20,8 +20,9 @@ import { runsSlice } from "../src/js/core/runlog.js";
 import { weekSessions, CLASS_GOAL } from "../src/js/core/classgoal.js";
 import {
   ENDLESS, endlessOpen, newRun, notePick, mixWindow, mixCounts, blockSize, endlessLine,
-  badgesWait, writeRun, reportOf, countAnswer, TOPIC,
+  badgesWait, writeRun, reportOf, countAnswer, TOPIC, streaksOffered, noteRescueWords,
 } from "../src/js/core/run.js";
+import { drillControl } from "../src/js/control/drill.js";
 import { practise } from "./helpers.js";
 
 const lex = buildLexicon(DATA);
@@ -214,4 +215,70 @@ test("#147: the line it ends with holds off a new version until it is gone (ui/p
   } finally {
     if (was === undefined) delete globalThis.document; else globalThis.document = was;
   }
+});
+
+/* ---------- #150: errors and hard words ------------------------------------ */
+
+test("#150: Þrjár í röð is offered in an ordinary session, never in Endalaus lota or the placement round", () => {
+  const { S } = pupil();
+  assert.equal(streaksOffered(null), false);
+  assert.equal(streaksOffered(newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0)), true);
+  assert.equal(streaksOffered(start(S, TOPIC.MIXED)), false);
+  assert.equal(streaksOffered(newRun(S, TOPIC.MIXED, 10, null, { placement: { step: 0 } }, null, () => [], 0)), false);
+});
+
+test("#150: a word hard in Endalaus lota is noted once; an ordinary session notes nothing", () => {
+  const { S } = pupil();
+  const r = start(S, TOPIC.MIXED);
+  const h = (word, action = "streak") => ({ word, action, times: 1, why: "" });
+  assert.deepEqual(noteRescueWords(r, [h("hestur|kk")]), ["hestur|kk"]);
+  assert.deepEqual(noteRescueWords(r, [h("hestur|kk"), h("kona|kvk")]), ["kona|kvk"], "once per word");
+  assert.deepEqual(noteRescueWords(r, [h("borð|hk", "learning")]), [],
+    "a word sent back to the words in learning is not one Þrjár í röð would have had");
+  assert.deepEqual(noteRescueWords(r, undefined), []);
+  assert.deepEqual(r.rescue, ["hestur|kk", "kona|kvk"]);
+  const plain = newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0);
+  assert.deepEqual(noteRescueWords(plain, [h("hestur|kk")]), []);
+  assert.equal(plain.rescue, undefined);
+});
+
+/** The drill controller on a stand-in app: no page, no other controller. */
+function host(run) {
+  const { S, sess } = pupil();
+  const app = { ...drillControl(), S, sess, lex, run, cur: { typeId: "fill", skill: "nafnord" } };
+  const calls = [];
+  app.offerWordStreak = (w) => { calls.push(["word", w]); return true; };
+  app.offerStreak = (f) => { calls.push(["pattern", f]); };
+  return { app, calls };
+}
+
+test("#150: a diagnosed miss in Endalaus lota offers no Þrjár í röð; its hard word waits for the quit", () => {
+  const { S } = pupil();
+  const { app, calls } = host(start(S, TOPIC.MIXED));
+  const hard = [{ word: "hestur|kk", action: "streak", times: 1, why: "" }];
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, hard);
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, hard);
+  assert.deepEqual(calls, [], "neither on the word nor on the pattern");
+  assert.equal(app.streakOffer, null);
+  assert.deepEqual(app.run.rescue, ["hestur|kk"]);
+  /* The quit (control/session.js endRun): one offer listing the words. */
+  app.run.rescue.push("kona|kvk");
+  app.offerRescue(app.run.rescue);
+  assert.deepEqual(app.drillOffer.words.map((w) => w.key), ["hestur|kk", "kona|kvk"]);
+  assert.equal(app.drillOffer.key, "hestur|kk");
+  /* Offered once: the same words after the next session are not offered again. */
+  app.drillOffer = null;
+  app.offerRescue(["hestur|kk", "kona|kvk"]);
+  assert.equal(app.drillOffer, null);
+});
+
+test("#150: an ordinary session still offers Þrjár í röð — the word first, else the pattern", () => {
+  const { S } = pupil();
+  const { app, calls } = host(newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0));
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, [{ word: "hestur|kk", action: "streak", times: 1, why: "" }]);
+  assert.deepEqual(calls, [["word", "hestur|kk"]]);
+  app.offerWordStreak = (w) => { calls.push(["word", w]); return false; };
+  app.streakAnswered(false, [{ p: "thf_thgf" }], true, []);
+  assert.deepEqual(calls.at(-1), ["pattern", [{ p: "thf_thgf" }]]);
+  assert.equal(app.run.rescue, undefined);
 });
