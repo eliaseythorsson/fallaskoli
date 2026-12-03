@@ -234,7 +234,7 @@ export const TEXT = {
     },
     duel: {
       title: "⚔️ Einvígi",
-      body: "Nú getur þú skorað á einhvern í hópnum þínum. Þið fáið jafnmargar spurningar um sama efnið, jafnþungar en ekki þær sömu, og það ykkar sem hefur fleiri rétt vinnur einvígismerki.",
+      body: "Nú getur þú skorað á einhvern í hópnum þínum. Þið fáið jafnmargar spurningar um sama efnið, jafnþungar en ekki þær sömu, og það ykkar sem hefur fleiri rétt svör vinnur einvígið.",
     },
     words: {
       title: "Orðakort",
@@ -242,7 +242,7 @@ export const TEXT = {
     },
     writing: {
       title: "✍️ Ritun vikunnar",
-      body: "Kennarinn þinn hefur kveikt á yfirlestri. Einu sinni í viku skrifar þú þrjár setningar og getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar textann sjálf(ur).",
+      body: "Kennarinn þinn hefur kveikt á yfirlestri. Einu sinni í viku skrifar þú þrjár setningar og getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar textann upp á eigin spýtur.",
     },
   },
   pointerEyebrow: "Ábending",
@@ -1118,17 +1118,18 @@ export function createTour(app) {
        duel     there is somebody in the group to challenge (GET /duels says
                 the pupil is on the board, not held for review, and names
                 somebody): the duel room in Skólastofan
-       words    the first Orðakort is about to open (`beforeCard`): a pointer
-                at Merki og framvinda, where Orðin mín is, and then the card
+       words    the first Orðakort is about to open before a session the
+                pupil chose (`beforeCard`): a card saying what it is and
+                where Orðin mín are, and then the Orðakort
        endless  Endalaus lota (#147): nothing until it exists
        writing  the teacher has switched the check of Ritun vikunnar on for
                 the group (GET /writing): the offer in the picker
 
      All but `words` are looked for at rest (`atRest`): the picker on the Æfa
-     tab, nothing running, no window open or waiting (badges included), and
-     the page in sight; one at a time, and none in the visit the intro's own
-     steps were shown in until a session has begun since — the pupil has
-     just read a dozen of them. While one is up, badge windows wait for it
+     tab, nothing running, no window open or waiting (badges included), the
+     page in sight and, on a server, the first look for a live round done;
+     at most one in a visit — after one, or after the intro's own steps (a
+     dozen of them just read), the next waits until a session has begun. While one is up, badge windows wait for it
      and `active()` is true, so a new version is not loaded under it. */
 
   /* Shown in this visit, and no session begun since. */
@@ -1169,7 +1170,10 @@ export function createTour(app) {
   /** Nothing going on, nothing open: a pointer may be shown. */
   function calm() {
     heal();
-    return !T.phase && !noTour() && learner() && document.visibilityState !== "hidden"
+    /* On a server, not before the first look for a live round: a pupil who
+       reloads in one is taken back into it (ui/live.js `pollLive`). */
+    const liveUnknown = !!(app.server && app.profile && app.profile.role === "learner" && !app.liveSeen);
+    return !T.phase && !noTour() && learner() && !liveUnknown && document.visibilityState !== "hidden"
       && !app.run && !app.drill && !app.duelRun && !app.liveRun && !app.streak && !app.cardOpen
       && !document.querySelector(".scrim, [role=dialog], #tour");
   }
@@ -1208,17 +1212,22 @@ export function createTour(app) {
     }
   }
 
-  /** control/session.js `withCard`: an Orðakort is about to open. The first
-      time, a pointer comes first, at Merki og framvinda (where Orðin mín
-      is), and `go` opens the card when it is put away. True if it did. */
+  /** control/session.js `withCard`, on the way into a session the pupil
+      chose: an Orðakort is about to open. The first time, a card says what
+      it is and where Orðin mín are, and `go` opens the Orðakort when it is
+      put away. True if it did. Not from "Kynnast nýju orði" under Orðin
+      mín, where no session follows: the caller passes nothing there. */
   function beforeCard(go) {
-    if (!pointerDue(app.S, "words") || !calm()) return false;
-    const tab = () => tabButton("progress");
-    if (!visible(tab())) return false;
-    showPointer("words", tab, { then: go, next: TEXT.next });
+    if (quiet || !pointerDue(app.S, "words") || !calm()) return false;
+    showPointer("words", null, { then: go, next: TEXT.next });
     return true;
   }
 
+  /** Draw pointer `id`: round `target()`, or — with no target — a card in
+      the middle of the screen. Written in the record first, so a pointer
+      that cannot be drawn is not tried again and again; and if drawing
+      fails, it is put away at once (what waited for it still comes), so
+      the page is never left inert under nothing. */
   function showPointer(id, target, { back = null, then = null, next = TEXT.ok } = {}) {
     T = fresh();
     STEPS = stepsFor(app, T);
@@ -1227,10 +1236,29 @@ export function createTour(app) {
     notePointer(app.S, id);
     app.save(true);
     setBadgeGate(hold);
-    drawPointer({
-      id, W: TEXT.steps[id], target, eyebrow: TEXT.pointerEyebrow, count: "",
-      next, onNext: () => closePointer(),
-    });
+    try {
+      const W = TEXT.steps[id];
+      if (target) {
+        drawPointer({
+          id, W, target, eyebrow: TEXT.pointerEyebrow, count: "",
+          next, onNext: () => closePointer(),
+        });
+      } else {
+        const root = card({
+          title: W.title,
+          body: `<p>${esc(W.body)}</p>`,
+          actions: `<button type="button" class="go" id="tour-next">${esc(next)}</button>`,
+        });
+        root.dataset.step = id;
+        $("tour-next").onclick = () => closePointer();
+        focusFirst(root);
+      }
+    } catch (e) {
+      console.warn("Ábendingin náðist ekki upp:", e);
+      T.phase = "pointer";
+      closePointer();
+      return;
+    }
     T.phase = "pointer";
   }
 
@@ -1240,6 +1268,8 @@ export function createTour(app) {
   function closePointer({ skip = false } = {}) {
     if (T.phase !== "pointer") return;
     const was = T;
+    /* One a visit: the next waits until a session has been begun. */
+    quiet = true;
     unmount();
     setBadgeGate(null);
     T = fresh();

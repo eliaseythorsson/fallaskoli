@@ -308,14 +308,24 @@ const isLearner = (app) => !!(app.server && app.profile && app.profile.role === 
 /** Is there a round in my group? Asked on load, when the tab comes back and
     every so often; a round I had joined (a reload) is joined again. */
 export async function pollLive(app) {
-  if (!isLearner(app) || app.liveRun) return;
+  if (!isLearner(app)) return;
+  if (app.liveRun) { liveSeen(app); return; }
   let r;
-  try { r = (await app.server.live()).round; } catch { return; }
-  if (app.liveRun) return;
-  if (r && r.joined && r.phase !== "done") return joinLive(app, r.id);
+  try { r = (await app.server.live()).round; } catch { liveSeen(app); return; }
+  if (app.liveRun) { liveSeen(app); return; }
+  if (r && r.joined && r.phase !== "done") { await joinLive(app, r.id); liveSeen(app); return; }
   const was = app.liveOffer && app.liveOffer.id;
   app.liveOffer = r && r.phase !== "done" ? r : null;
   if ((app.liveOffer && app.liveOffer.id) !== was) renderLiveBar(app);
+  liveSeen(app);
+}
+
+/** The first look for a round is done (#153): until then nothing of the
+    intro's pointers is drawn, lest one go up as a round is rejoined. */
+function liveSeen(app) {
+  if (app.liveSeen) return;
+  app.liveSeen = true;
+  if (app.tour && app.tour.atRest) app.tour.atRest();
 }
 
 /** Join round `id` and listen to it. */

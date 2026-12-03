@@ -1398,6 +1398,11 @@ for (const vp of [PHONE, DESK]) {
       picker: !!document.querySelector("#task .runpick"), practice: !document.getElementById("view-practice").hidden }));
     ok(await tourGone(page) && !a.active && a.picker && a.practice, `${W}: "${TEXT.ok}" did not put it away: ${JSON.stringify(a)}`);
     ok(JSON.stringify(a.rec.pointers) === '["mine"]' && a.rec.st === "done" && a.rec.after === 2, `${W}: the record: ${JSON.stringify(a.rec)}`);
+    /* One a visit: the Orðakort's, due at the next session, waits. */
+    await click(page, "#todaystart");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null && await page.$("#tour") === null, `${W}: a second pointer in the same visit`);
+    ok(JSON.stringify((await tourRec(page)).pointers) === '["mine"]', `${W}: a second pointer was written: ${JSON.stringify(await tourRec(page))}`);
     await page.evaluate(() => window.FALLASKOLI.save(true));
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
@@ -1410,8 +1415,26 @@ for (const vp of [PHONE, DESK]) {
   await ctx.close();
 }
 
-/* 7b. Orðakort: at the first card, before it, at Merki og framvinda; the card
-   comes when it is put away; and the next time the card comes alone. */
+/* 7b. Orðakort: not from "Kynnast nýju orði" under Orðin mín (no session
+   follows); before the first session the pupil chooses, a card in the
+   middle of the screen, then the Orðakort; and the next time the card
+   comes alone. */
+async function wordsCardOK(page, vp, W) {
+  await page.waitForFunction(() => document.getElementById("tour")?.dataset.step === "words" && !!document.querySelector("#tour .tourcard"), { timeout: 8000 });
+  await sleep(300);
+  const m = await page.evaluate(() => ({
+    title: document.querySelector("#tour h2")?.textContent || "", ring: !!document.querySelector("#tour .tourring"),
+    okort: !!document.querySelector(".okort"), run: !!window.FALLASKOLI.run, active: window.FALLASKOLI.tour.active(),
+    skip: !!document.querySelector("#tour [data-skip]"), next: document.getElementById("tour-next")?.textContent,
+    rec: window.FALLASKOLI.S.tour,
+  }));
+  ok(m.title === TEXT.steps.words.title && !m.ring, `${W}: not the Orðakort's card, or a ring: ${JSON.stringify(m)}`);
+  ok(!m.okort && !m.run && m.active && m.skip && m.next === TEXT.next, `${W}: the card, a session, or no way on under it: ${JSON.stringify(m)}`);
+  ok((m.rec.pointers || []).includes("words"), `${W}: not written when shown: ${JSON.stringify(m.rec)}`);
+  await dialogOK(page, W);
+  await noSideways(page, W);
+  await shot(page, vp, "11-pointer-words");
+}
 {
   const vp = DESK;
   const W = `[${vp.name}] Orðakort`;
@@ -1421,10 +1444,18 @@ for (const vp of [PHONE, DESK]) {
     await sleep(500);
     ok(await page.evaluate(() => !!window.FALLASKOLI.cardDue()), `${W}: no card is due, so this tests nothing`);
     ok(await page.$("#tour") === null, `${W}: a pointer before the card is about to open`);
+    /* Orðin mín: "Kynnast nýju orði" opens the card, and no pointer. */
+    await click(page, 'nav.tabs button[data-view="progress"]');
+    await click(page, '#panepick button[data-pane="words"]');
+    await click(page, "#mywordnew");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null && await page.$("#tour") === null, `${W}: from Orðin mín, a pointer or no card`);
+    ok(!("pointers" in (await tourRec(page))), `${W}: from Orðin mín, written: ${JSON.stringify(await tourRec(page))}`);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await closeBadges(page, W);
     await click(page, "#todaystart");
-    await featurePointerOK(page, vp, "words", 'nav.tabs button[data-view="progress"]', "practice");
-    ok(await page.$(".okort") === null, `${W}: the card is open under the pointer`);
-    ok(TEXT.next === await page.$eval("#tour-next", (e) => e.textContent), `${W}: the button does not say the card comes next`);
+    await wordsCardOK(page, vp, W);
     await click(page, "#tour-next");
     await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
     ok(await page.$(".okort") !== null && await tourGone(page), `${W}: the card did not come after the pointer`);
@@ -1436,6 +1467,38 @@ for (const vp of [PHONE, DESK]) {
     await click(page, "#todaystart");
     await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
     ok(await page.$(".okort") !== null && await page.$("#tour") === null, `${W}: the next card did not come alone`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* 7e. A pointer that cannot be drawn is put away at once: the page is not
+   left inert, and it is not tried again. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] a pointer that fails to draw`;
+  const { ctx, page } = await pupil(vp, { state: laterPupil() });
+  try {
+    await closeBadges(page, W);
+    await sleep(400);
+    await page.evaluate((p) => {
+      window.__siv = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = () => { throw new Error("test: scrollIntoView"); };
+      const A = window.FALLASKOLI;
+      A.S.diag = { ...(A.S.diag || {}), thf_thgf: p };
+      A.next();
+    }, PATTERN(TODAY_KEY));
+    await sleep(800);
+    const a = await page.evaluate(() => ({ active: window.FALLASKOLI.tour.active(), rec: window.FALLASKOLI.S.tour,
+      gate: !!document.querySelector(".wrap").inert }));
+    ok(await tourGone(page) && !a.active && !a.gate, `${W}: the page is left inert or the pointer up: ${JSON.stringify(a)}`);
+    ok(JSON.stringify(a.rec.pointers) === '["mine"]', `${W}: the record: ${JSON.stringify(a.rec)}`);
+    /* The page still works: the picker answers a tap. */
+    await page.evaluate(() => { Element.prototype.scrollIntoView = window.__siv; });
+    await click(page, "#todaystart");
+    await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
+    ok(await page.$(".okort") !== null, `${W}: the picker no longer works`);
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
   }
@@ -1476,8 +1539,13 @@ for (const vp of [PHONE, DESK]) {
     await sleep(250);
     ok(await tourGone(page), `${W}: Escape did not put it away`);
     ok(JSON.stringify((await tourRec(page)).pointers) === '["mine"]', `${W}: Escape: ${JSON.stringify(await tourRec(page))}`);
+    /* A new visit: one pointer a visit. */
+    await page.evaluate(() => window.FALLASKOLI.save(true));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await closeBadges(page, W);
     await click(page, "#todaystart");
-    await waitStep(page, "words");
+    await page.waitForFunction(() => document.getElementById("tour")?.dataset.step === "words", { timeout: 8000 });
     await sleep(300);
     await click(page, "#tour [data-skip]");
     await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
@@ -1517,6 +1585,7 @@ for (const vp of [PHONE, DESK]) {
   await mkUser("einvigi1", "learner", true);
   await mkUser("einvigi2", "learner", true);
   await mkUser("ritun1", "learner");
+  await mkUser("einvigi3", "learner", true);
   await mkUser("kennari", "teacher");
   await new Promise((r) => app.server.listen(0, r));
   const BASE = "http://127.0.0.1:" + app.server.address().port;
@@ -1688,6 +1757,26 @@ for (const vp of [PHONE, DESK]) {
       await sleep(1200);
       ok(await R2.page.$("#tour") === null, "[server] Ritun vikunnar: came again after a reload");
       await R2.ctx.close();
+
+      /* Owed two (Einvígi and Ritun): one this visit, the other the next. */
+      const E = await device("einvigi3", PHONE);
+      await ready153(E);
+      await E.page.waitForFunction(() => document.getElementById("tour")?.dataset.step === "duel" || document.querySelector("#badgeok"), { timeout: 10000 }).catch(() => {});
+      await closeBadges(E.page, "[server] one a visit");
+      await featurePointerOK(E.page, PHONE, "duel", "#duelroom .duelform", "class");
+      await click(E.page, "#tour-next");
+      await sleep(300);
+      await E.page.evaluate(() => { window.FALLASKOLI.next(); window.FALLASKOLI.loadDuels(); });
+      await sleep(1500);
+      ok(await E.page.$("#tour") === null, "[server] one a visit: Ritun vikunnar came in the same visit as Einvígi");
+      await E.page.evaluate(() => window.FALLASKOLI.save(true));
+      await sleep(500);
+      await E.page.reload({ waitUntil: "domcontentloaded" });
+      await ready(E.page);
+      await E.page.waitForFunction(() => document.getElementById("tour")?.dataset.step === "writing" || document.querySelector("#badgeok"), { timeout: 10000 }).catch(() => {});
+      await closeBadges(E.page, "[server] one a visit, the next");
+      await featurePointerOK(E.page, PHONE, "writing", "#task .runpick .writebox", "practice");
+      await E.ctx.close();
       await app.store.updateGroups((g) => { g.default = { ...g.default, writing: { check: false, keep: false } }; return g; });
     }
 

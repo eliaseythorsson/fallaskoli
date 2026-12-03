@@ -6,12 +6,15 @@
 - **Eftir kynninguna fær nemandinn eina stutta ábendingu um hvern eiginleika, í fyrsta sinn sem hann á við**,
   hvaða dag sem það er: *Villurnar mínar* þegar fyrsta villumynstrið er komið í valið á Æfa; *Einvígi* þegar
   einhver er í hópnum til að skora á (Skólastofan opnast og hringur er dreginn um einvígisformið); *Orðakort*
-  þegar fyrsta Orðakortið er að opnast (bendill á Merki og framvinda, þar sem Orðin mín eru, og svo kortið);
+  þegar fyrsta Orðakortið er að opnast á undan lotu sem nemandinn valdi (spjald á miðjum skjá sem segir hvað
+  kortið er og hvar Orðin mín eru, og svo kortið; ekki þegar kortið er opnað með „Kynnast nýju orði“);
   *Ritun vikunnar* þegar kennarinn hefur kveikt á yfirlestri fyrir hópinn. Endalaus lota fær sína þegar hún
   er til (#147): auðkennið `endless` er frátekið og `POINTER_TEXTS`/`pointerAt` í `src/js/ui/tour.js` eru staðurinn.
 - Ábending kemur aðeins þegar ekkert er í gangi: valið á Æfa á skjánum, engin lota, enginn gluggi opinn og enginn
-  merkjagluggi bíður; aldrei yfir spurningu eða merkjaglugga, ein í einu, og ekki í sömu heimsókn og skref
-  kynningarinnar sjálfrar fyrr en lota hefur verið hafin. Á meðan hún er á skjánum bíða merkjagluggar og ný
+  merkjagluggi bíður; aldrei yfir spurningu eða merkjaglugga, og á þjóni ekki fyrr en athugað hefur verið hvort
+  nemandinn eigi að fara aftur inn í beina umferð. Mest ein í hverri heimsókn: eftir ábendingu, eða eftir skref
+  kynningarinnar sjálfrar, bíður sú næsta þar til lota hefur verið hafin. Ábending sem ekki tekst að teikna er
+  lögð frá strax, svo að síðan verður aldrei óvirk undir engu. Á meðan hún er á skjánum bíða merkjagluggar og ný
   útgáfa er ekki sótt (`tour.active()`). *Allt í lagi* og Escape loka henni; „Sleppa kynningunni“ lokar öllum.
 - **Skráin:** `S.tour.pointers`, listi yfir ábendingarnar sem hafa birst, skrifaður um leið og hver birtist.
   Nemandi sem sleppti kynningunni fær engar. Listinn er hreinsaður í `migrate` og í vörn þjónsins (aðeins
