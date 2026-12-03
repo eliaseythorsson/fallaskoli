@@ -65,7 +65,7 @@ command -v node >/dev/null 2>&1 || fail "Node is not installed. Get version 20+ 
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$NODE_MAJOR" -ge 20 ] 2>/dev/null || fail "Node $(node --version) is too old. Version 20 or newer is needed (https://nodejs.org)."
 
-HTML="dist/$(node -e 'import("./tools/version.mjs").then(m=>console.log(m.HTML_NAME))')"
+HTML="dist/$(node -e 'import("./lib/version.mjs").then(m=>console.log(m.HTML_NAME))')"
 [ -f "$HTML" ] || fail "$HTML is missing. Run ./scripts/build.sh first."
 [ -f data/data_bundle.js ] || fail "data/data_bundle.js is missing. Run ./scripts/build.sh first."
 

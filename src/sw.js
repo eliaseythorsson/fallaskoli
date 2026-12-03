@@ -5,7 +5,7 @@
    Chromebook can keep it on the home screen.
 
    What it caches, and nothing else: the program itself (index.html), the
-   manifest and the icons — the files tools/pwa.mjs lists into ASSETS below.
+   manifest and the icons — the files lib/pwa.mjs lists into ASSETS below.
    Every other request — /auth/…, /state/…, the board, duels, assignments,
    anything a server answers about a pupil — is not touched: the worker does
    not answer it and does not keep it, the browser goes to the network as if
@@ -14,7 +14,7 @@
    How a new version arrives, never under a pupil mid-question:
      1. The page registers this file on every visit; the browser compares it
         byte for byte with the one it has. BUILD below is a hash of the exact
-        program served (tools/pwa.mjs), so a new program is a new worker.
+        program served (lib/pwa.mjs), so a new program is a new worker.
      2. The new worker fills its own cache next to the old one and WAITS.
         The page sees it waiting and looks for a safe moment — the picker,
         nothing open (src/js/core/safemoment.js, src/js/ui/pwa.js). A page
@@ -27,7 +27,7 @@
 
    Opened from a file (`file:`) there is no worker at all.
 
-   tools/pwa.mjs fills in BUILD and ASSETS; this file is never served as
+   lib/pwa.mjs fills in BUILD and ASSETS; this file is never served as
    it stands.                                                              */
 
 const BUILD = "@@BUILD@@";

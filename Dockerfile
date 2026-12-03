@@ -39,11 +39,11 @@ COPY src/js/content/lessons.js ./src/js/content/lessons.js
 # (tasks/wordcard.js), which reads these two lists.
 COPY src/js/content/wordcards.js src/js/content/syllables.js ./src/js/content/
 COPY data/data_bundle.js data/exercises.js ./data/
-COPY tools/version.mjs ./tools/version.mjs
-# Installing the program (item 54): the server makes the manifest, the icons
-# and the service worker from the HTML it serves; src/sw.js is the worker's
-# text, read (not imported) by tools/pwa.mjs.
-COPY tools/pwa.mjs ./tools/pwa.mjs
+# lib/: run-time code the server shares with the build — the version (which
+# HTML file to serve) and, for installing the program (item 54), the manifest,
+# the icons and the service worker made from the HTML it serves. src/sw.js is
+# the worker's text, read (not imported) by lib/pwa.mjs.
+COPY lib ./lib
 COPY src/sw.js ./src/sw.js
 # The built program (dist/ is git-ignored; ./scripts/build.sh makes it). The server
 # serves the one whose number matches package.json.

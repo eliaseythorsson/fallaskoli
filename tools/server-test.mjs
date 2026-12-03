@@ -12,7 +12,7 @@ import puppeteer from "puppeteer-core";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { htmlPath } from "./version.mjs";
+import { htmlPath } from "../lib/version.mjs";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import http from "node:http";

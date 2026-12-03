@@ -58,10 +58,10 @@ test("the Dockerfile copies every file the server imports", () => {
 });
 
 test("the files the server READS at run time are in the image too (item 54)", async () => {
-  /* tools/pwa.mjs reads src/sw.js with readFileSync — no import names it, so
+  /* lib/pwa.mjs reads src/sw.js with readFileSync — no import names it, so
      the walk above cannot see it. The module lists what it reads. */
-  assert.ok(reachable("server/server.mjs").includes("tools/pwa.mjs"));
-  const { READS } = await import("../tools/pwa.mjs");
+  assert.ok(reachable("server/server.mjs").includes("lib/pwa.mjs"));
+  const { READS } = await import("../lib/pwa.mjs");
   assert.ok(READS.includes("src/sw.js"));
   const tests = copied();
   assert.deepEqual(READS.filter((f) => !tests.some((t) => t(f))), [],

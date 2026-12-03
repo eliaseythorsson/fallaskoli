@@ -37,7 +37,7 @@ jobs:
       # manifest, the icons, the service worker), zipped beside the HTML.
       - name: The web folder
         run: |
-          short="$(node --input-type=module -e 'import { SHORT } from "./tools/version.mjs"; process.stdout.write(SHORT)')"
+          short="$(node --input-type=module -e 'import { SHORT } from "./lib/version.mjs"; process.stdout.write(SHORT)')"
           (cd dist/web && zip -qrX "../fallaskoli-v${short}-vefur.zip" .)
       - name: Create the release
         env:

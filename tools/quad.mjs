@@ -52,7 +52,7 @@ const RESET = process.argv.includes("--reset");
 
 if (Number(process.versions.node.split(".")[0]) < 20)
   fail(`Node ${process.version} is too old. Version 20 or newer is needed (https://nodejs.org).`);
-const { HTML_NAME } = await import(path.join(ROOT, "tools", "version.mjs"));
+const { HTML_NAME } = await import(path.join(ROOT, "lib", "version.mjs"));
 if (!fs.existsSync(path.join(ROOT, "dist", HTML_NAME)))
   fail(`dist/${HTML_NAME} is missing. Run ./scripts/build.sh (or node tools/build.mjs) first.`);
 if (!fs.existsSync(path.join(ROOT, "data", "data_bundle.js")))

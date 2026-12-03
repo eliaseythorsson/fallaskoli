@@ -65,11 +65,10 @@ import { ROLES, can } from "../src/js/core/profile.js";
 import { weekKey, prevWeekKey, weekXp, newThisWeek, firstFinders, weekResult }
   from "../src/js/core/social.js";
 import { sanitisePolicy, createPolicy } from "../src/js/core/policy.js";
-import { chosenPolicy } from "../src/js/core/state.js";
+import { chosenPolicy, effectivePolicy, migrate, blankState, newSession } from "../src/js/core/state.js";
 import { pupilStandings, classColumns, patternCSV, byName } from "../src/js/core/classview.js";
 import { teacherMap } from "../src/js/core/skillmap.js";
 import { hardWords } from "../src/js/core/wordknowledge.js";
-import { effectivePolicy, migrate } from "../src/js/core/state.js";
 import { ASSIGN, cleanTarget, patternsOf, dueProblem, isOpen, prune as pruneAssignments,
          openCount as openAssignments, cleanResult, recordResult, viewForPupil }
   from "../src/js/core/assignment.js";
@@ -79,19 +78,18 @@ import { DUEL, validTopic, validSize, duelSkills, duelLevel, topicLevel, dataPri
   from "../src/js/core/duel.js";
 /* Grading a duel (v6.13): the same builders and the same judge as the browser. */
 import { judge } from "../src/js/core/answer.js";
-import { blankState, newSession } from "../src/js/core/state.js";
 import { nextTask, buildTask, makeView, applyEffects } from "../src/js/tasks/index.js";
 /* #37: Claude reads an explanation in the pupil's own words, when the key is set. */
 import { claudePlugs } from "./reader-claude.mjs";
 import { allRubrics } from "./rubrics.mjs";
+import { htmlPath, VERSION } from "../lib/version.mjs";
+import { pwaFiles, typeOf as pwaType, ICONS as PWA_ICONS } from "../lib/pwa.mjs";
+import { accepts, precompress, sendStatic } from "./static.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The question types of a category, from the registry — for the patterns an
     assignment on a whole category tests (core/assignment.js `patternsOf`). */
 const typesOfSkill = (id) => new Set(TASKS.filter((t) => t.skill === id || (t.anyOf || []).includes(id)).map((t) => t.id));
-import { htmlPath, VERSION } from "../tools/version.mjs";
-import { pwaFiles, typeOf as pwaType, ICONS as PWA_ICONS } from "../tools/pwa.mjs";
-import { accepts, precompress, sendStatic } from "./static.mjs";
 
 export const DEFAULT_GROUP = "default";
 export const MAX_ADMINS = 2;
@@ -2283,7 +2281,7 @@ export function createApp({
     });
   }
 
-  /* Item 54: the manifest, the icons and the service worker (tools/pwa.mjs),
+  /* Item 54: the manifest, the icons and the service worker (lib/pwa.mjs),
      made from the program this server actually serves — the worker's stamp
      is that file's hash, so a new build is a new worker and the pupil is
      offered it. Remade when the file changes, as loadApp is. Nothing in them

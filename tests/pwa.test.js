@@ -15,7 +15,7 @@ import path from "node:path";
 import vm from "node:vm";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { pwaFiles, manifest, GLYPH, COLOURS, ICONS, drawIcon } from "../tools/pwa.mjs";
+import { pwaFiles, manifest, GLYPH, COLOURS, ICONS, drawIcon } from "../lib/pwa.mjs";
 import { tallyHTML } from "../src/js/ui/progress.js";
 import { installable, startPWA } from "../src/js/ui/pwa.js";
 

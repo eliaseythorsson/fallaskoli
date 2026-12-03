@@ -109,4 +109,4 @@ if [ "$RC" = "2" ]; then echo "  (skipped: no Chromium — set CHROME_PATH)"
 elif [ "$RC" != "0" ]; then echo "  THE SERVER TEST FAILED (code $RC)."; exit "$RC"; fi
 
 echo
-echo "built dist/$(node --input-type=module -e 'import {HTML_NAME} from "./tools/version.mjs"; process.stdout.write(HTML_NAME)')"
+echo "built dist/$(node --input-type=module -e 'import {HTML_NAME} from "./lib/version.mjs"; process.stdout.write(HTML_NAME)')"

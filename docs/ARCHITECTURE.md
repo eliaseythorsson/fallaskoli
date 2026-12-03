@@ -293,8 +293,10 @@ mac/                  the owner's double-click files: Start test server,
                       reproducible.yml (the data rebuilt in the container),
                       deploy.yml (main → the website), release.yml (a tag → a release)
 .github/actions/      guards/ (personal data, manifest, types: ci.yml and deploy.yml)
-tools/                build, version (the file name), manifest, coverage, pack,
-                      pwa (manifest and icons), ÍNO converter, tests in
+lib/                  run-time code the server and the build both use:
+                      version.mjs (the file name), pwa.mjs (manifest, icons,
+                      service worker)
+tools/                build, manifest, coverage, pack, ÍNO converter, tests in
                       Chromium (browser-test, server-test), load-test,
                       try-sentences.py, task-snapshot.mjs (what the builders
                       build from fixed seeds — to compare two versions),
