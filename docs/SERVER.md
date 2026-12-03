@@ -125,7 +125,7 @@ node server/server.mjs
 ```
 Fallaskóli <version> þjónar á http://localhost:8080
   notendur: 1   Google: nei   gögn: /home/you/fallaskoli/server/data
-{"t":"2026-12-03T13:44:15.530Z","evt":"start","version":"<version>","build":"…","dataWritable":true,"greynir":true,"privacyReady":true}
+{"t":"<time>","evt":"start","version":"<version>","build":"…","dataWritable":true,"greynir":true,"privacyReady":true}
 ```
 
 Two kinds of line come out, for two readers:
