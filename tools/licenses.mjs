@@ -1,6 +1,6 @@
 /* Licences and attribution — generated, not written.
  *
- * The program is free, but people sign up to it, so it shows every licence
+ * The program is not sold, but people sign up to it, so it shows every licence
  * and thanks other people's work by name.
  *
  * This list is therefore *derived* from requirements/build.txt and package.json. A
