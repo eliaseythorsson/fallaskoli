@@ -1508,6 +1508,9 @@ async function closeWindows(page) {
     "the old version's cache was not cleared: " + caches2.join(" | "));
   await S.ctx.close();
   await down();
+  /* A save the page sent as it closed may still be in hand: removing the
+     folder under it gave a 500 with ENOENT (#215). */
+  await papp.settle();
   await fs.rm(pdir, { recursive: true, force: true });
 
   /* The same folder on a plain web host (dist/web/, in a folder of the
@@ -1776,6 +1779,7 @@ async function closeWindows(page) {
   }
   await G.ctx.close();
   await new Promise((r) => gapp.server.close(r));
+  await gapp.settle();
   await fs.rm(gdir, { recursive: true, force: true });
 }
 
@@ -1852,11 +1856,13 @@ async function closeWindows(page) {
   }
   await G.ctx.close();
   await new Promise((r) => gapp.server.close(r));
+  await gapp.settle();
   await fs.rm(gdir, { recursive: true, force: true });
 }
 
 await browser.close();
 await new Promise((r) => app.server.close(r));
+await app.settle();
 await fs.rm(dir, { recursive: true, force: true });
 
 console.log(`\n${checks} checks, ${problems.length} problems`);

@@ -2357,11 +2357,16 @@ export function createApp({
 
   /* Every answer carries a request id; a 5xx is counted (on /admin/health). */
   let serverErrors = 0;
+  /* Requests still being handled. A handler goes on after its connection is
+     dropped, and `server.close` waits only for the connections: `settle`
+     waits for the handlers too (#215). */
+  /** @type {Set<Promise<unknown>>} */
+  const inFlight = new Set();
   const server = http.createServer((req, res) => {
     const id = requestId();
     res.setHeader("X-Request-Id", id);
     res.on("finish", () => { if (res.statusCode >= 500) serverErrors++; });
-    handler(req, res).catch((e) => {
+    const done = handler(req, res).catch((e) => {
       /* What the user can act on goes to the user; everything else goes to the
          log, because it can contain paths and internal detail. */
       if (e && e.expose && !res.headersSent) {
@@ -2381,7 +2386,16 @@ export function createApp({
       if (!res.headersSent) json(res, 500, { error: "Eitthvað fór úrskeiðis á þjóninum." });
       else res.end();
     });
+    inFlight.add(done);
+    done.finally(() => inFlight.delete(done));
   });
+  /** After `server.close`: resolves once every request still being handled,
+      and every write it queued, has finished — so a data folder can then be
+      removed or copied. (An open event stream never ends: close first.) */
+  const settle = async () => {
+    while (inFlight.size) await Promise.allSettled([...inFlight]);
+    await store.settle();
+  };
   /* Slow requests are cut off rather than held open for ever. */
   server.requestTimeout = 60000;
   server.headersTimeout = 20000;
@@ -2395,7 +2409,7 @@ export function createApp({
   server.on("close", () => writing.checker.stop());
   /** Starts compressing the program now, so the first visitor does not wait for it. */
   const warm = () => loadApp();
-  return { server, store, handler, lex, google, privacy, sweep, calibration, live, writing, warm };
+  return { server, store, handler, settle, lex, google, privacy, sweep, calibration, live, writing, warm };
 }
 
 /* ---------- start-up when this file is run directly ---------- */

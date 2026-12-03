@@ -15,6 +15,7 @@ import { createApp } from "../server/server.mjs";
 import { createStore, writeAtomic } from "../server/store.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
 import { STATE_VERSION } from "../src/js/core/slices.js";
+import { slow } from "./slow.js";
 
 const PW = "lykilordid-mitt";
 
@@ -68,7 +69,7 @@ function device(base) {
   return call;
 }
 
-test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing lost, every file whole", async () => {
+test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing lost, every file whole", slow(), async () => {
   const dir = await tempDir();
   const html = path.join(dir, "app.html");
   await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
@@ -169,6 +170,68 @@ test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing
     assert.deepEqual(await fs.readdir(path.join(dir, "data", "tmp")), [], "temporary files were left behind");
   } finally {
     await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+/* ---------- the cause: a data folder removed under a live server ---------- */
+
+test("writeAtomic: a file or folder that vanishes before the rename is named as that, with the ENOENT kept", async () => {
+  const gone = Object.assign(new Error("ENOENT: no such file or directory, rename 'a' -> 'b'"), { code: "ENOENT" });
+  const io = {
+    open: async () => ({ writeFile: async () => {}, sync: async () => {}, close: async () => {} }),
+    rename: async () => { throw gone; },
+    rm: async () => {},
+  };
+  const err = await writeAtomic("/x/states/a.json", "{}", "/x/tmp", /** @type {any} */ (io)).catch((e) => e);
+  assert.equal(err.name, "DataFolderChanged");
+  assert.equal(err.code, "ENOENT");
+  assert.match(err.message, /ENOENT/);
+  assert.match(err.message, /removed while the server was running/);
+  assert.equal(err.cause, gone);
+  /* Any other failure is passed on as it was. */
+  io.rename = async () => { throw Object.assign(new Error("EIO"), { code: "EIO" }); };
+  const other = await writeAtomic("/x/states/a.json", "{}", "/x/tmp", /** @type {any} */ (io)).catch((e) => e);
+  assert.equal(other.name, "Error");
+});
+
+test("app.settle(): waits for a save still being handled after its connection was dropped", async () => {
+  const dir = await tempDir();
+  const html = path.join(dir, "app.html");
+  await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
+  const app = createApp({ dataDir: path.join(dir, "data"), htmlFile: html, secureCookies: false, env: {}, log: () => {} });
+  await app.store.init();
+  const { salt, hash } = await hashPassword(PW);
+  const u = { id: newId(), username: "nemi", name: "nemi", role: "learner", status: "active", group: "default",
+    salt, hash, share: { board: false, minutes: false },
+    consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } };
+  await app.store.updateUsers((users) => [...users, u]);
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  const base = "http://127.0.0.1:" + app.server.address().port;
+  /* The save is held at the store until the test lets it go. */
+  let release, reached;
+  const gate = new Promise((r) => { release = r; });
+  const atStore = new Promise((r) => { reached = r; });
+  const put = app.store.putState;
+  app.store.putState = async (...a) => { reached(); await gate; return put.apply(app.store, a); };
+  try {
+    const call = device(base);
+    assert.equal((await call("POST", "/auth/login", { username: "nemi", password: PW })).status, 200);
+    const saving = call("PUT", "/state/" + u.id, { v: STATE_VERSION, xp: 7 }).catch(() => "dropped");
+    await atStore;
+    /* What tools/server-test.mjs does to take the server down. */
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    assert.equal(await saving, "dropped");
+    let settled = false;
+    const s = app.settle().then(() => { settled = true; });
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(settled, false, "settle() did not wait for the save in hand");
+    release();
+    await s;
+    const raw = JSON.parse(await fs.readFile(path.join(dir, "data", "states", u.id + ".json"), "utf8"));
+    assert.equal(raw.state.xp, 7, "the save in hand was written before settle() returned");
+  } finally {
+    release();
     await fs.rm(dir, { recursive: true, force: true });
   }
 });

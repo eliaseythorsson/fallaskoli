@@ -1852,6 +1852,7 @@ async function wordsCardOK(page, vp, W) {
     problems.push("[server] " + e.message);
   }
   await new Promise((r) => app.server.close(r));
+  await app.settle();  // a save in hand, before its folder goes (#215)
   await fs.rm(dir, { recursive: true, force: true });
 }
 
