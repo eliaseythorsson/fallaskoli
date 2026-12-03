@@ -131,7 +131,7 @@ export const TEXT = {
     },
     practice: {
       title: "Æfa",
-      body: "Hér byrjar þú á hverjum degi. Í Lotu dagsins eru tíu spurningar valdar fyrir þig: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Fyrir neðan má líka velja eitt efni.",
+      body: "Hér byrjar þú á hverjum degi. Í Lotu dagsins eru tíu spurningar valdar fyrir þig: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Neðar á síðunni geturðu líka valið eitt efni til að æfa.",
     },
     lessons: {
       title: "Lesefni",
@@ -139,7 +139,7 @@ export const TEXT = {
     },
     progress: {
       title: "Merki og framvinda",
-      body: "Hér sérðu merkin sem þú hefur unnið og hvernig þér gengur. Í Orðasafni eru orðin sem þú hefur æft.",
+      body: "Hér sérðu merkin sem þú hefur unnið þér inn og hvernig þér gengur. Í Orðasafni eru orðin sem þú hefur æft.",
     },
     class: {
       title: "Skólastofan",

@@ -5,9 +5,10 @@
    word of explanation. The first run now does three things (ui/tour.js draws
    them): a welcome that asks which year the pupil is in, a short round of
    questions that finds where to begin, and a pointer at each tab, then at
-   the line of the pupil's first session. This file is the part of it that can be reasoned about and tested:
-   which questions the round asks, how its level moves, what it writes into
-   the saved levels, which year it suggests, and the small record that says
+   the line of the pupil's first session. This file is the part of it that
+   can be reasoned about and tested: which questions the round asks, how its
+   level moves, what it writes into the saved levels, which year it
+   suggests, and the small record that says
    the first run is over.
 
    ---- the round -------------------------------------------------------------

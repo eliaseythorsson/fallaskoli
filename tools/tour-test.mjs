@@ -171,6 +171,7 @@ async function dialogOK(page, where) {
     };
   });
   ok(d.dlg && d.modal === "true", `${where}: no modal dialog`);
+  /* At least three letters: the shortest label is a tab's name, "Æfa". */
   ok(d.label.length >= 3 && d.desc > 20, `${where}: the dialog has no label or no description`);
   ok(d.inert && d.hidden === "true", `${where}: the page behind the dialog is not inert`);
   ok(d.focusIn, `${where}: the keyboard focus is not inside the dialog`);
@@ -820,6 +821,8 @@ for (const vp of [SMALL, SIDE]) {
     });
   };
   await mkUser("nyr", "learner");
+  await mkUser("nyr2", "learner");
+  await mkUser("nyr3", "learner");
   await mkUser("kennari", "teacher");
   await new Promise((r) => app.server.listen(0, r));
   const BASE = "http://127.0.0.1:" + app.server.address().port;
@@ -870,6 +873,22 @@ for (const vp of [SMALL, SIDE]) {
     await A.page.evaluate(() => window.FALLASKOLI.save(true));
     await sleep(300);
     await A.ctx.close();
+
+    /* Skipping at Skólastofan's pointer, with the button and with Escape. */
+    for (const [who, how] of [["nyr2", "click"], ["nyr3", "esc"]]) {
+      const W = `[server] skipping at pointer "class" (${how === "esc" ? "Escape" : "Sleppa kynningunni"})`;
+      const C = await device(who, PHONE);
+      await C.page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+      await sleep(300);
+      await toSteps(C.page, TOUR_STEPS.indexOf("class"), TOUR_STEPS);
+      await pointerOK(C.page, PHONE, "class", TOUR_STEPS);
+      if (how === "esc") await C.page.keyboard.press("Escape");
+      else await click(C.page, "#tour [data-skip]");
+      await sleep(250);
+      ok(await tourGone(C.page), `${W}: the first run is still on the screen`);
+      ok((await tourRec(C.page))?.st === "skipped", `${W}: the record says ${JSON.stringify(await tourRec(C.page))}`);
+      await C.ctx.close();
+    }
 
     /* Another device, the same account. */
     const B = await device("nyr");
