@@ -11,7 +11,11 @@
        pointer at each part its first question has (the worked example, 📖,
        Vísbending, 🚩), one more at the explanation once it is answered,
        and then the session is played to its summary, which is where the
-       badges held through all of it are shown (#151);
+       badges held through all of it are shown (#151); after the summary's
+       badge windows, a pointer at the summary, at what changed on
+       Færnikort, at what was won, and a last card (#152) — for a pupil who
+       left that session, after the first Lota dagsins finished later, on
+       any device;
      * the placement round moves up after a right answer and down after a
        wrong one, offers no second try and no "Þrjár í röð", opens no badge
        window, and writes every level with the source "placement";
@@ -43,7 +47,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import { createApp } from "../server/server.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
-import { PLACEMENT_SKIP, MIN_QUESTIONS, MAX_QUESTIONS, TOUR_STEPS, QUESTION_STEPS } from "../src/js/core/placement.js";
+import { PLACEMENT_SKIP, MIN_QUESTIONS, MAX_QUESTIONS, TOUR_STEPS, QUESTION_STEPS, AFTER_STEPS } from "../src/js/core/placement.js";
+import { TEXT } from "../src/js/ui/tour.js";
+import { overallLevel } from "../src/js/core/progress.js";
 import { TASKS } from "../src/js/tasks/index.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -484,6 +490,140 @@ async function questionPointers(page, vp) {
   return met;
 }
 
+
+/* ---------- #152: the steps after the first finished Lota dagsins ------------- */
+
+/* What each of them points at (ui/tour.js AFTER_TARGETS), as the page shows it. */
+const AFTER_TARGET = {
+  summary: () => document.querySelector("#task .summary .sumhead"),
+  changed: () => document.querySelector("#skillmap .smlane.rising .smhead, #skillmap .smlane.playing .smhead, #skillmap .smlane.risen .smhead")
+    || document.querySelector("#skillmap .smnode.tourmoved") || document.querySelector("#skillmap .smboardhead"),
+  won: () => document.querySelector("#mycard .mycard"),
+};
+const AFTER_VIEW = { summary: "practice", changed: "map", won: "progress" };
+
+/** One pointer after the first Lota dagsins: round its element, in its view,
+    the page behind it inert. Returns its text. */
+async function afterPointerOK(page, vp, id) {
+  const W = `[${vp.name}] after the first lota, pointer "${id}"`;
+  await sleep(350);
+  const m = await page.evaluate((src, view) => {
+    const target = new Function("return (" + src + ")()")();
+    const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const ring = document.querySelector("#tour .tourring"), tip = document.querySelector("#tour .tourtip");
+    return {
+      has: !!target, T: target && rect(target), R: ring && rect(ring), P: tip && rect(tip),
+      vw: document.documentElement.clientWidth, vh: window.innerHeight,
+      viewOpen: !document.getElementById("view-" + view).hidden,
+      text: document.querySelector("#tour .tourtext")?.textContent || "",
+      count: document.querySelector("#tour .toureyebrow b")?.textContent || "",
+      scrim: !!document.querySelector(".scrim"), active: window.FALLASKOLI.tour.active(),
+      skip: !!document.querySelector("#tour [data-skip]"),
+      moved: document.querySelectorAll("#skillmap .smnode.tourmoved").length,
+      rise: !!document.querySelector("#skillmap .smlane.rising, #skillmap .smlane.playing, #skillmap .smlane.risen"),
+    };
+  }, String(AFTER_TARGET[id]), AFTER_VIEW[id]);
+  ok(m.has && m.T.w > 0 && m.T.h > 0, `${W}: its element is not on the page`);
+  if (!m.has || !m.R || !m.P) return m;
+  ok(m.viewOpen, `${W}: the part of the app it is about is not open`);
+  const cut = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  ok(Math.abs(m.R.l - m.T.l) <= 10 && Math.abs(m.R.r - m.T.r) <= 10
+    && Math.abs(m.R.t - cut(m.T.t, 0, m.vh)) <= 10 && Math.abs(m.R.b - cut(m.T.b, 0, m.vh)) <= 10,
+    `${W}: the ring is not round its element (ring ${JSON.stringify(m.R)}, element ${JSON.stringify(m.T)})`);
+  ok(m.P.l >= 0 && m.P.r <= m.vw && m.P.t >= 0 && m.P.b <= m.vh, `${W}: its board is outside the window (${JSON.stringify(m.P)})`);
+  ok(m.count === `${AFTER_STEPS.indexOf(id) + 1} af ${AFTER_STEPS.length}`, `${W}: says "${m.count}"`);
+  ok(m.active && !m.scrim && m.skip, `${W}: not the intro's, a window over it, or no "Sleppa kynningunni"`);
+  await dialogOK(page, W);
+  await noSideways(page, W);
+  await shot(page, vp, `10-after-${AFTER_STEPS.indexOf(id) + 1}-${id}`);
+  return m;
+}
+
+/** The summary of a finished Lota dagsins is on the board: its badge windows
+    are closed as a pupil would, and the steps after it are walked through to
+    the last card, left with "Ljúka kynningunni" or "Velja efni". */
+async function afterSteps(page, vp, W, { leave = "finish" } = {}) {
+  for (let k = 0; k < 20 && await page.$("#badgeok"); k++) { await click(page, "#badgeok"); await sleep(150); }
+  ok(await page.evaluate(() => window.FALLASKOLI.tour.active()), `${W}: the steps after the first Lota dagsins are not owed at its summary`);
+  const sum = await page.evaluate(() => ({ xp: document.querySelector("#task .summary .sumscore.xp b")?.textContent,
+    badges: window.FALLASKOLI.runDone && window.FALLASKOLI.runDone.badges.length }));
+  const said = {};
+  for (const id of AFTER_STEPS.slice(0, -1)) {
+    await waitStep(page, id).catch(() => {});
+    ok(await page.evaluate((id) => document.getElementById("tour")?.dataset.step === id, id), `${W}: pointer "${id}" did not come`);
+    const m = await afterPointerOK(page, vp, id);
+    said[id] = m.text;
+    if (id === "changed") {
+      /* One line, and it fits what the map shows: a rise, marked rings, or
+         nothing — which is said too. */
+      const C = TEXT.steps.changed;
+      const kind = /^Þyngdin/.test(m.text) ? "rise" : m.text === C.moved ? "moved" : m.text === C.practised ? "practised"
+        : m.text === C.none ? "none" : null;
+      ok(kind, `${W}: Færnikort says something unknown: ${m.text}`);
+      if (kind === "rise") ok(m.rise, `${W}: a rise is named and none is on the map`);
+      if (kind === "moved" || kind === "practised") ok(m.moved > 0, `${W}: rings are said to be marked and none is`);
+      if (kind === "none") ok(!m.rise && m.moved === 0, `${W}: "nothing changed" over a map that shows a change`);
+      said.kind = kind;
+      if (id === AFTER_STEPS[1]) {
+        /* Til baka, then on again. */
+        await click(page, "#tour-prev");
+        await waitStep(page, "summary");
+        await click(page, "#tour-next");
+        await waitStep(page, "changed");
+      }
+    }
+    if (id === "won") {
+      const level = overallLevel(await page.evaluate(() => window.FALLASKOLI.S.xp)).level;
+      ok(/\d+ XP/.test(m.text) && new RegExp(`stigi ${level}\\b`).test(m.text), `${W}: Merki og framvinda does not say what was won: ${m.text}`);
+      ok(m.text.includes(`fékkstu ${String(sum.xp).replace("+", "")} XP`), `${W}: Merki og framvinda and the summary disagree on XP (${sum.xp}): ${m.text}`);
+      ok(sum.badges ? m.text.includes(sum.badges === 1 ? "eitt merki" : `${sum.badges} merki`) : !/merki/.test(m.text),
+        `${W}: Merki og framvinda and the summary disagree on badges (${sum.badges}): ${m.text}`);
+      ok(!/Endalaus|opnast/.test(m.text), `${W}: names a feature that does not exist yet: ${m.text}`);
+    }
+    await click(page, "#tour-next");
+  }
+  await waitCard(page, TEXT.steps.tomorrow.title);
+  await sleep(300);
+  await dialogOK(page, `${W} the last card`);
+  await noSideways(page, `${W} the last card`);
+  await shot(page, vp, "10-after-4-tomorrow");
+  ok(await page.$("#tour [data-skip]") !== null && await page.$("#tour-pick") !== null, `${W}: the last card has no skip, or no way to pick a topic`);
+  await click(page, leave === "pick" ? "#tour-pick" : "#tour-go");
+  await sleep(250);
+  const a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour, active: window.FALLASKOLI.tour.active(),
+    summary: !!document.querySelector("#task .summary"), picker: !!document.querySelector("#task .runpick"),
+    practice: !document.getElementById("view-practice").hidden }));
+  ok(await tourGone(page) && !a.active, `${W}: the intro did not end with its last card`);
+  ok(a.rec && a.rec.st === "done" && a.rec.after === 2, `${W}: the record does not say they were shown: ${JSON.stringify(a.rec)}`);
+  ok(a.practice && (leave === "pick" ? a.picker && !a.summary : a.summary), `${W}: "${leave}" left the pupil at the wrong place: ${JSON.stringify(a)}`);
+  return said;
+}
+
+/** Answer the session on the board, right, to its summary. False if a
+    question could not be answered. */
+async function finishSession(page, W) {
+  for (let k = 0; k < 40; k++) {
+    const st = await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      window.__was = A.cur;
+      return { run: !!A.run, closed: /^(Áfram|Sjá samantekt)/.test(document.getElementById("check")?.textContent || ""),
+        summary: !!document.querySelector("#task .summary") };
+    });
+    if (st.summary || !st.run) return st.summary;
+    /* A pointer of the intro's own (the explanation's): on past it. */
+    if (await page.$("#tour .tourtip")) { await sleep(300); await click(page, "#tour-next"); await sleep(150); continue; }
+    if (st.closed) {
+      await sleep(450);
+      await click(page, "#check");
+      await page.waitForFunction(() => { const A = window.FALLASKOLI; return !A.run || A.cur !== window.__was || document.querySelector("#task .summary"); }, { timeout: 6000 });
+      continue;
+    }
+    try { await answer(page, true); }
+    catch (e) { problems.push(`${W}: a question could not be answered: ${e.message}`); return false; }
+  }
+  return false;
+}
+
 /* ============ 1. the whole first run, at both sizes ========================== */
 
 for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
@@ -709,13 +849,22 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
         missing: before.filter((id) => ![...(d && d.badges || []), ...(d && d.earlier || [])].some((b) => b.id === id)),
         rec: A.S.tour && A.S.tour.st, scrim: !!document.querySelector(".scrim") };
     }, end.won);
-    ok(sum.summary && !sum.tour, `${W} the first Lota dagsins did not end in its summary (${played} answered; ${await page.evaluate(() => {
+    ok(sum.summary, `${W} the first Lota dagsins did not end in its summary (${played} answered; ${await page.evaluate(() => {
       const A = window.FALLASKOLI; return JSON.stringify({ run: A.run && [A.run.i, A.run.n], cur: A.cur && A.cur.typeId, drill: !!A.drill, check: document.getElementById("check")?.textContent, task: document.querySelector("#task")?.textContent.slice(0, 120) });
     })})`);
-    ok(!sum.active, `${W} the first run is still going on at the summary`);
+    /* The badges' windows come first, over the summary (#152 waits for them). */
+    ok(!sum.tour || !sum.scrim, `${W} a pointer and a badge window at once at the summary`);
     ok(sum.missing.length === 0, `${W} badges held through the first run are not in the summary: ${sum.missing}`);
     ok(sum.rec === "done", `${W} the record at the summary says ${sum.rec}`);
     await shot(page, vp, "6-summary");
+    if (stuck) {
+      /* Left early: the steps after it wait for a finished Lota dagsins. */
+      const r = await page.evaluate(() => ({ after: window.FALLASKOLI.S.tour.after, active: window.FALLASKOLI.tour.active() }));
+      ok(r.after === 1 && !r.active, `${W} a Lota dagsins left early played the steps after it: ${JSON.stringify(r)}`);
+    } else {
+      /* #152: what changed, what was won, and tomorrow. */
+      await afterSteps(page, vp, `${W} after the first lota`, { leave: vp.isMobile ? "pick" : "finish" });
+    }
   } else problems.push(`${W} the first question after the tour could not be answered: ${stuck}`);
 
   /* -- and never again -- */
@@ -807,6 +956,97 @@ for (const how of ["click", "esc", "explain"]) {
     await ready(page);
     await sleep(300);
     ok(await page.$("#tour") === null, `${W}: it came back after a reload`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* ============ 2d. left in the first lota: the steps come after a later one (#152) == */
+
+/* The pupil leaves the intro's Lota dagsins with its × before answering.
+   Nothing more is shown then; after a reload, a session of another topic
+   finished brings nothing either; the first Lota dagsins finished brings
+   the steps after it — once. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] left in the first lota`;
+  const { ctx, page } = await pupil(vp);
+  try {
+    await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+    await sleep(300);
+    await toSteps(page, LOCAL_STEPS.indexOf("line"));
+    await click(page, "#tour-next");                   // "Byrja að æfa →"
+    await page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip"), { timeout: 8000 });
+    while (await page.$("#tour .tourtip")) { await click(page, "#tour-next"); await sleep(150); }
+    await click(page, "#runstop");
+    await page.waitForSelector("#runquit-yes", { timeout: 4000 });
+    await click(page, "#runquit-yes");
+    for (let k = 0; k < 20 && await page.$("#badgeok"); k++) { await click(page, "#badgeok"); await sleep(150); }
+    await sleep(200);
+    let a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour, active: window.FALLASKOLI.tour.active(), run: !!window.FALLASKOLI.run }));
+    ok(!a.run && !a.active && a.rec.st === "done" && a.rec.after === 1, `${W}: the steps after it are not owed: ${JSON.stringify(a)}`);
+    await page.evaluate(() => window.FALLASKOLI.save(true));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await sleep(300);
+    ok(await page.$("#tour") === null, `${W}: something of the intro opened after a reload`);
+
+    /* Another topic, finished: not a Lota dagsins, nothing. */
+    await page.evaluate(() => window.FALLASKOLI.startRun("nafnord", 2));
+    if (await finishSession(page, W + ", Nafnorð")) {
+      for (let k = 0; k < 20 && await page.$("#badgeok"); k++) { await click(page, "#badgeok"); await sleep(150); }
+      await sleep(200);
+      a = await page.evaluate(() => ({ after: window.FALLASKOLI.S.tour.after, active: window.FALLASKOLI.tour.active(), tour: !!document.getElementById("tour") }));
+      ok(a.after === 1 && !a.active && !a.tour, `${W}: a session of one topic played the steps: ${JSON.stringify(a)}`);
+    }
+    /* A Lota dagsins, finished. */
+    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("dagsins", 3); });
+    if (await finishSession(page, W + ", Lota dagsins")) {
+      const said = await afterSteps(page, vp, W, { leave: "finish" });
+      console.error(`${W}: Færnikort said "${said.kind}"`);
+      /* … once: the next one brings nothing. */
+      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("dagsins", 2); });
+      if (await finishSession(page, W + ", the next Lota dagsins")) {
+        for (let k = 0; k < 20 && await page.$("#badgeok"); k++) { await click(page, "#badgeok"); await sleep(150); }
+        await sleep(200);
+        ok(await page.$("#tour") === null && !await page.evaluate(() => window.FALLASKOLI.tour.active()),
+          `${W}: the steps after the first Lota dagsins came twice`);
+      }
+    }
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* ============ 2e. skipping the steps after the first lota (#152) ============== */
+/* "Sleppa kynningunni" on the first of them ends them for good. */
+{
+  const vp = DESK;
+  const W = `[${vp.name}] skipping after the first lota`;
+  const { ctx, page } = await pupil(vp);
+  try {
+    await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+    await sleep(300);
+    await toSteps(page, LOCAL_STEPS.indexOf("line"));
+    await click(page, "#tour-next");
+    await page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip"), { timeout: 8000 });
+    while (await page.$("#tour .tourtip")) { await click(page, "#tour-next"); await sleep(150); }
+    /* The intro's own session, cut short to two questions so it ends soon. */
+    await page.evaluate(() => { window.FALLASKOLI.run.n = 2; });
+    const done = await finishSession(page, W);
+    if (done) {
+      for (let k = 0; k < 20 && await page.$("#badgeok"); k++) { await click(page, "#badgeok"); await sleep(150); }
+      await waitStep(page, "summary");
+      await page.keyboard.press("Escape");
+      await sleep(250);
+      const a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour, active: window.FALLASKOLI.tour.active(),
+        summary: !!document.querySelector("#task .summary") }));
+      ok(await tourGone(page) && !a.active, `${W}: Escape did not end them`);
+      ok(a.rec.after === 2 && a.rec.st === "done" && a.rec.year === 9, `${W}: the record: ${JSON.stringify(a.rec)}`);
+      ok(a.summary, `${W}: the summary is gone`);
+    } else problems.push(`${W}: the intro's Lota dagsins could not be finished`);
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
   }
@@ -1088,6 +1328,7 @@ for (const vp of [SMALL, SIDE]) {
   await mkUser("nyr", "learner");
   await mkUser("nyr2", "learner");
   await mkUser("nyr3", "learner");
+  await mkUser("nyr4", "learner");
   await mkUser("kennari", "teacher");
   await new Promise((r) => app.server.listen(0, r));
   const BASE = "http://127.0.0.1:" + app.server.address().port;
@@ -1164,6 +1405,42 @@ for (const vp of [SMALL, SIDE]) {
     ok(await B.page.evaluate(() => (window.FALLASKOLI.S.policy.levels || {})["7"] === false),
       "[server] the year chosen in the first run did not reach the second device");
     await B.ctx.close();
+
+    /* #152: left in the first lota on the phone, finished a Lota dagsins on
+       the laptop: the steps after it play there, and the server keeps that
+       they were shown, so a third device does not play them again. */
+    {
+      const W = "[server] left in the first lota on one device";
+      const P = await device("nyr4", PHONE);
+      await P.page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+      await sleep(300);
+      await toSteps(P.page, TOUR_STEPS.indexOf("line"), TOUR_STEPS);
+      await click(P.page, "#tour-next");
+      await P.page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip"), { timeout: 8000 });
+      while (await P.page.$("#tour .tourtip")) { await click(P.page, "#tour-next"); await sleep(150); }
+      await click(P.page, "#runstop");
+      await P.page.waitForSelector("#runquit-yes", { timeout: 4000 });
+      await click(P.page, "#runquit-yes");
+      await P.page.evaluate(() => window.FALLASKOLI.save(true));
+      await sleep(600);
+      await P.ctx.close();
+
+      const L = await device("nyr4");
+      await sleep(500);
+      ok(await L.page.$("#tour") === null, `${W}: the intro opened on the second device`);
+      ok((await tourRec(L.page))?.after === 1, `${W}: the second device does not know the steps are owed: ${JSON.stringify(await tourRec(L.page))}`);
+      for (let k = 0; k < 20 && await L.page.$("#badgeok"); k++) { await click(L.page, "#badgeok"); await sleep(150); }
+      await L.page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("dagsins", 3); });
+      if (await finishSession(L.page, W)) await afterSteps(L.page, DESK, W + ", on the second device");
+      await L.page.evaluate(() => window.FALLASKOLI.save(true));
+      await sleep(600);
+      await L.ctx.close();
+
+      const X = await device("nyr4", PHONE);
+      await sleep(500);
+      ok((await tourRec(X.page))?.after === 2, `${W}: the third device does not know they were shown: ${JSON.stringify(await tourRec(X.page))}`);
+      await X.ctx.close();
+    }
 
     /* A teacher is not a pupil to be placed. */
     const T = await device("kennari");

@@ -21,7 +21,7 @@ import {
   placementTypes, placementPlan, startPlacement, placementDone, placementQuestion,
   placementAnswer, placementDrop, placementResult, applyPlacement, SKILL_UP_MIN, shownBand,
   YEAR_FROM, yearOfLevel, suggestYear,
-  TOUR_STEPS, QUESTION_STEPS, cleanTour, mergeTour, isNewPupil, shouldOfferTour, noteTour, UNLOCKED_BY_THYNGD,
+  TOUR_STEPS, QUESTION_STEPS, AFTER_STEPS, afterDue, noteAfterShown, cleanTour, mergeTour, isNewPupil, shouldOfferTour, noteTour, UNLOCKED_BY_THYNGD,
 } from "../src/js/core/placement.js";
 import { MIN, MAX, storedLevel, levelRecord, cleanLevels, levelRanges, bumpDiff } from "../src/js/core/difficulty.js";
 import { blankState, migrate, newSession, effectivePolicy } from "../src/js/core/state.js";
@@ -36,7 +36,7 @@ import { judge, retryAllowed } from "../src/js/core/answer.js";
 import { simulatePlacement, meanLevel } from "../tools/sim/placement.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
-import { TEXT, PLACEMENT_TOPIC } from "../src/js/ui/tour.js";
+import { TEXT, PLACEMENT_TOPIC, WON_MORE } from "../src/js/ui/tour.js";
 import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
@@ -618,6 +618,109 @@ test("the server keeps the record, and nothing else in its place", () => {
   assert.ok(future.tour.at <= T0 + 2 * 86400000);
 });
 
+/* ---------- #152: the steps after the first Lota dagsins ------------------------- */
+
+test("the steps after the first Lota dagsins are owed once the intro reaches it, and only then", () => {
+  const S = blankState();
+  noteTour(S, "open", { now: T0, day: "2026-11-16" });
+  assert.equal(afterDue(S), false);
+  /* ui/tour.js `startQuestion`: the intro's Lota dagsins has begun. */
+  noteTour(S, "done", { now: T0 + 1, after: 1 });
+  assert.equal(S.tour.after, 1);
+  assert.equal(afterDue(S), true);
+  /* A later write that says nothing of it keeps it. */
+  noteTour(S, "done", { now: T0 + 2 });
+  assert.equal(afterDue(S), true);
+  /* Shown (or left): never again. */
+  assert.equal(noteAfterShown(S), true);
+  assert.equal(S.tour.after, 2);
+  assert.equal(afterDue(S), false);
+  assert.equal(noteAfterShown(S), false);
+  /* Skipped with "Sleppa kynningunni": not owed, whatever the field says. */
+  const K = blankState();
+  noteTour(K, "done", { now: T0, after: 1 });
+  noteTour(K, "skipped", { now: T0 + 1 });
+  assert.equal(afterDue(K), false);
+  /* A record from before #152 (done, no field) is never owed them, and is
+     the same object it was. */
+  const old = blankState();
+  noteTour(old, "done", { now: T0, day: "2026-11-16", placed: 1, year: 9 });
+  assert.deepEqual(old.tour, { st: "done", at: T0, d: "2026-11-16", placed: 1, year: 9 });
+  assert.equal(afterDue(old), false);
+  assert.equal(noteAfterShown(old), false);
+  assert.equal(afterDue(blankState()), false);
+});
+
+test("the field is believed only as 1 or 2, and the server keeps it", () => {
+  assert.equal(cleanTour({ st: "done", after: 1 }).after, 1);
+  assert.equal(cleanTour({ st: "done", after: 2 }).after, 2);
+  for (const junk of [0, 3, "1", true, null, -1]) assert.equal("after" in cleanTour({ st: "done", after: junk }), false);
+  const S = blankState();
+  noteTour(S, "done", { now: T0, day: "2026-11-16", after: 1 });
+  const stored = cleanState(JSON.parse(JSON.stringify(S)), { today: new Date(T0) });
+  assert.equal(stored.tour.after, 1);
+  assert.equal(afterDue(migrate(stored)), true);
+});
+
+test("two devices: left mid-lota on one, the steps play on whichever finishes a Lota dagsins first, and once", () => {
+  const base = blankState();
+  noteTour(base, "done", { now: T0, day: "2026-11-16", after: 1 });
+  const phone = JSON.parse(JSON.stringify(base)), laptop = JSON.parse(JSON.stringify(base));
+  /* The phone was left in the first lota; the laptop finished one and showed them. */
+  noteAfterShown(laptop);
+  for (const [l, r] of [[phone, laptop], [laptop, phone]]) {
+    const m = migrate(mergeStates(base, l, r));
+    assert.equal(m.tour.after, 2);
+    assert.equal(afterDue(m), false);
+  }
+  /* With no base to count from, shown on either is shown. */
+  assert.equal(mergeTour(phone.tour, laptop.tour).after, 2);
+  assert.equal(mergeTour(laptop.tour, phone.tour).after, 2);
+  /* Owed on one device only (the other has not synced since before the
+     intro): owed on both. */
+  const fresh = blankState();
+  noteTour(fresh, "open", { now: T0 - 5 });
+  assert.equal(migrate(mergeStates(blankState(), fresh, phone)).tour.after, 1);
+  /* The base may be the remote copy itself (core/server.js
+     `recoverUnsaved` with no usable base): the device does not win by that. */
+  assert.equal(mergeTour(phone.tour, laptop.tour, laptop.tour).after, 2);
+  assert.equal(mergeTour(laptop.tour, phone.tour, phone.tour).after, 2);
+  /* A copy from before #152 (no field) never takes away what is owed or shown. */
+  const pre = { ...phone.tour }; delete pre.after;
+  assert.equal(mergeTour(pre, phone.tour, phone.tour).after, 1);
+  assert.equal(mergeTour(phone.tour, pre, pre).after, 1);
+  assert.equal(mergeTour(pre, laptop.tour).after, 2);
+  /* Owed again on purpose (the intro replayed from Stillingar reached its
+     Lota dagsins) over a device that still says shown: the change wins. */
+  const shownBase = JSON.parse(JSON.stringify(laptop));
+  const replayed = JSON.parse(JSON.stringify(laptop));
+  noteTour(replayed, "done", { now: T0 + 9, after: 1 });
+  assert.equal(migrate(mergeStates(shownBase, replayed, laptop)).tour.after, 1);
+  assert.equal(migrate(mergeStates(shownBase, laptop, replayed)).tour.after, 1);
+  assert.equal(mergeTour(replayed.tour, laptop.tour, laptop.tour).after, 1);
+  assert.equal(mergeTour(laptop.tour, replayed.tour, replayed.tour).after, 1);
+});
+
+test("the steps after the first Lota dagsins have their words", () => {
+  assert.deepEqual(AFTER_STEPS, ["summary", "changed", "won", "tomorrow"]);
+  const A = TEXT.steps;
+  for (const id of AFTER_STEPS) assert.ok(A[id] && A[id].title, id);
+  assert.match(A.tomorrow.title, /Lota dagsins bíður þín á morgun/);
+  /* What changed on the map: a rise, rings that moved, and nothing at all. */
+  assert.match(A.changed.rise("Nafnorð", 2, 3), /Nafnorð.*2.*3/);
+  assert.match(A.changed.rises(3, "Nafnorð", 2, 3), /3 flokkum/);
+  assert.ok(A.changed.moved.length > 20 && A.changed.practised.length > 20 && A.changed.none.length > 20);
+  /* What was won: XP, badges, level, and nothing about a feature that does
+     not exist yet — #147 adds Endalaus lota through WON_MORE. */
+  assert.deepEqual(WON_MORE, []);
+  assert.doesNotMatch(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi" }), /Endalaus|opnast/);
+  assert.match(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi", more: ["Eitthvað opnast á stigi 4."] }),
+    /titillinn þinn er Nemi\. Eitthvað opnast á stigi 4\.$/);
+  assert.match(A.won.body({ xp: 120, badges: 2, level: 2, rank: "Nemi" }), /120 XP.*2 merki.*stigi 2/s);
+  assert.doesNotMatch(A.won.body({ xp: 120, badges: 0, level: 2, rank: "Nemi" }), /merki/);
+  assert.match(A.won.body({ xp: 10, badges: 1, level: 1, rank: "Byrjandi" }), /eitt merki/);
+});
+
 /* ---------- the round inside the app's rules -------------------------------------- */
 
 test("a question of the round is not offered a second try", () => {
@@ -646,8 +749,12 @@ test("the round is framed gently: not a test, no grade, and not a word about XP"
   assert.match(TEXT.intro.body, /enga einkunn/);
   assert.match(TEXT.intro.body, /bara til að finna réttan byrjunarstað/);
   assert.match(TEXT.intro.how, /eðlilegt að kunna ekki allt/);
-  const every = allText(TEXT).join(" \n ");
+  /* #152: the one step whose job is to say what the first Lota dagsins
+     earned — after the round and the first session, not before. */
+  const { won, ...steps } = TEXT.steps;
+  const every = allText({ ...TEXT, steps }).join(" \n ");
   assert.doesNotMatch(every, /\bXP\b/);
+  assert.match(won.body({ xp: 40, badges: 1, level: 1, rank: "Byrjandi" }), /40 XP/);
   assert.doesNotMatch(every, /einkunnin þín|féll|fall á prófi|mistókst/i);
   assert.match(TEXT.intro.lead(13), /13 stuttar spurningar/);
 });
@@ -669,14 +776,17 @@ test("#148: one pointer per tab, in the order of the tabs, each titled with the 
     .map((m) => ({ view: m[1], name: m[2].replace(/<[^>]+>/g, "") }));
   assert.equal(tabs.length, 6);
   assert.deepEqual(TOUR_STEPS, [...tabs.map((t) => t.view), "line"]);
-  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS]);
+  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS, ...AFTER_STEPS]);
   for (const t of tabs) assert.equal(TEXT.steps[t.view].title, t.name, `the pointer at ${t.view} is not titled as its tab`);
   assert.match(TEXT.steps.practice.body, /Lotu dagsins/);
   assert.match(TEXT.steps.settings.body, /bekkinn/);
   assert.match(TEXT.steps.settings.body, /kveikt á/);
   assert.match(TEXT.steps.settings.body, /„Sýna kynninguna aftur“/);
   assert.match(TEXT.steps.line.body, /×/);
-  for (const s of Object.values(TEXT.steps)) assert.ok(s.body.length < 260, "a pointer's text is too long to read on a phone");
+  const bodies = Object.values(TEXT.steps).flatMap((s) => [s.body, s.rise, s.rises, s.moved, s.practised, s.none])
+    .filter(Boolean).map((b) => (typeof b === "function" ? b(12, "Fallstjórn", 3, 5) : b));
+  bodies.push(TEXT.steps.won.body({ xp: 1240, badges: 12, level: 3, rank: "Lærlingur" }));
+  for (const b of bodies) assert.ok(typeof b === "string" && b.length < 260, "a pointer's text is too long to read on a phone: " + b);
 });
 
 test("#151: the pointers on the first question of the first Lota dagsins, in order, each named as the page names it", () => {

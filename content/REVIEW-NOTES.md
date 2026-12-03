@@ -529,3 +529,28 @@ fyrirsögnin *Engar athugasemdir* og *Lestu samt yfir setninguna* (eða *setning
 yfir til að láta lesa nýja textann yfir, eða á Ljúka ef þú ert sátt(ur).*
 (src/js/core/writing.js og src/js/ui/writing.js). Er þetta eðlilegt og hlýlegt fyrir
 13–15 ára?
+
+## Kynningin: eftir fyrstu Lotu dagsins (#152)
+Úr: feat/152-intro-after-first-lota (verk #152)
+
+Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`summary`, `changed`, `won`,
+`tomorrow`), sem nýr nemandi les eftir samantekt fyrstu Lotu dagsins, undir
+yfirskriftinni „Eftir fyrstu lotuna“: *Fyrsta lotan er búin* („Hér er samantekt
+lotunnar: það sem gekk vel, eitt atriði til að muna og hvað er gott að æfa
+næst. Nú skoðum við hvað breyttist eftir lotuna.“); á *Færnikorti* ein lína af
+þessum: „Þyngdin í flokknum Nafnorð hækkaði úr 1 í 2 af því að þú svaraðir vel.
+Hringirnir þar mæla nú svörin á nýju þyngdinni.“, „Þyngdin hækkaði í 3 flokkum
+af því að þú svaraðir vel, til dæmis í flokknum Nafnorð úr 1 í 2. …“,
+„Hringirnir sem breyttust í lotunni eru merktir með gulu. Hver hringur sýnir hve
+gott vald þú hefur á efninu, eftir svörunum þínum.“, „Hringirnir sem lotan æfði
+eru merktir með gulu. Hringur fyllist eftir því sem svörunum um efnið fjölgar,
+svo það tekur nokkrar lotur að fylla hann.“ eða „Í þessari lotu hækkaði engin
+þyngd og enginn hringur breyttist. Það er eðlilegt: hringur breytist ekki fyrr
+en nógu mörg svör eru komin um efnið, og það gerist á næstu dögum.“; á *Merki og
+framvinda* „Í lotunni fékkstu 30 XP og eitt merki (2 merki). Þú ert á stigi 1 og
+titillinn þinn er Byrjandi.“; og lokaspjaldið *Lota dagsins bíður þín á morgun* („Á
+morgun er ný Lota dagsins tilbúin, valin eftir því hvernig gekk í dag. Ef þú
+vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.“) með hnöppunum
+„Ljúka kynningunni“ og „Velja efni →“. Er þetta eðlilegt og hlýlegt fyrir 13–15
+ára? Fer „í flokknum Nafnorð“ (nafnið óbeygt) vel, og „titillinn þinn er
+Byrjandi“?

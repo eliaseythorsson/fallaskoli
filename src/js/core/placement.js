@@ -78,7 +78,7 @@
 
    ---- the record ----------------------------------------------------------------
 
-     S.tour = null | { st, at, d, placed, year }
+     S.tour = null | { st, at, d, placed, year, after? }
        st      "open"     the first run has begun and is not over (a reload
                           offers it again from the start)
                "done"     it was finished
@@ -86,6 +86,12 @@
        at      when that was (ms); d  the day
        placed  1 if a placement round set the levels
        year    the year preset chosen in it (8, 9 or 10), or null
+       after   #152, the steps after the first Lota dagsins (what changed,
+               what was won, tomorrow): 1 owed — the pupil reached the
+               first question of the intro's Lota dagsins, and the steps
+               play after the first Lota dagsins that is finished, on
+               whichever device; 2 shown or left. Absent (0) for every
+               record from before #152, which is never owed them.
    null is a pupil who has never met it: a NEW pupil (no answers at all) is
    offered it once; one with progress from before it existed is not, and can
    start it from Stillingar. Done or skipped, it is never offered again.
@@ -381,6 +387,10 @@ export const TOUR_STEPS = ["map", "practice", "lessons", "progress", "class", "s
     once it is answered, the explanation under the verdict. A part the
     question does not have is passed over. */
 export const QUESTION_STEPS = ["example", "lesson", "hint", "flag", "explain"];
+/** After the summary of the first finished Lota dagsins (#152): a pointer at
+    the summary, at what changed on Færnikort, at what was won under Merki og
+    framvinda, and a closing card. */
+export const AFTER_STEPS = ["summary", "changed", "won", "tomorrow"];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -394,6 +404,9 @@ export function cleanTour(raw) {
     d: typeof raw.d === "string" && DAY.test(raw.d) ? raw.d : null,
     placed: raw.placed ? 1 : 0,
     year: YEARS.includes(raw.year) ? raw.year : null,
+    /* Only when there is something to say, so a record from before #152
+       is the same object it always was. */
+    ...(raw.after === 1 || raw.after === 2 ? { after: raw.after } : {}),
   };
 }
 
@@ -403,12 +416,40 @@ export function cleanTour(raw) {
 const RANK = { open: 1, skipped: 2, done: 2 };
 
 /** Two devices (core/merge.js): the one that got further; of two that ended
-    it, the one that ended it last; and a placement made on either is kept. */
+    it, the one that ended it last; and a placement made on either is kept.
+    `after` (#152) does not look at the base, which may be the remote copy
+    itself (core/server.js `recoverUnsaved` with no usable base): a side
+    without it never wins over one with it; "owed" wins over "shown" only
+    when its record is the later one (the intro replayed to a newer Lota
+    dagsins); otherwise "shown" — shown on one device is shown on all. */
 export function mergeTour(local, remote) {
   const l = cleanTour(local), r = cleanTour(remote);
   if (!l || !r) return l || r;
   const w = RANK[l.st] !== RANK[r.st] ? (RANK[l.st] > RANK[r.st] ? l : r) : (r.at > l.at ? r : l);
-  return { ...w, placed: l.placed || r.placed ? 1 : 0, year: w.year ?? l.year ?? r.year ?? null };
+  const out = { ...w, placed: l.placed || r.placed ? 1 : 0, year: w.year ?? l.year ?? r.year ?? null };
+  delete out.after;
+  const la = l.after || 0, ra = r.after || 0;
+  const after = !la || !ra ? la || ra
+    : la === ra ? la
+    : la === 1 ? (l.at > r.at ? 1 : 2)
+    : (r.at > l.at ? 1 : 2);
+  if (after) out.after = after;
+  return out;
+}
+
+/** Are the steps after the first Lota dagsins owed (#152)? Only to a pupil
+    whose intro reached that session and was not left with "Sleppa". */
+export function afterDue(S) {
+  const t = cleanTour(S && S.tour);
+  return !!t && t.st === "done" && t.after === 1;
+}
+
+/** The steps after the first Lota dagsins are shown or left: never again. */
+export function noteAfterShown(S) {
+  const t = cleanTour(S && S.tour);
+  if (!t || t.after !== 1) return false;
+  S.tour = { ...t, after: 2 };
+  return true;
 }
 
 /** Has this pupil never answered anything? */
@@ -434,7 +475,7 @@ export function shouldOfferTour(S, { role = null } = {}) {
 
 /** Write the record. `how`: "open", "done" or "skipped". An ended first run
     stays ended: opening it again from Stillingar does not un-end it. */
-export function noteTour(S, how, { now = Date.now(), day = null, placed = null, year = undefined } = {}) {
+export function noteTour(S, how, { now = Date.now(), day = null, placed = null, year = undefined, after = undefined } = {}) {
   if (!TOUR_STATES.includes(how)) throw new Error("Óþekkt staða kynningar: " + how);
   const old = cleanTour(S.tour);
   if (how === "open" && old && old.st !== "open") return old;
@@ -443,6 +484,8 @@ export function noteTour(S, how, { now = Date.now(), day = null, placed = null, 
     placed: (placed ?? (old ? old.placed : 0)) ? 1 : 0,
     year: year === undefined ? (old ? old.year : null) : (YEARS.includes(year) ? year : null),
   };
+  const a = after === undefined ? (old && old.after) || 0 : after;
+  if (a === 1 || a === 2) S.tour.after = a;
   return S.tour;
 }
 
