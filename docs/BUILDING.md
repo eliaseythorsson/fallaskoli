@@ -107,6 +107,8 @@ a tag's digest.
 
 What the build does, in order:
 
+0. `python3 -m unittest discover -s pipeline/tests` — the Python unit tests (see
+   *The Python unit tests* below), before anything is parsed.
 1. `pipeline/build_freq.py` — the committed frequency list (`sources/freq_raw.txt`, OpenSubtitles)
    → `data/freq_lemmas.json`, ranked towards school reading: words the hand-written
    sentences, exercises and definitions use ×3, words on LÍNO-2, the academic word
@@ -188,3 +190,25 @@ machine, which other work kept busy (load 4–5), so an idle one is faster:
 | `npm run test:all` | 6 min 45 s |
 
 `tests/quick-run.test.js` fails if a workflow stops running every test.
+
+### The Python unit tests
+
+```
+python3 -m unittest discover -s pipeline/tests      # about a second, standard library only
+```
+
+`pipeline/tests/` holds the unit tests of the Python half: the parse guard
+(`pipeline/parse_guard.py`: every check, against a small stand-in for BÍN, so no
+grammar library is needed), the reader of `content/` (`pipeline/content_io.py`: every
+column type, the errors that name the file and line, a text of `content/textar/`), and
+the scripts themselves (`pipeline/tests/test_scripts.py`). They use the standard library's
+`unittest`, so `requirements/build.txt` and its hash-locked twin stay as they are.
+`./scripts/build.sh` runs them first in stage 3, and so CI's reproducible-data job
+(`.github/workflows/reproducible.yml`) runs them on every pull request that touches
+`pipeline/`, `content/` or the data.
+
+Every script in `pipeline/` finds `data/`, `content/` and `sources/` from its own
+place (`Path(__file__)`), not from the working folder: `python3 pipeline/build_bundle.py`
+and `python3 ~/fallaskoli/pipeline/build_bundle.py` from any folder do the same.
+Importing one does no work; it runs under `if __name__ == "__main__": main()`.
+`pipeline/tests/test_scripts.py` holds all of this, and that every file is opened with `with`.

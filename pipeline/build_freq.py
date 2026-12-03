@@ -1,26 +1,38 @@
 from islenska import Bin
-import collections, json
-b=Bin()
+from pathlib import Path
+import collections, functools, json
+ROOT=Path(__file__).resolve().parent.parent   # the repository root, wherever this is run from
+FREQ_RAW=ROOT/'sources'/'freq_raw.txt'
+
+
+@functools.lru_cache(None)
+def _bin():
+    """BÍN's look-up object, made on first use, so importing this module
+    (build_lexicon.py imports form_counts) does no work."""
+    return Bin()
+
+
 FIX={'đ':'ð','ķ':'ó','ū':'þ','ũ':'ý','õ':'ð','ō':'ð','ô':'ð','ā':'á','ä':'á','ą':'í'}
 ALT={'ķ':['ó','í','æ'],'ą':['í','á','ö'],'ā':['á','ó'],'ä':['á','ó'],'ũ':['ý','ú']}
 def repair(w):
     if not any(c in FIX for c in w): return w
     g="".join(FIX.get(c,c) for c in w)
-    if b.contains(g): return g
+    if _bin().contains(g): return g
     bad=[c for c in set(w) if c in ALT]
     if len(bad)==1:
         for cand in ALT[bad[0]]:
             t="".join(cand if c==bad[0] else FIX.get(c,c) for c in w)
-            if b.contains(t): return t
+            if _bin().contains(t): return t
     return g
 
-def form_counts(path='sources/freq_raw.txt'):
+def form_counts(path=FREQ_RAW):
     """Repaired surface form -> occurrences. Used by build_lexicon.py to see
     which middle-voice forms the corpus attests."""
     out=collections.Counter()
-    for line in open(path,encoding='utf-8'):
-        p=line.split()
-        if len(p)==2: out[repair(p[0])]+=int(p[1])
+    with open(path,encoding='utf-8') as f:
+        for line in f:
+            p=line.split()
+            if len(p)==2: out[repair(p[0])]+=int(p[1])
     return out
 
 # ---------------------------------------------------------------------------
@@ -54,6 +66,7 @@ def form_counts(path='sources/freq_raw.txt'):
 # added or removed here: the same words, in a different order.
 SCHOOL_FACTOR=3
 RERANK={'kk','kvk','hk','lo','so','ao'}
+# The name as messages give it; the file is read from ROOT.
 INO_XML='sources/islensk_nutimamalsordabok_2026-02.xml'
 INO_COARSE=('niðrandi','gróft')
 
@@ -82,7 +95,7 @@ def school_lemmas(best):
             strings(v,txt)
     out=set()
     for t in sorted({t for x in txt for t in re.findall('[a-záðéíóúýþæö]+',x.lower())}):
-        _,ms=b.lookup_ksnid(t)
+        _,ms=_bin().lookup_ksnid(t)
         ids=sorted({(m.ord,m.ofl) for m in ms if m.hluti=='alm' and m.birting=='K'})
         if ids: out.add(max(ids, key=lambda x: best.get(x,0)))   # ties: first in sorted order
     return out
@@ -92,12 +105,12 @@ def ino_coarse():
     One unlabelled sense (or a second, unlabelled entry of the same name and
     class) and the word is not counted: *drulla* the verb has a plain sense."""
     import xml.etree.ElementTree as ET, os
-    if not os.path.exists(INO_XML):
+    if not os.path.exists(ROOT/INO_XML):
         raise SystemExit(f'build_freq.py: {INO_XML} is missing; the rank depends on it')
     POS={'noun':'no','verb':'so','adjective':'lo','adverb':'ao'}
     G={'m':'kk','f':'kvk','n':'hk'}
     seen=collections.defaultdict(list)
-    for _,e in ET.iterparse(INO_XML):
+    for _,e in ET.iterparse(ROOT/INO_XML):
         if e.tag!='LexicalEntry': continue
         pos=next((f.get('val') for f in e.findall('feat') if f.get('att')=='partOfSpeech'),None)
         lem=e.find('Lemma/feat')
@@ -141,27 +154,28 @@ def rank_key(score, meta):
     print('rank: %d words lifted (LÍNO-2, not already lifted as school material)' % len(academic))
     # Every LÍNO-2 entry is accounted for: lifted here, or added by
     # build_lexicon.py (BÍN has it, the subtitles never saw it), or named here.
-    gone=lino.not_in_bin(words, b)
+    gone=lino.not_in_bin(words, _bin())
     print('LÍNO-2: %d entries, %d not in BÍN\'s core in the class the list gives%s'
           % (len(words), len(gone), ':' if gone else ''))
     for r,o,c in gone: print('    %4d  %s (%s)' % (r,o,c))
     return key
 
-if __name__=='__main__':
+def main():
     uniq=collections.Counter(); share=collections.Counter()
     forms=collections.defaultdict(set); meta={}
-    for line in open('sources/freq_raw.txt',encoding='utf-8'):
-        p=line.split()
-        if len(p)!=2: continue
-        w,c=repair(p[0]),int(p[1])
-        if not w.isalpha(): continue
-        _,ms=b.lookup_ksnid(w)
-        ms=[m for m in ms if m.hluti=='alm' and m.birting=='K' and m.bin_id]
-        ids={(m.bin_id,m.ord,m.ofl) for m in ms}
-        if not ids: continue
-        for bid,ord_,ofl in ids:
-            meta[bid]=(ord_,ofl); forms[bid].add(w); share[bid]+=c/len(ids)
-            if len(ids)==1: uniq[bid]+=c          # this form can only be this lemma
+    with open(FREQ_RAW,encoding='utf-8') as f:
+        for line in f:
+            p=line.split()
+            if len(p)!=2: continue
+            w,c=repair(p[0]),int(p[1])
+            if not w.isalpha(): continue
+            _,ms=_bin().lookup_ksnid(w)
+            ms=[m for m in ms if m.hluti=='alm' and m.birting=='K' and m.bin_id]
+            ids={(m.bin_id,m.ord,m.ofl) for m in ms}
+            if not ids: continue
+            for bid,ord_,ofl in ids:
+                meta[bid]=(ord_,ofl); forms[bid].add(w); share[bid]+=c/len(ids)
+                if len(ids)==1: uniq[bid]+=c          # this form can only be this lemma
     # A lemma's score is what only it can account for, plus a part of what it
     # shares with other words. The shared part is capped at three times the
     # unique part (v6.5): without the cap *viður* was the fourth commonest
@@ -183,10 +197,15 @@ if __name__=='__main__':
     # and core/rarity.js turns it into a rarity tier, and neither should move
     # because a word was ranked down for teaching. The ORDER of the file, and
     # so the rank `r` every word gets in build_lexicon.py, follows the key.
-    json.dump({str(k):[meta[k][0],meta[k][1],round(score[k]),round(key[k],1)] for k in rank},
-              open('data/freq_lemmas.json','w'), ensure_ascii=False)
+    with open(ROOT/'data'/'freq_lemmas.json','w',encoding='utf-8') as f:
+        json.dump({str(k):[meta[k][0],meta[k][1],round(score[k]),round(key[k],1)] for k in rank},
+                  f, ensure_ascii=False)
     by=collections.defaultdict(list)
     for bid in rank: by[meta[bid][1]].append(meta[bid][0])
     print('lemmas kept:',len(rank))
     for ofl in ['kk','kvk','hk','lo','so','fn','pfn','to','fs','st','ao','uh']:
         if by[ofl]: print(f'{ofl:4}{len(by[ofl]):6}  {" ".join(by[ofl][:16])}')
+
+
+if __name__=='__main__':
+    main()

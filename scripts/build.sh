@@ -71,7 +71,11 @@ for SUM in $SUMS; do
 done
 
 echo "── 3. data ─────────────────────────────────────────────────────────"
-# Run from the repository root; the Python modules are in pipeline/ (item 79).
+# The parse guard and the content reader first, on their own (standard library
+# only, a second): a mistake there should not wait for Greynir (issue #181).
+"$PY" -m unittest discover -s pipeline/tests -q
+# The Python modules are in pipeline/ (item 79); each finds data/, content/ and
+# sources/ from its own place, so the working folder does not matter (#181).
 "$PY" pipeline/build_freq.py        # repair encoding, rank lemmas   -> data/freq_lemmas.json
 "$PY" pipeline/build_lexicon.py     # paradigms out of BÍN           -> data/lexicon.json
 "$PY" pipeline/build_sentences.py   # parse + guard every token      -> data/sentences.json
