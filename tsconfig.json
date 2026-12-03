@@ -36,6 +36,7 @@
     "src/js/core/merge.js",
     "src/js/core/state.js",
     "src/js/core/slices.js",
+    "src/js/core/safemoment.js",
     "src/js/core/structure.js",
     "src/js/core/slicerules.js",
     "src/js/core/days.js",

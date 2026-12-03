@@ -63,6 +63,7 @@ The pure modules, where the shared shapes matter most:
 |---|---|
 | `core/state.js` | the saved state and the session: `blankState`, `migrate`, `newSession`, `record` |
 | `core/slices.js` | the list of the saved state's slices (`Slice`, `CleanContext`) and the walks over it |
+| `core/safemoment.js` | when a new version may be taken (`Moment`, `safeMoment`; #157) |
 | `core/slicerules.js` | the merge and server-check rules the slices share (`add`, `choice`, `pairs`, `dayStr` …) |
 | `core/days.js` | the slices `days`, `goal`, `weekGoal`, `lastActive`; `cleanWeekGoal` |
 | `core/settings.js` | the `settings` slice |

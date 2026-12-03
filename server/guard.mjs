@@ -92,6 +92,11 @@ export function cleanState(raw, { today = new Date() } = {}) {
   return S;
 }
 
+/** The format a state was saved in (`S.v`, core/slices.js STATE_VERSION), or
+    0. `PUT /state` refuses a write in an older format than the stored one
+    (#157): the page that sent it would drop what it does not know. */
+export const formatOf = (s) => (isObj(s) && typeof s.v === "number" && Number.isFinite(s.v) ? s.v : 0);
+
 /* ---- checks across slices ----------------------------------------------
  *
  * What follows reads more than one slice, so it belongs to no slice's

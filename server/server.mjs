@@ -40,8 +40,8 @@ import {
   makePassword, makeInviteCode,
   googleConfig, googleAuthUrl, googleExchange,
 } from "./auth.mjs";
-import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch } from "./guard.mjs";
-import { withoutOwnText, keepOwnText } from "../src/js/core/slices.js";
+import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch, formatOf } from "./guard.mjs";
+import { withoutOwnText, keepOwnText, STATE_VERSION } from "../src/js/core/slices.js";
 import { privacyConfig, privacyPage, CONSENT_AGE, PRIVACY_VERSION } from "./privacy.mjs";
 import { createCalibration } from "./calibrate.mjs";
 import { createLive } from "./live.mjs";
@@ -732,17 +732,34 @@ export function createApp({
   /* --- state --- */
 
   const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
-  const revHeaders = (rev) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"` });
+  /* With the revision, the state format held and the build running (#157):
+     the page uses them to tell a deploy and a newer state (core/server.js). */
+  const revHeaders = (rev, state, reset = null) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
+    "X-State-Version": String(formatOf(state)), ...(servedBuild ? { "X-Build": servedBuild } : {}),
+    ...(typeof reset === "number" ? { "X-State-Reset": String(reset) } : {}) });
+  /* Which write became each revision the page asks about (`X-Ask-Writes`, at
+     most 16): `X-Writes: 5=<id>,6=-`. The ids are the pages' own, random. */
+  const writesHeader = async (id, revs) => {
+    const at = await store.writeAt(id, revs);
+    const list = Object.entries(at).map(([r, w]) => `${r}=${w}`);
+    return list.length ? { "X-Writes": list.join(",") } : {};
+  };
+  const asked = (req) => String(req.headers["x-ask-writes"] || "").split(",").map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0).slice(0, 16);
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
     if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     const rec = await store.stateRec(id);
-    if (!rec) return json(res, 404, { error: "Ekkert ástand." });
+    const extra = { ...(await writesHeader(id, asked(req))) };
+    const reset = await store.resetOf(id);
+    if (!rec) return json(res, 404, { error: "Ekkert ástand." },
+      { ...extra, ...(reset != null ? { "X-State-Reset": String(reset) } : {}) });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
-    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state), revHeaders(rec.rev));
+    return json(res, 200, u.id === id ? rec.state : withoutOwnText(rec.state),
+      { ...revHeaders(rec.rev, rec.state, reset), ...extra });
   });
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
@@ -754,7 +771,8 @@ export function createApp({
 
     /* SHAPE first (server/guard.mjs): what is stored is a state rebuilt field
        by field, never the bytes that arrived. */
-    const clean = cleanState(await readBody(req, MAX_STATE_BYTES));
+    const body = await readBody(req, MAX_STATE_BYTES);
+    const clean = cleanState(body);
     if (!clean) return json(res, 400, { error: "Ástandið vantar." });
     /* The curriculum ceiling is cached inside the state so the program obeys it
        with no network — and it therefore comes back up with the state, written
@@ -772,13 +790,44 @@ export function createApp({
     const before = await store.stateRec(id);
     /* Somebody else's write (an administrator's) can neither replace nor
        erase the pupil's own text: what is stored stays. */
+    /* The version rule (#157): a page older than the stored state would drop
+       what it does not know. Refused before anything else, with no state in
+       the answer (a page from before #157 reads a body with a state as a 409
+       to merge); the page fetches the new version (ui/pwa.js). */
+    /* …and a page NEWER than this server (the server was rolled back):
+       storing it in this server's format would drop what the newer page
+       knows. 503: the page keeps its answers and tries again, and a
+       roll-forward takes them. */
+    if (formatOf(body) > STATE_VERSION) {
+      log("state-refused", { sent: formatOf(body), server: STATE_VERSION });
+      return json(res, 503, { error: "Þjónninn er eldri en forritið; reynt verður aftur." }, { "Retry-After": "60" });
+    }
+    if (before && formatOf(body) < formatOf(before.state)) {
+      log("state-refused", { sent: formatOf(body), stored: formatOf(before.state) });
+      return json(res, 426, { error: "Ný útgáfa af forritinu er til.", stateVersion: formatOf(before.state) },
+        revHeaders(before.rev, before.state));
+    }
     if (u.id !== id) keepOwnText(clean, before ? before.state : null);
-    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null });
+    const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
+    /* `If-None-Match: *`: a page's first write, only if nothing is stored. */
+    const fresh = !m && String(req.headers["if-none-match"] || "").trim() === "*";
+    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
+    /* Reset by an administrator since this page's revision: what it holds
+       was counted from progress that is gone, and is not written back. */
+    if (!out.ok && out.reset != null)
+      return json(res, 409, { error: "Framvindan var endurstillt.", rev: out.rev, reset: out.reset },
+        { "X-State-Reset": String(out.reset) });
     if (!out.ok) {
+      /* With the write that became the revision after this page's: was it
+         this page's own, whose answer was lost? (core/server.js ownWrite) */
       return json(res, 409, {
         error: "Framvindan breyttist í öðru tæki.", rev: out.rev,
         state: u.id === id ? out.state : withoutOwnText(out.state),
-      }, revHeaders(out.rev));
+      }, { ...revHeaders(out.rev, out.state),
+        /* A first write (If-None-Match) could only have taken the first
+           revision after the last reset. */
+        ...(m ? await writesHeader(id, [Number(m[1]) + 1])
+          : fresh ? await writesHeader(id, [((await store.resetOf(id)) ?? 0) + 1]) : {}) });
     }
 
     /* PLAUSIBILITY last, and only for the child's own writes. The state is
@@ -796,14 +845,16 @@ export function createApp({
         await audit("kerfi", "sett í yfirferð", id, why);
       }
     }
-    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev));
+    return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean));
   });
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
     if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
-    await store.deleteState(id);
+    /* A reset, not an erasure: the revision stays, so an open page or a copy
+       on a device cannot bring the progress back (#157, store.deleteState). */
+    await store.deleteState(id, { reset: true });
     forget(id);
     res.writeHead(204, securityHeaders(req)); res.end();
   });
@@ -2203,11 +2254,14 @@ export function createApp({
      stays: the browser must still ASK, so nobody is left on an old version
      after an upgrade. A new file on disk (a rebuild) is compressed afresh. */
   let appFile = null;
+  /* The served program's hash, as in the start-up line: `X-Build` (#157). */
+  let servedBuild = null;
   async function loadApp() {
     const st = await fs.stat(htmlFile);
     const stamp = st.mtimeMs + ":" + st.size;
     if (!appFile || appFile.stamp !== stamp) {
       const entry = fs.readFile(htmlFile).then((raw) => Object.assign(precompress(raw), { stamp }));
+      entry.then((f) => { servedBuild = f.etag.slice(3, 15); }, () => {});
       appFile = { stamp, entry };
       /* A failed read or a failed compression is tried again on the next request. */
       const forget = () => { if (appFile?.entry === entry) appFile = null; };
@@ -2300,11 +2354,15 @@ export function createApp({
     handler(req, res).catch((e) => {
       /* What the user can act on goes to the user; everything else goes to the
          log, because it can contain paths and internal detail. */
-      if (e && e.expose && !res.headersSent)
+      if (e && e.expose && !res.headersSent) {
+        /* A progress too large to store is lost to its pupil until somebody
+           looks: one line, by route pattern (#157). */
+        if (e.status === 413) log("too-large", { id, method: req.method, route: req.route || "?" });
         /* No "Connection: close" on a 413: readBody keeps draining the upload so
            the answer can be delivered, and closing the socket under a client that
            is still writing turns the 413 into ECONNRESET (macOS: errno -54). */
         return json(res, e.status || 400, { error: e.message });
+      }
       /* One line, by route pattern — never req.url, which can carry an OAuth
          code, an invitation code or a user id (server/log.mjs). */
       let route = req.route;

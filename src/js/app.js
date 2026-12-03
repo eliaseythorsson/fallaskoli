@@ -25,7 +25,10 @@ import { renderDrillBar } from "./ui/drill.js";
 import { createStore } from "./storage/index.js";
 import { createClock } from "./core/timing.js";
 import { createDefinitions, bundledSource, remoteSource } from "./core/definitions.js";
-import { serverMode, createServer, serverDriver, liftLocalState } from "./core/server.js";
+import { serverMode, createServer, serverDriver, liftLocalState, recoverAll, asksFor } from "./core/server.js";
+import { createUnsaved, claimTab } from "./storage/unsaved.js";
+import { createQuietLine } from "./ui/saving.js";
+import { safeMoment } from "./core/safemoment.js";
 import { CAL, eventOf, cleanTable, tableIsEmpty, lexHardness } from "./core/calibration.js";
 import { SAMPLE, samplesOf } from "./core/classifiercheck.js";
 import { $, esc, wireGlossary, queueBadges, hideTip, wirePrivacyLinks,
@@ -44,7 +47,7 @@ import { renderLogin, renderAdmin, renderAccount, renderShareCard } from "./ui/a
 import { renderTeacher } from "./ui/teacher.js";
 import { renderSkillMap } from "./ui/skillmap.js";
 import { createTour } from "./ui/tour.js";
-import { startPWA, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
+import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
 import { mergeStates } from "./core/merge.js";
 import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
 import { renderDuelRoom } from "./ui/duel.js";
@@ -169,6 +172,14 @@ const app = {
   save(immediate = false) {
     return store.save(this.profile ? this.profile.id : this.S.profile.id, this.S, { immediate });
   },
+
+  /** Has the server confirmed everything? (#157; always true without one.) */
+  isSaved() { return store.saved !== false; },
+  /** Logging out: the unsaved copy of this account leaves the device, if the
+      server has it all (storage/unsaved.js). */
+  forgetUnsaved() { if (this.profile && this.isSaved() && driver) driver.forget(this.profile.id); },
+  /** The account was deleted: nothing of it stays on the device. */
+  dropUnsaved() { if (this.profile && unsaved) unsaved.clearAll(this.profile.id); },
 
   refresh() { renderHeader(this); },
 
@@ -542,14 +553,14 @@ function decayNotice(report) {
  */
 async function connectServer() {
   if (!serverMode()) return false;
-  const candidate = createServer("");
+  const candidate = createServer("", { onBuild: (b) => updater && updater.build(b) });
   const found = await candidate.probe();
   if (!found.server) {
     /* Item 54: opened offline from the worker's cache. On an address that
        was a server, local progress would be a second, separate one: say
        there is no connection instead (ui/pwa.js). A host that ANSWERED
        without being a server is a plain web host, and is remembered so. */
-    if (found.offline && wasServer()) { renderOffline(); return "gate"; }
+    if (found.offline && wasServer()) { renderOffline({ probe: () => candidate.probe() }); return "gate"; }
     if (!found.offline) rememberServer(false);
     return false;
   }
@@ -568,10 +579,29 @@ async function connectServer() {
   app.profile = found.me.profile;
   app.rights = found.me.rights;
   /* From here on storage writes to the server. */
-  driver = serverDriver(app.server, { onMerged: foldIn });
-  store = createStore(driver, { key: (id) => id });
+  /* #157: a write that fails is tried again, and kept on the device until
+     the server confirms it; a page older than the stored state never writes
+     and fetches the new version instead. */
+  /* This tab's own id, with its lock held for as long as it is open
+     (storage/unsaved.js): a duplicated tab gets a new one. */
+  unsaved = createUnsaved(undefined, { tab: await claimTab() });
+  unsaved.sweep();
+  driver = serverDriver(app.server, { onMerged: foldIn, unsaved, normalize: migrate });
+  store = createStore(driver, { key: (id) => id, retry: true, onStatus: createQuietLine(),
+    onNewer: () => updater && updater.upgrade(),
+    /* The session ended: to the login at the next safe moment; the answers
+       wait on the device and are merged in after it. */
+    onLogin: () => (updater ? updater.reloadWhenSafe() : location.reload()),
+    /* An administrator reset the progress: a fresh start at the next safe moment. */
+    onReset: () => (updater ? updater.reloadWhenSafe() : location.reload()) });
   return true;
 }
+
+/* Taking a new version at a safe moment (ui/pwa.js, core/safemoment.js). */
+let updater = null;
+/* This tab's unsaved copy (storage/unsaved.js), on a server. */
+let unsaved = null;
+const safeNow = () => safeMoment(momentOf(app));
 
 /* The server driver, kept so start-up can tell it what the server holds. */
 let driver = null;
@@ -650,7 +680,8 @@ async function init() {
   /* Item 54: served from a host with the worker's files, the program can be
      installed and opened offline, and offers a new version when there is
      one. From a file this does nothing at all. */
-  startPWA({ beforeReload: () => store.flush() });
+  updater = startPWA({ beforeReload: () => store.flush(), safeNow }) ||
+    (serverMode() ? createUpdater({ ready: Promise.resolve(null), safeNow, beforeReload: () => store.flush() }) : null);
   const connected = await connectServer();
   if (connected === "gate") {            // the gate is up; nothing else happens
     /* …and nothing of the program shows behind it: no tabs, no "0 XP" (v6.10). */
@@ -664,11 +695,28 @@ async function init() {
        server. Progress made before the server existed sits in the former and
        should reach the latter, once and never the other way round. */
     const legacy = await localStore.load("local");
-    const { state, rev, lifted } = await liftLocalState(
-      app.server, app.profile.id, legacy ? migrate(legacy) : null);
-    loaded = state;
+    /* #157: the copies of answers an earlier visit could not save (the
+       server was away, or the tab closed first) — this tab's own, and those
+       of closed tabs whose locks it has now claimed. The server is asked who
+       wrote the one revision each copy's write could have become. */
+    const copies = await unsaved.take(app.profile.id);
+    const ask = asksFor(copies);
+    const { state, rev, writes, reset, lifted } = await liftLocalState(
+      app.server, app.profile.id, legacy ? migrate(legacy) : null, { ask });
     app.liftedLocal = lifted;
-    driver.prime(state, rev);
+    driver.prime(state, rev, reset);
+    /* Merged in — never written over the server's state, never the
+       server's over them — and moved into this tab's own copy at once, so
+       that no other page can take the same answers in again; saved below. */
+    const taken = recoverAll(copies, state, rev, { writes, reset });
+    unsaved.adopt(taken.used);
+    /* Their writes the server has not moved past may still land. */
+    driver.carry(taken.open);
+    loaded = taken.state;
+    if (copies.length) driver.keep(app.profile.id, migrate(loaded));
+    /* The stored state is newer than this page: nothing is written from here
+       (core/server.js), and the new version is fetched. */
+    if (driver.newer && updater) updater.upgrade();
   } else {
     loaded = await store.load("local");
   }
@@ -677,6 +725,9 @@ async function init() {
     app.S.profile = { ...app.S.profile, id: app.profile.id, name: app.profile.name,
       role: app.profile.role, status: app.profile.status };
   }
+  /* Answers taken in from a copy go to the server now, not at the end of
+     start-up (#157). */
+  if (app.server && unsaved && unsaved.load(app.profile.id)) app.save(true);
   /* The curriculum ceiling belongs to the administrator and lives on the
      server. Fetched before the first question and cached in the state so the
      program still obeys it offline; the server never trusts the cached copy
@@ -756,10 +807,14 @@ async function init() {
     if (c) { c.width = innerWidth; c.height = innerHeight; }
   });
   addEventListener("beforeunload", () => { store.flush(); });
+  /* #157: whatever the server has not confirmed is kept on the device before
+     the page goes, and a write is tried at once when the network is back. */
+  addEventListener("pagehide", () => { store.stash(); store.flush(); });
+  addEventListener("online", () => { store.flush(); });
   addEventListener("visibilitychange", () => {
     /* Time does not count while the tab is not visible, so a night with a
        forgotten tab does not become eight hours of "practice". */
-    if (document.visibilityState === "hidden") { clock.pause(); store.flush(); app.flushAnswers(); }
+    if (document.visibilityState === "hidden") { clock.pause(); store.stash(); store.flush(); app.flushAnswers(); }
     else {
       clock.resume();
       /* Duels: a challenge may have arrived while the tab was away. */

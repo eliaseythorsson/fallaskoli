@@ -361,7 +361,10 @@ export async function renderAccount(app) {
 
   $("ac-logout").onclick = async () => {
     await app.save(true);
-    await app.server.logout().catch(() => {});
+    const out = await app.server.logout().then(() => true, () => false);
+    /* #157: the unsaved copy on this device goes with the login — unless the
+       server has not got it all, when it waits for this account's next visit. */
+    if (out && app.forgetUnsaved) app.forgetUnsaved();
     location.reload();
   };
 
@@ -381,6 +384,7 @@ export async function renderAccount(app) {
       clearTimeout(armed); armed = null;
       try {
         await app.server.deleteAccount(byPassword ? { password: proof } : { username: proof });
+        if (app.dropUnsaved) app.dropUnsaved();
         location.reload();
       } catch (e) {
         del.textContent = "Eyða aðganginum mínum";

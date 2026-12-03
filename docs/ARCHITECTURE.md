@@ -204,6 +204,11 @@ src/js/core/slices.js the saved state as one list of slices, each with its
 src/js/core/merge.js, server.js, social.js, leaderboard.js  progress from two
                       devices put together, the program's one view of the
                       server, and what pupils see of each other
+src/js/core/safemoment.js  when a new version may be taken (#157; see
+                      "Deploys and the version rule")
+src/js/storage/       where progress is saved: index.js (the store: debounce,
+                      retry, freeze), unsaved.js (what the server has not
+                      confirmed yet, kept in the browser)
 src/js/tasks/         the question builders, one file per category:
                       nafnord.js, lysingarord.js, sagnord.js, fornofn.js,
                       toluord.js, obeygjanleg.js, greining.js, fallstjorn.js,
@@ -329,6 +334,142 @@ because a ten-box table is ten records but one entry. The file is read as the
 app reads it, so progress saved before word knowledge shows no entries. The
 export holds a child's progress: keep it off shared folders and delete it when
 the question is answered.
+
+## Deploys and the version rule
+
+There is one server, so every deploy restarts it and nothing answers for
+10–30 s. The pupil should notice nothing but the new version (#157).
+
+**The rule everything below rests on: a copy's state, base and rev only ever
+change together.** `base` and `rev` are one pair — what the server held at
+revision `rev` — and every state the program hands the server driver
+(`serverDriver` in `src/js/core/server.js`) is counted from that pair. The
+pair moves only when the server confirms a write of a value the program holds
+(or when the state is fetched). A merge after a 409 is a value to send, not a
+new pair: if that write fails, nothing has moved and the program's own value
+is still counted from the old pair. Every copy kept in the browser is
+`{ state, base, rev }` of that one pair, plus the writes since that may have
+landed (each with the If-Match it went out with and the state whose answers it
+carried); when a copy exists it is rewritten before each such write is sent.
+A write whose answer was lost is settled with the server (`ownWrite`) before
+the next one goes out.
+
+- **Nothing unsaved is lost.** A write that fails is not dropped: the store
+  (`src/js/storage/index.js`) keeps the latest progress pending and tries
+  again by itself (1, 2, 4, 8, 15, then every 30 s), and until the server
+  confirms it the progress is also kept in the browser, per account and per
+  tab (`src/js/storage/unsaved.js`, written on a failure, while failing, and
+  on `pagehide`; removed on confirmation, at logout, when the account is gone,
+  and after 30 days). Every open tab holds a Web Lock named after its id; a
+  duplicated tab, which inherits the id, finds it held and takes a new one. A
+  page that opens takes in a closed tab's copy only after it has claimed that
+  tab's lock — so two pages cannot both take it, and the tab cannot be open —
+  merges it into what the server holds with the ordinary three-way merge
+  (`recoverAll` in `src/js/core/server.js`), moves the result into its own
+  copy at once (removing the one it took) and saves. A copy carries the base
+  it is counted from, in the same format, so the other device's work and this
+  device's answers are both kept and nothing is counted twice. Without a
+  usable base every slice does what `src/js/core/server.js` says for it —
+  each is in exactly one list, and a test fails on a slice in neither:
+  `COUNTED` (XP, answer totals, days, badges, the tallies per type, node,
+  pattern and word, the review queue) take the larger of the two per number;
+  `FOLLOWS` (a setting, a level that went down, a streak, a date) follow the
+  merge. When both
+  sides added, the smaller side's answers are then lost: without a base that
+  cannot be told apart from counting one twice. A copy that a newer page wrote
+  in this tab (the server went back a version) is moved aside for a page that
+  can read it; the closed tabs' copies this page took in are removed all the
+  same once their answers are saved. Where Web Locks are
+  missing, a copy not rewritten for ten minutes counts as a closed tab's (an
+  unconfirmed copy is rewritten every minute); a tab the browser suspended,
+  or two pages opened in the same moment, can then double count — the limit
+  of that fallback.
+- **Each write has a name.** Every PUT carries its own id (`X-Write-Id`); the
+  server remembers every write for 30 days, at most 1,000 (`"-"` for one
+  without an id). A write sent with `If-Match: n` can only have become
+  revision n + 1, so a page whose answer was lost — the tab closed during a
+  `keepalive` write, the network dropped — asks about that one revision
+  (`ownWrite`; `X-Ask-Writes`, and a 409 names it by itself): if it was its
+  own, what it carried is the base, so nothing is merged in twice. If the
+  server no longer remembers it, the counters take the larger of the two.
+  A write the server has not yet moved past is not "lost" but "not yet": it
+  may still land (a keepalive write of a page closed a moment ago, a request
+  delayed in the network). The page keeps it in its list, and a page that
+  takes a copy in carries the copy's open writes over (`recoverAll` → `open`,
+  `carry`). A resend goes out under the same id against the same revision,
+  so at most one of the two can land. When a later write gets a 409, the
+  server names the write that took the revision (`X-Writes`). If it is one
+  of the page's own, what it carried is the base. A page's first write on an
+  account with no state is sent with `If-None-Match: *`, so two first writes
+  (two tabs, or after a reset) cannot overwrite each other: the second gets
+  the 409 and merges. Such a write can only become the first revision after
+  the last reset (`X-State-Reset` on the 404, else 1), and that is the
+  revision asked about.
+- **A page newer than the server** (the server was rolled back past a
+  `STATE_VERSION` bump) is answered 503: storing its state in the server's
+  older format would drop what it knows. The page keeps its answers and tries
+  again; a roll-forward takes them.
+- **A reset stays reset.** An administrator's `DELETE /state/:id` keeps the
+  revision counting, and nothing else (not the write list); a write based on a
+  revision from before the reset is refused (409 with `reset`) — also after a
+  fresh start has been written since — the open page drops its copy and reloads, and a copy counted from
+  before the reset — or from a revision when the server has no state, or
+  kept while nothing was stored but before the last reset — is dropped on
+  the next load. After a reset the 404 says so (`X-State-Reset`), and
+  progress kept in the browser from before the account is not lifted onto
+  the server again (`liftLocalState`). `keepalive` is used only for a body under 48 KB in bytes
+  (Chrome's limit is 64 KB, and an Icelandic letter is two bytes), and a
+  refused keepalive request is sent once more without it.
+- **What is not an outage is not retried.** 401 (the session ended): the page
+  goes to the login at the next safe moment and merges the copy after it. 403
+  or 404 (the account is gone): the copy is removed. 400 or 413 (a state the
+  server will not take): saving stops, the pupil is told at once, the copy
+  stays, and the server logs a `too-large` line.
+- **Silence unless it lasts.** Nothing is shown while saving fails; after a
+  minute one quiet line says the answers are kept on the device
+  (`src/js/ui/saving.js`), and it goes at the first write that succeeds. A
+  restarting server answers `/auth/me` with a 5xx; that is a server that is
+  away, never "no server here". A page opened during the outage shows its
+  "Ekkert samband" card and asks again by itself (2, 4, 8, 15, 30 s).
+- **A new version at a safe moment.** A waiting service worker is taken by
+  itself when the moment is safe (`src/js/core/safemoment.js`): the picker on
+  the Æfa tab with nothing open, or the page out of sight between sessions on
+  that tab — never on another tab (a half-filled form), never during a question, a session, a drill, a duel, a live round, the first
+  run, a badge window or typed text. The page looks for the new worker as soon
+  as a state answer names a new `X-Build`. The old button appears only on a
+  page that found no safe moment for half an hour (`createUpdater` in
+  `src/js/ui/pwa.js`).
+
+**The version rule.** Every slice of the state is rebuilt field by field when
+it is loaded or merged (`src/js/core/slices.js`), so a page from an older build
+that writes after a newer one has written would drop every slice and field it
+does not know. Three rules stop that, all keyed on `STATE_VERSION`, the state's
+`v`:
+
+1. **The page does not write over a newer state.** When the server's state is
+   newer than the page — seen when it is fetched, in a 409, or in the server's
+   426 — the driver (`serverDriver`) answers "newer" without a request, the
+   store stops sending and keeps everything on the device, and the page fetches
+   the new version and takes it at the next safe moment. A merge into the
+   older format never happens.
+2. **The server refuses it too.** `PUT /state` with an older `v` than the
+   stored one is answered 426 (docs/API.md). The server always stores its own
+   format (`cleanState` migrates), so once a new build has written a pupil's
+   state, every older page is refused for that pupil.
+3. **The new page merges what the old one kept.** The old page keeps its
+   answers with a base it made with its own `migrate`, so base and answers
+   both lack the same newer slices; the new page migrates both and merges them
+   into the stored state, and the newer slices come through untouched.
+
+What still works as before: two devices on the same build merge on 409; a
+page as old as the stored state may write (a device that was offline syncs);
+a newer page may write over an older state. **What this asks of a change:**
+bump `STATE_VERSION` whenever a slice is added or a field of one changes in a
+way an older `migrate` would drop — the rule protects only what the number
+says. If a deploy is ever rolled back past a bump, pages of the older build
+are refused for every pupil a newer build wrote: their answers wait on their
+devices, nothing is overwritten, and they are saved when the newer build is
+deployed again. `fly logs | grep state-refused` shows it happening.
 
 ## The data model, briefly
 

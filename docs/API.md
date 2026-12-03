@@ -99,14 +99,21 @@ retention sweep use. An administrator cannot delete their own account.
 ## State
 
 ```
-GET    /state/:id   -> 200 the whole state            + X-State-Rev: <n>
-                    -> 404 no state yet
+GET    /state/:id   [X-Ask-Writes: <rev>,…]
+                    -> 200 the whole state            + X-State-Rev: <n>
+                                                      + X-State-Version, X-Build, [X-State-Reset]
+                                                      + [X-Writes: <rev>=<id>,…] if asked
+                    -> 404 no state yet               + [X-State-Reset: <n>] if it was reset
                     -> 403 not yours
-PUT    /state/:id   <- the whole state  [If-Match: "<n>"]
+PUT    /state/:id   <- the whole state  [If-Match: "<n>"]  [X-Write-Id: <8–32 of A-Za-z0-9_->]
                     -> 200 { ok: true, rev }          + X-State-Rev
                     -> 409 { error, rev, state }      somebody else wrote since revision n
+                                                      + X-Writes: <n+1>=<id>
+                    -> 409 { error, rev, reset }      the progress was reset since revision n
+                    -> 426 { error, stateVersion }    the state sent is in an older format
+                                                      than the one stored (#157)
                     -> 413 larger than 2 MB
-DELETE /state/:id                                     -> 204
+DELETE /state/:id                                     -> 204 (a reset: see below)
 ```
 
 `:id` is the user's id from `/auth/me`, not a name. A child may only touch its
@@ -129,8 +136,35 @@ practice does not produce (4,000 XP in a day; XP rising without a day to account
 for it; a day from last spring growing) is still stored, but its owner gets
 `review` set and is left off the board until an administrator clears it.
 
-`migrate()` in `core/state.js` makes sure older states are not lost, so the
-server does not need to know about versions.
+`migrate()` in `core/state.js` makes sure older states are not lost.
+
+**The version rule (#157).** Every answer about a state carries
+`X-State-Version` (the format the stored state is in, its `v`, which is
+`STATE_VERSION` in `src/js/core/slices.js`) and `X-Build` (the served
+program's hash, as in the `start` line of the log). A `PUT` whose state has an
+older `v` than the stored one is refused with **426** before anything else —
+no state in the body, so a page from before this rule does not try to merge
+it — and one `state-refused` line goes to the log with the two versions and
+nothing about the pupil. A state as old as the stored one, or newer, is
+accepted as before; the merges between devices (409) are unchanged.
+`docs/ARCHITECTURE.md`, "Deploys and the version rule", explains why.
+
+**Write ids (#157).** A page names each write (`X-Write-Id`, random). The
+server remembers every write for 30 days (at most 1,000 per pupil; `-` for one
+that came without an id) and never sends the list: a write sent with
+`If-Match: n` can only have become revision n + 1, so a page whose answer was
+lost (the tab closed, the network dropped) asks about that one revision —
+`X-Ask-Writes` on GET, and a 409 names the revision after its `If-Match` by
+itself. If the answer is its own write, it counts its answers from what that
+write carried, so nothing is merged in twice. A 413 leaves one `too-large` line
+in the log.
+
+**A reset (#157).** `DELETE /state/:id` (an administrator) removes the
+progress but keeps its revision, which goes on counting (`X-State-Reset`
+names the revision of the reset). A write based on any earlier revision — a
+page still open, a copy kept on a device — gets 409 with `reset` and is not
+stored; a write with no `If-Match` starts a new progress. Erasing the account
+(`eraseUser`) leaves nothing.
 
 ## Leaderboard, roster and rarity
 

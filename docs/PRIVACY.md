@@ -62,6 +62,26 @@ What it does **not** do, and you should know:
   the backups you download are encrypted by you.
 - **A child who edits their own progress plausibly is not caught.** Implausible
   numbers are held off the board for you to look at; that is all.
+- **Unsaved progress waits in the browser (#157).** When the server cannot be
+  reached (a deploy restarts it for 10–30 s), the pupil's latest progress is
+  kept in that browser's storage, under the account's id, until the server
+  confirms it; logging out, deleting the account and 30 days remove it. It is the same progress the open page
+  already holds, and nothing is sent anywhere else
+  (`src/js/storage/unsaved.js`). On a computer several pupils share, a pupil
+  who logs out while the server is away leaves it there for their own next
+  login; nobody else's login reads it. When an account is deleted, the copies
+  on the device it was deleted from go at once. A copy on another device stays
+  there until it expires: the first time the program is opened on that device
+  30 days or more after the copy was last written, it is removed, whatever
+  account it belongs to.
+- **The server keeps a list of state writes for 30 days (#157).** With each
+  pupil's progress it stores, for every save of the last 30 days (at most
+  1,000), the revision number, the page's random id for that save and the time
+  (`w` in `server/store.mjs`). It exists so that a save whose answer was lost is
+  not counted twice; the times are activity history, so entries older than
+  30 days are dropped whenever the list is loaded and on every write, the list
+  is removed with the progress by an administrator's reset, and it is erased
+  with the account.
 
 ---
 

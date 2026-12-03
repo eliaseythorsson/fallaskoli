@@ -40,8 +40,10 @@ icons (the board's tally mark in chalk, drawn by `tools/pwa.mjs`) and a service
 worker (`src/sw.js`). Put that folder's contents on any web host;
 `server/server.mjs` serves the same files by itself. The worker caches the
 program and nothing else — never an answer from the server — and when a new
-version is published it says *Ný útgáfa er tilbúin — endurhlaða* instead of
-swapping it under the pupil. On a server the progress lives on the server, so
+version is published the page takes it by itself at a safe moment — the
+picker, never mid-question (`src/js/core/safemoment.js`) — and shows
+*Ný útgáfa er tilbúin — endurhlaða* only if no safe moment has come for half
+an hour. On a server the progress lives on the server, so
 offline the program says it has no connection rather than starting a second
 progress in the browser. Opened from a file, none of this happens: no worker,
 no manifest, the same single file.

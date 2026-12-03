@@ -163,6 +163,56 @@
   myndin (`plain`) notar nú sömu föstu Node-mynd (Debian slim) og annað, ekki fljótandi `node:22-alpine`.
 - Dauðar línur farnar úr `.gitignore` (`!.env.example`) og `.dockerignore`; `* 2`-mynstrin skýrð
   (afrit sem Finder býr til).
+
+### Uppfærslur sem nemandinn tekur ekki eftir (#157)
+- **Ekkert svar týnist þótt þjónninn sé að endurræsa.** Ef vistun mistekst er hún reynd aftur sjálfkrafa
+  (eftir 1, 2, 4, 8, 15 og síðan 30 s), og þar til þjónninn staðfestir hana geymir vafrinn nýjustu framvinduna,
+  fyrir hvern aðgang (`src/js/storage/unsaved.js`). Sé flipanum lokað á meðan er afritið sameinað því sem
+  þjónninn geymir við næstu opnun, með sömu þríhliða sameiningu og milli tækja, svo ekkert tvítelst.
+  Afritið hverfur þegar þjónninn hefur staðfest, við útskráningu, þegar aðgangi er eytt og eftir 30 daga.
+  Hver flipi á sitt eigið afrit, svo tveir flipar sama aðgangs skrifa ekki hvor yfir annan.
+  Hver flipi heldur Web Lock á meðan hann er opinn, og síða tekur afrit lokaðs flipa aðeins eftir að hafa
+  náð lás hans, svo tvær síður geta ekki báðar tekið sama afrit (og tvítalið það).
+  Hver vistun ber eigið auðkenni (`X-Write-Id`) og þjónninn man vistanir í 30 daga (mest 1.000); síða spyr um
+  þá einu útgáfu sem vistun hennar gat orðið, svo vistun sem komst til skila en svarið við henni týndist
+  (flipanum lokað á meðan, netið datt út) er ekki tvítalin.
+  Afrit í tækinu ber alltaf saman framvinduna og þann grunn sem hún er talin frá: grunnurinn færist aðeins
+  þegar þjónninn hefur staðfest vistun, svo framvinda úr öðru tæki tapast ekki þótt vistun eftir sameiningu
+  mistakist (t.d. þegar þjónninn fer niður í miðri vistun). Fyrsta vistun á aðgangi sem á enga framvindu
+  (`If-None-Match: *`) skrifar ekki yfir fyrstu vistun annars flipa.
+  Án grunns tekur aðeins það sem telst (XP, fjöldi svara, dagar, merki, talningar eftir tegund, hnút, villu og
+  orði, upprifjunarröðin) það hærra af tvennu; lækkað dagsmarkmið eða lækkað þrep helst lækkað.
+  Vistun sem er enn á leiðinni (t.d. þegar síðan er endurhlaðin strax eftir svar) er ekki tvítalin þótt hún
+  komist til skila eftir að nýja síðan hefur spurt þjóninn.
+  Síða sem er nýrri en þjónninn (eftir að þjónn var færður aftur um útgáfu) fær 503 og geymir svörin; þjónninn
+  vistar ekki nýrri framvindu á eldra sniði.
+- **Endurstilling umsjónarmanns stendur.** Útgáfunúmer framvindunnar heldur áfram eftir endurstillingu, og
+  vistun opinnar síðu eða afrit í tæki sem byggir á útgáfu frá því fyrir endurstillingu er hafnað, líka eftir
+  að ný framvinda hefur verið vistuð; framvindan kemur ekki aftur. Endurstillingin geymir ekki lista yfir
+  vistanir nemandans, og framvinda sem var í vafranum frá því fyrir aðganginn er ekki sett aftur á þjóninn
+  eftir endurstillingu. Útrunnin afrit í vafranum (30 dagar) hverfa þegar forritið er opnað, hvaða aðgangi sem
+  þau tilheyra.
+  `keepalive` er aðeins notað undir 48 KB í bætum (íslenskur stafur er tvö bæti).
+- **Það sem er ekki rof er ekki reynt aftur og aftur.** Útrunnin innskráning fer á innskráningarsíðuna á
+  öruggu augnabliki (afritið bíður og sameinast eftir innskráningu); aðgangur sem er horfinn tekur afritið
+  með sér; framvinda sem þjónninn tekur ekki við (413) er sögð strax og skráð í `fly logs` (`too-large`).
+- **Síða sem opnast meðan þjónninn er að endurræsa** sýnir „Ekkert samband“ og reynir sjálf aftur.
+- **Ekkert sést nema það vari.** Fyrstu mínútuna segir forritið ekkert; eftir það birtist ein lágstemmd lína,
+  „Svörin þín eru geymd í tækinu og verða vistuð um leið og samband næst.“, sem hverfur við fyrstu vistun.
+  Villusvar (5xx) frá þjóni sem er að endurræsa er ekki lengur tekið sem „enginn þjónn hér“ (sem hefði hafið
+  sérstaka framvindu í vafranum).
+- **Ný útgáfa tekin á öruggu augnabliki, án þess að ýtt sé á neitt.** Á valskjá Æfa-flipans, eða milli lota
+  á Æfa-flipanum þegar síðan er ekki á skjánum; aldrei á öðrum flipa (hálfútfyllt eyðublað), í miðri spurningu,
+  lotu, einvígi, upprifjunaræfingu, með merkjaglugga opinn eða texta í reit (`src/js/core/safemoment.js`). Síðan leitar að nýju útgáfunni um leið og þjónninn
+  nefnir nýja smíð (`X-Build`). Hnappurinn „Ný útgáfa er tilbúin“ kemur aðeins ef ekkert öruggt augnablik
+  hefur gefist í hálftíma.
+- **Gömul síða skrifar aldrei yfir nýrri framvindu.** Þjónninn segir í hverju svari um framvindu á hvaða sniði
+  hún er (`X-State-Version`) og hafnar `PUT /state` á eldra sniði en því sem geymt er (426, og ein lína
+  `state-refused` í `fly logs`). Síðan sjálf skrifar ekki heldur yfir nýrra snið: hún geymir svörin í tækinu,
+  sækir nýju útgáfuna og hún sameinar þau. Sameining milli tækja á sömu útgáfu og samstilling eftir að hafa
+  verið án nets eru óbreyttar. Reglan er útskýrð í `docs/ARCHITECTURE.md` („Deploys and the version rule“):
+  hækka þarf `STATE_VERSION` þegar sneið bætist við eða reitur breytist.
+
 ### Forritið er þjappað einu sinni, við ræsingu þjónsins (#159)
 - **Fyrsti gestur eftir ræsingu bíður ekki eftir þjöppun.** Forritið (8 MB) var þjappað (gzip og Brotli,
   um tvær sekúndur af örgjörvatíma) þegar fyrsti gesturinn bað um það, einmitt þegar vél sem vaknaði var
