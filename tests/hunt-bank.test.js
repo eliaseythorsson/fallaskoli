@@ -30,6 +30,7 @@ import { taskHunt, bankHunt, bankPool, huntSource, secondLanguage, BANK_FROM_BAN
   joinTokens } from "../src/js/tasks/malbeiting.js";
 import { catalogueEntry } from "../src/js/core/catalogue.js";
 import { makeView, applyEffects } from "../src/js/tasks/index.js";
+import { slow } from "./slow.js";
 
 /* Grading lives in tasks/production.js until core/answer.js takes it over
    (critique item 69); this file works on either side of that move. */
@@ -174,7 +175,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const py = ["python3", "python"].find((p) =>
   spawnSync(p, ["-c", "import islenska, reynir"], { cwd: root }).status === 0);
 test("BÍN: the build refuses a correction, a wrong form or a claim that BÍN does not bear out",
-  { skip: py ? false : "Python with islenska and reynir is not installed" }, () => {
+  slow({ skip: py ? false : "Python with islenska and reynir is not installed" }), () => {
     const bad = `
 import sys, runpy
 sys.path.insert(0, "pipeline")

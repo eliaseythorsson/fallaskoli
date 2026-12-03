@@ -405,7 +405,9 @@ async function scenario(N, states) {
         call("teacher: class", "GET", `/teacher/patterns?group=${t.group}`),
         call("teacher: class", "GET", `/teacher/classgoal?group=${t.group}`),
       ]);
-      await sleep(jitter(30) * 1000);
+      /* Never past the end: a short run (tests/load-test.test.js) would
+         otherwise wait up to 45 s for a teacher who has nothing left to do. */
+      await sleep(Math.min(jitter(30) * 1000, Math.max(0, end - performance.now())));
     }
   }
 

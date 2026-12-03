@@ -134,7 +134,7 @@ What the build does, in order:
    changed since the last accepted build the build stops and lists the change;
    `--accept` records it. This is what stops a parser upgrade from quietly
    changing a grammatical analysis.
-6. `node --test tests/*.test.js` and `npm run typecheck` (tsc over the modules
+6. `node --test tests/*.test.js` (every test, the slow ones too) and `npm run typecheck` (tsc over the modules
    that start with `// @ts-check`; see `docs/TYPES.md`), then `tools/build.mjs` bundles `src/` into
    the HTML file (and `dist/web/`, the same program as a folder for a web
    host — see *Installing it* above) and `tools/review.mjs` writes the review
@@ -151,3 +151,34 @@ are one composite action, `.github/actions/guards/action.yml`, which
 `deploy.yml` also runs on every push to main before anything is deployed;
 `.github/workflows/release.yml` builds a tag and
 attaches the HTML, the zip and the web folder to a release.
+
+### The unit tests
+
+```
+npm test                          # the quick run, before every pull request
+npm run test:all                  # every test, as CI, deploy and release run them
+node tools/test.mjs tests/x.test.js   # one file (--all: its slow tests too)
+```
+
+About two thirds of the suite's time is a few dozen tests
+that sweep a whole bank or count over thousands of built questions: every
+question type at every band, a simulated school year, the Python build fed a
+bad item. They are marked `slow()` (`tests/slow.js`, which also says the rule:
+2 s or more on its own), and `npm test` skips them and says how many it
+skipped. CI and `./scripts/build.sh` run `node --test tests/*.test.js`, where
+nothing is skipped as slow, so a pull request is always checked against every test;
+run `npm run test:all` yourself before a data PR or when you change what a
+slow test covers. `tools/test.mjs` runs at least two files side by side (Node's
+own default is one fewer than the cores) and, after a quick run, lists any
+unmarked test that took 5 s or more.
+
+Measured on 2 December 2026, one after the other on the same two-core Linux
+machine, which other work kept busy (load 4–5), so an idle one is faster:
+
+| command | time |
+|---|---|
+| `node --test tests/*.test.js` on main before #160 (one file at a time) | 14 min 20 s |
+| `npm test` | 4 min 11 s |
+| `npm run test:all` | 6 min 45 s |
+
+`tests/quick-run.test.js` fails if a workflow stops running every test.

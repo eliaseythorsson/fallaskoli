@@ -31,6 +31,7 @@ import { TOPIC } from "../src/js/core/run.js";
 import { INTERVALS, REVIEW_MAX, STATS_MAX, STALE_DAYS, OPENING_MAX, REASK_GAP, noteReview, readAnswer, keyFor, dueEntries, dueCount, openingSize, openingReviews, entryByKey, tidyReview, queuePattern, addDays, daysBetween, dayOf, reaskAt, blankReview, sanitiseReview, mergeReview, patternReviewStats, skillReviewStats, reviewSummary, reviewLine } from "../src/js/core/review.js";
 import { TASKS, typeById, makeView, applyEffects, reviewTask, planOpening, scheduleReask, nextReask } from "../src/js/tasks/index.js";
 import { substitutable, acceptsNoun, slotFrame, repeatsNoun } from "../src/js/tasks/frames.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const D0 = "2026-11-16";
@@ -354,7 +355,7 @@ const entryOf = (t, id) => {
   return { ...e, k: keyFor(e) };
 };
 
-test("a review of a word in a cell is built as that word in that cell", () => {
+test("a review of a word in a cell is built as that word in that cell", slow(), () => {
   for (const id of HOOKED) {
     const spec = typeById(id);
     let asked = 0;
@@ -412,7 +413,7 @@ test("asked for a cell only, a builder that knows the hook builds that cell or n
       assert.equal(typeById(id).build(lex, view(pupil(3), { force: { cell: "XX-ekki-til" } }), seeded(seed)), null, id);
 });
 
-test("a review for a plural table cell is built every time: the noun is chosen among those that have the cell", () => {
+test("a review for a plural table cell is built every time: the noun is chosen among those that have the cell", slow(), () => {
   /* Singular-only nouns (friður, áhugi) are about two fifths of the pool and
      common words are drawn first, so a noun picked at random before the cell
      was known gave no plural table in many draws. Nouns that have the cell

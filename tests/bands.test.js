@@ -25,6 +25,7 @@ import { impersonalItems } from "../src/js/tasks/fallstjorn.js";
 
 import { giveWords } from "./learner.js";
 import { UNLOCKED_BY_THYNGD } from "../src/js/core/placement.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const allOn = {};
@@ -54,7 +55,7 @@ function meanLevel(spec, band) {
 
 /* ---------- the declarations hold ---------------------------------------- */
 
-test("a type that declares steps builds harder questions as the band rises", () => {
+test("a type that declares steps builds harder questions as the band rises", slow(), () => {
   const flat = [];
   for (const spec of TASKS) {
     if (spec.bands.length === 1) continue;        // band-less, and registry.test.js holds it flat
@@ -77,7 +78,7 @@ test("a type that declares steps builds harder questions as the band rises", () 
   assert.deepEqual(flat, [], "mean level at þyngd 1..5 does not rise");
 });
 
-test("the types the critique found flat now follow the band", () => {
+test("the types the critique found flat now follow the band", slow(), () => {
   /* item 13's whole list — the three Setningagerðir types take their level
      from the sentence since item 14 (flat to þyngd 4, as they declare, and
      rising from 5) — and the types items 27a, 27b and 28 added since. */

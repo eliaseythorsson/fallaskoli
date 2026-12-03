@@ -29,6 +29,7 @@ import { SKILL_IDS } from "../src/js/core/skills.js";
 import { seeded } from "../src/js/core/duel.js";
 import { TASKS, makeView } from "../src/js/tasks/index.js";
 import { normalise } from "../src/js/core/grading.js";
+import { slow } from "./slow.js";
 
 /* Coarse words that must never reach a pupil under the default policy. A bare
    lemma means every word class; "lemma|class" one reading of a homograph. */
@@ -171,7 +172,7 @@ function allSkills() {
   return { skills, types: {}, levels: {}, attrs: {}, safeVocab: null };
 }
 
-test("no builder serves a coarse word under the default policy, at any band", () => {
+test("no builder serves a coarse word under the default policy, at any band", slow(), () => {
   /* The default ceiling (none), every category switched on by the pupil so
      that every builder is reached. */
   const policy = createPolicy(null, allSkills());

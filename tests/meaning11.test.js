@@ -28,6 +28,7 @@ import { catalogueEntry, CATALOGUE_IDS, isRecall, graderOf } from "../src/js/cor
 import { judge } from "../src/js/core/answer.js";
 import { wordKey } from "../src/js/core/state.js";
 import { seeded } from "../src/js/core/duel.js";
+import { slow } from "./slow.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const lex = poolLex();
@@ -228,7 +229,7 @@ test("or_merking: never the same word twice in a row", () => {
 
 /* ---------- how often ---------------------------------------------------- */
 
-test("in a session the graded meaning question comes several times as often as each other Orðaforði type; the free-text one never", () => {
+test("in a session the graded meaning question comes several times as often as each other Orðaforði type; the free-text one never", slow(), () => {
   const counts = {};
   let total = 0;
   /* 600 sessions, not 150: the share is about 2%, and with 150 a new skill

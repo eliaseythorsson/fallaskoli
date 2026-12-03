@@ -32,6 +32,7 @@ import { WRITING, TOPICS, topicFor, promptFor, cleanText, countSentences, cleanA
   followEdit, nextOpen, writingDone, markWritingDone } from "../src/js/core/writing.js";
 import { modeHTML, markedHTML, noteHTML, notesDoneHTML, writingOfferHTML, teacherWritingHTML, SELF_ONLY }
   from "../src/js/ui/writing.js";
+import { slow } from "./slow.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FAKE = path.join(HERE, "fixtures", "fake-writing-worker.mjs");
@@ -456,7 +457,7 @@ const HAVE_GC = (() => {
   catch { return false; }
 })();
 
-test("GreynirCorrect itself: one round trip through server/greynir_worker.py", { skip: !HAVE_GC && "reynir-correct is not installed", timeout: 120000 }, async () => {
+test("GreynirCorrect itself: one round trip through server/greynir_worker.py", slow({ skip: !HAVE_GC && "reynir-correct is not installed", timeout: 120000 }), async () => {
   const ck = createChecker({ timeoutMs: 30000 });
   const text = "Mér langar að fara í sund. Ég á hund. Hann heitir Snati.";
   const out = await ck.check(text);

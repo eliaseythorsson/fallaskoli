@@ -13,6 +13,7 @@ import { TASKS } from "../src/js/tasks/index.js";
 import { verbConjugation } from "../src/js/tasks/sagnord.js";
 import { topByRank, shareForLevel, wordWeight } from "../src/js/tasks/shared.js";
 import { ask, seededRng } from "./helpers.js";
+import { slow } from "./slow.js";
 // the pupil's right and wrong answers: seeded, like the questions
 const pupil = seededRng(70);
 import { SKILL_IDS } from "../src/js/core/skills.js";
@@ -76,7 +77,7 @@ function checkTask(t) {
   }
 }
 
-test("5000 tasks in a row are all intact", () => {
+test("5000 tasks in a row are all intact", slow(), () => {
   const ctx = ctxWith();
   const seen = new Set();
   for (let i = 0; i < 5000; i++) {
@@ -94,7 +95,7 @@ test("5000 tasks in a row are all intact", () => {
   assert.ok(seen.size >= 10, `only ${seen.size} types appeared: ${[...seen]}`);
 });
 
-test("tasks appear at every difficulty level", () => {
+test("tasks appear at every difficulty level", slow(), () => {
   const ctx = ctxWith();
   const levels = new Set();
   for (let i = 0; i < 3000; i++) {
@@ -231,7 +232,7 @@ test("common words are still many times likelier than rare ones", () => {
 
 /* ================= v5.9 ================================================== */
 
-test("no question is ever built on a stýfður boðháttur", () => {
+test("no question is ever built on a stýfður boðháttur", slow(), () => {
   /* The owner's report, in the form the program can be held to: *ræt* is BÍN's
      `GM-BH-ST` for *ræta*, and it must not reach a child as an exercise. Ten
      thousand questions, because the form is one cell of one mood and a small
@@ -252,7 +253,7 @@ test("no question is ever built on a stýfður boðháttur", () => {
   assert.deepEqual(bad.slice(0, 10), []);
 });
 
-test("the analysis question always offers the answer it is looking for", () => {
+test("the analysis question always offers the answer it is looking for", slow(), () => {
   /* This is the one that would have caught the missing lýsingarháttur. Every
      row of every analysis question drawn: is the right answer among that row's
      own buttons? A question whose correct answer is not on the screen cannot be
@@ -272,7 +273,7 @@ test("the analysis question always offers the answer it is looking for", () => {
   assert.deepEqual([...new Set(bad)].slice(0, 10), []);
 });
 
-test("under í or á only a noun with that convention is substituted", () => {
+test("under í or á only a noun with that convention is substituted", slow(), () => {
   /* "Strákarnir fóru í ströndina" — grammatical, and not Icelandic. The build
      marks such a slot `ps`; a noun may stand there only if pipeline/noun_classes.py
      records the same preposition for it (`p`). */

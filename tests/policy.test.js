@@ -25,6 +25,7 @@ import {
   ATTRIBUTES, QUESTION_TYPES, TYPE_IDS, LEVELS,
 } from "../src/js/core/policy.js";
 import { SKILLS } from "../src/js/core/skills.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 
@@ -141,7 +142,7 @@ const cellsOf = (tasks) => {
   return out;
 };
 
-test("switching off a case removes it from every question type", () => {
+test("switching off a case removes it from every question type", slow(), () => {
   const tasks = run((S) => { S.policy.attrs = { fall: { EF: false } }; });
   assert.ok(tasks.length > 300, `only ${tasks.length} questions built`);
   const bad = cellsOf(tasks).filter((m) => featuresOf(m).fall === "EF");

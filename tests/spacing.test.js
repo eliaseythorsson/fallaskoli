@@ -22,6 +22,7 @@ import { createPolicy } from "../src/js/core/policy.js";
 import { wordsOf } from "../src/js/core/wordknowledge.js";
 import { nextTask, buildTask, drillTask, DRILL_PLAN, streakTasks, makeView, applyEffects }
   from "../src/js/tasks/index.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const TODAY = "2026-03-10";
@@ -133,7 +134,7 @@ function breaches(log) {
   return out;
 }
 
-test("no two consecutive questions share both word and type: seeded sessions, every skill and each alone", () => {
+test("no two consecutive questions share both word and type: seeded sessions, every skill and each alone", slow(), () => {
   /* tools/sim/sim.mjs runs the session through tasks/session.js `nextQuestion` — opening
      reviews, a missed cloze's noun three to five questions on, pattern
      targeting — and answers through core/answer.js `judge` and `settle`.
@@ -163,7 +164,7 @@ test("no two consecutive questions share both word and type: seeded sessions, ev
   assert.ok(sameWordOtherType > 0, "a word never came straight back in another type");
 });
 
-test("the rule holds with the session's own chooser alone, over 40 seeds of 30 questions", () => {
+test("the rule holds with the session's own chooser alone, over 40 seeds of 30 questions", slow(), () => {
   /* tasks/next.js without the review queue: what a duel's plan, the tour and
      a drill fall back on. A narrow policy (one skill) makes repeats likeliest. */
   const bad = [];
@@ -223,7 +224,7 @@ test("\"Þrjár í röð\": the three, and the question missed before them, neve
   assert.deepEqual(bad, []);
 });
 
-test("a duel's plan and each player's questions never repeat word and type in a row", () => {
+test("a duel's plan and each player's questions never repeat word and type in a row", slow(), () => {
   const deps = { nextTask, buildTask, makeView, applyEffects, blankState, newSession, createPolicy };
   const duelLex = buildLexicon(DATA, { hide: new Set(DATA.blocked || []) });
   const bad = [];

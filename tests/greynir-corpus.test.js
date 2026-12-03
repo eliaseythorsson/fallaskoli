@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { corpus, readAll, report, caughtAtWord, mustFlagMissed, REPORT } from "../tools/greynir-corpus.mjs";
+import { slow } from "./slow.js";
 
 const HAVE_GC = (() => {
   try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
@@ -30,7 +31,7 @@ test("the corpus: every text Fallaskóli knows to be correct, and Villuveiðar b
   }
 });
 
-test("the corpus report is unchanged, and the veto costs no catch at the wrong word", { skip: !HAVE_GC && "reynir-correct is not installed", timeout: 1_200_000 }, async () => {
+test("the corpus report is unchanged, and the veto costs no catch at the wrong word", slow({ skip: !HAVE_GC && "reynir-correct is not installed", timeout: 1_200_000 }), async () => {
   const run = await readAll(await corpus());
   const { before, after } = caughtAtWord(run.read);
   assert.equal(after, before, "a Villuveiðar error GreynirCorrect caught at the word is no longer shown");

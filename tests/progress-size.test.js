@@ -23,6 +23,7 @@ import { simulate } from "../tools/sim/sim.mjs";
 import { rightResponse, wrongResponse } from "./helpers.js";
 import { seeded } from "../src/js/core/duel.js";
 import { cleanState, MAX_STATE_BYTES } from "../server/guard.mjs";
+import { slow } from "./slow.js";
 
 const FULL = process.env.FALLASKOLI_FULL_YEAR === "1";
 const YEAR = 180, PER_DAY = 150, SIZE = 10;
@@ -35,7 +36,7 @@ const respond = (t, knows) => {
 };
 const bytesOf = (S) => Buffer.byteLength(JSON.stringify(cleanState(JSON.parse(JSON.stringify(S)))));
 
-test("a heavy year (150 questions a day, 180 days) keeps the progress file under half of MAX_STATE_BYTES", { timeout: 600000 }, () => {
+test("a heavy year (150 questions a day, 180 days) keeps the progress file under half of MAX_STATE_BYTES", slow({ timeout: 600000 }), () => {
   const marks = {};
   const half = Math.floor(DAYS / 2);
   const r = simulate({ respond, allSkills: true, size: SIZE, ability: 0.75, days: DAYS, perDay: PER_DAY / SIZE,

@@ -21,6 +21,7 @@ import { CATEGORIES } from "../src/js/tasks/registry.js";
 import { impersonalItems, fsImpers, motionPairs, fsMotion, fsVerb } from "../src/js/tasks/fallstjorn.js";
 import { obConj } from "../src/js/tasks/obeygjanleg.js";
 import { poolFaults, buildFresh, freshView, poolLex, POOL_MIN } from "./pools.js";
+import { slow } from "./slow.js";
 
 const lex = poolLex();
 const MINE = {
@@ -31,7 +32,7 @@ const MINE = {
 
 /* ---------- the count ---------------------------------------------------- */
 
-test(`item 23: every Fallstjórn, Óbeygjanleg orð and Orðaforði type asked for builds ${POOL_MIN}+ different questions at every band it declares`, () => {
+test(`item 23: every Fallstjórn, Óbeygjanleg orð and Orðaforði type asked for builds ${POOL_MIN}+ different questions at every band it declares`, slow(), () => {
   for (const [cat, ids] of Object.entries(MINE))
     for (const id of ids) assert.ok(CATEGORIES[cat].some((t) => t.id === id), `${id} is not in ${cat}`);
   assert.deepEqual(poolFaults(Object.values(MINE).flat()), []);

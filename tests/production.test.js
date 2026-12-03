@@ -18,6 +18,7 @@ import { explainSlot } from "../src/js/tasks/explain.js";
 import { TRANSFORMS, workshop, errorHunt, errorCandidates, confirmed, joinTokens, taskHunt, taskWorkshop,
          taskTransform } from "../src/js/tasks/malbeiting.js";
 import { gradeWorkshop, gradeHunt, gradeTransform } from "../src/js/core/answer.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const ctxWith = () => {
@@ -265,7 +266,7 @@ test("v6.10: an agreement error may be mended at either end, when one word does 
 
 /* ---------- in the mix ---------- */
 
-test("the production questions come out of nextTask, intact, and under their own skill", () => {
+test("the production questions come out of nextTask, intact, and under their own skill", slow(), () => {
   const ctx = ctxWith();
   const seen = {};
   /* 5000 draws, not 2500: every new type takes a little of the mix, and by

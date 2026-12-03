@@ -27,6 +27,7 @@ import {
 import { pupilStandings, classColumns, csvField, patternCSV } from "../src/js/core/classview.js";
 import { assignmentsHTML, assignmentState, assignmentSummary, ASSIGNED, topicName } from "../src/js/ui/session.js";
 import { patternTableHTML, assignmentCardHTML, targetOptionsHTML } from "../src/js/ui/teacher.js";
+import { slow } from "./slow.js";
 
 const lex = buildLexicon(DATA);
 const NOW = Date.parse("2026-11-16T10:00:00Z");      // a Monday
@@ -99,7 +100,7 @@ function buildFor(t, band, tries = 40, rngSeed = 7) {
   return out;
 }
 
-test("every target a teacher can pick builds questions on that material", () => {
+test("every target a teacher can pick builds questions on that material", slow(), () => {
   /* A new pupil: year 8 switched on, nothing else. A teacher's target from
      year 9 or 10 must still be askable — the teacher chose it. Patterns are
      tried at þyngd 5 and 7, where every assignable one can be aimed at;

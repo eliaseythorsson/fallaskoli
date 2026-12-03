@@ -37,6 +37,7 @@ import { createPolicy } from "../src/js/core/policy.js";
 import { duelPlan, duelTasks } from "../src/js/core/duel.js";
 import { combineTask, taskCombine } from "../src/js/tasks/malbeiting.js";
 import { freshView } from "./pools.js";
+import { slow } from "./slow.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const lex = buildLexicon(DATA);
@@ -427,7 +428,7 @@ const py = ["python3", "python"].find((p) =>
   spawnSync(p, ["-c", "import reynir"], { encoding: "utf8" }).status === 0);
 
 test("the build refuses a pair whose sentences do not parse to the structure it names",
-  { skip: py ? false : "no Python with Greynir (reynir) here" }, () => {
+  slow({ skip: py ? false : "no Python with Greynir (reynir) here" }), () => {
     const cases = {
       good_tid: { kind: "tíð", conj: "þegar", joined: ["Við fórum inn þegar bjallan hringdi.", "Þegar bjallan hringdi fórum við inn."],
         apart: [["Við fórum inn.", "Bjallan hringdi."]] },

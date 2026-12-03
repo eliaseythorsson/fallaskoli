@@ -22,6 +22,7 @@ import { framedAdjective, frameMark } from "../src/js/tasks/lysingarord.js";
 import { pronounItems, fnGap, fnReflex } from "../src/js/tasks/fornofn.js";
 import { numeralItems, pluralItems } from "../src/js/tasks/toluord.js";
 import { poolFaults, buildFresh, freshView, poolLex, questionKey, distinctAt, POOL_MIN } from "./pools.js";
+import { slow } from "./slow.js";
 
 const lex = poolLex();
 const MINE = ["lysingarord", "fornofn", "toluord"].flatMap((c) => CATEGORIES[c].map((t) => t.id));
@@ -42,7 +43,7 @@ const CLOSED = {
   tbl_fn: { 1: 32, 2: 64, 3: 106, 4: 139 },
 };
 
-test(`item 23: every Lýsingarorð, Fornöfn and Töluorð type builds ${POOL_MIN}+ different questions at every band it declares`, () => {
+test(`item 23: every Lýsingarorð, Fornöfn and Töluorð type builds ${POOL_MIN}+ different questions at every band it declares`, slow(), () => {
   assert.deepEqual(poolFaults(MINE.filter((id) => !CLOSED[id])), []);
 });
 
