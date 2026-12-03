@@ -11,7 +11,7 @@
      how    how to find it, in one or two sentences — the method, not only
             the rule
      forms  every inflected form the example states, as
-            "lemma|class|BÍN mark=form". tests/examples.test.js looks each up
+            "lemma|class|BÍN mark=form". tests/content/worked-examples.test.js looks each up
             in the lexicon (BÍN), so an example cannot show a form the
             questions would mark wrong. Closed-class words that the lexicon
             does not carry (sig, the conjunctions) are not listed.
@@ -194,7 +194,7 @@ export const EXAMPLES = {
   },
   /* ob_smella asks for one of three classes (`kind`, the class:
      tasks/tap.js), and each has its example (issue #149). No sentence is in
-     the bank or a near copy of one (tests/examples.test.js). */
+     the bank or a near copy of one (tests/content/worked-examples.test.js). */
   ob_smella: {
     q: "Smelltu á allar forsetningarnar: *Lyklarnir liggja á borðinu.*",
     a: "á",
@@ -262,7 +262,7 @@ export const EXAMPLES = {
   /* gr_smella asks for one of seven classes (`kind`, the class:
      tasks/tap.js), and each has its example: how to find a verb is not how
      to find a noun (issue #149). No sentence is in the bank or a near copy
-     of one (tests/examples.test.js). */
+     of one (tests/content/worked-examples.test.js). */
   gr_smella: {
     q: "Smelltu á öll nafnorðin: *Afi gaf hestinum brauð.*",
     a: "Afi, hestinum, brauð",
@@ -365,7 +365,7 @@ export const EXAMPLES = {
   /* or_heiti asks andheiti or samheiti (`kind`), one example each (issue
      #149). No word of an example is on its kind's list of pairs or groups
      (EX.antonyms, EX.synonyms), so an example answers no real question
-     (tests/examples.test.js). *vakandi*, *sofandi*, *hress*, *undrandi* and
+     (tests/content/worked-examples.test.js). *vakandi*, *sofandi*, *hress*, *undrandi* and
      *hissa* are not in the lexicon; each was checked in BÍN. */
   or_heiti: {
     q: "Hvaða orð merkir **hið gagnstæða** við *vakandi*? Veldu: *sofandi · syfjaður · hress*",
@@ -396,7 +396,7 @@ export const EXAMPLES = {
   /* Orðmyndun asks five kinds, and each has its example (the question's
      `kind`, tasks/ordaford.js; issue #146): how to make a doer of a verb is
      not how to make an andheiti. No example is on its kind's question list
-     (tests/examples.test.js): *óstundvís* and *hlýlegur* are not in the
+     (tests/content/worked-examples.test.js): *óstundvís* and *hlýlegur* are not in the
      lexicon, and *þjálfari*, *sýning*, *skoðun* and *feimni* are not
      formed there from their base. *óstundvís*, *sendandi*, *feimni*,
      *hlýlegur* and *hlýlega* are not in the lexicon and are not listed in
@@ -739,7 +739,7 @@ export const EXAMPLES = {
     },
   },
   /* issue #31: the story map. The stories are not in content/textar/
-     either (tests/storymap.test.js). */
+     either (tests/content/storymap.test.js). */
   les_hluti: {
     q: "*Óli ætlaði að hjóla í skólann. En dekkið á hjólinu var sprungið. Hann gekk því í skólann.* Í hvaða setningu kemur vandinn fram?",
     a: "En dekkið á hjólinu var sprungið.",
@@ -775,7 +775,7 @@ export const EXAMPLES = {
     forms: [],
   },
   /* issue #35: Frásögn. The stories are not in content/textar/ either
-     (tests/frasogn.test.js). */
+     (tests/tasks/frasogn-story-order.test.js). */
   fr_rod: {
     q: "Raðaðu: *Hann kom samt of seint.* · *Gummi vaknaði of seint.* · *Hann hljóp alla leiðina.*",
     a: "1. Gummi vaknaði of seint. 2. Hann hljóp alla leiðina. 3. Hann kom samt of seint.",

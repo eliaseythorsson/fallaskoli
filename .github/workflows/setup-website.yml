@@ -128,7 +128,7 @@ jobs:
       - name: 3. Build the program
         run: |
           npm ci --no-audit --no-fund
-          node --test tests/*.test.js
+          node --test "tests/**/*.test.js"
           node tools/build.mjs
 
       - name: 3. Send it up

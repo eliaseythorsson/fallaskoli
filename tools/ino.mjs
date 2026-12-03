@@ -50,7 +50,7 @@
  * 3. **Nothing downstream could tell that any of this had gone wrong**, because
  *    the file recorded no word class. It now records `cls` (and `pos`) on every
  *    entry, `pipeline/build_bundle.py` checks it a second time against the lexicon, and
- *    `tests/definitions.test.js` fails if an entry is attached to a word of
+ *    `tests/content/definitions.test.js` fails if an entry is attached to a word of
  *    another class. Two independent checks, because one check is one place to
  *    be wrong.
  *
@@ -332,7 +332,7 @@ if (has("skoda")) {
 /* ---------- the vocabulary we are joining onto ---------- */
 
 /* `--ordasafn` exists so the conversion can be tested against a small, made-up
-   vocabulary instead of the real 2.6 MB one. `tests/definitions.test.js` runs
+   vocabulary instead of the real 2.6 MB one. `tests/content/definitions.test.js` runs
    this tool for real, on a fixture that contains exactly the four words the
    owner reported — sá, slá, skepna, allur — and fails if any of them comes back
    with the wrong reading. A rule nobody exercises is a rule that comes back. */

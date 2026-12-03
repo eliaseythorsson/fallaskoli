@@ -91,7 +91,7 @@
  *
  * The same word always gets the same card: which wrong options are drawn and
  * the order of the options come from a generator seeded by the word, so what
- * a reviewer reads (tests/wordcard.test.js prints any card) is exactly what
+ * a reviewer reads (tests/tasks/wordcard.test.js prints any card) is exactly what
  * every pupil sees.
  *
  * ---- adding a step (#18, #37/#38) ----------------------------------------

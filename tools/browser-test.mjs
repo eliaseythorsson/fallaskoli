@@ -528,7 +528,7 @@ ok(worstQueue <= 6, `${worstQueue} badge windows opened for one answer`);   // a
 /* ---------- 2a2. Answers that are right enough (v5.9) -------------------
  *
  * The owner asked for three near misses to be accepted with a deduction and a
- * yellow box. The unit tests (tests/leniency.test.js) prove the decision; these
+ * yellow box. The unit tests (tests/core/leniency.test.js) prove the decision; these
  * prove the SCREEN, which is a different claim and the one that was wrong in
  * v5.8 — `submitFill` computed an `ok` that included an accent slip, never used
  * it, and printed "Næstum því" over a score of zero.
@@ -2691,7 +2691,7 @@ await page.setViewport({ width: 1100, height: 900 });
 }
 
 /* v6.13 — the review queue, on the screen (core/review.js, critique items 18
-   and 19). The unit tests (tests/review.test.js) prove the schedule; these
+   and 19). The unit tests (tests/core/review-queue.test.js) prove the schedule; these
    prove that a pupil SEES it: a session opens with what is due and says so, a
    passed review says when it comes next, and a missed cloze noun is not the
    next question but comes back a few questions on. */

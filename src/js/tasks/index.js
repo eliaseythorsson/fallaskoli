@@ -24,7 +24,7 @@
 
    A builder is pure: build(lex, view, rng) → { task, effects } or null. It
    changes nothing and draws only from the `rng` it is handed — the global
-   generator is not named anywhere in this folder, and tests/purity.test.js
+   generator is not named anywhere in this folder, and tests/tasks/purity.test.js
    greps for it. Whoever shows the task applies its effects:
 
        const b = nextTask(lex, makeView({ S, sess, policy }), rng);

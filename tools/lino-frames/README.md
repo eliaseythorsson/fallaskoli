@@ -2,7 +2,7 @@
 
 The authoring pass of `docs/DLD-PLAN.md` §2, steps 1–2. **Outside the build**:
 nothing in `scripts/build.sh`, `tools/build.mjs`, `pipeline/` or the app imports or runs
-this directory (`tests/lino-frames.test.js` holds that). It reads the built data
+this directory (`tests/tools/lino-frames.test.js` holds that). It reads the built data
 and writes *candidates* to `dist/lino-frames/` (not committed). No candidate
 reaches a pupil until it is a line of `content/setningar/lino-rammar.tsv`, which
 only the self-check (#22) and a person put there.
@@ -276,7 +276,7 @@ before a real run.
 
 ## Tests
 
-`tests/lino-frames.test.js` uses a stand-in lexicon and recorded answers only;
+`tests/tools/lino-frames.test.js` uses a stand-in lexicon and recorded answers only;
 the command line is run with `--fake` and `--dry-run`, with
 `ANTHROPIC_API_KEY` removed. CI never calls Claude.
 
@@ -286,14 +286,14 @@ with `usage` numbers made up from the prompt length to show the report's shape.
 They are not judgements anyone should use; a frame number in them that a later
 build no longer allows for that word is dropped like any other.
 
-`tests/lino-selfcheck.test.js` holds the self-check the same way.
+`tests/tools/lino-selfcheck.test.js` holds the self-check the same way.
 `fixtures/check/` has the 14 fake candidates of the dry run, a **real**
 recording of what Greynir says about their sentences (`parse.json`; one test
 re-runs the parse where the build's Python packages are installed and fails if
 the recording is stale), and `second/`: nine answers **written by hand, not by
 Claude** (each says so in `_fake`).
 
-`tests/lino-fillin.test.js` holds the fill-in the same way. `fixtures/fillin/`
+`tests/tools/lino-fillin.test.js` holds the fill-in the same way. `fixtures/fillin/`
 has `answers/`, eleven sentences for six words **written by hand by the agent
 that built this, not by Claude** (each file says so in `_fake`; one is too long
 for its level on purpose), and a **real** recording of what the build's checks

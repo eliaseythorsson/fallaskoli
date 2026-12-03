@@ -12,7 +12,7 @@
    school years and runs of the Python build are the usual ones. A new test
    file follows the same rule, test by test; a file whose every test is slow
    marks every test (the quick run then only loads it). The one exception:
-   tests/purity.test.js stays in the quick run whatever it takes, because
+   tests/tasks/purity.test.js stays in the quick run whatever it takes, because
    CLAUDE.md sends every builder change to it.
 
    Work at the top of a file (a sample built once for all its tests) is in no
@@ -22,7 +22,7 @@
      npm test            the quick run: FALLASKOLI_TESTS=fast, the slow tests
                          are reported as skipped ("slow — npm run test:all")
      npm run test:all    everything, as CI does
-     CI, deploy, release `node --test tests/*.test.js` — the variable is not
+     CI, deploy, release `node --test` on every .test.js under tests/ — the variable is not
                          set there, so `slow()` changes nothing and every test runs.
 
    `npm test` lists any test that took 5 s or more without the mark, so a

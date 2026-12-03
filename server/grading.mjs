@@ -26,7 +26,7 @@
  * read (they answered the question). It is handed to the reader and
  * FORGOTTEN: held for one request, written to no file and no log, kept
  * nowhere (the reader's own rule, and this file's). Nothing here reads or
- * writes anybody's progress. tests/grading-server.test.js holds both.
+ * writes anybody's progress. tests/server/grader-routes.test.js holds both.
  *
  * ---- the readers ----------------------------------------------------------------
  * `plugs` are the text reader's plugs by kind (server/reader.mjs). On a real

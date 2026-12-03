@@ -20,7 +20,7 @@
  * test step has already failed the job.
  *
  * Used by .github/workflows/ci.yml, deploy.yml, release.yml and reproducible.yml;
- * tests/ci-annotate.test.js. */
+ * tests/tools/ci-annotate.test.js. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,4 +1,4 @@
-/* What tests/saved-progress.test.js holds still: a saved progress file
+/* What tests/core/saved-progress.test.js holds still: a saved progress file
    (tests/fixtures/saved-progress.json, made by tools/sim/progress-fixture.mjs)
    loaded, merged between two devices and checked by the server, with the
    code under `root`. tools/sim/progress-fixture.mjs writes these outputs as

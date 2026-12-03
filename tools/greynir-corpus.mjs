@@ -21,7 +21,7 @@
  * A bump of reynir-correct (requirements/writing.txt), a new rule in the
  * veto, or a new sentence GreynirCorrect stumbles on all show up as a change
  * in that file, to be read like the build's parse-diff.
- * tests/greynir-corpus.test.js fails when it changes; it and this tool need
+ * tests/tools/greynir-corpus.test.js fails when it changes; it and this tool need
  * reynir-correct installed (requirements/writing.txt) and are skipped where
  * it is not. Not part of the build: nothing here touches data/ or dist/.
  * Reads only the repository's own content; nothing a pupil wrote. */
@@ -160,7 +160,7 @@ export function report({ versions, read }) {
   const v = versions ? Object.entries(versions).map(([k, val]) => `${k} ${val}`).join(", ") : "unknown";
   return [
     "# GreynirCorrect over Fallaskóli's own text (#134).",
-    "# Written by tools/greynir-corpus.mjs; do not edit. tests/greynir-corpus.test.js holds it.",
+    "# Written by tools/greynir-corpus.mjs; do not edit. tests/tools/greynir-corpus.test.js holds it.",
     `# ${v}`,
     "",
     "## Summary",

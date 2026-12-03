@@ -29,7 +29,7 @@ export const requestId = () => crypto.randomBytes(6).toString("base64url");
    so everything from "Unexpected token" to the LAST "is not valid JSON" goes,
    quotes and all (greedy: the text itself may contain those words). Its other messages ("Unterminated string in JSON at position 18",
    "Expected ':' after property name…", "Unexpected end of JSON input") give
-   a position, never text (tests/server-log.test.js holds each). */
+   a position, never text (tests/server/log.test.js holds each). */
 export const scrub = (s) => String(s)
   .replace(/(states[\\/])[^\s'"\\/]+/g, "$1…")
   .replace(/Unexpected token [\s\S]* is not valid JSON/g, "Unexpected token … is not valid JSON");

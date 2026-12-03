@@ -24,7 +24,7 @@
  * (`á+hrif`, `mikil+vægur`) and were read one by one (a native reader's check is asked
  * for in content/REVIEW-NOTES.md). A word that is not
  * on the list has no syllables on its card — a wrong division is worse than
- * none. tests/syllables.test.js holds the rule to tricky words and reads
+ * none. tests/core/syllables.test.js holds the rule to tricky words and reads
  * every line of the list.
  *
  * Pure: no DOM, no clock.

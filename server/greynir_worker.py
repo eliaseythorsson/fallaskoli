@@ -93,7 +93,7 @@ VERSIONS = ("reynir-correct", "reynir", "islenska", "tokenizer", "icegrams")
 # only where the veto (server/greynir-veto.mjs) reads it: a remark on one
 # word with a spelling code, not a pattern code (P_…, whose remark the veto
 # never drops for what is known of one word). E001 is never shown, whatever
-# the facts. tests/greynir-veto.test.js holds this list to the veto's.
+# the facts. tests/server/greynir-veto.test.js holds this list to the veto's.
 PARSE_NEVER = ("E001",)
 
 

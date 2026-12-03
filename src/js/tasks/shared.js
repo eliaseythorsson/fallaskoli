@@ -26,7 +26,7 @@ import { FX } from "./effects.js";
  * no default on purpose: a call that forgets it fails at once ("rng is not a
  * function") instead of quietly falling back on the global generator and
  * making a duel's questions differ between two browsers. That generator is
- * not named anywhere in this folder — tests/purity.test.js greps for it, and
+ * not named anywhere in this folder — tests/tasks/purity.test.js greps for it, and
  * builds every type with it taken away. */
 
 /** One item of `a`. @template T @param {readonly T[]} a @param {Rng} rng @returns {T} */

@@ -58,7 +58,7 @@ SAME = (("x", "orðflokkurinn"), ("m", "markið"), ("r", "setningarhlutverkið")
 
 def compare(item, rec, frame, hard):
     """The verdict on one annotated sentence. Pure: no parser, so
-    tests/lino-selfcheck.test.js can hold it with records written by hand.
+    tests/tools/lino-selfcheck.test.js can hold it with records written by hand.
     `rec` is annotate()'s record of the filled sentence (or None), `frame` the
     built record of the frame, `hard` the guard's hard errors for it."""
     if rec is None:

@@ -52,7 +52,7 @@
        conj   for a verb: sterk | veik | núþáleg, when the builder knew
 
    This is also the format of tests/fixtures/wrong-answers.json, which is
-   what the administrator's page downloads: tests/diagnosis.test.js runs the
+   what the administrator's page downloads: tests/core/diagnosis.test.js runs the
    check on whatever samples that file holds.
 
    `cleanSample` is the gate, used by the browser before anything is sent

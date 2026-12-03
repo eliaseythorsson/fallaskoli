@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Prófin flokkuð eftir því sem þau prófa (#177)
+- **Prófaskrárnar eru í möppum eftir sviði** og heita eftir því sem þær prófa, ekki eftir verkbeiðninni sem
+  bætti þeim við (`item27`, `pools23b`, `levels67`, `smallux` …): `tests/core/` (reglurnar í `src/js/core/`),
+  `tests/tasks/` (spurningagerðir og smiðir þeirra), `tests/content/` (handskrifað efni og gögn),
+  `tests/server/` (þjónninn), `tests/ui/`, `tests/build/` (CI, gámurinn, skjölin) og `tests/tools/`.
+  Hjálparskrárnar (`tests/helpers.js`, `tests/slow.js` …) og `tests/fixtures/` eru á sama stað og áður.
+  `streak` og `streaks` prófa ólíka hluti og heita nú `tests/core/three-in-a-row.test.js` og
+  `tests/core/day-streaks.test.js`. Ekkert próf breytir því sem það prófar; fjöldi prófa er sá sami.
+- CI, deploy, release, setup-website og `./scripts/build.sh` keyra `node --test "tests/**/*.test.js"` (Node, ekki
+  skelin, víkkar út gæsalappaða mynstrið í allar möppur) og `tools/test.mjs` finnur skrárnar í öllum möppum.
+  `docs/BUILDING.md` lýsir möppunum.
 ### Python-smíðin keyrir úr hvaða möppu sem er, með einingaprófum á vörðinn (#181)
 - **Hvert forrit í `pipeline/` finnur `data/`, `content/` og `sources/` út frá eigin staðsetningu**
   (`Path(__file__)`), ekki út frá möppunni sem það er keyrt úr, hefur `main()` og keyrir aðeins undir
@@ -28,7 +39,7 @@
   til hliðar (`offerRescue`, `restoreRescue` í `src/js/control/drill.js`). Hvert orð er boðið einu sinni, og
   boðið telst ekki með í þeim þremur boðum sem heimsókn gerir annars (`rescueOffered`).
 - Aðrar lotur eru óbreyttar: „Þrjár í röð“ býðst þar eins og áður.
-- Prófin: `tests/endless.test.js` (hvenær „Þrjár í röð“ býðst, orðin geymd einu sinni, boðið eftir að hætt er,
+- Prófin: `tests/core/endless.test.js` (hvenær „Þrjár í röð“ býðst, orðin geymd einu sinni, boðið eftir að hætt er,
   venjuleg lota óbreytt) og `tools/browser-test.mjs` (greind villa í endalausri lotu: nafnið, ekkert boð; eftir
   að hætt er: borðinn með orðunum og björgunaræfingin af hnappi).
 
@@ -55,7 +66,7 @@
 - **Kynningin:** á *Merki og framvinda* eftir fyrstu Lotu dagsins bætist við, undir stigi 4: „Endalaus lota, þar
   sem spurningarnar halda áfram þangað til þú hættir, opnast á stigi 4.“ (`WON_MORE`). Og ábendingin `endless`
   (#153) birtist einu sinni, við ∞ í valinu, þegar nemandinn nær stigi 4 (`pointerAt.endless`).
-- Prófin: `tests/endless.test.js` (60 spurningar með blöndunarreglunni í hverri blokk, endurkoma seint í langri
+- Prófin: `tests/core/endless.test.js` (60 spurningar með blöndunarreglunni í hverri blokk, endurkoma seint í langri
   lotu, skráin, bekkjarmarkmiðið, línan, merkin), `tools/browser-test.mjs` (læstur hnappur, byrjað, 25 svör,
   hætt) og `tools/tour-test.mjs` (ábendingin og línan á Merki og framvinda).
 
@@ -73,7 +84,7 @@
   þegar síðasta tengingin lokast (`app.keepWorkerOnClose`).
 - `fly.toml`: `kill_signal = "SIGINT"` og `kill_timeout = 10`, svo Fly bíði lengur en þessar 8 sekúndur
   (sjálfgefin gildi Fly eru talin SIGINT og 5 s; eigandi staðfesti). `docs/HOSTING.md` segir frá línunni.
-- Próf: `tests/shutdown.test.js` keyrir raunverulegan þjón sem barnaferli á eigin gagnamöppu: vistun sem er í
+- Próf: `tests/server/shutdown.test.js` keyrir raunverulegan þjón sem barnaferli á eigin gagnamöppu: vistun sem er í
   vinnslu þegar merkið kemur klárast og er geymd; tenging sem var í notkun er ekki notuð aftur; beiðni sem lýkur aldrei heldur ferlinu ekki lifandi; annað
   merki stöðvar strax; og harða markið með `settle` sem skilar sér aldrei.
 
@@ -92,7 +103,7 @@
   `app.settle()` fann þetta: þrjár slíkar `PUT /state` voru enn í vinnslu eftir rofprófið í `tools/server-test.mjs`.
 - Ef skrá eða mappa hverfur úr gagnamöppunni á meðan skrifað er segir annállinn það (`DataFolderChanged`,
   ENOENT-skilaboðin fylgja), í stað almennrar ENOENT-villu.
-- Próf: `tests/store-stress.test.js` — 600 skrif án biðraðar í sex skrár í einu og 1.200 vistanir sex nemenda á
+- Próf: `tests/server/store-stress.test.js` — 600 skrif án biðraðar í sex skrár í einu og 1.200 vistanir sex nemenda á
   tveimur tækjum hvers með endurhleðslum og 409-sameiningum: engin villa, engin vistun týnist, engin skrá hálf;
   og `app.settle()` og rofin tenging.
   tveimur tækjum hvers með endurhleðslum og 409-sameiningum: engin villa, engin vistun týnist, engin skrá hálf.
@@ -138,7 +149,7 @@
   þekkt auðkenni, í röð) og sameinast milli tækja án grunns: það sem hefur birst á einu tæki hefur birst á
   öllum, og tæki án listans tekur aldrei neitt af honum. Skrár frá því fyrir #153 eru óbreyttar.
 - Nýju textarnir eru í `TEXT.steps` í `src/js/ui/tour.js` og í `content/REVIEW-NOTES.md` til yfirlestrar.
-- Próf: `tests/placement.test.js` (skráin, sleppt, þjónninn, sameining, textarnir) og `tools/tour-test.mjs`
+- Próf: `tests/core/placement.test.js` (skráin, sleppt, þjónninn, sameining, textarnir) og `tools/tour-test.mjs`
   (hver ábending við sitt tilefni, ekki yfir spurningu, samantekt eða merkjaglugga, einu sinni, Escape og
   „Sleppa kynningunni“, sleppt kynning, og einvígi og ritun á þjóni, á tveimur tækjum).
 ### Tegundaprófun á þeim hlutum þjónsins sem geyma gögn nemenda (#179)
@@ -148,7 +159,7 @@
   Sameiginlegu lögunin eru í `server/types.d.ts`. Þjónninn er prófaður sem sérstakt verkefni
   (`server/tsconfig.json`) með tegundum Node (`@types/node` 22, nýr þróunarpakki: hann bætist í
   leyfalistann og gagnaskrána, `data/manifest.json`, en gögnin sjálf eru óbreytt), svo að kóði sem
-  keyrir í vafra sér hvorki `process` né `Buffer`. `tests/typecheck.test.js` gætir beggja.
+  keyrir í vafra sér hvorki `process` né `Buffer`. `tests/build/typecheck.test.js` gætir beggja.
   Engin hegðun breytist; prófunin fann enga villu í keyrslu (`docs/TYPES.md`).
 
 ### Þjónninn: hvaðan beiðni kemur, skrif sem lifa straumrof, ein `esc` og ein `pct` (#180)
@@ -184,17 +195,17 @@
   spiluð aftur að nýrri Lotu dagsins); annars „sýnd“. Skrár frá því fyrir #152 hafa hann
   ekki, svo að eldri nemendur fá skrefin ekki. Lota sem hætt er í, eða lota um annað efni, kallar ekki á þau.
 - Nýju textarnir eru í `TEXT.steps` í `src/js/ui/tour.js` og í `content/REVIEW-NOTES.md` til yfirlestrar.
-- Próf: `tests/placement.test.js` (skráin, sameining milli tækja, þjónninn, textarnir) og
+- Próf: `tests/core/placement.test.js` (skráin, sameining milli tækja, þjónninn, textarnir) og
   `tools/tour-test.mjs` (öll skrefin við báðar stærðir, hætt í fyrstu lotu og lokið síðar, sleppt, og
   tvö tæki á þjóni).
 ### Afritið utan Fly hafnar ekki lengur ósviknu dulkóðuðu afriti (#207)
 - `tools/offsite-backup.mjs check` hafnaði dulkóðuðu afriti ef fyrsta bæti dulkóðaða textans var `{`, `[` eða `"`
   (eða bil á undan einhverju þeirra). Dulkóðaður texti er handahófskenndur, svo að þetta gerðist í um 1 af 80
-  afritum: vikulega afritið hefði fallið um það bil einu sinni á 80 vikum, og `tests/offsite-backup.test.js` féll af og
+  afritum: vikulega afritið hefði fallið um það bil einu sinni á 80 vikum, og `tests/tools/offsite-backup.test.js` féll af og
   til. Nú er spurt hvort fyrstu 64 bætin, eða einhver 256 bæta gluggi í gögnunum, lesist sem texti (UTF-8, íslenskir stafir meðtaldir, 95 %
   prentanlegt). Ósvikið afrit stenst það alltaf (líkurnar á öðru eru um 1e-17), en venjulegur texti er
   stöðvaður, nú líka íslenskur texti sem byrjar ekki á sviga og afrit sem er aðeins dulkóðað að hluta, sem hvort tveggja fór áður í gegn.
-- Próf: `tests/offsite-backup.test.js` (10.000 handahófsafrit, afrit sem byrja eins og JSON, og íslenskur texti).
+- Próf: `tests/tools/offsite-backup.test.js` (10.000 handahófsafrit, afrit sem byrja eins og JSON, og íslenskur texti).
 ### CI nefnir prófin sem falla (#206)
 - Þegar próf fellur í `ci.yml` eða `deploy.yml` stóð áður aðeins „Process completed with exit code 1“ í
   samantekt keyrslunnar. Nú býr `tools/ci-annotate.mjs` til eina athugasemd (annotation) fyrir hvert
@@ -203,7 +214,7 @@
 - `release.yml` gerir það sama. Vinnuflæðin biðja nú sérstaklega um TAP-úttak (`--test-reporter=tap`),
   svo að breyting á sjálfgefnum útprentunarhætti Node brjóti ekki lesturinn.
 - Sömu prófin keyra og áður, á sama tíma (`node --test --test-reporter=tap tests/*.test.js`); úttakið
-  er aðeins geymt í skrá um leið. Próf: `tests/ci-annotate.test.js`.
+  er aðeins geymt í skrá um leið. Próf: `tests/tools/ci-annotate.test.js`.
 
 ### Ritun: hlutlaus athugasemd við setningu sem yfirlesturinn náði ekki að lesa (#195)
 - Síðan #190 er „Tókst ekki að þátta setningu“ (E001) aldrei sýnt sem villa, en setning sem GreynirCorrect
@@ -219,7 +230,7 @@
   þessu tagi eru taldar sér, svo að þær ýta aldrei raunverulegri athugasemd út fyrir hámarkið (40).
 - Skýrslan `tests/fixtures/greynir-corpus.txt` merkir E001 nú `NOTE`; 7 á réttum texta og 16 Villuveiðaratriði
   sem fá enga athugasemd fá þessa. Orðalagið er í `content/REVIEW-NOTES.md`.
-- Próf: `tests/greynir-veto.test.js`, `tests/writing.test.js` (þjónn með gervistarfsmanni, og kjarninn) og
+- Próf: `tests/server/greynir-veto.test.js`, `tests/server/writing.test.js` (þjónn með gervistarfsmanni, og kjarninn) og
   `tools/browser-test.mjs`.
 
 
@@ -244,9 +255,9 @@
   `docs/CONTENT.md` um snið efnisins, `server/greynir_worker.py` nefnir `reader-greynir.mjs` sem ræsir hann,
   og `mac/Update website.command` vísar ekki lengur á skrá sem er ekki til þegar git vantar.
 - `docs/agents/domain.md` segir aðeins það sem á við þessa geymslu (`CONTEXT.md` og `docs/adr/`).
-- `tests/docs.test.js` grípur nú líka fjölda prófa skrifaðan „500+ tests“, og prófar sjálft mynstrið.
+- `tests/build/docs.test.js` grípur nú líka fjölda prófa skrifaðan „500+ tests“, og prófar sjálft mynstrið.
 - `node tools/audit/sample-tasks.mjs` (í `docs/CONTENT.md`) hrundi á skriflegu spurningunum sem netþjónninn
-  metur (þær hafa ekkert orð); nú sýnir það spurninguna. `tests/audit-tools.test.js` keyrir það.
+  metur (þær hafa ekkert orð); nú sýnir það spurninguna. `tests/tools/audit-sample-tasks.test.js` keyrir það.
 ### Ritun: einn hægur texti fellir ekki lengur yfirlestur hinna sem bíða (#172)
 - GreynirCorrect-starfsmaðurinn les einn texta í einu, en allt að fjórir textar voru sendir til hans í
   einu og tími hvers taldist frá því að hann var sendur. Fjórði textinn eyddi því tímanum sínum í að bíða
@@ -254,8 +265,8 @@
   í röðinni féllu. Nú bíða textarnir í röð í Node (`serial` í `server/reader.mjs`), starfsmaðurinn fær
   einn í einu og tími hvers texta (8 s) telst frá því að starfsmaðurinn fær hann. Sá sem rennur út á tíma
   fellur einn; hinir fá nýjan starfsmann. Mörkin eru óbreytt: fjórir textar í röð, átta sekúndur á texta.
-  Próf: `tests/writing.test.js` (gervistarfsmaður, fjórir textar í einu, einn hangir) og
-  `tests/reader.test.js`.
+  Próf: `tests/server/writing.test.js` (gervistarfsmaður, fjórir textar í einu, einn hangir) og
+  `tests/server/reader.test.js`.
 - Biðin eftir að röðin komi að texta er í mesta lagi 24 sekúndur (þrisvar sinnum tíminn á texta); eftir
   það fær nemandinn „Margir eru að láta lesa yfir núna. Reyndu aftur eftir smástund.“ Texti nemanda sem
   lokar síðunni eða missir sambandið er tekinn úr röðinni áður en að honum kemur. Á meðan beðið er
@@ -267,11 +278,11 @@
   eða meira. Á tveggja kjarna vél, sem annað var keyrt á um leið: um 4 mín. í stað 14 (öll
   prófin, um tvö þúsund, í `npm run test:all`: tæpar 7 mín., því tvær skrár eru keyrðar samtímis).
 - **`npm run test:all`** keyrir öll prófin. CI, `deploy.yml`, `release.yml` og `./scripts/build.sh` keyra
-  áfram `node --test tests/*.test.js`, þar sem engu er sleppt; `tests/quick-run.test.js` gætir þess.
+  áfram `node --test tests/*.test.js`, þar sem engu er sleppt; `tests/tools/quick-run.test.js` gætir þess.
 - `tools/test.mjs` keyrir að minnsta kosti tvær prófaskrár samtímis og nefnir eftir fljótlega keyrslu
   hvert ómerkt próf sem tók 5 s eða meira.
 - **Álagsprófið** (`tools/load-test.mjs`) beið allt að 45 s eftir kennara sem átti ekkert eftir;
-  `tests/load-test.test.js` tekur nú um 8 s í stað 32.
+  `tests/tools/load-test.test.js` tekur nú um 8 s í stað 32.
 - Réttar tölur um fjölda prófa og tíma í `CLAUDE.md` og `docs/BUILDING.md`.
 
 ### Kynningin bendir á alla flipana (#148)
@@ -310,7 +321,7 @@
   oftar fyrir í textanum var merkt fyrsta tilvik þess, ekki það sem athugasemdin átti við. Starfsmaðurinn
   breytir nú `start`/`end` í UTF-16-einingar áður en hann sendir þær (`utf16` í `server/greynir_worker.py`);
   `quote` er óbreytt, svo að `text.slice(start, end) === quote` í JavaScript. Próf:
-  `tests/greynir-offsets.test.js` (broskallar á undan, inni í og á milli athugasemda, bókstafur utan
+  `tests/server/greynir-offsets.test.js` (broskallar á undan, inni í og á milli athugasemda, bókstafur utan
   grunnsviðsins og venjulegur íslenskur texti) og ferðin í vafranum í `tools/server-test.mjs`.
 
 ### Sýnidæmi við hinar gerðir spurninga (#149)
@@ -344,7 +355,7 @@
   `tests/fixtures/greynir-corpus.txt`. Af 41 athugasemd á réttum texta stendur ein eftir (GreynirCorrect vill
   skrifa *fram hjá* fyrir *framhjá*). Villuveiðavillur sem gripnar eru á réttu orði: 64 af 134, jafnmargar og
   án síunnar; 17 sem aðeins fengu E001 fá nú enga athugasemd. Villur sem sían má aldrei fella (*Hún lesa
-  bókina*, *Við vorum út í garðinum* …) eru í safninu líka. `tests/greynir-corpus.test.js` stöðvast þegar
+  bókina*, *Við vorum út í garðinum* …) eru í safninu líka. `tests/tools/greynir-corpus.test.js` stöðvast þegar
   skýrslan breytist (aðeins þar sem reynir-correct er uppsett).
 - Starfsmaðurinn sendir `quote` með hverri staðsettri athugasemd, svo að tilvitnanaprófið í
   `server/reader.mjs` nær líka til Greynis. Hann þáttar hverja setningu í mesta lagi einu sinni og notar
@@ -437,7 +448,7 @@
   sem hefur séð eina gerð fær samt dæmið þegar önnur gerð kemur í fyrsta sinn. Skráin sameinast milli tækja
   (fyrri dagurinn gildir) og þjónninn tekur aðeins við þekktum gerðum.
 - **Nýtt próf** smíðar allar spurningagerðir á öllum þyngdum og bregst ef gerð sem þær spyrja um á ekki
-  sitt eigið dæmi. Gerðir sem enn vantar eru á lista (`KNOWN_GAPS` í `tests/examples.test.js`), sem #149 tæmir.
+  sitt eigið dæmi. Gerðir sem enn vantar eru á lista (`KNOWN_GAPS` í `tests/content/worked-examples.test.js`), sem #149 tæmir.
 
 ### Villur þjónsins sjást í `fly logs`, án persónuupplýsinga (#161)
 - **Ein JSON-lína á hverja villu:** tími, leiðarmynstur (ekki slóðin sjálf), staða, heiti villunnar,
@@ -516,7 +527,7 @@
 
 ### Það sem um spurningagerð gildir stendur á henni; þjónninn segir hvað hann getur lesið (#130)
 - **Spurningagerð sem þjónninn á engar matsreglur fyrir kemst ekki lengur á vefinn:**
-  `tests/grading-rubrics.test.js` ber saman spurningagerðirnar sem þjónninn les og einn lista
+  `tests/server/grading-rubrics.test.js` ber saman spurningagerðirnar sem þjónninn les og einn lista
   þjónsins yfir matsreglur (`server/rubrics.mjs`).
 - Ef það gerist samt segir þjónninn hvaða gerðir hann getur lesið (`GET /grader` → `kinds`). Þá fellur
   aðeins sú gerð niður sem hann getur ekki lesið. Áður lauk spurningunni sem „ekki lesin yfir“ og
@@ -563,7 +574,7 @@
   áhrifum hennar og lotunni eftir hana. `control/session.js` teiknar aðeins það sem fallið segir.
 - Sjö prófaskrár og hermirinn (`tools/sim/sim.mjs`) bjuggu til sína eigin eftirlíkingu af valinu, og
   eftirlíkingarnar höfðu fjarlægst raunverulega valið. Þær eru farnar: prófin kalla á `practise` í
-  `tests/helpers.js`, sem kallar á raunverulega fallið. Ný próf í `tests/next-question.test.js`.
+  `tests/helpers.js`, sem kallar á raunverulega fallið. Ný próf í `tests/tasks/next-question.test.js`.
 - `app.forcedNoun` er farið. Forritið hafði ekki sett það síðan atriði 19 (nafnorðið kemur aftur
   gegnum `run.reask`); vafraprófið notar nú `run.reask` til að fá nafnorð sem það þarf.
 

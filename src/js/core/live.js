@@ -19,7 +19,7 @@
    CORRECTNESS IS THE SCORE. A right answer is worth `LIVE.point`; speed adds
    a little, and so little that it can never be worth one right answer over
    the whole round (`LIVE.bonus × the largest size < LIVE.point`, held by
-   tests/live.test.js). Speed only orders pupils with the same number right.
+   tests/core/live-round.test.js). Speed only orders pupils with the same number right.
    A pupil who thinks and gets it right beats a quick one who gets it wrong,
    every time. A hinted answer is right but earns no speed bonus.
 

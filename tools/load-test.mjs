@@ -87,7 +87,7 @@ const KEEP = argv.includes("--keep");
    spent its time in are printed — where the time goes, not just how much. */
 const PROFILE = argv.includes("--profile");
 /* --states blank: empty states instead of simulated ones — quick, for the
-   smoke test (tests/load-test.test.js), not for measuring. */
+   smoke test (tests/tools/load-test.test.js), not for measuring. */
 const BLANK = opt("states", "sim") === "blank";
 
 /* ---------- small things ---------- */
@@ -405,7 +405,7 @@ async function scenario(N, states) {
         call("teacher: class", "GET", `/teacher/patterns?group=${t.group}`),
         call("teacher: class", "GET", `/teacher/classgoal?group=${t.group}`),
       ]);
-      /* Never past the end: a short run (tests/load-test.test.js) would
+      /* Never past the end: a short run (tests/tools/load-test.test.js) would
          otherwise wait up to 45 s for a teacher who has nothing left to do. */
       await sleep(Math.min(jitter(30) * 1000, Math.max(0, end - performance.now())));
     }

@@ -10,7 +10,7 @@
    tasks/next.js walks it, so the order is part of what a seed MEANS: move a
    line and every duel builds other questions from the same seed, and two
    browsers on two versions disagree. A new type goes at the END of the file.
-   tests/registry.test.js pins the order as it stands.
+   tests/tasks/registry.test.js pins the order as it stands.
 
    Every entry:
 
@@ -61,10 +61,10 @@
                reads it with, when that is another type's (`or_skyring` is
                read as `or_eigin`). Default: its own id. The server must have
                a rubric for every server-graded type's reader
-               (tests/grading-rubrics.test.js), and it says which it has, so
+               (tests/server/grading-rubrics.test.js), and it says which it has, so
                a type it cannot read stays hidden (#130).
 
-   `tags`, `bands` and `renderer` are not notes: tests/registry.test.js builds
+   `tags`, `bands` and `renderer` are not notes: tests/tasks/registry.test.js builds
    every type at every band and holds each declaration to what was built.
 
    Core may import this file. It imports nothing from tasks/.             */
@@ -508,7 +508,7 @@ const LIST = [
      content/textar/ — what a short story or subject text is mainly about,
      on a question written with the text. Three texts so far, so it does not
      follow the band yet (tasks/lesskilningur.js); when there are more than
-     four, tests/registry.test.js will ask for the bands here. */
+     four, tests/tasks/registry.test.js will ask for the bands here. */
   { id: "les_adal", skill: "lesskilningur",
     nm: "Um hvað er textinn?",
     ds: "Lestu stutta sögu eða fræðitexta og veldu aðalatriðið",

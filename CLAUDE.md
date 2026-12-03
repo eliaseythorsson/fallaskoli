@@ -41,9 +41,10 @@ rule; mark a new test that takes that long). `npm run test:all` runs all of the
 about two thousand tests (about 7 min), as CI does on every pull request: run it too
 when you change what a slow test covers — the question builders, the
 lexicon, the data, the duel or the level curve. While working,
-`node tools/test.mjs tests/x.test.js` runs one file.
+`node tools/test.mjs tests/core/x.test.js` runs one file; `tests/` is grouped by
+what a test checks (`docs/BUILDING.md` lists the folders).
 (Measured 2 December 2026 on two cores shared with other work, load 4–5. There
-`node --test tests/*.test.js` runs one file at a time and took 14 min.)
+the plain `node --test tests/*.test.js` of the time ran one file at a time and took 14 min.)
 
 The full `./scripts/build.sh` also regenerates all data with Python (Greynir/BÍN; needs
 Python 3.10+, and the grammar libraries only ship x86_64 Linux and macOS wheels).
@@ -81,18 +82,18 @@ entry says what the type is — `skill`, `nm`/`ds`, `renderer`, `tags`, `bands`,
 builder or a builder has no declaration.
 
 - New types go at the END of `core/catalogue.js`: its order is the duel order,
-  part of what a duel's seed means. `tests/registry.test.js` pins it.
+  part of what a duel's seed means. `tests/tasks/registry.test.js` pins it.
 - A builder is `build(lex, view, rng)` → `{ task, effects }` or `null`. It does
   not write to the state (it returns an effect, `tasks/effects.js`), does not
   read the clock (`view.today`) and never calls `Math.random` (it draws from
-  `rng`). `tests/purity.test.js` holds all three.
+  `rng`). `tests/tasks/purity.test.js` holds all three.
 - What a type declares — `renderer`, `tags`, `bands` — is checked against what
-  it builds by `tests/registry.test.js`. When you change a builder on purpose,
+  it builds by `tests/tasks/registry.test.js`. When you change a builder on purpose,
   the failing test names the catalogue line to update.
 - `grader: "server"` types exist only for a pupil whose administrator switched
   server grading on, on a server whose grader is up (`core/policy.js`,
   `docs/adr/0004`); they need no other code to stay hidden.
-- A new skill is an entry in `core/skills.js`; `tests/skills-checklist.test.js`
+- A new skill is an entry in `core/skills.js`; `tests/build/skills-checklist.test.js`
   then names each file still to fill in (lesson page, curriculum nodes, error
   patterns, skill-map nodes, builders file).
 - To see exactly what a change moved, type by type:
@@ -119,10 +120,10 @@ describes the format; each file's header describes its columns in Icelandic.
   you keep one that a native reader should still look at, add a note to
   `content/REVIEW-NOTES.md` with `Leita:` phrases from the item. The review page
   (`node tools/review.mjs` → `dist/review.html`) shows the note beside the item,
-  and `tests/review-page.test.js` fails if a phrase stops finding one.
+  and `tests/tools/review-page.test.js` fails if a phrase stops finding one.
 - A content PR can change the GreynirCorrect corpus report
   (`tests/fixtures/greynir-corpus.txt`): a new sentence GreynirCorrect flags shows
-  up there. `tests/greynir-corpus.test.js` runs only where reynir-correct is
+  up there. `tests/tools/greynir-corpus.test.js` runs only where reynir-correct is
   installed (not in CI), so run `node tools/greynir-corpus.mjs --check` locally
   before such a PR.
 

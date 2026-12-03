@@ -1,7 +1,7 @@
 /* LÍNO-2 nouns in the noun frames: the pure part of the authoring pass
  * (issue #21, docs/DLD-PLAN.md §2 steps 1–2). tools/lino-frames/run.mjs does
  * the reading, the writing and the calls; everything here is a function of
- * its arguments, so tests/lino-frames.test.js can hold it without a network.
+ * its arguments, so tests/tools/lino-frames.test.js can hold it without a network.
  *
  * Nothing in the build imports this directory. The build never calls a model
  * (CI rebuilds the data byte for byte); this pass writes CANDIDATES, which a

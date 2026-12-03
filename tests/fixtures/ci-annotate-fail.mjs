@@ -1,4 +1,4 @@
-/* For tests/ci-annotate.test.js: tests that fail in the ways a CI run sees,
+/* For tests/tools/ci-annotate.test.js: tests that fail in the ways a CI run sees,
    run with node --test there and its TAP output read back. */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";

@@ -371,7 +371,7 @@ export function createApp({
      something, or opens a stream that never ends) passes `{ head: false }`
      and HEAD gets 405 with `Allow: GET`. Rule: a GET handler that audits or
      writes passes `{ head: false }` or checks `req.method` itself
-     (tests/head-requests.test.js reads every route module for it). */
+     (tests/server/head-requests.test.js reads every route module for it). */
   const noHead = (req, res) => { res.writeHead(405, { Allow: "GET" }); res.end(); };
   const on = (method, pattern, fn, { head = true } = {}) => {
     routes.push({ method, pattern, fn });

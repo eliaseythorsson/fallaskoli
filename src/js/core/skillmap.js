@@ -52,7 +52,7 @@
  *
  * ---- which error patterns belong to a node ---------------------------------
  *
- * `NODE_PATTERNS`, written by hand and held by tests/skillmap.test.js to two
+ * `NODE_PATTERNS`, written by hand and held by tests/core/skillmap.test.js to two
  * rules: every pattern is on exactly one node or in `LOOSE_PATTERNS`, and a
  * pattern on a node shares a question type with it — so "needs work" on a
  * node is always something the node's own button practises. The first

@@ -26,7 +26,7 @@
  * Forritið stakk upp á pörunum (tasks/wordcard.js `proposeFar`) og þau voru
  * síðan lesin eitt og eitt. Listinn nær yfir fyrstu 330 orðin sem nemandi
  * getur fengið; orð sem er ekki hér fær kort án þessa skrefs.
- * tests/wordcard.test.js les hverja línu.
+ * tests/tasks/wordcard.test.js les hverja línu.
  */
 export const EXPLAIN_LIST = `
 einnig|ao fyrrum|ao stundum|ao

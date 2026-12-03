@@ -74,7 +74,7 @@ export const hashToken = (token) =>
 /* Readable secrets: words a child can read aloud down the phone to a parent.
 
    A generated password is five words out of these 64 and a four-digit number:
-   5 × 6 bits + log2(9000) ≈ 43 bits (PASSWORD_BITS; tests/accounts.test.js
+   5 × 6 bits + log2(9000) ≈ 43 bits (PASSWORD_BITS; tests/server/accounts.test.js
    holds it at 40 or more). That is enough even for somebody who has a copy of
    `users.json` and tries scrypt hashes offline, not only for the login form,
    whose throttle below lets a handful of guesses through per quarter of an

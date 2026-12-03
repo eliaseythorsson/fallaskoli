@@ -35,7 +35,7 @@ import { privacyConfig } from "../server/privacy.mjs";
 
 export const OFFSITE = {
   prefix: "afrit/",
-  everyDays: 7,      // the workflow's schedule: once a week (tests/offsite-backup.test.js holds the cron to it)
+  everyDays: 7,      // the workflow's schedule: once a week (tests/tools/offsite-backup.test.js holds the cron to it)
   slackDays: 1,      // a run that starts late, or is retried the next day
 };
 

@@ -137,7 +137,7 @@ src/js/core/classgoal.js  the class goal (item 59): a weekly target the
 src/js/core/examples.js  the worked example on the first card of a type a
                       pupil has not met (item 41; the texts are in
                       src/js/content/examples.js, every form checked against BÍN
-                      by tests/examples.test.js), and `S.seenTypes`
+                      by tests/content/worked-examples.test.js), and `S.seenTypes`
 src/js/core/placement.js  the guided first run's rules (item 84): the
                       placement round — 12–15 questions, one skill after
                       another, one level that goes up after a right answer
@@ -200,7 +200,7 @@ src/js/core/slices.js the saved state as one list of slices, each with its
                       the pupil's own text (`ownText`); blankState, migrate,
                       mergeStates and cleanState walk it. The top of the file
                       explains the trap it guards against and how to add a
-                      slice; tests/slices.test.js is the safety net. Each
+                      slice; tests/core/slices.test.js is the safety net. Each
                       slice is described in the module that owns it; the
                       rules most share are slicerules.js, and the ones
                       state.js used to own are days.js, settings.js,
@@ -308,7 +308,7 @@ tools/                build, manifest, coverage, pack, ÍNO converter, tests in
                       page), lino-frames/ (the LÍNO-2 authoring passes, outside
                       the build) and audit/ (scripts that print what the app
                       generates so a person can read it, docs/CONTENT.md)
-tests/                node --test tests/*.test.js
+tests/                node --test "tests/**/*.test.js"
 docs/                 HOSTING.md (Fly.io), PRIVACY.md (GDPR: the record, consent,
                       requests, a breach), SERVER.md (your own machine), API.md,
                       DEFINITIONS.md, LESEFNI.md, CURRICULUM.md (the app against the

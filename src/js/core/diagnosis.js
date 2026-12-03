@@ -286,7 +286,7 @@ export const patternById = (id) => BY_ID.get(id) || null;
 /* ---------- the hand-written error hunt ------------------------------------
  *
  * Every item of the Villuveiðar bank (pipeline/exercises.py HUNT) names the patterns
- * it is filed under; these are all of them (tests/hunt-bank.test.js holds the
+ * it is filed under; these are all of them (tests/content/hunt-bank.test.js holds the
  * list to the bank). An item is ONE chance to make ONE known slip, so it must
  * count for its own patterns and no others — *læknirar* is a chance for
  * "Röng ending", not for every pattern that reads the tag "form" (accents,

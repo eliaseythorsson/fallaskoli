@@ -41,7 +41,7 @@ export const MAX_STATE_BYTES = 2 * 1024 * 1024;
  * The size of a state is worked out once per revision, so asking often costs
  * nothing.
  * Takes the store, not the states: reading progress is counted per place in
- * server/ (tests/owntext.test.js), and this is one more place, kept here.
+ * server/ (tests/server/own-text-privacy.test.js), and this is one more place, kept here.
  * @param {{ allStates: () => Promise<{id:string, rev:number, state:object}[]> }} store
  * @returns {() => Promise<{ largestBytes: number, maxBytes: number, share: number }>}
  */

@@ -24,7 +24,7 @@
    To add a type: one entry at the END of core/catalogue.js, and its builder
    in tasks/<skill>.js under `BUILDERS`. A renderer in ui/ only if no existing
    one draws its shape. A new skill: an entry in core/skills.js, a file here
-   imported below, and the per-skill content tests/skills-checklist.test.js
+   imported below, and the per-skill content tests/build/skills-checklist.test.js
    asks for. */
 
 import { SKILL_IDS } from "../core/skills.js";

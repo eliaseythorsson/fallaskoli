@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* What the generated questions SAY, as text a person can read — and a test
-   can search (tests/semantic.test.js).
+   can search (tests/content/semantic.test.js).
 
      node tools/semantic-sample.mjs [N=300] [seed=1]
 

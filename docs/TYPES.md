@@ -44,14 +44,14 @@ server project). Neither is in the built file or in the server image.
   /** @param {State} S @param {import("../types").When} now */
   ```
 
-- **`tests/typecheck.test.js`** fails if a listed module loses its
+- **`tests/build/typecheck.test.js`** fails if a listed module loses its
   `// @ts-check`, if a module item 74 first put under the check (its
   `REQUIRED` list) leaves the list, if a
   module carries the pragma without being listed, if a checked module uses
   `@ts-nocheck` or `@ts-ignore`, if a type tag sits in a plain `/* */`
   comment (where tsc ignores it), if any code imports `types` at run time,
   or if this page stops naming a checked module.
-- **`tests/packaging.test.js`** follows the server's imports to check the
+- **`tests/build/packaging.test.js`** follows the server's imports to check the
   Dockerfile. It skips `/** */` blocks, so `import("../types")` in a type
   comment is not taken for a file the image needs.
 
@@ -187,7 +187,7 @@ against; in short:
 2. Add it to `SLICES` in `core/slices.js`, and its shape to `State` in
    `types.d.ts`.
 3. Give it realistic data in `tests/fixtures/full-progress.js`.
-   `tests/slices.test.js` fails until you do, and fails if migrate, merge or
+   `tests/core/slices.test.js` fails until you do, and fails if migrate, merge or
    the server's check would lose it.
 
 `blankState`, `migrate`, `mergeStates` and `cleanState` need no change: they

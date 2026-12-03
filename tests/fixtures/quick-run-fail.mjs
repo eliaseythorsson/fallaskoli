@@ -1,4 +1,4 @@
-/* For tests/quick-run.test.js: a test that fails, so the runner must too. */
+/* For tests/tools/quick-run.test.js: a test that fails, so the runner must too. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 

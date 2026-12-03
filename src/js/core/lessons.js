@@ -237,7 +237,7 @@ export function brokenTables(lex) {
  * Pages that teach and have nothing to practise, by decision rather than by
  * accident. Apart from Námsorð's, every page is the `lesson` of at least
  * one curriculum node with question types. A page added without a node fails
- * tests/lessons-practice.test.js until it gets one or is listed here.
+ * tests/core/lesson-practice.test.js until it gets one or is listed here.
  */
 export const READING_ONLY = new Set([
   /* #19: Námsorð has no question type yet. The first of #11, #14 and #15

@@ -281,7 +281,7 @@ export function ordMeaning(lex, view, rng) {
      ni     -inn → -ni: the quality            forvitinn – forvitni */
 let FORM_CACHE = null;
 /** The pairs each kind asks about, { neg, agent, ing, lega, ni } (also read
-    by tests/examples.test.js: an example must not be one of them). */
+    by tests/content/worked-examples.test.js: an example must not be one of them). */
 export function formationPairs(lex) {
   if (FORM_CACHE && FORM_CACHE.lex === lex) return FORM_CACHE;
   const neg = [], agent = [], ing = [], lega = [], ni = [];

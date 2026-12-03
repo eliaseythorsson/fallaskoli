@@ -1374,7 +1374,7 @@ export const LESSONS = [
   },
   /* ------------------------------------------------ (issue #35, Frásögn) */
   /* The example story is not one of content/textar/: the pupil is asked
-     about those (tests/frasogn.test.js). */
+     about those (tests/tasks/frasogn-story-order.test.js). */
   {
     id: "frasogn",
     skill: "frasogn",

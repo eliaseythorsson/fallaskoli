@@ -11,7 +11,7 @@ Two rules hold throughout:
   sent with `credentials: "include"` and carries no `Authorization` header.
 * **Nothing a child wrote ever leaves its own state.** The leaderboard, the
   roster and the badge statistics carry sortable numbers and identifiers only.
-  `tests/guarded.test.js` pins that with an allowlist, so adding a field to the
+  `tests/core/guard-clock-leaderboard.test.js` pins that with an allowlist, so adding a field to the
   scorecard fails a test until somebody decides it belongs there. Two
   exceptions, both the sender's own act or opt-in: an error report (🚩), and —
   only in a group whose teacher has switched it on — an anonymous wrong word
@@ -490,7 +490,7 @@ A finding is what the reader's plug says, after the quote check of
 `start`/`end`): for a rubric `{ point, met, quote?, note? }`. **Only
 `findings` is sent back** — never a verdict or XP: `judge` in the browser
 decides (docs/adr/0002). The text is forgotten: no file, no log (docs/adr/0003;
-`tests/grading-server.test.js`). The browser tries each text twice before the
+`tests/server/grader-routes.test.js`). The browser tries each text twice before the
 question ends "not judged" (`src/js/control/serverask.js`).
 
 ## The class goal (v6.14)
@@ -621,7 +621,7 @@ at the end: nobody is shown at the bottom of a list on the wall.
 all of it at once, nothing at the end of the clock — so that the whole bonus of
 the longest round (15 × 6 = 90) is worth less than one right answer: a pupil
 who thinks and gets it right always beats one who is quick and wrong, and speed
-only orders pupils with the same number right (held by `tests/live.test.js`).
+only orders pupils with the same number right (held by `tests/core/live-round.test.js`).
 A hinted answer is right but earns no bonus. The standings are points, then
 right answers, then the name; equal points share a place.
 
@@ -954,7 +954,7 @@ for a look: `/auth/google` (mints a sign-in state), `/auth/google/callback`
 `GET /account/export` and `GET /admin/classifier/samples.json` (they build a whole
 file). `HEAD /calibration` answers as `GET` does but does not start the
 weekly calibration run. A `GET` route that audits or writes must opt out
-this way or check the method itself; `tests/head-requests.test.js` reads
+this way or check the method itself; `tests/server/head-requests.test.js` reads
 every route module for it.
 
 ## Health

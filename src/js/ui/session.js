@@ -113,7 +113,7 @@ export function assignmentState(a) {
 }
 
 /**
- * The cards, as HTML (pure, so tests/assignment.test.js can read it).
+ * The cards, as HTML (pure, so tests/core/assignment.test.js can read it).
  * `usable(a)` says whether the material can be asked; `now` is the clock.
  */
 export function assignmentsHTML(list, { usable = () => true, now = Date.now() } = {}) {

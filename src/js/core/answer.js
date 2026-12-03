@@ -257,7 +257,7 @@ const PARSE_ROWS = [
     opts: () => [{ v: "sterk", label: "sterk beyging" }, { v: "veik", label: "veik beyging" }] },
   { key: "mynd", label: "Mynd", term: "mynd", opts: () => ["germynd", "miðmynd"] },
   /* Every mood `readMark` can report, from the marks table itself — so a mood
-     in the data cannot be missing from the buttons (`tests/tasks.test.js`
+     in the data cannot be missing from the buttons (`tests/tasks/intact-tasks.test.js`
      checks that every askable row's answer is among its own options). */
   { key: "háttur", label: "Háttur", term: "hattur", opts: () => MOODS },
   { key: "tíð", label: "Tíð", term: "tid", opts: () => ["nútíð", "þátíð"] },
@@ -1453,7 +1453,7 @@ const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function hideAnswer(text, task, mask = "…") {
   if (!text) return text;
   let out = String(text);
-  /* No lookbehind (Safari below 16.4 throws on it, tests/browsers.test.js):
+  /* No lookbehind (Safari below 16.4 throws on it, tests/build/browsers.test.js):
      the character before the word is matched and put back. */
   for (const a of answersOf(task)) {
     const re = new RegExp(`(^|[^\\p{L}\\p{N}])${reEscape(a)}(?![\\p{L}\\p{N}])`, "giu");
