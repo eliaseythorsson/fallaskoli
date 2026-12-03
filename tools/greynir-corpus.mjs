@@ -15,7 +15,9 @@
  *   - for each Villuveiðar item with the error, whether a remark falls on the
  *     wrong word, before the veto and after it;
  *   - the same for MUST_FLAG below: errors a veto rule once dropped by
- *     mistake, which must stay flagged at the word.
+ *     mistake, which must stay flagged at the word;
+ *   - which "could not parse" remarks reach the pupil as the neutral note
+ *     instead (#195), and how many Villuveiðar items with no remark get it.
  * A bump of reynir-correct (requirements/writing.txt), a new rule in the
  * veto, or a new sentence GreynirCorrect stumbles on all show up as a change
  * in that file, to be read like the build's parse-diff.
@@ -29,7 +31,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { greynirPlug } from "../server/reader-greynir.mjs";
 import { checkQuotes } from "../server/reader.mjs";
-import { vetoReason } from "../server/greynir-veto.mjs";
+import { vetoReason, veto, UNREAD } from "../server/greynir-veto.mjs";
 import { TOPICS, WRITING } from "../src/js/core/writing.js";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -113,10 +115,13 @@ export async function readAll(items, { plug = greynirPlug({ veto: false, startMs
 const onWord = (f, [a, b]) => f.code !== "E001" && Number.isInteger(f.start) && f.start < b && f.end > a;
 const where = (fs_, span) => (fs_.some((f) => onWord(f, span)) ? "at the word" : fs_.length ? "elsewhere" : "missed");
 
+/** Is this remark passed on as the neutral "could not read" note (#195)? */
+const asNote = (f) => veto([f])[0]?.kind === UNREAD;
+
 function line(f, why) {
   const q = typeof f.quote === "string" ? `«${f.quote}»` : "(whole sentence)";
   const s = typeof f.suggest === "string" && f.suggest ? ` → ${f.suggest}` : "";
-  return `    ${f.code} ${q}${s}  ${why ? "dropped: " + why : "SHOWN"}`;
+  return `    ${f.code} ${q}${s}  ${!why ? "SHOWN" : asNote(f) ? `NOTE (not a remark: ${why})` : "dropped: " + why}`;
 }
 
 /** The report, as text. Deterministic for one set of versions and content. */
@@ -126,13 +131,13 @@ export function report({ versions, read }) {
   const must = read.filter((x) => x.src === "must-flag");
   const byCode = new Map();
   const body = [];
-  let raw = 0, shown = 0;
+  let raw = 0, shown = 0, notes = 0;
   for (const x of right) {
     if (!x.findings.length) continue;
     body.push(`${x.src} | ${x.text}`);
     for (const f of x.findings) {
       const why = vetoReason(f);
-      raw += 1; if (!why) shown += 1;
+      raw += 1; if (!why) shown += 1; else if (asNote(f)) notes += 1;
       const c = byCode.get(f.code) || { raw: 0, shown: 0 };
       c.raw += 1; if (!why) c.shown += 1;
       byCode.set(f.code, c);
@@ -141,8 +146,10 @@ export function report({ versions, read }) {
   }
   const tally = { before: {}, after: {} };
   const hunt = [];
+  let silentNoted = 0;
   for (const x of wrong) {
     const kept = x.findings.filter((f) => !vetoReason(f));
+    if (!kept.length && x.findings.some(asNote)) silentNoted += 1;
     const b = where(x.findings, x.span), a = where(kept, x.span);
     tally.before[b] = (tally.before[b] || 0) + 1;
     tally.after[a] = (tally.after[a] || 0) + 1;
@@ -166,6 +173,7 @@ export function report({ versions, read }) {
     `Villuveiðar with the error in (${wrong.length}): remark at the wrong word ${n(tally.before, "at the word")} → ${n(tally.after, "at the word")}, ` +
       `only elsewhere ${n(tally.before, "elsewhere")} → ${n(tally.after, "elsewhere")}, ` +
       `none ${n(tally.before, "missed")} → ${n(tally.after, "missed")}`,
+    `the neutral "could not read" note (#195): ${notes} on correct text; on ${silentNoted} Villuveiðar items with the error in and no remark`,
     "",
     "## Remarks on correct text",
     ...body,

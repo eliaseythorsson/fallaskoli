@@ -4,7 +4,9 @@
    never answered and holds the worker for 10 s, as a runaway parse does (the
    timeout); "BÍDDU" is answered after 200 ms of work (#172); "HRUNDU" kills
    the worker (a crash). "hestana" gets the remark the real worker makes on
-   *Ég sá hestana*, facts and all, which the veto drops (#134). Run with node,
+   *Ég sá hestana*, facts and all, which the veto drops (#134); "Þeir hjálpuðu
+   hvor öðrum." gets the "could not parse" the veto passes on as a neutral
+   note (#195). Run with node,
    as FALLASKOLI_WRITING_PYTHON=node. */
 import readline from "node:readline";
 
@@ -29,6 +31,12 @@ rl.on("line", (line) => {
   if (h >= 0) annotations.push({ start: h, end: h + 7, quote: "hestana", code: "N4NN-END",
     msg: "Stafsetningarvilla: 'hestana' -> 'hestanna'", detail: null, suggest: "hestanna",
     facts: { word: "hestana", forms: ["hestur|ÞFFTgr"], suggest: ["hestur"], known: true, parsed: "hestur", ngram: [0, 0] } });
+  /* GreynirCorrect's "could not parse" over the sentence (#195), as the
+     real worker sends it for *hvor öðrum*. */
+  const hv = text.indexOf("Þeir hjálpuðu hvor öðrum.");
+  if (hv >= 0) annotations.push({ start: hv, end: hv + 25, quote: "Þeir hjálpuðu hvor öðrum.", code: "E001",
+    msg: "Ekki tókst að þátta setningu; mögulega felst villa í henni", detail: "Þáttun brást í kringum 4. tóka",
+    suggest: null, facts: null });
   annotations.push({ start: 9999, end: 10000, code: "X", msg: "utan textans" });
   process.stdout.write(JSON.stringify({ id: req.id, sentences: text.split(". ").length, annotations }) + "\n");
 });

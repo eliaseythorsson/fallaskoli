@@ -106,11 +106,15 @@ export function countSentences(text) {
 
 /* ---------- the annotations ------------------------------------------------------------ */
 
-/* GreynirCorrect's "could not parse" remark says *þátta*, a word a teenager
-   does not know; this says the same plainly. */
-const PLAIN = {
-  E001: "Yfirlesturinn skildi ekki þessa setningu. Lestu hana aftur: vantar kannski orð?",
-};
+/* A sentence GreynirCorrect could not read (its E001, "could not parse") is
+   not an error: it falls on correct sentences too (*hvor öðrum*). Yet
+   silence would read as "correct", so it is shown as a neutral note of its
+   own (#195), in these words: no fix offered, not counted. */
+export const UNREAD = "unread";
+export const UNREAD_MSG = "Yfirlesturinn gat ekki lesið þessa setningu til fulls. Það þýðir ekki að hún sé röng, en lestu hana sjálf(ur) yfir.";
+
+/** Is this the note on a sentence the checker could not read? */
+export const isUnread = (a) => !!a && a.kind === UNREAD;
 
 const str = (x, max) => (typeof x === "string" ? x.slice(0, max) : "");
 
@@ -119,8 +123,14 @@ const str = (x, max) => (typeof x === "string" ? x.slice(0, max) : "");
  * (or none, when a remark could not be placed), short strings, at most
  * `WRITING.maxNotes`, in the order they appear. Anything else is dropped.
  *
- *   { start, end, code, msg, detail, suggest }   start/end: [start, end) in
- *                                                 the text, or null
+ *   { start, end, code, msg, detail, suggest }   a remark; start/end:
+ *                                                 [start, end) in the text, or null
+ *   { start, end, code, kind: "unread", msg: UNREAD_MSG, detail: null, suggest: null }
+ *                                                 a sentence the checker could
+ *                                                 not read (#195): always placed,
+ *                                                 dropped where it points at nothing
+ * An E001 without `kind` (a server from before #190 sent it as a remark) is
+ * taken as the note too.
  */
 export function cleanAnnotations(list, text) {
   const len = typeof text === "string" ? text.length : 0;
@@ -132,9 +142,14 @@ export function cleanAnnotations(list, text) {
     let end = Number.isInteger(a.end) ? a.end : null;
     if (start === null || end === null || start < 0 || end > len || end <= start) { start = null; end = null; }
     const code = str(a.code, 40);
-    const msg = PLAIN[code] || str(a.msg, 300);
-    if (!msg) continue;
-    out.push({ start, end, code, msg, detail: str(a.detail, 400) || null, suggest: str(a.suggest, 120) || null });
+    if (a.kind === UNREAD || code === "E001") {
+      if (start === null) continue;
+      out.push({ start, end, code: code || "E001", kind: UNREAD, msg: UNREAD_MSG, detail: null, suggest: null });
+    } else {
+      const msg = str(a.msg, 300);
+      if (!msg) continue;
+      out.push({ start, end, code, msg, detail: str(a.detail, 400) || null, suggest: str(a.suggest, 120) || null });
+    }
     if (out.length >= WRITING.maxNotes) break;
   }
   return out.sort((x, y) => (x.start ?? 1e9) - (y.start ?? 1e9));

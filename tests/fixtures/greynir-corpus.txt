@@ -17,6 +17,7 @@ remarks on correct text: 41 from GreynirCorrect, 1 shown after the veto
     S005: 1 → 0
     W001/w: 1 → 0
 Villuveiðar with the error in (134): remark at the wrong word 64 → 64, only elsewhere 19 → 2, none 51 → 68
+the neutral "could not read" note (#195): 7 on correct text; on 16 Villuveiðar items with the error in and no remark
 
 ## Remarks on correct text
 bank | Ég sá hestana í gær.
@@ -86,21 +87,21 @@ bank | Taskan var þung svo að ég gat varla borið hana.
 hunt | Mamma vill að ég taki til í herberginu.
     BEYGVILLA «vill» → vil  dropped: same-word
 hunt | Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.
-    E001 «Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.»  dropped: no-parse
+    E001 «Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.»  NOTE (not a remark: no-parse)
 hunt | Anna og Sigga sakna hvor annarrar.
-    E001 «Anna og Sigga sakna hvor annarrar.»  dropped: no-parse
+    E001 «Anna og Sigga sakna hvor annarrar.»  NOTE (not a remark: no-parse)
 hunt | Vinirnir tveir treysta hvor öðrum.
-    E001 «Vinirnir tveir treysta hvor öðrum.»  dropped: no-parse
+    E001 «Vinirnir tveir treysta hvor öðrum.»  NOTE (not a remark: no-parse)
 hunt | Viltu rétta mér höndina?
-    E001 «Viltu rétta mér höndina?»  dropped: no-parse
+    E001 «Viltu rétta mér höndina?»  NOTE (not a remark: no-parse)
 hunt | Ekki gera grín að litla bróður þínum.
     P_NT_ÍTölu «gera» → gerir  dropped: infinitive
 hunt | Að sjálfsögðu máttu koma með.
-    E001 «Að sjálfsögðu máttu koma með.»  dropped: no-parse
+    E001 «Að sjálfsögðu máttu koma með.»  NOTE (not a remark: no-parse)
 hunt | Fyrst þú ert búinn að læra máttu fara út.
-    E001 «Fyrst þú ert búinn að læra máttu fara út.»  dropped: no-parse
+    E001 «Fyrst þú ert búinn að læra máttu fara út.»  NOTE (not a remark: no-parse)
 hunt | Viltu sýna mér myndirnar?
-    E001 «Viltu sýna mér myndirnar?»  dropped: no-parse
+    E001 «Viltu sýna mér myndirnar?»  NOTE (not a remark: no-parse)
 
 ## Villuveiðar with the error in (before → after the veto)
 at the word | Mér langar í nýjan síma.
@@ -116,9 +117,9 @@ at the word | Þér vantar bara meiri æfingu.
 at the word | Mér dreymdi skrýtinn draum í nótt.
     P_WRONG_CASE_þgf_þf «Mér» → Mig  SHOWN
 elsewhere → missed | Mér minnir að prófið sé á föstudaginn.
-    E001 «Mér minnir að prófið sé á föstudaginn.»  dropped: no-parse
+    E001 «Mér minnir að prófið sé á föstudaginn.»  NOTE (not a remark: no-parse)
 elsewhere → missed | Mér grunar að hann hafi gleymt þessu.
-    E001 «Mér grunar að hann hafi gleymt þessu.»  dropped: no-parse
+    E001 «Mér grunar að hann hafi gleymt þessu.»  NOTE (not a remark: no-parse)
 at the word | Mér klæjar í nefið.
     P_WRONG_CASE_þgf_þf «Mér» → Mig  SHOWN
 at the word | Strákunum langar að spila fótbolta í frímínútunum.
@@ -136,7 +137,7 @@ at the word | Mér hlakkar til sumarsins.
 at the word | Mig hlakkar svo til að fara í ferðalagið.
     P_WRONG_CASE_þf_nf «Mig» → Ég  SHOWN
 elsewhere → missed | Mér syfjar alltaf eftir matinn.
-    E001 «Mér syfjar alltaf eftir matinn.»  dropped: no-parse
+    E001 «Mér syfjar alltaf eftir matinn.»  NOTE (not a remark: no-parse)
 at the word | Henni dreymdi að hún gæti flogið.
     P_WRONG_CASE_þgf_þf «Henni» → Hana  SHOWN
 at the word | Ég vill fá að vita svarið.
@@ -164,9 +165,9 @@ at the word | Hún gerði þetta allt án hjálp.
 at the word | Hún fór til læknirs í morgun.
     S002 «læknirs» → læknis  SHOWN
 elsewhere → missed | Ég sakna þig mjög mikið.
-    E001 «Ég sakna þig mjög mikið.»  dropped: no-parse
+    E001 «Ég sakna þig mjög mikið.»  NOTE (not a remark: no-parse)
 elsewhere → missed | Hún saknar hann á hverjum degi.
-    E001 «Hún saknar hann á hverjum degi.»  dropped: no-parse
+    E001 «Hún saknar hann á hverjum degi.»  NOTE (not a remark: no-parse)
 at the word | Ég kem á morgun ef ég hafi tíma.
     P_MOOD_COND «hafi» → hef  SHOWN
 at the word | Við förum í fjallgöngu ef veðrið sé gott.
@@ -190,7 +191,7 @@ missed | Tvíburarnir töluðu við hvorn annan allt kvöldið.
 missed | Systurnar tvær horfðu á hvora aðra og hlógu.
 missed | Hver ykkar tveggja á þessa úlpu?
 elsewhere → missed | Hvorugt strákanna mundi eftir lyklunum.
-    E001 «Hvorugt strákanna mundi eftir lyklunum.»  dropped: no-parse
+    E001 «Hvorugt strákanna mundi eftir lyklunum.»  NOTE (not a remark: no-parse)
 at the word | Hvorugur þeirra vildu byrja.
     P_NT_ÍTölu «vildu» → vildi  SHOWN
 at the word | Hvorugt liðið skoruðu í fyrri hálfleik.
@@ -199,7 +200,7 @@ missed | Í gær var strítt henni í skólanum.
 missed | Um kvöldið var boðið mér í mat hjá ömmu.
 missed | Svo var sagt okkur að bíða fyrir utan.
 elsewhere → missed | Eftir leikinn var hrósað honum fyrir markið.
-    E001 «Eftir leikinn var hrósað honum fyrir markið.»  dropped: no-parse
+    E001 «Eftir leikinn var hrósað honum fyrir markið.»  NOTE (not a remark: no-parse)
 missed | Í morgun var skammað hana fyrir að koma of seint.
 missed | Ég keypti tvær buxur á útsölunni.
 missed | Á ganginum eru þrjár dyr.
@@ -217,16 +218,16 @@ at the word | Við gengum inn í hellirinn með vasaljós.
 at the word | Það eru margir hellirar á Íslandi.
     URE «hellirar» → hellar  SHOWN
 at the word | Fæturnar á mér eru ískaldir.
-    E001 «Fæturnar á mér eru ískaldir.»  dropped: no-parse
+    E001 «Fæturnar á mér eru ískaldir.»  NOTE (not a remark: no-parse)
     KVK4KK «Fæturnar» → Fæturna  SHOWN
 at the word | Ég þvoði mér um fæturnar eftir leikinn.
     KVK4KK «fæturnar» → fæturna  SHOWN
 at the word | Fingurnar voru alveg frosnir eftir snjókastið.
-    E001 «Fingurnar voru alveg frosnir eftir snjókastið.»  dropped: no-parse
+    E001 «Fingurnar voru alveg frosnir eftir snjókastið.»  NOTE (not a remark: no-parse)
     S002 «Fingurnar» → Fingurna  SHOWN
     W001/w «snjókastið» → snjókasti  dropped: same-word
 at the word | Veturnar á Íslandi eru langir og dimmir.
-    E001 «Veturnar á Íslandi eru langir og dimmir.»  dropped: no-parse
+    E001 «Veturnar á Íslandi eru langir og dimmir.»  NOTE (not a remark: no-parse)
     BEYGVILLA «Veturnar» → Veturna  SHOWN
 at the word | Kúin stóð úti á túni.
     BEYGVILLA «Kúin» → Kýrin  SHOWN
@@ -236,12 +237,12 @@ at the word | Talvan mín er orðin mjög hæg.
 at the word | Það er ný talva í stofunni okkar.
     W001/w «talva» → tala  SHOWN
 at the word | Viltu rétta mér hendina?
-    E001 «Viltu rétta mér hendina?»  dropped: no-parse
+    E001 «Viltu rétta mér hendina?»  NOTE (not a remark: no-parse)
     U001 «hendina»  SHOWN
 at the word | Hendin á mér er bólgin.
     S004 «Hendin» → Hendi  SHOWN
 elsewhere → missed | Hann dróg sleðann upp brekkuna.
-    E001 «Hann dróg sleðann upp brekkuna.»  dropped: no-parse
+    E001 «Hann dróg sleðann upp brekkuna.»  NOTE (not a remark: no-parse)
 at the word | Hún hlóg að brandaranum.
     S004 «hlóg» → hló  SHOWN
 missed | Þjálfarinn réði því hverjir fengu að byrja.
@@ -277,21 +278,21 @@ at the word | Þetta er af mörgu leyti góð hugmynd.
     P_afað «af mörgu leyti» → að mörgu leyti  SHOWN
 missed | Margir urðu vitni af atvikinu.
 elsewhere → missed | Af sjálfsögðu máttu koma með.
-    E001 «Af sjálfsögðu máttu koma með.»  dropped: no-parse
+    E001 «Af sjálfsögðu máttu koma með.»  NOTE (not a remark: no-parse)
 at the word | Ég dáist af henni fyrir þetta.
     P_WRONG_PREP_AF «af» → að  SHOWN
 missed | Ég veit ekki ef hún kemur í kvöld.
 missed | Spyrðu kennarann ef við megum fara út.
 missed | Hann er stærri enn ég.
 elsewhere → missed | Ertu en að bíða eftir strætó?
-    E001 «Ertu en að bíða eftir strætó?»  dropped: no-parse
+    E001 «Ertu en að bíða eftir strætó?»  NOTE (not a remark: no-parse)
 elsewhere → missed | Víst þú ert búinn að læra máttu fara út.
-    E001 «Víst þú ert búinn að læra máttu fara út.»  dropped: no-parse
+    E001 «Víst þú ert búinn að læra máttu fara út.»  NOTE (not a remark: no-parse)
 missed | Við skulum fara heim víst það er farið að rigna.
 elsewhere → missed | Ég á hvorki hund eða kött.
-    E001 «Ég á hvorki hund eða kött.»  dropped: no-parse
+    E001 «Ég á hvorki hund eða kött.»  NOTE (not a remark: no-parse)
 elsewhere → missed | Hún borðar hvorki fisk eða kjöt.
-    E001 «Hún borðar hvorki fisk eða kjöt.»  dropped: no-parse
+    E001 «Hún borðar hvorki fisk eða kjöt.»  NOTE (not a remark: no-parse)
 at the word | Þetta er strákurinn sem að ég sagði þér frá.
     P_NT_Að/w «að»  SHOWN
 at the word | Láttu mig vita þegar að þú ert komin heim.
@@ -300,7 +301,7 @@ missed | Ég tíndi símanum mínum í gær.
 at the word | Mamma leifði mér að vaka lengur.
     W001/w «leifði» → leyfði  SHOWN
 elsewhere → missed | Viltu sína mér myndirnar?
-    E001 «Viltu sína mér myndirnar?»  dropped: no-parse
+    E001 «Viltu sína mér myndirnar?»  NOTE (not a remark: no-parse)
 at the word | Ég á þrjú systkyni.
     S004 «systkyni» → systkini  SHOWN
 at the word | Leikurinn birjar klukkan átta.
@@ -313,7 +314,7 @@ missed | Bróðir minn er dálítið feimin.
 missed | Hún er kominn heim úr skólanum.
 missed | Morguninn var kaldur og bjartur.
 elsewhere → missed | Enginn stelpa í bekknum æfir handbolta.
-    E001 «Enginn stelpa í bekknum æfir handbolta.»  dropped: no-parse
+    E001 «Enginn stelpa í bekknum æfir handbolta.»  NOTE (not a remark: no-parse)
 missed | Jón og Anna eru bæði mjög þreyttir eftir ferðina.
 missed | Strákurinn og stelpan voru glaðir að sjá okkur.
 missed | Ég heyrði eitthvað hljóð úti í garði.
@@ -323,7 +324,7 @@ at the word | Það komu eitthverjir krakkar í heimsókn.
     S001 «eitthverjir» → einhverjir  SHOWN
 missed | Ég þori það ekki.
 elsewhere → missed | Ég nenni það ekki núna.
-    E001 «Ég nenni það ekki núna.»  dropped: no-parse
+    E001 «Ég nenni það ekki núna.»  NOTE (not a remark: no-parse)
 missed | Ég hef ekkert spáð í því.
 elsewhere | Afhverju komstu ekki í gær?
     C002 (whole sentence) → Af hverju  SHOWN

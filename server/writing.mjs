@@ -50,7 +50,7 @@
  * whole feature off on this server (docs/SERVER.md). */
 
 import crypto from "node:crypto";
-import { WRITING, cleanText, cleanAnnotations, topicFor } from "../src/js/core/writing.js";
+import { WRITING, cleanText, cleanAnnotations, isUnread, topicFor } from "../src/js/core/writing.js";
 import { weekKey } from "../src/js/core/social.js";
 import { createReader, fault } from "./reader.mjs";
 import { greynirPlug } from "./reader-greynir.mjs";
@@ -191,7 +191,8 @@ export function createWriting({ store, groupOf, groupsNow, audit, env = process.
         const week = weekKey(new Date());
         await store.updateWriting((cur) => pruneKept([...(cur || []), {
           id: crypto.randomBytes(9).toString("base64url"), user: u.id, group, week,
-          topic: topicFor(week), text, n: annotations.length, at: new Date().toISOString(),
+          /* The remarks: a sentence the checker could not read is no error (#195). */
+          topic: topicFor(week), text, n: annotations.filter((a) => !isUnread(a)).length, at: new Date().toISOString(),
         }]));
         kept = true;
       }

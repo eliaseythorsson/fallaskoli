@@ -29,8 +29,8 @@ import { cleanState } from "../server/guard.mjs";
 import { blankState } from "../src/js/core/state.js";
 import { weekKey } from "../src/js/core/social.js";
 import { WRITING, TOPICS, topicFor, promptFor, cleanText, countSentences, cleanAnnotations,
-  followEdit, nextOpen, writingDone, markWritingDone } from "../src/js/core/writing.js";
-import { modeHTML, markedHTML, noteHTML, notesDoneHTML, writingOfferHTML, teacherWritingHTML, SELF_ONLY }
+  followEdit, nextOpen, writingDone, markWritingDone, UNREAD_MSG, isUnread } from "../src/js/core/writing.js";
+import { modeHTML, markedHTML, noteHTML, notesDoneHTML, unreadHTML, writingOfferHTML, teacherWritingHTML, SELF_ONLY }
   from "../src/js/ui/writing.js";
 import { slow } from "./slow.js";
 
@@ -64,19 +64,40 @@ test("a text is tidied, not cut; sentences are counted without lookbehind", () =
   assert.ok(!/\(\?<[=!]/.test(countSentences.toString()), "Safari before 16.4 throws on lookbehind");
 });
 
-test("annotations: offsets inside the text or none, plain words for 'could not parse', in order", () => {
+test("annotations: offsets inside the text or none, in order; 'could not read' is a note, not a remark (#195)", () => {
   const t = "Ég fór í skólan.";
   const out = cleanAnnotations([
     { start: 9, end: 15, code: "N4NN-END", msg: "Stafsetningarvilla", suggest: "skólann" },
     { start: 0, end: 99, code: "X", msg: "of langt" },
-    { start: 0, end: 16, code: "E001", msg: "Ekki tókst að þátta setningu" },
     { code: "Y" }, null, "junk",
   ], t);
-  assert.equal(out.length, 3, "one without a message is dropped");
-  assert.deepEqual(out.map((a) => [a.start, a.end]), [[0, 16], [9, 15], [null, null]]);
-  assert.doesNotMatch(out[0].msg, /þátta/, "a teenager is not told about parsing");
+  assert.equal(out.length, 2, "one without a message is dropped");
+  assert.deepEqual(out.map((a) => [a.start, a.end]), [[9, 15], [null, null]]);
+  assert.ok(out.every((a) => !isUnread(a) && !("kind" in a)), "a remark is as it always was");
   assert.equal(cleanAnnotations("x", t).length, 0);
   assert.equal(cleanAnnotations(Array(100).fill({ start: 0, end: 1, msg: "m" }), t).length, WRITING.maxNotes);
+});
+
+test("the sentence the checker could not read: a neutral note with its range, no fix, no suggestion (#195)", () => {
+  const t = "Þeir hjálpuðu hvor öðrum. Ég fór í skólan.";
+  const out = cleanAnnotations([
+    { start: 35, end: 41, code: "N4NN-END", msg: "Stafsetningarvilla", suggest: "skólann" },
+    /* as the server passes it on (server/greynir-veto.mjs) */
+    { kind: "unread", code: "E001", start: 0, end: 25, quote: "Þeir hjálpuðu hvor öðrum.", suggest: "x", detail: "y" },
+    /* as a server from before #190 sent it: GreynirCorrect's own words, which read as an error */
+    { start: 0, end: 25, code: "E001", msg: "Ekki tókst að þátta setningu; mögulega felst villa í henni", detail: "Þáttun brást" },
+    /* one that points at nothing says nothing: dropped */
+    { kind: "unread", code: "E001", start: null, end: null },
+    { kind: "unread", start: 0, end: 99 },
+  ], t);
+  assert.deepEqual(out.map((a) => [isUnread(a), a.start, a.end]), [[true, 0, 25], [true, 0, 25], [false, 35, 41]]);
+  for (const a of out.filter(isUnread)) {
+    assert.deepEqual(a, { start: 0, end: 25, code: "E001", kind: "unread", msg: UNREAD_MSG, detail: null, suggest: null });
+  }
+  assert.doesNotMatch(UNREAD_MSG, /villa|þátta|rangt/i, "it does not say there is an error");
+  assert.match(UNREAD_MSG, /ekki að hún sé röng/, "and says plainly it is not one");
+  /* Never part of the one-at-a-time remarks. */
+  assert.equal(nextOpen(out.filter((a) => !isUnread(a))), 0);
 });
 
 test("the remarks follow the pupil's edits: one edited is dealt with, those after it move", () => {
@@ -142,7 +163,25 @@ test("one remark at a time: its stretch marked in its own sentence, escaped", ()
   assert.match(card, /id="wr-skip"/);
   assert.match(card, /Rita á &#39;nn&#39;|Rita á 'nn'/);
   assert.match(notesDoneHTML([]), /fann ekkert að/);
+  assert.match(notesDoneHTML([], []), /Vel gert/);
   assert.match(notesDoneHTML([{ touched: true }, { skipped: true }]), /lagaðir 1 og slepptir 1/);
+});
+
+test("the note on a sentence the checker could not read: quiet, its sentence shown, no fix and no count (#195)", () => {
+  const t = "Þeir hjálpuðu <hvor> öðrum. Ég fór heim.";
+  const n = cleanAnnotations([{ kind: "unread", code: "E001", start: 0, end: 27 }], t);
+  const h = unreadHTML(n, t);
+  assert.match(h, /class="wrunread"/);
+  assert.ok(h.includes(UNREAD_MSG.replace("(", "(").slice(0, 30)), h);
+  assert.ok(h.includes("Þeir hjálpuðu &lt;hvor&gt; öðrum."), "its sentence, escaped");
+  assert.doesNotMatch(h, /<mark|wr-fix|wr-skip|Laga|Sleppa|Athugasemd/, "nothing that looks like a remark");
+  assert.equal(unreadHTML([], t), "");
+  /* No remarks but a sentence it could not read: not "well done", not an error. */
+  const done = notesDoneHTML([], n);
+  assert.doesNotMatch(done, /Vel gert|fann ekkert að|lagaðir/);
+  assert.match(done, /verdict neutral/);
+  /* With remarks, the note counts in neither number. */
+  assert.match(notesDoneHTML([{ touched: true }], n), /lagaðir 1 og slepptir 0/);
 });
 
 test("the offer in the picker: the week's prompt, and whether it is done", () => {
@@ -400,6 +439,17 @@ test("server: one round trip — remarks placed in the text, and nothing stored"
   assert.equal(TEXT.slice(a.start, a.end), "skólan", "offsets are into the tidied text");
   assert.deepEqual([b.start, b.end], [null, null], "a remark outside the text is kept without a place");
   assert.deepEqual(await srv.store.writing(), [], "nothing is kept with keeping off");
+  /* A sentence the checker could not read comes as its own kind: the range
+     and nothing to fix (#195). */
+  const hv = "Ég fór í skólan í gær. Þeir hjálpuðu hvor öðrum.";
+  const u = await C.anna("POST", "/writing/check", { text: hv });
+  assert.equal(u.status, 200);
+  const unread = u.data.annotations.filter((x) => x.kind === "unread");
+  assert.equal(unread.length, 1);
+  assert.equal(hv.slice(unread[0].start, unread[0].end), "Þeir hjálpuðu hvor öðrum.");
+  assert.equal(unread[0].suggest, null);
+  assert.equal(unread[0].detail, null);
+  assert.doesNotMatch(unread[0].msg, /þátta|villa/);
   const files = await fs.readdir(path.join(dir, "data"));
   for (const f of files) {
     if (!f.endsWith(".json")) continue;
@@ -462,6 +512,12 @@ test("server: keeping on — the text is kept for the group's teacher only, in t
   assert.equal(r.data.kept, true);
   const kept = await srv.store.writing();
   assert.equal(kept.length, 1);
+  assert.equal(kept[0].n, 2, "the teacher's count is of remarks: *skólan*, and one the stand-in places nowhere");
+  const k2 = await C.anna("POST", "/writing/check", { text: TEXT + " Þeir hjálpuðu hvor öðrum." });
+  assert.equal(k2.data.annotations.length, 3);
+  assert.equal((await srv.store.writing()).find((x) => x.text !== TEXT).n, 2,
+    "a sentence the checker could not read is not counted (#195)");
+  await srv.store.updateWriting((cur) => cur.filter((x) => x.text === TEXT));
   assert.deepEqual([kept[0].user, kept[0].group, kept[0].text, kept[0].week, kept[0].topic],
     [U.anna.id, "ga", TEXT, weekKey(new Date()), topicFor(weekKey(new Date()))]);
   const t = await C.kennA("GET", "/teacher/writing?group=ga");

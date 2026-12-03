@@ -17,6 +17,12 @@
  * often the n-gram model has seen the word and the suggestion between the
  * same two neighbours. The facts are dropped here: nothing of them leaves the server.
  *
+ * One remark is not dropped but passed on changed: "could not parse the
+ * sentence" (E001) is never shown as a remark, yet silence would read as
+ * "correct", so it goes on as a finding of its own kind, `kind: "unread"`
+ * (#195): the sentence's range and quote, and nothing else — no message, no
+ * suggestion. The app shows it as a neutral note that is not an error.
+ *
  * Measured on Fallaskóli's own text by tools/greynir-corpus.mjs; its report,
  * tests/fixtures/greynir-corpus.txt, lists every remark on known-correct text
  * and which rule below dropped it. Pure: no I/O, no clock. */
@@ -25,7 +31,7 @@
 export const NOT_SHOWN = Object.freeze({
   /* "Could not parse the sentence": not an error, and it falls on correct
      sentences the parser does not know (*hvor öðrum*, *Viltu rétta mér
-     höndina?*). */
+     höndina?*). Never a remark; `veto` passes it on as a neutral note (#195). */
   E001: "no-parse",
   /* Style, not errors: *er að leita* is correct Icelandic. */
   "P_VeraAð": "style",
@@ -113,9 +119,30 @@ export function vetoReason(f) {
 /** A finding as the reader passes it on: without the worker's facts. */
 export const withoutFacts = ({ facts, ...rest }) => rest;
 
-/** The remarks that may be shown, in order, without their facts. */
+/** The kind of finding that says "the checker could not read this sentence"
+    (#195): not a remark, and nothing to fix. */
+export const UNREAD = "unread";
+
+/** Codes passed on as that note rather than dropped. */
+const AS_UNREAD = new Set(["E001"]);
+
+/** The note for a sentence GreynirCorrect could not read: its range and
+    quote (held to the text by the reader's quote check like any other), and
+    nothing of what GreynirCorrect said, which reads as an error. */
+function unread(f) {
+  const out = { kind: UNREAD, code: f.code, start: f.start ?? null, end: f.end ?? null };
+  if (typeof f.quote === "string") out.quote = f.quote;
+  return out;
+}
+
+/** The remarks that may be shown, in order, without their facts, and a
+    neutral note for each sentence that could not be read. */
 export function veto(findings) {
-  return (Array.isArray(findings) ? findings : [])
-    .filter((f) => f && typeof f === "object" && vetoReason(f) === null)
-    .map(withoutFacts);
+  const out = [];
+  for (const f of Array.isArray(findings) ? findings : []) {
+    if (!f || typeof f !== "object") continue;
+    if (vetoReason(f) === null) out.push(withoutFacts(f));
+    else if (AS_UNREAD.has(f.code)) out.push(unread(f));
+  }
+  return out;
 }
