@@ -1,4 +1,4 @@
-/* v6.6: word health, the rescue drill, the word-set badges and the
+/* Word health, the rescue drill, the word-set badges and the
    "Orðaforði" leaderboard metric. */
 
 import { test } from "node:test";
@@ -305,7 +305,7 @@ test("drill badges fire on the drill result, and only then", () => {
   const ids = (ctx) => checkBadges(ctx, {}, {}, cat).map((b) => b.id).sort();
   assert.deepEqual(ids(base), ["rescue1"]);
   assert.deepEqual(ids({ ...base, drill: { passed: true, perfect: true, rescuesToday: 3 } }),
-    ["drill_perfect", "rescue1"]);   // v6.9: drill_three is retired
+    ["drill_perfect", "rescue1"]);   // drill_three is retired
   assert.deepEqual(ids({ ...base, collection: { rescued: 0 }, drill: { endured: true } }),
     ["drill_endure"]);
 });

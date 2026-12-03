@@ -1,4 +1,4 @@
-/* v6.3 — people: who gets in, who agreed, who sees whom, and how they leave.
+/* People: who gets in, who agreed, who sees whom, and how they leave.
  *
  * Through real HTTP requests, like tests/server/http.test.js, and with the server's
  * DEFAULTS: an invitation is required, and nobody is shown to anybody.

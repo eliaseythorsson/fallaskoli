@@ -1,7 +1,7 @@
 // @ts-check
 /* Two devices, one child: putting two copies of the progress back together.
  *
- * Until v6.3 the whole state went up and the last write won, so a phone left
+ * Formerly the whole state went up and the last write won, so a phone left
  * open since breakfast could erase an evening's work on the laptop with one
  * answer. The server now refuses a write that is not based on what it holds
  * (`PUT /state/:id`, 409), and this module is what the program does next.

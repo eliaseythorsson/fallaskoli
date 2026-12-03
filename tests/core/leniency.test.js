@@ -46,10 +46,10 @@ test("ö for o is not an accent slip", () => {
   assert.equal(v.klass, "no");
 });
 
-/* ================= 2. the article — wrong, but named (v6.10) ============ */
+/* ================= 2. the article — wrong, but named ==================== */
 
 test("the right case and number with the wrong article is WRONG, with a note", () => {
-  /* Until v6.10 this was accepted at 90%. In a Nafnorð session the article is
+  /* Formerly this was accepted at 90%. In a Nafnorð session the article is
      the topic, and in a duel *hótelin* for *hótel* scored a point. */
   const w = lex.lookup("hestur", "kk");
   const { g, v } = answer(w, "ÞFETgr", "hest");     // asked with, written without
@@ -81,7 +81,7 @@ test("the wrong NUMBER is not forgiven either", () => {
   assert.equal(v.ok, false);
 });
 
-/* ================= 3. the tense — wrong, but named (v6.10) ============== */
+/* ================= 3. the tense — wrong, but named ====================== */
 
 test("the right person and mood in the wrong tense is WRONG, with a note", () => {
   const w = lex.lookup("lesa", "so");

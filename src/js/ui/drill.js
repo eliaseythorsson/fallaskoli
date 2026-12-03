@@ -1,4 +1,4 @@
-/* The rescue drill's strip on the blackboard (v6.6): the offer, the drill in
+/* The rescue drill's strip on the blackboard: the offer, the drill in
    progress, and the result. One element, `#drillbar`, above the question; it
    is empty when there is nothing to say. Rules and numbers live in
    core/wordhealth.js; this file only draws them. */

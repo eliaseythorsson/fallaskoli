@@ -300,7 +300,7 @@ export function judgeSyntax(s, role, picked) {
   return { kind, good };
 }
 
-/** The cells of a table that are asked for. v6.10: when a sample nominative
+/** The cells of a table that are asked for. When a sample nominative
     is shown above an adjective table, the first cell is given, not asked. */
 export const askedCells = (task) =>
   (task.cells || []).filter((_, k) => !(task.sample && k === 0));
@@ -316,7 +316,7 @@ function plainVerdict(g) {
 
 /* ---- Orðaforði: the bonus sentence -------------------------------------
  *
- * v6.11: after a graded Orðaforði question the child MAY write a sentence
+ * After a graded Orðaforði question the child MAY write a sentence
  * with the word; XP only if the word is in it (any of its BÍN forms), the
  * sentence has three words or more, is not one already written this visit
  * and is not the dictionary's own example. Nothing is graded right or
@@ -339,7 +339,7 @@ export function bonusVerdict(text, entry, seen = []) {
 }
 
 /* ========================================================================
- * 3. Grading the three production questions (v6.9): Villuveiðar,
+ * 3. Grading the three production questions: Villuveiðar,
  *    Setningasmiðja and Umritun. Moved here unchanged from
  *    tasks/production.js; their builders are in tasks/malbeiting.js.
  * ====================================================================== */
@@ -358,7 +358,7 @@ export function gradeWorkshop(cards, input) {
     }
     return { ok: false, form: c.answers[0] };
   });
-  /* Second pass, for the cards still unmatched (v6.10). A leftover word that
+  /* Second pass, for the cards still unmatched. A leftover word that
      is the right form but for an acute accent is a slip (as in the fill-in
      question); one that is another form of the card's own word was inflected
      wrongly — it is not a word that "did not belong". Only what is left after
@@ -567,7 +567,7 @@ export function transformFeedback(input, task, grade) {
  * *Á morgun gef ég gamla manninum* for *Á morgun gef ég gamla manninum
  * bókina mína*: the rewrite stops where the sentence stops changing. Every
  * word that had to change is there and right, and what is left out would
- * have been copied as it stood — that is not a mistake (v6.12). "short" if
+ * have been copied as it stood — that is not a mistake. "short" if
  * so (a missing accent in what was written: "shortslip"), otherwise null.
  */
 export function tailLeftOut(input, task) {
@@ -785,7 +785,7 @@ JUDGES.syntax = (t, response, hist) => {
  *
  * Strict: a table colours each cell, and a forgiven cell would not add up
  * (core/leniency.js). Every cell is recorded for its own BÍN mark; the table
- * is ONE answer, right only if every cell is (v6.10). */
+ * is ONE answer, right only if every cell is. */
 
 JUDGES.table = (t, response, hist) => {
   const asked = askedCells(t);
@@ -838,7 +838,7 @@ JUDGES.table = (t, response, hist) => {
 /* ---- Word meaning ----------------------------------------------------------
  *
  * Nothing grades the text, but the same sentence pasted every time, or a
- * word or two, earns no XP (v6.10). `ok: null` — the meaning question has no
+ * word or two, earns no XP. `ok: null` — the meaning question has no
  * wrong answer, so it neither breaks a run of misses nor adds to one. */
 
 JUDGES.meaning = (t, response, hist) => {

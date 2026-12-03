@@ -64,7 +64,7 @@ def lemma_rejected(form, lemma):
 
 
 # ---------------------------------------------------------------------------
-# Word-class readings that are not used (v6.4)
+# Word-class readings that are not used
 # ---------------------------------------------------------------------------
 # The mark check cannot see a wrong word class: *saman* IS a form of the
 # pronoun *samur*, *og* can be an adverb, *þreyttur* IS a participle of
@@ -122,7 +122,7 @@ TOKEN_VETO = {
         "ögn með sögninni *skilja eftir*, stýrir engu falli",
     ("Ég talaði við ykkur báða.", "báða"):
         "stendur með *ykkur* í forsetningarliðnum, þáttað sem andlag",
-    # v6.5 — the first word of a fixed adverbial: a preposition by origin, an
+    # The first word of a fixed adverbial: a preposition by origin, an
     # adverb to the parser, and a schoolbook would not ask
     ("Verð bókanna kom mér á óvart.", "á"):
         "hluti af orðasambandinu *á óvart*",

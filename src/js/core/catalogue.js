@@ -164,7 +164,7 @@ const LIST = [
     renderer: "table", weight: 3, recall: false, grader: "app",
     tags: ["agree:kyn", "case:EF", "case:NF", "case:ÞF", "case:ÞGF", "form", "num"],
     bands: [1, 2, 3] },
-  /* v6.11: in a session the free-text meaning question is an optional bonus
+  /* In a session the free-text meaning question is an optional bonus
      after the graded Orðaforði questions (ui/render-more.js), not a question
      of its own — hence no weight inside one. It still comes in a rescue
      drill. */
@@ -174,7 +174,7 @@ const LIST = [
     renderer: "meaning", weight: 4, weightInRun: 0, recall: false, grader: "app",
     tags: [],
     bands: [1] },
-  /* v6.9: production. Writing the Icelandic tests understanding rather than
+  /* Production. Writing the Icelandic tests understanding rather than
      recall, so these three together weigh about as much as the cloze. */
   { id: "umritun", skill: "malbeiting",
     nm: "Umritun",
@@ -203,7 +203,7 @@ const LIST = [
     /* 1–2: the generator, on the sentences of that þyngd. 3, 4, 5: the bank,
        each step adding the items written for it. Nothing new above 5. */
     bands: [1, 2, 3, 4, 5] },
-  /* v6.11: at least three kinds of question in every category */
+  /* At least three kinds of question in every category */
   { id: "no_val", skill: "nafnord",
     nm: "Veldu rétt fall",
     ds: "Nafnorð í setningu: valið milli falla",

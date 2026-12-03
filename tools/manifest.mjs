@@ -43,7 +43,7 @@ const INPUTS = [
   "pipeline/build_freq.py", "pipeline/build_lexicon.py", "pipeline/build_sentences.py", "pipeline/build_bundle.py",
   /* The irregularity and cell scores written into the lexicon */
   "pipeline/irregularity.py",
-  /* v6.11: the hand-written exercise items and the build that resolves them in BÍN */
+  /* The hand-written exercise items and the build that resolves them in BÍN */
   "pipeline/exercises.py", "pipeline/build_exercises.py",
   /* What an adjective is shown with, and which adjectives are not compared */
   "pipeline/adj_classes.py",

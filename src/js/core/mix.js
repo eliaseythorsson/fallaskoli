@@ -1,4 +1,4 @@
-/* The mix rule for a practice session (v6.11).
+/* The mix rule for a practice session.
 
    A session of one category used to be whatever the weights gave, and some
    categories had a single kind of question: ten beygingartöflur in a row for

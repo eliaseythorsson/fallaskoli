@@ -256,7 +256,7 @@ const app = {
    * (`record()` runs once per table cell).
    */
   finish(extra = {}) {
-    /* v6.10: what went wrong, and which of the child's error patterns it
+    /* What went wrong, and which of the child's error patterns it
        belongs to (core/diagnosis.js). Now the judge has already made the
        findings (core/answer.js) and they arrive here; a caller that still
        hands over the raw `resp` gets it diagnosed as before. Neither goes
@@ -289,7 +289,7 @@ const app = {
        (control/drill.js); otherwise perhaps one is offered. */
     const drill = this.drillAnswered(extra.correct);
     if (!this.drill && !drill) this.considerOffer();
-    /* Lesefni (v6.7): a wrong answer points at the page that teaches it. */
+    /* Lesefni: a wrong answer points at the page that teaches it. */
     revealTopic(this);
     if (extra.correct === false) suggestLesson(this);
     const ctx = badgeContext(this.S, this.sess, {
@@ -319,7 +319,7 @@ const app = {
        is how many of them stop the child on the way to the next question —
        core/rarity.js `badgeWindows`, and the long note above it for why the
        award and the celebration are two different decisions. */
-    /* v6.9: celebration follows success. A badge earned on a WRONG answer (a
+    /* Celebration follows success. A badge earned on a WRONG answer (a
        first word met, the time of day, a collection threshold crossed by the
        word just missed) is already in the cabinet above, but its window and
        its confetti wait for the next answer that is right. Two pop-ups on a
@@ -328,7 +328,7 @@ const app = {
        won is already in the cabinet and in `run.badges` (`awardBadge`); the
        summary lists it and celebrates it once (`endRun`). That covers "Þrjár í
        röð" and the worked example too, which are parts of a session. The
-       v6.9 rule above still governs a rescue drill, which has no summary —
+       rule above still governs a rescue drill, which has no summary —
        and Endalaus lota (#147), which has none either (core/run.js
        `badgesWait`). */
     if (badgesWait(this.run)) return;
@@ -687,7 +687,7 @@ async function init() {
     (serverMode() ? createUpdater({ ready: Promise.resolve(null), safeNow, beforeReload: () => store.flush() }) : null);
   const connected = await connectServer();
   if (connected === "gate") {            // the gate is up; nothing else happens
-    /* …and nothing of the program shows behind it: no tabs, no "0 XP" (v6.10). */
+    /* …and nothing of the program shows behind it: no tabs, no "0 XP". */
     document.body.classList.add("gated");
     return;
   }

@@ -417,7 +417,7 @@ export function pickAskable(view, items, wordOf, rng) {
   return ok(got) ? got : (wpick(items.filter(ok), () => 1, rng) ?? null);
 }
 
-/* ---------- time phrases (v6.9) -------------------------------------------
+/* ---------- time phrases --------------------------------------------------
  *
  * "Sólin skín í dag": the question asked which case *í* governs, and the
  * explanation offered the rule for *í* and *á* — motion takes the accusative,

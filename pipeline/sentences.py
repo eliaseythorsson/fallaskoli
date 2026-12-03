@@ -66,7 +66,7 @@ Read what a need produces before trusting it:
     node tools/audit/sample-adj.mjs      every adjective frame, every fit
     node tools/audit/sample-tasks.mjs    the questions themselves, as text
 
-What reading them taught (v6.5): a verb of lying, standing or waiting wants a
+What reading them taught: a verb of lying, standing or waiting wants a
 narrower class than a verb of seeing or talking ("Kýrin liggur á borðinu",
 "Sníkjudýr biðu úti"); `group` does not do what people do ("Stjórnirnar hlaupa
 út í garð"); `event` after *hlakka til* is a party and after *vegna* anything;

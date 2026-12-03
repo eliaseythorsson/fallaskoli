@@ -1,4 +1,4 @@
-/* The rules that came out of the v6.5 grammar audit, stated as tests so that a
+/* The rules that came out of an audit of the grammar, stated as tests so that a
  * later change to the vocabulary, the sentence bank or a builder cannot
  * quietly undo them. Everything here runs against the real data. */
 

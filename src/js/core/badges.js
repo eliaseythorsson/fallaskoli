@@ -475,7 +475,7 @@ export function buildBadges() {
   secret("s_wordoftheday", "🎁", "Orð dagsins", "Orð sem enginn annar hefur hitt á",
     0.12, (c) => c.foundRareWord === true);
 
-  /* ---- 14b. Sets: things to complete (v6.1) ----
+  /* ---- 14b. Sets: things to complete ----
      A set is several small badges and one that closes it. The small ones are
      hidden until won, so the cabinet shows "9 falin merki" and a friend's
      shelf shows which ones exist — that gap is the invitation. */
@@ -556,7 +556,7 @@ export function buildBadges() {
     "Sama orðið rétt í öllum fjórum föllum í sömu heimsókn, án þess að nota töflu",
     0.18, (c) => (c.wordCases || 0) >= 4, { once: true });
 
-  /* ---- 14e. With other people (v6.1) ----
+  /* ---- 14e. With other people ----
      Only a server knows any of this, so these are judged when the roster and
      the weekly board have arrived (`when: "social"`, app.js `loadSocial`), and
      `c.social` is what core/social.js `socialContext` makes of them. They are
@@ -597,7 +597,7 @@ export function buildBadges() {
     "Hópurinn þinn náði markmiði vikunnar sem kennarinn setti",
     0.30, (s) => !!s.goalWeek, { hidden: false, period: "goalweek" });
 
-  /* ---- 14f. Which words, not how many (v6.6) ----
+  /* ---- 14f. Which words, not how many ----
      The collection read for patterns: whole themes, many words of one kind,
      pairs of opposites, every word of a famous saying, and a few oddities that
      only turn up by accident. `c.collection.sets` is core/wordsets.js
@@ -662,7 +662,7 @@ export function buildBadges() {
     "Nákvæmlega jafnmörg karlkyns-, kvenkyns- og hvorugkynsorð í safninu — tuttugu eða fleiri af hverju",
     0.03, (c) => !!sets(c).genderBalance);
 
-  /* ---- 14g. Word health and the rescue drill (v6.6) ----
+  /* ---- 14g. Word health and the rescue drill ----
      A word answered six times or more and right in fewer than one in five of
      the recent answers is flagged; the child is offered a drill on that one
      word (core/wordhealth.js). These are visible from the start: they are a
@@ -704,7 +704,7 @@ export function buildBadges() {
       test: (c) => (c.collection.kept || 0) >= 5 },
   );
 
-  /* ---- 14h. Lesefni (v6.7) ----
+  /* ---- 14h. Lesefni ----
      Judged when a page is opened for the first time (`when: "read"`, app.js
      `onRead`). `c.read` is how many different pages have been read and
      `c.readTotal` how many there are. */
@@ -716,7 +716,7 @@ export function buildBadges() {
     when: "read", title: true, ds: "Last hverja einustu síðu í Lesefni",
     test: (c) => (c.readTotal || 0) > 0 && (c.read || 0) >= c.readTotal });
 
-  /* ---- 14i. Duels (v6.7) ----
+  /* ---- 14i. Duels ----
      Only a server can hold a duel, so these are `social` like the badges of
      14e and judged when a duel's result arrives (`when: "duel"`, control/duel.js `loadDuels`).
      `c.duel` is { played, wins, perfect, tie } — `played` and `wins` are
@@ -833,7 +833,7 @@ export function buildBadges() {
                    b.group === "björgun" || b.group === "heilsa");
   });
 
-  /* v6.9: retired badges. 373 badges made each one worth little, so the
+  /* Retired badges. 373 badges made each one worth little, so the
      ladders were thinned to their landmark rungs and the trivia secrets went.
      A retired badge is never awarded again and is not counted in "af N
      merkjum" or in "Öll merkin", but a child who already won one keeps it:
@@ -901,7 +901,7 @@ export const RETIRED_IDS = new Set([
 ]);
 /* Room for the badges of §14j. The thinnest rungs of the
    collection: the six per-class word counts, single rungs left of ladders
-   already cut in v6.9 and saying again what the overall count says; the
+   already cut once and saying again what the overall count says; the
    first overall rung (25 words, met in the first sessions), and 1,500, which
    sat between 400 and 4,000 and was the step nobody aimed at. Kept as their
    own list so the change reads, and merges, on its own. Whoever won one keeps
@@ -1042,7 +1042,7 @@ export function checkDayEnd(day, owned = {}, catalogue = ACTIVE_BADGES) {
 }
 
 /**
- * v6.9: celebration follows success.
+ * Celebration follows success.
  *
  * A badge is awarded the moment it is earned — the cabinet and its date do not
  * wait — but its window and its confetti do. On a wrong answer the badges just

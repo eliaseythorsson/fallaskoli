@@ -70,7 +70,7 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
   const r = { ...run, review: copyList(run.review), reask: copyList(run.reask), plan: copyList(run.plan) };
   const policy = runPolicy(S, r);
   const ids = r.focus || activePatterns(S, 3).map((p) => p.id);
-  /* v6.11: the mix rule (core/mix.js) sees what the session has had —
+  /* The mix rule (core/mix.js) sees what the session has had —
      Endalaus lota (#147) what its block of ten has had (core/run.js). */
   const mix = mixWindow(r);
   const counts = mix.counts;

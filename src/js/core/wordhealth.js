@@ -1,4 +1,4 @@
-/* Word health and the rescue drill (v6.6).
+/* Word health and the rescue drill.
 
    The collection (core/collection.js) says which words the child has MET. This
    module says how each of them is DOING, and what can be done about the ones

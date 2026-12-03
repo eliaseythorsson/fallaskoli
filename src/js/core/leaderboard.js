@@ -1,7 +1,7 @@
 /* The leaderboard — a pure transformation from state into sortable numbers,
    with no DOM and no web requests, so the server and the browser produce the
    same ordering. Nine metrics: this week's progress, this week's XP,
-   level, XP, badges, words found, the vocabulary score (v6.6), duels and
+   level, XP, badges, words found, the vocabulary score, duels and
    time.
 
    Every metric until then grew with time spent, so
@@ -27,10 +27,10 @@ export const METRICS = [
   { id: "xp",      nm: "XP",          fmt: (v) => v.toLocaleString("is-IS") },
   { id: "badges",  nm: "Merki",       fmt: (v) => String(v) },
   { id: "words",   nm: "Orð í safni", fmt: (v) => String(v) },
-  /* v6.6: words found, weighted by how well they are held — a word in trouble
+  /* Words found, weighted by how well they are held — a word in trouble
      counts nothing until it is rescued (core/wordhealth.js `vocabScore`). */
   { id: "vocab",   nm: "Orðaforði",   fmt: (v) => v.toLocaleString("is-IS") },
-  /* v6.7: duels won. */
+  /* Duels won. */
   { id: "duels",   nm: "Einvígi",     fmt: (v) => String(v) },
   { id: "minutes", nm: "Mínútur",     fmt: (v) => String(v) },
 ];
@@ -65,11 +65,11 @@ export function scorecard(S, lex, now = new Date()) {
     vocab: vocab.score,
     health: vocab.health,
     rescued: rescueCount(S),
-    /* Duels won and played (v6.7). Counts only. */
+    /* Duels won and played. Counts only. */
     duels: duelTotals(S).wins,
     duelsPlayed: duelTotals(S).played,
     minutes: Math.round(ms / 60000),
-    /* No `updated` any more (v6.3): the day somebody last practised is a date,
+    /* No `updated` any more: the day somebody last practised is a date,
        and docs/API.md promises that no date leaves a state. */
 
     /* The meta badges follow the user into the leaderboard: the gold colour

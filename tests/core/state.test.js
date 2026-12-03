@@ -92,7 +92,7 @@ test("homographs are counted separately", () => {
     { ok, finish: {}, effects: [{ do: "record", word, ok }] }, todayKey());
   answer("fill", wordKey("ljós", "hk"), true);
   answer("lo_beyging", wordKey("ljós", "lo"), false);
-  /* `h` is the short history of outcomes (v6.6, core/wordhealth.js), read
+  /* `h` is the short history of outcomes (core/wordhealth.js), read
      off the word's entries (#132). */
   assert.deepEqual(wordRecord(S, "ljós|hk"), { c: 1, w: 0, h: "1" });
   assert.deepEqual(wordRecord(S, "ljós|lo"), { c: 0, w: 1, h: "0" });

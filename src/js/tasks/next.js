@@ -116,7 +116,7 @@ export function nextTask(lex, view, rng) {
      pupil takes no share of the choice. */
   const all = TASKS.filter((t) => enabled(P, t) && weightOf(t, view) > 0 && (!t.ready || t.ready(view)));
   if (!all.length) return null;
-  /* v6.11: inside a session, the mix rule (core/mix.js) — at least three
+  /* Inside a session, the mix rule (core/mix.js) — at least three
      kinds of question, none over ~40%, tables over 30%, analysis over 35%.
      If nothing the rule allows can be built, the rule gives way: a session
      with a question is better than one without. */
@@ -136,7 +136,7 @@ export function nextTask(lex, view, rng) {
     perSkill[k] = (perSkill[k] || 0) + weightOf(t, view);
   });
   const shares = Object.values(perSkill);
-  /* ×1.3: measured over 1,500 questions in v6.11, when a wait of days
+  /* ×1.3: measured over 1,500 questions at a time when a wait of days
      after each showing turned some of its turns down, this landed Orðaforði
      at or a little above the average skill. The wait is gone (#10); the
      factor stays for the free-text question outside a session. Inside one

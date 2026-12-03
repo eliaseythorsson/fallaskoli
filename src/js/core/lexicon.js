@@ -222,7 +222,7 @@ export function buildLexicon(DATA, { hide = null, hardness = null } = {}) {
       return api.lookup(t.l, t.x) || api.lookup(t.l, t.c) || null;
     },
 
-    /** Does this word stand anywhere in the sentence bank? (v6.6: the rescue
+    /** Does this word stand anywhere in the sentence bank? (The rescue
         drill can only ask about an indeclinable word in a sentence.) Built
         the first time it is asked. */
     inSentences(lemma, cls) {

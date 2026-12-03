@@ -1,4 +1,4 @@
-/* The rescue drill (v6.6): ten to twenty questions about ONE word.
+/* The rescue drill: ten to twenty questions about ONE word.
 
    The general builders choose their sentence or their word themselves. In a
    drill the word is given: the view carries it (`mustAsk`, strict), and

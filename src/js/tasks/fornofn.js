@@ -26,7 +26,7 @@ const SINGULAR_TABLE_ONLY = new Set(["sérhver"]);
    The question asks about gender and number without showing the helper's
    forms; the paradigm with the helper is shown after the answer. */
 /* Real pronouns, but odd for 8th grade: *vor* (archaic "our") came up more
-   than any other table, *mestallur* four times in one test (v6.10). */
+   than any other table, *mestallur* four times in one test. */
 const PRONOUN_TABLE_SKIP = new Set(["vor", "mestallur"]);
 
 /* What the table asks about at each difficulty (it
@@ -83,7 +83,7 @@ export function tablePronoun(lex, view, rng) {
   return null;
 }
 
-/* ================= In a sentence (v6.11) ================================= */
+/* ================= In a sentence ========================================= */
 
 /* The personal pronouns a pupil writes, as the cue shows them: *ég* … in
    the singular, *við*, *þið*, *þeir*, *þær*, *þau* in the plural (BÍN files

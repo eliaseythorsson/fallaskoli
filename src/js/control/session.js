@@ -1,4 +1,4 @@
-/* The session controller: practice in sessions (v6.10) —
+/* The session controller: practice in sessions —
    starting one, drawing its questions, counting its answers and ending it with
    its summary — and the ways in: the picker, "Lota dagsins", an
    assignment, "Æfa þetta" on a Lesefni page, a node of
@@ -37,7 +37,7 @@ import { rng } from "./rng.js";
 
 export function sessionControl() {
   return {
-    /* ---- practice sessions (v6.10, ui/session.js) ----
+    /* ---- practice sessions (ui/session.js) ----
        `run` is the session in progress: its topic (a skill, "blandad" or
        "villur"), its size, how far it has got, and what the error diagnosis
        found on the way. `runDone` is the summary of the one just finished,
@@ -307,7 +307,7 @@ export function sessionControl() {
     runNext() {
       renderDrillBar(this);
       renderRunBar(this);
-      /* v6.10: practice comes in sessions. With none running, the board shows
+      /* Practice comes in sessions. With none running, the board shows
          the summary of the last one, or the picker. */
       if (this.run) {
         if (this.run.i >= this.run.n) { this.endRun(); return; }

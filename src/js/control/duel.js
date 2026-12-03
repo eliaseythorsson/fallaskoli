@@ -1,5 +1,5 @@
-/* The duel controller: duels between two pupils (v6.7,
-   core/duel.js) and team duels (core/teamduel.js), which are
+/* The duel controller: duels between two pupils
+   (core/duel.js) and team duels (core/teamduel.js), which are
    played and settled the same way and ride in the same list, marked `team`.
 
    The server holds the duels; this fetches them, settles what has finished
@@ -29,7 +29,7 @@ import { renderDuelBar, renderDuelRoom } from "../ui/duel.js";
 
 export function duelControl() {
   return {
-    /* ---- duels (v6.7, core/duel.js) ----
+    /* ---- duels (core/duel.js) ----
        `duelInfo` is the server's last answer to GET /duels and `duelList` its
        duels; `duelRun` the duel being answered on this screen; `duelNews`
        results settled on this device and not yet closed; `duelSent` the score

@@ -78,7 +78,7 @@ const DATA_SOURCES = [
     who: "Sigríður Ólafsdóttir og Auður Pálsdóttir, 2023",
     lic: "CC BY 4.0", url: "http://hdl.handle.net/20.500.12537/307",
     what: "Námsorðaforði: hvaða orð eru námsorð og í hvaða röð. Skráin er í sources/ með sha256." },
-  /* The three typefaces are inside the built file since v6.3 (src/fonts/,
+  /* The three typefaces are inside the built file (src/fonts/,
      tools/build.mjs). The OFL asks that its notice travels with them: it is
      in src/fonts/OFL.txt, and named here. */
   { nm: "Bricolage Grotesque", who: "Mathieu Triay og The Bricolage Grotesque Project Authors",

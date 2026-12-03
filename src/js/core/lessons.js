@@ -1,4 +1,4 @@
-/* Lesefni (v6.7): one-page lessons, and which page a question belongs to.
+/* Lesefni: one-page lessons, and which page a question belongs to.
 
    The prose of every page is hand-written (src/js/content/lessons.js) — it is
    teaching, not data. The paradigms on the pages are NOT: a table block names

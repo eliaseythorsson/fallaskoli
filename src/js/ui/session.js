@@ -1,4 +1,4 @@
-/* Practice sessions (v6.10): the Æfa tab's picker, the strip above a session
+/* Practice sessions: the Æfa tab's picker, the strip above a session
    in progress, and the summary at the end. Rules live in core/run.js and
    control/session.js (the run itself), core/diagnosis.js (what went wrong and why), core/today.js
    (today's session) and core/streak.js ("Þrjár í röð"); this file draws.
@@ -437,7 +437,7 @@ export function assignmentSummary(d) {
     : `📌 ${nm}: þú svaraðir ${d.i} af ${d.n} spurningum. ${head}, og þú getur klárað verkefnið seinna.`;
 }
 
-/* v6.11: no line at all when there is nothing to show — an example with an
+/* No line at all when there is nothing to show — an example with an
    empty right answer printed a bare "Rétt:". */
 const exLine = (ex) => !ex || !String(ex.right || "").trim() ? "" : String(ex.said || "").trim()
   ? `<li>Þú: <span class="forms">${esc(ex.said)}</span> → rétt: <span class="forms">${esc(ex.right)}</span></li>`
@@ -479,7 +479,7 @@ export function renderSummary(app) {
   if (!good.length) good.push(`<li>Þú kláraðir lotuna. Það er fyrsta skrefið.</li>`);
 
   /* The one thing to remember. A session with nothing graded (Orðaforði) has
-     no errors of its own, so an old pattern is not dragged in (v6.10). */
+     no errors of its own, so an old pattern is not dragged in. */
   const f = ungraded ? null : rep.focus;
   const remember = ungraded
     ? `<p>Í þessari lotu var ekkert metið rétt eða rangt. Berðu útskýringarnar þínar saman við orðabókina — það er æfingin.</p>`

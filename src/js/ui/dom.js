@@ -198,7 +198,7 @@ export function defBox(app, entry, { compact = false, locked = false } = {}) {
      header of core/definitions.js. */
   const d = presentable(raw, { hideGrammar: locked });
   /* Locked, the case a preposition governs goes too: "(með þolfalli)" names
-     the word class it is asked about (v6.10; Fallstjórn hides the whole line). */
+     the word class it is asked about (Fallstjórn hides the whole line). */
   const def = (locked && d?.def
     ? d.def.replace(/\s*\((?:með|\+)\s*(?:nefnif|þolf|þágu|þgf|þf|eignarf|ef)[^)]*\)/gi, "").trim()
     : d?.def) || null;
@@ -335,7 +335,7 @@ export function wireKeys() {
 
 /* ---------- konfetti og merkjagluggi ------------------------------------ */
 
-/* v6.9: confetti belongs to the answer that earned it. Moving on to the next
+/* Confetti belongs to the answer that earned it. Moving on to the next
    question stops it, so it can never fall over the next verdict — least of
    all a wrong one. */
 let confettiRun = 0;
@@ -521,7 +521,7 @@ export const CHEERS_NO = ["Ekki alveg — skoðum þetta saman.",
 export const CHEERS_TRY = ["Flott hjá þér að reyna!", "Góð tilraun — þú ert að hugsa rétt.",
   "Vel gert að útskýra með eigin orðum!"];
 
-/* ---------- a larger window for reading and forms (v6.8) --------------
+/* ---------- a larger window for reading and forms ---------------------
    The badge window is small and centred; this one holds a page of text (the
    privacy notice) or a form (the error report). Escape, the ✕ and a click on
    the backdrop close it. Returns { el, close }. */

@@ -142,7 +142,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     privacyUrl: () => url("/personuvernd"),
 
     /* --- state ---
-       A state travels with its REVISION (v6.3). Writing sends the revision the
+       A state travels with its REVISION. Writing sends the revision the
        device last saw; if the server has moved on it answers 409 with what it
        holds, and `serverDriver` below merges and tries again. */
     /** `ask`: revisions whose writes the page wants named (#157, `ownWrite`). */
@@ -171,7 +171,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
       return { ok: true, rev: now ?? (data && data.rev) ?? null };
     },
 
-    /* --- my own account (v6.3) --- */
+    /* --- my own account --- */
     account: () => call("GET", "/account"),
     setName: (name) => call("POST", "/account/name", { name }),
     setPassword: (current, password) => call("POST", "/account/password", { current, password }),
@@ -184,7 +184,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     badgeStats: () => call("GET", "/badges/stats"),
     roster: () => call("GET", "/roster"),
     social: () => call("GET", "/social"),
-    /* --- duels (v6.7) --- */
+    /* --- duels --- */
     duels: () => call("GET", "/duels"),
     challenge: (opponent, topic, n) => call("POST", "/duels", { opponent, topic, n }),
     /* The seeds come when the pupil presses play, and what goes back
@@ -249,7 +249,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     setWriting: (group, check, keep) => call("POST", "/teacher/writing", { group, check, keep }),
     setClassGoal: (group, kind, n) => call("POST", "/teacher/classgoal", { group, kind, n }),
     removeClassGoal: (group) => call("DELETE", `/teacher/classgoal?group=${enc(group)}`),
-    /* error reports (v6.8) */
+    /* error reports */
     sendReport: (report) => call("POST", "/reports", report),
     reports: () => call("GET", "/admin/reports"),
     setReport: (id, patch) => call("POST", `/admin/reports/${enc(id)}`, patch),
@@ -302,7 +302,7 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
  * It lives here rather than in the storage layer because it needs the key from
  * `/auth/me`: the user's id, not a name the program picks for itself.
  *
- * v6.3 — it no longer overwrites. It remembers the revision and the content
+ * It no longer overwrites. It remembers the revision and the content
  * the server last agreed to (`base`). When a write is refused because another
  * device got there first, it merges three ways (core/merge.js), writes the
  * result, and tells the program through `onMerged(merged, sent)` so the

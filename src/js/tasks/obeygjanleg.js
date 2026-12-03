@@ -63,7 +63,7 @@ export function taskIndeclWord(lex, view, rng, entry) {
   });
 }
 
-/* ================= Click, choose and sort (v6.11) ======================== */
+/* ================= Click, choose and sort ================================ */
 
 const INDECL_CLASSES = ["atviksorð", "forsetning", "samtenging", "nafnháttarmerki", "upphrópun"];
 

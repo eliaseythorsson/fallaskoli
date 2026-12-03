@@ -107,7 +107,7 @@ export function taskParseWord(lex, view, rng, entry) {
   });
 }
 
-/* ================= Click and sort (v6.11) ================================ */
+/* ================= Click and sort ======================================== */
 
 export const grTap = (lex, view, rng) => tapTask(lex, view, rng, "greining",
   ["nafnorð", "lýsingarorð", "sagnorð", "fornafn", "atviksorð", "forsetning", "töluorð"],

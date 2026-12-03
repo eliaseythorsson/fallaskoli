@@ -115,12 +115,12 @@ test("a run within a skill is independent of the overall run", () => {
   assert.equal(S.run, 0, "the overall run does reset");
 });
 
-/* v6.9: 373 badges made each one worth little. */
+/* 373 badges made each one worth little. */
 test("the catalogue that can still be won is about half what it was", async () => {
   const { ACTIVE_BADGES, RETIRED_IDS, isRetired } = await import("../../src/js/core/badges.js");
   /* The badges that pay for getting better (group
      "framfarir": mending, reviews on time, two mastery marks per skill) are
-     counted on their own. The rule of v6.9 still holds for everything else,
+     counted on their own. The rule above still holds for everything else,
      which the badges for getting better made smaller, not larger, to make room. */
   const volume = ACTIVE_BADGES.filter((b) => b.group !== "framfarir");
   const better = ACTIVE_BADGES.filter((b) => b.group === "framfarir");

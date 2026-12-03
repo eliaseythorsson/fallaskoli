@@ -1,6 +1,6 @@
 /* The simulation as a test.
 
-   The figures in the v6.12 critique came from scripts that were run once and
+   Figures from simulation used to come from scripts that were run once and
    read by eye. This runs a small version of them on every build, with fixed
    seeds, and holds the PROPERTIES the improvements were made to bring — as
    ranges, never decimals (a simulated pupil is a model: sizes, not digits).

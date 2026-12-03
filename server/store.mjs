@@ -15,7 +15,7 @@
  * flushed after the rename. If the power fails mid-write, the old file is left
  * intact rather than a half-written or empty one.
  *
- * v6.3 adds three things:
+ * On top of that, three things:
  *
  *   - **A cache.** Every leaderboard, roster and rarity request used to read
  *     every child's file from disk. The states now live in memory after the
@@ -454,7 +454,7 @@ export function createStore(root) {
     hidden: () => readJSON(file.hidden, []),
     setHidden: (list) => serial(() => writeJSON(file.hidden, list)),
 
-    /* ---------- invitations and groups (v6.3) ---------- */
+    /* ---------- invitations and groups ---------- */
     invites: () => invitesFile.read(),
     updateInvites: (fn) => invitesFile.update(fn),
     groups: () => groupsFile.read(),
@@ -469,11 +469,11 @@ export function createStore(root) {
         [...list, { at: new Date().toISOString(), ...entry }].slice(-keep));
     },
 
-    /* ---------- duels (v6.7, core/duel.js) ---------- */
+    /* ---------- duels (core/duel.js) ---------- */
     duels: () => duelsFile.read(),
     updateDuels: (fn) => duelsFile.update(fn),
 
-    /* ---------- error reports (v6.8, ui/reports.js) ---------- */
+    /* ---------- error reports (ui/reports.js) ---------- */
     reports: () => reportsFile.read(),
     updateReports: (fn) => reportsFile.update(fn),
 

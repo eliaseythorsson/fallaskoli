@@ -9,7 +9,7 @@ import { patternById } from "../core/diagnosis.js";
 import { reviewLine } from "../core/review.js";
 
 /**
- * One line under a wrong answer naming the error pattern (v6.10), so the
+ * One line under a wrong answer naming the error pattern, so the
  * child sees the diagnosis at the moment it is made, not only in the summary.
  */
 export function showFindings(findings, verdict) {

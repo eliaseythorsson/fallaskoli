@@ -45,7 +45,7 @@ test("the builder returns a task and never the same token twice in a span", () =
     const t = ask(ctx);
     if (!t) continue;
     assert.equal(t.skill, "setningagerd");
-    /* v6.11: Setningagerð has three kinds of question; the span rules are
+    /* Setningagerð has three kinds of question; the span rules are
        the clause question's. */
     if (t.type !== "clause") continue;
     seen++;

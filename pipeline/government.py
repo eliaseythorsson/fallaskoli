@@ -100,7 +100,7 @@ VERB_CASES = {
     "treysta": {"þgf"}, "hrósa": {"þgf"}, "aka": {"þgf"}, "stýra": {"þgf"},
     "nenna": {"þgf"}, "unna": {"þgf"}, "gleðja": {"þf"}, "vitja": {"ef"},
     "afla": {"ef"},
-    # v6.4 — verbs of the sentence bank whose objects were otherwise unverified
+    # Verbs of the sentence bank whose objects were otherwise unverified
     "eiga": {"þf"}, "hafa": {"þf"}, "fela": {"þf"}, "kunna": {"þf"},
     "vita": {"þf"}, "meiða": {"þf"}, "spara": {"þf"}, "leysa": {"þf"},
     "ljúka": {"þgf"}, "skipta": {"þgf"},

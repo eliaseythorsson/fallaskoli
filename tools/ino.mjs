@@ -232,7 +232,7 @@ const GENDER = { m: "kk", f: "kvk", n: "hk",
   kk: "kk", kvk: "kvk", hk: "hk" };
 
 /* ÍNO also writes labels as phrases and pairs: "ordinal numeral",
-   "infinitive particle", "preposition/adverb", "adjective/adverb". Up to v6.8
+   "infinitive particle", "preposition/adverb", "adjective/adverb". Formerly
    each of those fell through to "no word class" and the entry was dropped,
    which is why *annar, þriðji … tuttugasti*, *um, yfir, milli* and the
    -andi adverbs (*blindandi, sláandi*) had no definition. Order matters:
@@ -378,7 +378,7 @@ console.log(`vocabulary: ${lex.w.length.toLocaleString("is-IS")} words, ${byLemm
  * senses of their own, read after their parent, so the order is the order a
  * reader of the dictionary would meet them in.
  */
-/* v6.9: a definition inside a <SemanticCollocation> or <SemanticIdiomaticity>
+/* A definition inside a <SemanticCollocation> or <SemanticIdiomaticity>
    is the meaning of that PHRASE, not of the headword. *dagur*'s first sense is
    `<Definition>sólarhringur</Definition>` followed by the collocation *virkur
    dagur* with its own definition, and the old reader took the collocation's

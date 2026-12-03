@@ -15,7 +15,7 @@ import { num, obj, keys, add, pot, counters, thisDevice, n, isObj, pairs } from 
                               77 XP (typical, 72% right)
                               95 XP (strong, 90% right)
 
-   v6.1 to v6.12 promised "level 5 after about 16 days at 150-250 XP a day".
+   The program used to promise "level 5 after about 16 days at 150-250 XP a day".
    That holds for a child doing TWO sessions every day (180-280 XP a day, level
    5 on day 7-10 of the old curve's 14-20), which is not the child this is made
    for. One session a day on four days a week took level 5 after 10 weeks
@@ -31,7 +31,7 @@ import { num, obj, keys, add, pot, counters, thisDevice, n, isObj, pairs } from 
      level 10 after ~110 sessions           (7 months)
      level 20 after ~530 sessions           (2.5 years: grades 8-10 and beyond)
 
-   Earlier curves: 250*(L-1)^2.5 until v6.1, then 150*(L-1)^2.2. Every
+   Earlier curves: first 250*(L-1)^2.5, then 150*(L-1)^2.2. Every
    threshold is LOWER than the one it replaced (tests/core/progress.test.js pins
    both), so no stored progress can lose a level by the change: a child's level
    can only rise when they open the new version. Skill levels are gentler, so

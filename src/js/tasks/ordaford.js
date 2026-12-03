@@ -79,7 +79,7 @@ export function drillMeaning(lex, view, entry) {
   return built(task, [FX.last(task)]);
 }
 
-/* ================= Graded questions (v6.11) ============================== */
+/* ================= Graded questions ====================================== */
 
 /** Rank of a pair: the rarer word decides; a word the frequency list does
     not have (r 99999) counts only when both are missing. */
@@ -162,7 +162,7 @@ export function ordSynAnt(lex, view, rng) {
 
 /* Word in context: a sentence where exactly one of four nouns makes sense
    (exercises.py WORD_IN_CONTEXT). All four stand in the same BÍN mark, so
-   the grammar never gives the answer away. v6.11 first tried frames from the
+   the grammar never gives the answer away. An earlier version tried frames from the
    sentence bank with options from "far" noun classes, and reading the output
    killed it: *Grunnskólarnir eru gamlir*, *Ég sá sófa úti* and *Hönnuðurinn
    var tilbúinn* are all good Icelandic. Whether a noun fits a verb is not
@@ -228,7 +228,7 @@ function nearVocab(view, rng, items, lvlOf, wordOf, maxBand = 5, floor = VOCAB_F
    pieces of nonsense; one who does not sees three sentences that look alike.
 
    Every sentence is written down, item by item, in
-   content/ordafordi/merking.tsv — nothing is put together here. v6.11 tried
+   content/ordafordi/merking.tsv — nothing is put together here. An earlier version tried
    to make "this noun does not fit this sentence" out of noun classes for
    or_samhengi and reading the output killed it (see `ordContext` above), and
    the lists of nouns that "cannot fit" a word-in-context frame, read back as

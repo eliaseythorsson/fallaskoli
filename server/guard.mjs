@@ -1,7 +1,7 @@
 // @ts-check
 /* What the server will store as somebody's progress, and what it will believe.
  *
- * The state is written by a browser the server does not control. Until v6.3
+ * The state is written by a browser the server does not control. Formerly
  * whatever arrived was stored: 8 MB of anything, an XP figure typed in by
  * hand. Two different defences live here and they must not be confused:
  *
@@ -67,7 +67,7 @@ export function progressSizeWatch(store) {
    practice produces and far below what somebody showing off would type.
    The two day limits are kept in step: an answer is worth about 5–16 XP
    before multipliers (tables count every cell as an answer), so 3000 answers
-   is about 36 000 XP. Until v6.10 the XP limit was 4000 — a keen pupil
+   is about 36 000 XP. The XP limit was once 4000 — a keen pupil
    reached it in one weekend day (~330 questions) and was held for review. */
 export const LIMITS = {
   dayAnswers: 3000,      // answers in one day

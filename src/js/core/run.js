@@ -259,7 +259,7 @@ export function canPractiseNode(S, id, TASKS) {
     Object.entries(s.attrs || {}).every(([g, keys]) => keys.some((k) => P.attr(g, k)));
 }
 
-/** v6.11: what the session has had so far, per question type — the mix rule
+/** What the session has had so far, per question type — the mix rule
     (core/mix.js) reads it. @param {Run} r @returns {Record<string, number>} */
 export function mixCounts(r) {
   const counts = {};
@@ -315,7 +315,7 @@ export function countAnswer(r, cur, correct, chances, findings) {
 
 /**
  * Which question types this session could ask: a pattern none of them tests
- * is not "the one thing to remember" (v6.11). Null: any.
+ * is not "the one thing to remember". Null: any.
  * @param {Run} r @param {TaskType[]} TASKS @returns {Set<string>|null}
  */
 export function topicTypesOf(r, TASKS) {

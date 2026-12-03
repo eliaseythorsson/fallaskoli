@@ -1,9 +1,9 @@
 /* The build: ES modules -> one HTML file that works on a double click.
 
    esbuild resolves the imports; none of that leaks into the document. The
-   result is a single file that makes no network request at all: since v6.3
-   the typefaces are inside it too (src/fonts/, as data: URLs), where before
-   they were fetched from Google on every visit.                            */
+   result is a single file that makes no network request at all: the
+   typefaces are inside it too (src/fonts/, as data: URLs) rather than
+   fetched from Google on every visit.                            */
 
 import { build } from "esbuild";
 import { readFile, writeFile, stat, mkdir } from "node:fs/promises";

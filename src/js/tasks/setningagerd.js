@@ -118,7 +118,7 @@ export function taskClause(lex, view, rng) {
   return null;
 }
 
-/* ================= Find it (v6.11) ======================================= */
+/* ================= Find it =============================================== */
 
 /** The subordinate or infinitive clauses of a sentence that are the only one
     of their kind in it, so that "the" clause is unambiguous. */

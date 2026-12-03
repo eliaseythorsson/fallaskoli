@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fallaskóli — íslensk málfræði</title>
 <style>
-/* The three typefaces are INSIDE this file (v6.3): tools/build.mjs replaces the
+/* The three typefaces are INSIDE this file: tools/build.mjs replaces the
    next line with @font-face rules carrying the font data itself. Until then
    the page fetched them from Google's font service, which told Google the
    address of every child who opened it. Now the page asks nobody for anything. */
 /*@@FONTS@@*/
-/* ---------- the classroom (v6.2) ------------------------------------------
+/* ---------- the classroom -------------------------------------------------
    Three surfaces and no more: the DESK (squared paper, behind everything), the
    SHEET (white paper — every card, table and chart) and the BOARD (the green
    board in the Æfa tab, where the question is written in chalk).
@@ -198,7 +198,7 @@ button.qsum:hover{border-color:var(--lupine)}
 .xpop{font-family:var(--mono);font-weight:600;color:var(--lupine);float:right}
 .streakline{font-size:12px;color:var(--slate);margin-top:8px}
 .why{margin-top:10px;padding:9px 12px;background:var(--sheet);border:1px dashed var(--line);font-size:13px}
-/* The label is the box's first <b>; bold inside the text stays inline (v6.10). */
+/* The label is the box's first <b>; bold inside the text stays inline. */
 .why > b:first-child{font-family:var(--body);font-size:11.5px;color:var(--slate);display:block;margin-bottom:2px}
 .mapline{display:none}
 /* The second try, then the pupil's form and the right one side by
@@ -318,7 +318,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--sheet);border:1px s
 .pickw.sel{background:var(--lupine);color:var(--on-accent)}
 .pickw.right{background:var(--moss-soft);color:var(--moss);border-bottom-color:var(--moss);font-weight:600}
 .pickw.wrongpick{background:var(--rust-soft);color:var(--rust)}
-/* v6.11: the new question shapes (ui/render-more.js) */
+/* The new question shapes (ui/render-more.js) */
 .pickw.missed{border-bottom:3px solid var(--moss);color:var(--moss)}
 .cue{font-size:.8em;color:var(--slate);font-family:var(--mono)}
 .choicegloss{background:var(--sulphur-soft);border-radius:6px;padding:6px 10px}
@@ -888,7 +888,7 @@ th.th{text-align:left;font-size:11.5px;
 .mkdash{color:var(--line);padding:0 1px}
 
 
-/* ---------- names, titles and shelves (v6.1) -----------------------------
+/* ---------- names, titles and shelves ------------------------------------
    One name looks the same wherever it appears (ui/panels.js `whoHTML`). The
    frame is the level band — earned by the best level ever reached and never
    taken back — and it is a rule under the name rather than a colour OF the
@@ -978,7 +978,7 @@ table.board tr.gaprow td{font-family:var(--mono);font-size:11px;color:var(--slat
 table.board td.mono{white-space:nowrap}
 
 
-/* ================= taflan (v6.2) =========================================
+/* ================= taflan ================================================
    The Æfa tab is a school board: green, framed in birch, with a ledge for the
    chalk. Everything `ui/render.js` draws into `#task` lands on it.
 
@@ -1118,7 +1118,7 @@ details.about[open]>summary{color:var(--ink);font-weight:600;margin-bottom:10px}
      opened by a tap instead — ui/panels.js adds .open. The wider target above
      is what makes that tap land. */
   .otherbadges{padding-top:8px;padding-bottom:8px}
-  /* v6.7 */
+  /* Lesefni links and duels */
   .lessonlink{display:inline-flex;align-items:center;min-height:40px;padding:0 4px}
   .lsnitem{min-height:44px;align-items:center}
   .duelsize button,.duelform select,button.go.small{min-height:44px}
@@ -1213,7 +1213,7 @@ details.about[open]>summary{color:var(--ink);font-weight:600;margin-bottom:10px}
   .badgegrid.inner{grid-template-columns:1fr!important}
 }
 
-/* ---------- accounts, consent and the admin page (v6.3) ------------------ */
+/* ---------- accounts, consent and the admin page ------------------------- */
 .loginbox input[type=checkbox],.loginbox input[type=radio]{width:auto;min-height:0;padding:0;margin:3px 8px 0 0;flex:0 0 auto}
 .loginbox select,.polactions select,.morerow select{font:inherit;font-size:16px;padding:9px 10px;min-height:40px;
   border:1px solid var(--line);border-radius:var(--radius);background:var(--sheet);color:var(--ink);max-width:100%}
@@ -1257,7 +1257,7 @@ details.adminnew>summary,#ad-trail>summary{cursor:pointer;font-weight:600;font-s
 .groupchip i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--slate)}
 .groupchip button{min-height:28px;font-size:11px;padding:2px 8px}
 
-/* ---- v6.6: the rescue drill strip, word health ---- */
+/* ---- the rescue drill strip, word health ---- */
 .drillstrip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px;
   border:1px dashed var(--line);border-left:4px solid var(--lupine);border-radius:var(--radius);background:var(--lupine-soft)}
 .drillstrip.offer{border-left-color:var(--rust);background:var(--rust-soft)}
@@ -1288,7 +1288,7 @@ button.chip.drillme i{font-style:normal;font-size:11px;margin-left:5px}
 .chip.word .saved{margin-left:4px;font-size:11px}
 .board td.health{color:var(--slate)}
 
-/* ---- v6.7: Lesefni ---- */
+/* ---- Lesefni ---- */
 nav.tabs button[data-view="lessons"]{--tab:var(--rust)}
 .lsnwrap{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
 .lsnindex{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
@@ -1338,7 +1338,7 @@ nav.tabs button[data-view="lessons"]{--tab:var(--rust)}
   .lsnpage{padding:16px 16px}
 }
 
-/* ---- v6.7: duels ---- */
+/* ---- duels ---- */
 .drillstrip.duel{border-left-color:var(--lupine);background:var(--lupine-soft)}
 .drillstrip.duel.offer{border-left-color:var(--sulphur);background:var(--sulphur-soft)}
 .drillstrip.duel.win{border-left-color:var(--moss);background:var(--moss-soft)}
@@ -1359,12 +1359,12 @@ table.board.duels td{font-size:13.5px}
 .dueltag{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--rust);border:1px solid var(--rust-soft);
   background:var(--rust-soft);border-radius:99px;padding:1px 6px;margin-left:4px}
 @media (max-width:600px){
-  /* v6.7: five tabs on a phone — the long names lose their second half. */
+  /* Five tabs on a phone — the long names lose their second half. */
   .tablong{display:none}
   nav.tabs button{white-space:nowrap;padding-left:4px;padding-right:4px}
 }
 
-/* ---------- error reports (v6.8, ui/reports.js) -------------------------- */
+/* ---------- error reports (ui/reports.js) -------------------------------- */
 #reports:empty{display:none}
 .reportflag{background:none;border:1px solid transparent;border-radius:99px;padding:0 6px;margin:0 0 0 4px;
   font-size:13px;line-height:1.6;cursor:pointer;opacity:.55;filter:grayscale(.6);transition:opacity .15s,filter .15s,border-color .15s}
@@ -1407,7 +1407,7 @@ table.rptok tr.on td{background:var(--sulphur-soft);font-weight:600}
 .rpactions input[type=text]{flex:1 1 220px;font-family:var(--body);font-size:16px;padding:7px 10px}
 .rpactions select{font:inherit;font-size:16px;padding:5px}
 
-/* ---------- Málbeiting (v6.9): villuveiðar, setningasmiðja, umritun ---------- */
+/* ---------- Málbeiting: villuveiðar, setningasmiðja, umritun ----------------- */
 .hunt{font-size:clamp(17px,2.4vw,20px);line-height:1.75;margin:4px 0 0}
 .hunt.plain .huntline{margin:0 0 10px;font-family:var(--display);font-weight:500}
 .hunt.plain .huntline + .huntline{padding-top:10px;border-top:1px dashed var(--line)}
@@ -1434,7 +1434,7 @@ ul.huntlist .mk.ok{color:var(--moss)} ul.huntlist .mk.no{color:var(--rust)}
 .wcard.wrongpick{border-color:var(--rust);background:var(--rust-soft)}
 .wdash{color:var(--slate)}
 
-/* ---------- practice sessions (v6.10, ui/session.js) ---------- */
+/* ---------- practice sessions (ui/session.js) ---------- */
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:6px 0 0}
 .topic{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;cursor:pointer;
   font-family:var(--body);color:var(--ink);background:var(--sheet);border:1px solid var(--line);
@@ -1461,7 +1461,7 @@ ul.huntlist .mk.ok{color:var(--moss)} ul.huntlist .mk.no{color:var(--rust)}
 .runhist{margin-top:12px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .runchip{display:inline-block;font-size:12.5px;border:1px solid var(--line);border-radius:12px;padding:2px 9px;background:var(--sheet)}
 @media (max-width:600px){
-  /* v6.10: eleven tall cards put "Byrja lotu" far below the screen. Two
+  /* Eleven tall cards put "Byrja lotu" far below the screen. Two
      columns, no description, and the start button stays in reach. */
   .topics{grid-template-columns:1fr 1fr;gap:6px}
   .topic{min-height:0;padding:8px 10px}

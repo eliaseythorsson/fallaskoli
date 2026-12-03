@@ -22,7 +22,7 @@
  * 3. **A child reads and writes only its own state.** That is checked on every
  *    request; the interface is not trusted to ask politely.
  *
- * 4. **Nobody is shown to anybody by default** (v6.3). A user appears on the
+ * 4. **Nobody is shown to anybody by default**. A user appears on the
  *    board and the roster only after choosing to, only to their own group, and
  *    `visibleStates` is the one function that decides it.
  * ---------------------------------------------------------------------------
@@ -550,7 +550,7 @@ export function createApp({
     await store.updateUsers((users) => {
       user = users.find((u) => u.google === profile.sub);
       if (user) return null;
-      /* Only Google's opaque id is kept (v6.3). The account gets a made-up
+      /* Only Google's opaque id is kept. The account gets a made-up
          name; the child chooses a nickname after being admitted, and the
          administrator records consent before admitting. */
       const id = newId();
@@ -575,7 +575,7 @@ export function createApp({
     res.end();
   }, { head: false });   // spends the state, may create an account
 
-  /* --- my own account (v6.3) ---------------------------------------------
+  /* --- my own account ----------------------------------------------------
    * The rights the privacy notice promises, as buttons the child can press
    * without asking anybody: see it all, correct the name, choose who sees
    * what, and leave. */
@@ -877,7 +877,7 @@ export function createApp({
   });
 
   /* --- leaderboard and rarity ---
-     Both are built from EVERY state, which since v6.3 means from memory
+     Both are built from EVERY state, which means from memory
      (store.mjs), and each person's scorecard is worked out once per saved
      revision rather than once per request. No derived table on disk, so
      nothing can fall out of step with what is actually stored. */
@@ -1051,7 +1051,7 @@ export function createApp({
     return json(res, 200, { week, lastWeek: weekResult(last, scores) });
   });
 
-  /* --- duels (v6.7, core/duel.js) ---------------------------------------
+  /* --- duels (core/duel.js) ---------------------------------------------
    * Who may be challenged is the leaderboard's own rule: `visibleStates`, so
    * only somebody in the same group who has chosen to be shown — and only by
    * somebody who has chosen the same. The tidy-up (`pruneDuels`) runs inside
@@ -1572,7 +1572,7 @@ export function createApp({
    * Two levels, one file (`policies.json`): `*` is the default for everybody,
    * and a user id overrides it for that child alone.
    *
-   * WHO may set it (v6.3): the administrator, anything. A guardian — the
+   * WHO may set it: the administrator, anything. A guardian — the
    * "local admin" — only the ceiling of a learner in their OWN group, and never
    * the default. Before this a guardian could change what every child on the
    * server was allowed to see.
@@ -1684,7 +1684,7 @@ export function createApp({
     return json(res, 200, hit);
   });
 
-  /* --- error reports (v6.8, src/js/ui/reports.js) -----------------------
+  /* --- error reports (src/js/ui/reports.js) -----------------------------
    * A child (or anybody logged in) flags a question that looks wrong. What is
    * kept: their own words, the kind of problem, and the question as the
    * program built it — the sentence, its analysis, the expected answer and
@@ -1743,7 +1743,7 @@ export function createApp({
     return json(res, 200, (await store.users()).map(adminUser));
   });
 
-  /* Create an account for somebody (v6.3) — the route the admin page's "Nýr
+  /* Create an account for somebody — the route the admin page's "Nýr
      notandi" uses, and the same thing `admin.mjs nyr` does from a terminal. The
      password is GENERATED and shown once: a password picked in a hurry for a
      child ends up being "1234". */
@@ -1914,7 +1914,7 @@ export function createApp({
     return json(res, 200, { ok: true, hidden: list });
   });
 
-  /* --- invitations (v6.3) -------------------------------------------------
+  /* --- invitations --------------------------------------------------------
    * How a family gets in. The administrator makes a code, says which group it
    * leads to, how many accounts it is good for and for how long, and hands it
    * to the PARENT. The code is what makes registration possible at all, and
@@ -1958,7 +1958,7 @@ export function createApp({
     res.writeHead(204, securityHeaders(req)); res.end();
   });
 
-  /* --- groups (v6.3) ------------------------------------------------------
+  /* --- groups -------------------------------------------------------------
    * A group is who can see whom: a family, a class, a circle of friends. The
    * board, the roster and last week's result stop at its edge. Badge RARITY
    * does not — that is an anonymous count, and it needs every user on the
@@ -2017,14 +2017,14 @@ export function createApp({
     res.writeHead(204, securityHeaders(req)); res.end();
   });
 
-  /* --- the trail and the backup (v6.3) --- */
+  /* --- the trail and the backup --- */
 
   on("GET", "/admin/audit", async (req, res) => {
     if (!(await needAdmin(req, res, "canAdminUsers"))) return;
     return json(res, 200, (await store.audit()).slice(-200).reverse());
   });
 
-  /* Error reports for review (v6.8). The reporter's username comes from the
+  /* Error reports for review. The reporter's username comes from the
      user list at read time, so an erased account leaves nothing behind. */
   on("GET", "/admin/reports", async (req, res) => {
     if (!(await needAdmin(req, res, "canAdminUsers"))) return;
@@ -2150,7 +2150,7 @@ export function createApp({
   });
   calibration.routes({ on, json, readBody, needUser, needAdmin, needTeacher, sendFile });
 
-  /* --- retention (v6.3) ---------------------------------------------------
+  /* --- retention ----------------------------------------------------------
    *
    * Nothing is kept for ever. Two rules, and the privacy notice states both
    * with the same numbers (server/privacy.mjs):

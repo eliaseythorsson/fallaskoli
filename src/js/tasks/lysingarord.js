@@ -291,7 +291,7 @@ export function taskReverse(lex, view, rng) {
       continue;
     }
 
-    /* v6.11: an adjective is never analysed as a bare word — the sentence
+    /* An adjective is never analysed as a bare word — the sentence
        shows what it agrees with. If no sentence has it, another word. */
     if (p.cls === "lo") continue;
     return built({
@@ -308,7 +308,7 @@ export function taskReverse(lex, view, rng) {
   return late;
 }
 
-/* ================= In a sentence (v6.11) ================================= */
+/* ================= In a sentence ========================================= */
 
 /* Adjective fill-ins from the sentence bank (confirmed tokens: BÍN has the
    mark and the surface form is one of BÍN's forms for it) and from frames

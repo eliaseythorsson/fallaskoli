@@ -1,4 +1,4 @@
-/* Málbeiting — production questions (v6.9): the child writes Icelandic, not
+/* Málbeiting — production questions: the child writes Icelandic, not
    just recognises it.
 
      villur      Villuveiðar — two sentences, one above the other, with one
@@ -131,7 +131,7 @@ function block(s, role) {
 
 /* Time adverbials. A sentence that already says when (*í gær*, *á morgun*,
    *í dag*) or how often (*alltaf*, *á hverjum degi*) cannot be moved to
-   another time without contradicting itself: v6.12 turned *Ég man vel eftir
+   another time without contradicting itself: the rule once turned *Ég man vel eftir
    ferðinni í fyrra* into *Í gær mundi ég vel eftir ferðinni í fyrra*,
    because *í fyrra* was not on a list of strings.
 
@@ -389,7 +389,7 @@ export function transformPassive(lex, s) {
 
   /* A genitive right after the object belongs to it and goes with it:
      *Kennarinn safnaði verkefnum nemenda í möppu* → *Verkefnum nemenda var
-     safnað …*. v6.11 left *nemenda* behind as if it were an adverbial and
+     safnað …*. An earlier version left *nemenda* behind as if it were an adverbial and
      held up *Verkefnum var safnað nemenda í möppu* as the right answer. */
   let oEnd = O.to;
   while (s.tok[oEnd + 1] && NOMINAL.has(s.tok[oEnd + 1].c) && caseOf(s.tok[oEnd + 1].m || "") === "EF") {
@@ -448,7 +448,7 @@ export function transformPassive(lex, s) {
     });
   }
   const answers = [...new Set(variants.flatMap((v) => combinations(v)))];
-  /* The model is shown WITHOUT the agent (v6.10): *Glugginn er opnaður* is
+  /* The model is shown WITHOUT the agent: *Glugginn er opnaður* is
      the natural passive; *… af mér* is accepted but not held up as the model. */
   const shown = capFirst(joinTokens([...object.map((o) => o[0]), veraForm[0], ...adv, part[0],
     ...restWords]));
@@ -1214,12 +1214,12 @@ function caseError(lex, s, i) {
   return null;
 }
 
-/* ---------- the other half of an agreement error (v6.10) ----------
+/* ---------- the other half of an agreement error ----------
  *
  * An agreement error is a MISMATCH between two words, and a mismatch can be
  * mended at either end. *Kennarinn sögðu mér frá bókinni* is put right by
  * *sagði* and just as well by *Kennararnir*; *Ég hjálpaði gömlum konu* by
- * *gamalli konu* and by *gömlum konum*. Until v6.10 only the word the
+ * *gamalli konu* and by *gömlum konum*. Formerly only the word the
  * builder had broken was accepted, and a child who mended the other end was
  * told they had changed a correct word.
  *
@@ -1322,7 +1322,7 @@ const COLLECTIVE = new Set(["fjöldi", "hópur", "hluti", "meirihluti", "helming
   "mannfjöldi", "fjölskylda", "bekkur", "lið"]);
 
 /* *vera* is in most sentences of the bank, so a verb error picked at random
-   was *er/eru* far more often than anything else (v6.10). It is still made
+   was *er/eru* far more often than anything else. It is still made
    wrong now and then — it is a real mistake — but rarely. */
 const VERA_SHARE = 0.2;
 
@@ -1357,7 +1357,7 @@ function verbError(lex, s, i, rng) {
 
 /**
  * Other forms that put the error right just as well, though the sentence
- * as it stood had another (v6.12):
+ * as it stood had another:
  *  - the other tense, when nothing in the sentence says when: *Þrjú börn
  *    ___ úti* is right with *biðu* and with *bíða*;
  *  - the noun with or without the article, when nothing beside it decides:
@@ -1402,8 +1402,8 @@ export function errorCandidates(lex, s, rng) {
 
 /**
  * Two sentences, one above the other, with `count` errors (1 or 2) — at most
- * one in each sentence and at most one verb ending. v6.10: the chat thread,
- * news snippet and game log are gone; the frame was noise around the grammar.
+ * one in each sentence and at most one verb ending. No chat thread, news
+ * snippet or game log around them: such a frame was noise around the grammar.
  *
  * `prefer` lists the kinds ("fall", "samræmi", "sögn") to choose first — the
  * error diagnosis (core/diagnosis.js) passes the kinds this child misses.
@@ -1588,7 +1588,7 @@ export function taskHunt(lex, view, rng) {
   const pool = sentPool(lex, view, PROD);
   if (pool.length < 6) return null;
   for (let k = 0; k < 6; k++) {
-    /* v6.10: two sentences; one error below þyngd 3, two from there. The
+    /* Two sentences; one error below þyngd 3, two from there. The
        error diagnosis may ask for the kinds this child misses (`huntPrefer`). */
     const h = errorHunt(lex, pool, rng, { count: band >= 3 ? 2 : 1, prefer: view.huntPrefer });
     if (!h) return null;

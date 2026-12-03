@@ -1,5 +1,5 @@
 // @ts-check
-/* Error diagnosis (v6.10).
+/* Error diagnosis.
 
    A wrong answer says that something went wrong; this module says WHAT. It
    reads the answer against the question and sorts the miss into one of a
@@ -159,7 +159,7 @@ export const PATTERNS = [
   { id: "ofleidretting", ok: "að láta rétt orð í friði", nm: "Rétt orðum breytt",
     rule: "Lestu setninguna fyrst í heild. Breyttu aðeins orði sem þú getur sagt **hvers vegna** er rangt.",
     lesson: "malbeiting", tags: ["hunt"], types: ["villur"] },
-  /* v6.11 */
+  /* patterns of the gap, choice, tap and sort question types */
   { id: "afturbeyging", ok: "afturbeygð fornöfn", nm: "Afturbeygt fornafn eða persónufornafn",
     rule: "*Sig, sér, sín* og *sinn* vísa aftur til **frumlagsins** í sömu setningu: *Jón þvoði sér* (sjálfum sér), *Anna tók töskuna sína* (sína eigin). *Honum, hans, hennar* vísa til **einhvers annars**.",
     lesson: "fornofn", tags: ["reflex"], types: ["fn_aftur"] },
@@ -364,7 +364,7 @@ export function tagsOf(t) {
       if (AO_FS.has(t.answer)) tags.add("ofl:ao_fs");
       break;
     case "syntax": tags.add("syn"); break;
-    /* v6.11 shapes (gap, choice, tap, sort): the mark, if the question has one, and
+    /* The shared shapes (gap, choice, tap, sort): the mark, if the question has one, and
        the tags the builder gives. A pronoun has no article to forget. */
     case "gap": case "choice":
       if (t.m) addMark(t.m);
@@ -615,7 +615,7 @@ export function spellingPattern(w, r) {
 
 const VOWEL1 = /^[aáeéiíoóuúyýæö]$/;
 /**
- * A spelling slip, not an inflection error (v6.12): one letter too many, too
+ * A spelling slip, not an inflection error: one letter too many, too
  * few or wrong, or two swapped — a consonant, inside the word, with the last
  * letter right. *viltuð* for *villtuð* and *færi* for *fæði* are the word
  * inflected right and spelt wrong; calling them "Röng ending" was wrong.
@@ -774,7 +774,7 @@ export function diagnose(task, resp) {
     }
     default: break;
   }
-  /* A pattern the question itself knows was missed (v6.11: the builder's
+  /* A pattern the question itself knows was missed (the builder's
      `miss`), on top of what the answer shows. */
   (resp.also || []).forEach((id) => push(id, { ex: resp.ex || null }));
   return out;
@@ -839,7 +839,7 @@ export function noteDiagnosis(S, task, findings, verdict, today) {
   return [...chances].filter((id) => BY_ID.has(id));
 }
 
-/* When is a pattern "active"? Until v6.12: two misses
+/* When is a pattern "active"? It used to be two misses
    in the window and a rate of at least one in five — so two slips in ten
    questions flagged a pattern. Now the window needs at least MIN_CHANCES
    answers, and the LOWER bound of the miss rate must clear ACTIVE_RATE: we
@@ -987,7 +987,7 @@ export function runReport(run, S, only = null) {
   /* The one thing to remember: the worst real (not soft) pattern of the
      session; if nothing went wrong, the worst still-active one overall. */
   const hard = found.filter((f) => !["broddar", "stafsetning"].includes(f.id));
-  /* v6.11: an old pattern is brought in only if this session's topic can
+  /* An old pattern is brought in only if this session's topic can
      test it — no verb tip after an Orðaforði session. `only` says which. */
   const old = activePatterns(S, 1, only)[0];
   const focus = hard[0] || found[0] || (old ? { ...old, fromBefore: true } : null);

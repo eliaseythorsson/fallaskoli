@@ -1,4 +1,4 @@
-/* v6.12: what a teacher found after 200 answers.
+/* What a teacher found after 200 answers.
    Orðaforði gave the answer away in the prompt and kept asking the same
    words; the passive split a genitive from its noun; the error hunt
    refused right answers (another tense, the article); a rewrite that left

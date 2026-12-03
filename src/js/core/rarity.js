@@ -71,7 +71,7 @@ export const FAMILIES = {
   dayans:      { at: 10, share: 0.92, half: 38 },   // answers in one day
   total:       { at: 50, share: 0.88, half: 750 },  // correct answers overall
   skilltotal:  { at: 25, share: 0.72, half: 105 },  // correct answers within a skill
-  level:       { at: 2,  share: 0.90, half: 3.2 },  // overall level (gentler curve since v6.1)
+  level:       { at: 2,  share: 0.90, half: 3.2 },  // overall level (its curve is gentler)
   skilllevel:  { at: 3,  share: 0.60, half: 1.5 },  // level within a skill
   session:     { at: 25, share: 0.55, half: 26 },   // correct in one session
   collection:  { at: 10, share: 0.93, half: 270 },  // distinct words collected
@@ -82,7 +82,7 @@ export const FAMILIES = {
      streak contains; `CONSISTENCY` pins that. */
   multistreak: { at: 2,  share: 0.16, half: 3.6 },  // every skill, n days running
   rotate:      { at: 6,  share: 0.30, half: 2.1 },  // never the same skill twice
-  /* v6.6. A rescue needs a word in trouble first, so even the first one is
+  /* A rescue needs a word in trouble first, so even the first one is
      green; the later steps are about doing it again and again. */
   rescue:      { at: 1,  share: 0.35, half: 6 },    // different words rescued
   strong:      { at: 25, share: 0.55, half: 110 },  // words held at 80%+
