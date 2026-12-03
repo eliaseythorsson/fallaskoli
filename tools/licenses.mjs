@@ -40,6 +40,9 @@ const KNOWN = {
   typescript: { nm: "TypeScript", who: "Microsoft Corp.", lic: "Apache-2.0",
     url: "https://github.com/microsoft/TypeScript",
     what: "Villuleit í kóðanum við smíði. Fylgir ekki afurðinni." },
+  "@types/node": { nm: "@types/node", who: "DefinitelyTyped", lic: "MIT",
+    url: "https://github.com/DefinitelyTyped/DefinitelyTyped",
+    what: "Lýsing á Node fyrir villuleit í kóða þjónsins við smíði. Fylgir ekki afurðinni." },
 };
 
 /* Data sets and other things that are not packages. */

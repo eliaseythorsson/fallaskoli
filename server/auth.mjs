@@ -266,6 +266,7 @@ export async function googleExchange(cfg, code, redirectUri, fetchImpl = globalT
     }),
   });
   if (!r.ok) throw new Error("Google hafnaði kóðanum (" + r.status + ")");
+  /** @type {any} Google's token answer */
   const data = await r.json();
   const payload = decodeJwtPayload(data.id_token);
   if (!payload || !payload.sub) throw new Error("Google skilaði engu auðkenni");

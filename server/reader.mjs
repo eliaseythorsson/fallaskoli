@@ -135,7 +135,7 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
       });
       turns.set(kind, mine);
       mine.then(() => { if (turns.get(kind) === mine) turns.delete(kind); });
-      const wt = /** @type {NodeTimer} */ (setTimeout(() => giveUp("busy"), waitMs));
+      const wt = setTimeout(() => giveUp("busy"), waitMs);
       wt.unref?.();
       const onAbort = () => giveUp("cancelled");
       signal?.addEventListener("abort", onAbort, { once: true });
@@ -154,7 +154,7 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
       try { await plug.start(); } catch (e) { return { fault: codeOf(e, "unavailable") }; }
     }
     const ac = new AbortController();
-    /** @type {NodeTimer} */
+    /** @type {ReturnType<typeof setTimeout>} */
     let timer;
     /** @type {Promise<null>} */
     const late = new Promise((resolve) => {

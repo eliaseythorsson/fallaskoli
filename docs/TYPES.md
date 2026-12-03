@@ -6,18 +6,24 @@ TypeScript reads the JSDoc comments in some of the modules and checks the code
 against them. That is all it does.
 
 ```
-npm run typecheck        # tsc -p tsconfig.json  (writes nothing)
+npm run typecheck        # tsc -p tsconfig.json && tsc -p server/tsconfig.json  (writes nothing)
 ```
 
 It runs in `./scripts/build.sh` (step 5, after the unit tests) and in CI as one
 of the guards in `.github/actions/guards/action.yml`, which `ci.yml` runs on
 every pull request and `deploy.yml` on every push to main. `typescript` is a
-pinned devDependency. It is not in the built file or in the server image.
+pinned devDependency, and so is `@types/node` (Node 22's types, for the
+server project). Neither is in the built file or in the server image.
 
 ## How it works
 
-- **`tsconfig.json`** lists the checked modules under `files`, with
-  `allowJs`, `noEmit` and **`checkJs: false`**.
+- **Two projects.** `tsconfig.json` is the app, which runs in a browser: it
+  lists the checked modules under `files`, with `allowJs`, `noEmit`,
+  **`checkJs: false`**, `lib` `es2022` and `dom`, and **`types: []`**, so no
+  Node global (`process`, `Buffer`) is in scope for browser code.
+  `server/tsconfig.json` extends it for the server: `lib` `es2022` without
+  `dom`, `types: ["node"]`, and its own `files`. One program for both would
+  let browser code use Node's globals and pass.
 - **`// @ts-check`** on the first line of a module is what switches checking
   on for it. With `checkJs: true`, every file the listed modules import would
   be checked too, the renderers included, and the per-file switch would mean
@@ -109,20 +115,14 @@ and the texts they write (#179):
 | `server/reader-claude.mjs` | the Claude plug: a rubric (`Rubric`) and its points (`RubricFinding`), name stripping, cost |
 | `server/reader-fake.mjs` | the plug the tests use |
 
-Two declaration files go with them, both read by tsc only:
+They are checked by **`server/tsconfig.json`**, with Node 22's own types
+(`@types/node`, pinned like `typescript`). A server module is added to that
+file's `files` (paths from `server/`), not to the root one.
 
-- **`server/types.d.ts`** — the shapes above. The saved progress itself is
-  still `State` from `src/js/types.d.ts`; this file names what the server
-  keeps around it. A module names them as `import("./types").Account`.
-- **`server/node.d.ts`** — the part of Node's API these modules call
-  (`node:crypto`, `node:fs/promises`, `node:path`, `node:url`,
-  `node:child_process`, `Buffer`, `process`), written from Node 22's
-  documentation. It stands in for `@types/node`, which would be a new
-  devDependency and so a change to the licence list (`data/licenses.js`) and
-  the data manifest. A module that needs more of Node adds it there, in
-  Node's own shape. `lib` is still `dom`, so `setTimeout` returns a
-  `number` to tsc; a server module that calls `unref` casts the timer to
-  `NodeTimer`.
+**`server/types.d.ts`** (read by tsc only) holds the shapes above. The saved
+progress itself is still `State` from `src/js/types.d.ts`; this file names
+what the server keeps around it. A module names them as
+`import("./types").Account`.
 
 ## What is not checked (yet)
 
@@ -153,7 +153,8 @@ They are the work list for each file as it is brought under the check.
 ## Adding a module
 
 1. Put `// @ts-check` as its **first** line.
-2. Add its path to `files` in `tsconfig.json` and a row to the table above.
+2. Add its path to `files` in `tsconfig.json` (a server module: in
+   `server/tsconfig.json`) and a row to the table above.
    The test will tell you if you forget either.
 3. `npm run typecheck`, and fix what it reports **in comments**:
    - name the shared shapes with `@typedef {import("../types").X} X` and

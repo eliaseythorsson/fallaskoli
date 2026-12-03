@@ -1,5 +1,5 @@
 export const LICENSES={
- "built": "2026-11-30",
+ "built": "2026-12-03",
  "app": {
   "nm": "Fallaskóli",
   "lic": "engin markaðssetning, engin gjaldtaka"
@@ -34,6 +34,16 @@ export const LICENSES={
    "id": "tokenizer",
    "ver": "3.6.4",
    "kind": "python"
+  },
+  {
+   "nm": "@types/node",
+   "who": "DefinitelyTyped",
+   "lic": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+   "what": "Lýsing á Node fyrir villuleit í kóða þjónsins við smíði. Fylgir ekki afurðinni.",
+   "id": "@types/node",
+   "ver": "22.20.7",
+   "kind": "node"
   },
   {
    "nm": "esbuild",

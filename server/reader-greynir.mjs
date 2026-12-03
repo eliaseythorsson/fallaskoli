@@ -111,7 +111,7 @@ export function greynirPlug({
       child = c;
       /* The worker must never keep the server (or a test) alive by itself. */
       c.unref(); c.stdin.unref?.(); c.stdout.unref?.();
-      const startTimer = /** @type {NodeTimer} */ (setTimeout(() => { if (state === "starting") { failStart("timeout"); kill("failed"); reject(fault("unavailable")); } }, startMs));
+      const startTimer = setTimeout(() => { if (state === "starting") { failStart("timeout"); kill("failed"); reject(fault("unavailable")); } }, startMs);
       startTimer.unref?.();
       c.on("error", () => { clearTimeout(startTimer); if (child === c) { failStart("spawn"); kill("failed"); } reject(fault("unavailable")); });
       c.on("exit", () => {

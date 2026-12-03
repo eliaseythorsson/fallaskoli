@@ -1,0 +1,22 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "es2022"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "files": [
+    "types.d.ts",
+    "auth.mjs",
+    "store.mjs",
+    "guard.mjs",
+    "privacy.mjs",
+    "reader.mjs",
+    "reader-claude.mjs",
+    "reader-fake.mjs",
+    "reader-greynir.mjs"
+  ]
+}

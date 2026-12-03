@@ -376,7 +376,7 @@ export function createStore(root) {
              ("-"): the page asks about one revision (core/server.js ownWrite). */
           w: keepWrites([...(was ? was.w || [] : []), { id: writeId ? String(writeId) : "-", rev: curRev + 1, t: now }], now) };
         await writeJSON(statePath(id), rec);
-        m.set(String(id), /** @type {StateRecord} */ (deepFreeze(clone(rec))));
+        m.set(String(id), deepFreeze(clone(rec)));
         resets.delete(String(id));
         return { ok: true, rev: rec.rev };
       });
