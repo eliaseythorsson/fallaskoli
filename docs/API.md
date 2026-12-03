@@ -940,8 +940,12 @@ goes to the network untouched and nothing a route answers is cached.
 carries `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`,
 `Referrer-Policy`, and over https `Strict-Transport-Security`. The program
 itself is sent brotli- or gzip-compressed with an `ETag`, so an unchanged build
-costs a returning browser one 304. A writing request whose `Origin` is another
-site is refused with 403 before any route sees it.
+costs a returning browser one 304. The program's policy allows its one inline
+script by SHA-256 hash, computed from the file served (`server/csp.mjs`), not
+`'unsafe-inline'`. A writing request whose `Origin` is another site, or the
+literal `null`, is refused with 403 before any route sees it; one with no
+`Origin` is let through. At start-up, `FALLASKOLI_ORIGIN_CHECK=0` and
+`FALLASKOLI_INSECURE=1` each log one `"evt":"warning"` line.
 
 Every path that answers `GET` answers `HEAD` too (#194): the same status and
 headers — `Content-Length`, `ETag`, `Content-Encoding`, `Vary` included — and
