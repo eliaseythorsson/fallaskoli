@@ -143,3 +143,21 @@ test("review page: one self-contained file that holds every item", async () => {
   const when = new Date("2026-01-01T00:00:00Z");
   assert.equal(renderHtml(col, notes, when), renderHtml(col, notes, when));
 });
+
+/* The page's script escapes what it draws with the same five characters as
+   src/js/core/html.js (#234: it used to leave out the quotes, and one call
+   writes into an attribute), and *italic* still works beside a straight
+   quote, which is &quot; once escaped. */
+test("review page: the page's own esc is core esc, and md still italicises beside quotes", async () => {
+  const { esc: coreEsc } = await import("../../src/js/core/html.js");
+  const html = renderHtml(col, notes, new Date("2026-01-01T00:00:00Z"));
+  const from = html.indexOf("  var ESC = ");
+  const to = html.indexOf("\n  }\n", html.indexOf("  function md(s) {")) + 4;
+  assert.ok(from > 0 && to > from, "the page's esc and md were not found");
+  const { esc, md } = new Function(html.slice(from, to) + "\nreturn { esc: esc, md: md };")();
+  for (const s of [`a "b" & <c> 'd'`, `data-head="x"><img>`, null, undefined, 3])
+    assert.equal(esc(s), coreEsc(s));
+  assert.equal(md(`Hann sagði "*hestur*" og *kýr*.`), "Hann sagði &quot;<i>hestur</i>&quot; og <i>kýr</i>.");
+  assert.equal(md("**feitt** og *læknirar"), "<b>feitt</b> og *læknirar");
+  assert.equal(md("(*orð*)"), "(<i>orð</i>)");
+});

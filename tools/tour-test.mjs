@@ -52,6 +52,7 @@ import { TEXT } from "../src/js/ui/tour.js";
 import { overallLevel, overallNeed } from "../src/js/core/progress.js";
 import { ENDLESS } from "../src/js/core/run.js";
 import { TASKS } from "../src/js/tasks/index.js";
+import { sleep } from "./lib.mjs";
 /* Requests the server was still handling when a test took it down and
    waited for them (`app.settle`, #215): shown, not counted as a problem. */
 const inHand = (left) => { if (left.length) console.log("  (still in hand at cleanup: " + left.join(", ") + ")"); };
@@ -70,7 +71,6 @@ const ok = (cond, msg) => {
   if (TRACE) console.error(`  [${String(checks).padStart(3)}] ${cond ? "ok  " : "FAIL"} ${msg}`);
   if (!cond) problems.push(msg);
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SHOTS = process.env.TOUR_SHOTS || null;
 const shot = async (page, vp, name) => {
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${vp.name}-${name}.png`) });

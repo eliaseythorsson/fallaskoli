@@ -1,6 +1,7 @@
 import { simulate } from "./sim.mjs";
+import { pct } from "../../src/js/core/html.js";
 const cnt = (a, f) => { const o = {}; a.forEach((x) => { const k = f(x); o[k] = (o[k] || 0) + 1; }); return o; };
-const pct = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(100 * v / n).toFixed(1)}%`).join(", ");
+const shares = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, n, 1).toFixed(1)}%`).join(", ");
 for (const [name, ability] of [["weak", 0.5], ["mid", 0.72], ["strong", 0.9]]) {
   let all = [], lv = [], xp = [], nulls = 0, msq = 0;
   const N = 8;
@@ -11,9 +12,9 @@ for (const [name, ability] of [["weak", 0.5], ["mid", 0.72], ["strong", 0.9]]) {
   const log = all.flatMap((r) => r.log);
   console.log(`\n##### ${name} (ability ${ability}) — ${log.length} questions, ${nulls} null picks, ${msq.toFixed(1)} ms/question`);
   console.log("accuracy", (log.filter((x) => x.ok).length / log.length).toFixed(3));
-  console.log("skills:", pct(cnt(log, (x) => x.skill), log.length));
-  console.log("types:", pct(cnt(log, (x) => x.type), log.length));
-  console.log("levels asked:", pct(cnt(log, (x) => x.lvl), log.length));
+  console.log("skills:", shares(cnt(log, (x) => x.skill), log.length));
+  console.log("types:", shares(cnt(log, (x) => x.type), log.length));
+  console.log("levels asked:", shares(cnt(log, (x) => x.lvl), log.length));
   const mean = (a) => (a.reduce((t, x) => t + x.lvl, 0) / Math.max(1, a.length)).toFixed(2);
   const sents = log.filter((x) => x.sent);
   console.log(`mean level: all ${mean(log)} | sentence questions ${mean(sents)} | sentence questions without Setningagerð (always 6, item 14) ${mean(sents.filter((x) => x.skill !== "setningagerd"))}`);

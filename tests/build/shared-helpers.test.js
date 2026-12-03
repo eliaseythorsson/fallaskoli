@@ -81,3 +81,21 @@ test("comments name the Python modules by their path under pipeline/", () => {
   }
   assert.deepEqual(found, []);
 });
+
+/* The scripts under tools/ had their own esc (two in tools/review.mjs, one of
+   which left out the quotes), five sleeps and four percentages (#234). They
+   import esc and pct from src/js/core/html.js and sleep from tools/lib.mjs.
+   The one exception is the script inside the review page, which runs in the
+   browser on its own and gets its table from core esc (tests/tools/review-page.test.js). */
+test("tools/ define no esc, sleep or pct of their own", () => {
+  const found = [];
+  for (const f of sources().filter((p) => p.startsWith("tools/") && p !== "tools/lib.mjs")) {
+    read(f).split("\n").forEach((line, k) => {
+      if (/^\s*(?:const|let|var|function)\s+(?:esc|sleep|pct)\b/.test(line) || /new Promise\(\(?r\)? => setTimeout\(r,/.test(line))
+        found.push(`${f}:${k + 1}: ${line.trim()}`);
+    });
+  }
+  const pageScript = found.filter((x) => x.startsWith("tools/review.mjs:") && /function esc\(s\) \{ return String\(s == null \? "" : s\)\.replace\(ESC_RE/.test(x));
+  assert.equal(pageScript.length, 1, "the review page's own esc");
+  assert.deepEqual(found.filter((x) => !pageScript.includes(x)), []);
+});

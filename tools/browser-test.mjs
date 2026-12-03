@@ -14,6 +14,7 @@ import { QUESTION_TYPES } from "../src/js/core/policy.js";
 import { lessonPractice } from "../src/js/core/lessons.js";
 import { EXAMPLES } from "../src/js/content/examples.js";
 import { NODES } from "../src/js/core/curriculum.js";
+import { sleep } from "./lib.mjs";
 const EXAMPLE_TYPES = new Set(Object.keys(EXAMPLES));
 /* A server-graded type (#37) has its switch only where server grading is on
    for the pupil (ui/policyui.js); this browser has no server. */
@@ -280,7 +281,7 @@ async function dismissModals() {
       if (b) b.click();
     });
     closed += 1;
-    await new Promise((r) => setTimeout(r, 30));
+    await sleep(30);
   }
   problems.push("the badge window will not close — the queue never drains");
 }
@@ -468,7 +469,7 @@ async function answerOne(correct) {
 
   /* NO badge window opens between questions, right answer or wrong.
      Whatever was won waits in the cabinet and on the summary (section 2d). */
-  await new Promise((r) => setTimeout(r, 40));
+  await sleep(40);
   /* #147: Endalaus lota opens them after the question, as outside a session
      — but never over a wrong answer. */
   if (await page.$(".scrim #badgeok") && await page.evaluate(() => window.FALLASKOLI.run && window.FALLASKOLI.run.endless) && !correct)
@@ -715,7 +716,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     await tap("#ans");
     await page.type("#ans", "þettaerekkirétt");
     await page.keyboard.press("Enter");
-    await new Promise((r) => setTimeout(r, 250));
+    await sleep(250);
     const after = await page.evaluate(() => ({
       answers: window.FALLASKOLI.S.totalAnswers,
       verdict: !!document.querySelector("#verdict .verdict"),
@@ -733,7 +734,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
       await page.$eval("#ans", (el) => { el.value = ""; });
       await page.type("#ans", "þettaerheldurekkirétt");
       await page.keyboard.press("Enter");
-      await new Promise((r) => setTimeout(r, 250));
+      await sleep(250);
       const second = await page.evaluate(() => ({
         answers: window.FALLASKOLI.S.totalAnswers,
         retry: !!document.querySelector("#verdict .retry"),
@@ -747,9 +748,9 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     }
     /* And a *second* Enter, once the verdict has had time to stand, should
        move on — the button holds the focus, so it is one keystroke. */
-    await new Promise((r) => setTimeout(r, 500));
+    await sleep(500);
     await page.keyboard.press("Enter");
-    await new Promise((r) => setTimeout(r, 250));
+    await sleep(250);
     await dismissModals();
     ok(await page.$("#task .card") !== null, "the second Enter drew no new task");
   } else {
@@ -780,13 +781,13 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     await tap("#ans");
     await page.type("#ans", "þettaerekkirétt");
     await key("rawKeyDown", false);
-    await new Promise((r) => setTimeout(r, 120));
+    await sleep(120);
     for (let i = 0; i < 6; i++) {           // ~half a second of repeats
       await key("rawKeyDown", true);
-      await new Promise((r) => setTimeout(r, 40));
+      await sleep(40);
     }
     await key("keyUp", false);
-    await new Promise((r) => setTimeout(r, 300));
+    await sleep(300);
     const held = await page.evaluate(() => ({
       answers: window.FALLASKOLI.S.totalAnswers,
       verdict: !!document.querySelector("#verdict .verdict"),
@@ -898,7 +899,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     await page.type("#ans", plan.right);
     await page.keyboard.press("Enter");
     await page.waitForFunction("!document.querySelector('#verdict .retry')", { timeout: 4000 });
-    await new Promise((r) => setTimeout(r, 450));
+    await sleep(450);
     const done = await page.evaluate((plan) => {
       const A = window.FALLASKOLI;
       const v = document.querySelector("#verdict .verdict");
@@ -1048,7 +1049,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
   ok(before.run && before.shelf && before.won > 0,
     `the session won ${before.won} badges (tot50 on the shelf: ${before.shelf}), no window opened`);
   await page.evaluate(() => window.FALLASKOLI.endRun(true));
-  await new Promise((r) => setTimeout(r, 300));
+  await sleep(300);
   const sum = await page.evaluate(() => ({
     summary: !!document.querySelector("#task .summary"),
     listed: document.querySelectorAll("#task .summary .sumbadges .runchip").length,
@@ -1063,7 +1064,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
   let windows = 0;
   for (let i = 0; i < 80 && (await page.$(".scrim")); i++) {
     await page.keyboard.press("Enter");
-    await new Promise((r) => setTimeout(r, 140));
+    await sleep(140);
     windows++;
   }
   ok(!(await page.$(".scrim")), "Enter did not close the badge windows");
@@ -1088,14 +1089,14 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
      left no weak word and the first button was a session; since then it
      leaves one (*mynda*), and the old check, which expected a card from
      whatever button was first, failed on a correct program. */
-  await new Promise((r) => setTimeout(r, 600));
+  await sleep(600);
   const first = await page.evaluate(() => {
     const e = document.activeElement;
     return { next: e && e.dataset ? e.dataset.next || (e.dataset.lesson ? "lesson" : null) : null,
       due: window.FALLASKOLI.cardDue() };
   });
   await page.keyboard.press("Enter");
-  await new Promise((r) => setTimeout(r, 600));
+  await sleep(600);
   if (first.next === "again" || first.next === "focus") {
     /* #15: this pupil has no word in learning yet, so the session they asked
        for opens with a card — the Enter worked — and starts when it is done. */
@@ -1127,7 +1128,7 @@ await page.evaluate(() => {
   const el = document.querySelector(".gl");
   if (el) el.click();
 });
-await new Promise((r) => setTimeout(r, 200));
+await sleep(200);
 const tip = await page.evaluate(() => {
   const t = document.querySelector(".tip");
   if (!t || t.hidden) return null;
@@ -1265,7 +1266,7 @@ for (const want of ["indecl"]) {
     el.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
     el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   });
-  await new Promise((r) => setTimeout(r, 1700));
+  await sleep(1700);
   const opened = await page.evaluate(() => {
     const t = document.querySelector(".tip");
     return t && !t.hidden ? t.dataset.for || "?" : null;
@@ -1292,7 +1293,7 @@ for (const want of ["indecl"]) {
       .find((x) => x.dataset.v === c.answer)?.click();
     document.getElementById("check").click();
   });
-  await new Promise((r) => setTimeout(r, 250));
+  await sleep(250);
   const afterAnswer = await page.evaluate(() => {
     const b = document.querySelector("#task .defline");
     return b ? { open: !!b.querySelector(".dfn"), locked: !!b.querySelector(".dfnlocked") } : null;
@@ -1324,7 +1325,7 @@ async function openTab(view) {
       (cover.scrim ? " (a badge window is still open)" : ""));
     return;
   }
-  await new Promise((r) => setTimeout(r, 150));
+  await sleep(150);
 }
 
 for (const view of ["progress", "class", "settings"]) {
@@ -1422,7 +1423,7 @@ await openTab("progress");
    view by default (v5.7) and that one is the trophy shelf — it shows what has
    been won and nothing else, deliberately. */
 await page.evaluate(() => document.querySelector('[data-bview="group"]')?.click());
-await new Promise((r) => setTimeout(r, 150));
+await sleep(150);
 const coll = await page.evaluate(() => ({
   groups: document.querySelectorAll(".collgroup").length,
   words: document.querySelectorAll(".chip.word").length,
@@ -1470,7 +1471,7 @@ await openTab("progress");
 
   /* Rarity view: tier headings, rarest first, and ONLY badges that were won. */
   await page.evaluate(() => document.querySelector('[data-bview="rarity"]').click());
-  await new Promise((r) => setTimeout(r, 150));
+  await sleep(150);
   const rar = await page.evaluate(() => ({
     tiers: [...document.querySelectorAll("#badgegrid h3.tiergroup")]
       .map((h) => h.textContent.trim().split("\n")[0].trim()),
@@ -1490,7 +1491,7 @@ await openTab("progress");
 
   /* Group view: the old one, with locked badges and the group headings. */
   await page.evaluate(() => document.querySelector('[data-bview="group"]').click());
-  await new Promise((r) => setTimeout(r, 150));
+  await sleep(150);
   const grp = await page.evaluate(() => ({
     locked: document.querySelectorAll("#badgegrid .badge.locked").length,
     tiers: document.querySelectorAll("#badgegrid h3.tiergroup").length,
@@ -1534,7 +1535,7 @@ await openTab("progress");
   /* Skólastofan is drawn when its tab is opened — with the roster in place. */
   await page.evaluate(() => window.FALLASKOLI && document
     .querySelector('nav.tabs button[data-view="class"]').click());
-  await new Promise((r) => setTimeout(r, 200));
+  await sleep(200);
 
   const roster = await page.evaluate(() => {
     const users = [...document.querySelectorAll(".rosteruser")];
@@ -1594,7 +1595,7 @@ await openTab("progress");
  * else's shelf showing its name but not its condition.                     */
 {
   await page.evaluate(() => document.querySelector('[data-bview="group"]').click());
-  await new Promise((r) => setTimeout(r, 150));
+  await sleep(150);
   const card = await page.evaluate(() => ({
     slots: document.querySelectorAll("#mycard .slot").length,
     titles: document.querySelectorAll("#titlepick option").length,
@@ -1692,7 +1693,7 @@ ok(onlyNoun.length === 1 && onlyNoun[0] === "nafnord",
    before it is measuring the test suite, not the program. */
 const beforeReload = await page.evaluate(() => window.FALLASKOLI.S.xp);
 await page.evaluate(() => window.FALLASKOLI.save(true));
-await new Promise((r) => setTimeout(r, 300));
+await sleep(300);
 await page.reload({ waitUntil: "domcontentloaded" });
 await startPractice(page, 15000);
 const reloaded = await page.evaluate(() => window.FALLASKOLI.S.xp);
@@ -1754,10 +1755,10 @@ ok(reloaded > 0 && reloaded === beforeReload,
 
   /* And a second start-up must not hand it out twice. */
   await page.evaluate(() => window.FALLASKOLI.save(true));
-  await new Promise((r) => setTimeout(r, 250));
+  await sleep(250);
   await page.reload({ waitUntil: "domcontentloaded" });
   await startPractice(page, 15000);
-  await new Promise((r) => setTimeout(r, 500));
+  await sleep(500);
   const again = await page.evaluate(() =>
     (window.FALLASKOLI.S.badges.s_exactgoal || {}).n);
   ok(again === 1, `the settled badge was awarded ${again} times — a settled day must stay settled`);
@@ -1798,7 +1799,7 @@ for (const d of DEVICES) {
 
   for (const view of ["practice", "progress", "class", "settings"]) {
     await tap(`nav.tabs button[data-view="${view}"]`);
-    await new Promise((r) => setTimeout(r, 140));
+    await sleep(140);
 
     const overflow = await page.evaluate(() => {
       const w = document.documentElement.clientWidth;
@@ -1827,7 +1828,7 @@ for (const d of DEVICES) {
        switches live on tabs the old check never opened. */
     for (const view of ["practice", "lessons", "progress", "class", "settings"]) {
       await tap(`nav.tabs button[data-view="${view}"]`);
-      await new Promise((r) => setTimeout(r, 120));
+      await sleep(120);
       const small = await page.evaluate(() => {
         const out = [];
         document.querySelectorAll("button, input[type=text], textarea, [role=button]")
@@ -1970,10 +1971,10 @@ await startPractice(page, 5000);      // the drill above reset the state; v6.10 
     ok(!early.includes(link), "the page was marked read the moment it opened");
     /* Let the watcher see the page as it opened (its end below the fold)
        before scrolling, as a reader does; then read to the end. */
-    await new Promise((r) => setTimeout(r, 1200));
+    await sleep(1200);
     for (let k = 0; k < 14; k++) {
       await page.evaluate(() => document.querySelector("#lsnbody .lsnend")?.scrollIntoView({ block: "center" }));
-      await new Promise((r) => setTimeout(r, 1000));
+      await sleep(1000);
       if (await page.evaluate((id) => !!(window.FALLASKOLI.S.read || {})[id], link)) break;
     }
     await dismissModals();
@@ -2310,7 +2311,7 @@ await page.setViewport({ width: 1100, height: 900 });
       ok(!!got, `${vp.nm}: could not draw a ${kind} question in a mixed session`);
       if (!got) continue;
       await page.evaluate(() => window.scrollTo(0, 0));
-      await new Promise((r) => setTimeout(r, 60));
+      await sleep(60);
       const m = await page.evaluate(() => {
         const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect();
           return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height }; };
@@ -2443,7 +2444,7 @@ await page.setViewport({ width: 1100, height: 900 });
     ok(!!got, `phone / Greining (${kind}): no such question could be drawn`);
     if (!got) continue;
     await page.evaluate(() => window.scrollTo(0, 0));
-    await new Promise((r) => setTimeout(r, 60));
+    await sleep(60);
     let m = await where();
     ok(!m.def, `phone / Greining (${kind}): a definition is on the page before the class`);
     ok(m.opts.length === 1 && m.opts[0] === "fl",
@@ -3937,7 +3938,7 @@ await page.setViewport({ width: 1100, height: 900 });
   const dismissModalsOn = async (pg) => {
     for (let i = 0; i < 80 && (await pg.$(".scrim")); i++) {
       await pg.evaluate(() => { const b = document.getElementById("badgeok"); if (b) b.click(); });
-      await new Promise((r) => setTimeout(r, 30));
+      await sleep(30);
     }
   };
   /* A pupil with a little history: Föllin fjögur answered three days ago,
@@ -4083,7 +4084,7 @@ await page.setViewport({ width: 1100, height: 900 });
   /* A desktop: the same map in columns, and still no sideways scrolling. */
   await page.setViewport({ width: 1280, height: 900 });
   await page.evaluate(() => { window.FALLASKOLI.openView("map"); });
-  await new Promise((r) => setTimeout(r, 200));
+  await sleep(200);
   const d = await readMap();
   ok(d.overflow <= 1 && d.outside === 0, `the skill map scrolls sideways at 1280 px by ${d.overflow}px`);
   ok(new Set(d.lanes).size >= 2, `on a desktop the categories should stand in columns: ${[...new Set(d.lanes)]}`);
@@ -4459,7 +4460,7 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
       "#48: the first reading did not offer one revision: " + JSON.stringify(rev));
     await send("Hestur er stórt dýr á bæ");
     await p.waitForFunction("window.__finishes > 0", { timeout: 5000 });
-    await new Promise((r) => setTimeout(r, 300));
+    await sleep(300);
     const end = await p.evaluate(() => {
       const A = window.FALLASKOLI;
       const h = (A.S.wordKnowledge || {})[A.cur.word];

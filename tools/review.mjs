@@ -42,6 +42,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { STORY_PARTS } from "../src/js/tasks/texts.js";
+import { esc } from "../src/js/core/html.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const p = (...x) => path.join(root, ...x);
@@ -456,8 +457,9 @@ export function attachNotes(items, notes) {
 
 /* ---------- the page ---------------------------------------------------- */
 
-const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-  .replace(/"/g, "&quot;");
+/* The page's own escape is given its table by esc() itself, so the two cannot
+   disagree about a character. */
+const PAGE_ESC = Object.fromEntries([..."&<>\"'"].map((c) => [c, esc(c)]));
 
 export function renderHtml({ items }, notes, when = new Date()) {
   const flagged = items.filter((it) => it.notes.length).length;
@@ -560,11 +562,16 @@ export function renderHtml({ items }, notes, when = new Date()) {
   try { marks = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { marks = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {} }
 
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  /* The same escape as src/js/core/html.js, which writes the table: the
+     same five characters, so an attribute (data-head="…") is safe too. */
+  var ESC = ${JSON.stringify(PAGE_ESC)};
+  var ESC_RE = new RegExp("[" + Object.keys(ESC).join("") + "]", "g");
+  function esc(s) { return String(s == null ? "" : s).replace(ESC_RE, function (c) { return ESC[c]; }); }
   /* *italic* and **bold**, as the app shows them; a lone star (*læknirar,
-     a form that does not exist) stays a star. */
+     a form that does not exist) stays a star. It reads escaped text, so a
+     straight quote beside the stars is &quot; here. */
   function md(s) {
-    return esc(s).replace(/\\*\\*([^*]+)\\*\\*/g, "<b>$1</b>").replace(/(^|[\\s(„"])\\*([^*\\s][^*]*?)\\*(?=[\\s.,;:!?)“"]|$)/g, "$1<i>$2</i>");
+    return esc(s).replace(/\\*\\*([^*]+)\\*\\*/g, "<b>$1</b>").replace(/(^|[\\s(„]|&quot;)\\*([^*\\s][^*]*?)\\*(?=[\\s.,;:!?)“]|&quot;|$)/g, "$1<i>$2</i>");
   }
   /* An item's key for its mark: the file and the text, not the line, so a
      mark survives an edit elsewhere in the file. */

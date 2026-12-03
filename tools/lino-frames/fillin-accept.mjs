@@ -33,6 +33,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as F from "./fillin-lib.mjs";
 import { tokenWords } from "./fillin.mjs";
+import { pctIs } from "../lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const REDO_EXIT = 3;
@@ -79,8 +80,7 @@ async function main() {
     if (d.problems.length > 30) console.error(`  … og ${d.problems.length - 30} í viðbót`);
     process.exit(2);
   }
-  const pct = (x) => `${(Math.round(x * 1000) / 10).toString().replace(".", ",")}%`;
-  console.log(`lesnar: ${d.read}, já: ${d.accepted.length}, nei: ${d.rejected} (${pct(d.rate)}; mörkin eru ${pct(F.REDO_THRESHOLD)})`);
+  console.log(`lesnar: ${d.read}, já: ${d.accepted.length}, nei: ${d.rejected} (${pctIs(d.rate)}; mörkin eru ${pctIs(F.REDO_THRESHOLD)})`);
 
   const bankText = fs.readFileSync(o.to, "utf8");
   const existing = new Set(F.readRows(bankText).map((r) => r["setning"]));

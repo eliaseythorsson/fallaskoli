@@ -32,6 +32,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { sleep } from "./lib.mjs";
+import { esc } from "../src/js/core/html.js";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const say = (...a) => console.log(...a);
@@ -148,7 +150,7 @@ const tokenOf = (headers) => {
 async function waitForServer() {
   for (let k = 0; k < 100; k++) {
     try { const r = await call("GET", "/auth/config"); if (r.status === 200) return; } catch { /* not yet */ }
-    await new Promise((r) => setTimeout(r, 150));
+    await sleep(150);
   }
   fail("the server did not answer within 15 seconds.");
 }
@@ -212,7 +214,6 @@ function listen(srv, port, what) {
 
 /* ---------- the overview page ------------------------------------------------------ */
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function pageHTML() {
   const panes = PUPILS.map((p, i) => `
