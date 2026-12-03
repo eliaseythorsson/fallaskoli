@@ -1,0 +1,146 @@
+# A weekly encrypted backup outside Fly.io, in a private Cloudflare R2 bucket
+# (issue #158; set up once by the owner, docs/WEBSITE.md "Backup outside Fly").
+#
+# Fly keeps daily snapshots of the data disk, but in the same Fly account. This
+# keeps a copy somewhere else, so losing that account does not lose the data:
+#   1. the server makes the backup itself (`server/backup.mjs taka`), encrypted
+#      there with the Fly secret FALLASKOLI_BACKUP_KEY — the passphrase never
+#      reaches GitHub, and only the encrypted file leaves the server;
+#   2. the file is fetched over `flyctl ssh sftp`, checked to be an encrypted
+#      backup and nothing else, and uploaded to R2 under a dated name;
+#   3. backups older than the privacy notice allows are deleted
+#      (tools/offsite-backup.mjs: at most 29 days old with the notice's 30; in
+#      practice the newest four). This runs even when steps 1–2 failed.
+# This repository is public and so is this log: nothing here prints what is in
+# a backup, the passphrase, or a key. The run wakes a sleeping machine; that
+# is fine.
+#
+# Until the secrets exist it does nothing and stays green, with a notice that
+# names the ones missing.
+name: Backup
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 03:17 UTC; tools/offsite-backup.mjs counts on once a week
+  workflow_dispatch:       # the "Run workflow" button
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      # Optional repository variables: a bucket outside the EU jurisdiction
+      # (https://<account>.r2.cloudflarestorage.com), and the notice's number
+      # if FALLASKOLI_BACKUP_DAYS was changed on the server.
+      R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+      FALLASKOLI_BACKUP_DAYS: ${{ vars.FALLASKOLI_BACKUP_DAYS }}
+      # The AWS CLI that is on the runner, talking to R2's S3 API.
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      AWS_EC2_METADATA_DISABLED: "true"
+      REMOTE_FILE: /tmp/fallaskoli-afrit.json
+      LOCAL_FILE: afrit.json
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Is the backup set up?
+        id: setup
+        run: |
+          missing=""
+          for name in FLY_API_TOKEN R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+            case "$name" in
+              R2_ACCESS_KEY_ID) value="$AWS_ACCESS_KEY_ID";;
+              R2_SECRET_ACCESS_KEY) value="$AWS_SECRET_ACCESS_KEY";;
+              *) value="$(printenv "$name" || true)";;
+            esac
+            [ -n "$value" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice title=Backup not set up yet::Missing secret(s):$missing. Nothing was backed up. See docs/WEBSITE.md, \"Backup outside Fly\"."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "APP=$(sed -n 's/^app = "\(.*\)"/\1/p' fly.toml)" >> "$GITHUB_ENV"
+          echo "R2_ENDPOINT=${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.eu.r2.cloudflarestorage.com}" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.setup.outputs.ok == 'true'
+        with:
+          node-version: 22.23.4
+      # v1.6, pinned to its commit: a moved tag cannot change what runs here.
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
+        if: steps.setup.outputs.ok == 'true'
+
+      - name: Wake the website
+        if: steps.setup.outputs.ok == 'true'
+        run: |
+          for _ in $(seq 1 20); do
+            body="$(curl -fsS "https://$APP.fly.dev/health" || true)"
+            case "$body" in *'"ok":true'*) echo "The website is awake."; exit 0;; esac
+            sleep 6
+          done
+          echo "::error title=No backup::https://$APP.fly.dev/health did not answer ok"
+          exit 1
+
+      - name: Make the encrypted backup on the server
+        if: steps.setup.outputs.ok == 'true'
+        # The server's own line (how many accounts) is not printed: the log is
+        # public. A missing or short FALLASKOLI_BACKUP_KEY is reported on stderr.
+        run: |
+          flyctl ssh console -a "$APP" -C "sh -c 'umask 077; rm -f $REMOTE_FILE; node server/backup.mjs taka $REMOTE_FILE >/dev/null'" \
+            || { echo "::error title=No backup::The server could not make the backup (is FALLASKOLI_BACKUP_KEY set with fly secrets set? docs/WEBSITE.md)"; exit 1; }
+
+      - name: Fetch it, without printing it
+        if: steps.setup.outputs.ok == 'true'
+        run: |
+          rm -f "$LOCAL_FILE"
+          flyctl ssh sftp get -a "$APP" "$REMOTE_FILE" "$LOCAL_FILE" >/dev/null \
+            || { echo "::error title=No backup::Could not fetch the backup from the server"; exit 1; }
+          node tools/offsite-backup.mjs check "$LOCAL_FILE"
+
+      - name: Upload it to R2
+        if: steps.setup.outputs.ok == 'true'
+        run: |
+          key="$(node tools/offsite-backup.mjs key)"
+          aws s3 cp "$LOCAL_FILE" "s3://$R2_BUCKET/$key" --endpoint-url "$R2_ENDPOINT" \
+            --content-type application/json --only-show-errors \
+            || { echo "::error title=No backup::The upload to R2 failed"; exit 1; }
+          size="$(aws s3api head-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$R2_ENDPOINT" --query ContentLength --output text)"
+          if [ "$size" != "$(wc -c < "$LOCAL_FILE" | tr -d ' ')" ]; then
+            echo "::error title=No backup::The object in R2 is not the size of the file sent"; exit 1
+          fi
+          echo "Uploaded $key ($size bytes)."
+          echo "### Backup made: \`$key\` ($size bytes, encrypted)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete backups older than the privacy notice allows
+        if: always() && steps.setup.outputs.ok == 'true'
+        run: |
+          aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix afrit/ --endpoint-url "$R2_ENDPOINT" --output json > listing.json \
+            || { echo "::error title=Old backups not deleted::Could not list the bucket"; exit 1; }
+          node tools/offsite-backup.mjs expire < listing.json > expired.txt
+          while IFS= read -r key; do
+            [ -n "$key" ] || continue
+            aws s3api delete-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$R2_ENDPOINT" >/dev/null \
+              || { echo "::error title=Old backups not deleted::Could not delete $key"; exit 1; }
+            echo "Deleted $key."
+          done < expired.txt
+
+      - name: Remove the copies
+        if: always() && steps.setup.outputs.ok == 'true'
+        run: |
+          rm -f "$LOCAL_FILE" listing.json expired.txt
+          flyctl ssh console -a "$APP" -C "rm -f $REMOTE_FILE" >/dev/null 2>&1 || true

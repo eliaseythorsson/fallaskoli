@@ -1,0 +1,127 @@
+/* The weekly backup outside Fly (issue #158, .github/workflows/backup.yml).
+ *
+ * The workflow makes the backup on the server with `server/backup.mjs taka`,
+ * so it is encrypted there, with FALLASKOLI_BACKUP_KEY, and the passphrase
+ * never reaches GitHub. It fetches the encrypted file and uploads it to a
+ * private Cloudflare R2 bucket. This file is the part of that worth testing:
+ *
+ *   node tools/offsite-backup.mjs check <file>   is it an encrypted backup, and nothing else?
+ *   node tools/offsite-backup.mjs key            the object's name for a backup made now
+ *   node tools/offsite-backup.mjs expire         which objects to delete (S3 listing on stdin)
+ *
+ * The log of a workflow in a public repository is public, so nothing here
+ * prints what is in a file: `check` prints its size and date, `expire` prints
+ * object names, which are dates.
+ *
+ * How long a backup may live is not decided here. The privacy notice
+ * (/personuvernd) promises that a deleted account is gone from every backup
+ * within `backupDays` (server/privacy.mjs, FALLASKOLI_BACKUP_DAYS, 30). A
+ * backup is deleted by the first weekly run at which it is older than
+ * `maxAgeDays`, so it lives at most `maxAgeDays + everyDays`; with one day's
+ * slack for a late or retried run that is 30 − 7 − 1 = 22, and the oldest
+ * backup in the bucket is at most 29 days old. Weekly, that is the newest
+ * four. Age is what counts, not how many there are: if the backups stop, the
+ * old ones are still deleted, and the bucket can end up empty — that is what
+ * the promise asks for.
+ *
+ * Only what ships with Node, like the server.
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { privacyConfig } from "../server/privacy.mjs";
+
+export const OFFSITE = {
+  prefix: "afrit/",
+  everyDays: 7,      // the workflow's schedule: once a week (tests/offsite-backup.test.js holds the cron to it)
+  slackDays: 1,      // a run that starts late, or is retried the next day
+};
+
+const DAY = 86400000;
+const NAME = /^afrit\/fallaskoli-afrit-(\d{4}-\d{2}-\d{2}T\d{4}Z)\.json$/;
+
+/** The object name for a backup made at `date`: sorts by time, says nothing else. */
+export function objectKey(date = new Date()) {
+  const iso = date.toISOString();                       // 2026-12-07T03:17:42.123Z
+  return `${OFFSITE.prefix}fallaskoli-afrit-${iso.slice(0, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}Z.json`;
+}
+
+/** The oldest a backup may be when a run looks at it and keeps it. */
+export function maxAgeDays(backupDays, { everyDays = OFFSITE.everyDays, slackDays = OFFSITE.slackDays } = {}) {
+  const max = backupDays - everyDays - slackDays;
+  if (!(max >= 1))
+    throw new Error(`A backup every ${everyDays} days cannot be gone within ${backupDays} days (FALLASKOLI_BACKUP_DAYS); run it more often.`);
+  return max;
+}
+
+/**
+ * The objects to delete, from an S3 listing (`list-objects-v2`, its JSON or
+ * its `Contents`). Only names this workflow writes are considered; an object
+ * of any other name is left alone. The age is the bucket's own LastModified.
+ */
+export function expired(listing, now, maxAge) {
+  const contents = Array.isArray(listing) ? listing : (listing && listing.Contents) || [];
+  const out = [];
+  for (const o of contents) {
+    if (!o || !NAME.test(String(o.Key))) continue;
+    const at = Date.parse(o.LastModified);
+    if (!Number.isFinite(at)) throw new Error(`No date on ${o.Key}`);
+    if (now - at > maxAge * DAY) out.push(o.Key);
+  }
+  return out.sort();
+}
+
+const ENVELOPE_KEYS = ["at", "cipher", "data", "fallaskoli", "iv", "kdf", "salt", "tag", "v"];
+const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+/**
+ * Is this text one encrypted backup (server/backup.mjs `seal`), and nothing
+ * more? Throws with a message that quotes nothing from the file.
+ * @returns {{bytes:number, at:string}}
+ */
+export function checkEnvelope(text) {
+  let env;
+  try { env = JSON.parse(text); } catch { throw new Error("The file is not JSON: not a backup."); }
+  if (!env || typeof env !== "object" || Array.isArray(env)) throw new Error("Not a backup.");
+  const keys = Object.keys(env).sort();
+  if (keys.join() !== ENVELOPE_KEYS.join()) throw new Error("Not an encrypted backup: it has other fields than the envelope's.");
+  if (env.fallaskoli !== "afrit" || env.v !== 1 || env.kdf !== "scrypt" || env.cipher !== "aes-256-gcm")
+    throw new Error("Not an encrypted backup of this version.");
+  for (const k of ["salt", "iv", "tag", "data"])
+    if (typeof env[k] !== "string" || !B64.test(env[k])) throw new Error(`The backup's ${k} is not base64.`);
+  if (Buffer.from(env.salt, "base64").length !== 16 || Buffer.from(env.iv, "base64").length !== 12
+    || Buffer.from(env.tag, "base64").length !== 16)
+    throw new Error("The backup's salt, iv or tag has the wrong length.");
+  if (Buffer.from(env.data, "base64").length < 64) throw new Error("The backup is empty.");
+  if (!Number.isFinite(Date.parse(env.at))) throw new Error("The backup has no date.");
+  return { bytes: Buffer.byteLength(text), at: env.at };
+}
+
+/* ---------- run by the workflow ---------- */
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(path.resolve(process.argv[1]));
+if (isMain) {
+  const [cmd, arg] = process.argv.slice(2);
+  try {
+    if (cmd === "check" && arg) {
+      const { bytes, at } = checkEnvelope(fs.readFileSync(arg, "utf8"));
+      console.log(`An encrypted backup: ${bytes} bytes, made ${at}.`);
+    } else if (cmd === "key") {
+      console.log(objectKey(new Date()));
+    } else if (cmd === "expire") {
+      const days = privacyConfig(process.env).backupDays;
+      const max = maxAgeDays(days);
+      const text = fs.readFileSync(0, "utf8").trim();
+      const keys = expired(text ? JSON.parse(text) : null, Date.now(), max);
+      console.error(`The privacy notice promises backups are gone within ${days} days; deleting those older than ${max}.`);
+      for (const k of keys) console.log(k);
+    } else {
+      console.error("node tools/offsite-backup.mjs check <file> | key | expire < listing.json");
+      process.exit(2);
+    }
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}
