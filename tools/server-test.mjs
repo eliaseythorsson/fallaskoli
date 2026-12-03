@@ -20,6 +20,9 @@ import http from "node:http";
 import { createApp } from "../server/server.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
 import { fakePlug } from "../server/reader-fake.mjs";
+/* Requests the server was still handling when a test took it down and
+   waited for them (`app.settle`, #215): shown, not counted as a problem. */
+const inHand = (left) => { if (left.length) console.log("  (still in hand at cleanup: " + left.join(", ") + ")"); };
 
 /* v6.10: practice comes in sessions picked on the Æfa tab. The program now
    opens on the picker, with no question; the checks below drive one long
@@ -1510,7 +1513,7 @@ async function closeWindows(page) {
   await down();
   /* A save the page sent as it closed may still be in hand: removing the
      folder under it gave a 500 with ENOENT (#215). */
-  await papp.settle();
+  inHand(await papp.settle());
   await fs.rm(pdir, { recursive: true, force: true });
 
   /* The same folder on a plain web host (dist/web/, in a folder of the
@@ -1779,7 +1782,7 @@ async function closeWindows(page) {
   }
   await G.ctx.close();
   await new Promise((r) => gapp.server.close(r));
-  await gapp.settle();
+  inHand(await gapp.settle());
   await fs.rm(gdir, { recursive: true, force: true });
 }
 
@@ -1856,13 +1859,13 @@ async function closeWindows(page) {
   }
   await G.ctx.close();
   await new Promise((r) => gapp.server.close(r));
-  await gapp.settle();
+  inHand(await gapp.settle());
   await fs.rm(gdir, { recursive: true, force: true });
 }
 
 await browser.close();
 await new Promise((r) => app.server.close(r));
-await app.settle();
+inHand(await app.settle());
 await fs.rm(dir, { recursive: true, force: true });
 
 console.log(`\n${checks} checks, ${problems.length} problems`);

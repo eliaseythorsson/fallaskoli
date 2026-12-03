@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import net from "node:net";
 import { createApp } from "../server/server.mjs";
 import { createStore, writeAtomic } from "../server/store.mjs";
 import { hashPassword, newId } from "../server/auth.mjs";
@@ -228,10 +229,79 @@ test("app.settle(): waits for a save still being handled after its connection wa
     assert.equal(settled, false, "settle() did not wait for the save in hand");
     release();
     await s;
+    assert.deepEqual(await app.settle(), [], "nothing is still in hand");
     const raw = JSON.parse(await fs.readFile(path.join(dir, "data", "states", u.id + ".json"), "utf8"));
     assert.equal(raw.state.xp, 7, "the save in hand was written before settle() returned");
   } finally {
     release();
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("app.settle(): a request that never ends is waited for no longer than asked, and named", async () => {
+  const dir = await tempDir();
+  const html = path.join(dir, "app.html");
+  await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
+  const app = createApp({ dataDir: path.join(dir, "data"), htmlFile: html, secureCookies: false, env: {}, log: () => {} });
+  await app.store.init();
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  const users = app.store.users;
+  app.store.users = () => new Promise(() => {});  // a request that hangs in the store
+  try {
+    const call = device("http://127.0.0.1:" + app.server.address().port);
+    call("POST", "/auth/login", { username: "x", password: PW }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 200));
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    const t0 = Date.now();
+    assert.deepEqual(await app.settle({ within: 300 }), ["POST /auth/login"]);
+    assert.ok(Date.now() - t0 < 3000, "settle() waited too long");
+  } finally {
+    app.store.users = users;
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a save whose connection drops before its body is read does not stay in hand for ever", async () => {
+  const dir = await tempDir();
+  const html = path.join(dir, "app.html");
+  await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
+  const app = createApp({ dataDir: path.join(dir, "data"), htmlFile: html, secureCookies: false, env: {}, log: () => {} });
+  await app.store.init();
+  const { salt, hash } = await hashPassword(PW);
+  const u = { id: newId(), username: "nemi", name: "nemi", role: "learner", status: "active", group: "default",
+    salt, hash, share: { board: false, minutes: false },
+    consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } };
+  await app.store.updateUsers((users) => [...users, u]);
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  const port = app.server.address().port;
+  let cookie = "";
+  {
+    const r = await fetch("http://127.0.0.1:" + port + "/auth/login", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "nemi", password: PW }) });
+    cookie = r.headers.get("set-cookie").split(";")[0];
+  }
+  /* The handler is held while it looks up who is asking (before it reads
+     the body); meanwhile the connection drops, as in an outage. */
+  let release, reached;
+  const gate = new Promise((r) => { release = r; });
+  const atUsers = new Promise((r) => { reached = r; });
+  const users = app.store.users;
+  app.store.users = async () => { reached(); await gate; return users(); };
+  try {
+    const s = net.connect(port, "127.0.0.1");
+    await new Promise((r) => s.on("connect", r));
+    const body = JSON.stringify({ v: STATE_VERSION, xp: 3 });
+    s.write(`PUT /state/${u.id} HTTP/1.1\r\nHost: x\r\nCookie: ${cookie}\r\nContent-Type: application/json\r\n` +
+      `Content-Length: ${body.length}\r\n\r\n${body}`);
+    await atUsers;
+    s.destroy();
+    await new Promise((r) => setTimeout(r, 100));
+    release();
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    assert.deepEqual(await app.settle({ within: 2000 }), [], "the dropped save is still in hand");
+  } finally {
+    release();
+    app.store.users = users;
     await fs.rm(dir, { recursive: true, force: true });
   }
 });

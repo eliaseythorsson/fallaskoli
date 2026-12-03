@@ -210,6 +210,10 @@ export function createApp({
   const fail = (status, message) => Object.assign(new Error(message), { status, expose: true });
 
   const readBody = (req, limit = 256 * 1024) => new Promise((res, rej) => {
+    /* The connection dropped before the body was asked for (an outage while
+       the handler looked up the user): its events have passed, and waiting
+       for them would keep the request in hand for ever (#215). */
+    if (req.destroyed && !req.readableEnded) return rej(fail(400, "Tengingin rofnaði."));
     let n = 0; const chunks = [];
     req.on("data", (c) => {
       n += c.length;
@@ -2360,8 +2364,8 @@ export function createApp({
   /* Requests still being handled. A handler goes on after its connection is
      dropped, and `server.close` waits only for the connections: `settle`
      waits for the handlers too (#215). */
-  /** @type {Set<Promise<unknown>>} */
-  const inFlight = new Set();
+  /** @type {Map<Promise<unknown>, http.IncomingMessage>} */
+  const inFlight = new Map();
   const server = http.createServer((req, res) => {
     const id = requestId();
     res.setHeader("X-Request-Id", id);
@@ -2386,15 +2390,25 @@ export function createApp({
       if (!res.headersSent) json(res, 500, { error: "Eitthvað fór úrskeiðis á þjóninum." });
       else res.end();
     });
-    inFlight.add(done);
+    inFlight.set(done, req);
     done.finally(() => inFlight.delete(done));
   });
   /** After `server.close`: resolves once every request still being handled,
-      and every write it queued, has finished — so a data folder can then be
-      removed or copied. (An open event stream never ends: close first.) */
-  const settle = async () => {
-    while (inFlight.size) await Promise.allSettled([...inFlight]);
+      and every write queued, has finished — so a data folder can then be
+      removed or copied. Waits at most `within` ms for the requests; returns
+      those still in hand then ("PUT /state/:id"), [] when all finished.
+      @param {{ within?: number }} [opts] @returns {Promise<string[]>} */
+  const settle = async ({ within = 10000 } = {}) => {
+    const until = Date.now() + within;
+    while (inFlight.size && Date.now() < until) {
+      /** @type {NodeJS.Timeout|undefined} */
+      let t;
+      await Promise.race([Promise.allSettled([...inFlight.keys()]),
+        new Promise((r) => { t = setTimeout(r, until - Date.now()); })]);
+      clearTimeout(t);
+    }
     await store.settle();
+    return [...inFlight.values()].map((r) => `${r.method} ${/** @type {any} */ (r).route || "?"}`);
   };
   /* Slow requests are cut off rather than held open for ever. */
   server.requestTimeout = 60000;

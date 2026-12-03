@@ -8,10 +8,16 @@
   sem síða sendi um leið og hún lokaðist var enn í vinnslu. `server.close` bíður eftir tengingunum, ekki eftir
   beiðnunum sem eru í vinnslu.
 - Nýtt: `app.settle()` bíður eftir öllum beiðnum í vinnslu og öllum skrifum í biðröð geymslunnar
-  (`store.settle()`). `tools/server-test.mjs` og `tools/tour-test.mjs` kalla á það áður en möppu er eytt.
+  (`store.settle()`), en mest í 10 sekúndur, og skilar þeim beiðnum sem enn eru í vinnslu. `tools/server-test.mjs`
+  og `tools/tour-test.mjs` kalla á það áður en möppu er eytt og nefna slíkar beiðnir.
+- Beiðni sem tengingin rofnaði undir áður en þjónninn las meginmál hennar (t.d. í rofi á meðan hann fletti upp
+  notandanum) beið áður að eilífu eftir atburðum sem voru liðnir; nú er henni hafnað strax (`readBody`).
+  `app.settle()` fann þetta: þrjár slíkar `PUT /state` voru enn í vinnslu eftir rofprófið í `tools/server-test.mjs`.
 - Ef skrá eða mappa hverfur úr gagnamöppunni á meðan skrifað er segir annállinn það (`DataFolderChanged`,
   ENOENT-skilaboðin fylgja), í stað almennrar ENOENT-villu.
 - Próf: `tests/store-stress.test.js` — 600 skrif án biðraðar í sex skrár í einu og 1.200 vistanir sex nemenda á
+  tveimur tækjum hvers með endurhleðslum og 409-sameiningum: engin villa, engin vistun týnist, engin skrá hálf;
+  og `app.settle()` og rofin tenging.
   tveimur tækjum hvers með endurhleðslum og 409-sameiningum: engin villa, engin vistun týnist, engin skrá hálf.
 ### Kynningarprófið óháð klukkunni (#218)
 - `tools/tour-test.mjs` fann fimm villur í fyrstu Lotu dagsins á 390 px þegar það var keyrt að degi til, en engar

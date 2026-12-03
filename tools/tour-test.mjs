@@ -51,6 +51,9 @@ import { PLACEMENT_SKIP, MIN_QUESTIONS, MAX_QUESTIONS, TOUR_STEPS, QUESTION_STEP
 import { TEXT } from "../src/js/ui/tour.js";
 import { overallLevel } from "../src/js/core/progress.js";
 import { TASKS } from "../src/js/tasks/index.js";
+/* Requests the server was still handling when a test took it down and
+   waited for them (`app.settle`, #215): shown, not counted as a problem. */
+const inHand = (left) => { if (left.length) console.log("  (still in hand at cleanup: " + left.join(", ") + ")"); };
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const FILE = "file://" + (process.argv[2] ? path.join(root, process.argv[2]) : htmlPath());
@@ -1852,7 +1855,7 @@ async function wordsCardOK(page, vp, W) {
     problems.push("[server] " + e.message);
   }
   await new Promise((r) => app.server.close(r));
-  await app.settle();  // a save in hand, before its folder goes (#215)
+  inHand(await app.settle());  // a save in hand, before its folder goes (#215)
   await fs.rm(dir, { recursive: true, force: true });
 }
 
