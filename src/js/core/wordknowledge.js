@@ -684,7 +684,8 @@ export function noteLearned(S, today) {
  *
  *   first detection    "Þrjár í röð" on the word, offered at once under the
  *                      verdict (control/drill.js `offerWordStreak`); outside
- *                      a session, the rescue drill offer on it
+ *                      a session, the rescue drill offer on it; in Endalaus
+ *                      lota, that offer when the pupil quits (`offerRescue`)
  *   second and later   back to the intensive phase (`comeBack`): the word
  *                      enters the words in learning today, its learned rule
  *                      counts from today, and its Orðakort is due again
