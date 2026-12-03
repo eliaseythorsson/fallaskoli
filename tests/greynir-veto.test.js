@@ -125,6 +125,65 @@ test("veto: the worker parses for exactly the codes the veto reads a parse for",
     assert.ok(code.startsWith("P_") || list("PARSE_NEVER").includes(code), `${code} is never shown: no parse for it`);
 });
 
+/* How many plain parses the worker's check() makes, counted on a stand-in
+   for its Facts (no Greynir needed, only python3): a parse costs about as
+   much as GreynirCorrect's own, so one per remark made Ritun slow (up to
+   8.6 s for 400 characters on a shared CPU). Each case is a sentence's
+   tokens and its remarks as [token, code]. */
+const PARSES = `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import greynir_worker as w
+
+class O:
+    def __init__(self, **k): self.__dict__.update(k)
+
+class Facts:
+    def __init__(self): self.parsed = []
+    def forms(self, word): return [(word.lower(), "X")]
+    def parse(self, sentence):
+        self.parsed.append(sentence)
+        return [O(text=t, lemma=t.lower()) for t in sentence.rstrip(".").split()]
+    def count(self, *words): return 0
+
+out = []
+for case in json.load(sys.stdin):
+    sents = [O(tokens=[O(original=t, txt=t) for t in s["tokens"]],
+               annotations=[O(start=i, end=i, code=c, text="", detail=None, suggest="orð") for i, c in s["marks"]])
+             for s in case]
+    text = " ".join(" ".join(s["tokens"]) for s in case)
+    facts = Facts()
+    w.check(lambda _: {"sentences": sents}, text, facts)
+    out.append(facts.parsed)
+print(json.dumps(out))
+`;
+
+const HAVE_PY = (() => {
+  try { execFileSync("python3", ["-I", "-c", "import sys"], { stdio: "ignore", timeout: 60000 }); return true; }
+  catch { return false; }
+})();
+
+test("worker: at most one plain parse per sentence, and none for a pattern code or E001", { skip: !HAVE_PY && "python3 is not installed" }, () => {
+  const s = (tokens, marks) => ({ tokens, marks });
+  const many = s(["Mamma", "vill", "að", "ég", "komi", "heim", "."], [[0, "W001/w"], [1, "BEYGVILLA"], [3, "W001/w"], [4, "N4NN-END"], [5, "EY4EI"]]);
+  const cases = [
+    /* five spelling remarks in one sentence: one parse */
+    [many],
+    /* the same, fourteen times over, as the 400-character text below: fourteen */
+    Array(14).fill(many),
+    /* pattern codes and E001 only: none */
+    [s(["Mér", "langar", "í", "sund", "."], [[0, "P_WRONG_CASE_þgf_þf"], [1, "P_DIR_LOC"], [2, "E001"]])],
+    /* a pattern remark beside a spelling one: one, for the spelling one */
+    [s(["Hún", "lesa", "bókina", "."], [[1, "P_WRONG_VERB"], [1, "BEYGVILLA"], [2, "W001/w"]]),
+     s(["Ég", "er", "hér", "."], [[0, "P_X"]])],
+  ];
+  const SERVER = path.join(HERE, "..", "server");
+  const out = JSON.parse(execFileSync("python3", ["-I", "-c", PARSES, SERVER],
+    { input: JSON.stringify(cases), encoding: "utf8", timeout: 60000 }));
+  assert.deepEqual(out.map((p) => p.length), [1, 14, 0, 1]);
+  assert.deepEqual(out[3], ["Hún lesa bókina ."], "the parse is of the sentence with the spelling remark");
+});
+
 test("veto: the Greynir plug applies it to what the worker answers", async () => {
   const ck = createChecker({ command: process.execPath, args: [FAKE], timeoutMs: 2000 });
   try {
@@ -183,11 +242,10 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       assert.ok(notes.some((n) => n.start !== null && text.slice(n.start, n.end).includes(at)), `${text}: ${at}`);
     }
     /* One plain parse per sentence, and none for pattern codes: thirteen
-       remarks in 400 characters stay inside Ritun's budget (about 0.3 s
-       without the veto's facts on an idle machine; a parse per remark took
-       up to 8.6 s on a shared CPU). The bar is the budget itself, not a
-       quarter of it: on a busy two-core machine the right code took 7.5 s
-       once, while a pupil would see the check fail only past the budget. */
+       remarks in 400 characters stay inside Ritun's budget. How many
+       parses is counted above ("at most one plain parse per sentence"); the
+       time here is a loose second check, the budget itself, because on a
+       busy two-core machine the right code took 7.5 s. */
     const long = "Mamma vill að ég komi heim. ".repeat(14).slice(0, WRITING.maxChars).trim();
     await check(long);
     const t0 = Date.now();
