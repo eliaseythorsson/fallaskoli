@@ -111,7 +111,7 @@ test("noteLogin marks today and says whether it was the first visit", () => {
 });
 
 /* ================= the badges =========================================== */
-/* The three ladders are counted in weeks since v6.13; the day
+/* The three ladders are counted in weeks; the day
    ladders are retired and covered in tests/core/week-streak.test.js. What stays true here
    is the separation: each counter has its own badge, and the login ones are
    judged at start-up only. */

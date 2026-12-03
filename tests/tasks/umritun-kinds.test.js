@@ -379,7 +379,7 @@ function ctxAt(diff) {
 }
 
 /* Which kinds a þyngd can ask depends on its sentences as well: þyngd 5 and
-   6 have no sentence for the passive (nor had they before v6.13). */
+   6 have no sentence for the passive (nor had they before). */
 test("Umritun asks every kind, and only from its þyngd", () => {
   const kinds = (diff, n) => {
     const ctx = ctxAt(diff);

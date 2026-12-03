@@ -126,7 +126,7 @@ print(json.dumps(out))`);
   };
   for (const [k, n] of Object.entries(want)) assert.equal(got[k], n, k);
   /* the sizes at the move: a file that suddenly reads short is a bug */
-  /* 1131 since the v6.13 review (S2): "Bókin fjallar um eldfjall." */
+  /* 1131 with "Bókin fjallar um eldfjall." */
   assert.equal(got.S, 1131);
   assert.equal(got.HUNT, 134);
   /* the VC_* groups the builders know by name are all still there */

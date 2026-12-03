@@ -56,7 +56,7 @@ test("or_samhengi: every answer with several ÍNO senses names the one the sente
   const all = answers();
   assert.ok(all.length >= 200, all.length);
   const many = all.filter((a) => senses(a.lemma).length > 1);
-  /* the list a native reader checks; at v6.13 some seventy answers */
+  /* the list a native reader checks; some seventy answers when it was written */
   assert.ok(many.length >= 60, many.length);
   const missing = many.filter((a) => !a.sense).map((a) => `${a.where} ${a.lemma}: ${senses(a.lemma).length} senses`);
   assert.deepEqual(missing, []);

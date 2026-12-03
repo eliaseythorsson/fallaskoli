@@ -61,7 +61,7 @@ const BARE_ON_PURPOSE = [
   /* v6.4: the indefinite dative of a time word ("fyrir mánuði" / "fyrir
      kvöld": no frame is right for all of them) and of a sum of money */
   [/^(time|money)$/, /^ÞGF(ET|FT)$/],
-  /* v6.13, from narrowing the frames that took any noun
+  /* From narrowing the frames that took any noun
      (pipeline/noun_classes.py NEED_FIX):
      "Þetta gengur ekki án ___" was the bare genitive of everything, and gave
      "án morguns", "án kvölda", "án hverfa", "án lands", "án grass" … */
@@ -71,7 +71,7 @@ const BARE_ON_PURPOSE = [
   /* … and "Ferðin tafðist vegna ___" the genitive with the article: "vegna
      nefsins", "vegna herbergisins", "vegna tunglsins", "vegna síðunnar" */
   [/^(body|room|sky|text)$/, /^EFETgr$/],
-  /* v6.13 review (S2): "Ég teiknaði mynd af ___" was the only dative frame
+  /* "Ég teiknaði mynd af ___" was the only dative frame
      of a substance or a drink, and gave "Ég teiknaði mynd af bensíninu".
      One draws what has a shape; these cells are analysed as a bare form. */
   [/^(substance|drink)$/, /^ÞGF(ET|FT)$/],

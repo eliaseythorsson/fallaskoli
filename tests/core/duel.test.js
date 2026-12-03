@@ -106,7 +106,7 @@ test("item 66: no handicap within one level; beyond it, the lower level starts a
     assert.ok(now <= 3);
     last = now;
   }
-  /* A duel made before v6.13 knows no levels and gives nothing. */
+  /* A duel made before handicaps existed knows no levels and gives nothing. */
   assert.deepEqual(handicap(duel()), { a: 0, b: 0 });
   assert.deepEqual(handicap(duel({ lv: { a: "x", b: null } })), { a: 0, b: 0 });
 });
@@ -442,7 +442,7 @@ test("item 63: the first player's right answers are of no use to the second", sl
 });
 
 test("building a duel never touches Math.random: the seed is its only random source", () => {
-  /* Until v6.13 Math.random was swapped for the seeded generator while the
+  /* Math.random used to be swapped for the seeded generator while the
      questions were built. Now it is not even called: with it taken away, the
      duel builds — and builds the same questions. */
   const lexicon = buildLexicon(DATA);
@@ -616,7 +616,7 @@ test("item 62: a forged result is not believed", async () => {
   const result = (who, body) => who.c("POST", `/duels/${id}/result`, body);
   const none = async () => assert.deepEqual((await app.store.duels()).find((d) => d.id === id).res, { a: null, b: null });
 
-  /* What the developer tools could post until v6.13: ten out of ten. */
+  /* What the developer tools could post when the browser sent its score: ten out of ten. */
   const old = await result(eva, { c: 10, n: 10, sig: "s" });
   assert.equal(old.status, 400);
   assert.match(old.data.error, /Endurhladdu/);

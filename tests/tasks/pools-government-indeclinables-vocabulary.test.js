@@ -4,7 +4,7 @@
 
    The count is tests/pools.js (shared with the Lýsingarorð / Fornöfn /
    Töluorð half of the item): fresh pupils, one per build, what each SEES.
-   Before v6.13, at a pupil's own band: fs_operson 8-19 different questions,
+   Formerly, at a pupil's own band: fs_operson 8-19 different questions,
    fs_hreyf 8-28 pairs, fs_sogn 37-59, ob_st 5-12, ob_flokka 30-125,
    or_samhengi 3-44, or_myndun 11-65, govern 125 at þyngd 1.
 

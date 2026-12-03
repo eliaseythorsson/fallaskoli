@@ -204,7 +204,7 @@ test("a plan runs: reviews, then questions that test the pattern, then new mater
   assert.deepEqual(tasks.map((t) => t.today), kinds(plan));
 });
 
-/* ---------- review of v6.13, S6: a new pupil's first session -------------------- */
+/* ---------- a new pupil's first session -------------------- */
 
 const P8 = createPolicy(null, presetPolicy(8));
 const newOf = (plan) => plan.slots.filter((x) => x.kind === "new").map((x) => x.skill);

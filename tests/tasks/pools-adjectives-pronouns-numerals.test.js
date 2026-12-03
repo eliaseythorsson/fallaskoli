@@ -3,7 +3,7 @@
    rather than from longer hand lists — and every one of them right.
 
    The count is tests/pools.js (fresh pupils, one per build, what each SEES).
-   Before v6.13 a pupil doing thirty sessions of ten met the same question
+   Once a pupil doing thirty sessions of ten met the same question
    again in about half of them: lo_stig had 12-16 different questions at any
    band, fn_aftur 11 sentences, to_flt 11, tbl_to twelve tables at þyngd 1.
 
@@ -34,7 +34,7 @@ const MINE = ["lysingarord", "fornofn", "toluord"].flatMap((c) => CATEGORIES[c].
    four cardinals that decline, so twelve tables of *einn … fjórir* at
    þyngd 1, and the ordinals after them all decline alike; the pronoun
    tables are the pronouns, genders and numbers there are, opened band by
-   band. v6.13 shows an everyday noun beside the cells (*tvo
+   band. The table shows an everyday noun beside the cells (*tvo
    hesta*, *hver köttur*) — a help, and a better-looking table, but the
    same forms to write, so not counted as another question (pools.js).
    The numbers are what each builds now: a change that loses tables fails. */

@@ -57,8 +57,8 @@ test("every rewrite of every sentence is made only of BÍN forms, and grades as 
       assert.equal(gradeTransform(r.from || s.t, r), "wrong", `${kind}: copying "${r.from || s.t}" must not pass`);
       assert.equal(gradeTransform(r.answers[0], r), "correct");
     }
-    /* How many sentences each kind can use (v6.13: counted, and every one
-       of the new kinds read by hand). */
+    /* How many sentences each kind can use (counted, and every one
+       of these kinds read by hand). */
     const least = { passive: 20, active: 10, join: 20, indirect: 80 }[kind] ?? 150;
     assert.ok(n >= least, `${kind}: only ${n} sentences`);
   }

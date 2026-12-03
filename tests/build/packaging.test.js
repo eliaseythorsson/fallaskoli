@@ -1,5 +1,5 @@
 /* The container image carries "exactly what `node server/server.mjs` imports,
-   and no more" (Dockerfile). Since v6.13 the server grades duels, so it
+   and no more" (Dockerfile). The server grades duels, so it
    imports the question builders and the hand-written exercises as well — and
    a file the Dockerfile forgets is not a failing test anywhere: it is a
    server that does not start, found out at `fly deploy`.

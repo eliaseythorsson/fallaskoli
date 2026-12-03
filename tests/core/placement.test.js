@@ -941,7 +941,7 @@ test("what the pointers name is what the page calls it", () => {
   assert.match(TEXT.skipped, /„Sýna kynninguna aftur“/);
 });
 
-/* ---------- review of v6.13, S5: one answer is not evidence -------------------- */
+/* ---------- one answer is not evidence -------------------- */
 
 test("S5: SKILL_UP needs two answers in the skill; the reviewer's pupil is no longer shown þyngd 5 in seven skills", () => {
   assert.equal(SKILL_UP_MIN, 2);

@@ -1,6 +1,6 @@
 /* The builders are pure, and the random source is passed in.
 
-   Until v6.13 the app object was the builders' context and they wrote to it:
+   The app object used to be the builders' context and they wrote to it:
    the cached policy, the noun waiting for another cloze, the words the session
    had seen, and — worst — the vocabulary record. `pickTargeted` builds up to
    five candidates and keeps one, so over 30 simulated days 461 vocabulary

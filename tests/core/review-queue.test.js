@@ -645,7 +645,7 @@ test("item 19: after a wrong cloze the noun is not the next question; it comes b
     assert.equal(back[0].t.word, missed.t.word, "the same noun");
     /* In the cell that was missed — where another sentence can show the noun
        in it. Where none can, the same noun in another cell (tasks/review.js
-       nextReask). Since v6.13 that happens: the genitive plural of
+       nextReask). That happens: the genitive plural of
        a time word had "Þetta gengur ekki án ___" as its second sentence, and
        "án mánaða" is not asked any more. */
     if (elsewhere(missed.t.n, missed.t.cell, missed.t.s.t)) {

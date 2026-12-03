@@ -156,7 +156,7 @@ test("item 25: the contrast sets are there — each member is a right answer som
 
 test("item 25: the question is built with a multi-word conjunction, capitalised at the start", () => {
   const seen = new Set();
-  /* Every band in turn: since v6.13 the items are chosen by level,
+  /* Every band in turn: the items are chosen by level,
      and the multi-word ones are level 3-4. */
   for (let k = 0; k < 600; k++) {
     const t = show(ctx(1 + (k % 5)), obConj);

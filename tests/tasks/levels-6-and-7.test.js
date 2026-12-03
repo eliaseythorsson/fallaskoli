@@ -1,6 +1,6 @@
 /* Þyngd 6 and 7.
 
-   Until v6.13 the two levels were switches with nothing behind them: no
+   The two levels used to be switches with nothing behind them: no
    sentence was above level 5, and Setningagerðir stamped every question
    þyngd 6 whatever its sentence. These tests hold what replaced that:
 
@@ -79,7 +79,7 @@ test("the bank has sentences at every level, 80 or more at 6 and 50 or more at 7
      three releases later. Change the numbers when you add or drop sentences. */
   /* 91 short sentences at 2-5; 31 "any noun" frames at 1 and 9 at 2;
      49 at 1 with a verb or preposition that governs one case;
-     v6.13 review S2: "Bókin fjallar um eldfjall." at 1 */
+     and "Bókin fjallar um eldfjall." at 1 */
   assert.deepEqual(LEVELS.map(count), [293, 207, 192, 133, 89, 139, 78]);
   assert.equal(Math.max(...lex.sentences.map((s) => s.lvl)), MAX, "a sentence above the top of the scale");
 });

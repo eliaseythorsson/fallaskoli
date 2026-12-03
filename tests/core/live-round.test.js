@@ -218,7 +218,7 @@ test("answerText: the written form, the right option, or nothing", () => {
 
 /* One notice describes the class goal,
    the teacher's view of a skill map, the live round and team duels, under
-   v6.13's one version, and docs/PRIVACY.md numbers them apart. */
+   one version, and docs/PRIVACY.md numbers them apart. */
 test("one privacy notice, one version, for the class goal, the skill map, the live round and team duels", async () => {
   const { PRIVACY_VERSION, CALIBRATION_NOTICE, privacyPage } = await import("../../server/privacy.mjs");
   const { readFileSync } = await import("node:fs");

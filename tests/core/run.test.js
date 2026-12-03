@@ -1,6 +1,6 @@
-/* A practice session, the parts with no screen (src/js/core/run.js). Until
-   v6.13 these lived inside app.js and could only be reached through a
-   browser; the session controller (control/session.js) now calls them,
+/* A practice session, the parts with no screen (src/js/core/run.js). They once
+   lived inside app.js and could only be reached through a browser; the
+   session controller (control/session.js) now calls them,
    and these tests hold what they do. */
 
 import test from "node:test";

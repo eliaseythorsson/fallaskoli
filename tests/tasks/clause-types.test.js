@@ -50,7 +50,7 @@ test("the builder returns a task and never the same token twice in a span", () =
     if (t.type !== "clause") continue;
     seen++;
     assert.ok(t.span.to > t.span.from, "the span is one token — that is not a clause");
-    /* Until v6.13 every question was stamped þyngd 6 whatever its sentence;
+    /* Every question used to be stamped þyngd 6 whatever its sentence;
    the level is the sentence's own. tests/tasks/levels-6-and-7.test.js. */
     assert.equal(t.lvl, t.s.lvl, "the question carries the level of its sentence");
   }
