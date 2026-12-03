@@ -327,6 +327,8 @@ export interface Task {
   duel?: boolean;             // part of a duel: does not count towards mastery
   review?: string;            // the review entry it asks (ReviewEntry.k)
   calBand?: number;
+  kind?: string;              // which kind of the type (chooses the worked example, core/examples.js)
+  exampleKind?: string;       // the kind the worked example is chosen by, where `kind` says something else (les_hluti)
   [field: string]: any;
 }
 

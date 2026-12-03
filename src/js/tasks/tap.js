@@ -27,8 +27,9 @@ export function tapTask(lex, view, rng, skill, classes, weights) {
     if (!s) return null;
     const targets = s.tok.map((t, j) => (t.c === cls ? j : -1)).filter((j) => j >= 0);
     if (!targets.length || targets.length > 4) continue;
+    /* `kind`, the class asked, chooses the worked example (issue #149) */
     return built({
-      type: "tap", skill, s, cls, targets,
+      type: "tap", skill, s, cls, kind: cls, targets,
       title: `Smelltu á ${PLURAL_OF[cls]}`,
       question: `Smelltu á **${PLURAL_OF[cls]}** í setningunni. Smelltu aftur til að afvelja.`,
       base: 6 + 2 * targets.length, lvl: s.lvl, cell: "tap:" + cls, word: null,

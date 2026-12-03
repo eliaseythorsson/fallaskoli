@@ -319,8 +319,8 @@ function lessonBody(L) {
   return out;
 }
 
-const lineOf = (src, needle) => {
-  const i = src.indexOf(needle);
+const lineOf = (src, needle, from = 0) => {
+  const i = src.indexOf(needle, from);
   return i < 0 ? 0 : src.slice(0, i).split("\n").length;
 };
 
@@ -374,6 +374,7 @@ export async function collect({ queueDir = QUEUE_DIR, fillinDir = FILLIN_DIR } =
   const { EXAMPLES } = await import(pathToFileURL(p(examplesRel)).href);
   const esrc = await readFile(p(examplesRel), "utf8");
   for (const [type, e] of Object.entries(EXAMPLES)) {
+    const at = esrc.indexOf(`\n  ${type}: {`);
     items.push({
       kind: "synidaemi", list: "Sýnidæmi: eitt við hverja spurningagerð", file: examplesRel,
       line: lineOf(esrc, `\n  ${type}: {`) + 1, level: "", levelName: "",
@@ -384,7 +385,8 @@ export async function collect({ queueDir = QUEUE_DIR, fillinDir = FILLIN_DIR } =
     for (const [kind, k] of Object.entries(e.byKind || {})) {
       items.push({
         kind: "synidaemi", list: "Sýnidæmi: eitt við hverja spurningagerð", file: examplesRel,
-        line: lineOf(esrc, `\n      ${kind}: {`) + 1, level: "", levelName: "",
+        /* the kind's line inside its type: several types have a kind of the same name (#149) */
+        line: lineOf(esrc, `\n      ${kind}: {`, Math.max(0, at)) + 1, level: "", levelName: "",
         text: k.q, answer: k.a, explain: k.how,
         fields: [["gerð", `${type} · ${kind}`], ["myndir", (k.forms || []).join(", ")]].filter(([, v]) => v), above: [],
       });

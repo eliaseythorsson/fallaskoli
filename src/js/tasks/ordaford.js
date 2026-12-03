@@ -146,7 +146,8 @@ export function ordSynAnt(lex, view, rng) {
   if (wrong.length < 3) return null;
   const xe = lex.lookup(x.o, x.c), re = lex.lookup(right.o, right.c);
   return built({
-    type: "choice", skill: "ordaford", s: null,
+    /* `kind` chooses the worked example (core/examples.js, issue #149) */
+    type: "choice", skill: "ordaford", s: null, kind: ant ? "andheiti" : "samheiti",
     title: ant ? "Andheiti" : "Samheiti",
     question: ant ? `Hvaða orð merkir **hið gagnstæða** við *${x.o}*?` : `Hvaða orð merkir **það sama** og *${x.o}*?`,
     options: shuffle([right.o, ...wrong.map((w) => w.o)], rng), answer: right.o,

@@ -256,6 +256,40 @@ hlýlega* með setningunni *Hún brosti hlýlega.*, og *feiminn – feimni* með
 dæmin og skýringarnar eðlilegar og auðskildar? Er „Taktu *-a* af sögninni og
 bættu viðskeytinu við“ nógu nákvæmt?
 
+## Sýnidæmi við hinar gerðir spurninga (#149)
+Leita: `andheiti orðsins *stundvís*`, `gagnstæða** við *vakandi*`, `það sama** og *undrandi*`, `*Hundurinn vaknaði og hljóp út.*`, `*Afi gaf hestinum brauð.*`, `*Þeir buðu okkur í afmælið sitt.*`, `*Báturinn sigldi frá bryggjunni.*`, `*Ég fékk hlýja peysu og nýja skó.*`, `*Amma kemur alltaf hingað á sunnudögum.*`, `*Við eigum tvo ketti og þrjá hunda.*`, `*Lyklarnir liggja á borðinu.*`, `*Við förum bráðum heim.*`, `*Mamma og pabbi fóru út en ég var heima.*`, `*Pabbi lofaði að baka pönnukökur.*`, `*Lagið sem hún söng var fallegt.*`, `*Hana langar að eignast hvolp.*`, `*Hrafninn er mjög klár fugl.`, `*Sara vildi vinna spurningakeppnina í skólanum.`
+Úr: feat/149-worked-examples-kinds (#149)
+
+Ný sýnidæmi í `src/js/content/examples.js`, eitt við hverja gerð spurningar
+sem áður var kynnt með dæmi af annarri gerð:
+
+- Andheiti og samheiti: *vakandi – sofandi* (með *syfjaður* sem röngu svari:
+  „sá sem er syfjaður er enn vakandi“) og *undrandi – hissa* („Prófaðu að
+  setja annað í stað hins: *Ég varð undrandi* og *Ég varð hissa* segja það
+  sama.“). Dæmið með *glaður – dapur* var sjálft ein af spurningunum.
+- Orðmyndun, andheiti: *stundvís – óstundvís* í stað *heppinn – óheppinn*,
+  sem var ein af spurningunum, með „Sá sem er óstundvís kemur oft of seint.“
+- Smelltu á orðin (orðflokkagreining): ein setning fyrir hvern orðflokk.
+  Nafnorðadæmið er nú *Afi gaf hestinum brauð.* (*Strákurinn gleymdi
+  töskunni.* er hluti af setningu í bankanum). Í skýringu fornafna: „*sitt*
+  er eignarfornafn: afmælið er þeirra“. Í skýringu lýsingarorða: „Prófaðu:
+  *peysan er hlý*, *skórnir eru nýir*.“ Í
+  skýringu atviksorða: „*alltaf* (hve oft?), *hingað* (hvert?)“.
+- Smelltu á orðin (óbeygjanleg orð): forsetningardæmið er nú *Lyklarnir
+  liggja á borðinu.* (*Bókin liggur á borðinu.* er setning í bankanum), og
+  ný dæmi um atviksorð og samtengingar.
+- Setningagerðir: nafnháttarsetning, *Pabbi lofaði að baka pönnukökur.* og
+  *Hana langar að eignast hvolp.* Dæmið um upphaf aukasetningar er nú *Lagið
+  sem hún söng var fallegt.* (*Stelpan sem býr hér …* var nærri setningu í
+  bankanum).
+- Lesskilningur: stuttur fræðitexti um hrafninn („getur leyst þrautir og
+  þekkt andlit fólks“) og saga um Söru („Hún æfði sig á hverjum degi.“) þar sem spurt er
+  um markmiðið.
+
+Eru setningarnar eðlilegar og skýringarnar réttar og auðskildar? Er rétt að
+kalla *alltaf* og *hingað* atviksorð og *sitt* eignarfornafn á því stigi
+sem nemendur eru?
+
 # Utan síðunnar
 
 Texti sem er ekki á yfirlitssíðunni. Skráin er nefnd við hvert atriði.

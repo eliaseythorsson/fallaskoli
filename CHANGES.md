@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Sýnidæmi við hinar gerðir spurninga (#149)
+- **Hver gerð spurningar á sitt sýnidæmi** í sjö spurningagerðum sem áður opnuðu alltaf með dæmi af einni
+  gerð: Andheiti og samheiti, Smelltu á orðin (sjö orðflokkar í orðflokkagreiningu, þrír í óbeygjanlegum
+  orðum), Hvar er vandinn / markmiðið?, Um hvað er textinn? (saga og fræðitexti) og báðar spurningarnar
+  um aukasetningar og nafnháttarsetningar. Hver spurning segir hvaða gerð hún er, og dæmið um þá gerð
+  kemur í fyrsta sinn sem hún kemur. Nemandi sem hafði séð spurningagerðina áður sér ekki aftur dæmið sem hann sá
+  þá, aðeins dæmi hinna gerðanna.
+- **Ekkert dæmi er sjálft ein af spurningunum.** Andheitisdæmin *glaður – dapur* og *heppinn – óheppinn*
+  voru spurningar sem nemandi gat fengið; í staðinn koma *vakandi – sofandi* og *stundvís – óstundvís*.
+  Sum dæmin um að smella á orð og um aukasetningar voru setningar úr bankanum eða nærri því (*Bókin
+  liggur á borðinu.*, *Strákurinn gleymdi töskunni.* í *Strákurinn gleymdi töskunni heima.*) og fengu nýjar
+  setningar. Próf gæta þess nú að ekkert orð í dæmi um andheiti eða samheiti sé á listum spurninganna og að
+  engin setning eða texti í dæmi sé í setningabankanum eða í `content/textar/`, eða nærri því.
+- Hvar er vandinn / markmiðið? heldur `kind` fyrir tegund textans (saga) og velur dæmið eftir
+  `exampleKind`, hlutanum sem spurt er um.
+- Yfirlitssíðan vísar nú á rétta línu fyrir dæmi af gerð sem fleiri spurningagerðir eiga (t.d.
+  `atviksorð`). Nýju dæmin eru í `content/REVIEW-NOTES.md` til yfirlestrar.
+
 ### Yfirlesturinn þegir frekar en að segja rétta íslensku ranga (#134)
 - **Sía á athugasemdir GreynirCorrect** (`server/greynir-veto.mjs`) áður en nemandi sér þær. Athugasemd
   fellur niður þegar BÍN, venjuleg Greynir-þáttun á setningu nemandans (óleiðréttri) eða n-gramma-líkanið
