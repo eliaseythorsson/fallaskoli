@@ -24,10 +24,9 @@
    gloss …); the default is the escaped word. */
 
 import { sentenceStructure, withoutMarks } from "../core/structure.js";
+import { esc as escHTML } from "../core/html.js";
 
 const PUNCT = new Set([".", ",", "!", "?", ";", ":"]);
-const escHTML = (s) => String(s).replace(/[&<>"']/g, (c) => (
-  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** The class of a mark: "óbeint andlag" → "sc-obeint-andlag". */
 export const structureClass = (role) => "sc-" + String(role)

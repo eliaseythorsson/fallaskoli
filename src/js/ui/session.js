@@ -17,6 +17,7 @@ import { lessonById } from "../core/lessons.js";
 import { weakWords } from "../core/wordhealth.js";
 import { activePatterns, patternById, focusTypes } from "../core/diagnosis.js";
 import { $, esc, fmt, openSheet } from "./dom.js";
+import { pct } from "../core/html.js";
 import { dueNow } from "./progress.js";
 import { dueLine } from "../core/review.js";
 import { todayLine } from "../core/today.js";
@@ -49,7 +50,6 @@ const topicIco = (id) => (id === MIXED.id ? MIXED.ico : id === MINE.id ? MINE.ic
   : id === TODAY.id ? TODAY.ico : id === ASSIGNED.id ? ASSIGNED.ico : (skillById(id) || {}).ico || "");
 
 const typeName = (id) => (QUESTION_TYPES.find((q) => q.id === id) || {}).nm || id;
-const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 
 /** Which skill each question type belongs to (the reverse analysis to all
     three of its skills). */

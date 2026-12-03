@@ -17,6 +17,7 @@
    number the pupil was not shown, and never anything a pupil typed. */
 
 import { $, esc } from "./dom.js";
+import { pct } from "../core/html.js";
 import { drawTeacherMap } from "./skillmap.js";
 import { SKILLS } from "../core/skills.js";
 import { skillHasTypes } from "../core/catalogue.js";
@@ -36,7 +37,6 @@ import { drawTeacherWriting } from "./writing.js";
 
 const verdict = (text, kind = "bad") =>
   (text ? `<div class="verdict ${kind}"><p>${esc(text)}</p></div>` : "");
-const pct = (x) => Math.round(100 * (x || 0));
 const TREND = { betra: "▲", verra: "▼", jafnt: "●" };
 const TREND_WORD = { betra: "á uppleið", verra: "á niðurleið", jafnt: "svipað" };
 

@@ -3,6 +3,7 @@
  * it, who sees whom, and how somebody leaves. */
 
 import { $, esc } from "./dom.js";
+import { pct } from "../core/html.js";
 import { passwordProblem } from "../core/profile.js";
 import { renderPolicyEditor } from "./policyui.js";
 import { renderReportsPanel } from "./reports.js";
@@ -891,7 +892,7 @@ export function calibrationHTML(r, samplesUrl = "") {
   const t = r.table || { types: {}, cells: {}, irr: {} };
   const moved = Object.values(t.types || {}).reduce((n, b) => n + Object.keys(b).length, 0);
   const c = r.classifier || { kept: 0, byPattern: [] };
-  const pct = (x) => num(Math.round(x * 1000) / 10) + " %";
+  const pctText = (x) => num(pct(x, 1, 1)) + " %";
   return `<p class="sub">Þjónninn telur nafnlaust hve oft spurningum er svarað rétt og rangt, reiknar
       einu sinni á ${r.periodDays} daga fresti hve erfiðar þær reynast og stillir þyngdina eftir því —
       lítið í einu og aldrei langt frá innbyggðu gildunum. <b>Hér þarf ekkert að gera</b>; þetta er skrá
@@ -918,8 +919,8 @@ export function calibrationHTML(r, samplesUrl = "") {
     ${c.kept ? `<div style="overflow-x:auto"><table class="admintable">
       <tr><th>Villumynstur</th><th>Svör</th><th>Ósammála</th><th>Hlutfall</th><th>Tvíræð</th></tr>
       ${c.byPattern.map((x) => `<tr><td>${esc(x.name)}</td><td>${x.n}</td><td>${x.disagree}</td>
-        <td>${pct(x.rate)}</td><td>${x.ambiguous}</td></tr>`).join("")}
-      <tr><th>Alls</th><th>${c.n}</th><th>${c.disagree}</th><th>${pct(c.rate)}</th><th>${c.ambiguous}</th></tr>
+        <td>${pctText(x.rate)}</td><td>${x.ambiguous}</td></tr>`).join("")}
+      <tr><th>Alls</th><th>${c.n}</th><th>${c.disagree}</th><th>${pctText(c.rate)}</th><th>${c.ambiguous}</th></tr>
       </table></div>
       <p class="helpnote"><b>Ósammála</b>: villugreiningin nefndi mynstur sem samanburðurinn við
         beygingarmyndir orðsins styður ekki — oftast af því að svarið er næstum því önnur beygingarmynd

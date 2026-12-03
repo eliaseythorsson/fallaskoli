@@ -5,9 +5,9 @@
 
 import { DRILL, recentOf } from "../core/wordhealth.js";
 import { $, esc } from "./dom.js";
+import { pct } from "../core/html.js";
 import { wordRecord } from "../core/wordknowledge.js";
 
-const pct = (x) => Math.round(100 * x) + "%";
 
 function dots(marks) {
   const cells = [];
@@ -32,7 +32,7 @@ export function renderDrillBar(app) {
     el.innerHTML = `<div class="drillstrip active" role="status">
       <span class="drillico">🛟</span>
       <div class="drilltext"><b>Björgun: <em>${esc(d.entry.o)}</em></b>
-        <span class="drillnums">${d.n ? `${d.c} rétt af ${d.n} (${pct(d.c / d.n)})` : "Fyrsta spurningin"}</span>
+        <span class="drillnums">${d.n ? `${d.c} rétt af ${d.n} (${pct(d.c / d.n)}%)` : "Fyrsta spurningin"}</span>
         ${dots(d.marks)}
         <span class="drillneed">${need}</span></div>
       <button type="button" class="ghost" id="drillstop">Hætta</button></div>`;
@@ -63,7 +63,7 @@ export function renderDrillBar(app) {
     const r = recentOf(rec);
     el.innerHTML = `<div class="drillstrip offer" role="status"><span class="drillico">⚠️</span>
       <div class="drilltext"><b><em>${esc(o.lemma)}</em> er orð í hættu</b>
-        <span class="drillnums">${r.seen} svör, ${pct(r.acc || 0)} rétt nýlega</span>
+        <span class="drillnums">${r.seen} svör, ${pct(r.acc)}% rétt nýlega</span>
         <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um þetta eina orð.
           Bjargaðu því og fáðu XP, merki og stig í <b>Orðaforða</b>.</span></div>
       <button type="button" class="go" id="drillgo">Bjarga orðinu</button>
