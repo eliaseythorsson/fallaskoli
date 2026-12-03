@@ -151,14 +151,34 @@ What the build does, in order:
 the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the
 type check, the bundle and the data manifest on every pull request into main,
 and refuses a commit that contains personal data or a built file
-(`tools/guard-commit.mjs`). The guards — personal data, manifest, type check —
-are one composite action, `.github/actions/guards/action.yml`, which
+(`tools/guard-commit.mjs`). The guards — personal data, manifest, type check,
+lint — are one composite action, `.github/actions/guards/action.yml`, which
 `deploy.yml` also runs on every push to main before anything is deployed.
 When a unit test fails there (or in `release.yml`), `tools/ci-annotate.mjs` names it in the run's
 summary (an annotation with the test, its file and the first line of its
 error), as `reproducible.yml` does for the tests in the container;
 `.github/workflows/release.yml` builds a tag and
 attaches the HTML, the zip and the web folder to a release.
+
+### Lint
+
+```
+npm run lint                      # ESLint over the JavaScript (eslint.config.mjs)
+python3 -m pip install --require-hashes --only-binary=:all: -r requirements/dev.lock.txt
+ruff check                        # Ruff over pipeline/, server/*.py, tools/**/*.py (ruff.toml)
+```
+
+Both are dev-only and run in CI's guards (ESLint's problems as annotations,
+through `tools/eslint-github.mjs`). Ruff checks for mistakes (pyflakes,
+bugbear), not style. ESLint adds `eslint-plugin-no-unsanitized`: what goes into
+`innerHTML` or `insertAdjacentHTML` must be a literal or pass through `esc()`
+(`src/js/core/html.js`). The sinks it could not see were safe when it went in
+are counted, per file, in `eslint-suppressions.json`; a file may not gain one,
+and when one is removed ESLint asks for `npx eslint --prune-suppressions` so the
+count comes down with it. A rule that is wrong for this code is switched off in
+the config with its reason; an `eslint-disable` comment must say why after
+` -- ` (`tests/build/lint.test.js`). `.editorconfig` states the whitespace.
+There is no formatter.
 
 ### The unit tests
 
