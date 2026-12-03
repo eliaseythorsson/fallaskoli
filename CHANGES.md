@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Kynningin heldur áfram í fyrstu Lotu dagsins, alla leið að samantektinni (#151)
+- **Fyrsta spurningin fær sína bendla.** Eftir „Byrja að æfa →“ bendir kynningin á hlutana sem fyrsta
+  spurningin hefur, hvern á eftir öðrum og hvern með einum smelli: sýnidæmið („Ný tegund spurningar“),
+  📖-hnappinn í Lesefni, Vísbendingu og 🚩-fánann. Hluta sem spurningin hefur ekki er sleppt. Þegar
+  nemandinn hefur svarað bendir einn bendill enn á skýringuna undir svarinu.
+- **Lotan er spiluð til enda.** Kynningunni lýkur með samantekt lotunnar. Merki sem unnust á meðan bíða
+  þangað til og birtast með samantektinni, eins og áður. Kynningin er skráð sem lokin um leið og lotan
+  byrjar, svo að hún byrjar ekki upp á nýtt ef síðan er endurhlaðin í miðri lotu.
+- „Sleppa kynningunni“ og Escape virka á öllum nýju bendlunum og ljúka kynningunni fyrir fullt og allt;
+  lotan sem nemandinn byrjaði á heldur áfram. „Ekki núna“ á bendlinum við línu lotunnar er óbreytt.
+- Nýju textarnir eru í `TEXT.steps` í `src/js/ui/tour.js` og í `content/REVIEW-NOTES.md` til yfirlestrar.
+
 ### Skjölin segja það sem kóðinn gerir; Node 22 er lágmarkið (#174)
 - **Node 22 eða nýrra:** `package.json` fær `"engines": { "node": ">=22" }` og ný skrá, `.nvmrc`, segir 22.
   `README.md`, `docs/BUILDING.md` og `docs/SERVER.md` segja það sama (Node 20 er komið úr stuðningi; CI og

@@ -376,6 +376,11 @@ export const TOUR_STATES = ["open", "done", "skipped"];
     "class" only for a pupil with a class), then the slim line of the pupil's
     first Lota dagsins. ui/tour.js says what each points at. */
 export const TOUR_STEPS = ["map", "practice", "lessons", "progress", "class", "settings", "line"];
+/** After "Byrja að æfa" (#151): the pointers on the first question of that
+    Lota dagsins — its worked example, the 📖 link, Vísbending and 🚩, then,
+    once it is answered, the explanation under the verdict. A part the
+    question does not have is passed over. */
+export const QUESTION_STEPS = ["example", "lesson", "hint", "flag", "explain"];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
