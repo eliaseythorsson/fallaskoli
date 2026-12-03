@@ -360,7 +360,9 @@ export function createApp({
      so the same status and headers, and Node's http server sends no body for a
      HEAD. A GET whose handler must not run for a HEAD (it mints or spends
      something, or opens a stream that never ends) passes `{ head: false }`
-     and HEAD gets 405 with `Allow: GET`. */
+     and HEAD gets 405 with `Allow: GET`. Rule: a GET handler that audits or
+     writes passes `{ head: false }` or checks `req.method` itself
+     (tests/head-requests.test.js reads every route module for it). */
   const noHead = (req, res) => { res.writeHead(405, { Allow: "GET" }); res.end(); };
   const on = (method, pattern, fn, { head = true } = {}) => {
     routes.push({ method, pattern, fn });
@@ -653,7 +655,7 @@ export function createApp({
     const u = await needUser(req, res);
     if (!u) return;
     return sendFile(res, `fallaskoli-${u.username}.json`, await dossier(u, { own: true }));
-  });
+  }, { head: false });   // builds the whole file: not for a look
 
   on("POST", "/account/name", async (req, res) => {
     const me = await needUser(req, res);
@@ -1884,7 +1886,7 @@ export function createApp({
     if (!u) return json(res, 404, { error: "Notandi fannst ekki." });
     await audit(me.id, "sótti gögn notanda", u.id);
     return sendFile(res, `fallaskoli-${u.username}.json`, await dossier(u));
-  });
+  }, { head: false });   // audits the download: a HEAD must not
 
   /* The leaderboard: an administrator may take a user off it. The progress
      itself is untouched — only the display. This is on top of the user's own

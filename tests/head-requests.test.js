@@ -172,3 +172,64 @@ test("GET routes that must not run for a HEAD answer 405 with Allow: GET", async
     assert.equal(r.body.length, 0, p);
   }
 });
+
+/* A GET route added later must not audit or write on a mere HEAD. Every
+   route module is read; each `on("GET", …)` registration runs up to the next
+   `on(` (or the end of the file). One that audits or writes must pass
+   `{ head: false }` or check `req.method` itself (server.mjs, at `on`). */
+const WRITES = /(?<![.\w])audit\(|\bstore\.(update\w*|save\w*|put\w*|set\w*|erase\w*|write\w*|import\w*)\(|\bfs\.(writeFile|rename|rm|unlink)\b/;
+
+/** The GET registrations of one source text: `{ line, pattern, text }`, comments removed. */
+function getRoutes(src) {
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (m, pre) => pre);
+  const starts = [...code.matchAll(/^\s*on\("(GET|POST|PUT|DELETE|HEAD)",\s*([^,]+),/gm)];
+  return starts.filter((m) => m[1] === "GET").map((m) => {
+    const next = starts.find((x) => x.index > m.index);
+    let text = code.slice(m.index, next ? next.index : undefined);
+    /* A handler written over several lines ends where a line at the
+       registration's own indentation closes it. */
+    const indent = m[0].slice(0, m[0].indexOf("on(")).split("\n").pop();
+    const close = new RegExp("\\n" + indent + "\\}[^\\n]*\\);").exec(text);
+    if (close) text = text.slice(0, close.index + close[0].length);
+    return { line: code.slice(0, m.index + m[0].indexOf("on(")).split("\n").length, pattern: m[2].trim(), text };
+  });
+}
+
+test("the check sees writes and audits, and an opt-out", () => {
+  const src = `
+  on("GET", "/a", async (req, res) => { await audit(me.id, "x"); });
+  on("GET", "/b", async (req, res) => { await store.updateUsers(f); }, { head: false });
+  on("GET", "/c", async (req, res) => { if (req.method !== "HEAD") await store.updateGroups(f); });
+  on("POST", "/d", async (req, res) => { await audit(me.id, "y"); });
+  on("GET", "/e", async (req, res) => json(res, 200, {}));`;
+  const bad = getRoutes(src).filter((r) => WRITES.test(r.text) && !/\{\s*head:\s*false\s*\}|req\.method/.test(r.text));
+  assert.deepEqual(bad.map((r) => r.pattern), ['"/a"']);
+});
+
+test("no GET route audits or writes on HEAD (every route module)", async () => {
+  const dirOf = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "server");
+  const files = (await fs.readdir(dirOf)).filter((f) => f.endsWith(".mjs"));
+  const bad = [];
+  let seen = 0;
+  for (const f of files) {
+    for (const r of getRoutes(await fs.readFile(path.join(dirOf, f), "utf8"))) {
+      seen++;
+      if (WRITES.test(r.text) && !/\{\s*head:\s*false\s*\}|req\.method/.test(r.text))
+        bad.push(`server/${f}:${r.line} GET ${r.pattern}`);
+    }
+  }
+  assert.ok(seen > 40, "found the GET routes (" + seen + ")");
+  assert.deepEqual(bad, [], "a GET route that audits or writes: pass { head: false } or check req.method");
+});
+
+test("HEAD on an administrator's export of a user writes no audit entry (405)", async () => {
+  const users = await app.store.users();
+  const pupil = users.find((u) => u.username === "nemandi");
+  const r = await ask("HEAD", "/admin/users/" + pupil.id + "/export", { Cookie: cookie });
+  assert.equal(r.status, 405);
+  assert.equal(r.headers.allow, "GET");
+  assert.equal(JSON.stringify(await app.store.audit()).includes("sótti gögn notanda"), false);
+  for (const p of ["/account/export", "/admin/classifier/samples.json"])
+    assert.equal((await ask("HEAD", p, { Cookie: cookie })).status, 405, p);
+});

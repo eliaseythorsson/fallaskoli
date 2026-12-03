@@ -406,7 +406,7 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
     on("GET", "/admin/classifier/samples.json", async (req, res) => {
       if (!(await needAdmin(req, res, "canAdminUsers"))) return;
       return sendFile(res, "wrong-answers.json", await fixture());
-    });
+    }, { head: false });   // builds the whole file: not for a look
 
     on("DELETE", "/admin/classifier/samples", async (req, res) => {
       const me = await needAdmin(req, res, "canAdminUsers");
