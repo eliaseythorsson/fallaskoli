@@ -93,13 +93,13 @@ test("at most 20 annotations, then one line for the rest; files outside the root
 test("ci.yml, deploy.yml, release.yml and reproducible.yml hand a failed run's output to the script, the tests run as before", () => {
   for (const wf of ["ci.yml", "deploy.yml", "release.yml"]) {
     const text = read(".github/workflows/" + wf);
-    const step = text.split(/\n(?=\s*- (?:name|uses):)/).find((b) => /node --test .*tests\/\*\.test\.js/.test(b));
+    const step = text.split(/\n(?=\s*- (?:name|uses):)/).find((b) => /node --test .*"tests\/\*\*\/\*\.test\.js"/.test(b));
     assert.ok(step, `${wf}: the step that runs the tests`);
     /* The same command, its console output kept, its exit code kept. */
     assert.match(step, /set -o pipefail/, `${wf}: without pipefail, tee hides a failure`);
     /* TAP named, so a change of node's default reporter cannot break the parsing;
        no other reporter or option. */
-    assert.match(step, /node --test --test-reporter=tap tests\/\*\.test\.js 2>&1 \| tee "\$RUNNER_TEMP\/tests\.tap"/, wf);
+    assert.match(step, /node --test --test-reporter=tap "tests\/\*\*\/\*\.test\.js" 2>&1 \| tee "\$RUNNER_TEMP\/tests\.tap"/, wf);
     assert.equal(step.match(/--test-reporter/g).length, 1, `${wf}: one reporter, TAP`);
     assert.doesNotMatch(step, /continue-on-error|--test-reporter-destination/, `${wf}: the run itself unchanged`);
     assert.match(step, /node tools\/ci-annotate\.mjs "\$RUNNER_TEMP\/tests\.tap"/, wf);
