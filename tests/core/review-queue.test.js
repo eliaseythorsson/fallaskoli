@@ -619,8 +619,8 @@ test("item 19: after a wrong cloze the noun is not the next question; it comes b
   const elsewhere = (n, cell, not) => lex.sentences.some((s) => s.t !== not && s.slot != null && !s.nf
     && s.tok[s.slot].m === cell
     && (substitutable(s)
-      ? acceptsNoun(slotFrame(s), n, cell) && !repeatsNoun(s, s.slot, n):
-   s.tok[s.slot].l === n.o));
+      ? acceptsNoun(slotFrame(s), n, cell) && !repeatsNoun(s, s.slot, n)
+      : s.tok[s.slot].l === n.o));
   for (let seed = 0; seed < 60; seed++) {
     const p = pupil(3);
     let missed = null;

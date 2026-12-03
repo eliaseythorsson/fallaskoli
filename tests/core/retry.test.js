@@ -99,8 +99,8 @@ function wrongFor(t) {
     case "umritun": return { text: t.from || t.s.t };
     case "smidja": return { text: "xq zz yy" };
     case "slots": return t.options
-      ? { picked: t.options.find((o) => o !== t.answer), texts: t.slots.map((sl) => sl.accepted[0]) }:
-   { texts: t.slots.map((sl, k) => (k ? sl.accepted[0] : "xxrangt")) };
+      ? { picked: t.options.find((o) => o !== t.answer), texts: t.slots.map((sl) => sl.accepted[0]) }
+      : { texts: t.slots.map((sl, k) => (k ? sl.accepted[0] : "xxrangt")) };
     case "kenni": return { picked: t.options.find((o) => o !== t.answer), text: t.askGen ? t.gen[0] : undefined };
     case "govern": return { picked: ["NF", "ÞF", "ÞGF", "EF"].find((k) => k !== t.fall) };
     case "indecl": return { picked: ["atviksorð", "forsetning", "samtenging"].find((o) => o !== t.answer) };

@@ -266,8 +266,8 @@ function wrongResponse(t) {
          first form is wrong. */
       return t.options
         ? { response: { picked: t.options.find((o) => o !== t.answer), texts: t.slots.map((sl) => sl.accepted[0]) },
-            found: t.miss }:
-   { response: { texts: t.slots.map((sl, k) => (k ? sl.accepted[0] : "xxrangt")) }, found: t.slots[0].miss };
+            found: t.miss }
+        : { response: { texts: t.slots.map((sl, k) => (k ? sl.accepted[0] : "xxrangt")) }, found: t.slots[0].miss };
     case "tap": {
       const extra = t.s.tok.findIndex((x, k) => isWord(x) && !t.targets.includes(k));
       return extra < 0 ? null : { response: { sel: [...t.targets, extra] } };
