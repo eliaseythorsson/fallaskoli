@@ -105,15 +105,16 @@ export const makeInviteCode = () =>
                                           Fly-Client-IP is ignored: Caddy passes
                                           it through untouched from the visitor.
      FALLASKOLI_TRUST_PROXY=fly           Fly.io's edge (fly.toml): Fly-Client-IP,
-                                          which the edge sets itself; the last
-                                          X-Forwarded-For entry if it is absent. */
+                                          which the edge sets itself, and no
+                                          other header; the socket if it is
+                                          absent (a request from inside Fly). */
 export function clientIp(req, env = process.env) {
   const mode = String(env.FALLASKOLI_TRUST_PROXY || "").trim().toLowerCase();
   if (mode === "fly") {
     const fly = String(req.headers["fly-client-ip"] || "").trim();
     if (fly) return fly;
   }
-  if (mode === "1" || mode === "fly") {
+  if (mode === "1") {
     const xff = lastForwardedFor(req.headers["x-forwarded-for"]);
     if (xff) return xff;
   }

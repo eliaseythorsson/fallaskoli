@@ -49,10 +49,13 @@ COPY src/sw.js ./src/sw.js
 # serves the one whose number matches package.json.
 COPY dist/fallaskoli-v*.html ./dist/
 
+# FALLASKOLI_TRUST_PROXY is deliberately not set here: an image run with
+# nothing in front of it must not believe forwarding headers a visitor can
+# write. fly.toml sets it to "fly"; behind Caddy or nginx set it to 1
+# (server/auth.mjs `clientIp`, docs/HOSTING.md).
 ENV NODE_ENV=production \
     PORT=8080 \
     FALLASKOLI_DATA=/data \
-    FALLASKOLI_TRUST_PROXY=1 \
     FALLASKOLI_UID=1000 \
     FALLASKOLI_GID=1000
 
@@ -111,7 +114,6 @@ COPY server/greynir_worker.py ./server/greynir_worker.py
 ENV NODE_ENV=production \
     PORT=8080 \
     FALLASKOLI_DATA=/data \
-    FALLASKOLI_TRUST_PROXY=1 \
     FALLASKOLI_UID=1000 \
     FALLASKOLI_GID=1000 \
     FALLASKOLI_WRITING_PYTHON=python3 \

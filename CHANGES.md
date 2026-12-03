@@ -6,11 +6,12 @@
 - **Vistfang gests.** `FALLASKOLI_TRUST_PROXY=1` (einn milliþjónn fyrir framan, t.d. Caddy eða nginx) les nú
   *síðasta* gildið í `X-Forwarded-For`, það sem milliþjónninn bætti við, en ekki það fyrsta, sem gesturinn
   ræður sjálfur. `Fly-Client-IP` er aðeins trúað með nýja gildinu `FALLASKOLI_TRUST_PROXY=fly`, sem
-  `fly.toml` setur: Caddy sendir þann haus áfram óbreyttan frá gestinum, svo að á eigin þjóni gat hver sem
-  er valið sér vistfang og komist fram hjá takmörkun innskráninga. Án stillingarinnar er engum haus trúað.
+  `fly.toml` setur, og þá engum öðrum haus: Caddy sendir þann haus áfram óbreyttan frá gestinum, svo að á
+  eigin þjóni gat hver sem er valið sér vistfang og komist fram hjá takmörkun innskráninga. `Dockerfile`
+  setur gildið ekki lengur (áður `1`): mynd sem keyrir án milliþjóns trúir engum haus.
 - **Skrif sem lifa straumrof.** `server/store.mjs` (`writeAtomic`) skrifar bráðabirgðaskrána alla leið á
   diskinn (fsync) áður en hún fær rétta nafnið, og möppuna á eftir, svo að rafmagnsleysi skilur ekki eftir
-  tóma framvinduskrá. Merking skrifanna (útgáfur, endurstillingar, skrifaskrá #157) er óbreytt.
+  tóma framvinduskrá; misheppnuð skrif skilja enga bráðabirgðaskrá eftir. Merking skrifanna (útgáfur, endurstillingar, skrifaskrá #157) er óbreytt.
 - **Þjónninn sækir ekkert í `tools/`.** `version.mjs` og `pwa.mjs` eru keyrslukóði og eru fluttar í
   `lib/`, sem þjónninn og smíðin deila; `Dockerfile` afritar `lib/` í stað tveggja skráa úr `tools/`.
   Innflutningur í `server/server.mjs` er allur efst og `state.js` aðeins einu sinni.

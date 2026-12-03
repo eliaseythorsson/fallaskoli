@@ -35,21 +35,23 @@ test("TRUST_PROXY=1 ignores Fly-Client-IP: a proxy like Caddy passes it through 
   assert.equal(clientIp(req({ "fly-client-ip": "6.6.6.6" }), env), "10.0.0.9");
 });
 
-test("TRUST_PROXY=fly: Fly-Client-IP first, then the last X-Forwarded-For", () => {
+test("TRUST_PROXY=fly: Fly-Client-IP, and no other header", () => {
   const env = { FALLASKOLI_TRUST_PROXY: "fly" };
   assert.equal(clientIp(req({ "fly-client-ip": " 198.51.100.4 ", "x-forwarded-for": "6.6.6.6, 203.0.113.7" }), env),
     "198.51.100.4");
-  assert.equal(clientIp(req({ "x-forwarded-for": "6.6.6.6, 203.0.113.7" }), env), "203.0.113.7");
+  assert.equal(clientIp(req({ "x-forwarded-for": "6.6.6.6, 203.0.113.7" }), env), "10.0.0.9",
+    "without Fly-Client-IP the socket, not X-Forwarded-For");
   assert.equal(clientIp(req({}), env), "10.0.0.9");
   assert.equal(clientIp(req({}), { FALLASKOLI_TRUST_PROXY: "Fly" }), "10.0.0.9");
 });
 
-test("fly.toml says it runs behind Fly's edge; the Dockerfile's default is one proxy", async () => {
+test("fly.toml says it runs behind Fly's edge; the image believes no header by default", async () => {
   const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
   const toml = await fs.readFile(path.join(root, "fly.toml"), "utf8");
   assert.match(toml, /^\s*FALLASKOLI_TRUST_PROXY\s*=\s*"fly"/m);
   const docker = await fs.readFile(path.join(root, "Dockerfile"), "utf8");
-  assert.match(docker, /FALLASKOLI_TRUST_PROXY=1\b/);
+  assert.doesNotMatch(docker.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n"),
+    /FALLASKOLI_TRUST_PROXY/, "an image with nothing in front must not trust forwarding headers");
 });
 
 /* ---------- durable writes ---------- */
@@ -73,6 +75,7 @@ function spyIo({ dirSync } = {}) {
       return handle(name);
     },
     rename: async (a, b) => { log.push(["rename", path.dirname(a) === "/x/tmp" ? "tmp" : a, path.basename(b)]); },
+    rm: async (p) => { log.push(["rm", path.basename(p)]); },
   };
 }
 
@@ -109,6 +112,8 @@ test("writeAtomic: a failed write leaves the old file and closes the temporary o
   await assert.rejects(writeAtomic("/x/states/dir/a.json", "{}", "/x/tmp", /** @type {any} */ (io)), /disk full/);
   assert.ok(io.log.some((e) => e[0] === "close"));
   assert.ok(!io.log.some((e) => e[0] === "rename"), "nothing renamed over the old file");
+  const tmp = io.log[0][1];
+  assert.deepEqual(io.log.at(-1), ["rm", tmp], "the temporary file is removed");
 });
 
 test("writeAtomic on a real disk: the file is there, mode 600, no temporary left", async () => {
@@ -120,6 +125,17 @@ test("writeAtomic on a real disk: the file is there, mode 600, no temporary left
     await writeAtomic(f, '{"n":1}', path.join(dir, "tmp"));
     assert.equal(await fs.readFile(f, "utf8"), '{"n":1}');
     if (process.platform !== "win32") assert.equal((await fs.stat(f)).mode & 0o777, 0o600);
+    assert.deepEqual(await fs.readdir(path.join(dir, "tmp")), []);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("writeAtomic on a real disk: a failed rename leaves no temporary file", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "fs-durable-"));
+  try {
+    await fs.mkdir(path.join(dir, "tmp"));
+    await assert.rejects(writeAtomic(path.join(dir, "missing", "a.json"), "{}", path.join(dir, "tmp")), /ENOENT/);
     assert.deepEqual(await fs.readdir(path.join(dir, "tmp")), []);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });

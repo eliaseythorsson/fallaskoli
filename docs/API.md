@@ -70,7 +70,8 @@ proxy the address is read from the proxy's headers, and only when the server
 is told there is one: `FALLASKOLI_TRUST_PROXY=1` takes the last
 `X-Forwarded-For` entry (the one the proxy added; earlier ones are the
 visitor's to choose), `FALLASKOLI_TRUST_PROXY=fly` takes `Fly-Client-IP`
-(set by Fly's edge; fly.toml). Without it the headers are ignored.
+(set by Fly's edge; fly.toml) and no other header. Without it (the
+container's default) the headers are ignored.
 
 Sessions are stored under the SHA-256 of the token; the token itself exists
 only in the cookie.

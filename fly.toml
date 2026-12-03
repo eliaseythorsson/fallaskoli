@@ -19,9 +19,10 @@ swap_size_mb = 512
 
 [env]
   # Whose address a request comes from (server/auth.mjs `clientIp`): Fly's
-  # edge sets Fly-Client-IP itself, so on Fly the server believes that header.
-  # The Dockerfile's default, "1", is for one ordinary proxy in front (Caddy,
-  # nginx) and believes only the last X-Forwarded-For entry.
+  # edge sets Fly-Client-IP itself, so on Fly the server believes that header
+  # and nothing else. The Dockerfile sets no value (no header believed); "1" is
+  # for one ordinary proxy in front (Caddy, nginx): the last X-Forwarded-For
+  # entry.
   FALLASKOLI_TRUST_PROXY = "fly"
   # Who is responsible for this server. These three lines are printed in the
   # privacy notice (/personuvernd) — until the first two are filled in, the

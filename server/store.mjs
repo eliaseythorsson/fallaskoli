@@ -48,14 +48,20 @@ import crypto from "node:crypto";
  */
 export async function writeAtomic(file, text, tmpDir, io = fs) {
   const tmp = path.join(tmpDir, crypto.randomBytes(8).toString("hex") + ".json");
-  const fh = await io.open(tmp, "w", 0o600);
   try {
-    await fh.writeFile(text, "utf8");
-    await fh.sync();
-  } finally {
-    await fh.close();
+    const fh = await io.open(tmp, "w", 0o600);
+    try {
+      await fh.writeFile(text, "utf8");
+      await fh.sync();
+    } finally {
+      await fh.close();
+    }
+    await io.rename(tmp, file);
+  } catch (e) {
+    /* A full disk, say: no half-written temporary file left behind. */
+    await io.rm(tmp, { force: true }).catch(() => {});
+    throw e;
   }
-  await io.rename(tmp, file);
   let dh = null;
   try {
     dh = await io.open(path.dirname(file), "r");
