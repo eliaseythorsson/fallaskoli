@@ -26,6 +26,8 @@ export interface Consent {
   /** PRIVACY_VERSION (server/privacy.mjs) of the notice agreed to */
   notice?: string;
   invite?: string;
+  /** the administrator who recorded it, when it was given on paper or in person */
+  recordedBy?: string;
 }
 
 /** One entry of users.json (server/store.mjs `users`). */
@@ -72,7 +74,8 @@ export type Sessions = Record<string, Session>;
 export interface WriteMark {
   id: string;
   rev: number;
-  t: number;
+  /** absent in a hand-edited or very old file: kept until the next prune */
+  t?: number;
 }
 
 /** A pupil's progress as stored, states/<id>.json (server/store.mjs). */
