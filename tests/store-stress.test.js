@@ -1,0 +1,174 @@
+/* Many saves at once, on a real disk (#215).
+
+   Two test runs saw `PUT /state` answer 500 with ENOENT from the rename in
+   `writeAtomic` (server/store.mjs). These tests put the write path under the
+   load a busy class gives it — several pupils, two devices each, saving and
+   reloading at the same time, while other files (sessions, the audit trail)
+   are written too — and check that no write fails, none is lost and every
+   file on the disk is whole. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { createApp } from "../server/server.mjs";
+import { createStore, writeAtomic } from "../server/store.mjs";
+import { hashPassword, newId } from "../server/auth.mjs";
+import { STATE_VERSION } from "../src/js/core/slices.js";
+
+const PW = "lykilordid-mitt";
+
+async function tempDir() {
+  return fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-stress-"));
+}
+
+test("writeAtomic: 600 unqueued writes to the same and to different files, none fails, every file whole", async () => {
+  const dir = await tempDir();
+  try {
+    const tmp = path.join(dir, "tmp");
+    await fs.mkdir(tmp);
+    await fs.mkdir(path.join(dir, "states"));
+    const files = ["a", "b", "c", "d", "e", "f"].map((n) => path.join(dir, "states", n + ".json"));
+    const big = "x".repeat(20000);  // large enough that writes overlap on the disk
+    const jobs = [];
+    for (let i = 0; i < 600; i++) {
+      const f = files[i % files.length];
+      jobs.push(writeAtomic(f, JSON.stringify({ i, f: path.basename(f), big }), tmp));
+    }
+    const res = await Promise.allSettled(jobs);
+    const failed = res.filter((r) => r.status === "rejected").map((r) => String(r.reason));
+    assert.deepEqual(failed, [], "a write failed");
+    for (const f of files) {
+      const v = JSON.parse(await fs.readFile(f, "utf8"));
+      assert.equal(v.f, path.basename(f), "a file holds another file's data");
+      assert.equal(v.big, big, "a file is cut short");
+    }
+    assert.deepEqual(await fs.readdir(tmp), [], "temporary files were left behind");
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+/** A device: its own cookie, the revision it last saw, the xp it believes in. */
+function device(base) {
+  let cookie = null;
+  const call = async (method, p, body, headers = {}) => {
+    const r = await fetch(base + p, {
+      method,
+      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const set = r.headers.get("set-cookie");
+    if (set) cookie = set.split(";")[0];
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+    return { status: r.status, data, headers: r.headers };
+  };
+  return call;
+}
+
+test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing lost, every file whole", async () => {
+  const dir = await tempDir();
+  const html = path.join(dir, "app.html");
+  await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
+  const lines = [];
+  const app = createApp({ dataDir: path.join(dir, "data"), htmlFile: html, secureCookies: false, env: {},
+    log: (evt, fields = {}) => lines.push({ evt, ...fields }) });
+  await app.store.init();
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  const base = "http://127.0.0.1:" + app.server.address().port;
+  try {
+    const { salt, hash } = await hashPassword(PW);
+    const pupils = [];
+    await app.store.updateUsers((users) => {
+      for (let k = 0; k < 6; k++) {
+        const u = { id: newId(), username: "nemi" + k, name: "nemi" + k, role: "learner", status: "active",
+          group: "default", salt, hash, created: new Date().toISOString(), share: { board: false, minutes: false },
+          consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } };
+        users.push(u); pupils.push(u);
+      }
+      return users;
+    });
+
+    const PER_DEVICE = 100;  // 6 pupils × 2 devices × 100 = 1,200 writes that land
+    const statuses = {};
+    const count = (s) => { statuses[s] = (statuses[s] || 0) + 1; };
+    /* What each pupil's state must hold at the end: every landed write adds 1. */
+    const landed = new Map(pupils.map((u) => [u.id, 0]));
+
+    const runDevice = async (u, d) => {
+      const call = device(base);
+      const login = await call("POST", "/auth/login", { username: u.username, password: PW });
+      assert.equal(login.status, 200, "login");
+      let rev = null, xp = 0, done = 0, n = 0;
+      const reload = async () => {
+        const r = await call("GET", "/state/" + u.id);
+        count("GET " + r.status);
+        if (r.status === 200) { rev = Number(r.headers.get("x-state-rev") ?? r.headers.get("etag")?.replace(/\D/g, "")); xp = r.data.xp || 0; }
+        else { rev = null; xp = 0; }
+      };
+      await reload();
+      while (done < PER_DEVICE) {
+        n++;
+        /* Now and then the page is reloaded (or a second tab opens). */
+        if (n % 9 === d * 4) await reload();
+        const headers = { "X-Write-Id": `w${d}x${n}x${u.id.slice(0, 8)}`.replace(/[^A-Za-z0-9_-]/g, "") };
+        if (rev != null) headers["If-Match"] = `"${rev}"`; else headers["If-None-Match"] = "*";
+        const r = await call("PUT", "/state/" + u.id, { v: STATE_VERSION, xp: xp + 1 }, headers);
+        count("PUT " + r.status);
+        if (r.status === 200) {
+          done++; xp++;
+          landed.set(u.id, landed.get(u.id) + 1);
+          rev = Number(r.data?.rev ?? r.headers.get("x-state-rev"));
+        } else if (r.status === 409) {
+          /* The other device wrote first: take what is stored and go on. */
+          rev = r.data.rev; xp = r.data.state?.xp || 0;
+        } else {
+          assert.fail(`PUT /state answered ${r.status}: ${JSON.stringify(r.data)}`);
+        }
+      }
+    };
+
+    /* Meanwhile, other files are written through the same queue. */
+    let stop = false;
+    const others = (async () => {
+      let i = 0;
+      while (!stop) {
+        await app.store.appendAudit({ by: "stress", act: "tick", note: String(i++) });
+        await new Promise((r) => setImmediate(r));
+      }
+      return i;
+    })();
+
+    await Promise.all(pupils.flatMap((u) => [runDevice(u, 0), runDevice(u, 1)]));
+    stop = true;
+    const audits = await others;
+
+    const errors = lines.filter((l) => l.evt === "error" || l.status >= 500);
+    assert.deepEqual(errors, [], "the server logged an error");
+    assert.ok(!statuses["PUT 500"], "a save answered 500: " + JSON.stringify(statuses));
+    const total = [...landed.values()].reduce((a, b) => a + b, 0);
+    assert.equal(total, 6 * 2 * PER_DEVICE);
+
+    /* Every file on the disk parses, and holds every landed write. A fresh
+       store (a restarted server) reads the same. */
+    const fresh = createStore(path.join(dir, "data"));
+    for (const u of pupils) {
+      const raw = JSON.parse(await fs.readFile(path.join(dir, "data", "states", u.id + ".json"), "utf8"));
+      assert.equal(raw.state.xp, landed.get(u.id), `${u.username}: a landed write is missing on the disk`);
+      assert.equal(raw.rev, landed.get(u.id), `${u.username}: the revision does not count the writes`);
+      const rec = await fresh.stateRec(u.id);
+      assert.equal(rec.state.xp, landed.get(u.id));
+    }
+    const audit = await fresh.audit();
+    assert.equal(audit.filter((a) => a.act === "tick").at(-1)?.note, String(audits - 1), "the last audit line is lost");
+    assert.ok(statuses["PUT 409"] > 0 && statuses["GET 200"] > 0, "the two devices never met: " + JSON.stringify(statuses));
+    for (const n of ["users.json", "sessions.json", "audit.json"])
+      JSON.parse(await fs.readFile(path.join(dir, "data", n), "utf8"));
+    assert.deepEqual(await fs.readdir(path.join(dir, "data", "tmp")), [], "temporary files were left behind");
+  } finally {
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
