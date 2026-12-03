@@ -39,6 +39,10 @@ _Avoid_: difficulty, level (level is earned by XP)
 The day's suggested practice session of ten questions across skills.
 _Avoid_: daily quiz
 
+**Endalaus lota**:
+A practice session with no fixed length (∞ in the picker, open from overall level 4): questions keep coming until the pupil quits, and it ends with a one-line toast instead of a summary. The mix rule treats it as consecutive blocks of ten.
+_Avoid_: endless mode, infinite session
+
 **Frásögn session**:
 Any practice session with at least one Frásögn question in it: one the pupil starts on Frásögn, or the Frásögn question of Lota dagsins or of a mixed session. Every Frásögn question holds one whole story and shows it, with its icons, once answered; the session's summary ends with the last of those stories. The one exception is the pupil's own story (step 6, #40): it is the whole story the question holds, and it is not kept, so it is neither shown again nor in the summary.
 

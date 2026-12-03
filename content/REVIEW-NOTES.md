@@ -574,3 +574,18 @@ getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar te
 upp á eigin spýtur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára? Er „Ábending“ rétta
 orðið yfir svona bendil, og fer „villu sem kemur aftur og aftur“ vel sem
 skýring á villumynstri?
+
+## Endalaus lota (#147)
+Úr: feat/147-endless-session (verk #147)
+
+Nýir textar í viðmótinu. Í valinu á Æfa: hnappurinn „∞“ og, á meðan hann er
+læstur, „Opnast á stigi 4“ (skjálesari: „Endalaus lota:“). Línan yfir lotunni:
+„34 svör · 28 rétt“ (og „21 svar“ í eintölu). Spurningin við ×: „Þú hefur svarað
+34 spurningum. Svörin eru öll geymd og lotan skráð.“ Línan þegar lotunni lýkur:
+„34 svör · 28 rétt · +240 XP“. Í „Síðustu lotur“: „∞ 34 svör · 28 rétt“. Í
+kynningunni, á *Merki og framvinda* undir stigi 4: „Endalaus lota, þar sem
+spurningarnar halda áfram þangað til þú hættir, opnast á stigi 4.“ Ábendingin
+*♾️ Endalaus lota*: „Endalaus lota er opin frá stigi 4: veldu ∞ í stað fjölda
+spurninga. Þá halda spurningarnar áfram eins lengi og þú vilt. Þú hættir með ×
+og svörin teljast eins og í hverri annarri lotu.“ Er „Endalaus lota“ gott heiti
+(eða „Endalaus æfing“)? Fer „Svörin eru öll geymd og lotan skráð“ vel?
