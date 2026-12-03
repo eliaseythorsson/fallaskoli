@@ -19,7 +19,7 @@ import { blankState, newSession, migrate } from "../../src/js/core/state.js";
 import { secondLanguage, secondLanguageSource } from "../../src/js/core/profile.js";
 import { secondLanguage as huntL2, huntSource, BANK_FROM_BAND } from "../../src/js/tasks/malbeiting.js";
 import { makeView } from "../../src/js/tasks/index.js";
-import { nextLevel, bumpDiff, riseStep, STEP, STEP_L2, MIN, MAX } from "../../src/js/core/difficulty.js";
+import { nextLevel, bumpDiff, riseStep, STEP, STEP_L2 } from "../../src/js/core/difficulty.js";
 import { glossToken, glossPayload, icelandicVoice, CONTENT_CLASSES, teacherL2CardHTML }
   from "../../src/js/ui/secondlang.js";
 import { createDefinitions, bundledSource } from "../../src/js/core/definitions.js";

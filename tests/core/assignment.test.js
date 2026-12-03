@@ -13,7 +13,7 @@ import { buildLexicon } from "../../src/js/core/lexicon.js";
 import { blankState, newSession } from "../../src/js/core/state.js";
 import { SKILL_IDS } from "../../src/js/core/skills.js";
 import { skillHasTypes } from "../../src/js/core/catalogue.js";
-import { narrowPolicy, blankPolicy } from "../../src/js/core/policy.js";
+import { blankPolicy } from "../../src/js/core/policy.js";
 import { runPolicy } from "../../src/js/core/run.js";
 import { seeded } from "../../src/js/core/duel.js";
 import { standingOf, focusTypes, targets, PATTERNS, huntPreferFor } from "../../src/js/core/diagnosis.js";

@@ -378,7 +378,7 @@ function streakBar(app, el) {
  * word is hard (#17, `offerWordStreak`), on that word. Áfram keeps the focus,
  * so Enter still simply goes on — the three are offered, never imposed.
  */
-export function showStreakOffer(app, p) {
+export function showStreakOffer(app) {
   const v = document.querySelector("#verdict .verdict");
   if (!v || v.querySelector(".streakoffer")) return;
   v.insertAdjacentHTML("beforeend", `<div class="streakoffer">

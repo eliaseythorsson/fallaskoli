@@ -937,7 +937,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     ok(done.diag, "the error pattern of the miss is gone from the final verdict");
     ok(done.overflow <= 0, `at 390 px the filled-in paradigm is ${done.overflow}px wider than the screen`);
     await page.keyboard.press("Enter");
-    await page.waitForFunction((was) => window.FALLASKOLI.cur && !window.FALLASKOLI.cur.retried, { timeout: 4000 }).catch(() => {});
+    await page.waitForFunction(() => window.FALLASKOLI.cur && !window.FALLASKOLI.cur.retried, { timeout: 4000 }).catch(() => {});
     ok(await page.evaluate(() => !!window.FALLASKOLI.cur && !window.FALLASKOLI.cur.retried),
       "Enter after the second try did not go on");
   }
@@ -983,7 +983,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     await page.type("#ans", plan.first);
     await tap("#check");
     await page.waitForSelector("#verdict .verdict.retry", { timeout: 4000 });
-    const got = await page.evaluate((plan) => {
+    const got = await page.evaluate(() => {
       const v = document.querySelector("#verdict .verdict");
       const cards = [...document.querySelectorAll("#task .wcards .wcard")];
       const inp = document.getElementById("ans");
@@ -991,7 +991,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
         green: cards.filter((c) => c.classList.contains("right")).length,
         open: !inp.disabled, focused: document.activeElement === inp, reveal: !!document.getElementById("reveal"),
         note: (document.getElementById("retrynote") || {}).textContent || "" };
-    }, plan);
+    });
     ok(got.red.length === 1 && got.red[0] === plan.k && got.green === 0,
       `the retry should mark card ${plan.k} red and nothing green: red ${got.red}, green ${got.green}`);
     ok(got.open && got.focused && got.reveal, "the Setningasmiðja retry: box not open and focused, or no Sýna svarið");
@@ -1512,7 +1512,7 @@ await openTab("progress");
  * What is being tested is the drawing, and the drawing is the part that was
  * asked for.                                                               */
 {
-  const many = await page.evaluate(() => {
+  await page.evaluate(() => {
     const A = window.FALLASKOLI;
     /* Every badge in the catalogue, so the list is well past ten. */
     const ids = [...document.querySelectorAll("#badgegrid .badge")].length;
@@ -3578,7 +3578,7 @@ await page.setViewport({ width: 1100, height: 900 });
   const saved = await page.evaluate(() => window.FALLASKOLI.S.settings.secondLanguage);
   ok(saved === true, "item 45: ticking the box did not switch the mode on");
   await page.evaluate(() => { const A = window.FALLASKOLI; A.finish({ correct: true }); A.next(); });
-  const t1 = await toSentence();
+  await toSentence();
   const on = await page.evaluate((SHOWN) => {
     const A = window.FALLASKOLI;
     const words = [...document.querySelectorAll("#task .card .sentence .l2w")];
@@ -4235,7 +4235,6 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
       const c = window.FALLASKOLI.cur;
       [...document.querySelectorAll(".opts button")].find((b) => b.textContent === c.answer).click();
       document.getElementById("check").click();
-      const rec = window.FALLASKOLI.S.log ? window.FALLASKOLI.S.log[window.FALLASKOLI.S.log.length - 1] : null;
       return { ok: !!document.querySelector("#verdict .verdict.ok"), answer: c.answer, hinted: !!c.hinted,
         names: [...document.querySelectorAll("#task .sentence .sc-name")].map((x) => x.textContent),
         target: document.querySelectorAll("#task .sentence .target").length };

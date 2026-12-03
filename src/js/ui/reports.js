@@ -14,7 +14,7 @@
      adult reviews them under Stillingar → Villutilkynningar, with
      a download of everything as JSON.                                       */
 
-import { $, esc, openSheet } from "./dom.js";
+import { esc, openSheet } from "./dom.js";
 import { skillName } from "../core/skills.js";
 
 /* global __APP_VERSION__ */

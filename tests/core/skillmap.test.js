@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NODE_PATTERNS, LOOSE_PATTERNS, ATTR_NODES, ATTR_NODE_IDS, NOUN_GRID_NODE, NODE_RUN,
-  patternsOfNode, cellOfNode, noteNodeAnswer, partsOf, cleanByNode, mergeByNode,
+  cellOfNode, noteNodeAnswer, partsOf, cleanByNode, mergeByNode,
   entriesOfNode, standingOfNode, lastText, needsText, nodeSentence, cellLabel,
   nodeDetail, mapOf, teacherMap, nodeSession,
   ringBand, riseOf, noteMapShown, cleanMapBand, mergeMapBand,

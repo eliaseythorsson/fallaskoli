@@ -155,7 +155,7 @@ function drawGap(app, t, j, val) {
     <h3>${v.slip ? esc(v.slip.head) : cheer(CHEERS_OK)}</h3>${solved}
     ${v.slip ? `<p>Þú skrifaðir <span class="forms">${esc(val.trim())}</span>. Rétt er <span class="forms">${right}</span>.</p>` : ""}
     ${slipNote(v.slip, xp, xpFull)}${whyBox(t.why, t.whyLabel)}
-    <p class="streakline">${app.S.run} í röð${multLine(app, xp)}. Enter fyrir næstu.</p></div>`
+    <p class="streakline">${app.S.run} í röð${multLine(app)}. Enter fyrir næstu.</p></div>`
     : `<div class="verdict ${ok ? v.klass : "no"}">${ok ? retryRightHTML(xp) : `<h3>${cheer(CHEERS_NO)}</h3>`}
     ${compareHTML(t, t.tries || [], { right: shown })}
     ${plainTyped ? `<div class="why"><b>athugið</b>${fmt(`*${t.answers[0]}* — ekki *${plainTyped.trim()}*: orðið á eftir er aðeins til í fleirtölu.`)}</div>` : ""}

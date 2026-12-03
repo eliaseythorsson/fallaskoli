@@ -14,7 +14,7 @@ import {
   FAMILIES, TIERS, WORD_TIERS, MIN_USERS, MIN_DAYS, RARE_WORD_TIER, RARE_MAX_Q,
   estimateShare, baseRarity, rarityOf, wordRarity, tierFor, tierById, wordTier,
   isRareScore, shareText, aggregate, contribution, activeDays, measurable,
-  CONSISTENCY, consistencyPairs, monthKey, nextRefresh, tierMove,
+  consistencyPairs, monthKey, nextRefresh, tierMove,
   badgeWindows, windowsFor, tierRank, PLAIN_CEILING, EXTRA_AFTER_RARE,
 } from "../../src/js/core/rarity.js";
 const dice = seededRng(11);   // seeded: the 500 trials are the same every run
@@ -251,7 +251,7 @@ test("ten users must not turn the whole catalogue legendary", () => {
     `the measurement switches on`);
 
   /* And the raw figure, to show the test is measuring the right thing: */
-  const rawLegendary = BADGES.filter((b) => tierFor(0 / 12).id === "godsagnakennt");
+  const rawLegendary = BADGES.filter(() => tierFor(0 / 12).id === "godsagnakennt");
   assert.equal(rawLegendary.length, BADGES.length,
     "the unblended share really does make every unheld badge legendary");
 });

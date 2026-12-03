@@ -26,7 +26,6 @@ const run = (t, kind, typed, para) => {
   const f = diagnose(t, { kind: "form", items: [{ m: t.m, typed, g, accepted: acc, conj: t.conj }] });
   add(kind, f.map((x) => x.p), `${typed} for ${acc[0]} (${t.m}) [${g.verdict}]`);
 };
-const CASES = ["NF", "ÞF", "ÞGF", "EF"];
 for (let k = 0; k < 4000; k++) {
   sess.diff.nafnord = 1 + (k % 5); sess.seen = [];
   const t = nounCloze(lex, view(), rng); if (!t) continue;

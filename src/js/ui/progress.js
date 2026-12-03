@@ -126,7 +126,7 @@ function lastDays(S, k) {
      derived from them rather than counted separately. That way the chart also
      covers badges won before the chart existed. */
   const badgeDays = {};
-  Object.entries(S.badges || {}).forEach(([id, rec]) => {
+  Object.entries(S.badges || {}).forEach(([, rec]) => {
     (rec.dates || []).forEach((d) => { badgeDays[d] = (badgeDays[d] || 0) + 1; });
   });
   const out = [], d = new Date();

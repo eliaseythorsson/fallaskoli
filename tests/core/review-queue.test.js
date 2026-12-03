@@ -29,7 +29,7 @@ import { cleanState } from "../../server/guard.mjs";
 import { practise } from "../helpers.js";
 import { TOPIC } from "../../src/js/core/run.js";
 import { INTERVALS, REVIEW_MAX, STATS_MAX, STALE_DAYS, OPENING_MAX, REASK_GAP, noteReview, readAnswer, keyFor, dueEntries, dueCount, openingSize, openingReviews, entryByKey, tidyReview, queuePattern, addDays, daysBetween, dayOf, reaskAt, blankReview, sanitiseReview, mergeReview, patternReviewStats, skillReviewStats, reviewSummary, reviewLine } from "../../src/js/core/review.js";
-import { TASKS, typeById, makeView, applyEffects, reviewTask, planOpening, scheduleReask, nextReask } from "../../src/js/tasks/index.js";
+import { TASKS, typeById, makeView, applyEffects, reviewTask, planOpening, scheduleReask } from "../../src/js/tasks/index.js";
 import { substitutable, acceptsNoun, slotFrame, repeatsNoun } from "../../src/js/tasks/frames.js";
 import { slow } from "../slow.js";
 

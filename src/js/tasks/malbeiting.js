@@ -51,7 +51,6 @@ const NOMINAL = new Set(["nafnorð", "lýsingarorð", "fornafn", "greinir", "tö
 const MODIFIER = new Set(["lýsingarorð", "fornafn", "greinir", "töluorð"]);
 
 const isPunct = (t) => PUNCT.has(t.w);
-const words = (s) => s.tok.filter((t) => !isPunct(t));
 
 /** The lexicon entry behind a token, but only if the token is confirmed:
     BÍN has its mark and the form in the sentence is one of BÍN's forms. */
@@ -531,7 +530,7 @@ export function transformOpener(lex, s, opener = "Í gær") {
   });
   const slots = [[opener], verbs.get(vi).forms, ...subj, ...after];
   const changes = [...verbs.entries()]
-    .filter(([j, vv]) => vv.from !== vv.to)
+    .filter(([, vv]) => vv.from !== vv.to)
     .map(([j, vv]) => ({ i: j, from: s.tok[j].w, to: vv.forms[0] }));
   const when = tense === "ÞT" ? "þátíð" : "nútíð";
   return {

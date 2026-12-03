@@ -62,7 +62,7 @@ function classLeadLength(words, loose = false) {
  */
 export function isGrammarGloss(def) {
   /* "spurnarfornafn / óákveðið fornafn" (ÍNO's *hver*) is two labels. */
-  const parts = String(def || "").split(/\s*[\/;]\s*|\s+eða\s+/).filter((p) => p.trim());
+  const parts = String(def || "").split(/\s*[/;]\s*|\s+eða\s+/).filter((p) => p.trim());
   if (parts.length > 1) return parts.every((p) => isGrammarGloss(p));
   const t = norm(def);
   if (!t) return false;

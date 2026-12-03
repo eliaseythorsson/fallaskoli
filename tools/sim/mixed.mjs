@@ -1,4 +1,4 @@
-import { simulate, SKILLS } from "./sim.mjs";
+import { simulate } from "./sim.mjs";
 const cnt = (a, f) => { const o = {}; a.forEach((x) => { const k = f(x); o[k] = (o[k] || 0) + 1; }); return o; };
 const pct = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(100 * v / n).toFixed(1)}%`).join(", ");
 for (const [name, ability] of [["weak", 0.5], ["mid", 0.72], ["strong", 0.9]]) {
@@ -23,14 +23,14 @@ for (const [name, ability] of [["weak", 0.5], ["mid", 0.72], ["strong", 0.9]]) {
   console.log("overall level after day 1/3/7/14/28/40:", [0, 2, 6, 13, 27, 39].map(d).join(" / "));
   console.log("avg XP/day:", (xp.flat().reduce((a, b) => a + b, 0) / xp.flat().length).toFixed(0));
   // repetition per learner
-  let exact = 0, sentRep = 0, sentQ = 0, within = 0, uniqSent = 0, uniqSig = 0;
+  let exact = 0, sentRep = 0, sentQ = 0, within = 0, uniqSent = 0;
   for (const r of all) {
     const seen = new Map(), sseen = new Map();
     for (const x of r.log) {
       if (seen.has(x.sig)) exact++; seen.set(x.sig, 1);
       if (x.sent) { sentQ++; if (sseen.has(x.sent)) sentRep++; sseen.set(x.sent, (sseen.get(x.sent) || 0) + 1); }
     }
-    uniqSent += sseen.size; uniqSig += seen.size;
+    uniqSent += sseen.size;
     // within a session of 10
     const bySess = {};
     r.log.forEach((x) => { if (x.sent) (bySess[x.d + "-" + x.r] ||= []).push(x.sent); });

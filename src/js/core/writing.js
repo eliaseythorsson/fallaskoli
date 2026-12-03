@@ -89,6 +89,7 @@ export const promptFor = (week) => `Skrifaðu ${WRITING.sentences === 3 ? "þrj�
 export function cleanText(text) {
   if (typeof text !== "string") return "";
   return text.normalize("NFC")
+    // eslint-disable-next-line no-control-regex -- strips control characters from a pupil's text on purpose
     .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u2028\u2029\uFEFF]/g, "")
     .replace(/\s+/g, " ")
     .trim();

@@ -33,7 +33,7 @@ import { EX } from "../../../data/exercises.js";
 import { wordKey } from "../core/state.js";
 import { isGrammarGloss } from "../core/definitions.js";
 import { built, FX } from "./effects.js";
-import { pick, wpick, shuffle, bandFor, levelFor, cap1, textSentence, pickVocab, pickAskable, nearBand, RANK_CAP, CLASS_RANK_CAP,
+import { pick, wpick, shuffle, bandFor, levelFor, cap1, textSentence, pickVocab, pickAskable, nearBand, RANK_CAP,
          classRankLevel } from "./shared.js";
 import { recallGap, recallReady } from "./recall.js";
 import { eiginTask, setningTask, tengslTask } from "./wordcard.js";

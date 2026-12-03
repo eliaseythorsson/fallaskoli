@@ -372,10 +372,9 @@ export function tagsOf(t) {
       if (t.type === "gap" && t.paradigm) tags.add("form");
       (t.tags || []).forEach((x) => tags.add(x));
       break;
-    case "tap": case "sort":
     /* The builder says what it tests (the typed genitive only from
        þyngd 5; the written kennimyndir from þyngd 3). */
-    case "kenni": case "slots":
+    case "tap": case "sort": case "kenni": case "slots":
       (t.tags || []).forEach((x) => tags.add(x));
       break;
     case "clause": tags.add("clause"); break;

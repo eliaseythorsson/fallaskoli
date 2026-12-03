@@ -32,7 +32,7 @@ import { buildLexicon } from "../../src/js/core/lexicon.js";
 import { normalise, stripAccents } from "../../src/js/core/grading.js";
 import { seeded } from "../../src/js/core/duel.js";
 import { judge, askedCells } from "../../src/js/core/answer.js";
-import { TASKS, makeView, withView } from "../../src/js/tasks/index.js";
+import { TASKS, makeView } from "../../src/js/tasks/index.js";
 import { reviewTask } from "../../src/js/tasks/review.js";
 import { rightResponse, wrongResponse } from "../helpers.js";
 import { seedsOf, pupilAt, forAll } from "../property.js";
@@ -252,7 +252,7 @@ function wrongOnes(t) {
   if (Array.isArray(t.options) && t.answer != null && ["choice", "clause", "kenni", "slots"].includes(t.type)) {
     for (const o of t.options) if (o !== t.answer) wrongs.push({ ...r, picked: o });
   } else if (t.type === "syntax") {
-    const k = t.s.tok.findIndex((x, i) => x.r !== t.askRole && !x.punct);
+    const k = t.s.tok.findIndex((x) => x.r !== t.askRole && !x.punct);
     if (k >= 0) wrongs.push({ picked: k });
   } else {
     wrongs.push(wrongResponse(t));

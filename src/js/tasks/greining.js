@@ -28,7 +28,7 @@ const PARSE_PREF = {
 };
 
 export function taskParse(lex, view, rng) {
-  const { sess, S } = view;
+  const { S } = view;
   const candsOf = (s) => s.tok
     .map((t, j) => ({ t, j }))
     .filter(({ t }) => t.c && !t.rj && (!view.policy.wordClass || view.policy.wordClass(t.c)) &&

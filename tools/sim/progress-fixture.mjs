@@ -54,7 +54,7 @@ if (mode === "inputs") {
   const F = fullProgress();
   const live = (S) => {
     S = J(S);
-    const ds = Object.keys(S.days).sort(), last = ds[ds.length - 1], prev = ds[ds.length - 2];
+    const ds = Object.keys(S.days).sort(), prev = ds[ds.length - 2];
     for (const key of ["badges", "periods", "showcase", "title", "social", "drills", "duels", "runs", "tour",
       "policy", "allowed", "settings", "counters", "multiSessionRun", "lastSessionSkills", "byNode", "seenTypes", "mapBand", "goal", "weekGoal"])
       S[key] = J(F[key]);

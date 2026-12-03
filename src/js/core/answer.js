@@ -202,7 +202,7 @@ function historyOf(pupil) {
         .filter(Boolean));
     },
     /** One counted record, as `record()` will tally it. */
-    note({ cell, word, skill, ok }) {
+    note({ cell, skill, ok }) {
       [["cells", cell], ["skills", skill]].forEach(([kind, key]) => {
         if (!key) return;
         const d = (delta[kind][key] ||= { c: 0, w: 0 });
@@ -381,7 +381,7 @@ export function gradeWorkshop(cards, input) {
   const expected = cards.flatMap((c) => normalise(c.answers[0]).split(" "));
   const allOk = per.every((p) => p.ok) && pool.length === 0;
   const inOrder = allOk && got.length === expected.length &&
-    cards.every((c, k) => true) && sameOrder(cards, got);
+    sameOrder(cards, got);
   return { per, extra: pool, ok: allOk, inOrder };
 }
 

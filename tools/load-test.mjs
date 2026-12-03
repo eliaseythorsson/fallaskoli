@@ -276,7 +276,6 @@ async function scenario(N, states) {
 
   const stats = { _samples: [] };
   const clock = { t0: performance.now(), arrived: Infinity };
-  const ids = new Map(pupils.map((u) => [u.id, u]));
 
   /* 3. The morning rush: everybody logs in, 25 at a time. */
   const callers = new Map();
