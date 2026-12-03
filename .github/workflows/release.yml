@@ -24,7 +24,13 @@ jobs:
         run: |
           v="$(node -p 'require("./package.json").version')"
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME but package.json says $v"; exit 1; }
-      - run: node --test tests/*.test.js
+      # A failing test is named in the run's summary (tools/ci-annotate.mjs).
+      - name: Tests
+        run: |
+          set -o pipefail
+          if node --test --test-reporter=tap tests/*.test.js 2>&1 | tee "$RUNNER_TEMP/tests.tap"; then exit 0; fi
+          node tools/ci-annotate.mjs "$RUNNER_TEMP/tests.tap"
+          exit 1
       - run: node tools/build.mjs
       - run: node tools/pack.mjs
       # Item 54: the program as a folder for a web host (index.html, the

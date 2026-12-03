@@ -2,8 +2,8 @@
  * red run's summary names them; before, it said only "Process completed with
  * exit code 1" and the cause was somewhere in the log.
  *
- * Without a terminal, node --test prints TAP: "not ok N - name", then a YAML
- * block with the test's `location` and its `error`. The workflows tee that
+ * The workflows ask node --test for TAP (--test-reporter=tap): "not ok N -
+ * name", then a YAML block with the test's `location` and its `error`. The workflows tee that
  * output to a file and, if the run failed, hand the file to this script:
  *
  *   node tools/ci-annotate.mjs tests.tap [--root /src] [--max 20] [--if-any]
@@ -19,7 +19,7 @@
  * also writes every failing test to the run's summary. It always exits 0: the
  * test step has already failed the job.
  *
- * Used by .github/workflows/ci.yml, deploy.yml and reproducible.yml;
+ * Used by .github/workflows/ci.yml, deploy.yml, release.yml and reproducible.yml;
  * tests/ci-annotate.test.js. */
 import fs from "node:fs";
 import path from "node:path";
@@ -37,11 +37,11 @@ export function failures(tap, root) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
     const sub = /^( *)# Subtest: (.*)$/.exec(lines[i]);
-    if (sub) { names.length = sub[1].length / 4; names.push(sub[2]); continue; }
+    if (sub) { names.length = sub[1].length / 4; names.push(untap(sub[2])); continue; }
     const head = /^( *)not ok \d+ - (.*)$/.exec(lines[i]);
     if (!head || /\s# (TODO|SKIP)\b/i.test(head[2])) continue;
     const depth = head[1].length / 4;
-    const own = head[2];
+    const own = untap(head[2]);
     /* The YAML block under it, up to its "...". */
     const fields = {};
     let error = "";
@@ -68,6 +68,13 @@ export function failures(tap, root) {
   }
   return out;
 }
+
+/* node's TAP reporter escapes a test name: \\, \# and the control characters
+   (\n …). Undone here, so the title shows the name as written; Node 22 escapes
+   a line break before it doubles the backslashes, so one arrives as \\n and is
+   shown as "\n". */
+const UNESCAPE = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v" };
+const untap = (s) => s.replace(/\\(.)/g, (_, c) => UNESCAPE[c] ?? c);
 
 const indent = (s) => s.length - s.trimStart().length;
 

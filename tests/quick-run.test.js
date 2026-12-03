@@ -34,7 +34,7 @@ test("slow(): skipped in the quick run only, and every other option kept", () =>
 test("CI, deploy, release and the full build run every test file, with nothing skipped as slow", () => {
   const runners = [".github/workflows/ci.yml", ".github/workflows/deploy.yml",
     ".github/workflows/release.yml", "scripts/build.sh"];
-  for (const f of runners) assert.match(read(f), /node --test tests\/\*\.test\.js/, `${f} no longer runs every test file`);
+  for (const f of runners) assert.match(read(f), /node --test (?:--test-reporter=tap )?tests\/\*\.test\.js/, `${f} no longer runs every test file`);
   const everywhere = [...fs.readdirSync(path.join(ROOT, ".github/workflows")).map((f) => ".github/workflows/" + f),
     ".github/actions/guards/action.yml", "scripts/build.sh", "Dockerfile"];
   for (const f of everywhere.filter((x) => fs.existsSync(path.join(ROOT, x))))

@@ -42,7 +42,7 @@ jobs:
       - name: Unit tests
         run: |
           set -o pipefail
-          if node --test tests/*.test.js 2>&1 | tee "$RUNNER_TEMP/tests.tap"; then exit 0; fi
+          if node --test --test-reporter=tap tests/*.test.js 2>&1 | tee "$RUNNER_TEMP/tests.tap"; then exit 0; fi
           node tools/ci-annotate.mjs "$RUNNER_TEMP/tests.tap"
           exit 1
 

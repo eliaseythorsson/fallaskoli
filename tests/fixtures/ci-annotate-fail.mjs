@@ -10,4 +10,5 @@ describe("fixture: a suite", () => {
   test("inner test fails", () => { throw new Error("inner boom"); });
   test("inner test passes", () => {});
 });
+test("fixture: a # TODO, a \\ and a\nnew line in the name", () => assert.fail("escaped"));
 test("fixture: a todo that fails is not a failure", { todo: true }, () => assert.fail("todo"));
