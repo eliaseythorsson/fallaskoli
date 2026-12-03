@@ -1,6 +1,6 @@
 # Type checking
 
-Critique item 74. The app is still plain ES modules. Nothing is compiled,
+The app is still plain ES modules. Nothing is compiled,
 there are no `.ts` files, and the build (`tools/build.mjs`) is unchanged.
 TypeScript reads the JSDoc comments in some of the modules and checks the code
 against them. That is all it does.
@@ -45,7 +45,7 @@ server project). Neither is in the built file or in the server image.
   ```
 
 - **`tests/build/typecheck.test.js`** fails if a listed module loses its
-  `// @ts-check`, if a module item 74 first put under the check (its
+  `// @ts-check`, if a module first put under the check (its
   `REQUIRED` list) leaves the list, if a
   module carries the pragma without being listed, if a checked module uses
   `@ts-nocheck` or `@ts-ignore`, if a type tag sits in a plain `/* */`
@@ -88,8 +88,8 @@ The pure modules, where the shared shapes matter most:
 | `core/curriculum.js` | `NODES` as `Node[]`, the presets |
 | `core/today.js` | today's session plan |
 | `core/run.js` | a practice session without its screen: the record (`Run`), its policy, counting an answer, the summary |
-| `core/structure.js` | what of a sentence is marked (item 25): `Structure`, `Part`, `Clause` (JSDoc only) |
-| `core/hint.js` | the structure hint on Setningafræði questions and its fading by þyngd (item 26): `Coding` (JSDoc only) |
+| `core/structure.js` | what of a sentence is marked: `Structure`, `Part`, `Clause` (JSDoc only) |
+| `core/hint.js` | the structure hint on Setningafræði questions and its fading by þyngd: `Coding` (JSDoc only) |
 | `core/html.js` | `esc` and `pct`, shared by the app and the server (#180) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
@@ -279,5 +279,4 @@ server are written so that tsc narrows without it: `out.ok === false` on
 `putState`'s answer, and `writing.mjs` casting the reader's answer to
 `PlugAnswer` after its fault check.
 
-The critique also asked for a linter (eslint). That is not part of this
-change.
+Linting is a separate check: `npm run lint` (ESLint, `eslint.config.mjs`).

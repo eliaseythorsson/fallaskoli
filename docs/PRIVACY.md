@@ -85,7 +85,7 @@ What it does **not** do, and you should know:
 
 ---
 
-## 1a. What a teacher sees (v6.14, items 37 and 65)
+## 1a. What a teacher sees (v6.14)
 
 A **guardian** (role `guardian`, shown as *forsjáraðili eða kennari*) is the
 adult of one group: the teacher of a class, or a parent for a family. Since
@@ -98,7 +98,7 @@ without the child switching it on. So, precisely:
 | The nickname of each **learner** in **their own group** who is active | To know whose row is whose | Learners in other groups; anybody pending or blocked; usernames, consent records, last-seen days |
 | For each error pattern: how many of the child's recent answers that test it went wrong, the totals, whether it is getting better, and whether it is "algengt núna" — **the same figures the child sees** under *Framvinda*, computed by the same function (`core/classview.js`) | To see what the class needs to practise, and who needs help with what | The example words and marks the diagnosis keeps, the date of the last miss, the raw history — and nothing the child typed, which is never stored |
 | How many wrong answers the diagnosis could not classify (*Ógreint*) | So the teacher can judge how far the table can be trusted | — |
-| **One pupil's skill map** (v6.14, item 83; `GET /teacher/skillmap`): for every node of the curriculum map the mastery mark and what it rests on (how many recent answers at the child's level, how many right, the step of difficulty), how many reviews are due and waiting there, which error patterns are active; opened, the patterns' figures and the grammatical cells missed ("þágufall, fleirtala") with their counts — **the map the child sees** under *Framvinda*, drawn by the same code from `teacherMap` (`core/skillmap.js`) | To see where one child stands in the curriculum, not only which mistakes they make | When anything was last practised (no date, no "days ago"), the **words** the child missed, XP and stig, the raw histories — and nothing the child typed |
+| **One pupil's skill map** (v6.14; `GET /teacher/skillmap`): for every node of the curriculum map the mastery mark and what it rests on (how many recent answers at the child's level, how many right, the step of difficulty), how many reviews are due and waiting there, which error patterns are active; opened, the patterns' figures and the grammatical cells missed ("þágufall, fleirtala") with their counts — **the map the child sees** under *Framvinda*, drawn by the same code from `teacherMap` (`core/skillmap.js`) | To see where one child stands in the curriculum, not only which mistakes they make | When anything was last practised (no date, no "days ago"), the **words** the child missed, XP and stig, the raw histories — and nothing the child typed |
 | For an assignment the teacher set: questions answered, how many right, finished or not | So homework can be set and checked | When it was done, how many tries, how long it took |
 | **One pupil's hard words** (issue #17; beside that pupil's skill map, `GET /teacher/skillmap`, `hard`): each word the child has answered wrong three times within fourteen days and not yet put right, with its word class and a reason such as *3 röng svör innan 14 daga, í 2 gerðum spurninga; síðan 1 af 1 svar rétt* (`hardWords`, core/wordknowledge.js) | So the adult can help with the very words a child is stuck on | Any other word the child missed, the day of any answer, the dated history behind the reason, the question asked or what was answered — and nothing the child typed |
 
@@ -111,7 +111,7 @@ is deliberately no per-child switch to hide from the teacher, because a teacher
 who sees only the children who opted in sees a class that is doing better than
 it is.
 
-**The skill map (item 83)** is in the same version of the notice. The
+**The skill map** is in the same version of the notice. The
 recipient is the same teacher; what is new is how much of one child they see: not only which error patterns, but how
 well the child commands each of the fifty-odd nodes of the curriculum. The
 route is authorised exactly as the class table (a guardian for their own
@@ -152,7 +152,7 @@ assignments; nothing changes for them.
 
 ---
 
-## 1b. Counting answers, and the sample of wrong answers (v6.14, items 17 and 38)
+## 1b. Counting answers, and the sample of wrong answers (v6.14)
 
 Two new things the server does with what happens in practice. Neither needs
 anything from you once you have decided the two questions marked **Decide**.
@@ -217,7 +217,7 @@ downloaded file is ever put in the public repository, look through it first
 
 ---
 
-## 1c. The class goal: one total the whole group sees (v6.14, item 59)
+## 1c. The class goal: one total the whole group sees (v6.14)
 
 A group's guardian can set a **weekly goal the group reaches together** — "2.000
 right answers together", or "everyone finishes three sessions" — and every
@@ -255,7 +255,7 @@ board as much as for those on it. So, precisely:
 
 ---
 
-## 1d. A live round in class, and team duels (v6.14, items 64 and 67)
+## 1d. A live round in class, and team duels (v6.14)
 
 **A live round** is a game on the projector: the teacher starts it, the pupils
 of the group join on their own devices and answer the same questions at the
@@ -292,7 +292,7 @@ backup.
 
 ---
 
-## 1e. Icelandic as a second language (v6.14, item 45) — a separate paragraph
+## 1e. Icelandic as a second language (v6.14) — a separate paragraph
 
 *In the notice from version `2026-11-16` (§3).*
 
@@ -323,7 +323,7 @@ hunt, reading aloud) and nothing else.
   server's `/definitions`, which already exists); looking a word up sends
   nothing new.
 
-## 1f. Ritun vikunnar: what a pupil writes (v6.14, item 46) — a separate paragraph
+## 1f. Ritun vikunnar: what a pupil writes (v6.14) — a separate paragraph
 
 *In the notice from version `2026-11-16` (§3). The summary's sentence
 "Það sem þú skrifar í svörin er ekki geymt" stays true for answers; the short

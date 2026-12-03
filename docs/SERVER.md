@@ -726,7 +726,7 @@ is enough for a family or two classes (≈ 150 at once). For more, set
    - Then `tools/load-test.mjs` again, with 1,000 at once on 1 GB as the
      target, and this section rewritten with what it measures.
 
-### 4.5 Íslenska sem annað mál (v6.14, item 45)
+### 4.5 Íslenska sem annað mál (v6.14)
 
 Nothing to set up. A pupil can switch the second-language mode on under
 *Stillingar*; a teacher can switch it on for a pupil in *Skólastofan →
@@ -738,7 +738,7 @@ sentence aloud **if the pupil's device has an Icelandic voice of its own**
 a voice that would send the text to a company to be spoken is not used). Nothing is sent anywhere to be spoken. Agree with the
 pupil and the family before switching it on for them (`docs/PRIVACY.md` §1e).
 
-### 4.6 Ritun vikunnar — the writing check (v6.14, item 46)
+### 4.6 Ritun vikunnar — the writing check (v6.14)
 
 Once a week every pupil is offered "Skrifaðu þrjár setningar um …" on an
 everyday topic. Without anything set up it works offline: the pupil writes,
