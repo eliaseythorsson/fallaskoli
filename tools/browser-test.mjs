@@ -2147,7 +2147,7 @@ await page.setViewport({ width: 1100, height: 900 });
     await dismissModals();
     const miss = await page.evaluate(() => {
       const A = window.FALLASKOLI;
-      A.drillOffered = new Set();
+      A.drillOffered = new Set(); A.rescueOffered = new Set();
       A.streakAnswered(false, [], true, [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
         { word: "kona|kvk", action: "streak", times: 1, why: "" }]);
       return { diag: document.querySelector("#verdict .diagline")?.textContent || "",
@@ -2229,7 +2229,8 @@ await page.setViewport({ width: 1100, height: 900 });
       strips: document.querySelectorAll("#drillbar .drillstrip").length };
   });
   ok(rescue && rescue.keys.join() === "hestur|kk,kona|kvk" && rescue.no && !rescue.scrim && rescue.strips === 1
-    && /hestur/.test(rescue.text) && /kona/.test(rescue.text) && /í hættu/.test(rescue.text),
+    && /hestur/.test(rescue.text) && /kona/.test(rescue.text) && /í hættu/.test(rescue.text)
+    && /Bjarga orðinu kona/.test(rescue.text),
     "Endalaus lota: no rescue offer listing the hard words after quitting: " + JSON.stringify(rescue));
   if (rescue) {
     await tap('#drillbar [data-rescue="kona|kvk"]');
@@ -2238,6 +2239,11 @@ await page.setViewport({ width: 1100, height: 900 });
     ok(drill.key === "kona|kvk" && drill.strip && !drill.offer,
       "Endalaus lota: the offer's button did not start the rescue drill on its word: " + JSON.stringify(drill));
     if (await page.$("#drillstop")) await tap("#drillstop");
+    /* The word not drilled comes back, now the one-word offer. */
+    const back = await page.evaluate(() => ({ key: window.FALLASKOLI.drillOffer && window.FALLASKOLI.drillOffer.key,
+      text: document.querySelector("#drillbar .drillstrip.offer")?.textContent.replace(/\s+/g, " ").trim() || "" }));
+    ok(back.key === "hestur|kk" && /hestur er orð í hættu/.test(back.text),
+      "Endalaus lota: the word not drilled was not offered again after the drill: " + JSON.stringify(back));
   }
   await page.evaluate(() => { const A = window.FALLASKOLI; A.drill = null; A.drillOffer = null; A.drillDone = null; });
   /* The picker is a safe moment for a new version again (#157). */

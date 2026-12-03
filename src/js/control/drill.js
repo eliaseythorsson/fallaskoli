@@ -36,6 +36,12 @@ export function drillControl() {
     drillOffer: null,
     drillDone: null,
     drillOffered: new Set(),
+    /* #150: words offered after Endalaus lota (`offerRescue`). Kept apart
+       from `drillOffered`, so they do not use up the three offers a visit
+       makes on its own (`considerOffer`); and the words of that offer not
+       yet drilled, put back when a drill on one of them ends. */
+    rescueOffered: new Set(),
+    rescueLeft: [],
 
     /* ---- "Þrjár í röð" (item 36, core/streak.js) ----
        `streakOffer` is the offer under the verdict just shown, with its three
@@ -52,6 +58,11 @@ export function drillControl() {
       const [lemma, cls] = String(key).split("|");
       const entry = this.lex.lookup(lemma, cls);
       if (!entry) return;
+      /* #150: a word picked from the offer after Endalaus lota — the others
+         wait for this drill to end (`restoreRescue`). */
+      const o = this.drillOffer;
+      if (o && o.words && o.words.some((w) => w.key === key))
+        this.rescueLeft = o.words.filter((w) => w.key !== key);
       this.drill = { ...startDrill(key, wordRecord(this.S, key)), entry, turn: 0 };
       this.policy = null;
       this.drillOffer = null;
@@ -63,6 +74,7 @@ export function drillControl() {
     /** Leave a drill half-way. Nothing is lost and nothing is awarded. */
     stopDrill() {
       this.drill = null;
+      this.restoreRescue();
       renderDrillBar(this);
       this.next();
     },
@@ -71,7 +83,7 @@ export function drillControl() {
     considerOffer() {
       if (this.duelRun || this.liveRun || this.run) return;
       if (this.drill || this.drillOffer || this.drillOffered.size >= 3) return;
-      const fresh = (k) => !this.drillOffered.has(k);
+      const fresh = (k) => !this.drillOffered.has(k) && !this.rescueOffered.has(k);
       /* The word just answered, if it is in trouble … */
       const cur = this.cur && this.cur.word;
       let pick = null;
@@ -133,6 +145,8 @@ export function drillControl() {
           grantXp(this.S, drill.xp);
           this.drillDone = { ...drill, lemma: this.drill.entry.o };
           this.drill = null;
+          /* Under the result, until it is closed (ui/drill.js). */
+          this.restoreRescue();
         }
       }
       return drill;
@@ -313,7 +327,7 @@ export function drillControl() {
     offerHardDrill(hard) {
       if (this.duelRun || this.liveRun || this.drill || this.drillOffer) return;
       const first = (hard || []).find((h) => h.action === "streak");
-      if (!first || this.drillOffered.has(first.word)) return;
+      if (!first || this.drillOffered.has(first.word) || this.rescueOffered.has(first.word)) return;
       const [lemma, cls] = String(first.word).split("|");
       if (!drillable(this.lex, this.lex.lookup(lemma, cls))) return;
       this.drillOffered.add(first.word);
@@ -332,14 +346,24 @@ export function drillControl() {
       if (this.duelRun || this.liveRun || this.drill) return;
       const list = [];
       for (const key of words || []) {
-        if (this.drillOffered.has(key)) continue;
+        if (this.drillOffered.has(key) || this.rescueOffered.has(key)) continue;
         const [lemma, cls] = String(key).split("|");
         if (!drillable(this.lex, this.lex.lookup(lemma, cls))) continue;
-        this.drillOffered.add(key);
+        this.rescueOffered.add(key);
         list.push({ key, lemma });
       }
       if (!list.length) return;
       this.drillOffer = { ...list[0], words: list };
+    },
+
+    /** #150: a drill on a word of that offer has ended (done or stopped):
+        the words not yet drilled are offered again. Only "Ekki núna"
+        drops them. */
+    restoreRescue() {
+      const left = this.rescueLeft || [];
+      this.rescueLeft = [];
+      if (!left.length || this.drill || this.drillOffer) return;
+      this.drillOffer = { ...left[0], words: left };
     },
   };
 }

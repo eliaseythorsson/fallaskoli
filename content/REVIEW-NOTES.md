@@ -595,10 +595,10 @@ og svörin teljast eins og í hverri annarri lotu.“ Er „Endalaus lota“ got
 
 Nýr texti í viðmótinu, í borðanum sem birtist í valinu á Æfa eftir að nemandinn
 hættir í endalausri lotu, þegar fleiri en eitt orð lenti í vandræðum í henni:
-„Þessi orð eru í hættu: *hestur*, *kona*“, undir því „Björgunaræfing: 10–20
-spurningar um eitt orð. Veldu orð og bjargaðu því — það gefur XP, merki og stig
-í Orðaforða.“, og hnappar „Bjarga *hestur*“, „Bjarga *kona*“ og „Ekki núna“.
-Sé orðið eitt kemur sami borði og utan lotu („*hestur* er orð í hættu“). Er
-„Veldu orð og bjargaðu því“ eðlilegt? Fer „Bjarga *hestur*“ (orðið í
-nefnifalli á eftir sögninni) vel á hnappi, eða ætti að standa „Bjarga orðinu
-*hestur*“?
+„Þessi orð eru í hættu: *hestur*, *kona*“ (fleiri en þrjú: „Þessi orð eru í
+hættu: *hestur*, *kona*, *borð* og 2 til viðbótar“), undir því „Björgunaræfing:
+10–20 spurningar um eitt orð. Veldu orð og bjargaðu því — það gefur XP, merki
+og stig í Orðaforða.“, og hnappar „Bjarga orðinu *hestur*“, „Bjarga orðinu
+*kona*“ og „Ekki núna“. Sé orðið eitt kemur sami borði og utan lotu („*hestur*
+er orð í hættu“). Er „Veldu orð og bjargaðu því“ eðlilegt, og fer „og 2 til
+viðbótar“ vel?

@@ -9,8 +9,11 @@
 - **Orð sem verður erfitt í fyrsta sinn í lotunni (#17)** hefði fengið „Þrjár í röð“ einu sinni. Í staðinn er það
   geymt (`noteRescueWords`, `run.rescue`) og þegar nemandinn hættir býðst björgunaræfing á því, sama boð og utan
   lotu: einn borði í valinu, undir línunni sem lotan endar á, aldrei gluggi og því aldrei yfir merkjaglugga.
-  Fleiri orð en eitt eru öll í sama borðanum („Þessi orð eru í hættu: …“), með hnapp fyrir hvert orð og eitt
-  „Ekki núna“. Hvert orð er boðið einu sinni (`offerRescue` í `src/js/control/drill.js`).
+  Fleiri orð en eitt eru öll í sama borðanum („Þessi orð eru í hættu: …“), með hnapp („Bjarga orðinu …“) fyrir
+  hvert af fyrstu þremur, „og N til viðbótar“ um hin, og eitt „Ekki núna“. Þegar björgunaræfingu á einu þeirra
+  lýkur (eða hætt er í henni) birtist borðinn aftur með orðunum sem eftir eru; aðeins „Ekki núna“ leggur þau
+  til hliðar (`offerRescue`, `restoreRescue` í `src/js/control/drill.js`). Hvert orð er boðið einu sinni, og
+  boðið telst ekki með í þeim þremur boðum sem heimsókn gerir annars (`rescueOffered`).
 - Aðrar lotur eru óbreyttar: „Þrjár í röð“ býðst þar eins og áður.
 - Prófin: `tests/endless.test.js` (hvenær „Þrjár í röð“ býðst, orðin geymd einu sinni, boðið eftir að hætt er,
   venjuleg lota óbreytt) og `tools/browser-test.mjs` (greind villa í endalausri lotu: nafnið, ekkert boð; eftir
