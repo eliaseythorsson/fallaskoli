@@ -35,12 +35,9 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # No secret here: each is given only to the steps of this file that use it,
+    # never to an action from outside the repository (setup-node, setup-flyctl).
     env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       # Optional repository variables: a bucket outside the EU jurisdiction
       # (https://<account>.r2.cloudflarestorage.com), and the notice's number
       # if FALLASKOLI_BACKUP_DAYS was changed on the server.
@@ -58,6 +55,12 @@ jobs:
 
       - name: Is the backup set up?
         id: setup
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           missing=""
           for name in FLY_API_TOKEN R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
@@ -74,7 +77,6 @@ jobs:
             exit 0
           fi
           echo "APP=$(sed -n 's/^app = "\(.*\)"/\1/p' fly.toml)" >> "$GITHUB_ENV"
-          echo "R2_ENDPOINT=${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.eu.r2.cloudflarestorage.com}" >> "$GITHUB_ENV"
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -100,12 +102,16 @@ jobs:
         if: steps.setup.outputs.ok == 'true'
         # The server's own line (how many accounts) is not printed: the log is
         # public. A missing or short FALLASKOLI_BACKUP_KEY is reported on stderr.
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           flyctl ssh console -a "$APP" -C "sh -c 'umask 077; rm -f $REMOTE_FILE; node server/backup.mjs taka $REMOTE_FILE >/dev/null'" \
             || { echo "::error title=No backup::The server could not make the backup (is FALLASKOLI_BACKUP_KEY set with fly secrets set? docs/WEBSITE.md)"; exit 1; }
 
       - name: Fetch it, without printing it
         if: steps.setup.outputs.ok == 'true'
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           rm -f "$LOCAL_FILE"
           flyctl ssh sftp get -a "$APP" "$REMOTE_FILE" "$LOCAL_FILE" >/dev/null \
@@ -114,12 +120,18 @@ jobs:
 
       - name: Upload it to R2
         if: steps.setup.outputs.ok == 'true'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
+          endpoint="${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.eu.r2.cloudflarestorage.com}"
           key="$(node tools/offsite-backup.mjs key)"
-          aws s3 cp "$LOCAL_FILE" "s3://$R2_BUCKET/$key" --endpoint-url "$R2_ENDPOINT" \
+          aws s3 cp "$LOCAL_FILE" "s3://$R2_BUCKET/$key" --endpoint-url "$endpoint" \
             --content-type application/json --only-show-errors \
             || { echo "::error title=No backup::The upload to R2 failed"; exit 1; }
-          size="$(aws s3api head-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$R2_ENDPOINT" --query ContentLength --output text)"
+          size="$(aws s3api head-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$endpoint" --query ContentLength --output text)"
           if [ "$size" != "$(wc -c < "$LOCAL_FILE" | tr -d ' ')" ]; then
             echo "::error title=No backup::The object in R2 is not the size of the file sent"; exit 1
           fi
@@ -128,19 +140,37 @@ jobs:
 
       - name: Delete backups older than the privacy notice allows
         if: always() && steps.setup.outputs.ok == 'true'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix afrit/ --endpoint-url "$R2_ENDPOINT" --output json > listing.json \
+          endpoint="${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.eu.r2.cloudflarestorage.com}"
+          aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix afrit/ --endpoint-url "$endpoint" --output json > listing.json \
             || { echo "::error title=Old backups not deleted::Could not list the bucket"; exit 1; }
-          node tools/offsite-backup.mjs expire < listing.json > expired.txt
+          # Exit 3: some object had no readable date. It is left, the rest are
+          # deleted, and the run is marked failed at the end.
+          rc=0
+          node tools/offsite-backup.mjs expire < listing.json > expired.txt || rc=$?
+          if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then
+            echo "::error title=Old backups not deleted::Could not read the bucket's listing"; exit 1
+          fi
           while IFS= read -r key; do
             [ -n "$key" ] || continue
-            aws s3api delete-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$R2_ENDPOINT" >/dev/null \
+            aws s3api delete-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$endpoint" >/dev/null \
               || { echo "::error title=Old backups not deleted::Could not delete $key"; exit 1; }
             echo "Deleted $key."
           done < expired.txt
+          if [ "$rc" = 3 ]; then
+            echo "::error title=An old backup may be left::An object in the bucket has no date the run can read (named above); delete it by hand if it is older than the notice allows."
+            exit 1
+          fi
 
       - name: Remove the copies
         if: always() && steps.setup.outputs.ok == 'true'
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           rm -f "$LOCAL_FILE" listing.json expired.txt
           flyctl ssh console -a "$APP" -C "rm -f $REMOTE_FILE" >/dev/null 2>&1 || true

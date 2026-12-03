@@ -39,8 +39,14 @@ function steps(text) {
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     const start = /^ {6}- (name|uses): (.*)$/.exec(l);
-    if (start) { cur = { name: start[2], if: null, run: null }; out.push(cur); continue; }
+    if (start) { cur = { name: start[2], uses: start[1] === "uses", if: null, run: null, env: {} }; out.push(cur); continue; }
     if (!cur) continue;
+    if (/^ {8}env:\s*$/.test(l)) {
+      while (i + 1 < lines.length && /^ {10}\w+: /.test(lines[i + 1])) {
+        const m = /^ {10}(\w+): (.*)$/.exec(lines[++i]);
+        cur.env[m[1]] = m[2];
+      }
+    }
     const cond = /^ {8}if: (.*)$/.exec(l);
     if (cond) cur.if = cond[1];
     if (/^ {8}run: \|\s*$/.test(l)) {
@@ -52,6 +58,31 @@ function steps(text) {
   return out;
 }
 const STEPS = steps(WORKFLOW);
+
+/** The job's own `env:` (not a step's). */
+function jobEnvBlock(text) {
+  const lines = text.split("\n");
+  const at = lines.findIndex((l) => /^ {4}env:\s*$/.test(l));
+  const env = {};
+  for (let i = at + 1; at >= 0 && i < lines.length; i++) {
+    if (/^ {6}#/.test(lines[i])) continue;
+    const m = /^ {6}(\w+): (.*)$/.exec(lines[i]);
+    if (!m) break;
+    env[m[1]] = m[2];
+  }
+  return env;
+}
+const JOB_ENV = jobEnvBlock(WORKFLOW);
+
+/** A value as Actions would give it: `${{ secrets.X }}` / `${{ vars.X }}`, empty when unset. */
+function resolve(env, { secrets = {}, vars = {} }) {
+  const out = {};
+  for (const [k, v] of Object.entries(env)) {
+    const m = /^\$\{\{ (secrets|vars)\.(\w+) \}\}$/.exec(v);
+    out[k] = m ? ((m[1] === "secrets" ? secrets : vars)[m[2]] || "") : v.replace(/^"(.*)"$/, "$1");
+  }
+  return out;
+}
 const step = (name) => STEPS.find((s) => s.name === name);
 
 /* ---------- the stand-ins for flyctl, aws and curl ---------- */
@@ -105,7 +136,8 @@ if (a[1] === "list-objects-v2") {
   const prefix = opt("--prefix");
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-  const Contents = walk(bucket).map((f) => ({ Key: path.relative(bucket, f), LastModified: fs.statSync(f).mtime.toISOString(),
+  const Contents = walk(bucket).map((f) => ({ Key: path.relative(bucket, f),
+    LastModified: path.relative(bucket, f) === process.env.STANDIN_UNDATED ? "?" : fs.statSync(f).mtime.toISOString(),
     Size: fs.statSync(f).size })).filter((o) => o.Key.startsWith(prefix));
   console.log(JSON.stringify(Contents.length ? { Contents, RequestCharged: null } : { RequestCharged: null }));
   process.exit(0);
@@ -117,7 +149,7 @@ console.error("aws stand-in: " + a.join(" ")); process.exit(2);
 
 /** Run the workflow's steps in order, as Actions would: `if:` honoured, each
     `run:` in bash -eo pipefail, GITHUB_OUTPUT/GITHUB_ENV carried forward. */
-function runWorkflow(dir, env) {
+function runWorkflow(dir, { secrets = {}, vars = {}, extra = {} }) {
   const work = path.join(dir, "work");
   fs.mkdirSync(work);
   for (const f of ["fly.toml", "tools", "server", "src", "package.json"]) fs.symlinkSync(path.join(ROOT, f), path.join(work, f));
@@ -137,7 +169,8 @@ function runWorkflow(dir, env) {
     fs.writeFileSync(files.out, ""); fs.writeFileSync(files.env, "");
     const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", s.run], {
       cwd: work, encoding: "utf8",
-      env: { PATH: path.join(dir, "bin") + ":" + process.env.PATH, HOME: dir, ...env, ...carried,
+      env: { PATH: path.join(dir, "bin") + ":" + process.env.PATH, HOME: dir,
+        ...resolve(JOB_ENV, { secrets, vars }), ...carried, ...resolve(s.env, { secrets, vars }), ...extra,
         GITHUB_OUTPUT: files.out, GITHUB_ENV: files.env, GITHUB_STEP_SUMMARY: files.summary },
     });
     log.push({ name: s.name, status: r.status, stdout: r.stdout, stderr: r.stderr });
@@ -150,23 +183,18 @@ function runWorkflow(dir, env) {
 }
 
 const PASS = "prufu-lykilsetning til að prófa afritið";
+/** The repository's secrets, by their names on GitHub. */
 const SECRETS = {
   FLY_API_TOKEN: "FlyV1 fm2_prufutokinn-sem-ma-ekki-sjast",
   R2_ACCOUNT_ID: "0123456789abcdef0123456789abcdef",
   R2_BUCKET: "leynifata-prufa",
-  AWS_ACCESS_KEY_ID: "AKIDPRUFAEKKISYNA",
-  AWS_SECRET_ACCESS_KEY: "leynilykill/sem+ma=aldrei-sjast",
+  R2_ACCESS_KEY_ID: "AKIDPRUFAEKKISYNA",
+  R2_SECRET_ACCESS_KEY: "leynilykill/sem+ma=aldrei-sjast",
 };
-/** The env the job sets, as GitHub gives it: an unset secret is an empty string. */
-const jobEnv = (over = {}) => ({
-  FLY_API_TOKEN: "", R2_ACCOUNT_ID: "", R2_BUCKET: "", AWS_ACCESS_KEY_ID: "", AWS_SECRET_ACCESS_KEY: "",
-  R2_ENDPOINT: "", FALLASKOLI_BACKUP_DAYS: "", AWS_DEFAULT_REGION: "auto",
-  LOCAL_FILE: "afrit.json", ...over,
-});
 
 /* ---------- the workflow ---------- */
 
-test("the workflow: weekly and by hand, read-only token, and every step after the check depends on it", () => {
+test("the workflow: weekly and by hand, its GitHub token only reads the repository, and every step after the check depends on it", () => {
   assert.match(WORKFLOW, /^\s*schedule:\s*\n\s*- cron: "(\d+) (\d+) \* \* ([0-6])"/m, "once a week, on one day");
   assert.equal(OFFSITE.everyDays, 7);
   assert.match(WORKFLOW, /^\s*workflow_dispatch:/m);
@@ -176,6 +204,16 @@ test("the workflow: weekly and by hand, read-only token, and every step after th
   assert.equal(STEPS[1].if, null, "the check itself always runs");
   for (const s of STEPS.slice(2)) assert.match(s.if || "", /steps\.setup\.outputs\.ok == 'true'/, `"${s.name}" must wait for the check`);
   assert.match(step("Delete backups older than the privacy notice allows").if, /always\(\)/, "old backups go even when today's failed");
+  /* Each secret only where it is used: not job-wide, never to an outside action. */
+  assert.doesNotMatch(JSON.stringify(JOB_ENV), /secrets\./, "a secret in the job's env reaches every action");
+  assert.ok(Object.keys(JOB_ENV).length > 3, "the job's env was read");
+  for (const s of STEPS.filter((x) => x.uses)) assert.deepEqual(s.env, {}, `${s.name} gets an env`);
+  const uses = (s) => Object.values(s.env).filter((v) => /secrets\./.test(v)).map((v) => /secrets\.(\w+)/.exec(v)[1]).sort();
+  assert.deepEqual(uses(step("Wake the website")), []);
+  for (const n of ["Make the encrypted backup on the server", "Fetch it, without printing it", "Remove the copies"])
+    assert.deepEqual(uses(step(n)), ["FLY_API_TOKEN"], n);
+  for (const n of ["Upload it to R2", "Delete backups older than the privacy notice allows"])
+    assert.deepEqual(uses(step(n)), ["R2_ACCESS_KEY_ID", "R2_ACCOUNT_ID", "R2_BUCKET", "R2_SECRET_ACCESS_KEY"], n);
   /* The passphrase is the server's: GitHub never has it. */
   assert.doesNotMatch(WORKFLOW, /secrets\.FALLASKOLI_BACKUP_KEY|FALLASKOLI_BACKUP_KEY=/);
   /* No shell tracing, which would print every expanded secret. */
@@ -188,7 +226,8 @@ test("without the secrets, nothing is done and the run is green, with a notice n
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fallaskoli-offsite-"));
   try {
     standIns(dir);
-    const r = runWorkflow(dir, jobEnv({ FLY_API_TOKEN: SECRETS.FLY_API_TOKEN, STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2") }));
+    const r = runWorkflow(dir, { secrets: { FLY_API_TOKEN: SECRETS.FLY_API_TOKEN },
+      extra: { STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2") } });
     assert.equal(r.failed, false);
     assert.equal(r.outputs.ok, "false");
     assert.match(r.text, /::notice title=Backup not set up yet::Missing secret\(s\): R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET\./);
@@ -225,10 +264,10 @@ test("a full run: the bucket gets one encrypted backup that restores everything,
 
     const remote = path.join(dir, "server-tmp", "fallaskoli-afrit.json");
     fs.mkdirSync(path.dirname(remote));
-    const r = runWorkflow(dir, jobEnv({ ...SECRETS, STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2"),
+    const r = runWorkflow(dir, { secrets: SECRETS, extra: { STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2"),
       REMOTE_FILE: remote,
       /* What the server has and GitHub does not: */
-      FALLASKOLI_DATA: data, FALLASKOLI_BACKUP_KEY: PASS }));
+      FALLASKOLI_DATA: data, FALLASKOLI_BACKUP_KEY: PASS } });
     assert.equal(r.failed, false, JSON.stringify(r.log, null, 1));
     assert.equal(r.outputs.ok, "true");
 
@@ -270,8 +309,8 @@ test("a passphrase that is too short: the run fails, says why, and does not prin
     await createStore(data).init();
     const remote = path.join(dir, "fallaskoli-afrit.json");
     fs.mkdirSync(path.join(dir, "r2", SECRETS.R2_BUCKET), { recursive: true });
-    const r = runWorkflow(dir, jobEnv({ ...SECRETS, STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2"),
-      REMOTE_FILE: remote, FALLASKOLI_DATA: data, FALLASKOLI_BACKUP_KEY: "stutt-lykil" }));
+    const r = runWorkflow(dir, { secrets: SECRETS, extra: { STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2"),
+      REMOTE_FILE: remote, FALLASKOLI_DATA: data, FALLASKOLI_BACKUP_KEY: "stutt-lykil" } });
     assert.equal(r.failed, true);
     const made = r.log.find((l) => l.name === "Make the encrypted backup on the server");
     assert.notEqual(made.status, 0);
@@ -279,6 +318,39 @@ test("a passphrase that is too short: the run fails, says why, and does not prin
     assert.equal(r.text.includes("stutt-lykil"), false);
     assert.equal(r.log.find((l) => l.name === "Upload it to R2").skipped, true);
     assert.equal(r.log.find((l) => l.name === "Delete backups older than the privacy notice allows").status, 0, "the old ones go all the same");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an object in the bucket without a readable date: the others are still deleted, it is left, and the run goes red", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fallaskoli-offsite-"));
+  try {
+    standIns(dir);
+    const data = path.join(dir, "data");
+    await createStore(data).init();
+    const bucket = path.join(dir, "r2", SECRETS.R2_BUCKET, "afrit");
+    fs.mkdirSync(bucket, { recursive: true });
+    const put = (days) => {
+      const name = objectKey(new Date(Date.now() - days * DAY));
+      const t = new Date(Date.now() - days * DAY);
+      fs.writeFileSync(path.join(bucket, path.basename(name)), "{}");
+      fs.utimesSync(path.join(bucket, path.basename(name)), t, t);
+      return name;
+    };
+    const k40 = put(40), odd = put(50);
+    const r = runWorkflow(dir, { secrets: SECRETS, extra: { STANDIN_REPO: ROOT, STANDIN_R2: path.join(dir, "r2"),
+      STANDIN_UNDATED: odd, REMOTE_FILE: path.join(dir, "fallaskoli-afrit.json"),
+      FALLASKOLI_DATA: data, FALLASKOLI_BACKUP_KEY: PASS } });
+    assert.equal(r.failed, true);
+    assert.equal(r.log.find((l) => l.name === "Upload it to R2").status, 0, "today's backup was made");
+    assert.equal(r.log.find((l) => l.name === "Delete backups older than the privacy notice allows").status, 1);
+    assert.match(r.text, /::error title=An old backup may be left::/);
+    assert.match(r.text, new RegExp(`No date the run can read on ${odd.replace(/[.]/g, "\\.")}`));
+    const left = fs.readdirSync(bucket).map((f) => "afrit/" + f);
+    assert.ok(!left.includes(k40), "the dated old one is deleted");
+    assert.ok(left.includes(odd), "the undated one is left");
+    assert.equal(r.log.find((l) => l.name === "Remove the copies").status, 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -298,6 +370,10 @@ test("check: an encrypted backup passes; plain data, or an envelope with anythin
     JSON.stringify({ ...env, data: "" }),
     "sigga-prufunemandi is not JSON",
     JSON.stringify({ ...env, v: 2 }),
+    /* Plain data dressed as the envelope: base64 of JSON, of text. */
+    JSON.stringify({ ...env, data: Buffer.from(JSON.stringify(all)).toString("base64") }),
+    JSON.stringify({ ...env, data: Buffer.from(" " + JSON.stringify(all)).toString("base64") }),
+    JSON.stringify({ ...env, data: Buffer.from("sigga-prufunemandi scrypt$x ".repeat(5)).toString("base64") }),
   ];
   for (const t of bad) {
     assert.throws(() => checkEnvelope(t), (e) => !e.message.includes("sigga") && !e.message.includes("scrypt$"));
@@ -339,7 +415,7 @@ test("run weekly for a year, no backup in the bucket is ever older than the noti
         /* A run up to `slackDays` late, every other week. */
         const t = Date.UTC(2027, 0, 4, hour) + week * 7 * DAY + (week % 2) * OFFSITE.slackDays * DAY;
         bucket.push({ Key: objectKey(new Date(t)), LastModified: new Date(t).toISOString() });
-        const gone = expired({ Contents: bucket }, t, max);
+        const gone = expired({ Contents: bucket }, t, max).keys;
         bucket = bucket.filter((o) => !gone.includes(o.Key));
         /* Just before the next run, as late as it can be. */
         const next = t + 7 * DAY + OFFSITE.slackDays * DAY;
@@ -361,8 +437,12 @@ test("expire: only this workflow's names, by the bucket's own date", () => {
     { Key: "afrit/handvirkt.json", LastModified: at(300) },
     { Key: "annad/fallaskoli-afrit-2020-01-01T0000Z.json", LastModified: at(300) },
   ] };
-  assert.deepEqual(expired(list, now, 22), [list.Contents[0].Key, list.Contents[2].Key].sort());
-  assert.deepEqual(expired({ RequestCharged: null }, now, 22), []);
-  assert.deepEqual(expired(null, now, 22), []);
+  assert.deepEqual(expired(list, now, 22), { keys: [list.Contents[0].Key, list.Contents[2].Key].sort(), undated: [] });
+  assert.deepEqual(expired({ RequestCharged: null }, now, 22), { keys: [], undated: [] });
+  assert.deepEqual(expired(null, now, 22), { keys: [], undated: [] });
+  /* One object without a readable date: left and named; the others still go. */
+  const odd = { Key: objectKey(new Date(now - 5 * DAY)), LastModified: "ekki dagsetning" };
+  assert.deepEqual(expired({ Contents: [...list.Contents, odd] }, now, 22),
+    { keys: [list.Contents[0].Key, list.Contents[2].Key].sort(), undated: [odd.Key] });
   assert.equal(objectKey(new Date(Date.UTC(2026, 11, 7, 3, 17, 42))), "afrit/fallaskoli-afrit-2026-12-07T0317Z.json");
 });

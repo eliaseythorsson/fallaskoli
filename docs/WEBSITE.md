@@ -116,10 +116,12 @@ green, with a note saying which secret is missing.
 2. **The bucket.** *R2 Object Storage → Create bucket*. **Name:**
    `fallaskoli-backup`. **Location:** *Specify jurisdiction* → **European Union (EU)**.
    Leave everything else as it is (public access stays off) and press *Create bucket*.
-3. **A safety net for old copies.** In the bucket: *Settings → Object lifecycle
+3. **A safety net for old copies — required.** In the bucket: *Settings → Object lifecycle
    rules → Add rule*. Name it `30 dagar`, limit it to the prefix `afrit/`, and
    choose *Delete uploaded objects after* **28 days**. The weekly run deletes
    old copies itself; this rule does it even in a week the run did not happen.
+   The run cannot see whether the rule is there (its key only reads and writes
+   files), so do not skip this step.
 4. **A key for that bucket only.** *R2 Object Storage → Manage API tokens →
    Create Account API token*. **Permissions:** *Object Read & Write*.
    **Specify bucket(s):** *Apply to specific buckets only* → `fallaskoli-backup`.
@@ -153,6 +155,19 @@ green, with a note saying which secret is missing.
    <https://github.com/eliaseythorsson/fallaskoli/actions/workflows/backup.yml>,
    press **Run workflow**. It should be green in a minute or two, and the
    bucket should now have a file `afrit/fallaskoli-afrit-<date>.json`.
+8. **Cloudflare's data processing agreement.** Cloudflare now holds (encrypted)
+   data about children for you. Their Customer Data Processing Addendum is part
+   of the terms you accepted: save a copy of
+   <https://www.cloudflare.com/cloudflare-customer-dpa/> with your papers
+   (`docs/PRIVACY.md` §4).
+9. **Tell the privacy notice.** The notice names who holds the data in one
+   sentence of your own, `FALLASKOLI_HOSTING` in `fly.toml`. Add Cloudflare to
+   it, for example: *„Vikulegt öryggisafrit, dulkóðað áður en það fer af
+   þjóninum, er geymt hjá Cloudflare, Inc. innan Evrópusambandsins og eytt
+   innan 30 daga.“* A new processor is something families should hear about:
+   decide whether to move `PRIVACY_VERSION` in `server/privacy.mjs` and send
+   them a message (`docs/PRIVACY.md` §3, "If you change the notice"). Ask
+   Claude to make the change if you like.
 
 To restore from one: download the file from the bucket (click it → *Download*)
 and follow "Your own encrypted copy" under *Backups* in `docs/HOSTING.md`, with

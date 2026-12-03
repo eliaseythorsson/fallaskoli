@@ -7,7 +7,8 @@
  *
  *   node tools/offsite-backup.mjs check <file>   is it an encrypted backup, and nothing else?
  *   node tools/offsite-backup.mjs key            the object's name for a backup made now
- *   node tools/offsite-backup.mjs expire         which objects to delete (S3 listing on stdin)
+ *   node tools/offsite-backup.mjs expire         which objects to delete (S3 listing on stdin);
+ *                                                exit 3 if an object had no readable date
  *
  * The log of a workflow in a public repository is public, so nothing here
  * prints what is in a file: `check` prints its size and date, `expire` prints
@@ -59,17 +60,20 @@ export function maxAgeDays(backupDays, { everyDays = OFFSITE.everyDays, slackDay
  * The objects to delete, from an S3 listing (`list-objects-v2`, its JSON or
  * its `Contents`). Only names this workflow writes are considered; an object
  * of any other name is left alone. The age is the bucket's own LastModified.
+ * An object without a readable date is not deleted but named in `undated`, so
+ * that one odd object neither stops the others going nor passes unnoticed.
+ * @returns {{ keys: string[], undated: string[] }}
  */
 export function expired(listing, now, maxAge) {
   const contents = Array.isArray(listing) ? listing : (listing && listing.Contents) || [];
-  const out = [];
+  const keys = [], undated = [];
   for (const o of contents) {
     if (!o || !NAME.test(String(o.Key))) continue;
     const at = Date.parse(o.LastModified);
-    if (!Number.isFinite(at)) throw new Error(`No date on ${o.Key}`);
-    if (now - at > maxAge * DAY) out.push(o.Key);
+    if (!Number.isFinite(at)) undated.push(o.Key);
+    else if (now - at > maxAge * DAY) keys.push(o.Key);
   }
-  return out.sort();
+  return { keys: keys.sort(), undated: undated.sort() };
 }
 
 const ENVELOPE_KEYS = ["at", "cipher", "data", "fallaskoli", "iv", "kdf", "salt", "tag", "v"];
@@ -93,7 +97,17 @@ export function checkEnvelope(text) {
   if (Buffer.from(env.salt, "base64").length !== 16 || Buffer.from(env.iv, "base64").length !== 12
     || Buffer.from(env.tag, "base64").length !== 16)
     throw new Error("The backup's salt, iv or tag has the wrong length.");
-  if (Buffer.from(env.data, "base64").length < 64) throw new Error("The backup is empty.");
+  const data = Buffer.from(env.data, "base64");
+  if (data.length < 64) throw new Error("The backup is empty.");
+  /* Ciphertext is noise. Base64 of plain JSON or text, under the envelope's
+     names, is not: refuse it. (Random bytes are 95 % printable ASCII in the
+     first 256 with a probability far below 1e-100.) */
+  const head = data.subarray(0, 256);
+  const printable = head.filter((b) => (b >= 0x20 && b < 0x7f) || b === 0x09 || b === 0x0a || b === 0x0d).length;
+  let json = false;
+  try { JSON.parse(data.toString("utf8")); json = true; } catch { /* noise, as it should be */ }
+  if (json || /^\s*[[{"]/.test(head.toString("latin1")) || printable >= 0.95 * head.length)
+    throw new Error("The backup's data is not encrypted.");
   if (!Number.isFinite(Date.parse(env.at))) throw new Error("The backup has no date.");
   return { bytes: Buffer.byteLength(text), at: env.at };
 }
@@ -113,9 +127,11 @@ if (isMain) {
       const days = privacyConfig(process.env).backupDays;
       const max = maxAgeDays(days);
       const text = fs.readFileSync(0, "utf8").trim();
-      const keys = expired(text ? JSON.parse(text) : null, Date.now(), max);
+      const { keys, undated } = expired(text ? JSON.parse(text) : null, Date.now(), max);
       console.error(`The privacy notice promises backups are gone within ${days} days; deleting those older than ${max}.`);
       for (const k of keys) console.log(k);
+      for (const k of undated) console.error(`No date the run can read on ${k}: not deleted.`);
+      if (undated.length) process.exit(3);
     } else {
       console.error("node tools/offsite-backup.mjs check <file> | key | expire < listing.json");
       process.exit(2);

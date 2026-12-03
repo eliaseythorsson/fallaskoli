@@ -15,7 +15,10 @@
   sem hefði geymt eytt aðgang í 84 daga.
 - Meðan leyndarmálin vantar gerir verkflæðið ekkert og er grænt, með athugasemd um hver vantar.
   Leiðbeiningar fyrir eigandann eru í `docs/WEBSITE.md` („Backup outside Fly“); Cloudflare er komið
-  í `docs/PRIVACY.md` §2, §4 og §6.
+  í `docs/PRIVACY.md` §2, §4 og §6. Eigandinn þarf enn að vista vinnslusamning Cloudflare og bæta
+  Cloudflare við setninguna `FALLASKOLI_HOSTING` í persónuverndartilkynningunni (og ákveða hvort
+  `PRIVACY_VERSION` breytist); skref 8–9 þar.
+- Hvert leyndarmál fer aðeins í þau skref sem nota það, aldrei í aðgerðir utan safnsins.
 
 ### Ritun: athugasemd lendir á réttum stað á eftir broskalli (#171)
 - GreynirCorrect-starfsmaðurinn taldi staðsetningu athugasemda í Unicode-táknum (Python) en vafrinn í
