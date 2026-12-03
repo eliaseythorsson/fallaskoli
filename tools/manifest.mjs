@@ -57,6 +57,14 @@ const INPUTS = [
   "pipeline/clause_shape.py",
   /* Issue #9: LÍNO-2, the academic word list, and its reader */
   "sources/lino2.csv", "pipeline/lino.py",
+  /* Issue #240: ÍNO. pipeline/build_freq.py reads the XML's register labels;
+     pipeline/build_bundle.py and build_exercises.py read the definitions in
+     data/ino.json. That file is committed, written by tools/ino.mjs by hand and
+     never by scripts/build.sh, so to the build it is an input, not an artefact.
+     tests/build/manifest-inputs.test.js holds the rule. */
+  "sources/islensk_nutimamalsordabok_2026-02.xml", "data/ino.json",
+  /* Kinds of clause and phrase, imported by pipeline/build_sentences.py */
+  "pipeline/phrases.py",
   /* Issue #20: the words allowed into one frame each (content/setningar/lino-rammar.tsv) */
   "pipeline/frame_allow.py",
   /* Issue #36: the gaps in a story (content/textar/), read by pipeline/content_io.py */
