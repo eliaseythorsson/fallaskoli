@@ -85,13 +85,18 @@ test("comments name the Python modules by their path under pipeline/", () => {
 /* The scripts under tools/ had their own esc (two in tools/review.mjs, one of
    which left out the quotes), five sleeps and four percentages (#234). They
    import esc and pct from src/js/core/html.js and sleep from tools/lib.mjs.
-   The one exception is the script inside the review page, which runs in the
-   browser on its own and gets its table from core esc (tests/tools/review-page.test.js). */
+   The exceptions run in the browser, where neither module is: the script
+   inside the review page, which gets its table from core esc
+   (tests/tools/review-page.test.js), and a wait inside a page.evaluate. */
 test("tools/ define no esc, sleep or pct of their own", () => {
   const found = [];
   for (const f of sources().filter((p) => p.startsWith("tools/") && p !== "tools/lib.mjs")) {
     read(f).split("\n").forEach((line, k) => {
-      if (/^\s*(?:const|let|var|function)\s+(?:esc|sleep|pct)\b/.test(line) || /new Promise\(\(?r\)? => setTimeout\(r,/.test(line))
+      /* A wait inside a function puppeteer runs in the page cannot import
+         sleep; it says so on its line. */
+      const inPage = /\/\/ in the page\b/.test(line);
+      if (/^\s*(?:const|let|var|function)\s+(?:esc|sleep|pct)\b/.test(line) ||
+          (!inPage && /new Promise\(\(?r\)? => setTimeout\(r,/.test(line)))
         found.push(`${f}:${k + 1}: ${line.trim()}`);
     });
   }

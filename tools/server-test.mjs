@@ -733,7 +733,7 @@ async function closeWindows(page) {
       }
       if (app.duelRun) app.next();
     }
-    await sleep(1500);
+    await new Promise((r) => setTimeout(r, 1500));   // in the page: tools/lib.mjs is not there
     return { started: true, sig, n, types, strip, typed, left: !!app.duelRun,
       sent: app.duelSent && { c: app.duelSent.c, n: app.duelSent.n, error: app.duelSent.error || null } };
   }, answers, right);
