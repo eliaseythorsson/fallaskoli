@@ -76,7 +76,27 @@ export function expired(listing, now, maxAge) {
   return { keys: keys.sort(), undated: undated.sort() };
 }
 
-const ENVELOPE_KEYS = ["at", "cipher", "data", "fallaskoli", "iv", "kdf", "salt", "tag", "v"];
+/**
+ * Do these bytes read as text: UTF-8 (Icelandic letters included), at least
+ * 95 % of the characters printable? Plain JSON and prose do, from their first
+ * byte. Noise does not: most bytes from 0x80 up are not valid UTF-8, so about
+ * 44 % of the characters in random bytes are printable, and 95 % happens by
+ * chance with a probability near 1e-17 in 64 bytes and below 1e-50 in 256
+ * (a binomial tail; 200,000 random windows of 64 bytes reached at most 71 %).
+ * (What the first byte is says nothing: ciphertext starts with `{`, `[` or `"`
+ * one time in 85, and the check once refused those, issue #207.)
+ * @param {Buffer} bytes
+ */
+function looksLikeText(bytes) {
+  const chars = [...bytes.toString("utf8")];
+  /* A character cut in two at the end of the window is not held against it. */
+  if (chars.length > 1 && chars[chars.length - 1] === "�") chars.pop();
+  const text = chars.filter((c) => c === "\t" || c === "\n" || c === "\r"
+    || (c >= " " && c < "\u007f") || (c >= " " && c !== "�")).length;
+  return text >= 0.95 * chars.length;
+}
+
+const ENVELOPE_KEYS =["at", "cipher", "data", "fallaskoli", "iv", "kdf", "salt", "tag", "v"];
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 /**
@@ -100,13 +120,10 @@ export function checkEnvelope(text) {
   const data = Buffer.from(env.data, "base64");
   if (data.length < 64) throw new Error("The backup is empty.");
   /* Ciphertext is noise. Base64 of plain JSON or text, under the envelope's
-     names, is not: refuse it. (Random bytes are 95 % printable ASCII in the
-     first 256 with a probability far below 1e-100.) */
-  const head = data.subarray(0, 256);
-  const printable = head.filter((b) => (b >= 0x20 && b < 0x7f) || b === 0x09 || b === 0x0a || b === 0x0d).length;
+     names, is not: refuse it. */
   let json = false;
   try { JSON.parse(data.toString("utf8")); json = true; } catch { /* noise, as it should be */ }
-  if (json || /^\s*[[{"]/.test(head.toString("latin1")) || printable >= 0.95 * head.length)
+  if (json || looksLikeText(data.subarray(0, 64)) || looksLikeText(data.subarray(0, 256)))
     throw new Error("The backup's data is not encrypted.");
   if (!Number.isFinite(Date.parse(env.at))) throw new Error("The backup has no date.");
   return { bytes: Buffer.byteLength(text), at: env.at };

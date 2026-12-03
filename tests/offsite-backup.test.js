@@ -18,6 +18,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -249,7 +250,7 @@ test("a full run: the bucket gets one encrypted backup that restores everything,
     const user = { id: "u-prufa-1", username: "sigga-prufunemandi", nick: "Sigga Prufa",
       hash: "scrypt$16384$8$1$prufusalt$PRUFUHASH-SEM-MA-EKKI-SJAST", role: "learner", status: "active" };
     await store.saveUsers([user]);
-    await store.putState(user.id, { xp: 4242, words: { "hestur": { c: 3 } } });
+    await store.putState(user.id, { xp: 424242, words: { "hestur": { c: 3 } } });
     /* The bucket: backups 21, 23 and 40 days old, and a file that is not ours. */
     const bucket = path.join(dir, "r2", SECRETS.R2_BUCKET);
     fs.mkdirSync(path.join(bucket, "afrit"), { recursive: true });
@@ -282,12 +283,12 @@ test("a full run: the bucket gets one encrypted backup that restores everything,
 
     /* Encrypted; opens with the passphrase; holds the account and its progress. */
     const text = fs.readFileSync(path.join(bucket, fresh[0]), "utf8");
-    for (const plain of [user.username, user.nick, user.hash, "hestur", "4242"]) assert.equal(text.includes(plain), false, plain);
+    for (const plain of [user.username, user.nick, user.hash, "hestur", "424242"]) assert.equal(text.includes(plain), false, plain);
     checkEnvelope(text);
     await assert.rejects(open(JSON.parse(text), "röng lykilsetning í prófinu"), /Röng lykilsetning/);
     const all = await open(JSON.parse(text), PASS);
     assert.deepEqual(all.users, [user]);
-    assert.equal(all.states[user.id].state.xp, 4242);
+    assert.equal(all.states[user.id].state.xp, 424242);
 
     /* The log: no secret, no person, not even how many accounts there are. */
     for (const s of [PASS, ...Object.values(SECRETS), user.username, user.nick, user.hash, "prufusalt", "notendur"])
@@ -391,6 +392,39 @@ test("check: an encrypted backup passes; plain data, or an envelope with anythin
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/* #207: ciphertext is noise, and noise sometimes starts with `{`, `[`, `"` or a
+   space. The check used to refuse those, about one real backup in 80. */
+const noiseEnvelope = (data) => ({ fallaskoli: "afrit", v: 1, at: new Date().toISOString(), kdf: "scrypt",
+  cipher: "aes-256-gcm", salt: crypto.randomBytes(16).toString("base64"), iv: crypto.randomBytes(12).toString("base64"),
+  tag: crypto.randomBytes(16).toString("base64"), data: data.toString("base64") });
+
+test("check: ciphertext that happens to start like JSON or text is still a backup; every one of 10,000 passes", () => {
+  for (const start of ["{", "[", "\"", " {", "\t[", "\r\n\"", " {", " ", "\n"]) {
+    const data = Buffer.concat([Buffer.from(start, "latin1"), crypto.randomBytes(200)]);
+    assert.doesNotThrow(() => checkEnvelope(JSON.stringify(noiseEnvelope(data))), JSON.stringify(start));
+  }
+  /* The old check refused about 125 of these. */
+  let refused = 0;
+  for (let i = 0; i < 10000; i++) {
+    try { checkEnvelope(JSON.stringify(noiseEnvelope(crypto.randomBytes(64 + (i % 500))))); } catch { refused++; }
+  }
+  assert.equal(refused, 0, `${refused} of 10,000 random ciphertexts refused`);
+});
+
+test("check: plain text is refused however it starts, Icelandic letters included, and so is a plain header on noise", () => {
+  const icelandic = "Þórður og Guðrún æfðu sig í fallbeygingu á þriðjudögum: hestur, hest, hesti, hests. Ægir sá ýsu og þorsk. ";
+  const plain = [
+    Buffer.from(icelandic.repeat(5)),
+    Buffer.from("þ" + JSON.stringify({ users: [{ username: "sigga-prufunemandi", nick: "Þóra Ýr Ásgeirsdóttir" }] }).repeat(4)),
+    Buffer.from("ÞÆÐÖ".repeat(40)),
+    /* Something plain first, noise after it: a plain start of 64 bytes alone gives it away. */
+    Buffer.concat([Buffer.from('{"users":[{"username":"sigga-prufunemandi","nick":"Sigga","hash":"scrypt$x"}],'), crypto.randomBytes(400)]),
+    Buffer.concat([Buffer.from("  sigga-prufunemandi Þóra Ýr Ásgeirsdóttir scrypt$16384$8$1$prufusalt$x"), crypto.randomBytes(400)]),
+  ];
+  for (const data of plain)
+    assert.throws(() => checkEnvelope(JSON.stringify(noiseEnvelope(data))), /not encrypted/, data.subarray(0, 20).toString());
 });
 
 /* ---------- retention: what /personuvernd promises ---------- */

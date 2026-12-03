@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Afritið utan Fly hafnar ekki lengur ósviknu dulkóðuðu afriti (#207)
+- `tools/offsite-backup.mjs check` hafnaði dulkóðuðu afriti ef fyrsta bæti dulkóðaða textans var `{`, `[` eða `"`
+  (eða bil á undan einhverju þeirra). Dulkóðaður texti er handahófskenndur, svo að þetta gerðist í um 1 af 80
+  afritum: vikulega afritið hefði fallið um það bil einu sinni á 80 vikum, og `tests/offsite-backup.test.js` féll af og
+  til. Nú er spurt hvort fyrstu 64 og fyrstu 256 bætin lesist sem texti (UTF-8, íslenskir stafir meðtaldir, 95 %
+  prentanlegt). Ósvikið afrit stenst það alltaf (líkurnar á öðru eru um 1e-17), en venjulegur texti er
+  stöðvaður, nú líka íslenskur texti sem byrjar ekki á sviga og fór áður í gegn.
+- Próf: `tests/offsite-backup.test.js` (10.000 handahófsafrit, afrit sem byrja eins og JSON, og íslenskur texti).
 ### CI nefnir prófin sem falla (#206)
 - Þegar próf fellur í `ci.yml` eða `deploy.yml` stóð áður aðeins „Process completed with exit code 1“ í
   samantekt keyrslunnar. Nú býr `tools/ci-annotate.mjs` til eina athugasemd (annotation) fyrir hvert
