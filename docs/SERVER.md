@@ -120,12 +120,29 @@ appear again. If you lose it, make a new one with
 node server/server.mjs
 ```
 
-**You should see:**
+**You should see** (with your version, folder and time):
 
 ```
-Fallaskóli þjónar á http://localhost:8080
-  notendur: 1   Google: nei
+Fallaskóli <version> þjónar á http://localhost:8080
+  notendur: 1   Google: nei   gögn: /home/you/fallaskoli/server/data
+{"t":"2026-12-03T13:44:15.530Z","evt":"start","version":"<version>","build":"…","dataWritable":true,"greynir":true,"privacyReady":true}
 ```
+
+Two kinds of line come out, for two readers:
+
+- **The Icelandic lines** are for the person who started the server, in a
+  command window. They are written once, at start-up (and, while it runs, a
+  line when old accounts are erased, *varðveisla*, or the difficulty table
+  changes, *kvörðun*), and say what to do next: *ATH: keyrir sem root*,
+  *ATH: persónuverndaryfirlýsingin er ómerkt* (set `FALLASKOLI_CONTROLLER` and
+  `FALLASKOLI_CONTACT`), *Enginn notandi er til* (create the administrator,
+  1.4). They name the data folder, which the log never does.
+- **The lines in braces** are the log, one JSON record per event
+  (`server/log.mjs`), for `fly logs` and `grep`: `start`, `stop`, `error`,
+  `crash` and the rest. They hold no names, usernames or progress, and
+  `docs/WEBSITE.md` (*Reading the log*) says what each `evt` means. A program
+  that watches the server should read only these; the Icelandic lines may
+  change wording.
 
 Open `http://localhost:8080` in a browser. **You should see a login screen.** Log
 in with the name and password from 1.4.
