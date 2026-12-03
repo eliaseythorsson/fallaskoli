@@ -8,10 +8,12 @@
   sem síða sendi um leið og hún lokaðist var enn í vinnslu. `server.close` bíður eftir tengingunum, ekki eftir
   beiðnunum sem eru í vinnslu.
 - Nýtt: `app.settle()` bíður eftir öllum beiðnum í vinnslu og öllum skrifum í biðröð geymslunnar
-  (`store.settle()`), en mest í 10 sekúndur, og skilar þeim beiðnum sem enn eru í vinnslu. `tools/server-test.mjs`
+  (`store.settle()`), en mest í 10 sekúndur alls, og skilar þeim beiðnum sem enn eru í vinnslu (og „store queue“
+  ef skrif í biðröð voru ekki búin). `tools/server-test.mjs`
   og `tools/tour-test.mjs` kalla á það áður en möppu er eytt og nefna slíkar beiðnir.
 - Beiðni sem tengingin rofnaði undir áður en þjónninn las meginmál hennar (t.d. í rofi á meðan hann fletti upp
-  notandanum) beið áður að eilífu eftir atburðum sem voru liðnir; nú er henni hafnað strax (`readBody`).
+  notandanum) beið áður að eilífu eftir atburðum sem voru liðnir; nú er henni hafnað strax (`readBody`). Rofni
+  tengingin í miðju meginmáli er svarið sama hljóðláta 400, ekki 500 sem er skráð og talið á `/admin/health`.
   `app.settle()` fann þetta: þrjár slíkar `PUT /state` voru enn í vinnslu eftir rofprófið í `tools/server-test.mjs`.
 - Ef skrá eða mappa hverfur úr gagnamöppunni á meðan skrifað er segir annállinn það (`DataFolderChanged`,
   ENOENT-skilaboðin fylgja), í stað almennrar ENOENT-villu.

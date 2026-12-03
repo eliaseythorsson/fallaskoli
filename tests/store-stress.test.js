@@ -190,6 +190,7 @@ test("writeAtomic: a file or folder that vanishes before the rename is named as 
   assert.match(err.message, /ENOENT/);
   assert.match(err.message, /removed while the server was running/);
   assert.equal(err.cause, gone);
+  assert.match(err.stack, /^DataFolderChanged: ENOENT/, "the logged stack names it");
   /* Any other failure is passed on as it was. */
   io.rename = async () => { throw Object.assign(new Error("EIO"), { code: "EIO" }); };
   const other = await writeAtomic("/x/states/a.json", "{}", "/x/tmp", /** @type {any} */ (io)).catch((e) => e);
@@ -302,6 +303,59 @@ test("a save whose connection drops before its body is read does not stay in han
   } finally {
     release();
     app.store.users = users;
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+/** A server with one pupil, logged in; `log` collects the log lines. */
+async function onePupil() {
+  const dir = await tempDir();
+  const html = path.join(dir, "app.html");
+  await fs.writeFile(html, "<!DOCTYPE html><title>x</title>");
+  const lines = [];
+  const app = createApp({ dataDir: path.join(dir, "data"), htmlFile: html, secureCookies: false, env: {},
+    log: (evt, fields = {}) => lines.push({ evt, ...fields }) });
+  await app.store.init();
+  const { salt, hash } = await hashPassword(PW);
+  const u = { id: newId(), username: "nemi", name: "nemi", role: "learner", status: "active", group: "default",
+    salt, hash, share: { board: false, minutes: false },
+    consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } };
+  await app.store.updateUsers((users) => [...users, u]);
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  const port = app.server.address().port;
+  const r = await fetch("http://127.0.0.1:" + port + "/auth/login", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "nemi", password: PW }) });
+  const cookie = r.headers.get("set-cookie").split(";")[0];
+  return { dir, app, u, port, cookie, lines };
+}
+
+test("a save whose connection drops in the middle of its body: a quiet 400, not a logged 500", async () => {
+  const { dir, app, u, port, cookie, lines } = await onePupil();
+  try {
+    const s = net.connect(port, "127.0.0.1");
+    await new Promise((r) => s.on("connect", r));
+    s.write(`PUT /state/${u.id} HTTP/1.1\r\nHost: x\r\nCookie: ${cookie}\r\nContent-Type: application/json\r\n` +
+      `Content-Length: 1000\r\n\r\n{"v":`);
+    await new Promise((r) => setTimeout(r, 300));  // the handler is reading the body
+    s.destroy();
+    await new Promise((r) => setTimeout(r, 200));
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    assert.deepEqual(await app.settle({ within: 2000 }), []);
+    assert.deepEqual(lines.filter((l) => l.evt === "error" || l.status >= 500), [], "a dropped upload was logged as a server error");
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("app.settle(): a store write that never finishes is waited for no longer than asked, and named", async () => {
+  const { dir, app } = await onePupil();
+  try {
+    app.store.updatePolicies(() => new Promise(() => {}));  // holds the write queue for ever
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    const t0 = Date.now();
+    assert.deepEqual(await app.settle({ within: 300 }), ["store queue"]);
+    assert.ok(Date.now() - t0 < 3000, "settle() waited too long");
+  } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
 });

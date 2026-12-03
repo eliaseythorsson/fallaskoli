@@ -229,7 +229,11 @@ export function createApp({
       try { res(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
       catch { rej(fail(400, "Ógilt JSON.")); }
     });
-    req.on("error", rej);
+    /* The connection dropped in the middle of the body: nobody is left to
+       read an answer, and it is not the server's fault — a quiet 400, not a
+       logged 500 counted on /admin/health (#215). */
+    req.on("error", (e) => rej(req.destroyed || /** @type {any} */ (e)?.code === "ECONNRESET"
+      ? fail(400, "Tengingin rofnaði.") : e));
   });
 
   /** The trail of who did what. `by` is a user id or "kerfi" (the server
@@ -2396,7 +2400,8 @@ export function createApp({
   /** After `server.close`: resolves once every request still being handled,
       and every write queued, has finished — so a data folder can then be
       removed or copied. Waits at most `within` ms for the requests; returns
-      those still in hand then, by route pattern, [] when all finished.
+      those still in hand then, by route pattern, and "store queue" if a
+      queued write had not finished; [] when all finished.
       @param {{ within?: number }} [opts] @returns {Promise<string[]>} */
   const settle = async ({ within = 10000 } = {}) => {
     const until = Date.now() + within;
@@ -2407,8 +2412,13 @@ export function createApp({
         new Promise((r) => { t = setTimeout(r, until - Date.now()); })]);
       clearTimeout(t);
     }
-    await store.settle();
-    return [...inFlight.values()].map((r) => `${r.method} ${/** @type {any} */ (r).route || "?"}`);
+    const left = [...inFlight.values()].map((r) => `${r.method} ${/** @type {any} */ (r).route || "?"}`);
+    /** @type {NodeJS.Timeout|undefined} */
+    let t;
+    const queued = await Promise.race([store.settle().then(() => true),
+      new Promise((r) => { t = setTimeout(() => r(false), Math.max(0, until - Date.now())); })]);
+    clearTimeout(t);
+    return queued ? left : [...left, "store queue"];
   };
   /* Slow requests are cut off rather than held open for ever. */
   server.requestTimeout = 60000;
