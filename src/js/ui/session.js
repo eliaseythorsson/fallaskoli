@@ -214,6 +214,9 @@ export function renderPicker(app) {
   });
   wireWritingOffer(app, () => renderPicker(app));        // item 46, ui/writing.js
   (el.querySelector(".assigngo.go") || go || $("runstart")).focus();
+  /* #153: the picker is the board at rest, where a pointer at a feature may
+     come (ui/tour.js `atRest`). */
+  if (app.tour && app.tour.atRest) app.tour.atRest();
 }
 
 /* ---------- the line above a session --------------------------------------

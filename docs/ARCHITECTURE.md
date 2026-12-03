@@ -151,7 +151,9 @@ src/js/core/placement.js  the guided first run's rules (item 84): the
                       for a pupil with a class), then the slim session
                       line, the first Lota dagsins to its summary, and after
                       it what changed, what was won and tomorrow (#152;
-                      `S.tour.after`). A pupil with no answers meets it once; Stillingar has "Sýna kynninguna aftur"
+                      `S.tour.after`); later, one pointer per feature the
+                      first time it is relevant (#153; `S.tour.pointers`).
+                      A pupil with no answers meets it once; Stillingar has "Sýna kynninguna aftur"
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%
 src/js/core/curriculum.js  the curriculum map as data: the official

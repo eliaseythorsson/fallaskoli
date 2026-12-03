@@ -96,6 +96,8 @@ export function duelControl() {
       }
       if (!this.duelRun) renderDuelBar(this);
       if (!$("view-class").hidden) renderDuelRoom(this);
+      /* #153: duels may have just become open to this pupil (ui/tour.js). */
+      if (this.tour && this.tour.atRest) this.tour.atRest();
     },
 
     /** Challenge somebody. Throws with the server's message on failure. */

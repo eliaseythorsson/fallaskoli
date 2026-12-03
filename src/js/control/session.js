@@ -149,7 +149,7 @@ export function sessionControl() {
      * cannot be left (ui/wordcard.js); when it is finished it is saved, the
      * word enters the six, and `then` runs.
      */
-    withCard(then) {
+    withCard(then, { session = false } = {}) {
       if (this.cardOpen) return;
       this.fillLearning();
       const word = this.cardDue();
@@ -162,6 +162,10 @@ export function sessionControl() {
       const free = !!word && serverGradingNow(this.S);
       const card = word ? buildCard(this.lex, word, { free }) : null;
       if (!card) { then(); return; }
+      /* #153: before a session the pupil chose (`session`), the first card
+         has a pointer first (ui/tour.js `beforeCard`); when it is put away,
+         this runs again and opens the card. */
+      if (session && this.tour && this.tour.beforeCard && this.tour.beforeCard(() => this.withCard(then))) return;
       this.cardOpen = true;
       openWordCard(card, (done) => {
         this.cardOpen = false;
@@ -208,7 +212,7 @@ export function sessionControl() {
         lesson practice, the placement round, duels and live rounds start
         with `startRun` and have no card. Same arguments as `startRun`. */
     startChosen(topic, n, focus = null, opts = {}) {
-      this.withCard(() => this.startRun(topic, n, focus, opts));
+      this.withCard(() => this.startRun(topic, n, focus, opts), { session: true });
     },
 
     /**

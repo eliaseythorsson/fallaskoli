@@ -554,3 +554,23 @@ vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.“) með hn�
 „Ljúka kynningunni“ og „Velja efni →“. Er þetta eðlilegt og hlýlegt fyrir 13–15
 ára? Fer „í flokknum Nafnorð“ (nafnið óbeygt) vel, og „titillinn þinn er
 Byrjandi“?
+
+## Kynningin: ein ábending fyrir hvern eiginleika (#153)
+Úr: feat/153-intro-pointers (verk #153)
+
+Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`mine`, `duel`, `words`,
+`writing`), sem nemandinn les síðar, í fyrsta sinn sem hver eiginleiki á við,
+undir yfirskriftinni „Ábending“ og með hnappnum „Allt í lagi“ (Orðakortið: „Áfram →“, og svo kortið sjálft): *🎯 Villurnar
+mínar* („Forritið hefur fundið villumynstur hjá þér, villu sem kemur aftur og
+aftur. Hér getur þú æft einmitt það sem fer úrskeiðis. Spurningar um það koma
+líka oftar þangað til það lagast.“), *⚔️ Einvígi* („Nú getur þú skorað á
+einhvern í hópnum þínum. Þið fáið jafnmargar spurningar um sama efnið,
+jafnþungar en ekki þær sömu, og það ykkar sem hefur fleiri rétt svör
+vinnur einvígið.“), *Orðakort* („Áður en lotan byrjar kynnist þú nýju orði á
+Orðakorti, skref fyrir skref. Orðin sem þú ert að læra eru svo undir Merki og
+framvinda, í Orðasafni: Orðin mín.“) og *✍️ Ritun vikunnar* („Kennarinn þinn
+hefur kveikt á yfirlestri. Einu sinni í viku skrifar þú þrjár setningar og
+getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar textann
+upp á eigin spýtur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára? Er „Ábending“ rétta
+orðið yfir svona bendil, og fer „villu sem kemur aftur og aftur“ vel sem
+skýring á villumynstri?
