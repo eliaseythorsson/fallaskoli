@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Kynningin bendir á alla flipana (#148)
+- **Einn bendill á hvern flipa, í sömu röð og fliparnir:** Færnikort, Æfa, Lesefni, Merki og framvinda,
+  Skólastofan og Stillingar. Hver bendill er dreginn utan um flipann sjálfan og hlutinn hans er opinn á bak
+  við. Á eftir kemur bendillinn á línu fyrstu Lotu dagsins, eins og áður. Skólastofan kemur aðeins hjá
+  nemanda sem er í hópi (á netþjóni); annars er henni sleppt og hún er ekki talin með í „2 af 6“. Í
+  Stillingum segir bendillinn frá bekknum, hvaða efni er kveikt á og hnappnum „Sýna kynninguna aftur“.
+- Byrjunarspurningarnar og niðurstaða þeirra eru óbreyttar. Sleppa, Escape og Til baka virka eins og áður.
+- Löng merkjanöfn (*Orðflokkagreining: fullt vald*) brotna nú innan reitsins í stað þess að síðan skrunist
+  til hliðar í síma sem liggur á hlið.
+- Nýju textarnir eru í `content/REVIEW-NOTES.md` til yfirlestrar.
+
 ### Vikulegt dulkóðað öryggisafrit utan Fly, í Cloudflare R2 (#158)
 - **Nýtt verkflæði, `Backup`** (`.github/workflows/backup.yml`), keyrir á mánudagsmorgnum og með
   hnappi. Þjónninn tekur afritið sjálfur (`server/backup.mjs taka`) og dulkóðar það þar með

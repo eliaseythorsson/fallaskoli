@@ -661,13 +661,19 @@ test("the welcome declines \"þú\" as BÍN does", () => {
   assert.deepEqual([c[2], c[4], c[6]], ["um", "frá", "til"]);
 });
 
-test("there is a pointer text for each of the four parts, and each names its part", () => {
-  assert.deepEqual(TOUR_STEPS, ["today", "lessons", "map", "line"]);
+test("#148: one pointer per tab, in the order of the tabs, each titled with the tab's name", () => {
+  const body = readFileSync(new URL("../src/body.html", import.meta.url), "utf8");
+  const nav = body.slice(body.indexOf('<nav class="tabs"'), body.indexOf("</nav>"));
+  const tabs = [...nav.matchAll(/data-view="(\w+)">(.*?)<\/button>/g)]
+    .map((m) => ({ view: m[1], name: m[2].replace(/<[^>]+>/g, "") }));
+  assert.equal(tabs.length, 6);
+  assert.deepEqual(TOUR_STEPS, [...tabs.map((t) => t.view), "line"]);
   assert.deepEqual(Object.keys(TEXT.steps), TOUR_STEPS);
-  assert.match(TEXT.steps.today.title, /Lota dagsins/);
-  assert.match(TEXT.steps.lessons.title, /Lesefni/);
-  assert.match(TEXT.steps.map.title, /Færnikort/);
-  assert.match(TEXT.steps.map.body, /fyrsta flipanum, Færnikort/);
+  for (const t of tabs) assert.equal(TEXT.steps[t.view].title, t.name, `the pointer at ${t.view} is not titled as its tab`);
+  assert.match(TEXT.steps.practice.body, /Lotu dagsins/);
+  assert.match(TEXT.steps.settings.body, /bekkinn/);
+  assert.match(TEXT.steps.settings.body, /kveikt á/);
+  assert.match(TEXT.steps.settings.body, /„Sýna kynninguna aftur“/);
   assert.match(TEXT.steps.line.body, /×/);
   for (const s of Object.values(TEXT.steps)) assert.ok(s.body.length < 260, "a pointer's text is too long to read on a phone");
 });

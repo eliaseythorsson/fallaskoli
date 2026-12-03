@@ -5,8 +5,9 @@
 
      * a pupil with nothing answered is met by the welcome, once; the whole
        first run can be completed with real clicks and real typing — the
-       year, the placement round, what it found, the four pointers — and
-       ends with the pupil in their first Lota dagsins;
+       year, the placement round, what it found, a pointer at each tab in
+       the order of the tabs (Skólastofan only on a server, where the pupil
+       has a class) — and ends with the pupil in their first Lota dagsins;
      * the placement round moves up after a right answer and down after a
        wrong one, offers no second try and no "Þrjár í röð", opens no badge
        window, and writes every level with the source "placement";
@@ -77,6 +78,10 @@ const SIDE = { name: "740x360", width: 740, height: 360, isMobile: true, hasTouc
 /* The same fixed seed as tools/browser-test.mjs, for the same reason: the
    same questions on every run, so a failure can be met again. */
 const SEED = Number(process.env.SEED || 20250818);
+
+/* The pointers a pupil without a class meets: every one but Skólastofan's.
+   On a server (section 6) the pupil has a class and meets all of them. */
+const LOCAL_STEPS = TOUR_STEPS.filter((id) => id !== "class");
 
 /** A browser of its own (its own storage): a pupil nobody has seen before —
     or one with the saved state given. */
@@ -166,7 +171,8 @@ async function dialogOK(page, where) {
     };
   });
   ok(d.dlg && d.modal === "true", `${where}: no modal dialog`);
-  ok(d.label.length > 3 && d.desc > 20, `${where}: the dialog has no label or no description`);
+  /* At least three letters: the shortest label is a tab's name, "Æfa". */
+  ok(d.label.length >= 3 && d.desc > 20, `${where}: the dialog has no label or no description`);
   ok(d.inert && d.hidden === "true", `${where}: the page behind the dialog is not inert`);
   ok(d.focusIn, `${where}: the keyboard focus is not inside the dialog`);
 }
@@ -331,19 +337,17 @@ async function playRound(page, vp, pattern) {
   return asked;
 }
 
-/** One pointer: at the right element, on the screen, with its board beside it. */
-async function pointerOK(page, vp, id) {
+/** One pointer: at the right element, on the screen, with its board beside it.
+    `steps`: the pointers this pupil meets, for its "2 af 6". */
+async function pointerOK(page, vp, id, steps = LOCAL_STEPS) {
   const W = `[${vp.name}] pointer "${id}"`;
   await sleep(350);                     // the ring glides to its place
   const m = await page.evaluate((id) => {
     const A = window.FALLASKOLI;
-    const target = {
-      today: () => document.getElementById("todaystart"),
-      lessons: () => document.querySelector('nav.tabs button[data-view="lessons"]'),
-      map: () => document.querySelector("#skillmap .smnode:not(.locked)"),
-      line: () => document.querySelector("#runbar .runline"),
-    }[id]();
-    const view = { today: "practice", lessons: "lessons", map: "map", line: "practice" }[id];
+    /* A tab's pointer is round the tab, with the tab's view open behind it. */
+    const target = id === "line" ? document.querySelector("#runbar .runline")
+      : document.querySelector(`nav.tabs button[data-view="${id}"]`);
+    const view = id === "line" ? "practice" : id;
     const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
     const ring = document.querySelector("#tour .tourring"), tip = document.querySelector("#tour .tourtip");
     const css = target ? getComputedStyle(target) : null;
@@ -351,7 +355,10 @@ async function pointerOK(page, vp, id) {
       has: !!target, T: target && rect(target), R: ring && rect(ring), P: tip && rect(tip),
       shown: !!target && css.visibility !== "hidden" && css.display !== "none" && target.offsetParent !== null,
       viewOpen: !document.getElementById("view-" + view).hidden,
-      mapPane: id !== "map" || !document.getElementById("view-map").hidden,
+      mapPane: id === "line" || target?.getAttribute("aria-selected") === "true",
+      title: document.querySelector("#tour h2")?.textContent || "",
+      tabName: id === "line" ? null : target?.textContent.trim(),
+      scrim: !!document.querySelector(".scrim"),
       vw: document.documentElement.clientWidth, vh: window.innerHeight,
       count: document.querySelector("#tour .toureyebrow b")?.textContent || "",
       run: A.run ? A.run.topic : null,
@@ -369,7 +376,9 @@ async function pointerOK(page, vp, id) {
   const overlap = !(m.P.r <= m.T.l || m.P.l >= m.T.r || m.P.b <= m.T.t || m.P.t >= m.T.b);
   ok(!overlap, `${W}: its board lies over the element it points at`);
   ok(m.arrow !== "none", `${W}: the board has no arrow towards its element`);
-  ok(m.count === `${TOUR_STEPS.indexOf(id) + 1} af ${TOUR_STEPS.length}`, `${W}: says "${m.count}"`);
+  ok(m.count === `${steps.indexOf(id) + 1} af ${steps.length}`, `${W}: says "${m.count}"`);
+  if (m.tabName) ok(m.title === m.tabName, `${W}: is titled "${m.title}", not with its tab's name "${m.tabName}"`);
+  ok(!m.scrim, `${W}: a window (a badge?) opened over it`);
   if (id === "line") ok(m.run === "dagsins", `${W}: no Lota dagsins is running under it`);
   await dialogOK(page, W);
   await noSideways(page, W);
@@ -492,21 +501,33 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
   }
   await click(page, "#tour-go");
 
-  /* -- the four pointers -- */
-  for (const id of TOUR_STEPS) {
+  /* -- a pointer per tab, Skólastofan passed over (no class here) -- */
+  const met = [];
+  for (const id of LOCAL_STEPS) {
     await waitStep(page, id).catch(() => {});
     ok(await page.evaluate((id) => document.getElementById("tour")?.dataset.step === id, id), `${W} pointer "${id}" did not come`);
+    met.push(await page.evaluate(() => document.getElementById("tour")?.dataset.step));
     await pointerOK(page, vp, id);
-    if (id === "lessons") {
+    if (id === "practice") {
       /* Back and forth: "Til baka" goes to the pointer before. */
       await click(page, "#tour-prev");
-      await waitStep(page, "today");
-      await pointerOK(page, vp, "today");
+      await waitStep(page, "map");
+      await pointerOK(page, vp, "map");
       await click(page, "#tour-next");
-      await waitStep(page, "lessons");
+      await waitStep(page, "practice");
+    }
+    if (id === "settings") {
+      /* … and backwards past Skólastofan too. */
+      await click(page, "#tour-prev");
+      await waitStep(page, "progress");
+      await pointerOK(page, vp, "progress");
+      await click(page, "#tour-next");
+      await waitStep(page, "settings");
     }
     if (id !== "line") await click(page, "#tour-next");
   }
+  ok(JSON.stringify(met) === JSON.stringify(LOCAL_STEPS), `${W} the pointers came in this order: ${met}`);
+  ok(!met.includes("class"), `${W} a pupil with no class was shown Skólastofan`);
   if (!year) ok(await page.evaluate(() => (window.FALLASKOLI.S.policy.levels || {})["7"] === false && (window.FALLASKOLI.S.policy.levels || {})["6"] !== false),
     `${W} the year pressed on the result (9. bekkur) was not set`);
 
@@ -547,11 +568,11 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
 
 /* How to reach each screen from the welcome, as a pupil would. */
 const toIntro = async (page) => { await click(page, '#tour .touryear[data-year="9"]'); await waitCard(page, "Finnum réttan"); };
-const toSteps = async (page, n) => {
+const toSteps = async (page, n, steps = LOCAL_STEPS) => {
   await toIntro(page);
   await click(page, "#tour-pass");                    // "Sleppa spurningunum"
-  await waitStep(page, TOUR_STEPS[0]);
-  for (let k = 1; k <= n; k++) { await click(page, "#tour-next"); await waitStep(page, TOUR_STEPS[k]); }
+  await waitStep(page, steps[0]);
+  for (let k = 1; k <= n; k++) { await click(page, "#tour-next"); await waitStep(page, steps[k]); }
 };
 const toResult = async (page) => {
   await toIntro(page);
@@ -575,9 +596,9 @@ const SKIPS = [
   { at: "the welcome (Escape)", go: async () => {}, how: "esc", vp: DESK },
   { at: "the introduction", go: toIntro, how: "click" },
   { at: "the result", go: toResult, how: "click", result: true },
-  ...TOUR_STEPS.map((id, k) => ({ at: `pointer "${id}"`, go: (page) => toSteps(page, k), how: id === "line" ? "later" : "click", step: id })),
-  { at: 'pointer "map" (Escape)', go: (page) => toSteps(page, 2), how: "esc", vp: DESK },
-  { at: 'pointer "line" (Escape)', go: (page) => toSteps(page, 3), how: "esc", step: "line" },
+  ...LOCAL_STEPS.map((id, k) => ({ at: `pointer "${id}"`, go: (page) => toSteps(page, k), how: id === "line" ? "later" : "click", step: id })),
+  { at: 'pointer "progress" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("progress")), how: "esc", vp: DESK },
+  { at: 'pointer "line" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("line")), how: "esc", step: "line" },
 ];
 
 for (const s of SKIPS) {
@@ -652,7 +673,7 @@ for (const vp of [SMALL, SIDE]) {
     await sleep(350);
     await noSideways(page, `${W} introduction`);
     await click(page, "#tour-pass");
-    for (const id of TOUR_STEPS) {
+    for (const id of LOCAL_STEPS) {
       await waitStep(page, id);
       await pointerOK(page, vp, id);
       if (id !== "line") await click(page, "#tour-next");
@@ -711,8 +732,8 @@ for (const vp of [SMALL, SIDE]) {
   await shot(page, vp, "9-replay");
   ok(await page.$("#tour .touryear") === null, `${W}: a replay asks for the year again`);
   await click(page, "#tour-go");
-  await waitStep(page, "today");
-  await pointerOK(page, vp, "today");
+  await waitStep(page, "map");
+  await pointerOK(page, vp, "map");
   await page.keyboard.press("Escape");
   await sleep(200);
   ok(await tourGone(page), `${W}: Escape does not close a replay`);
@@ -800,6 +821,8 @@ for (const vp of [SMALL, SIDE]) {
     });
   };
   await mkUser("nyr", "learner");
+  await mkUser("nyr2", "learner");
+  await mkUser("nyr3", "learner");
   await mkUser("kennari", "teacher");
   await new Promise((r) => app.server.listen(0, r));
   const BASE = "http://127.0.0.1:" + app.server.address().port;
@@ -836,15 +859,36 @@ for (const vp of [SMALL, SIDE]) {
       const c = getComputedStyle(e); return { bg: c.backgroundColor, border: c.borderTopWidth };
     });
     ok(look.bg !== "rgba(0, 0, 0, 0)" && look.border === "7px", `[server] the welcome is not styled: ${JSON.stringify(look)}`);
-    /* Year 9, no questions, through the pointers to the end. */
-    await toSteps(A.page, 3);
-    await pointerOK(A.page, PHONE, "line");
+    /* Year 9, no questions, through the pointers to the end: here the pupil
+       has a class, so Skólastofan has its pointer, between Merki og
+       framvinda and Stillingar. */
+    await toSteps(A.page, 0, TOUR_STEPS);
+    for (const id of TOUR_STEPS) {
+      if (id !== TOUR_STEPS[0]) { await click(A.page, "#tour-next"); await waitStep(A.page, id); }
+      await pointerOK(A.page, PHONE, id, TOUR_STEPS);
+    }
     await click(A.page, "#tour-later");
     await sleep(200);
     ok(await tourGone(A.page), "[server] the first run did not end");
     await A.page.evaluate(() => window.FALLASKOLI.save(true));
     await sleep(300);
     await A.ctx.close();
+
+    /* Skipping at Skólastofan's pointer, with the button and with Escape. */
+    for (const [who, how] of [["nyr2", "click"], ["nyr3", "esc"]]) {
+      const W = `[server] skipping at pointer "class" (${how === "esc" ? "Escape" : "Sleppa kynningunni"})`;
+      const C = await device(who, PHONE);
+      await C.page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+      await sleep(300);
+      await toSteps(C.page, TOUR_STEPS.indexOf("class"), TOUR_STEPS);
+      await pointerOK(C.page, PHONE, "class", TOUR_STEPS);
+      if (how === "esc") await C.page.keyboard.press("Escape");
+      else await click(C.page, "#tour [data-skip]");
+      await sleep(250);
+      ok(await tourGone(C.page), `${W}: the first run is still on the screen`);
+      ok((await tourRec(C.page))?.st === "skipped", `${W}: the record says ${JSON.stringify(await tourRec(C.page))}`);
+      await C.ctx.close();
+    }
 
     /* Another device, the same account. */
     const B = await device("nyr");
