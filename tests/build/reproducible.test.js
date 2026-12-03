@@ -72,14 +72,16 @@ test("the build container pins the platform, Python, Node and installs only the 
 test("every source file has a checksum that matches it, and scripts/build.sh checks it", () => {
   const files = fs.readdirSync(path.join(ROOT, "sources")).filter((f) => !f.endsWith(".sha256") && !f.startsWith("."));
   assert.ok(files.includes("islensk_nutimamalsordabok_2026-02.xml") && files.includes("freq_raw.txt"));
-  const build = read("scripts/build.sh");
+  /* The names build.sh checks: the words of its SUMS="…" lines. */
+  const checked = [...read("scripts/build.sh").matchAll(/^\s*SUMS="([^"]*)"/gm)]
+    .flatMap((m) => m[1].split(/\s+/)).filter((w) => w.endsWith(".sha256"));
   for (const f of files) {
     const sum = f.replace(/\.[^.]+$/, "") + ".sha256";
     assert.ok(fs.existsSync(path.join(ROOT, "sources", sum)), `sources/${f} has no sources/${sum}`);
     const line = read("sources/" + sum).trim();
     const hash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, "sources", f))).digest("hex");
     assert.equal(line, `${hash}  ${f}`, `sources/${sum} does not match sources/${f}`);
-    assert.ok(build.includes(sum), `scripts/build.sh does not check sources/${sum}`);
+    assert.ok(checked.includes(sum), `scripts/build.sh does not check sources/${sum} (its SUMS= lines)`);
   }
 });
 

@@ -566,7 +566,7 @@ export function renderHtml({ items }, notes, when = new Date()) {
      same five characters, so an attribute (data-head="…") is safe too. */
   var ESC = ${JSON.stringify(PAGE_ESC)};
   var ESC_RE = new RegExp("[" + Object.keys(ESC).join("") + "]", "g");
-  function esc(s) { return String(s == null ? "" : s).replace(ESC_RE, function (c) { return ESC[c]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(ESC_RE, function (c) { return ESC[c]; }); }  // in the page
   /* *italic* and **bold**, as the app shows them; a lone star (*læknirar,
      a form that does not exist) stays a star. It reads escaped text, so a
      straight quote beside the stars is &quot; here. */

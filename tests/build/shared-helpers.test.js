@@ -87,20 +87,19 @@ test("comments name the Python modules by their path under pipeline/", () => {
    import esc and pct from src/js/core/html.js and sleep from tools/lib.mjs.
    The exceptions run in the browser, where neither module is: the script
    inside the review page, which gets its table from core esc
-   (tests/tools/review-page.test.js), and a wait inside a page.evaluate. */
+   (tests/tools/review-page.test.js), and a wait inside a page.evaluate;
+   each is marked "// in the page". */
 test("tools/ define no esc, sleep or pct of their own", () => {
   const found = [];
   for (const f of sources().filter((p) => p.startsWith("tools/") && p !== "tools/lib.mjs")) {
     read(f).split("\n").forEach((line, k) => {
-      /* A wait inside a function puppeteer runs in the page cannot import
-         sleep; it says so on its line. */
-      const inPage = /\/\/ in the page\b/.test(line);
-      if (/^\s*(?:const|let|var|function)\s+(?:esc|sleep|pct)\b/.test(line) ||
-          (!inPage && /new Promise\(\(?r\)? => setTimeout\(r,/.test(line)))
+      /* Code that runs in the browser cannot import either module; it says
+         so on its line with "// in the page". */
+      if (/\/\/ in the page\b/.test(line)) return;
+      if (/\b(?:const|let|var|function\*?)\s+(?:esc|sleep|pct)\b/.test(line) ||
+          /new Promise\(\(?(\w+)\)? => setTimeout\(\1,/.test(line))
         found.push(`${f}:${k + 1}: ${line.trim()}`);
     });
   }
-  const pageScript = found.filter((x) => x.startsWith("tools/review.mjs:") && /function esc\(s\) \{ return String\(s == null \? "" : s\)\.replace\(ESC_RE/.test(x));
-  assert.equal(pageScript.length, 1, "the review page's own esc");
-  assert.deepEqual(found.filter((x) => !pageScript.includes(x)), []);
+  assert.deepEqual(found, []);
 });
