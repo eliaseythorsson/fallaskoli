@@ -72,7 +72,16 @@ export async function writeAtomic(file, text, tmpDir, io = fs) {
     } finally {
       await fh.close();
     }
-    await io.rename(tmp, file);
+    try {
+      await io.rename(tmp, file);
+    } catch (e) {
+      /* The folders were there a moment ago (`writeJSON` makes them): a
+         missing one now means the data folder was removed or replaced
+         under the running server, as a test's cleanup can do (#215). Said
+         so in the log, rather than as a bare ENOENT. */
+      if (e?.code !== "ENOENT") throw e;
+      throw new DataFolderChanged(e);
+    }
   } catch (e) {
     /* A full disk, say: no half-written temporary file left behind. */
     await io.rm(tmp, { force: true }).catch(() => {});
@@ -88,6 +97,17 @@ export async function writeAtomic(file, text, tmpDir, io = fs) {
     await dh?.close();
   }
 }
+
+/** A rename that found a file or folder of the data folder gone (#215).
+    The name is the class's, so the logged stack starts with it. */
+export class DataFolderChanged extends Error {
+  /** @param {Error & { code?: string }} cause  the ENOENT */
+  constructor(cause) {
+    super(`${cause.message} (a file or folder of the data folder was removed while the server was running)`, { cause });
+    this.code = "ENOENT";
+  }
+}
+DataFolderChanged.prototype.name = "DataFolderChanged";
 
 /** @template T @param {T} x @returns {T} */
 const clone = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
@@ -281,6 +301,9 @@ export function createStore(root) {
       await fs.mkdir(dir.states, { recursive: true });
       await fs.mkdir(dir.tmp, { recursive: true });
     },
+
+    /** Resolves once every write queued so far has finished (`app.settle`). */
+    settle: () => serial(() => {}),
 
     /** Forget everything held in memory — after a restore, and in tests. */
     forget() { states = null; resets = null; loading = null; },

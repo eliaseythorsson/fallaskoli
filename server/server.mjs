@@ -210,6 +210,10 @@ export function createApp({
   const fail = (status, message) => Object.assign(new Error(message), { status, expose: true });
 
   const readBody = (req, limit = 256 * 1024) => new Promise((res, rej) => {
+    /* The connection dropped before the body was asked for (an outage while
+       the handler looked up the user): its events have passed, and waiting
+       for them would keep the request in hand for ever (#215). */
+    if (req.destroyed && !req.readableEnded) return rej(fail(400, "Tengingin rofnaði."));
     let n = 0; const chunks = [];
     req.on("data", (c) => {
       n += c.length;
@@ -225,7 +229,11 @@ export function createApp({
       try { res(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
       catch { rej(fail(400, "Ógilt JSON.")); }
     });
-    req.on("error", rej);
+    /* The connection dropped in the middle of the body: nobody is left to
+       read an answer, and it is not the server's fault — a quiet 400, not a
+       logged 500 counted on /admin/health (#215). */
+    req.on("error", (e) => rej(req.destroyed || /** @type {any} */ (e)?.code === "ECONNRESET"
+      ? fail(400, "Tengingin rofnaði.") : e));
   });
 
   /** The trail of who did what. `by` is a user id or "kerfi" (the server
@@ -2357,11 +2365,16 @@ export function createApp({
 
   /* Every answer carries a request id; a 5xx is counted (on /admin/health). */
   let serverErrors = 0;
+  /* Requests still being handled. A handler goes on after its connection is
+     dropped, and `server.close` waits only for the connections: `settle`
+     waits for the handlers too (#215). */
+  /** @type {Map<Promise<unknown>, http.IncomingMessage>} */
+  const inFlight = new Map();
   const server = http.createServer((req, res) => {
     const id = requestId();
     res.setHeader("X-Request-Id", id);
     res.on("finish", () => { if (res.statusCode >= 500) serverErrors++; });
-    handler(req, res).catch((e) => {
+    const done = handler(req, res).catch((e) => {
       /* What the user can act on goes to the user; everything else goes to the
          log, because it can contain paths and internal detail. */
       if (e && e.expose && !res.headersSent) {
@@ -2381,7 +2394,32 @@ export function createApp({
       if (!res.headersSent) json(res, 500, { error: "Eitthvað fór úrskeiðis á þjóninum." });
       else res.end();
     });
+    inFlight.set(done, req);
+    done.finally(() => inFlight.delete(done));
   });
+  /** After `server.close`: resolves once every request still being handled,
+      and every write queued, has finished — so a data folder can then be
+      removed or copied. Waits at most `within` ms for the requests; returns
+      those still in hand then, by route pattern, and "store queue" if a
+      queued write had not finished; [] when all finished.
+      @param {{ within?: number }} [opts] @returns {Promise<string[]>} */
+  const settle = async ({ within = 10000 } = {}) => {
+    const until = Date.now() + within;
+    while (inFlight.size && Date.now() < until) {
+      /** @type {NodeJS.Timeout|undefined} */
+      let t;
+      await Promise.race([Promise.allSettled([...inFlight.keys()]),
+        new Promise((r) => { t = setTimeout(r, until - Date.now()); })]);
+      clearTimeout(t);
+    }
+    const left = [...inFlight.values()].map((r) => `${r.method} ${/** @type {any} */ (r).route || "?"}`);
+    /** @type {NodeJS.Timeout|undefined} */
+    let t;
+    const queued = await Promise.race([store.settle().then(() => true),
+      new Promise((r) => { t = setTimeout(() => r(false), Math.max(0, until - Date.now())); })]);
+    clearTimeout(t);
+    return queued ? left : [...left, "store queue"];
+  };
   /* Slow requests are cut off rather than held open for ever. */
   server.requestTimeout = 60000;
   server.headersTimeout = 20000;
@@ -2395,7 +2433,7 @@ export function createApp({
   server.on("close", () => writing.checker.stop());
   /** Starts compressing the program now, so the first visitor does not wait for it. */
   const warm = () => loadApp();
-  return { server, store, handler, lex, google, privacy, sweep, calibration, live, writing, warm };
+  return { server, store, handler, settle, lex, google, privacy, sweep, calibration, live, writing, warm };
 }
 
 /* ---------- start-up when this file is run directly ---------- */
