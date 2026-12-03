@@ -572,7 +572,7 @@ b.legendary,#crest.legendary,.legendary{color:#D9A21B}
 .smnode.locked{cursor:pointer}
 .smnode.locked .smtext b{font-weight:500;color:var(--chalk-dim)}
 /* Switched off in the pupil's material: still readable (5:1 on the board,
-   tests/skillmap.test.js), plainly quieter. */
+   tests/core/skillmap.test.js), plainly quieter. */
 .smnode.off .smtext b{font-weight:500;color:var(--chalk-dim)}
 .smnode.off .smtext small{color:var(--chalk-dim)}
 .smnode.off .smring{opacity:.75}
@@ -1024,7 +1024,7 @@ table.board td.mono{white-space:nowrap}
   background:linear-gradient(#8B6B43 0,#8B6B43 5px,#30363B 5px)}
 
 .blackboard textarea{color:var(--ink)}
-/* Item 51, measured (tests/contrast.test.js): chalk-dim on the board is 6.1:1
+/* Item 51, measured (tests/ui/contrast-and-settings.test.js): chalk-dim on the board is 6.1:1
    (5.2:1 on the lightest smear), so the gloss and every other grey line is
    fine. Two things on the board fell below 4.5:1 and are raised: `.faint`
    (opacity .7 gave 3.8:1) and the placeholder (alpha .45 gave 3.5:1). */
@@ -1806,7 +1806,7 @@ body.liveon{overflow:hidden}
    a colour, a kind of line and its name written under it — so that none is
    told from another by colour alone. The colours are declared twice: for
    paper (and the verdict, a note on paper) and as chalk for the board; each
-   is at least 4.5:1 against its ground (tests/structure.test.js). */
+   is at least 4.5:1 against its ground (tests/tasks/sentence-structure.test.js). */
 :root,.blackboard .verdict{
   --sc-frumlag:#1F5FBF; --sc-umsogn:#B3321B; --sc-andlag:#0B7A55; --sc-obeint:#8A3FA0;
   --sc-sagnfylling:#8A5A00; --sc-fl:#00708A; --sc-st:#55657A;

@@ -6,7 +6,7 @@
  *     node tools/curriculum-doc.mjs --check  exit 1 if they are out of date
  *
  * The prose around the tables is written by hand and is never touched.
- * tests/curriculum-map.test.js runs the same check on every test run. */
+ * tests/core/curriculum-map.test.js runs the same check on every test run. */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -107,7 +107,7 @@ const clampShare = (x) => FLOOR + (1 - FLOOR) * Math.max(0, Math.min(CEIL, x));
 /**
  * Guessed share of users who end up with this badge.
  * Returns `null` if the badge has neither a family nor a standalone guess —
- * that is a bug `tests/rarity.test.js` fails on, not a state meant to survive.
+ * that is a bug `tests/core/rarity.test.js` fails on, not a state meant to survive.
  */
 export function estimateShare(b) {
   if (!b) return null;
@@ -125,7 +125,7 @@ export function estimateShare(b) {
  * Inside a family the ordering (5 < 10 < 25 …) is guaranteed by the formula.
  * Between families it cannot be — "25 correct in nouns" and "10 in a row in
  * nouns" measure different things — so the orderings that matter are written
- * out here and checked by `tests/rarity.test.js`, never at run time. Each rule
+ * out here and checked by `tests/core/rarity.test.js`, never at run time. Each rule
  * reads "the left badge must be commoner than the right"; `<skill>` expands
  * once per skill. */
 export const CONSISTENCY = [

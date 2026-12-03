@@ -1,7 +1,7 @@
 /* The self-check, the second opinion and the review queue: the pure part
  * (issue #22, docs/DLD-PLAN.md §2 steps 3 and 5). tools/lino-frames/check.mjs
  * and accept.mjs do the reading, the writing and the calls; everything here
- * is a function of its arguments, so tests/lino-selfcheck.test.js can hold it
+ * is a function of its arguments, so tests/tools/lino-selfcheck.test.js can hold it
  * without a network, without Greynir and without a model.
  *
  * Still outside the build. What the build reads is

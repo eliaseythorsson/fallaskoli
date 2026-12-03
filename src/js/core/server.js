@@ -575,7 +575,7 @@ export function asksFor(copies) {
 }
 
 /* What each slice of the state (core/slices.js) does when a copy has no base
-   to count from. Every slice is in exactly one list (tests/deploy.test.js
+   to count from. Every slice is in exactly one list (tests/server/deploy.test.js
    fails on one that is in neither):
    COUNTED — counters, pots, tallies and records of what was done, which only
      grow by answering: each number the larger of the two, so that neither

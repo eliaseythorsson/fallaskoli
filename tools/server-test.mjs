@@ -1,6 +1,6 @@
 /* The server AND the program together, in real Chrome.
  *
- * The unit tests (tests/server.test.js) prove the endpoints answer correctly.
+ * The unit tests (tests/server/http.test.js) prove the endpoints answer correctly.
  * They do not prove that the child gets in. This does: a real server on a real
  * port, a real browser fetching the file from it, text typed into inputs and
  * buttons clicked.
@@ -59,7 +59,7 @@ async function mkUser(username, role, status = "active") {
   await app.store.updateUsers((users) => {
     /* On the board and consented: what these checks look at is the board and
        the admin page with people on them. The defaults (invitation, consent,
-       nobody shown) are driven further down, and in tests/accounts.test.js. */
+       nobody shown) are driven further down, and in tests/server/accounts.test.js. */
     user = { id: newId(), username, name: username, role, status, salt, hash,
       group: "default", share: { board: true, minutes: true },
       consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } };
@@ -473,7 +473,7 @@ async function closeWindows(page) {
  * verify that this procedure, the transition from our guessed levels of rarity
  * to true levels of rarity, actually works?"*
  *
- * tests/server.test.js proves the endpoint crosses the threshold. This proves
+ * tests/server/http.test.js proves the endpoint crosses the threshold. This proves
  * the CHILD sees it cross: the chip stops being dashed and stops saying "~".
  * And it checks the thing that turned out to matter more — that crossing the
  * threshold does not turn the whole cabinet legendary.                     */
@@ -838,7 +838,7 @@ async function closeWindows(page) {
     "the table does not hold exactly the group's pupils: " + table.rows.join(", "));
   ok(table.active === 1, `${table.active} cells marked "algengt núna", not 1`);
   const csv = await T.page.evaluate((href) => fetch(href).then((r) => r.text()), table.csv);
-  /* (fetch drops the byte-order mark; tests/teacher.test.js checks it) */
+  /* (fetch drops the byte-order mark; tests/server/teacher.test.js checks it) */
   ok(/^\uFEFF?Nemandi;Þolfall og þágufall ruglast/.test(csv) && /\r\nonnur;50;/.test(csv),
     "the CSV download is not the table: " + csv.slice(0, 120));
 

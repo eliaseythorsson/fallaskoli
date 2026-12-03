@@ -14,7 +14,7 @@
 
    Unlike sim.mjs this file does not replace the clock and draws every random
    number from one seed, so `simulatePlacement` is also what
-   tests/placement.test.js holds the round to.                                 */
+   tests/core/placement.test.js holds the round to.                                 */
 
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";

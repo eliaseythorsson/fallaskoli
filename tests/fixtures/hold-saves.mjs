@@ -1,4 +1,4 @@
-/* Loaded with `node --import` into a real server by tests/shutdown.test.js
+/* Loaded with `node --import` into a real server by tests/server/shutdown.test.js
    (#220): holds every write of a pupil's progress file at its rename — the
    last step of server/store.mjs `writeAtomic` — so that a save is still in
    hand when the test sends the signal.

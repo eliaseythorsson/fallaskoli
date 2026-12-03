@@ -22,7 +22,7 @@
 
    What else a skill needs — a lesson page, curriculum nodes, error patterns,
    skill-map nodes, a builders file — is listed by
-   tests/skills-checklist.test.js, which names the file to fill in. */
+   tests/build/skills-checklist.test.js, which names the file to fill in. */
 
 import { presetContent } from "./curriculum.js";
 

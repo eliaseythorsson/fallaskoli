@@ -9,7 +9,7 @@
 #
 # The container (Dockerfile, target `greynir`) installs the same versions by
 # hash from requirements/writing.lock.txt, next to
-# requirements/build.lock.txt; tests/writing.test.js holds the two files together.
+# requirements/build.lock.txt; tests/server/writing.test.js holds the two files together.
 reynir-correct==4.2.0
 icegrams==2.3.0
 icegrams-data==2026.11.0

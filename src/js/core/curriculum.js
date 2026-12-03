@@ -28,7 +28,7 @@
  *
  * Node ids are STABLE. Saved progress will be keyed by them (item 83), so an
  * id is never renamed or reused; a node that is no longer wanted is removed
- * and its id retired. tests/curriculum-map.test.js pins the list.
+ * and its id retired. tests/core/curriculum-map.test.js pins the list.
  *
  * Pure data and pure functions. This file imports nothing, so that
  * skills.js, policy.js and the server can all read it without a cycle; the

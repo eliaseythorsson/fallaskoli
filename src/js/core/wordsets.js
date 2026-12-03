@@ -3,7 +3,7 @@
    A badge here is not about how MANY words have been found but WHICH: a whole
    family, the four seasons, every word of a saying, a pair of opposites, two
    words that are the same letters in another order. Every word named here is
-   checked against the vocabulary by `tests/wordbank.test.js`, so no set can
+   checked against the vocabulary by `tests/core/word-health.test.js`, so no set can
    ask for a word the program never shows.
 
    A member is "lemma|class" when the class matters (*vor* the season, not

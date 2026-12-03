@@ -32,7 +32,7 @@ import { num, obj, keys, add, pot, counters, thisDevice, n, isObj, pairs } from 
      level 20 after ~530 sessions           (2.5 years: grades 8-10 and beyond)
 
    Earlier curves: 250*(L-1)^2.5 until v6.1, then 150*(L-1)^2.2. Every
-   threshold is LOWER than the one it replaced (tests/progress.test.js pins
+   threshold is LOWER than the one it replaced (tests/core/progress.test.js pins
    both), so no stored progress can lose a level by the change: a child's level
    can only rise when they open the new version. Skill levels are gentler, so
    a strength can be seen early.            */

@@ -1,5 +1,5 @@
 # GreynirCorrect over Fallaskóli's own text (#134).
-# Written by tools/greynir-corpus.mjs; do not edit. tests/greynir-corpus.test.js holds it.
+# Written by tools/greynir-corpus.mjs; do not edit. tests/tools/greynir-corpus.test.js holds it.
 # reynir-correct 4.2.0, reynir 3.8.0, islenska 1.3.2, tokenizer 3.6.4, icegrams 2.3.0
 
 ## Summary

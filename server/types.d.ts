@@ -6,7 +6,7 @@
  *
  * tsc only: a module names these in JSDoc,
  *   /** @typedef {import("./types").Account} Account *\/
- * and nothing imports the file at run time (tests/typecheck.test.js). */
+ * and nothing imports the file at run time (tests/build/typecheck.test.js). */
 
 import type { State } from "../src/js/types";
 

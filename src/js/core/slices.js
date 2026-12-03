@@ -25,7 +25,7 @@
  *     the saved file. `blankState` is assembled from it and throws if it
  *     makes a key the list does not have; `migrate`, `mergeStates` and
  *     `cleanState` walk it.
- *   - tests/slices.test.js, the safety net. It fills EVERY slice with
+ *   - tests/core/slices.test.js, the safety net. It fills EVERY slice with
  *     realistic data (tests/fixtures/full-progress.js), sends the progress
  *     through migrate, merge (both directions, and with a base) and
  *     cleanState, and fails, naming the slice and the file to fix, if any
@@ -80,7 +80,7 @@
  * leaderboard, the roster, the badge statistics or any log (ADR 0003,
  * docs/PRIVACY.md §1g). The server routes that hand progress to anybody but
  * its pupil pass it through `withoutOwnText`; a write by anybody but the
- * pupil keeps the stored text with `keepOwnText`. tests/owntext.test.js
+ * pupil keeps the stored text with `keepOwnText`. tests/server/own-text-privacy.test.js
  * checks every route that reads other pupils' progress with a fixture slice.
  *
  * ---- where the slices live -------------------------------------------------
@@ -158,7 +158,7 @@ export const versionSlice = {
 
 /**
  * Every key of the saved state, in the order of the saved file. Exported as
- * a plain array so that a test can add a fixture slice (tests/owntext.test.js);
+ * a plain array so that a test can add a fixture slice (tests/server/own-text-privacy.test.js);
  * nothing in the program changes it.
  * @type {Slice[]}
  */

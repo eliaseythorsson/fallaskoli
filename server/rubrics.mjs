@@ -1,6 +1,6 @@
 /* Every rubric the server reads with (issue #130): one list, for the server
  * (server.mjs, with the Claude plug when ANTHROPIC_API_KEY is set) and for
- * the test that holds it to the catalogue (tests/grading-rubrics.test.js):
+ * the test that holds it to the catalogue (tests/server/grading-rubrics.test.js):
  * every server-graded type of core/catalogue.js must have a rubric here for
  * its reader (`readsAs`). A new server-graded type is its catalogue entry,
  * its builder, and one line here. */

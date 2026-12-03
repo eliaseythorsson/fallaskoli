@@ -83,7 +83,7 @@ pipeline/       the Python half of the build: BÍN, Greynir, the parse guard
 content/        hand-written sentences, exercises and texts (plain TSV/TXT)
 sources/        inputs the build cannot make: frequency list, LÍNO-2, ÍNO
 data/           generated data, committed and fingerprinted (manifest.json)
-tests/          node --test suite
+tests/          node --test suite, one folder per area (core, tasks, content, server, …)
 tools/          build, review page, simulations, audits, authoring passes
 scripts/        build.sh, build-in-container.sh, test-together.sh
 docker/         the pinned build container

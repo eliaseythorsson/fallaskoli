@@ -40,7 +40,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
   const S = ST.blankState();
   if (allSkills) SKILL_IDS.forEach((id) => { S.enabled[id] = true; });
   /* `setup(S)`: the pupil's own choices before the first day, e.g. question
-     types switched off (tests/wordknowledge-readers.test.js). */
+     types switched off (tests/core/wordknowledge-readers.test.js). */
   if (setup) setup(S);
   const app = { lex, S, sess: null, policy: null };
   const log = []; const dayXp = []; const lvlByDay = [];
@@ -56,7 +56,7 @@ export function simulate({ ability = 0.75, learn = 0.004, days = 30, perDay = 2,
       // as app.startRun: six words in learning (#12), preferred in ordinary practice (#13)
       WK.fillLearning(S, lex, { level: WK.learningLevel(S), today: ST.todayKey() });
       // as app.startRun: the record, opening with up to three due reviews (core/review.js)
-      // `review: false`: no review queue at all, for a before/after comparison (tests/sim.test.js)
+      // `review: false`: no review queue at all, for a before/after comparison (tests/core/simulation.test.js)
       let run = RUN.newRun(S, topic, size, null, review ? {} : { review: false }, null,
         (x) => planOpening(S, ST.todayKey(), x.n, RUN.reviewPolicy(S, x), x.focus), Date.now());
       for (let i = 0; i < size; i++) {

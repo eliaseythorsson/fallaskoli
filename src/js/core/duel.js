@@ -289,7 +289,7 @@ export function signature(tasks) {
  * were built; that worked only because nothing else ran in between, and would
  * have broken without a sound the day a builder became asynchronous or a
  * library drew a number of its own. Now nothing global is touched, and no
- * builder can reach Math.random (tests/purity.test.js).
+ * builder can reach Math.random (tests/tasks/purity.test.js).
  *
  * The builders are pure (tasks/view.js), so the private state a duel is built
  * against moves on only through the effects of each question as it is taken —
@@ -410,7 +410,7 @@ export const shapeKey = (t) => { const s = shapeOf(t); return `${s.type}~${s.lvl
  * (`cellFamily`), and each player's own cell is drawn by their own generator
  * — as likely to be the other's as chance makes it, and no likelier.
  *
- * tests/duel.test.js measures every type — how often two different questions
+ * tests/core/duel.test.js measures every type — how often two different questions
  * with the same cell have the same right answer, against two questions of
  * the type at large — and fails, naming the type, when this list and the
  * builders disagree. A new type of this kind goes here.

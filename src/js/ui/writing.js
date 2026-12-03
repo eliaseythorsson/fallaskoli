@@ -34,7 +34,7 @@ const thisWeek = () => weekKey(new Date());
 /* How many so far, while fewer than WRITING.sentences (3). */
 const SO_FAR = ["Engin setning er komin enn.", "Ein setning er komin.", "Tvær setningar eru komnar."];
 
-/* ---------- pure pieces (tests/writing.test.js) ---------------------------------- */
+/* ---------- pure pieces (tests/server/writing.test.js) ---------------------------------- */
 
 /** The line on the offer where there is no server at all (opened from a
     file, or from a plain web host): nothing can read the text over there,

@@ -13,7 +13,7 @@ export const HELPER_NOUNS = { kk: "maður", kvk: "kona", hk: "barn" };
    beside every pronoun that takes a noun (*þessi hundur, enginn bíll, allar
    bækur, hinn strákurinn*) as naturally as *maður* does. The possessives
    keep *maður / kona / barn* (`helperChoices`). Every one must be in the
-   lexicon with all sixteen forms (tests/pools23.test.js). */
+   lexicon with all sixteen forms (tests/tasks/pools-adjectives-pronouns-numerals.test.js). */
 export const MORE_HELPER_NOUNS = {
   kk: ["maður", "strákur", "vinur", "hundur", "köttur", "hestur", "fugl", "bíll", "bolti", "stóll",
     "sími", "dagur"],

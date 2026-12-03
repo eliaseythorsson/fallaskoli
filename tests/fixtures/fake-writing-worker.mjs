@@ -1,4 +1,4 @@
-/* A stand-in for server/greynir_worker.py in tests (tests/writing.test.js):
+/* A stand-in for server/greynir_worker.py in tests (tests/server/writing.test.js):
    the same line protocol, no Python, one text at a time as the real worker
    reads them. Remarks on the word "skólan"; a text containing "SOFÐU" is
    never answered and holds the worker for 10 s, as a runaway parse does (the

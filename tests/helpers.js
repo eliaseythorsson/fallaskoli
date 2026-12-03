@@ -6,7 +6,7 @@
    effects of the task to the test's own little context
    ({ lex, S, sess, policy?, run?, mix?, huntPrefer? }).
 
-   Tests of purity itself (tests/purity.test.js) call the builders directly. */
+   Tests of purity itself (tests/tasks/purity.test.js) call the builders directly. */
 
 import { beforeEach } from "node:test";
 import { seeded } from "../src/js/core/duel.js";
@@ -101,8 +101,8 @@ export const drill = (ctx, entry, turn, random = rng) => show(ctx, drillTask, ra
  *
  * The response that is RIGHT for any task, in the shape core/answer.js
  * `judge` reads — what a pupil who knew everything would give. The duel
- * tests answer whole duels with it, in Node (tests/duel.test.js) and through
- * a real browser (tools/server-test.mjs). tests/answer.test.js keeps its own
+ * tests answer whole duels with it, in Node (tests/core/duel.test.js) and through
+ * a real browser (tools/server-test.mjs). tests/core/answer.test.js keeps its own
  * copy beside the wrong responses it is paired with; if a response changes
  * shape, both say so.
  */

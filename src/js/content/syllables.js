@@ -19,7 +19,7 @@
  *
  * Orðin eru í röð LÍNO-2-listans (algengustu fyrst). Listinn nær yfir fyrstu
  * 330 orðin sem nemandi getur fengið; bæta má við hann hvenær sem er.
- * tests/syllables.test.js les hverja línu.
+ * tests/core/syllables.test.js les hverja línu.
  */
 export const SYLLABLE_LIST = `
 einnig hluti á+hrif breyting mikil+vægur ein+stak+lingur starf síðan auka með+ferð

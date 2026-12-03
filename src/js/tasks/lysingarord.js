@@ -246,7 +246,7 @@ export function taskReverse(lex, view, rng) {
        for a pupil at 1, tools/sim 6.13) only after a frame has been tried and
        no other word has one near the band. A noun or a verb keeps any bank
        sentence, as before: the other way for it is a bare form, and context
-       matters more there (tests/frames.test.js). */
+       matters more there (tests/content/frames.test.js). */
     const maxLvl = bandFor(view, p.skill);
     const occAll = inBank.filter((r) => r.t.m === m && !used.has(frameKey(r.s)));
     const occ = p.cls === "lo" ? occAll.filter((r) => r.s.lvl <= maxLvl + 1) : occAll;

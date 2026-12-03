@@ -64,7 +64,7 @@
  * whose whole file reaches it.
  *
  * A heavy year — 150 questions a day for 180 days, 27 000 answers — measured
- * with tests/progress-size.test.js (tools/sim, the real answer path): the
+ * with tests/core/progress-size.test.js (tools/sim, the real answer path): the
  * whole progress file is 943 KB, 45% of the limit, of which word knowledge
  * is 670 KB; it grows about 5 KB a day. Such a pupil reaches the limit in
  * roughly two years, a typical pupil in many more. The test fails when a
@@ -124,7 +124,7 @@
  *     a new question type is recorded without remembering to.
  *
  *  9. THE SLICE (core/slices.js, issue #49): `wordKnowledgeSlice` below —
- *     blank, migrate, merge, clean, `ownText: false`. tests/slices.test.js
+ *     blank, migrate, merge, clean, `ownText: false`. tests/core/slices.test.js
  *     holds it with the rest.
  *
  * 10. PRIVACY: no text the pupil typed. The history goes out with the
@@ -178,7 +178,7 @@ export const ENTRIES_MAX = Infinity;
 
 /** Saved progress older than this STATE_VERSION starts word knowledge empty
     (decision 6). core/slices.js
-    STATE_VERSION is at least this; tests/wordknowledge.test.js holds it. */
+    STATE_VERSION is at least this; tests/core/wordknowledge.test.js holds it. */
 export const RESET_BEFORE = 12;
 
 /** The most words the server keeps. */

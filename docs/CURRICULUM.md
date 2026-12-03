@@ -615,5 +615,5 @@ and which words were missed; `docs/PRIVACY.md` §1a says why.
 - When a question type is added for a backlog node, put its id in the node's
   `types`, set `cover`, and remove `item`. The tests then insist that the type
   and the page exist, and the node unlocks on the skill map.
-- `tests/curriculum-map.test.js` checks that every question type and every
+- `tests/core/curriculum-map.test.js` checks that every question type and every
   Lesefni page is on some node, so new material cannot be added off the map.

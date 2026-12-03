@@ -32,7 +32,7 @@
 # The images are pinned by digest as well as by tag: a tag can be re-pushed (the
 # Debian base under it is rebuilt every few weeks), a digest cannot. The tag is
 # kept beside it so a reader sees the version. To move to a newer image, change
-# both together, in this file and in Dockerfile (tests/writing.test.js holds
+# both together, in this file and in Dockerfile (tests/server/writing.test.js holds
 # them equal); `docker buildx imagetools inspect <image>:<tag>` prints the
 # digest of a tag (the first "Digest:" line, the multi-platform index).
 # The Node digest is the last build of 22.23.4-bookworm-slim (5 Nov 2026); the

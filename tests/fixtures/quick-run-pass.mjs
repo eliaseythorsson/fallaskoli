@@ -1,4 +1,4 @@
-/* For tests/quick-run.test.js: one fast test and one slow() test, both pass. */
+/* For tests/tools/quick-run.test.js: one fast test and one slow() test, both pass. */
 import { test } from "node:test";
 import { slow } from "../slow.js";
 

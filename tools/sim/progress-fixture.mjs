@@ -1,4 +1,4 @@
-/* The saved-progress fixture of tests/saved-progress.test.js (issue #50).
+/* The saved-progress fixture of tests/core/saved-progress.test.js (issue #50).
  *
  *   node tools/sim/progress-fixture.mjs inputs [root]
  *       simulates one pupil on two devices and writes

@@ -2,7 +2,7 @@
  * the fill-in (issue #23, docs/DLD-PLAN.md §2 step 4). tools/lino-frames/
  * fillin.mjs does the reading, the writing and the calls, and
  * fillin-accept.mjs the owner's verdicts; everything here is a function of
- * its arguments, so tests/lino-fillin.test.js can hold it without a network,
+ * its arguments, so tests/tools/lino-fillin.test.js can hold it without a network,
  * without Greynir and without a model.
  *
  * Outside the build, like run.mjs (#21) and check.mjs (#22). The build reads

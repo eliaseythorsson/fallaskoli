@@ -302,7 +302,7 @@ const ALL_KEYS = [
  * 16.4 (iPadOS 15 and earlier) and the whole script died on line one. The
  * preceding character is consumed instead and `collect()` adds its length
  * back to the offset; the trailing guard stays a lookahead, so two terms
- * separated by one space still both match. `tests/browsers.test.js` asserts
+ * separated by one space still both match. `tests/build/browsers.test.js` asserts
  * no lookbehind exists under src/. */
 const NOT_LETTER_BEFORE = "(^|[^\\p{L}])";
 

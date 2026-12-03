@@ -15,7 +15,7 @@ Run from anywhere with Node 18+; nothing here writes to the project.
 | `node tools/sim/levels.mjs [daysPerWeek] [sessionsPerDay]` | XP per active day and the day each overall level is reached, with every reward the app pays (`rewards: true`: day multiplier, retries, a perfect table's bonus). Default one session on four days a week (critique item 60) | ~2 min |
 | `node tools/sim/placement.mjs [pupils]` | The placement round of the guided first run (item 84): where a weak, a middle and a strong pupil are placed, and the year suggested, for a pupil who says 8. bekkur, 10. bekkur or nothing | ~25 s |
 | `node tools/sim/vocab.mjs` | The block list and the frequency rank of a list of coarse words | ~1 s |
-| `node tools/sim/progress-fixture.mjs inputs\|expected [root]` | Writes the saved-progress fixture of tests/saved-progress.test.js (#50): one simulated pupil on two devices, and what the code under `root` makes of it (loaded, merged, checked by the server) | ~5 s |
+| `node tools/sim/progress-fixture.mjs inputs\|expected [root]` | Writes the saved-progress fixture of tests/core/saved-progress.test.js (#50): one simulated pupil on two devices, and what the code under `root` makes of it (loaded, merged, checked by the server) | ~5 s |
 
 `sim.mjs` is the shared engine: `simulate({ ability, learn, days, perDay, size, topic, allSkills, seed })`
 (and `setup(S)`, called once on the blank state: the pupil's own choices, such as question types switched off).
@@ -53,7 +53,7 @@ vocabulary items were marked asked as were shown; #10 removed the mark (`S.vocab
 it served, and `burn.mjs` now counts the vocabulary questions and their words. `spacing.mjs` measures the
 rule that replaced the wait: never the same word in the same type twice in a row.
 
-Since item 72 a small version of these is a test: `tests/sim.test.js` (about ten seconds of CPU).
+Since item 72 a small version of these is a test: `tests/core/simulation.test.js` (about ten seconds of CPU).
 It grades through `core/answer.js` `judge` and `settle`: `simulate({ respond, builderRng })` — the pupil
 decides with probability p whether to know the answer, `respond(task, knows)` turns that into a right or a
 wrong response, `judge` says which it was, and the builders draw from the seeded `builderRng`. Without
@@ -62,7 +62,7 @@ The test asserts ranges (strong pupils get higher levels, a miss comes back the 
 per category under a ceiling, level 5 in the window `progress.js` promises), not the figures printed here.
 
 v6.13, the placement round (`core/placement.js`, item 84): `placement.mjs` does not use `sim.mjs` — it keeps the real
-clock and draws every random number from one seed, so its `simulatePlacement` is also what `tests/placement.test.js`
+clock and draws every random number from one seed, so its `simulatePlacement` is also what `tests/core/placement.test.js`
 holds the round to. The pupil answers by the same model as above. Measured when it went in (200 pupils each; general
 level, weak / mid / strong): 1.4 / 2.7 / 3.9 when the pupil says 8. bekkur (levels stop at 5), 1.5 / 3.1 / 5.0 for
 10. bekkur, 1.5 / 2.9 / 4.6 with no year said. Of the strong pupils who said 8. bekkur about four in ten are offered

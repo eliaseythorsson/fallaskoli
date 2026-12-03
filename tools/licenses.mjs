@@ -10,7 +10,7 @@
  * build but not in the table here, this tool stops and says what is missing.
  *
  *   node tools/licenses.mjs      -> data/licenses.js
- *   node tools/licenses.mjs <file>   -> that file instead (tests/reproducible.test.js)
+ *   node tools/licenses.mjs <file>   -> that file instead (tests/build/reproducible.test.js)
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

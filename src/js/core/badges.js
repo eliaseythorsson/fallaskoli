@@ -4,7 +4,7 @@
    brings its own badges with it. Every badge carries, for its base rarity
    (core/rarity.js), either `fam` + `n` (a threshold inside a family; the guess
    is computed and falls with n) or `est` (a standalone guess at the share of
-   users who end up with it). `tests/rarity.test.js` fails on a badge with
+   users who end up with it). `tests/core/rarity.test.js` fails on a badge with
    neither.
 
    `set` ties badges into a collection with one badge that closes it, `social`
@@ -602,7 +602,7 @@ export function buildBadges() {
      pairs of opposites, every word of a famous saying, and a few oddities that
      only turn up by accident. `c.collection.sets` is core/wordsets.js
      `readSets`; every word a set names is checked against the vocabulary by
-     tests/wordbank.test.js, so each of these can be won. */
+     tests/core/word-health.test.js, so each of these can be won. */
   const sets = (c) => (c.collection && c.collection.sets) || NO_SETS;
 
   THEMES.forEach((t) => B.push({

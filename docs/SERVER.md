@@ -763,7 +763,7 @@ How it runs, so you know what to expect from the machine:
   Fallaskóli's own text and writes `tests/fixtures/greynir-corpus.txt`: every
   remark on correct text and the rule that drops it, and how many Villuveiðar
   errors are caught at the word. Run it after moving `reynir-correct`, and
-  read the change like the build's parse-diff (`tests/greynir-corpus.test.js`
+  read the change like the build's parse-diff (`tests/tools/greynir-corpus.test.js`
   fails until it is accepted). On a small VPS give the machine 1 GB.
 - Every text has a strict limit: 600 characters, 8 seconds. A text that takes
   longer gets "tók of langan tíma", and the worker is killed and started
@@ -809,7 +809,7 @@ hash from `requirements/build.lock.txt` together with
 exactly the parser the data was built with. To move GreynirCorrect, change
 `requirements/writing.txt` and `requirements/writing.lock.txt`
 together (the hashes come from `pip download`, as the file says);
-`tests/writing.test.js` holds them together.
+`tests/server/writing.test.js` holds them together.
 
 ---
 

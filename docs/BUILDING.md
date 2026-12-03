@@ -139,7 +139,7 @@ What the build does, in order:
    changed since the last accepted build the build stops and lists the change;
    `--accept` records it. This is what stops a parser upgrade from quietly
    changing a grammatical analysis.
-6. `node --test tests/*.test.js` (every test, the slow ones too) and `npm run typecheck` (tsc over the modules
+6. `node --test "tests/**/*.test.js"` (every test, the slow ones too) and `npm run typecheck` (tsc over the modules
    that start with `// @ts-check`; see `docs/TYPES.md`), then `tools/build.mjs` bundles `src/` into
    the HTML file (and `dist/web/`, the same program as a folder for a web
    host — see *Installing it* above) and `tools/review.mjs` writes the review
@@ -165,15 +165,34 @@ attaches the HTML, the zip and the web folder to a release.
 ```
 npm test                          # the quick run, before every pull request
 npm run test:all                  # every test, as CI, deploy and release run them
-node tools/test.mjs tests/x.test.js   # one file (--all: its slow tests too)
+node tools/test.mjs tests/core/x.test.js   # one file (--all: its slow tests too)
 ```
+
+The test files are grouped by what they check, one folder each, and named
+for the behaviour they hold (not for the issue that added them):
+
+| folder | what its tests hold |
+|---|---|
+| `tests/core/` | the rules in `src/js/core/`: the saved state, answers and grading, reviews, badges, streaks, word knowledge, difficulty, policy, duels |
+| `tests/tasks/` | question types and their builders (`src/js/tasks/`): the catalogue, purity, pools, every type's questions |
+| `tests/content/` | the hand-written content and the generated data: sentences, frames, exercises, texts, the lexicon, lessons |
+| `tests/server/` | the server through real HTTP: accounts, teachers, grading routes, the readers, deploys, the store |
+| `tests/ui/` | what can be held of the screen without a browser |
+| `tests/build/` | the repository itself: CI, the container, packaging, the type check, the documents |
+| `tests/tools/` | the scripts under `tools/` and the test runner |
+
+The helpers the tests share (`tests/helpers.js`, `tests/learner.js`,
+`tests/pools.js`, `tests/property.js`, `tests/slow.js`) stay at the top of
+`tests/`, and every fixture in `tests/fixtures/`. A new test file goes into the
+folder of what it checks; the glob is quoted (`"tests/**/*.test.js"`) so that
+Node, not the shell, expands it into every folder.
 
 About two thirds of the suite's time is a few dozen tests
 that sweep a whole bank or count over thousands of built questions: every
 question type at every band, a simulated school year, the Python build fed a
 bad item. They are marked `slow()` (`tests/slow.js`, which also says the rule:
 2 s or more on its own), and `npm test` skips them and says how many it
-skipped. CI and `./scripts/build.sh` run `node --test tests/*.test.js`, where
+skipped. CI and `./scripts/build.sh` run `node --test "tests/**/*.test.js"`, where
 nothing is skipped as slow, so a pull request is always checked against every test;
 run `npm run test:all` yourself before a data PR or when you change what a
 slow test covers. `tools/test.mjs` runs at least two files side by side (Node's
@@ -189,7 +208,7 @@ machine, which other work kept busy (load 4–5), so an idle one is faster:
 | `npm test` | 4 min 11 s |
 | `npm run test:all` | 6 min 45 s |
 
-`tests/quick-run.test.js` fails if a workflow stops running every test.
+`tests/tools/quick-run.test.js` fails if a workflow stops running every test.
 
 ### The Python unit tests
 

@@ -13,7 +13,7 @@
    Building a question changes nothing. Whatever showing it should change is
    returned beside it (tasks/effects.js). The view object is frozen; `S` and
    `sess` inside it are the live objects and are not frozen here (that would
-   stop the app writing to them a moment later) — tests/purity.test.js freezes
+   stop the app writing to them a moment later) — tests/tasks/purity.test.js freezes
    them all the way down and builds every type, which is what holds the rule.
 
      S           the saved state: skills (XP), words, cells, word knowledge
@@ -201,10 +201,10 @@
          sentence or an item first and a word only by what is in it:
          tasks/next.js builds the type again (and then moves on), and a
          drill, a review and "Þrjár í röð" skip such a candidate.
-         tests/spacing.test.js holds the rule over many seeded sessions.
+         tests/core/spacing.test.js holds the rule over many seeded sessions.
 
    #10 changed `pickByWord`, `pickWord` and `wordBoost` without opening a
-   builder, and #13 added the words in learning in the same places. tests/pickword.test.js pins what is here
+   builder, and #13 added the words in learning in the same places. tests/tasks/pickword.test.js pins what is here
    without building a question.                                              */
 
 import { effectivePolicy, todayKey, wordKey } from "../core/state.js";

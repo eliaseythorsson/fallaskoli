@@ -54,7 +54,7 @@ export const KINDS = ["skill", "pattern", "node", "year"];
 
 /* Patterns no question can be aimed at, at any level: a session "on" one
    would be a session of its question types that never tests it. Measured by
-   tests/assignment.test.js, which fails the day the diagnosis learns to aim
+   tests/core/assignment.test.js, which fails the day the diagnosis learns to aim
    at one, so it can come back. (Many patterns are aimed at only from a
    certain level up — *hvor* from the error-hunt bank at þyngd 5, say. A
    pupil below it gets the pattern's own question types, as in "Villurnar

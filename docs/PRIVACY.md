@@ -120,14 +120,14 @@ group, and every other case — another group's pupil, an adult, an id that does
 not exist — gets one and the same 404. The copy sent is smaller than the
 child's own on purpose: the notice promises that a
 teacher does not see *when* a child practises, so "last trained" is not sent,
-and neither are the words a child missed. `tests/skillmap.test.js` and
-`tests/teacher.test.js` hold both. **Tell the families** as for the table.
+and neither are the words a child missed. `tests/core/skillmap.test.js` and
+`tests/server/teacher.test.js` hold both. **Tell the families** as for the table.
 
 **Hard words (issue #17)** are the one place a teacher sees **words** of one
 child. Before it, the skill map deliberately sent none. The list is short by
 construction (only the words that are hard now; a word leaves it after three
 right answers in a row on a later day), and its reasons are built without a
-date (`tests/hardwords.test.js`). The child is shown no list and no "hard"
+date (`tests/core/hard-words.test.js`). The child is shown no list and no "hard"
 label. The recipient is the same teacher as for the skill map, the route the
 same, so it needs no new lawful basis — but it is something new the teacher
 sees, so the notice should say it (*orðin sem þú átt erfiðast með*) and
@@ -381,7 +381,7 @@ pupil can read it**:
 | **Where it never goes** | A teacher's, guardian's or classmate's screen; the leaderboard, the roster, the badge statistics; any log. The administrator does not get it either: reading or exporting a pupil's progress (`GET /state/:id`, `/admin/users/:id/export`) leaves it out (`withoutOwnText`), and an administrator's write to a pupil's progress keeps what the pupil wrote (`keepOwnText`). |
 | **Guardians** | See the list of hard words, never the text. |
 | **Rights** | In the pupil's own export, and erased with the account, like the rest of the progress. In backups for as long as a backup lives (§6). An access request answered by the administrator (§5) leaves it out: the pupil gets it with their own export. |
-| **Held by** | `tests/owntext.test.js`: a fixture slice with a marker in it is saved for a pupil, every server route that reads other pupils' progress is called as a classmate, a guardian and the administrator, and the marker must be in no answer, no log line and no file but the pupil's own progress, and gone when the account is. A new place in `server/` that reads progress fails that test until its route is called there. |
+| **Held by** | `tests/server/own-text-privacy.test.js`: a fixture slice with a marker in it is saved for a pupil, every server route that reads other pupils' progress is called as a classmate, a guardian and the administrator, and the marker must be in no answer, no log line and no file but the pupil's own progress, and gone when the account is. A new place in `server/` that reads progress fails that test until its route is called there. |
 
 Opening any of this up — letting a guardian or a teacher read word cards —
 would be a deliberate, separate decision, with its own line in the notice.

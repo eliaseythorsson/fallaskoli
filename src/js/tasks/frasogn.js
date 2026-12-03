@@ -267,7 +267,7 @@ const BEFORE = { [HLUTI]: STEPS_1_3, [HLIDSTAED]: [...STEPS_1_3, HLUTI],
   [EIGIN_SAGA]: [...STEPS_1_3, HLUTI, HLIDSTAED] };
 
 /** The most the pupil may write: the server's reader takes no more
-    (server/grading.mjs GRADER.maxChars; tests/frasogn40.test.js holds the
+    (server/grading.mjs GRADER.maxChars; tests/tasks/frasogn-written.test.js holds the
     two together). The box stops there. */
 export const STORY_MAX_CHARS = 1200;
 export const PART_MAX_CHARS = 400;

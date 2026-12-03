@@ -1,5 +1,5 @@
 /* Progress with EVERY slice filled, as a pupil who has practised for a few
-   weeks on two devices would have it. The safety net (tests/slices.test.js)
+   weeks on two devices would have it. The safety net (tests/core/slices.test.js)
    sends it through migrate, merge and the server's check and fails if any
    slice comes out missing or emptied.
 
@@ -25,7 +25,7 @@ export function fullProgress() {
   return {
     /* The version this program saves: a copy of an older version is
        brought up to date by migrate, which is not what this fixture tests
-       (tests/wordknowledge.test.js tests the step to 12). */
+       (tests/core/wordknowledge.test.js tests the step to 12). */
     v: STATE_VERSION,
     profile: { id: "u-fixture", name: "Sól" },
     xp: 1050,

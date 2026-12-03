@@ -5,7 +5,7 @@
 #
 # About ten minutes, so it runs only for a pull request that touches the data
 # or what makes it (the paths below), and from the "Run workflow" button.
-# tests/ci-guards.test.js fails if a path below matches no file in the
+# tests/build/ci-guards.test.js fails if a path below matches no file in the
 # repository (after #144 moved requirements*.txt into requirements/, the old
 # name matched nothing and a library bump no longer ran this).
 name: Reproducible data
