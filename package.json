@@ -2,6 +2,7 @@
   "name": "fallaskoli",
   "version": "6.16.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Íslenskt málfræðiforrit — ein skrá, engin þjónusta nauðsynleg.",
   "engines": {
@@ -12,6 +13,7 @@
     "test:all": "node tools/test.mjs --all",
     "build": "node tools/build.mjs",
     "browser": "node tools/browser-test.mjs",
+    "smoke": "node tools/smoke-test.mjs",
     "pack": "node tools/pack.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p server/tsconfig.json",
     "lint": "eslint ."

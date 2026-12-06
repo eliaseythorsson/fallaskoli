@@ -98,7 +98,9 @@ mac/            double-click helpers for the owner's Mac
 
 | | |
 |---|---|
-| `CLAUDE.md` | the rules for changing the code: branches, checks, content, question types |
+| `CONTRIBUTING.md` | the rules for changing the code: branches, checks, content, question types |
+| `CLAUDE.md` | a pointer to `CONTRIBUTING.md` for AI agents, and their tool settings |
+| `LICENSE` | the MIT licence of the code |
 | `CONTEXT.md` | the domain glossary: pupil, skill, þyngd, word in learning … |
 | `docs/BUILDING.md` | running it, testing with several people, installing it as an app, every build stage |
 | `docs/ARCHITECTURE.md` | where everything lives, the data model, the parse guard, why a word has its status |
@@ -126,7 +128,8 @@ automatically, and releases are tags whose built file is attached on GitHub. Pro
 
 ## Licence
 
-The repository does not yet carry an open-source licence of its own. The program states its own terms as *engin
-markaðssetning, engin gjaldtaka* (no marketing, no charge). The built file contains definitions from Íslensk
-nútímamálsorðabók and forms from BÍN, so CC BY-SA 4.0 (ShareAlike) applies to it. The typefaces' notice is in
-`src/fonts/OFL.txt`.
+The code is under the **MIT licence** (`LICENSE`). The data the build reads keeps its own licences, listed with
+their attributions in `docs/SOURCES.md`. The built file contains definitions from Íslensk nútímamálsorðabók and forms
+from BÍN, so CC BY-SA 4.0 (ShareAlike) applies to it as a whole. The typefaces' notice is in `src/fonts/OFL.txt`. The
+program's own promise, *engin markaðssetning, engin gjaldtaka* (no marketing, no charge), is how Fallaskóli itself is
+run, not a condition on reusing the code.
