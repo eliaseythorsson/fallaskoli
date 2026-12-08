@@ -139,6 +139,7 @@ export function createTeamDuels(o) {
       const groups = await groupsNow();
       const now = Date.now();
       const scope = roundScope(target);
+      if (!scope) return json(res, 400, { error: "Veldu efni einvígisins." });
       const mine = (await learnersOf(t.group)).map((u) => u.id);
       const d = {
         id: crypto.randomBytes(9).toString("base64url"), by: t.me.id, target, n, days,
@@ -168,7 +169,9 @@ export function createTeamDuels(o) {
         if (can(t.me, "canAdminUsers")) await begin(d, theirs, now);
         else d.pendingUntil = now + TEAM.pendingDays * 86400000;
       }
-      let problem = null;
+      /* Set inside the update below: the brackets make the type the
+         variable's own, so tsc does not take it for null after the call. */
+      let problem = /** @type {string|null} */ (null);
       await store.updateTeamDuels((cur) => {
         const list = prune(cur, now);
         for (const g of new Set([d.groups.a, d.groups.b])) {
@@ -193,7 +196,8 @@ export function createTeamDuels(o) {
       if (teamStatus(found, now) !== "pending") return json(res, 409, { error: "Einvígið bíður ekki svars." });
       const theirs = (await learnersOf(t.group)).map((u) => u.id);
       if (theirs.length < TEAM.minSide) return json(res, 400, { error: `Hópurinn þarf að minnsta kosti ${TEAM.minSide} nemendur.` });
-      let problem = null, view = null;
+      let problem = /** @type {string|null} */ (null);
+      let view = /** @type {ReturnType<typeof viewForTeacher>|null} */ (null);
       const d0 = JSON.parse(JSON.stringify(found));
       await begin(d0, theirs, now);
       await store.updateTeamDuels((cur) => {
@@ -212,7 +216,9 @@ export function createTeamDuels(o) {
 
     /* Either class's teacher calls it off: it is erased, results and all. */
     on("DELETE", /^\/teacher\/teamduels\/([A-Za-z0-9_-]{6,40})$/, async (req, res, { params }) => {
-      const found = (await store.teamDuels()).find((x) => x.id === params[0]);
+      /** @type {Record<string, any>[]} */
+      const all = await store.teamDuels();
+      const found = all.find((x) => x.id === params[0]);
       /* A teacher of either group; another group's teacher gets the 403 of
          asking about another group. */
       let group = found ? found.groups.a : null;
@@ -225,7 +231,7 @@ export function createTeamDuels(o) {
       if (!t) return;
       if (!found) return json(res, 404, { error: "Einvígið er ekki til." });
       await store.updateTeamDuels((list) => {
-        const rest = list.filter((x) => x.id !== found.id);
+        const rest = list.filter((/** @type {Record<string, any>} */ x) => x.id !== found.id);
         return rest.length !== list.length ? rest : null;
       });
       await audit(t.me.id, "hætti við bekkjareinvígi", null, `${found.groups.a}–${found.groups.b}`);
@@ -238,7 +244,7 @@ export function createTeamDuels(o) {
       const u = await needUser(req, res);
       if (!u) return;
       const now = Date.now();
-      const list = (await listNow(now)).map((d) => viewForPupil(d, u.id, now)).filter(Boolean)
+      const list = (await listNow(now)).map((d) => viewForPupil(d, u.id, now)).filter((v) => v !== null)
         .sort((x, y) => y.created - x.created);
       return json(res, 200, { duels: list });
     });
@@ -247,7 +253,8 @@ export function createTeamDuels(o) {
       const u = await needUser(req, res);
       if (!u) return;
       const now = Date.now();
-      let problem = null, duel = null;
+      let problem = /** @type {[number, string]|null} */ (null);
+      let duel = /** @type {Record<string, any>|null} */ (null);
       await store.updateTeamDuels((cur) => {
         const list = prune(cur, now);
         const d = list.find((x) => x.id === params[0]);
@@ -260,6 +267,7 @@ export function createTeamDuels(o) {
         return list;
       });
       if (problem) return json(res, problem[0], { error: problem[1] });
+      if (!duel) return json(res, 404, { error: "Einvígið er ekki til." });   // set whenever problem is not
       const q = questionsFor(duel, u.id);
       return json(res, 200, { ok: true, duel: viewForPupil(duel, u.id, now),
         seed: duel.seed, key: duel.keys[u.id], sig: q.sig });
@@ -273,6 +281,8 @@ export function createTeamDuels(o) {
       const sig = typeof body?.sig === "string" ? body.sig.slice(0, 40) : null;
       if (!Array.isArray(answers) || !sig) return json(res, 400, { error: "Ógild niðurstaða." });
       const now = Date.now();
+      /** @param {Record<string, any>[]} list
+          @returns {{ problem: [number, string], d?: undefined }|{ problem?: undefined, d: Record<string, any> }} */
       const check = (list) => {
         const d = list.find((x) => x.id === params[0]);
         if (!d || !teamOf(d, u.id) || !d.accepted) return { problem: [404, "Einvígið er ekki til."] };
@@ -289,7 +299,8 @@ export function createTeamDuels(o) {
         return json(res, 409, { error: "Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
       }
       const { c, n } = gradeDuel(q.tasks, answers, judge);
-      let problem = null, view = null;
+      let problem = /** @type {[number, string]|null} */ (null);
+      let view = /** @type {ReturnType<typeof viewForPupil>} */ (null);
       await store.updateTeamDuels((cur) => {
         const list = prune(cur, now);
         const again = check(list);
