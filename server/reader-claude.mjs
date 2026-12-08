@@ -52,6 +52,7 @@ import { fault } from "./reader.mjs";
  * @property {(text: string, context: any) => ({system: string, user: string} | null)} prompt
  * @property {(context: any) => string[]} [keep]
  * @property {(findings: RubricFinding[], text: string, context: any) => RubricFinding[]} [check]
+ * @property {(text: string, context: any) => (RubricFinding[] | null)} [before]
  */
 
 export const API_URL = "https://api.anthropic.com/v1/messages";
@@ -212,7 +213,11 @@ export function costOf(model, usage) {
  *   for a context it cannot grade (an unknown word): "failed". Optional
  *   (#39, server/rubric-kjarni.mjs): `keep`, words not to strip as names
  *   (a story's characters); `check`, the rubric's own finding on the text
- *   as the pupil wrote it, after the model's (the copy check).
+ *   as the pupil wrote it, after the model's (the copy check); `before`
+ *   (#135), what the server can say of the text by itself: findings that
+ *   answer the pupil at once, with no call, no cost and nothing sent, or
+ *   null to ask the model (server/rubric-setning.mjs: the word is not in
+ *   the sentence at all).
  *   `log`: where the cost of each call goes (server.mjs: a file of its own).
  * @returns {Plug}
  */
@@ -226,6 +231,10 @@ export function claudePlug({ apiKey, model = "opus", effort = "low", rubric, fet
       const clean = stripNames(text, names, rubric.keep ? rubric.keep(context) : []);
       const p = rubric.prompt(clean.text, context);
       if (!p) throw fault("failed");
+      /* What the server can answer itself is answered here (#135): the
+         model is not asked, nothing leaves the server and nothing is paid. */
+      const own = rubric.before ? rubric.before(text, context) : null;
+      if (own) return { findings: own };
       let res;
       try {
         res = await fetchFn(API_URL, {

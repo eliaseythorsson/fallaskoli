@@ -41,7 +41,7 @@ import { setServerGrader, resetServerGrader, serverGraderLost } from "../../src/
 import { claudePlug, claudePlugs } from "../../server/reader-claude.mjs";
 import { createReader } from "../../server/reader.mjs";
 import { eiginRubric } from "../../server/rubric-eigin.mjs";
-import { setningRubric } from "../../server/rubric-setning.mjs";
+import { setningRubric, wordIsThere } from "../../server/rubric-setning.mjs";
 import { tengslRubric } from "../../server/rubric-tengsl.mjs";
 
 const lex = buildLexicon(DATA);
@@ -209,6 +209,44 @@ test("a thin answer: ONE follow-up question of ours, ONE revision, then the end"
     assert.equal(await q.send({ text: "aftur" }), null, `${name}: nothing after the end`);
     assert.equal(reads, 2, name);
   }
+});
+
+test("my sentence without the word: answered on the server with no call, and the pupil is asked to use it (#135)", async () => {
+  const w = lex.lookup("breyting", "kvk");
+  /* The word in any BÍN form, or inside a compound, is there; nothing else is. */
+  for (const [text, there] of [
+    ["Breyting er gott orð.", true],
+    ["Miklar breytingar urðu í skólanum mínum í haust.", true],
+    ["Ég tók eftir BREYTINGUNNI strax.", true],
+    ["Loftslagsbreytingar hafa áhrif á mig.", true],
+    ["Ég fór í sund í gær með vinum mínum.", false],
+    ["Skólinn minn breyttist mikið í haust.", false],
+    ["", false],
+  ]) assert.equal(wordIsThere(w, text), there, text);
+  const verb = lex.lookup("hafa", "so");
+  assert.equal(wordIsThere(verb, "Ég hef aldrei séð annað eins."), true, "an inflected form of a verb");
+  assert.equal(wordIsThere(verb, "Við höfðum gaman af því."), true);
+
+  const { fetch, read } = readerFor("setning-breyting-right");
+  const task = setningTask(w);
+  const S = blankState(); const sess = newSession(S);
+  const q = serverQuestion(task, { read, pupil: { S, sess } });
+  const r = await q.send({ text: "Ég fór í sund í gær með vinum mínum." });
+  assert.equal(fetch.calls.length, 0, "the model was not asked: nothing sent, nothing paid");
+  assert.equal(r.pending, "revise");
+  assert.equal(r.detail.ask, "Notaðu orðið breyting í setningunni. Það má vera í hvaða beygingarmynd sem er.");
+  assert.deepEqual(r.detail.checklist.map((p) => [p.id, p.met]), [["notkun", false], ["eigin", false]]);
+  /* The revision has the word: now the model is asked, once. */
+  await q.send({ text: "Það varð mikil breyting þegar ég byrjaði í nýjum skóla." });
+  assert.equal(fetch.calls.length, 1);
+  /* A sentence that has the word goes to the model as before, with the rubric's own question. */
+  const thin = readerFor("setning-breyting-thin");
+  const q2 = serverQuestion(task, { read: thin.read, pupil: { S: blankState(), sess: newSession(blankState()) } });
+  const r2 = await q2.send({ text: thin.f.text });
+  assert.equal(thin.fetch.calls.length, 1);
+  assert.equal(r2.detail.ask, task.rubric.points[0].ask);
+  /* An unknown word is still "failed", never a finding. */
+  assert.equal(RUBRICS[SETNING].before("texti", { word: "ekkiorð|kk" }), null);
 });
 
 test("three related words: the recorded answer through the quote check", async () => {

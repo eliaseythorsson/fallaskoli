@@ -1228,7 +1228,10 @@ export function checklistOf(task, findings) {
   const list = Array.isArray(findings) ? findings : [];
   const points = (task.rubric && Array.isArray(task.rubric.points)) ? task.rubric.points : [];
   return points.map((p) => ({
-    id: p.id, label: p.label, ask: p.ask || null,
+    id: p.id, label: p.label,
+    /* A point the server found ABSENT (the word is not in the sentence at
+       all, #135) asks for that plainly, where the rubric has the words. */
+    ask: (p.askAbsent && list.some((f) => f && f.point === p.id && f.met === false && f.absent === true) ? p.askAbsent : p.ask) || null,
     main: !!task.rubric && p.id === task.rubric.main,
     met: list.some((f) => f && f.point === p.id && f.met === true),
     /* What the reader quoted, for drawing; already checked to be the

@@ -306,7 +306,9 @@ export const setningRubric = (lemma) => ({
   main: "notkun",
   points: [
     { id: "notkun", label: "Orðið er notað rétt",
-      ask: `Hvað merkir orðið ${lemma}? Geturðu notað það þannig að merkingin sjáist í setningunni?` },
+      ask: `Hvað merkir orðið ${lemma}? Geturðu notað það þannig að merkingin sjáist í setningunni?`,
+      /* The server found no form of the word in the sentence (#135). */
+      askAbsent: `Notaðu orðið ${lemma} í setningunni. Það má vera í hvaða beygingarmynd sem er.` },
     { id: "eigin", label: "Setningin er um þitt eigið líf",
       ask: "Geturðu tengt setninguna við eitthvað úr þínu eigin lífi, til dæmis eitthvað sem þú hefur gert eða séð?" },
   ],

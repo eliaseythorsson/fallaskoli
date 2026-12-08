@@ -105,7 +105,11 @@ and a server rubric beside it (`server/rubric-*.mjs`). **Step 5 never
 skipped** is read as: the structured step 5 is dropped for a word with no
 synonym group, but `tengsl` needs no material, so it is on every card of a
 switched-on pupil, and "Senda" waits for all three words. A thin answer gets
-one follow-up question and one revision (`core/answer.js`).
+one follow-up question and one revision (`core/answer.js`). A `min` sentence
+with no form of the word in it is answered by the server itself (#135): the
+model is not asked, nothing leaves the server, and the follow-up says so
+plainly, *Notaðu orðið … í setningunni* (`wordIsThere` in
+`server/rubric-setning.mjs`, from the lexicon's BÍN forms).
 
 *The card back in a review, as built (#18).* One review in three of a learned word
 (`REVISIT_RATE`, drawn from a generator seeded by the review entry, `tasks/review.js`) is

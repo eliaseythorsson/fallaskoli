@@ -142,6 +142,9 @@ export interface UnreadFinding extends FindingPlace {
 export interface RubricFinding extends FindingPlace {
   point: string;
   met: boolean;
+  /** the server's own finding that the thing asked for is not in the text
+      at all (#135: the word is not in the sentence); the model was not asked */
+  absent?: boolean;
 }
 
 export type ReaderFinding = RemarkFinding | UnreadFinding | RubricFinding;
