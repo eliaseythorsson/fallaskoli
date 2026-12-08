@@ -3,7 +3,7 @@
 # reynir-correct 4.4.0, reynir 4.4.0, islenska 2.3.0, tokenizer 3.7.0, icegrams 2.3.0
 
 ## Summary
-correct texts: 1363 (bank 1131, reading texts 84, Villuveiðar 134, Ritun prompts 14)
+correct texts: 1521 (bank 1289, reading texts 84, Villuveiðar 134, Ritun prompts 14)
 remarks on correct text: 24 from the worker, 1 shown after the veto
     C002: 1 → 1
     P_DIR_LOC: 1 → 0
