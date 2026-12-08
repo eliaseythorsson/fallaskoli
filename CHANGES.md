@@ -6,6 +6,22 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Gögnin smíðuð með Greyni 4.4 (#250)
+- Gögnin eru nú smíðuð með reynir 4.4.0, islenska 2.3.0, islenska-data 5.0.1 og tokenizer 3.7.0
+  (`requirements/build.txt` og `requirements/build.lock.txt`, sem smíðagámurinn les), sömu útgáfum
+  og ritunaryfirlesturinn notar. `islenska-data` (BÍN-gögnin, CC BY-SA 4.0) er komið í leyfalistann.
+- Orðasafnið (`data/lexicon.json`) er óbreytt. Í setningabankanum breytast 114 setningar; nýju
+  greiningarnar sem eru spurðar um eru réttari en þær gömlu (*veðrið*, *tíminn* og *grasið* sem
+  frumlag, *hún* ekki lengur *húnn*, *taugaóstyrkur* lýsingarorð, *einhver* í karlkyni, *í vetur* í
+  eintölu). Rangar nýjar greiningar eru teknar úr umferð í `pipeline/parse_overrides.py` (*hef*
+  sem *hefja*, *liði* sem *liður*, *æft* og *notuð* sem lýsingarorð, *eftir* í *skilja eftir* sem
+  forsetning o.fl.), svo þær kosta spurningar en búa engar rangar til.
+- Tvær setningar stöðvuðu smíðina (*Hljóðið í vélum bátanna …*, *Við töluðum um gildi …*): forsetningin
+  í þeim er tekin úr umferð, því að andlag hennar er það líka.
+- Átta atriði í Villuveiðum þurfa ekki lengur „nei“ í dálkinum *greinist*: Greynir 4.4 greinir
+  *hvor öðrum*, *viltu*, *máttu* og *komstu*.
+- Þáttun bankans tekur nokkrar sekúndur í stað rúmrar mínútu.
+
 ### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan

@@ -56,6 +56,16 @@ REJECT_LEMMA = {
     # "höfðum beðið lengi": *bíða* and *biðja* share this supine, and the
     # parse cannot know which is meant
     ("beðið", "biðja"),
+    # Greynir 4.4 (#250). "Ég hef áhuga á …", "Ég hef gaman af …": *hafa*.
+    ("hef", "hefja"),
+    # "æfa handbolta með sama liði": *lið*, not *liður* (a joint)
+    ("liði", "liður"),
+    # Three the frequency test already withdraws, written down so that they
+    # stay withdrawn if the frequency list changes: "Við lukum verkefninu"
+    # (*ljúka*), "eftir hádegi" (*hádegi*), "konan sem rekur bókabúðina" (*reka*).
+    ("lukum", "lúka"),
+    ("hádegi", "hádagur"),
+    ("rekur", "rekja"),
 }
 
 
@@ -106,6 +116,9 @@ CLASS_VETO = {
     # *einn* before a noun: numeral or indefinite pronoun, by the book
     ("einu", "fornafn"): "töluorð eða óákveðið fornafn",
     ("einum", "fornafn"): "töluorð eða óákveðið fornafn",
+    # passive participles Greynir 4.4 reads as adjectives (*æfur*, *notaður*), #250
+    ("æft", "lýsingarorð"): "lýsingarháttur þátíðar af *æfa*, ekki lýsingarorðið *æfur*",
+    ("notuð", "lýsingarorð"): "lýsingarháttur þátíðar af *nota* í þolmynd",
 }
 
 # One token in one sentence: (sentence, surface form) -> why. The form must
@@ -135,6 +148,28 @@ TOKEN_VETO = {
         "hvorugkyn af *ónýtur*, þáttað sem *ónýttur*",
     ("Ég hef borðað nóg.", "nóg"):
         "atviksorð eða hvorugkyn af *nógur*; ýmist greint",
+    # Greynir 4.4 (#250): readings that are asked about and are wrong
+    ("Ég sá að einhver hafði skilið gluggann eftir opinn.", "eftir"):
+        "ögn með sögninni *skilja eftir*, stýrir engu falli",
+    ("Embla hafði skilið símann eftir heima.", "eftir"):
+        "ögn með sögninni *skilja eftir*, stýrir engu falli",
+    ("Verð hjólanna hækkaði mikið.", "mikið"):
+        "atviksorð eða hvorugkyn af *mikill*; ýmist greint",
+    ("Báðar eldri systur mínar æfa handbolta með sama liði og frænka okkar.", "sama"):
+        "stendur með *liði* (hvorugkyn), þáttað sem karlkyn með *liður*",
+    ("Mér finnst að við ættum að fara heim.", "finnst"):
+        "ópersónuleg sögn í 3. persónu, þáttuð sem 1. persóna",
+    ("Ég setti á mig húfu svo að mér yrði ekki kalt.", "að"):
+        "hluti af samtengingunni *svo að*, þáttað sem forsetning",
+    # Greynir 4.4 (#250) reads the noun after the preposition as a lemma BÍN
+    # does not have for that form (*vélum* as *véli*, *gildi* as *gildir*);
+    # the lemma check withdraws the noun, and the preposition's case is then
+    # looked for on the genitive after it. Its object is not known, so
+    # neither is its case.
+    ("Hljóðið í vélum bátanna heyrðist um allan bæinn.", "í"):
+        "andlagið *vélum* er tekið úr umferð (lesið sem *véli*), svo fallið er óstaðfest",
+    ("Við töluðum um gildi þessara hugmynda.", "um"):
+        "andlagið *gildi* er tekið úr umferð (lesið sem *gildir*), svo fallið er óstaðfest",
 }
 
 # Conjunctions written as two or three words. A schoolbook lists *áður en*,

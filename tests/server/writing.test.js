@@ -662,14 +662,16 @@ test("the image: the `greynir` target is pinned like the build container, and it
   /* GreynirCorrect works with one minor version of Greynir. */
   assert.equal(lock.reynir.split(".").slice(0, 2).join("."), lock["reynir-correct"].split(".").slice(0, 2).join("."),
     "reynir-correct X.Y requires reynir X.Y");
-  /* A package that only carries the grammar libraries is the same file in
+  /* Since #250 the data is built with the check's Greynir: the grammar
+     libraries, and the packages that only carry them, are the same file in
      both locks, by its hash. */
   const hashOf = (text, name) => new RegExp(`^${name}==[^\\n]*\\n\\s+--hash=sha256:([0-9a-f]{64})`, "mi").exec(text)?.[1];
-  for (const name of ["cffi", "pycparser", "filelock", "typing_extensions"]) {
+  const buildLock = await read("requirements/build.lock.txt");
+  for (const name of ["reynir", "islenska", "islenska-data", "tokenizer", "cffi", "pycparser", "filelock", "typing_extensions"]) {
     assert.ok(hashOf(lockText, name), name);
-    assert.equal(hashOf(lockText, name), hashOf(await read("requirements/build.lock.txt"), name), `${name}: the two locks name different files`);
+    assert.equal(hashOf(lockText, name), hashOf(buildLock, name), `${name}: the two locks name different files`);
   }
-  assert.ok(build.reynir && build.reynir !== lock.reynir, "when the build is on the check's Greynir, the two can share a lock again (#250)");
+  assert.equal(build.reynir, lock.reynir, "the build and the writing check are on one Greynir (#250)");
   /* The worker's own comment and the server guide name the files that exist. */
   assert.match(await read("server/greynir_worker.py"), /requirements\/writing\.txt/);
 });

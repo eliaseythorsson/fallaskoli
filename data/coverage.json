@@ -14,7 +14,7 @@
    "seen": 16,
    "reachable": 16,
    "cells": 112,
-   "filled": 108,
+   "filled": 107,
    "reachableCells": 112,
    "twiceAnywhere": 16,
    "oncePerLevel": {
@@ -22,7 +22,7 @@
     "2": 16,
     "3": 16,
     "4": 15,
-    "5": 15,
+    "5": 14,
     "6": 16,
     "7": 14
    },
@@ -31,40 +31,40 @@
     "2": 16,
     "3": 16,
     "4": 14,
-    "5": 15,
+    "5": 14,
     "6": 15,
     "7": 12
    },
-   "tokens": 2276,
+   "tokens": 2270,
    "missing": []
   },
   "lýsingarorð": {
    "possible": 120,
-   "seen": 68,
-   "reachable": 68,
+   "seen": 66,
+   "reachable": 66,
    "cells": 840,
-   "filled": 180,
-   "reachableCells": 476,
-   "twiceAnywhere": 45,
+   "filled": 179,
+   "reachableCells": 462,
+   "twiceAnywhere": 46,
    "oncePerLevel": {
     "1": 22,
     "2": 27,
-    "3": 38,
-    "4": 21,
+    "3": 37,
+    "4": 22,
     "5": 28,
     "6": 29,
-    "7": 15
+    "7": 14
    },
    "twicePerLevel": {
     "1": 10,
     "2": 13,
-    "3": 13,
+    "3": 14,
     "4": 10,
     "5": 7,
     "6": 14,
-    "7": 7
+    "7": 8
    },
-   "tokens": 350,
+   "tokens": 351,
    "missing": [
     "FSB-KVK-EFFT",
     "FSB-HK-EFFT",
@@ -80,16 +80,18 @@
     "MST-KK-EFET",
     "MST-KK-EFFT",
     "MST-KVK-ÞFFT",
+    "MST-KVK-ÞGFET",
     "MST-KVK-ÞGFFT",
     "MST-KVK-EFET",
     "MST-KVK-EFFT",
+    "MST-HK-NFFT",
     "MST-HK-ÞFFT",
     "MST-HK-ÞGFET",
     "MST-HK-ÞGFFT",
     "MST-HK-EFET",
     "MST-HK-EFFT",
     "ESB-KK-ÞFFT",
-    "ESB-KK-ÞGFET",
+    "ESB-KK-ÞGFFT",
     "ESB-KK-EFET",
     "ESB-KK-EFFT",
     "ESB-KVK-NFFT",
@@ -103,9 +105,7 @@
     "ESB-HK-ÞFET",
     "ESB-HK-ÞFFT",
     "ESB-HK-ÞGFFT",
-    "ESB-HK-EFET",
-    "ESB-HK-EFFT",
-    "EVB-KK-ÞFET"
+    "ESB-HK-EFET"
    ]
   },
   "sagnorð": {
@@ -113,13 +113,13 @@
    "seen": 35,
    "reachable": 35,
    "cells": 371,
-   "filled": 162,
+   "filled": 161,
    "reachableCells": 245,
    "twiceAnywhere": 31,
    "oncePerLevel": {
     "1": 17,
     "2": 27,
-    "3": 27,
+    "3": 26,
     "4": 23,
     "5": 23,
     "6": 26,
@@ -134,7 +134,7 @@
     "6": 20,
     "7": 16
    },
-   "tokens": 2578,
+   "tokens": 2569,
    "missing": [
     "GM-VH-NT-1P-FT",
     "MM-FH-NT-1P-ET",
@@ -158,32 +158,34 @@
   },
   "fornafn": {
    "possible": 32,
-   "seen": 32,
-   "reachable": 32,
+   "seen": 31,
+   "reachable": 31,
    "cells": 224,
-   "filled": 148,
-   "reachableCells": 224,
-   "twiceAnywhere": 32,
+   "filled": 145,
+   "reachableCells": 217,
+   "twiceAnywhere": 30,
    "oncePerLevel": {
-    "1": 19,
+    "1": 18,
     "2": 21,
     "3": 20,
-    "4": 23,
-    "5": 19,
-    "6": 24,
-    "7": 22
+    "4": 22,
+    "5": 20,
+    "6": 23,
+    "7": 21
    },
    "twicePerLevel": {
     "1": 13,
     "2": 16,
-    "3": 19,
-    "4": 18,
-    "5": 16,
-    "6": 20,
+    "3": 18,
+    "4": 19,
+    "5": 17,
+    "6": 19,
     "7": 16
    },
-   "tokens": 1351,
-   "missing": []
+   "tokens": 1350,
+   "missing": [
+    "HK-EFET"
+   ]
   },
   "töluorð": {
    "possible": 24,
@@ -230,5 +232,5 @@
    ]
   }
  },
- "tokens": 6627
+ "tokens": 6612
 }

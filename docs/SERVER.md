@@ -761,14 +761,16 @@ python3 -m venv ~/.venvs/fallaskoli-writing
 export FALLASKOLI_WRITING_PYTHON=~/.venvs/fallaskoli-writing/bin/python
 ```
 
-`requirements/writing.txt` is the check's whole set of packages. It cannot
-share an environment with the build's (`requirements/build.txt`):
-GreynirCorrect works with one minor version of Greynir, reynir-correct 4.4.0
-with reynir 4.4.x, and the data is built with reynir 3.8.0. Installing one
-over the other would either move the parser under the build or break the
-check. So the checker reads a pupil's text with a newer parser than the one
-the sentence bank was built with; the two meet nowhere, since the check never
-reads the bank's marks and the build never reads a pupil's text. The server,
+`requirements/writing.txt` is the check's whole set of packages: GreynirCorrect
+works with one minor version of Greynir (reynir-correct 4.4.0 with reynir
+4.4.x). Since #250 the data is built with the same Greynir, reynir 4.4.0 with
+islenska 2.3.0, islenska-data 5.0.1 and tokenizer 3.7.0, so the checker
+reads a pupil's text with the parser the sentence bank was built with, and the
+two locks name the same files for those four (`tests/server/writing.test.js`
+holds them equal). It is still a Python of its own: the check needs packages
+the build does not (reynir-correct, icegrams), and moving the build's Greynir
+is a reviewed change to the data, which a server install should not be able to
+make by the way. The server,
 `tools/greynir-corpus.mjs`, `tools/server-test.mjs` and the tests that start
 the real worker all read `FALLASKOLI_WRITING_PYTHON`.
 

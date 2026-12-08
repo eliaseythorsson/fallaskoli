@@ -89,9 +89,9 @@ CMD ["node", "server/server.mjs"]
 # same images: Python 3.13.18 and Node 22.23.4, exact, on x86_64. The Python
 # packages are installed by hash, wheels only, from the writing check's own
 # lock (requirements/writing.lock.txt), which is the whole set. The build's
-# lock is not installed here: reynir-correct 4.4.0 requires reynir 4.4.x and
-# the data is built with reynir 3.8.0, so the checker reads a pupil's text
-# with a newer parser than the one the data was built with (#249, #250).
+# lock is not installed here, though since #250 it names the same reynir,
+# islenska, islenska-data and tokenizer: the checker reads a pupil's text with
+# the parser the data was built with (#249, #250).
 # (PYTHON_IMAGE and NODE_IMAGE are declared at the top of this file: Docker
 # reads an ARG in a FROM line only from before the first FROM.)
 # hadolint ignore=DL3029

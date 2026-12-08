@@ -61,10 +61,11 @@
 #                               that case and no other
 #             also=["ennþá"]    other single words that put the sentence right
 #             parse=False       Greynir is known not to parse this (correct)
-#                               sentence: it does not read a verb with -tu
-#                               merged into it (*viltu, máttu, komstu*) nor
-#                               *hvor öðrum*. Every other corrected sentence
-#                               must parse.
+#                               sentence. Every other corrected sentence
+#                               must parse. (Greynir 3.8 did not read a verb
+#                               with -tu merged into it, *viltu, máttu,
+#                               komstu*, nor *hvor öðrum*; Greynir 4.4 reads
+#                               them all, #250, so no item needs it now.)
 #
 # One error per sentence, and one way to mend it. Items whose natural
 # correction would change two separate words are left out; where the
@@ -119,9 +120,9 @@
 4	Ég held að hann [sé] heima.	er	vera|so|GM-VH-NT-3P-ET	Á eftir *halda að* stendur **viðtengingarháttur**, því að þetta er skoðun en ekki vissa: *ég held að hann sé heima*. En: *ég veit að hann er heima*.	hattur
 5	Mamma vill að ég [taki] til í herberginu.	tek	taka|so|GM-VH-NT-1P-ET	Á eftir *vilja að* stendur **viðtengingarháttur**: *hún vill að ég taki til*.	hattur
 # ---- hvor annar, hvor og hvorugur
-5	Jón og Gunnar hjálpuðu [hvor] öðrum með verkefnið.	hvorum	hvor|fn|KK-NFET	Í vönduðu máli beygjast *hvor* og *annar* ekki saman. *Hvor* stendur í sama falli og frumlagið (hér nefnifalli) en *annar* tekur fallið sem sögnin stýrir: *þeir hjálpuðu hvor öðrum*.	hvor					nei
-5	Anna og Sigga sakna [hvor] annarrar.	hvorrar	hvor|fn|KVK-NFET	Í vönduðu máli beygjast *hvor* og *annar* ekki saman. *Hvor* stendur í sama falli og frumlagið (hér nefnifalli) en *annar* tekur fallið sem sögnin stýrir: *þær sakna hvor annarrar*.	hvor					nei
-5	Vinirnir tveir treysta [hvor] öðrum.	hvorum	hvor|fn|KK-NFET	Í vönduðu máli beygjast *hvor* og *annar* ekki saman. *Hvor* stendur í sama falli og frumlagið (hér nefnifalli) en *annar* tekur fallið sem sögnin stýrir: *þeir treysta hvor öðrum*.	hvor					nei
+5	Jón og Gunnar hjálpuðu [hvor] öðrum með verkefnið.	hvorum	hvor|fn|KK-NFET	Í vönduðu máli beygjast *hvor* og *annar* ekki saman. *Hvor* stendur í sama falli og frumlagið (hér nefnifalli) en *annar* tekur fallið sem sögnin stýrir: *þeir hjálpuðu hvor öðrum*.	hvor
+5	Anna og Sigga sakna [hvor] annarrar.	hvorrar	hvor|fn|KVK-NFET	Í vönduðu máli beygjast *hvor* og *annar* ekki saman. *Hvor* stendur í sama falli og frumlagið (hér nefnifalli) en *annar* tekur fallið sem sögnin stýrir: *þær sakna hvor annarrar*.	hvor
+5	Vinirnir tveir treysta [hvor] öðrum.	hvorum	hvor|fn|KK-NFET	Í vönduðu máli beygjast *hvor* og *annar* ekki saman. *Hvor* stendur í sama falli og frumlagið (hér nefnifalli) en *annar* tekur fallið sem sögnin stýrir: *þeir treysta hvor öðrum*.	hvor
 5	Tvíburarnir töluðu [hvor við] annan allt kvöldið.	við hvorn	hvor|fn|KK-NFET, við|fs|	Í vönduðu máli stendur *hvor* á undan forsetningunni, í sama falli og frumlagið, en *annar* tekur fallið sem forsetningin stýrir: *þeir töluðu hvor við annan*.	hvor
 5	Systurnar tvær horfðu [hvor á] aðra og hlógu.	á hvora	hvor|fn|KVK-NFET, á|fs|	Í vönduðu máli stendur *hvor* á undan forsetningunni, í sama falli og frumlagið, en *annar* tekur fallið sem forsetningin stýrir: *þær horfðu hvor á aðra*.	hvor
 5	[Hvor] ykkar tveggja á þessa úlpu?	Hver	hvor|fn|KK-NFET	Þegar valið er á milli **tveggja** er í vönduðu máli notað *hvor*; *hver* er notað um þrjá eða fleiri.	hvor
@@ -155,7 +156,7 @@
 4	Þetta er stærsta [kýr] sem ég hef séð.	kú	kýr|kvk|NFET	*Kýr* beygist óreglulega: *kýr – kú – kú – kýr*. Hér á að vera nefnifall: *þetta er kýr*.	ending
 3	[Tölvan] mín er orðin mjög hæg.	*Talvan	tölva|kvk|NFETgr	Orðið er alltaf með *ö*: *tölva – tölvu – tölvan – tölvur*. Það er búið til úr orðunum *tala* og *völva*.	hljodvarp
 3	Það er ný [tölva] í stofunni okkar.	*talva	tölva|kvk|NFET	Orðið er alltaf með *ö*: *tölva – tölvu – tölvan – tölvur*. Það er búið til úr orðunum *tala* og *völva*.	hljodvarp
-3	Viltu rétta mér [höndina]?	*hendina	hönd|kvk|ÞFETgr	*Hönd* beygist: *hönd – hönd – hendi – handar*. *Hendi* er aðeins þágufall eintölu: *í hendinni*. Í þolfalli er *höndina*.	hljodvarp					nei
+3	Viltu rétta mér [höndina]?	*hendina	hönd|kvk|ÞFETgr	*Hönd* beygist: *hönd – hönd – hendi – handar*. *Hendi* er aðeins þágufall eintölu: *í hendinni*. Í þolfalli er *höndina*.	hljodvarp
 4	[Höndin] á mér er bólgin.	*Hendin	hönd|kvk|NFETgr	*Hönd* beygist: *hönd – hönd – hendi – handar*. *Hendi* er aðeins þágufall eintölu: *í hendinni*. Í nefnifalli er *höndin*.	hljodvarp
 3	Hann [dró] sleðann upp brekkuna.	*dróg	draga|so|GM-FH-ÞT-3P-ET	Þátíðin af *draga* er *dró*, án *g*: *ég dró, hann dró* — en *við drógum*.	ending
 3	Hún [hló] að brandaranum.	*hlóg	hlæja|so|GM-FH-ÞT-3P-ET	Þátíðin af *hlæja* er *hló*, án *g*: *ég hló, hún hló* — en *við hlógum*.	ending
@@ -182,14 +183,14 @@
 4	Kennarinn spurði mig [að] þessu í gær.	af	að|fs|	Maður *spyr að* einhverju — með *að*, ekki *af*.	ad_af
 5	Þetta er [að] mörgu leyti góð hugmynd.	af	að|fs|	Orðasambandið er *að mörgu leyti*, *að öllu leyti* — með *að*.	ad_af
 5	Margir urðu vitni [að] atvikinu.	af	að|fs|	Orðasambandið er *verða vitni að* einhverju — með *að*.	ad_af
-4	[Að] sjálfsögðu máttu koma með.	Af	að|fs|	Orðasambandið er *að sjálfsögðu* — með *að*.	ad_af					nei
+4	[Að] sjálfsögðu máttu koma með.	Af	að|fs|	Orðasambandið er *að sjálfsögðu* — með *að*.	ad_af
 5	Ég dáist [að] henni fyrir þetta.	af	að|fs|	Maður *dáist að* einhverjum — með *að*, ekki *af*.	ad_af
 # ---- samtengingar: hvort/ef, en/enn, fyrst/víst, hvorki … né, sem (að)
 4	Ég veit ekki [hvort] hún kemur í kvöld.	ef	hvort|st|	Óbein spurning hefst á *hvort*, ekki *ef*: *ég veit ekki hvort hún kemur*. *Ef* táknar skilyrði: *ég kem ef ég get*.	samtengingar
 4	Spyrðu kennarann [hvort] við megum fara út.	ef	hvort|st|	Óbein spurning hefst á *hvort*, ekki *ef*: *ég veit ekki hvort hún kemur*. *Ef* táknar skilyrði: *ég kem ef ég get*.	samtengingar
 4	Hann er stærri [en] ég.	enn	en|st|	Samtengingin *en* (með einu n) kemur á eftir miðstigi: *stærri en ég*. *Enn* (með tveimur n) þýðir „ennþá“.	samtengingar
 4	Ertu [enn] að bíða eftir strætó?	en	enn|ao|	*Enn* (með tveimur n) þýðir „ennþá“. *En* (með einu n) er samtenging: *stærri en ég*, *ég kom en hún fór*.	samtengingar				ennþá
-3	[Fyrst] þú ert búinn að læra máttu fara út.	Víst	fyrst|st|	*Fyrst* þýðir hér „úr því að“. *Víst* þýðir „áreiðanlega“ eða „jú“: *hann kemur víst á morgun*.	samtengingar					nei
+3	[Fyrst] þú ert búinn að læra máttu fara út.	Víst	fyrst|st|	*Fyrst* þýðir hér „úr því að“. *Víst* þýðir „áreiðanlega“ eða „jú“: *hann kemur víst á morgun*.	samtengingar
 3	Við skulum fara heim [fyrst] það er farið að rigna.	víst	fyrst|st|	*Fyrst* þýðir hér „úr því að“. *Víst* þýðir „áreiðanlega“ eða „jú“: *hann kemur víst á morgun*.	samtengingar
 4	Ég á hvorki hund [né] kött.	eða	né|st|	*Hvorki* og *né* fylgjast að: *hvorki … né*. *Eða* fylgir *annaðhvort*: *annaðhvort … eða*.	samtengingar
 4	Hún borðar hvorki fisk [né] kjöt.	eða	né|st|	*Hvorki* og *né* fylgjast að: *hvorki … né*. *Eða* fylgir *annaðhvort*: *annaðhvort … eða*.	samtengingar
@@ -198,7 +199,7 @@
 # ---- stafsetning: y/ý/ey og n/nn
 3	Ég [týndi] símanum mínum í gær.	tíndi	týna|so|GM-FH-ÞT-1P-ET	*Týna* (missa eitthvað) er með *ý*: *ég týndi símanum*. *Tína* (tína ber eða blóm) er með *í*.	y_i
 3	Mamma [leyfði] mér að vaka lengur.	leifði	leyfa|so|GM-FH-ÞT-3P-ET	*Leyfa* (gefa leyfi) er með *ey*: *mamma leyfði mér*. *Leifa* (skilja eftir mat á diskinum) er með *ei*.	y_i
-3	Viltu [sýna] mér myndirnar?	sína	sýna|so|GM-NH	*Sýna* (láta sjá) er með *ý*, skylt orðinu *sjón*. *Sína* er mynd af fornafninu *sinn*: *hún tók bókina sína*.	y_i					nei
+3	Viltu [sýna] mér myndirnar?	sína	sýna|so|GM-NH	*Sýna* (láta sjá) er með *ý*, skylt orðinu *sjón*. *Sína* er mynd af fornafninu *sinn*: *hún tók bókina sína*.	y_i
 3	Ég á þrjú [systkini].	*systkyni	systkini|hk|ÞFFT	*Systkini* er skrifað með *i* í endingunni, eins og *feðgin* og *mæðgin*.	y_i
 3	Leikurinn [byrjar] klukkan átta.	*birjar	byrja|so|GM-FH-NT-3P-ET	*Byrja* er skrifað með *y*: *byrja – byrjar – byrjun*.	y_i
 4	Hann [skildi] ekki spurninguna.	skyldi	skilja|so|GM-FH-ÞT-3P-ET	*Skildi* er þátíð af *skilja*, með *i*. *Skyldi* er af sögninni *skulu*: *hann skyldi gera það*.	y_i
@@ -217,5 +218,5 @@
 4	Ég þori [því] ekki.	það	það|pfn|ÞGFET	Sögnin *þora* stýrir **þágufalli**: *ég þori því ekki*.	fallstjorn_so,thf_thgf
 4	Ég nenni [því] ekki núna.	það	það|pfn|ÞGFET	Sögnin *nenna* stýrir **þágufalli**: *ég nenni því ekki*.	fallstjorn_so,thf_thgf			nenna|þgf
 5	Ég hef ekkert spáð í [það].	því	það|pfn|ÞFET	Í vönduðu máli er sagt *spá í eitthvað*, með þolfalli: *ég hef ekkert spáð í það*.	thf_thgf
-3	[Af hverju] komstu ekki í gær?	*Afhverju	af|fs|, hver|fn|HK-ÞGFET	*Af hverju* er skrifað í tveimur orðum.						nei
+3	[Af hverju] komstu ekki í gær?	*Afhverju	af|fs|, hver|fn|HK-ÞGFET	*Af hverju* er skrifað í tveimur orðum.
 4	Leiknum var frestað [út af] veðrinu.	*útaf	út|ao|, af|fs|	*Út af* er skrifað í tveimur orðum.

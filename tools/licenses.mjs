@@ -25,6 +25,11 @@ const KNOWN = {
   islenska: { nm: "BinPackage (islenska)", who: "Miðeind ehf.", lic: "MIT",
     url: "https://github.com/mideind/BinPackage",
     what: "Aðgangur að Beygingarlýsingu íslensks nútímamáls úr Python." },
+  /* islenska 2.x keeps BÍN in a package of its own (#250). Its licence as
+     the package gives it: CC BY-SA 4.0 for the BÍN data, MIT for its code. */
+  "islenska-data": { nm: "islenska-data", who: "Miðeind ehf., gögn frá Stofnun Árna Magnússonar",
+    lic: "CC BY-SA 4.0", url: "https://github.com/mideind/BinPackage",
+    what: "Gögn Beygingarlýsingar íslensks nútímamáls (BÍN) eins og BinPackage les þau." },
   reynir: { nm: "GreynirEngine (reynir)", who: "Miðeind ehf.", lic: "MIT",
     url: "https://github.com/mideind/GreynirEngine",
     what: "Þáttun íslenskra setninga: orðflokkar, beygingarmörk, setningarhlutar, fallstjórn." },

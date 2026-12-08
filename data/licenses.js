@@ -1,5 +1,5 @@
 export const LICENSES={
- "built": "2026-12-03",
+ "built": "2026-12-08",
  "app": {
   "nm": "Fallaskóli",
   "lic": "engin markaðssetning, engin gjaldtaka"
@@ -12,7 +12,17 @@ export const LICENSES={
    "url": "https://github.com/mideind/BinPackage",
    "what": "Aðgangur að Beygingarlýsingu íslensks nútímamáls úr Python.",
    "id": "islenska",
-   "ver": "1.3.2",
+   "ver": "2.3.0",
+   "kind": "python"
+  },
+  {
+   "nm": "islenska-data",
+   "who": "Miðeind ehf., gögn frá Stofnun Árna Magnússonar",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://github.com/mideind/BinPackage",
+   "what": "Gögn Beygingarlýsingar íslensks nútímamáls (BÍN) eins og BinPackage les þau.",
+   "id": "islenska-data",
+   "ver": "5.0.1",
    "kind": "python"
   },
   {
@@ -22,7 +32,7 @@ export const LICENSES={
    "url": "https://github.com/mideind/GreynirEngine",
    "what": "Þáttun íslenskra setninga: orðflokkar, beygingarmörk, setningarhlutar, fallstjórn.",
    "id": "reynir",
-   "ver": "3.8.0",
+   "ver": "4.4.0",
    "kind": "python"
   },
   {
@@ -32,7 +42,7 @@ export const LICENSES={
    "url": "https://github.com/mideind/Tokenizer",
    "what": "Tákngreining íslensks texta.",
    "id": "tokenizer",
-   "ver": "3.6.4",
+   "ver": "3.7.0",
    "kind": "python"
   },
   {

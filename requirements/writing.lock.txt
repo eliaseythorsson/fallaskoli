@@ -6,11 +6,11 @@
 # x86_64 Linux. The `greynir` target installs
 #   pip install --require-hashes --only-binary=:all: \
 #     -r requirements/writing.lock.txt
-# and nothing else: this lock is the whole set. It does not share the build's
-# grammar libraries (requirements/build.lock.txt), because reynir-correct
-# 4.4.0 requires reynir 4.4.x and the data is built with reynir 3.8.0. The
-# packages that only carry the two (cffi, pycparser, filelock,
-# typing_extensions) are the same files in both locks.
+# and nothing else: this lock is the whole set. Since #250 the build is on
+# the same Greynir, so reynir, islenska, islenska-data and tokenizer are the
+# same files as in requirements/build.lock.txt, and so are the packages that
+# only carry them (cffi, pycparser, filelock, typing_extensions);
+# tests/server/writing.test.js holds the two locks equal for all eight.
 #
 # Hashes taken from PyPI with `pip download --no-deps --only-binary=:all:
 #   --python-version 3.13 --platform manylinux_2_28_x86_64 …` and sha256sum.
