@@ -1,0 +1,29 @@
+# IceBERT-PoS, the second opinion on the parse-diff (tools/icebert-pos.mjs,
+# tools/icebert-tag.py, #140). Optional: the build, the tests and CI never
+# need it. About 1 GB on disk with the model; run it on the CPU.
+#
+# Its own Python, like the writing check's (requirements/writing.txt).
+#
+# macOS (Apple Silicon; PyTorch has no wheels for Intel Macs any more):
+#   python3 -m venv ~/.venvs/fallaskoli-icebert
+#   ~/.venvs/fallaskoli-icebert/bin/pip install -r requirements/icebert.txt
+#
+# Linux (x86_64 or arm64): the CPU-only PyTorch first, from PyTorch's own
+# index (PyPI's Linux wheel pulls in several GB of CUDA), then the rest:
+#   python3 -m venv ~/.venvs/fallaskoli-icebert
+#   ~/.venvs/fallaskoli-icebert/bin/pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+#   ~/.venvs/fallaskoli-icebert/bin/pip install -r requirements/icebert.txt
+#
+# Then, from the repository:
+#   export FALLASKOLI_ICEBERT_PYTHON=~/.venvs/fallaskoli-icebert/bin/python
+#   node tools/icebert-pos.mjs
+#
+# The first run fetches the model (mideind/IceBERT-PoS, about 500 MB) from
+# Hugging Face into ~/.cache/huggingface, at the revision tools/icebert-pos.mjs
+# pins. No hashes here (no lock file): the CPU wheel on Linux comes from
+# another index than PyPI, and this never runs in the build or on the server.
+#
+# transformers stays on 4.x: the model's own code (modeling.py, run with
+# trust_remote_code) was written for it.
+torch==2.9.1
+transformers==4.57.6

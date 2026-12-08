@@ -283,5 +283,9 @@ the list above and accept it with:
 If the change is *not* intended, the parser has changed its mind. Pin the package
 version in requirements/build.txt again, or record a decision in pipeline/parse_overrides.py. Do
 not accept the manifest just to make this stop.
+
+A second opinion on each changed token (optional, needs PyTorch; docs/BUILDING.md):
+
+    node tools/icebert-pos.mjs
 `);
 process.exit(1);

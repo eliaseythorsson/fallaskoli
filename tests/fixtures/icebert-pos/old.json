@@ -1,0 +1,630 @@
+{
+"_note": "HAND-BUILT TEST FIXTURE for tests/tools/icebert-pos.test.js (#140). Not data the build made: a few sentences of the bank written in data/sentences.json's shape, with one change each between old and new.",
+"bank": [
+{
+"lvl": 1,
+"t": "Kennarinn útskýrði fyrir okkur í gær hvernig maður á að skrifa góða ritgerð.",
+"tok": [
+{
+"w": "Kennarinn",
+"l": "kennari",
+"c": "nafnorð",
+"m": "NFETgr",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "útskýrði",
+"l": "útskýra",
+"c": "sagnorð",
+"m": "GM-FH-ÞT-3P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "fyrir",
+"l": "fyrir",
+"c": "forsetning",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "okkur",
+"l": "ég",
+"c": "fornafn",
+"m": "ÞFFT",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"u": [
+"fall"
+]
+},
+{
+"w": "í gær",
+"l": "í gær",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "hvernig",
+"l": "hvernig",
+"c": "atviksorð",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "maður",
+"l": "maður",
+"c": "nafnorð",
+"m": "NFET",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "á",
+"l": "eiga",
+"c": "sagnorð",
+"m": "GM-FH-NT-3P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "að",
+"l": "að",
+"c": "nafnháttarmerki",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "skrifa",
+"l": "skrifa",
+"c": "sagnorð",
+"m": "GM-NH",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "góða",
+"l": "góður",
+"c": "lýsingarorð",
+"m": "FSB-KVK-ÞFET",
+"r": "andlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "ritgerð",
+"l": "ritgerð",
+"c": "nafnorð",
+"m": "ÞFET",
+"r": "andlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+],
+"slot": null,
+"fixed": false,
+"need": []
+},
+{
+"lvl": 1,
+"t": "Bækur þeirra lágu eftir á borðinu.",
+"tok": [
+{
+"w": "Bækur",
+"l": "bók",
+"c": "nafnorð",
+"m": "NFFT",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "þeirra",
+"l": "það",
+"c": "fornafn",
+"m": "HK-EFFT",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"u": [
+"kyn"
+]
+},
+{
+"w": "lágu",
+"l": "liggja",
+"c": "sagnorð",
+"m": "GM-FH-ÞT-3P-FT",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "eftir",
+"l": "eftir",
+"c": "atviksorð",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "á",
+"l": "á",
+"c": "forsetning",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"pg": "þgf"
+},
+{
+"w": "borðinu",
+"l": "borð",
+"c": "nafnorð",
+"m": "ÞGFETgr",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+],
+"slot": null,
+"fixed": false,
+"need": []
+},
+{
+"lvl": 1,
+"t": "Ég veit að þú kemur í kvöld til mín.",
+"tok": [
+{
+"w": "Ég",
+"l": "ég",
+"c": "fornafn",
+"m": "NFET",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "veit",
+"l": "vita",
+"c": "sagnorð",
+"m": "GM-FH-NT-1P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "að",
+"l": "að",
+"c": "samtenging",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "þú",
+"l": "þú",
+"c": "fornafn",
+"m": "NFET",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "kemur",
+"l": "koma",
+"c": "sagnorð",
+"m": "GM-FH-NT-2P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "í kvöld",
+"l": "í kvöld",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "til",
+"l": "til",
+"c": "forsetning",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"pg": "ef"
+},
+{
+"w": "mín",
+"l": "ég",
+"c": "fornafn",
+"m": "EFET",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+],
+"slot": null,
+"fixed": false,
+"need": []
+},
+{
+"lvl": 1,
+"t": "Þetta eru bækurnar þeirra.",
+"tok": [
+{
+"w": "Þetta",
+"l": "þessi",
+"c": "fornafn",
+"m": "HK-NFET",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "eru",
+"l": "vera",
+"c": "sagnorð",
+"m": "GM-FH-NT-3P-FT",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "bækurnar",
+"l": "bók",
+"c": "nafnorð",
+"m": "NFFTgr",
+"r": "sagnfylling",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "þeirra",
+"l": "hann",
+"c": "fornafn",
+"m": "KK-EFFT",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"u": [
+"kyn"
+]
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+],
+"slot": null,
+"fixed": false,
+"need": []
+},
+{
+"lvl": 1,
+"t": "Á túninu stendur hestur.",
+"tok": [
+{
+"w": "Á",
+"l": "á",
+"c": "forsetning",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"pg": "þgf"
+},
+{
+"w": "túninu",
+"l": "tún",
+"c": "nafnorð",
+"m": "ÞGFETgr",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "stendur",
+"l": "standa",
+"c": "sagnorð",
+"m": "GM-FH-NT-3P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "hestur",
+"l": "hestur",
+"c": "nafnorð",
+"m": "NFET",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+],
+"slot": null,
+"fixed": false,
+"need": []
+},
+{
+"lvl": 1,
+"t": "Kennarinn sagði okkur að skila ritgerðinni fyrir lok vikunnar.",
+"tok": [
+{
+"w": "Kennarinn",
+"l": "kennari",
+"c": "nafnorð",
+"m": "NFETgr",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "sagði",
+"l": "segja",
+"c": "sagnorð",
+"m": "GM-FH-ÞT-3P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "okkur",
+"l": "ég",
+"c": "fornafn",
+"m": "ÞGFFT",
+"r": "óbeint andlag",
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"u": [
+"fall"
+]
+},
+{
+"w": "að",
+"l": "að",
+"c": "nafnháttarmerki",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "skila",
+"l": "skila",
+"c": "sagnorð",
+"m": "GM-NH",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "ritgerðinni",
+"l": "ritgerð",
+"c": "nafnorð",
+"m": "ÞGFETgr",
+"r": "andlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "fyrir",
+"l": "fyrir",
+"c": "forsetning",
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"pg": "þf"
+},
+{
+"w": "lok",
+"l": "lok",
+"c": "nafnorð",
+"m": "ÞFET",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": "",
+"u": [
+"tala"
+]
+},
+{
+"w": "vikunnar",
+"l": "vika",
+"c": "nafnorð",
+"m": "EFETgr",
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+],
+"slot": null,
+"fixed": false,
+"need": []
+}
+],
+"texts": [
+{
+"id": "saga-prufa",
+"s": [
+{
+"t": "Hann gaf henni bókina.",
+"tok": [
+{
+"w": "Hann",
+"l": "hann",
+"c": "fornafn",
+"m": "KK-NFET",
+"r": "frumlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "gaf",
+"l": "gefa",
+"c": "sagnorð",
+"m": "GM-FH-ÞT-3P-ET",
+"r": "umsögn",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "henni",
+"l": "hún",
+"c": "fornafn",
+"m": "KVK-ÞGFET",
+"r": "óbeint andlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": "bókina",
+"l": "bók",
+"c": "nafnorð",
+"m": "ÞFETgr",
+"r": "andlag",
+"k": "aðalsetning",
+"g": null,
+"x": ""
+},
+{
+"w": ".",
+"l": ".",
+"c": null,
+"m": null,
+"r": null,
+"k": "aðalsetning",
+"g": null,
+"x": ""
+}
+]
+}
+]
+}
+]
+}

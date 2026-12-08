@@ -189,6 +189,39 @@ error), as `reproducible.yml` does for the tests in the container;
 `.github/workflows/release.yml` builds a tag and
 attaches the HTML, the zip and the web folder to a release.
 
+### A second opinion on the parse-diff (optional)
+
+When the manifest stops the build, `tools/icebert-pos.mjs` tags every sentence
+of the bank and of the texts with IceBERT-PoS (Miðeind's part-of-speech
+tagger, a Hugging Face model) and compares word class, case, number and gender
+with Greynir's reading, token by token (#140). It writes
+dist/icebert-pos/report.txt, to read beside the parse-diff:
+
+1. each token whose analysis differs from the data at `--base` (HEAD by
+   default), with "IceBERT agrees with the new reading", "… with the old
+   reading", "… with neither", or why it has no view;
+2. the words where the two always disagree: candidates for
+   `pipeline/parse_overrides.py`;
+3. the words where they disagree some of the time.
+
+```
+# once: PyTorch and transformers in a Python of their own (requirements/icebert.txt
+# has the commands for macOS and for Linux), then
+export FALLASKOLI_ICEBERT_PYTHON=~/.venvs/fallaskoli-icebert/bin/python
+./scripts/build.sh                     # stops at the manifest, with its parse-diff
+node tools/icebert-pos.mjs             # tags (the first time a few minutes on the CPU), writes the report
+node tools/icebert-pos.mjs --base origin/main   # a branch's data against main's
+```
+
+It decides nothing: it never writes `data/` and never accepts the manifest,
+and it is not part of the build or of CI. IceBERT tags each word without a
+parse tree, so where Greynir's reading rests on a verb's or a preposition's
+government, it is often IceBERT that is wrong. The model (about 500 MB) is
+fetched from Hugging Face on the first run, at the revision the tool pins; the
+tags are kept in dist/icebert-pos/, so a second run tags only new sentences.
+`tests/tools/icebert-pos.test.js` tests everything but the model, on recorded,
+hand-built tags.
+
 ### Lint
 
 ```
