@@ -27,6 +27,10 @@ const oldData = read("old.json"), newData = read("new.json");
 const RECORDED = read("recorded.json").tags;
 const tags = new Map(Object.entries(RECORDED));
 
+/* The reproducible-data container runs the tests without git. */
+const HAVE_GIT = (() => {
+  try { execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, stdio: "ignore" }); return true; } catch { return false; }
+})();
 const HAVE_PYTHON = (() => {
   try { execFileSync("python3", ["--version"], { stdio: "ignore" }); return true; } catch { return false; }
 })();
@@ -171,7 +175,8 @@ test("the Python tagger: word lists in, tags out, batch by batch (recorded tags,
     assert.deepEqual(tagMissing(lists, cache, { recorded: path.join(FIX, "recorded.json"), quiet: true }), { tagged: 0 });
   });
 
-test("the old reading is read out of git, the new one out of the working folder", async () => {
+test("the old reading is read out of git, the new one out of the working folder",
+  { skip: !HAVE_GIT && "no git here" }, async () => {
   const [was, now] = await Promise.all([readAt("HEAD"), readWorking()]);
   assert.ok(was.bank.length > 1000 && now.bank.length > 1000);
   assert.ok(was.texts.length > 5 && was.texts.every((x) => Array.isArray(x.s)));

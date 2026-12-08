@@ -225,8 +225,8 @@ export function verdict(change, tag) {
   const nNew = judged.filter((k) => ice[k] === b[k]).length;
   const nOld = judged.filter((k) => ice[k] === a[k]).length;
   const v = nNew === judged.length ? "new" : nOld === judged.length ? "old" : nNew + nOld === 0 ? "neither" : "split";
-  /* The new reading has no analysis: the token was withdrawn (parse_guard.py,
-     parse_overrides.py), and the question is whether IceBERT backs the old one. */
+  /* The new reading has no analysis: the token was withdrawn (pipeline/parse_guard.py,
+     pipeline/parse_overrides.py), and the question is whether IceBERT backs the old one. */
   return { v, moved, judged, ice, withdrawn: !change.now.c && !!change.was.c };
 }
 
