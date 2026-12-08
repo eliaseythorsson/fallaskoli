@@ -8,12 +8,13 @@ Every sentence, exercise item, frame and Villuveiðar item a person wrote is in
 can read it, correct it and add to it without reading Python:
 
 ```
-content/setningar/setningar.tsv     the sentence bank (1,130 sentences)
+content/setningar/setningar.tsv     the sentence bank (1,289 sentences)
 content/setningar/lino-rammar.tsv   words allowed into one frame each (word, frame, checked by)
 content/villuveidar/villur.tsv      the real errors of Villuveiðar
 content/malbeiting/sameina.tsv      pairs for Sameina og skipta: two short sentences and one joined
 content/lysingarord/ …/ordafordi/   exercise items and frames, by category
 content/setningafraedi/             „Hver gerði hvað?“: sentences with who did what to whom
+content/stafsetning/                spelling and punctuation: n/nn, y/ý/ey, capitals, marks, and the rules each item names
 content/textar/*.txt                the texts of Lesskilningur (its stories also Frásögn's): one short story or subject text per file
 content/sogukort/sogukort.tsv       the story map's six parts, their names and questions: read by the build and the app (#128)
 content/REVIEW-NOTES.md             what a native reader should check first

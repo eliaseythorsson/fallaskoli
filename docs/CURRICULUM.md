@@ -29,21 +29,17 @@ document and the program cannot disagree. Everything else here is prose.
 3. **Against the one criterion that is about grammar proper, the app is in good
    shape**: all eleven word classes, their inflection and their role are
    covered by 52 question types and 21 Lesefni pages.
-4. **The gaps** are (a) things Lesefni teaches and no question asks:
-   compound tenses;
-   (b) year 9–10 material that is not in the app at all: kinds of subordinate
-   clause, phrases (nafnliður and the rest), word parts and compounds, sound
-   changes, direct and indirect speech, register, idioms and proverbs;
-   covered by 49 question types and 21 Lesefni pages.
-4. **The gaps** are (a) things Lesefni teaches and no question asks: strong
-   and weak verbs with kennimyndir,
-   the boðháttur, the þolmynd as something to recognise, compound tenses;
-   (b) year 9–10 material that is not in the app at all: word parts and
-   compounds, sound changes, register, idioms and proverbs, kinds of adverb
-   (kinds of subordinate clause, phrases and direct and indirect speech were
-   on this list until item 28 built them: see "What item 28 built");
-   (c) spelling and punctuation, which has an official criterion of its own
-   and no category in the app.
+4. **The gaps the first version of this map found are closed.** They were (a)
+   things Lesefni teaches and no question asks (strong and weak verbs with
+   kennimyndir, the boðháttur, the þolmynd, compound tenses); (b) year 9–10
+   material that was not in the app at all (kinds of subordinate clause,
+   phrases, direct and indirect speech — built first, see "What item 28
+   built" — and word parts and compounds, sound changes, register, idioms and
+   proverbs, kinds of adverb); (c) spelling and punctuation, which has an
+   official criterion of its own and had no category in the app. The last
+   ten nodes without a question, (b)'s second half and all of (c), were built
+   together: see "What the ten nodes built". One node is still without
+   questions: *Orðin sem ég er að læra*, which waits for its own types.
 5. **Two labels were wrong.** Setningafræði and Setningagerðir said `9.b`. The
    year-10 plans and the year-10 textbook that could be read put both in
    year 10. They now say `10.b`. This is a judgement on thin evidence; see
@@ -133,13 +129,13 @@ every year.
 <!-- curriculum:criteria:start -->
 | Hæfniviðmið (heading in the aðalnámskrá) | Section | Within reach of a drill app? | Nodes | With questions | Fully covered |
 | --- | --- | --- | --- | --- | --- |
-| Orðflokkar | Mál og málnotkun | yes: the app's main subject | 32 | 30 | 27 |
-| Einkenni málsins | Mál og málnotkun | yes: the app's main subject | 12 | 10 | 9 |
-| Fjölbreytt málnotkun | Mál og málnotkun | partly | 3 | 1 | 1 |
+| Orðflokkar | Mál og málnotkun | yes: the app's main subject | 32 | 32 | 29 |
+| Einkenni málsins | Mál og málnotkun | yes: the app's main subject | 12 | 12 | 11 |
+| Fjölbreytt málnotkun | Mál og málnotkun | partly | 3 | 2 | 2 |
 | Sköpunarkraftur | Mál og málnotkun | partly | 3 | 3 | 3 |
-| Orðtök og málshættir | Mál og málnotkun | partly | 1 | 0 | 0 |
+| Orðtök og málshættir | Mál og málnotkun | partly | 1 | 1 | 1 |
 | Gögn og hjálpartæki | Mál og málnotkun | no: outside what a drill program does | 0 | 0 | 0 |
-| Stafsetning og greinarmerkjasetning | Ritun | partly | 4 | 0 | 0 |
+| Stafsetning og greinarmerkjasetning | Ritun | partly | 4 | 4 | 4 |
 | Lesskilningur | Lestur og bókmenntir | partly | 3 | 3 | 3 |
 <!-- curriculum:criteria:end -->
 
@@ -187,7 +183,7 @@ evidence above. Later years keep practising it.
 | `fs-sagnir` | Fallstjórn sagna | Orðflokkar | Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Sögn stýrir falli (`fs_sogn`) | Fallstjórn (`fallstjorn`) | yes |
 | `or-merking` | Merking orða, samheiti og andheiti | Fjölbreytt málnotkun | Orðaforði | Hvað þýðir orðið? (`meaning`); Samheiti og andheiti (`or_heiti`); Orð í samhengi (`or_samhengi`); Hvert á ekki heima? (`or_utundan`); Hvaða orð vantar? (`or_eyda`); Merking orðs í setningu (`or_merking`); Orð útskýrt með eigin orðum (`or_eigin`); Hvað þýðir orðið? (lesið yfir) (`or_skyring`); Mín setning (`or_setning`); Þrjú skyld orð (`or_tengsl`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
 | `or-myndun` | Orðmyndun með forskeytum og viðskeytum | Sköpunarkraftur | Orðaforði | Orðmyndun (`or_myndun`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
-| `or-ordtok` | Orðtök, málshættir og föst orðasambönd | Orðtök og málshættir | Orðaforði | none yet | none yet | **no** |
+| `or-ordtok` | Orðtök, málshættir og föst orðasambönd | Orðtök og málshættir | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Málshættir (`or_malshattur`); Föst orðasambönd (`or_samband`) | Orðtök, málshættir og föst orðasambönd (`ordtok`) | yes |
 | `nams-ordin` | Orðin sem ég er að læra | Fjölbreytt málnotkun | Námsorð | none yet | Orðin sem þú ert að læra (`namsord`) | **no** |
 | `mb-villur` | Villuveiðar | Einkenni málsins | Málbeiting | Villuveiðar (`villur`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `mb-smidja` | Setningasmiðja | Einkenni málsins | Málbeiting | Setningasmiðja (`smidja`) | Málfræðin í notkun (`malbeiting`) | yes |
@@ -198,17 +194,17 @@ evidence above. Later years keep practising it.
 | `les-visun` | Til hvers vísar fornafnið? | Lesskilningur | Lesskilningur | Til hvers vísar fornafnið? (`les_visun`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
 | `fras-bygging` | Bygging sögu: röð og hlutar | Sköpunarkraftur | Frásögn | Raðaðu sögunni (`fr_rod`); Hvað vantar í söguna? (`fr_vantar`); Hvaða setning vantar? (`fr_setning`); Skrifaðu hlutann sem vantar (`fr_hluti`); Ný saga með sama sniði (`fr_hlidstaed`); Þín eigin saga (`fr_eigin`) | Að byggja upp sögu (`frasogn`) | yes |
 | `fras-tengsl` | Tengiorð og orð um hugsanir í sögu | Sköpunarkraftur | Frásögn | Tengiorð í sögu (`fr_tengiord`); Hvað vildi persónan, hvernig leið henni? (`fr_innra`) | Að byggja upp sögu (`frasogn`) | yes |
-| `st-n-nn` | n eða nn | Stafsetning og greinarmerkjasetning | Stafsetning og greinarmerki | none yet | none yet | **no** |
-| `st-y` | y, ý og ey | Stafsetning og greinarmerkjasetning | Stafsetning og greinarmerki | none yet | none yet | **no** |
-| `st-stor-stafur` | Stór og lítill stafur | Stafsetning og greinarmerkjasetning | Stafsetning og greinarmerki | none yet | none yet | **no** |
-| `st-greinarmerki` | Greinarmerki | Stafsetning og greinarmerkjasetning | Stafsetning og greinarmerki | none yet | none yet | **no** |
+| `st-n-nn` | n eða nn | Stafsetning og greinarmerkjasetning | Stafsetning | n eða nn í greininum (`st_nn_greinir`); n eða nn (`st_nn`) | n eða nn (`n-nn`) | yes |
+| `st-y` | y, ý og ey | Stafsetning og greinarmerkjasetning | Stafsetning | i eða y (`st_y`) | y, ý og ey (`y-reglur`) | yes |
+| `st-stor-stafur` | Stór og lítill stafur | Stafsetning og greinarmerkjasetning | Stafsetning | Stór eða lítill stafur? (`st_stafur_ord`); Hvar á að vera stór stafur? (`st_stafur`) | Stór og lítill stafur (`stor-stafur`) | yes |
+| `st-greinarmerki` | Greinarmerki | Stafsetning og greinarmerkjasetning | Stafsetning | Hvaða greinarmerki vantar? (`st_merki`); Hvaða setning er rétt skrifuð? (`st_setning`) | Greinarmerki (`greinarmerki`) | yes |
 
 ### 9. bekkur
 
 | Node | Efni | Hæfniviðmið | Skill (flokkur) | Question types | Lesefni | Covered |
 | --- | --- | --- | --- | --- | --- | --- |
 | `fn-afturbeygt` | Afturbeygt fornafn: sér eða honum, sinn eða hans | Orðflokkar | Fornöfn og greinir | Afturbeygt eða ekki (`fn_aftur`) | Fornöfn (`fornofn`) | yes |
-| `so-samsettar-tidir` | Samsettar tíðir | Orðflokkar | Sagnorð | none yet | Tíð sagna (`tid`) | **no** |
+| `so-samsettar-tidir` | Samsettar tíðir | Orðflokkar | Sagnorð | Í hvaða tíð er sögnin? (`so_tid`); Samsett tíð (`so_samsett`) | Samsettar tíðir (`samsettar-tidir`) | yes |
 | `so-vidtengingarhattur` | Framsöguháttur og viðtengingarháttur | Orðflokkar | Sagnorð | Beygðu sögnina (`verb`); Sögn í setningu (`verbslot`); Beygingartafla — sagnorð (`tbl_so`) | Hættir sagna (`hattur`) | yes |
 | `so-bodhattur` | Boðháttur | Orðflokkar | Sagnorð | Greindu beygðu myndina (`revform`); Boðháttur (`so_bodhattur`) | Hættir sagna (`hattur`) | yes |
 | `so-fallhaettir` | Fallhættir: nafnháttur, lýsingarhættir og sagnbót | Orðflokkar | Sagnorð | Greindu beygðu myndina (`revform`); Greindu orðið sem er merkt (`parse`) | Hættir sagna (`hattur`) | in part |
@@ -217,16 +213,16 @@ evidence above. Later years keep practising it.
 | `so-sterkar-veikar` | Sterkar og veikar sagnir og kennimyndir | Orðflokkar | Sagnorð | Sterk eða veik sögn? (`so_beyging`) | Sterkar og veikar sagnir (`sterkar-veikar`) | yes |
 | `ob-fs-ao` | Forsetning eða atviksorð | Orðflokkar | Óbeygjanleg orð | Forsetning eða atviksorð (`ob_fsao`) | Óbeygjanleg orð (`obeygjanleg`) | yes |
 | `ob-samtengingar` | Samtengingar | Orðflokkar | Óbeygjanleg orð | Veldu samtenginguna (`ob_st`) | Óbeygjanleg orð (`obeygjanleg`) | yes |
-| `ob-atviksord` | Flokkar atviksorða og stigbreyting þeirra | Orðflokkar | Óbeygjanleg orð | none yet | none yet | **no** |
+| `ob-atviksord` | Flokkar atviksorða og stigbreyting þeirra | Orðflokkar | Óbeygjanleg orð | Hvers konar atviksorð? (`ob_ao_flokkur`); Inn, inni eða innan? (`ob_ao_stadur`); Stigbreyting atviksorða (`ob_ao_stig`) | Atviksorð: flokkar og stigbreyting (`atviksord`) | yes |
 | `fs-operson` | Ópersónulegar sagnir | Orðflokkar | Fallstjórn | Ópersónulegar sagnir (`fs_operson`) | Fallstjórn (`fallstjorn`) | yes |
-| `mb-malsnid` | Málsnið: talmál og ritmál | Fjölbreytt málnotkun | Málbeiting | none yet | none yet | **no** |
+| `mb-malsnid` | Málsnið: talmál og ritmál | Fjölbreytt málnotkun | Málbeiting | Talmál eða ritmál? (`mb_snid_ord`); Finndu talmálið (`mb_snid_finna`); Hvaða málsnið hæfir? (`mb_snid`) | Málsnið: talmál og ritmál (`malsnid`) | yes |
 
 ### 10. bekkur
 
 | Node | Efni | Hæfniviðmið | Skill (flokkur) | Question types | Lesefni | Covered |
 | --- | --- | --- | --- | --- | --- | --- |
-| `or-ordhlutar` | Orðhlutar og samsett orð | Einkenni málsins | Orðaforði | none yet | none yet | **no** |
-| `or-hljodbreytingar` | Hljóðbreytingar og skyldleiki orða | Einkenni málsins | Orðaforði | none yet | none yet | **no** |
+| `or-ordhlutar` | Orðhlutar og samsett orð | Einkenni málsins | Orðaforði | Hvers konar samsetning? (`or_samsetning`); Liðir samsetts orðs (`or_lidir`); Hvaða orðhluti? (`or_ordhluti`) | Orðhlutar og samsett orð (`ordhlutar`) | yes |
+| `or-hljodbreytingar` | Hljóðbreytingar og skyldleiki orða | Einkenni málsins | Orðaforði | Hvaða hljóðbreyting? (`or_hljodbreyting`); Skyld orð (`or_skylt`) | Hljóðbreytingar og skyldleiki orða (`hljodbreytingar`) | yes |
 | `mb-raeda` | Bein og óbein ræða | Einkenni málsins | Málbeiting | Bein og óbein ræða (`raeda`) | Bein og óbein ræða (`raeda`) | yes |
 | `setn-hlutar` | Frumlag, umsögn, andlag og sagnfylling | Einkenni málsins | Setningafræði | Smelltu á rétta orðið (`syntax`); Hvaða setningarhluti? (`setn_hlut`); Flokkaðu setningarhluta (`setn_flokka`); Hver gerði hvað? (`hver_gerdi`) | Setningarhlutar (`setningarhlutar`) | yes |
 | `setn-ordarod` | Orðaröð | Einkenni málsins | Setningafræði | Umritun (`umritun`) | Málfræðin í notkun (`malbeiting`) | in part |
@@ -281,24 +277,14 @@ cannot practise it on its own and the skill map cannot measure it.
 | --- | --- | --- | --- | --- |
 | `no-kyn-tala` | Kyn og tala nafnorða | 8 | only inside `parse` | `kyn-tala` |
 | `fn-greinir` | Laus og viðskeyttur greinir | 8 | only inside `tbl_fn` | `greinir` |
-| `so-samsettar-tidir` | Samsettar tíðir | 9 | **missing** | `tid` |
 | `so-fallhaettir` | Fallhættir: nafnháttur, lýsingarhættir og sagnbót | 9 | only inside `revform`, `parse` | `hattur` |
 
 ### Item 28: new material
 
 | Node | Efni | Year | Question type | Lesefni page |
 | --- | --- | --- | --- | --- |
-| `ob-atviksord` | Flokkar atviksorða og stigbreyting þeirra | 9 | **missing** | **missing** |
-| `or-ordtok` | Orðtök, málshættir og föst orðasambönd | 8 | **missing** | **missing** |
-| `or-ordhlutar` | Orðhlutar og samsett orð | 10 | **missing** | **missing** |
-| `or-hljodbreytingar` | Hljóðbreytingar og skyldleiki orða | 10 | **missing** | **missing** |
 | `nams-ordin` | Orðin sem ég er að læra | 8 | **missing** | `namsord` |
-| `mb-malsnid` | Málsnið: talmál og ritmál | 9 | **missing** | **missing** |
 | `setn-ordarod` | Orðaröð | 10 | only inside `umritun` | `malbeiting` |
-| `st-n-nn` | n eða nn | 8 | **missing** | **missing** |
-| `st-y` | y, ý og ey | 8 | **missing** | **missing** |
-| `st-stor-stafur` | Stór og lítill stafur | 8 | **missing** | **missing** |
-| `st-greinarmerki` | Greinarmerki | 8 | **missing** | **missing** |
 <!-- curriculum:backlog:end -->
 
 Notes for whoever takes these on:
@@ -423,27 +409,78 @@ not reliable enough to hang a right-or-wrong answer on. None is ever asked.
 - The other direction (indirect to direct): the answer would need quotation
   marks, which the keyboard helper does not have.
 
-### What was not built
+## What the ten nodes built
 
-- **Orðhlutar and compounds** (`or-ordhlutar`). BÍN gives the forms of a word
-  and not its parts, so every split (*skóla-taska*, *bóka-búð*) would have to
-  be typed by hand, and the questions the textbooks ask (what is the stem,
-  is this a stofnsamsetning or an eignarfallssamsetning) have answers on which
-  the books differ for common words: the stem of *skóli* is *skól-* in one
-  and *skóla* in another. It needs a hand-checked word list from a teacher
-  before it needs code. `or_myndun` already asks prefixes and suffixes.
-- **Spelling and punctuation** (the four `st-` nodes). Not a question of
-  code first: spelling has no category in the app, and adding a thirteenth
-  category changes the presets, the skill map and every saved policy. Decision
-  3 below is still open. When it is taken, *n eða nn* in the article and in
-  adjectives (*hesturinn*, *bókin*; *fyndinn*, *fyndin*) can be generated
-  from BÍN with certainty and is the place to start; the diagnosis already
-  has the patterns `n_nn` and `y_i` from the error hunt. No comma rule
-  was found that could be drilled as right or wrong: as far as could be
-  told without reading the official ritreglur, a comma before a subordinate
-  clause is mostly left out or optional in current usage. A teacher should
-  say which punctuation rules are worth a question.
-- **Sound changes, register, idioms, kinds of adverb**: not attempted.
+The ten nodes that still had no question type — one of item 27 and nine of
+item 28 — were built together, at the owner's request. That request also took
+decision 3 below: spelling is a category of its own, **Stafsetning**, in the
+year-8 preset.
+
+| Node | Question types | Where the answer comes from | Lesefni |
+| --- | --- | --- | --- |
+| `so-samsettar-tidir` | Í hvaða tíð er sögnin? (`so_tid`); Samsett tíð (`so_samsett`) | the parse of a bank sentence, by one closed table (which auxiliary, in which tense, sagnbót or nafnháttur); written forms from BÍN | `samsettar-tidir` |
+| `ob-atviksord` | Hvers konar atviksorð? (`ob_ao_flokkur`); Inn, inni eða innan? (`ob_ao_stadur`); Stigbreyting atviksorða (`ob_ao_stig`) | a table of adverbs that are of one kind wherever they stand, asked in bank sentences where the parse calls the word an adverb; hand-written sentences; the compared forms from BÍN | `atviksord` |
+| `or-ordtok` | Hvað merkir orðtakið? (`or_ordtak`); Málshættir (`or_malshattur`); Föst orðasambönd (`or_samband`) | hand-written; every orðtak is one ÍNO lists, with a meaning that agrees with ÍNO's | `ordtok` |
+| `or-ordhlutar` | Hvers konar samsetning? (`or_samsetning`); Liðir samsetts orðs (`or_lidir`); Hvaða orðhluti? (`or_ordhluti`) | a hand-picked list; the split is ÍNO's and the kind is what BÍN's forms of the first part say (a genitive, the bare stem, or neither) | `ordhlutar` |
+| `or-hljodbreytingar` | Hvaða hljóðbreyting? (`or_hljodbreyting`); Skyld orð (`or_skylt`) | hand-picked pairs held to the stressed vowels the two words have and to the vowel table of each change; hljóðskipti also from the kennimyndir of strong verbs in BÍN | `hljodbreytingar` |
+| `mb-malsnid` | Talmál eða ritmál? (`mb_snid_ord`); Finndu talmálið (`mb_snid_finna`); Hvaða málsnið hæfir? (`mb_snid`) | hand-written; a word marked as talmál carries ÍNO's label *óformlegt* or is a feature the textbooks name | `malsnid` |
+| `st-n-nn` | n eða nn í greininum (`st_nn_greinir`); n eða nn (`st_nn`) | the article: a noun of a bank sentence, its case from the parse, the wrong spelling made by doubling or undoubling its last n; the rest hand-written, each item naming its paragraph of the ritreglur | `n-nn` |
+| `st-y` | i eða y (`st_y`) | hand-written; a rule item names the related word with the back vowel, and the build checks it has it | `y-reglur` |
+| `st-stor-stafur` | Stór eða lítill stafur? (`st_stafur_ord`); Hvar á að vera stór stafur? (`st_stafur`) | a table of words as the ritreglur write them, and hand-written sentences | `stor-stafur` |
+| `st-greinarmerki` | Hvaða greinarmerki vantar? (`st_merki`); Hvaða setning er rétt skrifuð? (`st_setning`) | hand-written, on the rules the ritreglur state as obligatory only | `greinarmerki` |
+
+Every hand-written file is in `content/` with the rules it was written by at
+its top; `pipeline/exercises_more.py` says what the build holds each
+list to. 158 sentences in the compound tenses were added to the sentence bank
+for the first node.
+
+### How it was written, and how far to trust it
+
+The items, the pages and the worked examples were drafted by AI authors
+(Claude), one per topic, each with the build's own tools: every word looked up
+in BÍN, every sentence parsed by Greynir, every meaning compared with ÍNO, the
+spelling and punctuation rules read in the *ritreglur* of Íslensk málnefnd
+(2016; greinarmerki 2018). A second, independent AI reviewer then read every
+item of every file and deleted what it could not vouch for — about one item
+in fifteen. **No native speaker has read any of it yet.** What a native
+reader should look at first is in `content/REVIEW-NOTES.md`.
+
+The sources were read as the rest of this page's sources were (see "What was
+read, and how far to trust it"): through a tool that reports on a page and
+does not hand over its text. The paragraph numbers of the ritreglur and the
+example words under them were confirmed by more than one reading; the exact
+wording was not seen. Málvísir was read the same way.
+
+### What is left out on purpose, and why
+
+- **Tenses.** *Hafa* in the viðtengingarháttur (*hefði farið*), the þolmynd
+  (*hafði verið lesin*) and *skulu* with a nafnháttur are not asked: the name
+  of the tense could be argued, or the marked words would not be the whole
+  verb phrase. Málvísir itself counts two tenses and names the hjálparsagnir;
+  the six names of the compound tenses are those of the older school grammars
+  and of Vísindavefurinn. Þáframtíð, skildagatíð and þáskildagatíð come only
+  from þyngd 4.
+- **Adverbs.** An adverb whose kind depends on the sentence (*þá, svo, nú,
+  fyrst, síðan, ekki, mjög*, the particles of verbs) is not in the table. No
+  áhersluatviksorð of the table stands in the bank yet, so that kind is an
+  option and never the answer until the bank has such sentences.
+- **Compounds.** A first part that is a weak noun (*skóla-taska*) is not
+  asked: books that give *skóli* the stem *skóla* call it a stofnsamsetning.
+  The third kind is called *tengihljóðssamsetning*, as in Málvísir (other
+  books: bandstafs- or tengistafssamsetning). Nothing asks for the *stofn* of
+  a word, and *rót* is asked only where root and stem are the same thing.
+- **Sound changes.** Klofning has three pairs: no more were found in which a
+  pupil can see both the *e* and the *ja/jö*. The strong verbs that once
+  doubled their stem (*gráta – grét*) are not among the hljóðskipti.
+- **Punctuation.** Only what the rules state as obligatory: the end marks,
+  the comma in a list, around an ávarp and an innskot and after *já* and
+  *nei*, no comma before *að* and *hvort*, the colon and the quotation marks
+  of direct speech, the full stop of abbreviations and ordinals. Whatever the
+  rules allow (*má*, *heimilt*) — a comma between clauses, the exclamation
+  mark, the semicolon — is never the right answer and never a wrong one.
+- **Capitals.** A word the rules allow both ways, or that is also a word in
+  the other case (*Anna* – *anna*, *Ágúst* – *ágúst*), is not in the word
+  table.
 
 ### For a native reader
 
@@ -478,9 +515,9 @@ nodes are switched on and everything else off.
 <!-- curriculum:presets:start -->
 | Preset | Categories on | Question types on | Levels | What it adds |
 | --- | --- | --- | --- | --- |
-| 8. bekkur | 13 of 15 | 66 of 84 | 1–5 | Nafnorð, Lýsingarorð, Fornöfn og greinir, Töluorð, Sagnorð, Óbeygjanleg orð, Orðflokkagreining, Fallstjórn, Orðaforði, Námsorð, Málbeiting, Lesskilningur, Frásögn |
-| 9. bekkur | 13 of 15 | 73 of 84 | 1–6 | no new category; types `fn_aftur`, `so_bodhattur`, `so_mynd`, `so_beyging`, `ob_fsao`, `ob_st`, `fs_operson` |
-| 10. bekkur | 15 of 15 | 84 of 84 | 1–7 | Setningafræði, Setningagerðir; types `raeda`, `syntax`, `setn_hlut`, `setn_flokka`, `hver_gerdi`, `setn_lidir`, `lid_finna`, `clause`, `gerd_finna`, `gerd_upphaf`, `gerd_tegund` |
+| 8. bekkur | 14 of 16 | 76 of 107 | 1–5 | Nafnorð, Lýsingarorð, Fornöfn og greinir, Töluorð, Sagnorð, Óbeygjanleg orð, Orðflokkagreining, Fallstjórn, Orðaforði, Námsorð, Málbeiting, Lesskilningur, Frásögn, Stafsetning |
+| 9. bekkur | 14 of 16 | 91 of 107 | 1–6 | no new category; types `fn_aftur`, `so_tid`, `so_samsett`, `so_bodhattur`, `so_mynd`, `so_beyging`, `ob_fsao`, `ob_st`, `ob_ao_flokkur`, `ob_ao_stadur`, `ob_ao_stig`, `fs_operson`, `mb_snid_ord`, `mb_snid_finna`, `mb_snid` |
+| 10. bekkur | 16 of 16 | 107 of 107 | 1–7 | Setningafræði, Setningagerðir; types `or_samsetning`, `or_lidir`, `or_ordhluti`, `or_hljodbreyting`, `or_skylt`, `raeda`, `syntax`, `setn_hlut`, `setn_flokka`, `hver_gerdi`, `setn_lidir`, `lid_finna`, `clause`, `gerd_finna`, `gerd_upphaf`, `gerd_tegund` |
 <!-- curriculum:presets:end -->
 
 What a preset does not do, so nobody is surprised:
@@ -585,7 +622,10 @@ and which words were missed; `docs/PRIVACY.md` §1a says why.
    authority than this map. Its teaching plan for íslenska in his year would
    settle most of the judgement calls above.
 3. **Spelling** has an official criterion and is in every school plan read.
-   Whether Fallaskóli should teach it is a question of scope, not of code.
+   Whether Fallaskóli should teach it was a question of scope, not of code.
+   **Taken on 8 December 2026:** the owner asked for the four spelling nodes
+   to be filled, so Stafsetning is a category, on in the year-8 preset. It
+   can be switched off like any other in *Stillingar og námsefni*.
 
 ## For a teacher to check
 
