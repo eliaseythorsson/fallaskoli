@@ -23,6 +23,27 @@ export const POINTS = Object.freeze({
     + "textbook does not meet this point.",
 });
 
+/** The words of a text, lower case. */
+const wordsOf = (text) => (String(text).toLowerCase().match(/\p{L}+/gu) || []);
+
+/**
+ * Is the word in the sentence at all, in any of its BÍN forms (#135)? The
+ * server has every form of every word of the lexicon, so this needs no
+ * parser and no model. It errs on the side of asking the model: a word of
+ * the sentence that CONTAINS a form of four letters or more counts as the
+ * word being there (a compound, *umhverfisvernd* for *vernd*; whether that
+ * uses the word is the model's to say), and so does any form met whole.
+ * Only a sentence with no trace of the word is answered here.
+ * @param {any} w  the lexicon entry (core/lexicon.js: `forms` by mark)
+ * @param {string} text
+ */
+export function wordIsThere(w, text) {
+  const forms = new Set([String(w.o).toLowerCase()]);
+  for (const list of Object.values(w.forms || {})) for (const f of /** @type {string[]} */ (list)) forms.add(String(f).toLowerCase());
+  const long = [...forms].filter((f) => f.length >= 4);
+  return wordsOf(text).some((t) => forms.has(t) || long.some((f) => t.includes(f)));
+}
+
 const SYSTEM = `You check a short answer written by an Icelandic pupil aged 12 to 16 who was asked to write a sentence about their own life that uses an Icelandic word. You grade by the rubric only.\n\n` + ANSWER_RULES;
 
 /**
@@ -33,6 +54,13 @@ export function setningRubric(lex) {
   return {
     kind: SETNING,
     points: Object.keys(POINTS),
+    /** A sentence without the word never reaches the model (#135): the main
+        point is not met, and `absent` tells the app to say so plainly
+        ("Notaðu orðið … í setningunni", the task's `askAbsent`). */
+    before(text, context) {
+      const w = lookupWord(lex, context);
+      return w && !wordIsThere(w, text) ? [{ point: "notkun", met: false, absent: true }] : null;
+    },
     /** The prompt for one text, or null for a word the server cannot grade. */
     prompt(text, context) {
       const w = lookupWord(lex, context);

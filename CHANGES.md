@@ -20,6 +20,18 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   nemandinn skráir sig inn með gamla lykilorðinu og framvindan er á sínum stað; rangt lykilorð
   stöðvar æfinguna; ekkert verður eftir á tölvunni.
 
+### Mín setning: þjónninn svarar sjálfur ef orðið vantar (#135)
+- Setning nemanda um eigið líf (`or_setning`, skrefið „Mín setning“ á Orðakortinu) fer ekki lengur
+  til Claude ef engin mynd orðsins er í henni. Þjónninn á allar beygingarmyndir orðsins úr BÍN
+  (orðasafnið) og svarar sjálfur á augabragði: ekkert er sent, ekkert kostar, og nemandinn er
+  beðinn beint um það sem vantar: „Notaðu orðið … í setningunni. Það má vera í hvaða beygingarmynd
+  sem er.“ (`askAbsent` í `setningRubric`, `wordIsThere` og `before` í `server/rubric-setning.mjs`,
+  `server/reader-claude.mjs`).
+- Reglan hallast að því að spyrja líkanið: orð í setningunni sem inniheldur mynd orðsins (fjórir
+  stafir eða fleiri, t.d. samsett orð) telst vera orðið, og þá dæmir Claude eins og áður.
+- Ekki gert hér: málfræðiyfirlestur á undan Claude (sparar ekkert kall), og ákvörðun eiganda um
+  hvort nemandi án þjónsyfirlestrar megi fá hluta af þessu (ADR 0004); hvort tveggja er áfram í #135.
+
 ### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
 - Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem
   sendar voru Miðeind úr #141 (*Ég sá hestana*, *yrði leyft*, *svo að grasið sprytti*, *Mamma vill að ég
