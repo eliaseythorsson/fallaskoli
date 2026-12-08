@@ -6,6 +6,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Tegundaprófun: `strictNullChecks` fyrir `server.mjs` (#242, 4. skref)
+- 132 villur leystar í `server/server.mjs`. Breytur sem uppfærsla á skrá setur (`clash`, `created`, `problem`,
+  `made`, `duel` …) fá tegund sína við gerð, og það sem uppfærslan á alltaf að setja er sótt með
+  `setInUpdate`, sem kastar villu ef það vantar (áður: TypeError á sama stað). Fallaskrár í `core/`
+  (`buildLexicon`, `patternsOf`, `classColumns`) fá tegundir á valkvæðu færibreyturnar í athugasemdum.
+  Engin hegðun breytist. Breytingin á listaskrám `store.mjs` er sú sama og í 2. skrefi.
+
 ### IceBERT-PoS sem annað álit á breytingum í greiningu (#140)
 - Nýtt valfrjálst tól, `tools/icebert-pos.mjs` (með `tools/icebert-tag.py`), utan smíðarinnar og CI:
   markar hverja setningu bankans og textanna með IceBERT-PoS (Miðeind) og ber orðflokk, fall, tölu og

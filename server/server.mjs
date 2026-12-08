@@ -236,6 +236,7 @@ export function createApp({
 
   /** The trail of who did what. `by` is a user id or "kerfi" (the server
       itself: retention, the plausibility guard). Ids only — see store.mjs. */
+  /** @type {import("./types").Audit} */
   const audit = (by, act, target = null, note = null) =>
     store.appendAudit({ by, act, ...(target ? { target } : {}), ...(note ? { note } : {}) })
       .catch((e) => log("error", { area: "audit", ...errorFields(e) }));
@@ -327,6 +328,7 @@ export function createApp({
   }
 
   /** Log somebody out everywhere — after a password change, a reset, a block. */
+  /** @param {string} userId @param {string|null} [exceptToken] */
   const endSessions = (userId, exceptToken = null) => store.updateSessions((s) => {
     const keep = exceptToken ? hashToken(exceptToken) : null;
     let hit = false;
@@ -337,7 +339,9 @@ export function createApp({
 
   const USERNAME = /^[a-záðéíóúýþæö0-9._-]{3,32}$/i;
 
-  /** A display name: short, one line, and not somebody else's in the group. */
+  /** A display name: short, one line, and not somebody else's in the group.
+      @param {string} name @param {import("./types").Account[]} users
+      @param {string|null} [self] @param {string} [group] @returns {string|null} */
   function nameProblem(name, users, self = null, group = DEFAULT_GROUP) {
     if (name.length < 2 || name.length > 24) return "Gælunafn: 2–24 stafir.";
     // eslint-disable-next-line no-control-regex -- refuses control characters in a name on purpose
@@ -348,7 +352,9 @@ export function createApp({
   }
   const tidyName = (x) => String(x || "").replace(/\s+/g, " ").trim();
 
-  /** The consent record, from what a form sent. Returns [record, problem]. */
+  /** The consent record, from what a form sent. Returns [record, problem].
+      @param {any} body @param {string} how @param {{ invite?: string, recordedBy?: string }} [extra]
+      @returns {[import("./types").Consent, null]|[null, string]} */
   function consentFrom(body, how, extra = {}) {
     const over16 = body?.over16 === true;
     const guardian = tidyName(body?.guardian).slice(0, 80);
@@ -359,6 +365,14 @@ export function createApp({
       at: new Date().toISOString(), how, notice: PRIVACY_VERSION, ...extra,
     }, null];
   }
+
+  /** What a store update's callback set whenever it reported no problem.
+      tsc cannot see into the callback; this checks it at run time.
+      @template T @param {T|null|undefined} v @returns {T} */
+  const setInUpdate = (v) => {
+    if (v == null) throw new Error("a store update did not set what it should have");
+    return v;
+  };
 
   /* ---------- routes ---------- */
 
@@ -409,6 +423,7 @@ export function createApp({
        what the administrator hands to a family. */
     if (!code && !openRegistration)
       return json(res, 403, { error: "Hér þarf boðskóða. Biddu umsjónarmann um hann." });
+    /** @type {Record<string, any>|null} */
     let invite = null;
     if (code) {
       const now = Date.now();
@@ -421,12 +436,15 @@ export function createApp({
       return json(res, 400, { error: "Það þarf að samþykkja persónuverndaryfirlýsinguna." });
     const [consent, consentProblem] = consentFrom(body, invite ? "invite" : "register",
       invite ? { invite: invite.id } : {});
-    if (consentProblem) return json(res, 400, { error: consentProblem });
+    if (consentProblem !== null) return json(res, 400, { error: consentProblem });
 
     const group = invite ? invite.group : DEFAULT_GROUP;
     const name = tidyName(body?.name) || username;
     const { salt, hash } = await hashPassword(password);
-    let clash = null, created = null;
+    /* Set inside the update below: the brackets make the type the variable's
+       own, so tsc does not take it for null after the call. */
+    let clash = /** @type {string|null} */ (null);
+    let created = /** @type {import("./types").Account|null} */ (null);
     await store.updateUsers((users) => {
       if (users.some((u) => u.username === username)) { clash = "Notandanafnið er þegar til."; return null; }
       clash = nameProblem(name, users, null, group);
@@ -443,15 +461,16 @@ export function createApp({
       return users;
     });
     if (clash) return json(res, 409, { error: clash });
+    const account = setInUpdate(created);
     if (invite) {
       await store.updateInvites((list) => {
         const i = list.find((x) => x.id === invite.id);
         if (!i) return null;
         i.uses = (i.uses || 0) + 1;
-        i.usedBy = [...(i.usedBy || []), created.id];
+        i.usedBy = [...(i.usedBy || []), account.id];
         return list;
       });
-      await audit(created.id, "skráning með boði", created.id);
+      await audit(account.id, "skráning með boði", account.id);
     }
     return json(res, 200, invite
       ? { status: "active", message: "Aðgangurinn er tilbúinn." }
@@ -460,6 +479,7 @@ export function createApp({
 
   /* An unknown name must cost the same time as a wrong password, or the
      difference tells an outsider which names exist. */
+  /** @type {ReturnType<typeof hashPassword>|null} */
   let dummy = null;
   const dummyHash = () => (dummy ||= hashPassword(newToken()));
 
@@ -546,7 +566,7 @@ export function createApp({
       return json(res, 502, { error: e.message });
     }
 
-    let user = null;
+    let user = /** @type {import("./types").Account|null|undefined} */ (null);   // set in the update (see `clash` above)
     await store.updateUsers((users) => {
       user = users.find((u) => u.google === profile.sub);
       if (user) return null;
@@ -562,6 +582,7 @@ export function createApp({
       users.push(user);
       return users;
     });
+    user = setInUpdate(user);
 
     if (user.status !== "active") {
       res.writeHead(302, { Location: "/?bid=1" });
@@ -625,9 +646,11 @@ export function createApp({
         .map(({ reviewedBy, ...r }) => r),
       /* The team duels they are in — the team and their
          own result; not the seeds, not anybody else's. */
-      teamDuels: (await store.teamDuels()).filter((d) => teamOf(d, u.id))
-        .map((d) => ({ id: d.id, kind: d.kind, team: d.names[teamOf(d, u.id)], target: d.target, n: d.n,
-          created: d.created, deadline: d.deadline || null, result: (d.res || {})[u.id] || null })),
+      teamDuels: (await store.teamDuels()).flatMap((d) => {
+        const side = teamOf(d, u.id);
+        return side ? [{ id: d.id, kind: d.kind, team: d.names[side], target: d.target, n: d.n,
+          created: d.created, deadline: d.deadline || null, result: (d.res || {})[u.id] || null }] : [];
+      }),
       /* The result of each assignment they have sent one for. */
       assignments: (await store.assignments()).filter((a) => a.res && a.res[u.id])
         .map((a) => ({ id: a.id, target: a.target, n: a.n, due: a.due, created: a.created,
@@ -668,7 +691,8 @@ export function createApp({
     const me = await needUser(req, res);
     if (!me) return;
     const name = tidyName((await readBody(req))?.name);
-    let problem = null, updated = null;
+    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
+    let updated = null;
     await store.updateUsers((users) => {
       problem = nameProblem(name, users, me.id, groupOf(me));
       if (problem) return null;
@@ -750,6 +774,7 @@ export function createApp({
   const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
   /* With the revision, the state format held and the build running (#157):
      the page uses them to tell a deploy and a newer state (core/server.js). */
+  /** @param {number} rev @param {any} state @param {number|null} [reset] */
   const revHeaders = (rev, state, reset = null) => ({ "X-State-Rev": String(rev), ETag: `"${rev}"`,
     "X-State-Version": String(formatOf(state)), ...(servedBuild ? { "X-Build": servedBuild } : {}),
     ...(typeof reset === "number" ? { "X-State-Reset": String(reset) } : {}) });
@@ -766,7 +791,7 @@ export function createApp({
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
-    if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
     const reset = await store.resetOf(id);
@@ -781,7 +806,7 @@ export function createApp({
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
-    if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     const owner = u.id === id ? u : (await store.users()).find((x) => x.id === id);
     if (!owner) return json(res, 404, { error: "Notandi fannst ekki." });
 
@@ -868,7 +893,7 @@ export function createApp({
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = decodeURIComponent(params[0]);
-    if (!ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     /* A reset, not an erasure: the revision stays, so an open page or a copy
        on a device cannot bring the progress back (#157, store.deleteState). */
     await store.deleteState(id, { reset: true });
@@ -901,13 +926,11 @@ export function createApp({
     const users = await store.users();
     const byId = new Map(users.map((u) => [u.id, u]));
     const group = groupOf(viewer);
-    return (await store.allStates())
-      .filter(({ id }) => {
-        const u = byId.get(id);
-        return u && u.status === "active" && groupOf(u) === group &&
-          shareOf(u).board && !hidden.has(id) && !u.review;
-      })
-      .map(({ id, state, rev }) => ({ id, state, rev, user: byId.get(id) }));
+    return (await store.allStates()).flatMap(({ id, state, rev }) => {
+      const u = byId.get(id);
+      return u && u.status === "active" && groupOf(u) === group &&
+        shareOf(u).board && !hidden.has(id) && !u.review ? [{ id, state, rev, user: u }] : [];
+    });
   }
 
   async function cards(viewer, now = new Date()) {
@@ -1068,6 +1091,7 @@ export function createApp({
   /* The lexicon duels are built from: the filtered vocabulary, for everyone —
      exactly what `lexForDuels` in src/js/app.js gives a browser. Built on the
      first duel, not at start-up: most visits never play one. */
+  /** @type {ReturnType<typeof buildLexicon>|null} */
   let duelLex = null;
   const lexForDuels = () => (duelLex ||= (DATA.blocked || []).length
     ? buildLexicon(DATA, { hide: new Set(DATA.blocked) }) : lex);
@@ -1109,7 +1133,8 @@ export function createApp({
       })) || kept;
     }
     const names = await duelNames(u);
-    return list.filter((d) => sideOf(d, u.id)).map((d) => viewFor(d, u.id, names, now))
+    /* viewFor is null exactly for a duel `u` is not in (sideOf). */
+    return list.flatMap((d) => { const v = viewFor(d, u.id, names, now); return v ? [v] : []; })
       .sort((x, y) => y.created - x.created);
   }
 
@@ -1144,7 +1169,8 @@ export function createApp({
     const skills = duelSkills(topic, await polOf(u.id, mine && mine.state), await polOf(opp, target.state));
     if (!skills.length) return json(res, 400, { error: "Þetta efni er ekki í námsefni ykkar beggja." });
     const now = Date.now();
-    let problem = null, made = null;
+    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
+    let made = /** @type {Record<string, any>|null} */ (null);
     await store.updateDuels((cur) => {
       const list = pruneDuels(cur, now);
       if (openCount(list, u.id, now) >= DUEL.maxOpen) {
@@ -1180,7 +1206,10 @@ export function createApp({
     if (!u) return;
     const id = params[0];
     const now = Date.now();
-    let problem = null, duel = null, side = null;
+    /* Set in the update (see `clash` above). */
+    let problem = /** @type {[number, string]|null} */ (null);
+    let duel = /** @type {Record<string, any>|null} */ (null);
+    let side = /** @type {string|null|undefined} */ (null);
     await store.updateDuels((cur) => {
       const list = pruneDuels(cur, now);
       const d = list.find((x) => x.id === id);
@@ -1196,10 +1225,11 @@ export function createApp({
       return list;
     });
     if (problem) return json(res, problem[0], { error: problem[1] });
-    const q = questionsFor(duel, side);
+    const started = setInUpdate(duel), mySide = setInUpdate(side);
+    const q = questionsFor(started, mySide);
     return json(res, 200, {
-      ok: true, duel: viewFor(duel, u.id, await duelNames(u), now),
-      seed: duel.seed, key: duel.keys[side],
+      ok: true, duel: viewFor(started, u.id, await duelNames(u), now),
+      seed: started.seed, key: started.keys[mySide],
       /* What the server will grade. A browser that built something else
          (an old tab after an update) can say so before the first question. */
       sig: q.sig,
@@ -1223,6 +1253,9 @@ export function createApp({
       return json(res, 400, { error: "Ógild niðurstaða. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
     }
     const now = Date.now();
+    /** @param {Record<string, any>[]} list
+        @returns {{ problem: [number, string], d?: undefined, side?: undefined }
+          |{ problem?: undefined, d: Record<string, any>, side: "a"|"b" }} */
     const open = (list) => {
       const d = list.find((x) => x.id === id);
       const side = d && sideOf(d, u.id);
@@ -1244,7 +1277,8 @@ export function createApp({
       return json(res, 409, { error: "Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
     }
     const { c, n } = gradeDuel(q.tasks, answers, judge);
-    let problem = null, view = null;
+    let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` above)
+    let view = /** @type {Record<string, any>|null} */ (null);
     await store.updateDuels((cur) => {
       const list = pruneDuels(cur, now);
       /* Asked again inside the write: the other tab may have got here first. */
@@ -1445,7 +1479,8 @@ export function createApp({
     if (bad) return json(res, 400, { error: bad });
     const note = tidyName(body?.note).slice(0, ASSIGN.noteMax);
     if (/[<>]/.test(note)) return json(res, 400, { error: "Athugasemdin má ekki innihalda < eða >." });
-    let problem = null, made = null;
+    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
+    let made = /** @type {Record<string, any>|null} */ (null);
     await store.updateAssignments((cur) => {
       const list = pruneAssignments(cur, now);
       if (openAssignments(list, t.group, now) >= ASSIGN.maxOpen) {
@@ -1495,7 +1530,8 @@ export function createApp({
     if (!u) return;
     const body = await readBody(req, 4096);
     const now = Date.now();
-    let problem = null, view = null;
+    let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` above)
+    let view = /** @type {ReturnType<typeof viewForPupil>|null} */ (null);
     await store.updateAssignments((cur) => {
       const list = pruneAssignments(cur, now);
       const a = list.find((x) => x.id === params[0]);
@@ -1706,7 +1742,8 @@ export function createApp({
     let ctx = body?.ctx && typeof body.ctx === "object" ? body.ctx : null;
     if (ctx && JSON.stringify(ctx).length > 60 * 1024) ctx = { truncated: true, card: String(ctx.card?.text || "").slice(0, 4000) };
     const now = Date.now(), dayAgo = now - 86400000;
-    let problem = null, made = null;
+    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
+    let made = /** @type {Record<string, any>|null} */ (null);
     await store.updateReports((list) => {
       if (list.filter((r) => r.by === u.id && r.at > dayAgo).length >= REPORT_PER_DAY) {
         problem = "Þú hefur sent margar tilkynningar í dag. Takk! Reyndu aftur á morgun."; return null;
@@ -1726,7 +1763,7 @@ export function createApp({
       return next;
     });
     if (problem) return json(res, 429, { error: problem });
-    return json(res, 200, { ok: true, id: made.id });
+    return json(res, 200, { ok: true, id: setInUpdate(made).id });
   });
 
   /* --- administration --- */
@@ -1759,15 +1796,17 @@ export function createApp({
     const group = groups[body?.group] ? String(body.group) : DEFAULT_GROUP;
     const name = tidyName(body?.name) || username;
 
+    /** @type {import("./types").Consent|null} */
     let consent = null;
     if (role === "learner") {
       const [c, problem] = consentFrom(body, "admin", { recordedBy: me.id });
-      if (problem) return json(res, 400, { error: problem });
+      if (problem !== null) return json(res, 400, { error: problem });
       consent = c;
     }
     const password = makePassword();
     const { salt, hash } = await hashPassword(password);
-    let clash = null, created = null;
+    let clash = /** @type {string|null} */ (null);   // set in the update (see `clash` in /auth/register)
+    let created = /** @type {import("./types").Account|null} */ (null);
     await store.updateUsers((users) => {
       if (users.some((u) => u.username === username)) { clash = "Notandanafnið er þegar til."; return null; }
       clash = nameProblem(name, users, null, group);
@@ -1781,8 +1820,9 @@ export function createApp({
       return users;
     });
     if (clash) return json(res, 409, { error: clash });
-    await audit(me.id, "bjó til aðgang", created.id);
-    return json(res, 200, { ok: true, user: adminUser(created), password });
+    const account = setInUpdate(created);
+    await audit(me.id, "bjó til aðgang", account.id);
+    return json(res, 200, { ok: true, user: adminUser(account), password });
   });
 
   on("POST", /^\/admin\/users\/([^/]+)$/, async (req, res, { params }) => {
@@ -1791,7 +1831,8 @@ export function createApp({
     const id = decodeURIComponent(params[0]);
     const body = await readBody(req);
     const groups = await groupsNow();
-    let problem = null, updated = null, kick = false;
+    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` in /auth/register)
+    let updated = null, kick = false;
     const did = [];
     await store.updateUsers((users) => {
       const u = users.find((x) => x.id === id);
@@ -2269,13 +2310,17 @@ export function createApp({
      already has this build gets a 304 and nothing else (`ETag`). `no-cache`
      stays: the browser must still ASK, so nobody is left on an old version
      after an upgrade. A new file on disk (a rebuild) is compressed afresh. */
+  /** @typedef {ReturnType<typeof precompress> & { stamp: string, csp: ReturnType<typeof appPolicy> }} AppFile */
+  /** @type {{ stamp: string, entry: Promise<AppFile> }|null} */
   let appFile = null;
   /* The served program's hash, as in the start-up line: `X-Build` (#157). */
+  /** @type {string|null} */
   let servedBuild = null;
   async function loadApp() {
     const st = await fs.stat(htmlFile);
     const stamp = st.mtimeMs + ":" + st.size;
-    if (!appFile || appFile.stamp !== stamp) {
+    let cur = appFile;
+    if (!cur || cur.stamp !== stamp) {
       const entry = fs.readFile(htmlFile).then((raw) => {
         const hashes = inlineScriptHashes(raw);
         /* The program is one inline script. Any other count means the build's
@@ -2285,12 +2330,12 @@ export function createApp({
         return Object.assign(precompress(raw), { stamp, csp: appPolicy(hashes) });
       });
       entry.then((f) => { servedBuild = f.etag.slice(3, 15); }, () => {});
-      appFile = { stamp, entry };
+      cur = appFile = { stamp, entry };
       /* A failed read or a failed compression is tried again on the next request. */
       const forget = () => { if (appFile?.entry === entry) appFile = null; };
       entry.then((f) => f.ready.catch(forget), forget);
     }
-    return appFile.entry;
+    return cur.entry;
   }
 
   async function serveApp(req, res) {
@@ -2312,6 +2357,7 @@ export function createApp({
      offered it. Remade when the file changes, as loadApp is. Nothing in them
      is about anybody: they are the same for every visitor. */
   const PWA_NAMES = new Set(["sw.js", "manifest.webmanifest", ...PWA_ICONS.map((i) => i.file)]);
+  /** @type {({ stamp: string } & ReturnType<typeof pwaFiles>)|null} */
   let pwa = null;
   async function servePWA(req, res, name) {
     const f = await loadApp();
@@ -2400,7 +2446,7 @@ export function createApp({
       /* One line, by route pattern — never req.url, which can carry an OAuth
          code, an invitation code or a user id (server/log.mjs). */
       let route = req.route;
-      if (!route) try { route = new URL(req.url, "http://x").pathname; } catch { route = "?"; }
+      if (!route) try { route = new URL(String(req.url), "http://x").pathname; } catch { route = "?"; }
       log("error", { id, method: req.method, route, status: 500, ...errorFields(e) });
       if (!res.headersSent) json(res, 500, { error: "Eitthvað fór úrskeiðis á þjóninum." });
       else res.end();
@@ -2492,7 +2538,8 @@ if (isMain) {
   /* The program is compressed now, beside the rest of start-up, not when the
      first visitor asks (#159): one line when it is done, sizes and time. */
   app.warm().then((f) => f.ready.then(() => log("precompressed", {
-    bytes: f.raw.length, gzip: f.gzip.length, br: f.br.length, ms: f.ms })))
+    /* both set once `ready` has resolved (static.mjs precompress) */
+    bytes: f.raw.length, gzip: f.gzip?.length, br: f.br?.length, ms: f.ms })))
     .catch((e) => log("error", { area: "precompress", ...errorFields(e) }));
   await app.store.init();
   const users = await app.store.users();

@@ -30,6 +30,7 @@ const hardScore = (v) => (typeof v === "number" && Number.isFinite(v)
 
 /**
  * @param DATA          the bundle
+ * @param {{ hide?: Set<string>|null, hardness?: object|null }} [opts]
  * @param opts.hide     words to leave out entirely — the vocabulary filter
  *                      (`DATA.blocked`, on unless the administrator's
  *                      `safeVocab` says false). An entry is a lemma, which

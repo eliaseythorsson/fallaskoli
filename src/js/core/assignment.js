@@ -134,6 +134,8 @@ export function scopeOf(t) {
  * `typesOfSkill(id)` → the question types of a category. The registry lives
  * in tasks/, which core/ does not import, so the caller passes it in; without
  * it a category target falls back to the patterns' own types.
+ *
+ * @param {any} t @param {((id: string) => Iterable<string>)|null} [typesOfSkill]
  */
 export function patternsOf(t, typesOfSkill = null) {
   const sc = scopeOf(t);
