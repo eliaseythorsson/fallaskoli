@@ -23,7 +23,11 @@ It is not legal advice. For a real question, Persónuvernd answers them:
       person proofread it**; it was drafted with the rest of this version.
 - [ ] Fly's data processing agreement is signed (§4).
 - [ ] The record in §2 has your name and today's date on it.
-- [ ] There is a second administrator, or you have decided there is not.
+- [x] There is a second administrator, or you have decided there is not.
+      *Decided 6 December 2026: no second administrator; the owner alone. If you
+      are away or locked out, nobody else can reset a password or erase a
+      family's data, so answer requests (§5) when you are back, within the month
+      the law allows, or revisit this.*
 - [ ] You know where §7 (a leak) is.
 
 ---

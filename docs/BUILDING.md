@@ -174,7 +174,7 @@ committed as well, for two reasons:
 
 They are generated all the same: never edit one, and never resolve a merge
 conflict in one by hand — take main's version and run `./scripts/build.sh`
-again (`CLAUDE.md`).
+again (`CONTRIBUTING.md`).
 
 `node tools/pack.mjs` writes `dist/fallaskoli-v<version>-src.zip` with everything
 the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the

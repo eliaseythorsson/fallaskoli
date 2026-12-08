@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
-const DOCS = ["README.md", "CLAUDE.md", ...fs.readdirSync(path.join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => "docs/" + f)];
+const DOCS = ["README.md", "CONTRIBUTING.md", "CLAUDE.md", ...fs.readdirSync(path.join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => "docs/" + f)];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
 /* "513 tests", "1,967 tests", "500+ tests", "500+ unit tests". */

@@ -12,20 +12,27 @@ writing check, `docs/HOSTING.md`). A payment card is required.
 **How it works once it is set up.**
 
 ```
- your Mac folder  ──  double-click "mac/Update website.command"  ──▶  GitHub
+ your Mac folder ── double-click "mac/Update website.command" ──▶ a pull request on GitHub
                                                                     │
-                                                 tests pass? ───────┤
+                                        tests pass, you click "Squash and merge"
                                                                     ▼
-                                                    https://fallaskoli-elias.fly.dev
+                                                         main ──▶ https://fallaskoli-elias.fly.dev
 ```
 
-Every time `main` on GitHub changes — from your Mac, or when you merge a pull
-request on GitHub — GitHub runs the tests, and if they pass the website is
+The double-click sends your changes to GitHub as a **pull request**: a page that
+shows what changed and where GitHub tests it, before it can reach `main`. The
+script opens that page for you. When its check is green (about 7 minutes),
+click **Squash and merge**. Changes you send again before you have merged go
+into the same pull request. The double-click needs the `gh` tool, signed in
+(below); without it the script opens the page where you make the pull request
+with one click.
+
+Every time `main` on GitHub changes — when you merge your own pull request or
+Claude's — GitHub runs the tests again, and if they pass the website is
 updated by itself in about 10 minutes. The checks before the tests (the
-guards, `.github/actions/guards`) include the linters, ESLint and Ruff, so a
-lint error also keeps the website on the previous version; the double-click
-runs `npm run lint` before it sends anything, when `node_modules` is there. If a test fails, the website simply
-keeps the previous version. The pupils' accounts and progress are on the
+guards, `.github/actions/guards`) include the linters, ESLint and Ruff; the
+double-click runs `npm run lint` before it sends anything, when `node_modules`
+is there. If a test fails, the website simply keeps the previous version. The pupils' accounts and progress are on the
 website's own disk and are never touched by an update.
 
 ---
@@ -185,7 +192,7 @@ and sends you an email; press *Enable workflow* on the page above.
 
 | You want to… | Do this |
 |---|---|
-| Put changes from your Mac on the website | Double-click **mac/Update website.command** in the project folder |
+| Put changes from your Mac on the website | Double-click **mac/Update website.command** in the project folder, then **Squash and merge** on the page it opens once the check is green |
 | Get Claude's/GitHub's latest changes into your Mac folder | The same double-click (it does both directions) |
 | See whether an update went through | <https://github.com/eliaseythorsson/fallaskoli/actions> — green ✓ = live |
 | Check the website is up | Open <https://fallaskoli-elias.fly.dev/health> — it should say `"ok":true` |
@@ -198,7 +205,9 @@ The project folder on your Mac is `~/Projects/fallaskoli` (in Finder:
 your home folder → *Projects* → *fallaskoli*). The old folder in *Documents*
 is only an archive.
 
-**If "mac/Update website.command" asks for a GitHub password**, open Terminal once
+**The `gh` tool** opens your pull requests for you. Install it once with
+`brew install gh` (or from <https://cli.github.com>). **If it, or
+"mac/Update website.command", asks for a GitHub password**, open Terminal once
 and type `gh auth login`, then choose GitHub.com → HTTPS → *Login with a web
 browser*. After that it never asks again.
 
@@ -206,7 +215,7 @@ browser*. After that it never asks again.
 
 | What you see | What to do |
 |---|---|
-| A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Click the ✗, then the red step: its log names the check or test that failed. The same checks run on your Mac with `npm test` and `npm run lint` (`CLAUDE.md`, "Checks before every PR"). |
+| A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Click the ✗, then the red step: its log names the check or test that failed. The same checks run on your Mac with `npm test` and `npm run lint` (`CONTRIBUTING.md`, "Checks before every PR"). |
 | The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, and read the log (below). |
 | You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. It prints one line, *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again (`docs/HOSTING.md` step 5). |
 | You want your own address (e.g. fallaskoli.is) | Possible at any time: `docs/HOSTING.md`, "Your own domain". |

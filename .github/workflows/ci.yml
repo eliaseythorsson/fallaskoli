@@ -7,8 +7,11 @@
 #     (.github/actions/guards) on every push to main before deploying;
 #   - the type check is a step here, not a workflow of its own (every job is
 #     billed at least one minute);
-#   - the three real-browser checks (informational, never blocking) run only
-#     from the "Run workflow" button; run them on your own computer instead;
+#   - a quick real-browser smoke test (tools/smoke-test.mjs, a few seconds)
+#     runs on every PR and blocks it: every merge goes live, and it catches a
+#     page that does not work at all;
+#   - the three full real-browser checks (informational, never blocking) run
+#     only from the "Run workflow" button; run them on your own computer too;
 #   - the data rebuild in the container is reproducible.yml, which runs only
 #     when a PR touches the data or the code that makes it.
 name: CI
@@ -48,6 +51,11 @@ jobs:
 
       - name: Bundle
         run: node tools/build.mjs
+
+      # Blocking: the built file opens in Chrome, a question comes, every tab
+      # opens, no errors. Chrome is on the hosted runner already.
+      - name: Browser smoke test (Chromium)
+        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node tools/smoke-test.mjs
 
       # The real-browser checks from ./scripts/build.sh steps 7–8: only from the
       # "Run workflow" button (they take most of this job's time). Not

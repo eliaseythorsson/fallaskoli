@@ -509,6 +509,11 @@ test("only an attempt at the word is kept: one word, letters, near a form of it"
 });
 
 test("the sample is bounded: per account per day, in all, and in time", async () => {
+  /* The 1st of this month, not T0: the month of answers below must stay within
+     two calendar months, or "thirteen months on" leaves the second month's
+     answers unexpired (the test failed whenever T0 + 34 days crossed into a
+     third month, as it does in December). */
+  const T0 = (() => { const d = new Date(Date.now() - 7 * DAY); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 9); })();
   const { app } = await serve();
   await app.store.updateGroups((g) => { g.default = { name: "Aðalhópur", samples: true }; return g; });
   /* plenty of real wrong forms: the nominative where the dative was asked */

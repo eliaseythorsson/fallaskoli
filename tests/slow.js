@@ -13,7 +13,7 @@
    file follows the same rule, test by test; a file whose every test is slow
    marks every test (the quick run then only loads it). The one exception:
    tests/tasks/purity.test.js stays in the quick run whatever it takes, because
-   CLAUDE.md sends every builder change to it.
+   CONTRIBUTING.md sends every builder change to it.
 
    Work at the top of a file (a sample built once for all its tests) is in no
    test's time, and the quick run does it too.

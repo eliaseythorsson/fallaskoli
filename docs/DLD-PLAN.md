@@ -307,7 +307,7 @@ names are not stripped. Nothing the pupil wrote is kept.
 
 ## Build order
 
-Each step is one or more PRs and can be released on its own, following CLAUDE.md
+Each step is one or more PRs and can be released on its own, following CONTRIBUTING.md
 (one item per branch; content in `.tsv`; new types at the end of `ORDER`).
 
 1. Word track without the LLM: LÍNO-2 in the build, six in learning, structured
