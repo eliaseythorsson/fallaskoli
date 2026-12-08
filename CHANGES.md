@@ -6,6 +6,20 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
+- `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
+  eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan
+  verkefnisins, forritið segir hve margir notendur eru í því (eftir hlutverki, aldrei með nafni) og
+  ræsir þjón á `localhost:8099` til að skrá sig inn og sjá framvinduna. Afritið á tölvunni er eytt
+  þegar æfingunni lýkur. `--check` segir aðeins hvort skráin opnast.
+- `docs/WEBSITE.md`, nýr kafli „Restoring“: æfingin, og tvö tilvik skref fyrir skref. Diskurinn er
+  rangur (til baka í skyndimynd hjá Fly) og Fly er farið (nýr vefur og nýjasta skráin úr R2).
+  Skipanirnar fyrir skyndimyndina eru skrifaðar eftir skjölum Fly og hafa ekki verið keyrðar á
+  vefnum; eigandinn æfir þær einu sinni áður en raunverulegir nemendur koma (#164).
+- Próf (`tests/tools/restore-drill.test.js`): afrit með umsjónarmanni og nemanda er endurheimt,
+  nemandinn skráir sig inn með gamla lykilorðinu og framvindan er á sínum stað; rangt lykilorð
+  stöðvar æfinguna; ekkert verður eftir á tölvunni.
+
 ### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
 - Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem
   sendar voru Miðeind úr #141 (*Ég sá hestana*, *yrði leyft*, *svo að grasið sprytti*, *Mamma vill að ég
