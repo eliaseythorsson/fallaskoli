@@ -1,0 +1,129 @@
+# Óbeygjanleg orð: inn, inni eða innan?
+#
+# Nemandinn velur rétta atviksorðið í eyðuna. Kostirnir eru alltaf þrír: orðin
+# þrjú í sömu þrennd. Eitt segir HVERT er farið, annað HVAR eitthvað er og það
+# þriðja HVAÐAN eitthvað kemur.
+#
+# Þrenndirnar (lokuð tafla):
+#   hvert?     hvar?     hvaðan?
+#   inn        inni      innan
+#   út         úti       utan
+#   upp        uppi      ofan
+#   niður      niðri     neðan
+#   heim       heima     heiman
+#   hingað     hér       héðan
+#   þangað     þar       þaðan
+#   hvert      hvar      hvaðan
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Í hverri setningu er EITT rétt svar. Hin tvö orðin í þrenndinni ganga ekki.
+#   * Sögnin eða orðin í kring ráða svarinu. Sagnir um hreyfingu (fara, koma,
+#     hlaupa, flytja) kalla á hvert-myndina. Sagnir um dvöl (vera, bíða, búa,
+#     standa, geyma) kalla á hvar-myndina.
+#   * Hvaðan-myndin stendur með smáorði eins og í daglegu máli: *innan úr*,
+#     *innan frá*, *utan úr*, *utan frá*, *ofan af*, *neðan úr*, *neðan frá*
+#     og *að heiman*. *Héðan*, *þaðan* og *hvaðan* standa ein.
+#   * Setning þar sem tvö orð ganga er ekki höfð með. Þess vegna er hér hvorki
+#     „Komdu ___“ (*hér* heyrist oft í tali) né „Ég hef komið ___“ (*þar* og
+#     *þangað* ganga bæði), og ekki *uppi á* eða *upp á* þar sem *ofan á* gengi líka.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   setning   setningin; ___ er atviksorðið
+#   svar      rétta atviksorðið, eitt af þremur í þrenndinni
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Adverbs of place in sets of three: motion to / rest / motion from (node
+# ob-atviksord, question type ob_ao_stadur). The options are the three members of
+# the set the answer belongs to (the closed table above; NOTES.md has it too).
+# Not a set: fram – frammi – framan (*fram* is also time and a verb particle,
+# *framan* is not used alone for motion from). The build checks every word
+# against BÍN and parses every completed sentence with Greynir; the level is the
+# sentence's length. What the build cannot check is that the other two members
+# fail: that is the reader's part.
+#
+
+setning	svar
+# ---- inn (hvert?) · inni (hvar?) · innan (hvaðan?)
+Komdu ___, það er kalt úti.	inn
+Kötturinn skaust ___ um gluggann.	inn
+Bjarki bar töskurnar ___ í húsið.	inn
+Við vorum ___ allan daginn af því að það rigndi.	inni
+Það er hlýrra ___ en úti.	inni
+Elísa beið ___ hjá kennaranum.	inni
+Krakkarnir léku sér ___ vegna veðursins.	inni
+Við heyrðum hlátur ___ úr stofunni.	innan
+Hurðin var læst ___ frá.	innan
+Það heyrðist hávaði ___ úr eldhúsinu.	innan
+# ---- út (hvert?) · úti (hvar?) · utan (hvaðan?)
+Farðu ___ með ruslið.	út
+Hundurinn vill komast ___.	út
+Sara leit ___ um gluggann.	út
+Við hlupum ___ í frímínútur.	út
+Börnin eru ___ að leika sér.	úti
+Það er kalt ___ í dag.	úti
+Hjólið mitt stóð ___ í alla nótt.	úti
+Ekki er hægt að opna gluggann ___ frá.	utan
+Loftsteinninn kom ___ úr geimnum.	utan
+Hávaðinn kom ___ frá, ekki úr húsinu.	utan
+# ---- upp (hvert?) · uppi (hvar?) · ofan (hvaðan?)
+Lyftan fór ___ á fimmtu hæð.	upp
+Kötturinn klifraði ___ í tréð.	upp
+Herbergið hennar Emblu er ___ á annarri hæð.	uppi
+Amma geymir jólaskrautið ___ á háalofti.	uppi
+Daníel er ___ í herberginu sínu að læra.	uppi
+Bókin datt ___ af hillunni.	ofan
+Við komum ___ af fjallinu um kvöldið.	ofan
+# ---- niður (hvert?) · niðri (hvar?) · neðan (hvaðan?)
+Sestu ___ og fáðu þér að borða.	niður
+Glasið datt ___ á gólf.	niður
+Þvottavélin er ___ í kjallara.	niðri
+Pabbi bíður eftir þér ___.	niðri
+Við vorum ___ í fjöru að tína skeljar.	niðri
+Það heyrðist hávaði ___ úr kjallaranum.	neðan
+Einhver kallaði til okkar ___ frá.	neðan
+Þau komu gangandi ___ úr fjörunni.	neðan
+# ---- heim (hvert?) · heima (hvar?) · heiman (hvaðan?)
+Ég fer ___ strax eftir skóla.	heim
+Hvenær kemur mamma ___ úr vinnunni?	heim
+Við fórum ___ þegar leikurinn var búinn.	heim
+Verður þú ___ í kvöld?	heima
+Ég gleymdi símanum ___.	heima
+Sara á ___ á Akureyri.	heima
+Óli var veikur og var ___ í tvo daga.	heima
+Katrín fór að ___ klukkan átta í morgun.	heiman
+Bróðir minn er fluttur að ___.	heiman
+Ég fékk pakka að ___ þegar ég var í sumarbúðum.	heiman
+# ---- hingað (hvert?) · hér (hvar?) · héðan (hvaðan?)
+Hlauptu ___ til mín!	hingað
+Ég hef búið ___ alla ævi.	hér
+Bíddu ___ á meðan ég sæki bílinn.	hér
+Hvað er langt ___ til Akureyrar?	héðan
+Er afi þinn ættaður ___?	héðan
+Fuglarnir fljúga burt ___ á haustin.	héðan
+# ---- þangað (hvert?) · þar (hvar?) · þaðan (hvaðan?)
+Sara býr á Ísafirði og ég fer ___ í sumar.	þangað
+Ég hef aldrei komið til Grímseyjar en mig langar ___.	þangað
+Amma á heima á Húsavík og við vorum ___ um jólin.	þar
+Ég leitaði í töskunni en síminn var ekki ___.	þar
+Afi á bóndabæ og ___ eru margir hestar.	þar
+Við keyrðum til Akureyrar og fórum ___ til Húsavíkur.	þaðan
+Ég fór í búðina og gekk ___ heim.	þaðan
+Daníel fór til Danmerkur og sendi mér kort ___.	þaðan
+# ---- hvert? · hvar? · hvaðan?
+___ ætlar þú eftir skóla?	hvert
+___ ætlið þið í sumarfríinu?	hvert
+___ fór kötturinn?	hvert
+___ eigum við að fara í sumar, til Akureyrar eða Ísafjarðar?	hvert
+___ áttu heima?	hvar
+___ eru skórnir mínir?	hvar
+___ býr amma þín?	hvar
+___ kemur þessi lykt?	hvaðan
+___ kemur þetta vatn á gólfinu?	hvaðan
+___ kom bréfið, frá Akureyri eða Reykjavík?	hvaðan
+Ég heyrði hljóð en vissi ekki ___ það kom.	hvaðan

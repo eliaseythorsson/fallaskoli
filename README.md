@@ -9,8 +9,8 @@
 **Self-paced Icelandic grammar and vocabulary practice for pupils in years 8–10.**
 
 Fallaskóli covers inflection of nouns, adjectives, pronouns, numerals and verbs; word classes and case government;
-sentence parts and clause types; finding and fixing real errors; academic vocabulary (LÍNO-2); reading comprehension;
-and telling stories. It is designed so that pupils with developmental language disorder benefit without anyone being
+sentence parts and clause types; finding and fixing real errors; spelling and punctuation; idioms, word parts and
+register; academic vocabulary (LÍNO-2); reading comprehension; and telling stories. It is designed so that pupils with developmental language disorder benefit without anyone being
 singled out. XP, levels, badges, duels and a class view sit on top.
 
 Everything grammatical is **derived, never hand-written**. Every inflected form comes from BÍN, and every sentence
@@ -64,7 +64,7 @@ fails on any difference. Every stage is described in `docs/BUILDING.md`.
 | [BinPackage](https://github.com/mideind/BinPackage) (`islenska`), Miðeind | BÍN from Python | MIT |
 | [Tokenizer](https://github.com/mideind/Tokenizer), Miðeind | tokenising Icelandic text | MIT |
 | [GreynirCorrect](https://github.com/mideind/GreynirCorrect) (`reynir-correct`), Miðeind | the server's writing check (optional) | MIT |
-| [Íslensk nútímamálsorðabók](https://islenskordabok.arnastofnun.is/) (Stofnun Árna Magnússonar) | definitions | CC BY-SA 4.0 |
+| [Íslensk nútímamálsorðabók](https://islenskordabok.arnastofnun.is/) (Stofnun Árna Magnússonar) | definitions; the idioms and compound splits the build checks against | CC BY-SA 4.0 |
 | LÍNO-2, the Icelandic academic word list, v. 1.0 (Sigríður Ólafsdóttir & Auður Pálsdóttir 2023, [CLARIN-IS](http://hdl.handle.net/20.500.12537/307), CC BY 4.0) | the academic vocabulary track | CC BY 4.0 |
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles) | word frequency | MIT / CC BY-SA 4.0 |
 | Claude (Anthropic) | reading pupils' free text, only where an administrator switches it on | service |

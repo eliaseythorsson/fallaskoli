@@ -37,6 +37,7 @@ import { wordKey } from "../core/state.js";
 import { secondLanguage as pupilIsL2 } from "../core/profile.js";
 import { explainVerbForm } from "./explain.js";
 import { built, FX } from "./effects.js";
+import { mbRegisterWord, mbRegisterFind, mbRegister } from "./malsnid.js";
 import { pick, shuffle, askable, bandFor, sentPool, levelFor, fresh, forcedCell, forcedItem, itemsForBand } from "./shared.js";
 
 /* ---------------------------------------------------------------- helpers */
@@ -1933,4 +1934,8 @@ export const BUILDERS = {
   villur: { build: taskHunt },
   raeda: { build: taskSpeech },
   sameina: { build: taskCombine },
+  /* #247: register — talmál and ritmál (tasks/malsnid.js) */
+  mb_snid_ord: { build: mbRegisterWord },
+  mb_snid_finna: { build: mbRegisterFind },
+  mb_snid: { build: mbRegister },
 };

@@ -1,0 +1,257 @@
+# Orðaforði: samsett orð og gerðir samsetninga
+#
+# Nemandinn fær samsett orð úr tveimur liðum og gerir eitt af þrennu:
+#   - segir hvers konar samsetning orðið er („Hvers konar samsetning er *skólataska*?“),
+#   - segir í hvaða tölu fyrri liðurinn er ef orðið er eignarfallssamsetning
+#     („Í hvaða tölu er fyrri liðurinn í *barnabók*?“),
+#   - skrifar fyrri eða seinni liðinn eins og hann stendur í orðabók (*skóli*, *taska*).
+#
+# Reglurnar sem orðin eru valin eftir:
+#   * Hvert orð er úr nákvæmlega TVEIMUR liðum og báðir eru orð. Orðið er í BÍN og í
+#     Íslenskri nútímamálsorðabók (ÍNO), og skiptingin hér er sú sama og í ÍNO.
+#   * Heiti gerðanna eru úr Málvísi: stofnsamsetning, eignarfallssamsetning og
+#     tengihljóðssamsetning (sem aðrar bækur kalla bandstafssamsetningu).
+#   * EIGNARFALLSSAMSETNING aðeins ef fyrri liðurinn er nákvæmlega eignarfall eintölu
+#     eða fleirtölu af fyrra orðinu og eignarfallið sést: *lands-lið*, *sólar-lag*,
+#     *barna-bók*, *tölvu-leikur*.
+#   * STOFNSAMSETNING aðeins ef fyrri liðurinn er endingarlaus og er EKKI eignarfall:
+#     *snjó-bolti*, *hús-dýr* (eignarfallið er *húss*), *stór-borg*. Fyrri liðurinn er
+#     sterkt nafnorð eða lýsingarorð.
+#   * TENGIHLJÓÐSSAMSETNING aðeins í skýrum kennslubókardæmum: *rusl-a-fata*,
+#     *eld-i-viður*, *ráð-u-nautur*, *keppni-s-grein*. Fyrri liðurinn með tengihljóðinu
+#     er hvorki eignarfall né endingarlaus mynd orðsins.
+#   * SLEPPT er öllu sem kennslubækur gætu greint á um eða þarf að útskýra sérstaklega:
+#     hljóðbreytingum í fyrri lið (*hand-bolti*, *tann-læknir*, *jarð-skjálfti*),
+#     sagnorði í fyrri lið (*skrif-borð*, *leik-völlur*), veikum orðum sem stofni
+#     (*sím-tal*), orðum þar sem eignarfallið er eins og stofninn (*háls-bólga*,
+#     *móður-mál*), þriggja liða orðum og orðum þar sem s gæti tilheyrt hvorum liðnum
+#     sem er (*skip-stjóri*, *tjald-svæði*).
+#   * Veikt karlkynsorð er hvergi fyrri liður (*skóla-*, *síma-*). Þar er eignarfall
+#     eintölu og fleirtölu eins, og kennslubækur afmarka stofninn ekki allar eins (*skól-* eða *skóla-*).
+#   * Ef vafi leikur á orði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd         1–5: 1 = orð sem öll tíu ára börn nota, 3 = venjulegt skólamál,
+#                 5 = bókmál eða skipting sem er erfitt að sjá
+#   orð           samsetta orðið í uppflettimynd
+#   fyrri liður   fyrra orðið í uppflettimynd og orðflokkur þess í BÍN: skóli|kk
+#   seinni liður  seinna orðið á sama hátt: taska|kvk
+#   gerð          stofnsamsetning, eignarfallssamsetning eða tengihljóðssamsetning
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Compounds for or_samsetning and or_lidir (node or-ordhlutar, brief T5). The
+# third kind is written `tengihljóðssamsetning`, Málvísir's term (p. 43), not
+# `tengistafssamsetning`. Every line was checked by script: the word is a BÍN
+# lemma of the second part's class; both parts are BÍN lemmas; ÍNO's split is
+# first-part + "-" + second lemma; for an eignarfallssamsetning the first part
+# is EFET or EFFT (no article) of the first lemma; for a stofnsamsetning it is
+# ÞFET (kk), NFET (kvk, hk) or FSB-KVK-NFET (lo) and no genitive form of the
+# lemma; for a tengihljóðssamsetning it is neither. Whether the first part is
+# singular or plural is not a column: it follows from BÍN. The three weak
+# masculine first parts (skóla-, síma-: EFET = EFFT) were removed in review,
+# so it is never ambiguous. First parts that are plural-only lemmas (jól,
+# páskar) are EFFT.
+#
+þyngd	orð	fyrri liður	seinni liður	gerð
+# ---- eignarfallssamsetning: fyrri liður í eignarfalli eintölu (sterk orð: -s, -ar, -ur)
+1	landslið	land|hk	lið|hk	eignarfallssamsetning
+3	landslag	land|hk	lag|hk	eignarfallssamsetning
+2	dagsferð	dagur|kk	ferð|kvk	eignarfallssamsetning
+3	fjallstindur	fjall|hk	tindur|kk	eignarfallssamsetning
+3	árstíð	ár|hk	tíð|kvk	eignarfallssamsetning
+2	sólarlag	sól|kvk	lag|hk	eignarfallssamsetning
+2	sólarhringur	sól|kvk	hringur|kk	eignarfallssamsetning
+4	tunglsljós	tungl|hk	ljós|hk	eignarfallssamsetning
+3	bæjarstjóri	bær|kk	stjóri|kk	eignarfallssamsetning
+3	borgarstjóri	borg|kvk	stjóri|kk	eignarfallssamsetning
+2	bátsferð	bátur|kk	ferð|kvk	eignarfallssamsetning
+4	fundarsalur	fundur|kk	salur|kk	eignarfallssamsetning
+4	hafsbotn	haf|hk	botn|kk	eignarfallssamsetning
+2	vetrarfrí	vetur|kk	frí|hk	eignarfallssamsetning
+2	helgarfrí	helgi|kvk	frí|hk	eignarfallssamsetning
+1	afmælisgjöf	afmæli|hk	gjöf|kvk	eignarfallssamsetning
+1	afmælisdagur	afmæli|hk	dagur|kk	eignarfallssamsetning
+4	ríkisstjórn	ríki|hk	stjórn|kvk	eignarfallssamsetning
+3	heimsálfa	heimur|kk	álfa|kvk	eignarfallssamsetning
+3	heimsmet	heimur|kk	met|hk	eignarfallssamsetning
+3	heimsfrægur	heimur|kk	frægur|lo	eignarfallssamsetning
+3	mannsnafn	maður|kk	nafn|hk	eignarfallssamsetning
+1	vatnsglas	vatn|hk	glas|hk	eignarfallssamsetning
+4	sjávarþorp	sjór|kk	þorp|hk	eignarfallssamsetning
+3	fæðingardagur	fæðing|kvk	dagur|kk	eignarfallssamsetning
+4	sveitarfélag	sveit|kvk	félag|hk	eignarfallssamsetning
+3	heimilisfang	heimili|hk	fang|hk	eignarfallssamsetning
+3	lýsingarorð	lýsing|kvk	orð|hk	eignarfallssamsetning
+3	eignarfall	eign|kvk	fall|hk	eignarfallssamsetning
+4	eðlisfræði	eðli|hk	fræði|kvk	eignarfallssamsetning
+2	bekkjarsystir	bekkur|kk	systir|kvk	eignarfallssamsetning
+3	herbergisfélagi	herbergi|hk	félagi|kk	eignarfallssamsetning
+2	matartími	matur|kk	tími|kk	eignarfallssamsetning
+5	fjárhús	fé|hk	hús|hk	eignarfallssamsetning
+3	skógarbjörn	skógur|kk	björn|kk	eignarfallssamsetning
+4	næturvakt	nótt|kvk	vakt|kvk	eignarfallssamsetning
+2	ullarpeysa	ull|kvk	peysa|kvk	eignarfallssamsetning
+# ---- eignarfallssamsetning: fyrri liður í eignarfalli eintölu (veik kvenkynsorð: -u)
+1	körfubolti	karfa|kvk	bolti|kk	eignarfallssamsetning
+2	stofuborð	stofa|kvk	borð|hk	eignarfallssamsetning
+2	vikudagur	vika|kvk	dagur|kk	eignarfallssamsetning
+2	kennslustund	kennsla|kvk	stund|kvk	eignarfallssamsetning
+2	kennslubók	kennsla|kvk	bók|kvk	eignarfallssamsetning
+2	sögubók	saga|kvk	bók|kvk	eignarfallssamsetning
+4	stjörnuhiminn	stjarna|kvk	himinn|kk	eignarfallssamsetning
+1	tölvuleikur	tölva|kvk	leikur|kk	eignarfallssamsetning
+1	tölvupóstur	tölva|kvk	póstur|kk	eignarfallssamsetning
+3	töluorð	tala|kvk	orð|hk	eignarfallssamsetning
+3	náttúrufræði	náttúra|kvk	fræði|kvk	eignarfallssamsetning
+2	appelsínusafi	appelsína|kvk	safi|kk	eignarfallssamsetning
+2	pönnukaka	panna|kvk	kaka|kvk	eignarfallssamsetning
+1	klukkutími	klukka|kvk	tími|kk	eignarfallssamsetning
+3	götuljós	gata|kvk	ljós|hk	eignarfallssamsetning
+2	gönguferð	ganga|kvk	ferð|kvk	eignarfallssamsetning
+# ---- eignarfallssamsetning: fyrri liður í eignarfalli fleirtölu (-a, -na)
+2	landakort	land|hk	kort|hk	eignarfallssamsetning
+2	landafræði	land|hk	fræði|kvk	eignarfallssamsetning
+2	dagatal	dagur|kk	tal|hk	eignarfallssamsetning
+2	fjallahjól	fjall|hk	hjól|hk	eignarfallssamsetning
+4	mánaðamót	mánuður|kk	mót|hk	eignarfallssamsetning
+3	áramót	ár|hk	mót|hk	eignarfallssamsetning
+3	vinahópur	vinur|kk	hópur|kk	eignarfallssamsetning
+1	jólafrí	jól|hk	frí|hk	eignarfallssamsetning
+1	jólagjöf	jól|hk	gjöf|kvk	eignarfallssamsetning
+1	jólatré	jól|hk	tré|hk	eignarfallssamsetning
+1	jólasveinn	jól|hk	sveinn|kk	eignarfallssamsetning
+1	páskaegg	páskar|kk	egg|hk	eignarfallssamsetning
+1	bókabúð	bók|kvk	búð|kvk	eignarfallssamsetning
+1	bókasafn	bók|kvk	safn|hk	eignarfallssamsetning
+2	lambakjöt	lamb|hk	kjöt|hk	eignarfallssamsetning
+1	barnabók	barn|hk	bók|kvk	eignarfallssamsetning
+2	barnaskóli	barn|hk	skóli|kk	eignarfallssamsetning
+2	barnabarn	barn|hk	barn|hk	eignarfallssamsetning
+1	hundamatur	hundur|kk	matur|kk	eignarfallssamsetning
+1	myndavél	mynd|kvk	vél|kvk	eignarfallssamsetning
+1	blómabúð	blóm|hk	búð|kvk	eignarfallssamsetning
+2	blómavasi	blóm|hk	vasi|kk	eignarfallssamsetning
+2	fuglasöngur	fugl|kk	söngur|kk	eignarfallssamsetning
+1	orðabók	orð|hk	bók|kvk	eignarfallssamsetning
+4	kvennalið	kona|kvk	lið|hk	eignarfallssamsetning
+1	bílastæði	bíll|kk	stæði|hk	eignarfallssamsetning
+1	dýragarður	dýr|hk	garður|kk	eignarfallssamsetning
+2	dýralæknir	dýr|hk	læknir|kk	eignarfallssamsetning
+3	sveitabær	sveit|kvk	bær|kk	eignarfallssamsetning
+4	efnafræði	efni|hk	fræði|kvk	eignarfallssamsetning
+1	íþróttahús	íþrótt|kvk	hús|hk	eignarfallssamsetning
+3	augnablik	auga|hk	blik|hk	eignarfallssamsetning
+3	eyrnalokkur	eyra|hk	lokkur|kk	eignarfallssamsetning
+3	ávaxtasafi	ávöxtur|kk	safi|kk	eignarfallssamsetning
+2	stundatafla	stund|kvk	tafla|kvk	eignarfallssamsetning
+3	fréttamaður	frétt|kvk	maður|kk	eignarfallssamsetning
+2	ferðalag	ferð|kvk	lag|hk	eignarfallssamsetning
+# ---- stofnsamsetning: fyrri liðurinn er nafnorð
+1	fótbolti	fótur|kk	bolti|kk	stofnsamsetning
+3	fótspor	fótur|kk	spor|hk	stofnsamsetning
+1	snjóbolti	snjór|kk	bolti|kk	stofnsamsetning
+1	snjókarl	snjór|kk	karl|kk	stofnsamsetning
+2	snjóbretti	snjór|kk	bretti|hk	stofnsamsetning
+3	snjóflóð	snjór|kk	flóð|hk	stofnsamsetning
+3	snjóhvítur	snjór|kk	hvítur|lo	stofnsamsetning
+1	eldhús	eldur|kk	hús|hk	stofnsamsetning
+2	eldfjall	eldur|kk	fjall|hk	stofnsamsetning
+2	eldgos	eldur|kk	gos|hk	stofnsamsetning
+2	húsdýr	hús|hk	dýr|hk	stofnsamsetning
+3	bókstafur	bók|kvk	stafur|kk	stofnsamsetning
+2	dagbók	dagur|kk	bók|kvk	stofnsamsetning
+2	dagblað	dagur|kk	blað|hk	stofnsamsetning
+3	landnám	land|hk	nám|hk	stofnsamsetning
+4	fjallgarður	fjall|hk	garður|kk	stofnsamsetning
+2	sólskin	sól|kvk	skin|hk	stofnsamsetning
+4	tunglskin	tungl|hk	skin|hk	stofnsamsetning
+2	vinkona	vinur|kk	kona|kvk	stofnsamsetning
+3	vinsæll	vinur|kk	sæll|lo	stofnsamsetning
+4	hafís	haf|hk	ís|kk	stofnsamsetning
+2	veðurspá	veður|hk	spá|kvk	stofnsamsetning
+1	kvöldmatur	kvöld|hk	matur|kk	stofnsamsetning
+1	morgunmatur	morgunn|kk	matur|kk	stofnsamsetning
+1	sumarfrí	sumar|hk	frí|hk	stofnsamsetning
+4	mannfjöldi	maður|kk	fjöldi|kk	stofnsamsetning
+3	karlmaður	karl|kk	maður|kk	stofnsamsetning
+2	sjómaður	sjór|kk	maður|kk	stofnsamsetning
+3	sjóveikur	sjór|kk	veikur|lo	stofnsamsetning
+3	fiskbúð	fiskur|kk	búð|kvk	stofnsamsetning
+2	myndband	mynd|kvk	band|hk	stofnsamsetning
+3	myndlist	mynd|kvk	list|kvk	stofnsamsetning
+2	hesthús	hestur|kk	hús|hk	stofnsamsetning
+4	hestvagn	hestur|kk	vagn|kk	stofnsamsetning
+3	orðflokkur	orð|hk	flokkur|kk	stofnsamsetning
+4	orðhluti	orð|hk	hluti|kk	stofnsamsetning
+2	bílskúr	bíll|kk	skúr|kk	stofnsamsetning
+2	bílstjóri	bíll|kk	stjóri|kk	stofnsamsetning
+3	bílveikur	bíll|kk	veikur|lo	stofnsamsetning
+2	hárbursti	hár|hk	bursti|kk	stofnsamsetning
+1	sundlaug	sund|hk	laug|kvk	stofnsamsetning
+1	sundföt	sund|hk	föt|hk	stofnsamsetning
+2	svefnherbergi	svefn|kk	herbergi|hk	stofnsamsetning
+2	svefnpoki	svefn|kk	poki|kk	stofnsamsetning
+2	baðherbergi	bað|hk	herbergi|hk	stofnsamsetning
+3	borðstofa	borð|hk	stofa|kvk	stofnsamsetning
+2	pósthús	póstur|kk	hús|hk	stofnsamsetning
+2	póstkassi	póstur|kk	kassi|kk	stofnsamsetning
+1	ísbjörn	ís|kk	björn|kk	stofnsamsetning
+1	ísskápur	ís|kk	skápur|kk	stofnsamsetning
+1	flugvél	flug|hk	vél|kvk	stofnsamsetning
+2	flugvöllur	flug|hk	völlur|kk	stofnsamsetning
+3	þjóðvegur	þjóð|kvk	vegur|kk	stofnsamsetning
+3	þjóðsaga	þjóð|kvk	saga|kvk	stofnsamsetning
+2	nafnorð	nafn|hk	orð|hk	stofnsamsetning
+3	málfræði	mál|hk	fræði|kvk	stofnsamsetning
+2	stærðfræði	stærð|kvk	fræði|kvk	stofnsamsetning
+3	líffræði	líf|hk	fræði|kvk	stofnsamsetning
+1	tónlist	tónn|kk	list|kvk	stofnsamsetning
+2	markmaður	mark|hk	maður|kk	stofnsamsetning
+2	höfuðborg	höfuð|hk	borg|kvk	stofnsamsetning
+2	höfuðverkur	höfuð|hk	verkur|kk	stofnsamsetning
+1	bakpoki	bak|hk	poki|kk	stofnsamsetning
+2	plastpoki	plast|hk	poki|kk	stofnsamsetning
+3	matseðill	matur|kk	seðill|kk	stofnsamsetning
+2	kjötsúpa	kjöt|hk	súpa|kvk	stofnsamsetning
+3	brauðsneið	brauð|hk	sneið|kvk	stofnsamsetning
+3	sykurmoli	sykur|kk	moli|kk	stofnsamsetning
+4	skógrækt	skógur|kk	rækt|kvk	stofnsamsetning
+3	bensínstöð	bensín|hk	stöð|kvk	stofnsamsetning
+2	ritgerð	rit|hk	gerð|kvk	stofnsamsetning
+2	ljósmynd	ljós|hk	mynd|kvk	stofnsamsetning
+2	regnjakki	regn|hk	jakki|kk	stofnsamsetning
+2	regnhlíf	regn|hk	hlíf|kvk	stofnsamsetning
+1	regnbogi	regn|hk	bogi|kk	stofnsamsetning
+2	skóbúð	skór|kk	búð|kvk	stofnsamsetning
+# ---- stofnsamsetning: fyrri liðurinn er lýsingarorð
+2	stórborg	stór|lo	borg|kvk	stofnsamsetning
+3	ungbarn	ungur|lo	barn|hk	stofnsamsetning
+2	háskóli	hár|lo	skóli|kk	stofnsamsetning
+2	hálftími	hálfur|lo	tími|kk	stofnsamsetning
+3	hálfbróðir	hálfur|lo	bróðir|kk	stofnsamsetning
+1	gulrót	gulur|lo	rót|kvk	stofnsamsetning
+3	rauðkál	rauður|lo	kál|hk	stofnsamsetning
+2	hvítlaukur	hvítur|lo	laukur|kk	stofnsamsetning
+3	stuttbuxur	stuttur|lo	buxur|kvk	stofnsamsetning
+3	dökkblár	dökkur|lo	blár|lo	stofnsamsetning
+3	ljósblár	ljós|lo	blár|lo	stofnsamsetning
+4	blágrænn	blár|lo	grænn|lo	stofnsamsetning
+# ---- tengihljóðssamsetning: tengihljóð (-a-, -i-, -u-, -s-) sem er ekki fallending
+2	ruslafata	rusl|hk	fata|kvk	tengihljóðssamsetning
+2	ruslatunna	rusl|hk	tunna|kvk	tengihljóðssamsetning
+2	ruslapoki	rusl|hk	poki|kk	tengihljóðssamsetning
+3	dótakassi	dót|hk	kassi|kk	tengihljóðssamsetning
+3	dótabúð	dót|hk	búð|kvk	tengihljóðssamsetning
+4	eldiviður	eldur|kk	viður|kk	tengihljóðssamsetning
+5	ráðunautur	ráð|hk	nautur|kk	tengihljóðssamsetning
+4	leikfimishús	leikfimi|kvk	hús|hk	tengihljóðssamsetning
+4	keppnisgrein	keppni|kvk	grein|kvk	tengihljóðssamsetning
+4	keppnisskap	keppni|kvk	skap|hk	tengihljóðssamsetning
+4	keppnismaður	keppni|kvk	maður|kk	tengihljóðssamsetning
+4	athyglisverður	athygli|kvk	verður|lo	tengihljóðssamsetning
+5	athyglisbrestur	athygli|kvk	brestur|kk	tengihljóðssamsetning

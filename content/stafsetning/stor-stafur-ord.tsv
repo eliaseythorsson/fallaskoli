@@ -1,0 +1,270 @@
+# Stafsetning: stór og lítill stafur — orðin
+#
+# Spurt er: „Hvaða orð er rétt skrifað?“ Nemandinn sér fjögur orð og eitt þeirra er
+# rétt skrifað. Annaðhvort eru hin þrjú ranglega með stórum staf (*Íslenska ·
+# Mánudagur · Akureyri · Jól*) eða ranglega með litlum (*íslendingur · danmörk ·
+# esja · mánudagur*). Forritið býr spurningarnar til úr þessari töflu.
+#
+# Reglurnar sem orðin eru valin eftir:
+#   * Hvert orð er skrifað NÁKVÆMLEGA eins og ritreglur Íslenskrar málnefndar
+#     (2016), 1. kafli „Stór og lítill stafur“, segja til um. Greinin sem á við
+#     stendur í fyrirsögn hvers hóps og í reglur.tsv.
+#   * Orð sem má skrifa á báða vegu er EKKI í töflunni: norðurpóll/Norðurpóll,
+#     jörð/Jörð, gyðingur/Gyðingur, íhaldsmaður/Íhaldsmaður, heiti nefnda, ráða
+#     og ráðuneyta, starfsheiti með landsnafni (Bandaríkjaforseti) og fleiri.
+#   * Orð sem er líka til með hinum stafnum er EKKI í töflunni, því að þá væri
+#     „ranga“ myndin rétt skrifað orð: *Anna* (anna), *Hekla* (hekla), *Frakki*
+#     (frakki), *Mars* (mars), *kristinn* (Kristinn), *sól* (Sól), *ágúst*
+#     (Ágúst), *hamborgari* (Hamborgari, íbúi Hamborgar). Sex orð eru þó með
+#     þótt BÍN eigi sjaldgæft orð með hinum stafnum; þau eru talin upp neðst.
+#   * Um það bil helmingur orðanna er með stórum staf og helmingur með litlum.
+#   * Ef vafi leikur á orði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5: 1 nöfn manna og staða, 2 vikudagar, mánuðir og tungumál,
+#             3 þjóðaheiti, lýsingarorð og hátíðir, 4–5 íbúaheiti, stofnanir,
+#             trúarbrögð, starfsheiti, samsett orð og tegundarheiti
+#   orð       orðið, eitt orð, skrifað rétt (með stórum eða litlum staf)
+#   regla     lykill reglunnar sem orðið æfir; reglunum er lýst í reglur.tsv
+#   skýring   skýringin sem nemandinn les
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Word table for st_stafur_ord (node st-stor-stafur, skill stafsetning, brief T10).
+# The app picks one word as the right answer and three words of the OTHER case,
+# and shows those three with the wrong initial (a capital word lower-cased, a
+# small word capitalised). So the pool for the wrong options must be words of
+# the other case only, and preferably of other rules than the answer's.
+# Every word is a BÍN form (einkunn 1) in the case written here. The author
+# also checked that the other-case spelling is not a BÍN form of einkunn 1
+# (BÍN marks e.g. "nóbelsverðlaun", "evrópumót", "jónsmessa" with einkunn 4,
+# i.e. as misspellings). Six words are kept although BÍN has an obscure
+# other-case entry: Akureyri (akureyri, a compound common noun), Esja (esja,
+# soapstone), Alþingi (dative of the rare "alþing"), biskup, prestur and
+# drottning (Biskup, Prestur, Drottning are names of rocks, örnefni). If the
+# build wants the check to be mechanical, drop those six or whitelist them.
+# The level is given by hand here (brief: by rule, not by word length).
+#
+
+þyngd	orð	regla	skýring
+# ---- Stór stafur: nöfn manna, dýra og vætta (gr. 1.2.2.2) ----
+1	Katrín	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Katrín*.
+1	Guðrún	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Guðrún*.
+1	Ólafur	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Ólafur*.
+1	Embla	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Embla*.
+1	Daníel	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Daníel*.
+1	Bjarki	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Bjarki*.
+1	Elísa	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Elísa*.
+1	Aron	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Aron*.
+1	Sigurður	sérnafn-mannanafn	Nöfn manna eru sérnöfn og byrja á stórum staf: *Sigurður*.
+2	Jónsdóttir	sérnafn-mannanafn	Föðurnöfn eru hluti af nafni manns og byrja á stórum staf eins og eiginnöfn: *Jónsdóttir*.
+2	Sigurðardóttir	sérnafn-mannanafn	Föðurnöfn eru hluti af nafni manns og byrja á stórum staf eins og eiginnöfn: *Sigurðardóttir*.
+2	Jónsson	sérnafn-mannanafn	Föðurnöfn eru hluti af nafni manns og byrja á stórum staf eins og eiginnöfn: *Jónsson*.
+2	Helguson	sérnafn-mannanafn	Móðurnöfn eru hluti af nafni manns og byrja á stórum staf eins og eiginnöfn: *Helguson*.
+2	Sámur	sérnafn-mannanafn	Nöfn dýra eru sérnöfn og byrja á stórum staf: *Sámur*. En orðið *hundur* er samnafn og er með litlum staf.
+3	Sleipnir	sérnafn-mannanafn	Nöfn dýra eru sérnöfn og byrja á stórum staf: *Sleipnir* er nafn á einum tilteknum hesti.
+2	Freyja	sérnafn-mannanafn	Nöfn goða og annarra vera eru sérnöfn eins og mannanöfn: *Freyja*.
+3	Stekkjastaur	sérnafn-mannanafn	Nafn á einni tiltekinni veru er sérnafn: *Stekkjastaur*. En orðið *jólasveinn* er samnafn og er með litlum staf.
+# ---- Stór stafur: örnefni og nöfn á himinhnöttum (gr. 1.2.2.3) ----
+1	Ísland	sérnafn-örnefni	*Ísland* er nafn á einu tilteknu landi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Danmörk	sérnafn-örnefni	*Danmörk* er nafn á einu tilteknu landi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Noregur	sérnafn-örnefni	*Noregur* er nafn á einu tilteknu landi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Svíþjóð	sérnafn-örnefni	*Svíþjóð* er nafn á einu tilteknu landi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Grænland	sérnafn-örnefni	*Grænland* er nafn á einu tilteknu landi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Þýskaland	sérnafn-örnefni	*Þýskaland* er nafn á einu tilteknu landi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Evrópa	sérnafn-örnefni	*Evrópa* er nafn á einni tiltekinni heimsálfu. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Afríka	sérnafn-örnefni	*Afríka* er nafn á einni tiltekinni heimsálfu. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Reykjavík	sérnafn-örnefni	*Reykjavík* er nafn á einni tiltekinni borg. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Akureyri	sérnafn-örnefni	*Akureyri* er nafn á einum tilteknum bæ. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Kópavogur	sérnafn-örnefni	*Kópavogur* er nafn á einum tilteknum bæ. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Húsavík	sérnafn-örnefni	*Húsavík* er nafn á einum tilteknum bæ. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Ísafjörður	sérnafn-örnefni	*Ísafjörður* er nafn á einum tilteknum bæ. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Esja	sérnafn-örnefni	*Esja* er nafn á einu tilteknu fjalli. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Vatnajökull	sérnafn-örnefni	*Vatnajökull* er nafn á einum tilteknum jökli. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Gullfoss	sérnafn-örnefni	*Gullfoss* er nafn á einum tilteknum fossi. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Mývatn	sérnafn-örnefni	*Mývatn* er nafn á einu tilteknu stöðuvatni. Örnefni eru sérnöfn og byrja á stórum staf.
+2	Grímsey	sérnafn-örnefni	*Grímsey* er nafn á einni tiltekinni eyju. Örnefni eru sérnöfn og byrja á stórum staf.
+1	Vestmannaeyjar	sérnafn-örnefni	*Vestmannaeyjar* er nafn á tilteknum eyjum. Örnefni eru sérnöfn og byrja á stórum staf.
+2	Vestfirðir	sérnafn-örnefni	*Vestfirðir* er nafn á einum tilteknum landshluta. Örnefni eru sérnöfn og byrja á stórum staf.
+2	Austurland	sérnafn-örnefni	*Austurland* er nafn á einum tilteknum landshluta. Örnefni eru sérnöfn og byrja á stórum staf.
+2	Atlantshaf	sérnafn-örnefni	*Atlantshaf* er nafn á einu tilteknu hafi. Örnefni eru sérnöfn og byrja á stórum staf.
+2	Laugavegur	sérnafn-örnefni	*Laugavegur* er nafn á einni tiltekinni götu. Örnefni eru sérnöfn og byrja á stórum staf.
+3	Venus	sérnafn-örnefni	*Venus* er nafn á einni tiltekinni reikistjörnu: stór stafur. En orðin *reikistjarna* og *tungl* eru samnöfn og eru með litlum staf.
+3	Júpíter	sérnafn-örnefni	*Júpíter* er nafn á einni tiltekinni reikistjörnu: stór stafur. En orðin *reikistjarna* og *tungl* eru samnöfn og eru með litlum staf.
+4	Karlsvagninn	sérnafn-örnefni	*Karlsvagninn* er nafn á einu tilteknu stjörnumerki á himninum: stór stafur. En orðið *stjarna* er samnafn og er með litlum staf.
+# ---- Stór stafur: nöfn á húsum, bókum og öðrum verkum manna (gr. 1.2.2.4) ----
+2	Hallgrímskirkja	sérnafn-verk	*Hallgrímskirkja* er nafn á einni tiltekinni kirkju: stór stafur. En samnafnið *kirkja* er með litlum staf.
+3	Laugardalshöll	sérnafn-verk	*Laugardalshöll* er nafn á einni tiltekinni íþróttahöll: stór stafur. En samnafnið *íþróttahöll* er með litlum staf.
+3	Leifsstöð	sérnafn-verk	*Leifsstöð* er nafn á einni tiltekinni flugstöð: stór stafur. En samnafnið *flugstöð* er með litlum staf.
+4	Völuspá	sérnafn-verk	*Völuspá* er nafn á kvæði. Nöfn bóka, kvæða og annarra verka eru sérnöfn og byrja á stórum staf.
+4	Hávamál	sérnafn-verk	*Hávamál* er nafn á kvæði. Nöfn bóka, kvæða og annarra verka eru sérnöfn og byrja á stórum staf.
+4	Laxdæla	sérnafn-verk	*Laxdæla* er nafn á sögu. Nöfn bóka, kvæða og annarra verka eru sérnöfn og byrja á stórum staf.
+4	Íslendingabók	sérnafn-verk	*Íslendingabók* er nafn á bók. Nöfn bóka, kvæða og annarra verka eru sérnöfn og byrja á stórum staf.
+4	Íslandsklukkan	sérnafn-verk	*Íslandsklukkan* er nafn á skáldsögu. Nöfn bóka, kvæða og annarra verka eru sérnöfn og byrja á stórum staf.
+4	Mjölnir	sérnafn-verk	*Mjölnir* er nafn á einum tilteknum hlut, hamri Þórs: stór stafur. En orðið *hamar* er samnafn og er með litlum staf.
+# ---- Stór stafur: stofnanir, félög og fyrirtæki (gr. 1.2.2.5) ----
+4	Alþingi	stofnun	*Alþingi* er nafn á einni tiltekinni stofnun: stór stafur. En starfsheitið *alþingismaður* er með litlum staf.
+4	Evrópusambandið	stofnun	*Evrópusambandið* er nafn á einu tilteknu bandalagi. Nöfn stofnana, félaga og fyrirtækja eru sérnöfn og byrja á stórum staf.
+4	Norðurlandaráð	stofnun	*Norðurlandaráð* er nafn á einni tiltekinni stofnun. Nöfn stofnana, félaga og fyrirtækja eru sérnöfn og byrja á stórum staf.
+5	Árnastofnun	stofnun	*Árnastofnun* er nafn á einni tiltekinni stofnun. Nöfn stofnana, félaga og fyrirtækja eru sérnöfn og byrja á stórum staf.
+4	Landsbjörg	stofnun	*Landsbjörg* er nafn á einu tilteknu félagi. Nöfn stofnana, félaga og fyrirtækja eru sérnöfn og byrja á stórum staf.
+# ---- Stór stafur: heiti þjóða (gr. 1.2.3.1) ----
+3	Íslendingur	þjóðaheiti	Heiti þjóða eru með stórum staf: *Íslendingur*. En tungumálið *íslenska* og lýsingarorðið *íslenskur* eru með litlum staf.
+3	Dani	þjóðaheiti	Heiti þjóða eru með stórum staf: *Dani*. En tungumálið *danska* og lýsingarorðið *danskur* eru með litlum staf.
+3	Norðmaður	þjóðaheiti	Heiti þjóða eru með stórum staf: *Norðmaður*. En tungumálið *norska* og lýsingarorðið *norskur* eru með litlum staf.
+3	Þjóðverji	þjóðaheiti	Heiti þjóða eru með stórum staf: *Þjóðverji*. En tungumálið *þýska* og lýsingarorðið *þýskur* eru með litlum staf.
+3	Englendingur	þjóðaheiti	Heiti þjóða eru með stórum staf: *Englendingur*. En tungumálið *enska* og lýsingarorðið *enskur* eru með litlum staf.
+3	Spánverji	þjóðaheiti	Heiti þjóða eru með stórum staf: *Spánverji*. En tungumálið *spænska* og lýsingarorðið *spænskur* eru með litlum staf.
+3	Ítali	þjóðaheiti	Heiti þjóða eru með stórum staf: *Ítali*. En tungumálið *ítalska* og lýsingarorðið *ítalskur* eru með litlum staf.
+3	Pólverji	þjóðaheiti	Heiti þjóða eru með stórum staf: *Pólverji*. En tungumálið *pólska* og lýsingarorðið *pólskur* eru með litlum staf.
+3	Færeyingur	þjóðaheiti	Heiti þjóða eru með stórum staf: *Færeyingur*. En tungumálið *færeyska* og lýsingarorðið *færeyskur* eru með litlum staf.
+3	Grænlendingur	þjóðaheiti	Heiti þjóða eru með stórum staf: *Grænlendingur*. En tungumálið *grænlenska* og lýsingarorðið *grænlenskur* eru með litlum staf.
+3	Japani	þjóðaheiti	Heiti þjóða eru með stórum staf: *Japani*. En tungumálið *japanska* og lýsingarorðið *japanskur* eru með litlum staf.
+3	Hollendingur	þjóðaheiti	Heiti þjóða eru með stórum staf: *Hollendingur*. En tungumálið *hollenska* og lýsingarorðið *hollenskur* eru með litlum staf.
+3	Bandaríkjamaður	þjóðaheiti	Heiti þjóða eru með stórum staf: *Bandaríkjamaður*. En lýsingarorðið *bandarískur* er með litlum staf.
+3	Breti	þjóðaheiti	Heiti þjóða eru með stórum staf: *Breti*. En lýsingarorðið *breskur* er með litlum staf.
+3	Indverji	þjóðaheiti	Heiti þjóða eru með stórum staf: *Indverji*. En lýsingarorðið *indverskur* er með litlum staf.
+# ---- Stór stafur: heiti íbúa og liðsmanna sem eru dregin af sérnöfnum (gr. 1.2.3.2) ----
+4	Reykvíkingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Reykvíkingur* (af *Reykjavík*). En lýsingarorðið *reykvískur* er með litlum staf.
+4	Akureyringur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Akureyringur* (af *Akureyri*).
+4	Norðlendingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Norðlendingur* (af *Norðurland*). En lýsingarorðið *norðlenskur* er með litlum staf.
+4	Sunnlendingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Sunnlendingur* (af *Suðurland*). En lýsingarorðið *sunnlenskur* er með litlum staf.
+4	Austfirðingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Austfirðingur* (af *Austfirðir*). En lýsingarorðið *austfirskur* er með litlum staf.
+4	Vestfirðingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Vestfirðingur* (af *Vestfirðir*). En lýsingarorðið *vestfirskur* er með litlum staf.
+4	Hafnfirðingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Hafnfirðingur* (af *Hafnarfjörður*). En lýsingarorðið *hafnfirskur* er með litlum staf.
+4	Húsvíkingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Húsvíkingur* (af *Húsavík*).
+4	Ísfirðingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Ísfirðingur* (af *Ísafjörður*).
+4	Keflvíkingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Keflvíkingur* (af *Keflavík*).
+5	Skagfirðingur	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Skagfirðingur* (af *Skagafjörður*). En lýsingarorðið *skagfirskur* er með litlum staf.
+4	Kópavogsbúi	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Kópavogsbúi* (af *Kópavogur*).
+4	Evrópubúi	íbúaheiti	Heiti íbúa sem er dregið af örnefni er með stórum staf: *Evrópubúi* (af *Evrópa*). En lýsingarorðið *evrópskur* er með litlum staf.
+5	Valsari	íbúaheiti	Heiti liðsmanna sem er dregið af nafni félags er með stórum staf: *Valsari* (af *Valur*).
+5	Þórsari	íbúaheiti	Heiti liðsmanna sem er dregið af nafni félags er með stórum staf: *Þórsari* (af *Þór*).
+# ---- Stór stafur: sérnafn er fyrri hluti samsetts orðs (gr. 1.2.4 a) ----
+4	Þorláksmessa	sérnafn-í-samsetningu	Fyrri hluti orðsins er mannsnafnið *Þorlákur*. Þess vegna er *Þorláksmessa* með stórum staf.
+4	Jónsmessa	sérnafn-í-samsetningu	Fyrri hluti orðsins er mannsnafnið *Jón*. Þess vegna er *Jónsmessa* með stórum staf.
+5	Sturlungaöld	sérnafn-í-samsetningu	Fyrri hluti orðsins er heiti ættarinnar *Sturlungar*. Þess vegna er *Sturlungaöld* með stórum staf.
+4	Nóbelsverðlaun	sérnafn-í-samsetningu	Verðlaunin eru kennd við mann og fyrri hluti orðsins er nafnið hans. Þess vegna er *Nóbelsverðlaun* með stórum staf.
+# ---- Lítill stafur: heiti tungumála (gr. 1.3.4) ----
+2	íslenska	tungumál	Heiti tungumála eru með litlum staf: *íslenska*. En þjóðin heitir *Íslendingar* og landið *Ísland*, með stórum staf.
+2	danska	tungumál	Heiti tungumála eru með litlum staf: *danska*. En þjóðin heitir *Danir* og landið *Danmörk*, með stórum staf.
+2	enska	tungumál	Heiti tungumála eru með litlum staf: *enska*. En þjóðin heitir *Englendingar* og landið *England*, með stórum staf.
+2	norska	tungumál	Heiti tungumála eru með litlum staf: *norska*. En þjóðin heitir *Norðmenn* og landið *Noregur*, með stórum staf.
+2	sænska	tungumál	Heiti tungumála eru með litlum staf: *sænska*. En þjóðin heitir *Svíar* og landið *Svíþjóð*, með stórum staf.
+2	þýska	tungumál	Heiti tungumála eru með litlum staf: *þýska*. En þjóðin heitir *Þjóðverjar* og landið *Þýskaland*, með stórum staf.
+2	franska	tungumál	Heiti tungumála eru með litlum staf: *franska*. En þjóðin heitir *Frakkar* og landið *Frakkland*, með stórum staf.
+2	spænska	tungumál	Heiti tungumála eru með litlum staf: *spænska*. En þjóðin heitir *Spánverjar* og landið *Spánn*, með stórum staf.
+2	pólska	tungumál	Heiti tungumála eru með litlum staf: *pólska*. En þjóðin heitir *Pólverjar* og landið *Pólland*, með stórum staf.
+2	finnska	tungumál	Heiti tungumála eru með litlum staf: *finnska*. En þjóðin heitir *Finnar* og landið *Finnland*, með stórum staf.
+2	færeyska	tungumál	Heiti tungumála eru með litlum staf: *færeyska*. En þjóðin heitir *Færeyingar* og landið *Færeyjar*, með stórum staf.
+2	ítalska	tungumál	Heiti tungumála eru með litlum staf: *ítalska*. En þjóðin heitir *Ítalir* og landið *Ítalía*, með stórum staf.
+2	japanska	tungumál	Heiti tungumála eru með litlum staf: *japanska*. En þjóðin heitir *Japanir* og landið *Japan*, með stórum staf.
+3	latína	tungumál	Heiti tungumála eru með litlum staf: *latína*.
+# ---- Lítill stafur: lýsingarorð sem eru dregin af sérnöfnum (gr. 1.1 og 1.3.1) ----
+3	íslenskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *íslenskur* (af *Ísland*).
+3	danskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *danskur* (af *Danmörk*).
+3	enskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *enskur* (af *England*).
+3	norskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *norskur* (af *Noregur*).
+3	sænskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *sænskur* (af *Svíþjóð*).
+3	þýskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *þýskur* (af *Þýskaland*).
+3	franskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *franskur* (af *Frakkland*).
+3	spænskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *spænskur* (af *Spánn*).
+3	pólskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *pólskur* (af *Pólland*).
+3	ítalskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *ítalskur* (af *Ítalía*).
+3	evrópskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *evrópskur* (af *Evrópa*).
+3	bandarískur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *bandarískur* (af *Bandaríkin*).
+4	reykvískur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *reykvískur* (af *Reykjavík*).
+4	norðlenskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *norðlenskur* (af *Norðurland*).
+4	vestfirskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *vestfirskur* (af *Vestfirðir*).
+4	norrænn	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf: *norrænn*. En *Norðurlönd* er örnefni og er með stórum staf.
+# ---- Lítill stafur: vikudagar og mánuðir (gr. 1.3.2 c) ----
+2	mánudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *mánudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	þriðjudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *þriðjudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	miðvikudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *miðvikudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	fimmtudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *fimmtudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	föstudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *föstudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	laugardagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *laugardagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	sunnudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *sunnudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	janúar	dagar-mánuðir	Mánuðir eru með litlum staf: *janúar*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	febrúar	dagar-mánuðir	Mánuðir eru með litlum staf: *febrúar*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	maí	dagar-mánuðir	Mánuðir eru með litlum staf: *maí*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	desember	dagar-mánuðir	Mánuðir eru með litlum staf: *desember*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+# ---- Lítill stafur: hátíðir, tyllidagar og tímabil (gr. 1.3.3.3) ----
+3	jól	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *jól*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	páskar	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *páskar*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	hvítasunna	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *hvítasunna*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	jóladagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *jóladagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	aðfangadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *aðfangadagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	gamlárskvöld	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *gamlárskvöld*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	nýársdagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *nýársdagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	öskudagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *öskudagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	bolludagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *bolludagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	bóndadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *bóndadagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	skírdagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *skírdagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	sjómannadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *sjómannadagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	þjóðhátíðardagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *þjóðhátíðardagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	verslunarmannahelgi	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *verslunarmannahelgi*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	hrekkjavaka	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *hrekkjavaka*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	landnámsöld	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *landnámsöld*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
+4	víkingaöld	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *víkingaöld*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
+4	miðaldir	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *miðaldir*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
+# ---- Lítill stafur: trúarbrögð, stefnur og fylgismenn þeirra (gr. 1.3.3.2 e og f) ----
+4	íslam	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *íslam*.
+4	búddismi	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *búddismi*.
+4	búddatrú	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *búddatrú*.
+4	ásatrú	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *ásatrú*.
+4	hindúismi	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *hindúismi*.
+5	lúterstrú	trú-og-stefnur	Heiti trúarbragða eru með litlum staf þótt þau séu dregin af mannsnafni: *lúterstrú*.
+4	búddisti	trú-og-stefnur	Orð um þá sem aðhyllast trú eru með litlum staf eins og heiti trúarinnar: *búddisti*.
+4	hindúi	trú-og-stefnur	Orð um þá sem aðhyllast trú eru með litlum staf eins og heiti trúarinnar: *hindúi*.
+4	kaþólskur	trú-og-stefnur	Lýsingarorð um trú eru með litlum staf: *kaþólskur*.
+5	lúterskur	trú-og-stefnur	Lýsingarorð um trú eru með litlum staf: *lúterskur*.
+5	marxismi	trú-og-stefnur	Heiti stefna í stjórnmálum eru með litlum staf þótt þau séu stundum dregin af mannsnafni: *marxismi*.
+5	sósíalisti	trú-og-stefnur	Orð um fylgismenn stefnu eru með litlum staf: *sósíalisti*.
+# ---- Lítill stafur: starfsheiti og titlar (gr. 1.3.2 a) ----
+4	forseti	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *forseti*. Það á líka við þegar talað er um einn tiltekinn mann: *forseti Íslands*.
+4	ráðherra	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *ráðherra*. Það á líka við þegar orðið stendur með nafni manns.
+4	forsætisráðherra	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *forsætisráðherra*. Það á líka við þegar orðið stendur með nafni manns.
+4	alþingismaður	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *alþingismaður*. Það á líka við þegar orðið stendur með nafni manns.
+4	borgarstjóri	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *borgarstjóri*. Það á líka við þegar orðið stendur með nafni manns.
+4	skólastjóri	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *skólastjóri*. Það á líka við þegar orðið stendur með nafni manns.
+4	kennari	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *kennari*. Það á líka við þegar orðið stendur með nafni manns.
+4	læknir	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *læknir*. Það á líka við þegar orðið stendur með nafni manns.
+4	biskup	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *biskup*. Það á líka við þegar orðið stendur með nafni manns.
+4	prestur	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *prestur*. Það á líka við þegar orðið stendur með nafni manns.
+4	konungur	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *konungur*. Það á líka við þegar orðið stendur með nafni manns.
+4	drottning	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *drottning*. Það á líka við þegar orðið stendur með nafni manns.
+5	sendiherra	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *sendiherra*. Það á líka við þegar orðið stendur með nafni manns.
+5	prófessor	starfsheiti	Starfsheiti og titlar eru samnöfn og eru með litlum staf: *prófessor*. Það á líka við þegar orðið stendur með nafni manns.
+# ---- Lítill stafur: önnur samnöfn — árstíðir, námsgreinar, gjaldmiðlar og fleira (gr. 1.3.2 d, f og g; gr. 1.2.2.3 c, athugasemd) ----
+2	haust	samnafn	Árstíðir eru samnöfn og eru með litlum staf: *haust*.
+2	vetur	samnafn	Árstíðir eru samnöfn og eru með litlum staf: *vetur*.
+2	sumar	samnafn	Árstíðir eru samnöfn og eru með litlum staf: *sumar*.
+2	vor	samnafn	Árstíðir eru samnöfn og eru með litlum staf: *vor*.
+3	stærðfræði	samnafn	Heiti námsgreina eru samnöfn og eru með litlum staf: *stærðfræði*.
+3	náttúrufræði	samnafn	Heiti námsgreina eru samnöfn og eru með litlum staf: *náttúrufræði*.
+3	króna	samnafn	Heiti gjaldmiðla eru með litlum staf: *króna*.
+3	evra	samnafn	Heiti gjaldmiðla eru með litlum staf: *evra*.
+3	dollari	samnafn	Heiti gjaldmiðla eru með litlum staf: *dollari*.
+3	tungl	samnafn	Orðið *tungl* er samnafn og er með litlum staf. En nöfn reikistjarna, eins og *Venus*, eru með stórum staf.
+4	sólkerfi	samnafn	Orðið *sólkerfi* er samnafn og er með litlum staf. En nöfn reikistjarna, eins og *Júpíter*, eru með stórum staf.
+4	reikistjarna	samnafn	Orðið *reikistjarna* er samnafn og er með litlum staf. En nafn hverrar reikistjörnu, eins og *Satúrnus*, er með stórum staf.
+3	höfuðborg	samnafn	Orðið *höfuðborg* er samnafn og er með litlum staf. En nafn borgarinnar, eins og *Reykjavík*, er með stórum staf.
+4	þorrablót	samnafn	Orðið *þorrablót* er samnafn um skemmtun sem er haldin á hverju ári: lítill stafur.
+# ---- Lítill stafur: tegundarheiti sem eru dregin af sérnöfnum (gr. 1.3.3.2 a–d og g) ----
+5	vínarbrauð	tegundarheiti	Orðið *vínarbrauð* er heiti á tegund af brauði, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af borgarnafni.
+5	berlínarbolla	tegundarheiti	Orðið *berlínarbolla* er heiti á tegund af bollu, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af borgarnafni.
+5	kínakál	tegundarheiti	Orðið *kínakál* er heiti á tegund af káli, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af nafni lands.
+5	kínarúlla	tegundarheiti	Orðið *kínarúlla* er heiti á tegund af mat, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af nafni lands.
+5	síamsköttur	tegundarheiti	Orðið *síamsköttur* er heiti á kattategund, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af nafni lands.
+5	labradorhundur	tegundarheiti	Orðið *labradorhundur* er heiti á hundategund, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af örnefni.
+5	alaskalúpína	tegundarheiti	Orðið *alaskalúpína* er heiti á jurtategund, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af örnefni.
+5	maríustakkur	tegundarheiti	Orðið *maríustakkur* er heiti á jurtategund, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af mannsnafni.
+5	maríuhæna	tegundarheiti	Orðið *maríuhæna* er heiti á skordýrategund, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af mannsnafni.
+5	óðinshani	tegundarheiti	Orðið *óðinshani* er heiti á fuglategund, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af nafni goðs.
+5	röntgenmynd	tegundarheiti	Orðið *röntgenmynd* er heiti á tegund af mynd, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af mannsnafni.
+5	parkinsonsveiki	tegundarheiti	Orðið *parkinsonsveiki* er heiti á sjúkdómi, ekki nafn á einum tilteknum hlut. Þess vegna er það með litlum staf þótt það sé dregið af mannsnafni.

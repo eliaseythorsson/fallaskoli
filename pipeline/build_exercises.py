@@ -24,6 +24,7 @@ import exercises as X
 import pronoun_options as PO
 import government as GOV
 import noun_classes as NC
+import exercises_more as MORE
 
 # The repository root, wherever this is run from: data/ is found from here.
 ROOT = Path(__file__).resolve().parent.parent
@@ -1586,6 +1587,23 @@ def main():
         if gs != {g}: continue
         sortable[g].append(o)
     out["sortable"] = dict(sortable)
+
+    # ---------------------------------------------------------------- issue #247
+    # The ten nodes that had no questions: adverbs, idioms and proverbs, word
+    # parts, sound changes, register, spelling and punctuation. Their checks
+    # are in exercises_more.py; they use this build's own look-ups.
+    def soft_paradigm(lemma, ofl):
+        """`paradigm` for a word that need not be there: {} and no failure."""
+        n = len(ERR)
+        p = paradigm(lemma, ofl)
+        del ERR[n:]
+        return p
+    import types
+    MORE.build(out, types.SimpleNamespace(
+        fail=fail, level=level, check_words=check_words, parses_once=parses_once, paradigm=paradigm,
+        soft_paradigm=soft_paradigm, classes_of=classes_of, cap1=cap1, sentence_level=sentence_level,
+        lexicon=lexicon, bin=b))
+
     out["para"] = PARA
 
     if ERR:

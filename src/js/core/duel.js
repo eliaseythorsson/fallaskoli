@@ -422,6 +422,10 @@ export const CELL_IS_ANSWER = new Set([
   /* issue #28: the cell is the connective that fits, or the pair of
      connectives whose meaning is the answer */
   "ob_tengiord", "ob_skilja",
+  /* #247: the cell is the tense, or the kind of adverb — the answer itself */
+  "so_tid", "ob_ao_flokkur",
+  /* … and a rule of punctuation nearly always asks for the same mark */
+  "st_merki",
 ]);
 
 /** Do two questions weigh the same? The type and the level, and the cell —

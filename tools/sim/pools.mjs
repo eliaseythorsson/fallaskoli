@@ -6,7 +6,7 @@ const { SKILL_IDS } = await import(R + "/src/js/core/skills.js");
 const { TASKS, makeView, applyEffects } = await import(R + "/src/js/tasks/index.js");
 const rng = () => Math.random();
 const lex = buildLexicon(DATA);
-const sig = (t) => t.type === "villur" ? "villur|" + t.hunt.lines.map((l) => l.toks.map((x) => x.w).join(" ")).join("/") : t.type === "sort" ? (t.s ? t.s.t : "") + t.items.map((x) => x.w).join(",") : t.type === "tap" ? (t.s ? t.s.t : "") + "|" + t.cls : t.type === "parse" ? (t.s ? t.s.t : "") + "|" + t.t.w + "|" + t.i : t.type === "syntax" ? t.s.t + "|" + t.askRole : t.type === "clause" ? t.s.t + "|" + t.span.from : t.type === "meaning" ? t.word : [t.s ? t.s.t : (t.title || ""), t.prompt || t.question || "", (t.answers || [t.answer || ""])[0], t.cue || "", t.pron || ""].join("|");
+const sig = (t) => t.type === "villur" ? "villur|" + t.hunt.lines.map((l) => l.toks.map((x) => x.w).join(" ")).join("/") : t.type === "sort" ? (t.s ? t.s.t : "") + t.items.map((x) => x.w).join(",") : t.type === "tap" ? (t.s ? t.s.t : "") + "|" + t.cls : t.type === "parse" ? (t.s ? t.s.t : "") + "|" + t.t.w + "|" + t.i : t.type === "syntax" ? t.s.t + "|" + t.askRole : t.type === "clause" ? t.s.t + "|" + t.span.from : t.type === "meaning" ? t.word : [t.s ? t.s.t : (t.title || ""), t.prompt || t.question || "", (t.answers || [t.answer || ""])[0], t.s ? "" : (t.item || ""), t.cue || "", t.pron || ""].join("|");
 console.log("type | diff1: built/600, distinct, distinct sentences, lvl mix | diff3 | diff5");
 for (const T of TASKS) {
   const row = [T.id];

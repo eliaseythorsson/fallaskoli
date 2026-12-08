@@ -1,0 +1,157 @@
+# Orðaforði: föst orðasambönd
+#
+# Nemandinn sér setningu þar sem eitt orð úr föstu orðasambandi vantar (___) og velur
+# rétta orðið af fjórum: „Við þurfum að ___ ákvörðun.“ (taka · gera · setja · hafa)
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Fast orðasamband er orð sem standa saman af vana í sinni venjulegu merkingu:
+#     taka þátt í, bera virðingu fyrir, gera grein fyrir, að minnsta kosti.
+#   * Hvert orðasamband var athugað í Íslenskri nútímamálsorðabók (ÍNO), í orðasamböndum
+#     hennar, sagnasamböndum eða notkunardæmum.
+#   * Í eyðunni stendur EITT orð úr orðasambandinu: stundum sögnin, stundum nafnorðið,
+#     stundum forsetningin eða smáorðið.
+#   * Röngu orðin eru af sama orðflokki og í sömu mynd og rétta orðið. Þau eru orð sem
+#     nemandi gæti sagt í staðinn (oft eftir ensku: *gera ákvörðun*) en eru RÖNG íslenska þar.
+#   * Orð sem myndar annað viðurkennt orðasamband í sömu setningu er ALDREI boðið.
+#     Þess vegna er *eiga* ekki boðið með *þátt í* (eiga þátt í), *slá* ekki með *met*,
+#     *flytja* ekki með *ræðu*, *kost* ekki með *eiga … á* og *áliti* ekki með *að mínu …*.
+#   * Setningarnar eru stuttar og úr daglegu lífi unglinga.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd         1–5 eftir lengd setningarinnar (eyðan telst eitt orð): 1 = allt að 5 orð,
+#                 2 = 6–7, 3 = 8–9, 4 = 10–11, 5 = 12 eða fleiri. Einum bætt við ef
+#                 orðasambandið er bóklegt og einum ef gildra er í kostunum.
+#   setning       setningin; ___ er orðið sem vantar
+#   svar          rétta orðið í þeirri mynd sem setningin þarf
+#   rangt 1       fyrsta ranga orðið
+#   rangt 2, rangt 3    eins
+#   orðasamband   orðasambandið í orðabókarmynd (e-ð, e-u, e-s, e-n, e-m = eitthvað,
+#                 einhverju, einhvers, einhvern, einhverjum)
+#   merking       hvað orðasambandið merkir, með einföldum orðum
+#   skýring       setning sem nemandinn les eftir að hafa svarað
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Fixed collocations for the question type or_samband (node or-ordtok, skill
+# Orðaforði). One blank per sentence, four options (svar + rangt 1–3), shuffled
+# by the app. The completed sentence (the blank replaced by `svar`) parses with
+# Greynir and every word is in BÍN. The level follows the length rule of the other
+# lists (blank = one word) plus the two hand-set bonuses described above. What the
+# build cannot check is that the three wrong words really are wrong Icelandic in
+# the sentence: that is the reader's part (see review-notes.md).
+# The abbreviations e-ð, e-u, e-s, e-n, e-m in the column `orðasamband` are not BÍN
+# words; a word check should skip that column.
+#
+
+þyngd	setning	svar	rangt 1	rangt 2	rangt 3	orðasamband	merking	skýring
+# ---- taka ----
+2	Allur bekkurinn tók ___ í hlaupinu.	þátt	hlut	stað	leik	taka þátt í e-u	vera með í einhverju	Við *tökum þátt* í því sem við erum með í. Önnur orð ganga ekki í stað orðsins *þátt*.
+3	Vilt þú taka þátt ___ leiknum með okkur?	í	á	með	við	taka þátt í e-u	vera með í einhverju	Á eftir *taka þátt* kemur alltaf *í*: taka þátt *í* leiknum, *í* keppninni.
+2	Við þurfum að ___ ákvörðun fyrir föstudag.	taka	gera	setja	hafa	taka ákvörðun	ákveða eitthvað	Við *tökum* ákvörðun á íslensku, við *gerum* hana ekki.
+4	Við verðum að taka ___ til annarra í strætó.	tillit	álit	yfirlit	útlit	taka tillit til e-s	hugsa um það hvernig öðrum líður og hvað þeir þurfa	Orðið sem fylgir *taka … til* er *tillit*. Sá sem tekur tillit til annarra hugsar líka um þá.
+4	Þjálfarinn tekur tillit ___ þeirra sem eru meiddir.	til	fyrir	við	um	taka tillit til e-s	hugsa um það hvernig öðrum líður og hvað þeir þurfa	Við tökum tillit *til* einhvers. Orðið *til* er eins og falið í orðinu *tillit*.
+4	Ég tók ekki ___ því að það var farið að rigna.	eftir	að	við	á	taka eftir e-u	sjá eitthvað eða verða var við það	Að *taka eftir* einhverju er að sjá það eða heyra. Lærðu sögnina og forsetninguna saman: *taka eftir*.
+3	Enginn tók ___ á viðvöruninni.	mark	merki	mið	tillit	taka mark á e-u	trúa einhverju og fara eftir því	Við tökum *mark á* einhverju, en *mið af* því og *tillit til* þess. Hvert orð á sína forsetningu.
+# ---- bera ----
+2	Hver á að ___ ábyrgð á hundinum?	bera	halda	gera	eiga	bera ábyrgð á e-u	eiga að sjá um eitthvað og svara fyrir það	Við *berum* ábyrgð, eins og hún sé byrði sem við höldum á.
+2	Ég ber mikla virðingu ___ ömmu minni.	fyrir	á	til	um	bera virðingu fyrir e-m	finnast einhver merkilegur og koma vel fram við hann	Við berum virðingu *fyrir* fólki og hlutum. Lærðu orðin þrjú saman: *bera virðingu fyrir*.
+2	Við eigum að ___ virðingu fyrir náttúrunni.	bera	halda	gera	taka	bera virðingu fyrir e-u	finnast eitthvað merkilegt og fara vel með það	Við *berum* virðingu fyrir einhverju, alveg eins og við *berum* ábyrgð.
+4	Kennarinn bað okkur að bera ___ tvær sögur.	saman	sundur	jafnt	eins	bera saman e-ð	skoða hvað er líkt og hvað er ólíkt	Að *bera saman* er að setja tvennt hlið við hlið og skoða hvað er líkt og hvað ólíkt.
+4	Rústirnar ___ vitni um gamla tíma.	bera	gefa	segja	halda	bera vitni um e-ð	sýna eitthvað, vera merki um það	Hlutir og verk *bera vitni um* eitthvað þegar þau sýna það. Sögnin er alltaf *bera*.
+# ---- gera ----
+3	Sara gerði ___ fyrir skoðun sinni.	grein	sögu	mynd	lýsingu	gera grein fyrir e-u	útskýra eitthvað	Að *gera grein fyrir* einhverju er að útskýra það. Þetta orðasamband er algengt í verkefnum og prófum.
+4	Í ritgerðinni áttu að gera grein ___ efninu.	fyrir	um	á	af	gera grein fyrir e-u	útskýra eitthvað	Við gerum grein *fyrir* einhverju. Lærðu orðin þrjú saman: *gera grein fyrir*.
+2	Við gerum ___ fyrir tuttugu gestum.	ráð	hug	von	trú	gera ráð fyrir e-u	búast við einhverju	Að *gera ráð fyrir* einhverju er að búast við því og búa sig undir það.
+5	Ég gerði mér ekki ___ fyrir því hvað klukkan var orðin margt.	grein	hugmynd	mynd	hug	gera sér grein fyrir e-u	skilja eitthvað eða átta sig á því	Við gerum okkur *grein fyrir* einhverju. *Hugmynd* tekur aðra forsetningu: að gera sér hugmynd *um* eitthvað.
+3	Allir ___ mistök þegar þeir læra eitthvað nýtt.	gera	taka	hafa	eiga	gera mistök	gera eitthvað rangt án þess að ætla sér það	Við *gerum* mistök. Og það er í lagi, þannig lærum við.
+# ---- koma og komast ----
+2	Hjálmurinn kom í ___ fyrir slys.	veg	leið	götu	stað	koma í veg fyrir e-ð	hindra að eitthvað gerist	Það sem *kemur í veg fyrir* eitthvað stendur eins og í veginum fyrir því, svo að það gerist ekki.
+2	Afmælisgjöfin kom mér alveg á ___.	óvart	hissa	óvænt	snöggt	koma e-m á óvart	gera einhvern hissa	Það sem við áttum ekki von á *kemur okkur á óvart*. Orðið *óvart* er fast í þessu orðasambandi.
+3	Elísa kemur vel fram ___ alla í bekknum.	við	með	á	til	koma vel fram við e-n	vera kurteis og góður við einhvern	Við komum vel eða illa fram *við* fólk. Forsetningin er alltaf *við*.
+4	Ég kom strax ___ á villuna í dæminu.	auga	sjón	tillit	athygli	koma auga á e-ð	sjá eitthvað, taka eftir því	Að *koma auga á* eitthvað er að sjá það. Við *vekjum* hins vegar *athygli á* einhverju.
+3	Í textanum kemur ___ að jöklarnir minnka.	fram	upp	út	inn	koma fram	vera sagt eða sjást, til dæmis í texta	Það sem stendur í texta *kemur fram* í honum. Þetta er algengt í spurningum um texta: „Hvað kemur fram í textanum?“
+3	Það kom í ___ að lykillinn var í vasanum.	ljós	birtu	sýn	sjón	koma í ljós	verða ljóst, sjást	Það sem *kemur í ljós* verður sýnilegt, eins og kveikt sé ljós.
+3	Dómararnir komust ___ niðurstöðu eftir langan fund.	að	til	á	í	komast að niðurstöðu	ákveða eða sjá hvað er rétt eftir að hafa hugsað málið	Við komumst *að* niðurstöðu, eins og við komumst *að* húsi eftir langa göngu.
+5	Systkinin komust að ___ um hver ætti að vaska upp.	samkomulagi	samstarfi	sambandi	samtali	komast að samkomulagi	verða sammála um lausn	Þeir sem verða sammála eftir að hafa rætt saman *komast að samkomulagi*.
+# ---- hafa ----
+2	Veðrið getur ___ áhrif á skapið.	hafa	gera	gefa	setja	hafa áhrif á e-ð	breyta einhverju eða skipta máli fyrir það	Eitthvað *hefur* áhrif á annað. Við *gerum* ekki áhrif og *gefum* þau ekki.
+3	Það sem þú borðar hefur áhrif ___ heilsuna.	á	í	við	til	hafa áhrif á e-ð	breyta einhverju eða skipta máli fyrir það	Við höfum áhrif *á* eitthvað: *á* heilsuna, *á* skapið, *á* aðra.
+2	Katrín hefur mikinn áhuga ___ tónlist.	á	í	um	við	hafa áhuga á e-u	finnast eitthvað spennandi og vilja vita meira um það	Við höfum áhuga *á* einhverju: *á* tónlist, *á* dýrum, *á* fótbolta.
+1	Mamma hefur áhyggjur ___ ömmu.	af	á	við	í	hafa áhyggjur af e-m	vera órólegur og óttast að eitthvað fari illa	Við höfum áhyggjur *af* einhverju eða einhverjum. Forsetningin er alltaf *af*.
+3	Þú hefur ___ fyrir þér, ég reiknaði vitlaust.	rétt	satt	vel	gott	hafa rétt fyrir sér	segja eða halda það sem er rétt	Sá sem segir það sem er rétt *hefur rétt fyrir sér*.
+4	Kennarinn ___ rangt fyrir sér í þetta sinn.	hafði	var	gerði	fór	hafa rangt fyrir sér	segja eða halda eitthvað sem er ekki rétt	Á íslensku *höfum* við rétt eða rangt fyrir okkur. Sögnin *vera* gengur ekki í þessu orðasambandi.
+3	Hafðu samband ___ mig ef þú týnir lyklinum.	við	til	með	á	hafa samband við e-n	hringja í einhvern eða senda honum skilaboð	Við höfum samband *við* einhvern. Forsetningin er alltaf *við*.
+3	Við höfum ekki efni ___ nýjum bíl núna.	á	í	um	við	hafa efni á e-u	eiga næga peninga fyrir einhverju	Sá sem á næga peninga fyrir einhverju hefur efni *á* því.
+# ---- leggja ----
+3	Í vetur leggjum við áherslu ___ lestur.	á	í	við	um	leggja áherslu á e-ð	telja eitthvað sérstaklega mikilvægt	Við leggjum áherslu *á* eitthvað.
+3	Við lögðum af ___ klukkan átta um morguninn.	stað	leið	ferð	vegi	leggja af stað	byrja ferð	Sá sem byrjar ferð *leggur af stað*. Orðin þrjú standa alltaf saman.
+2	Embla lagði sig alla ___ á æfingunni.	fram	upp	út	áfram	leggja sig fram	gera eins vel og maður getur	Að *leggja sig fram* er að reyna sitt besta. Að *leggja sig*, án orðsins *fram*, er að fá sér blund.
+2	Daníel leggur ___ á tónlist.	stund	tíma	vinnu	nám	leggja stund á e-ð	fást við eitthvað eða læra það af alvöru	Sá sem *leggur stund á* eitthvað fæst við það af alvöru. Við leggjum hins vegar tíma og vinnu *í* eitthvað.
+# ---- veita, vekja, draga, færa, ná, setja, valda ----
+4	Enginn ___ því athygli að hurðin stóð opin.	veitti	gerði	setti	hélt	veita e-u athygli	taka eftir einhverju	Við *veitum* einhverju athygli þegar við tökum eftir því.
+2	Nýja hjólið hans Arons ___ mikla athygli.	vakti	gerði	tók	kveikti	vekja athygli	fá fólk til að taka eftir sér	Það sem fólk tekur eftir *vekur* athygli, eins og það veki fólk.
+2	Björgunarsveitin ___ ferðamönnunum aðstoð.	veitti	gerði	setti	bar	veita e-m aðstoð	hjálpa einhverjum	Við *veitum* aðstoð, hjálp og athygli.
+3	Hvaða ályktun má ___ af þessari tilraun?	draga	taka	toga	setja	draga ályktun af e-u	komast að einhverju með því að hugsa um það sem maður veit	Við *drögum* ályktun af því sem við vitum eða sjáum.
+4	Þú þarft að ___ rök fyrir svarinu þínu.	færa	gera	taka	draga	færa rök fyrir e-u	segja hvers vegna eitthvað er rétt	Við *færum* rök fyrir skoðun eða svari. Rök eru ástæðurnar sem við nefnum.
+2	Liðið ___ góðum árangri á mótinu.	náði	gerði	tók	vann	ná árangri	standa sig vel, komast langt	Við *náum* árangri, eins og við náum marki sem við stefnum að.
+3	Sara ___ nýtt met í hundrað metra hlaupi.	setti	gerði	tók	lagði	setja met	ná betri árangri en nokkur hefur áður náð	Við *setjum* met. Seinna getur einhver annar *slegið* metið.
+2	Myndin ___ mér miklum vonbrigðum.	olli	gerði	gaf	bar	valda e-m vonbrigðum	gera einhvern leiðan af því að eitthvað var ekki eins gott og hann vonaði	Sögnin er *valda* og hún er *olli* í þátíð: myndin *olli* mér vonbrigðum.
+3	Hún varð ___ vonbrigðum með einkunnina.	fyrir	með	af	í	verða fyrir vonbrigðum	verða leiður af því að eitthvað fór ekki eins og maður vonaði	Við verðum *fyrir* vonbrigðum, eins og eitthvað lendi á okkur.
+# ---- eiga ----
+2	Allir nemendur eiga rétt ___ hléi.	á	um	fyrir	í	eiga rétt á e-u	mega fá eitthvað samkvæmt reglum eða lögum	Við eigum rétt *á* einhverju: *á* hléi, *á* svari, *á* hjálp.
+2	Við eigum ___ á gestum í kvöld.	von	ósk	trú	bið	eiga von á e-u	búast við einhverju	Sá sem býst við einhverju *á von á* því.
+3	Bjarki á erfitt ___ að vakna á morgnana.	með	við	í	fyrir	eiga erfitt með e-ð	finnast eitthvað erfitt	Við eigum erfitt eða auðvelt *með* eitthvað.
+2	Hvað átt þú ___ með þessu?	við	um	að	til	eiga við e-ð	meina eitthvað	Að *eiga við* eitthvað er að meina það: „Hvað áttu við?“
+3	Atvikið átti sér ___ í frímínútum.	stað	stund	tíma	pláss	eiga sér stað	gerast	Það sem gerist *á sér stað*. Orðasambandið er algengt í fréttum og skýrslum.
+# ---- standa og halda ----
+4	Hún ___ við loforðið og kom með kökuna.	stóð	hélt	sat	var	standa við loforð	gera það sem maður lofaði	Við *stöndum við* loforð. Það má líka *halda* loforð, en þá er orðið *við* ekki með.
+2	Þú ___ þig mjög vel í prófinu.	stóðst	gerðir	hélst	tókst	standa sig vel	ná góðum árangri	Sá sem nær góðum árangri *stendur sig vel*. Sögnin er *standa*, ekki *gera*.
+2	Skólastjórinn ___ stutta ræðu í salnum.	hélt	gerði	gaf	sagði	halda ræðu	tala fyrir framan hóp fólks við sérstakt tækifæri	Við *höldum* ræðu, eins og við höldum veislu og fund.
+2	Haltu ___ að lesa, þetta gengur vel.	áfram	fram	eftir	uppi	halda áfram	hætta ekki	Sá sem hættir ekki *heldur áfram*.
+2	Við héldum ___ á afmælið hans afa.	upp	út	yfir	fram	halda upp á e-ð	fagna einhverju, til dæmis með veislu	Við *höldum upp á* afmæli og aðra merkisdaga.
+4	Óli heldur því ___ að hann hafi séð ref.	fram	upp	út	áfram	halda e-u fram	segja að eitthvað sé satt	Sá sem *heldur einhverju fram* segir að það sé satt, hvort sem það er það eða ekki.
+# ---- spyrja, biðja, láta, skipta ----
+2	Má ég ___ þig einnar spurningar?	spyrja	segja	tala	kalla	spyrja e-n spurningar	leggja spurningu fyrir einhvern	Við *spyrjum* spurningar. Taktu eftir fallinu: spyrja einhvern *einnar spurningar*.
+4	Við þurfum að biðja ___ leyfi til að fara út.	um	fyrir	eftir	á	biðja um e-ð	segja að maður vilji fá eitthvað	Við biðjum *um* það sem við viljum fá: *um* leyfi, *um* hjálp.
+4	Ég vil ___ afsökunar á því hvað ég kom seint.	biðjast	segja	gefa	spyrja	biðjast afsökunar	segja að manni þyki leitt það sem maður gerði	Við *biðjumst* afsökunar þegar við höfum gert eitthvað á hlut annarra.
+3	Láttu mig ___ þegar þú ert komin heim.	vita	kunna	þekkja	skilja	láta e-n vita	segja einhverjum frá einhverju	Að *láta einhvern vita* er að segja honum frá. Sögnin er alltaf *vita*.
+3	Ég skipti um ___ og fékk mér súpu.	skoðun	hugsun	heila	vilja	skipta um skoðun	fara að finnast annað en áður	Sá sem ákveður annað en hann ætlaði fyrst *skiptir um skoðun*.
+# ---- sögn eða lýsingarorð með fastri forsetningu ----
+2	Við biðum ___ strætó í tuttugu mínútur.	eftir	fyrir	á	um	bíða eftir e-m	vera kyrr þangað til einhver eða eitthvað kemur	Við bíðum *eftir* einhverju. Forsetningin er *eftir*, ekki *fyrir*.
+1	Ég hlakka ___ jólanna.	til	fyrir	eftir	um	hlakka til e-s	hugsa með gleði um eitthvað sem á eftir að gerast	Við hlökkum *til* einhvers, og orðið á eftir er í eignarfalli: til *jólanna*.
+2	Litla systir mín er hrædd ___ köngulær.	við	af	á	fyrir	vera hræddur við e-ð	óttast eitthvað	Við erum hrædd *við* það sem við óttumst.
+2	Elísa er mjög góð ___ stærðfræði.	í	á	með	við	vera góður í e-u	kunna eitthvað vel	Við erum góð *í* einhverju: *í* stærðfræði, *í* sundi, *í* ensku.
+2	Pabbi er stoltur ___ okkur systkinunum.	af	á	við	um	vera stoltur af e-m	vera ánægður með einhvern og finnast hann hafa staðið sig vel	Við erum stolt *af* einhverjum eða einhverju.
+3	Ég kann vel ___ nýja kennarann.	við	með	um	til	kunna vel við e-n	líka vel við einhvern	Að *kunna vel við* einhvern er að líka vel við hann.
+2	Það lítur ___ fyrir rigningu í dag.	út	upp	inn	fram	líta út fyrir e-ð	virðast ætla að verða	Þegar eitthvað virðist ætla að gerast *lítur út fyrir* það.
+3	Allir verða að fara ___ reglunum í sundlauginni.	eftir	með	á	við	fara eftir reglum	gera eins og reglurnar segja	Við förum *eftir* reglum, eins og við förum eftir stíg.
+2	Amma sagði okkur ___ ferðinni til Akureyrar.	frá	um	á	til	segja e-m frá e-u	lýsa einhverju fyrir einhverjum	Við segjum *frá* einhverju. Við tölum hins vegar *um* það.
+3	Ég þarf að tala ___ kennarann eftir tímann.	við	með	á	hjá	tala við e-n	ræða við einhvern	Við tölum *við* fólk á íslensku, ekki *með* því.
+2	Ég leitaði ___ lyklunum um allt hús.	að	fyrir	um	á	leita að e-u	reyna að finna eitthvað	Við leitum *að* því sem við viljum finna.
+3	Frændi minn féll ___ bílprófinu í fyrsta sinn.	á	af	við	um	falla á prófi	ná ekki prófi	Sá sem nær ekki prófi *fellur á* því.
+4	Ég ræð ekki ___ þetta dæmi, það er of erfitt.	við	á	með	um	ráða við e-ð	geta leyst eitthvað eða gert það	Sá sem getur leyst verkefni *ræður við* það.
+2	Ég þakka þér ___ hjálpina í gær.	fyrir	um	með	á	þakka e-m fyrir e-ð	segja einhverjum að maður sé þakklátur	Við þökkum *fyrir* það sem við fáum: *fyrir* hjálpina, *fyrir* matinn.
+2	Ég óska þér ___ hamingju með afmælið.	til	með	á	í	óska e-m til hamingju	segja einhverjum að maður gleðjist með honum	Við óskum *til* hamingju *með* eitthvað. Fyrst kemur *til*, svo *með*.
+2	Keppnin fer ___ í íþróttahúsinu á laugardaginn.	fram	út	upp	yfir	fara fram	vera haldinn, gerast	Keppni, fundur eða próf *fer fram* á ákveðnum stað og tíma.
+# ---- föst orðasambönd sem tengja, telja upp og tímasetja ----
+2	Við komum á flugvöllinn í tæka ___.	tíð	stund	klukku	mínútu	í tæka tíð	nógu snemma, áður en það er of seint	Sá sem kemur nógu snemma kemur *í tæka tíð*. Orðin þrjú standa alltaf saman.
+4	Ég borða mikið af ávöxtum, til ___ epli og perur.	dæmis	sýnis	prófs	gamans	til dæmis	svo að dæmi sé nefnt	*Til dæmis* notum við þegar við nefnum dæmi.
+4	Það tekur að minnsta ___ klukkutíma að ganga upp á fjallið.	kosti	lagi	hluta	tíma	að minnsta kosti	ekki minna en	*Að minnsta kosti* þýðir ekki minna en. Orðin þrjú standa alltaf saman.
+3	Það hlýnaði smám ___ þegar leið á daginn.	saman	sundur	áfram	hægt	smám saman	hægt og hægt, lítið í einu	Það sem gerist hægt og í litlum skrefum gerist *smám saman*.
+2	Sannleikurinn kemur í ljós ___ eða síðar.	fyrr	áður	fyrst	snemma	fyrr eða síðar	einhvern tíma, þótt ekki sé vitað hvenær	*Fyrr eða síðar* þýðir einhvern tíma, annaðhvort bráðum eða seinna.
+4	Hann er veikur, með öðrum ___ kemst hann ekki í dag.	orðum	sögum	setningum	málum	með öðrum orðum	sagt á annan hátt	*Með öðrum orðum* notum við þegar við segjum það sama aftur á annan hátt.
+4	Ég kem ekki. Í fyrsta ___ er of kalt úti.	lagi	sæti	máli	stað	í fyrsta lagi	það fyrsta sem ég nefni	Þegar við teljum upp ástæður segjum við *í fyrsta lagi*, *í öðru lagi* og svo framvegis.
+3	Ég fer af og ___ í sund með afa.	til	frá	um	að	af og til	stundum	*Af og til* þýðir stundum, öðru hverju.
+2	Allt í ___ slokknuðu öll ljósin.	einu	einni	eitt	öllu	allt í einu	skyndilega	*Allt í einu* þýðir skyndilega. Orðið er alltaf *einu*, sama um hvað er talað.
+5	Bókin er löng. Á hinn ___ er hún mjög spennandi.	bóginn	endann	staðinn	tímann	á hinn bóginn	aftur á móti	*Á hinn bóginn* notum við þegar við nefnum hina hliðina á málinu. Það er algengt í ritgerðum.
+3	Í raun og ___ var prófið ekki svo erfitt.	veru	sögu	lífi	trú	í raun og veru	í alvörunni, þegar betur er að gáð	*Í raun og veru* segir hvernig eitthvað er í alvörunni.
+2	Meira að ___ langamma kom í afmælið.	segja	tala	mæla	nefna	meira að segja	jafnvel	*Meira að segja* þýðir jafnvel og er notað um það sem kemur á óvart.
+3	Sem betur ___ meiddist enginn þegar stiginn datt.	fer	gengur	er	kemur	sem betur fer	til allrar hamingju	*Sem betur fer* segjum við þegar eitthvað fór betur en hefði getað orðið.
+3	Því ___ kemst ég ekki í afmælið þitt.	miður	illa	minna	leiður	því miður	það er leiðinlegt, en svona er það	*Því miður* segjum við þegar okkur þykir leitt að þurfa að segja eitthvað.
+4	Verkið gengur vel með tilliti ___ aðstæðna.	til	á	við	um	með tilliti til e-s	þegar hugsað er um eitthvað	Orðið *tillit* tekur alltaf *til* með sér: *taka tillit til*, *með tilliti til*.
+3	Þetta er í samræmi ___ reglur skólans.	við	með	á	til	í samræmi við e-ð	eins og eitthvað segir til um	Það sem passar við reglur er *í samræmi við* þær.

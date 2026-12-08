@@ -239,7 +239,9 @@ test("the graded meaning question and the two new types exist only with server g
      #32's subject-text types follow). */
   const at = CATALOGUE_IDS.indexOf("or_skyring");
   assert.deepEqual(CATALOGUE_IDS.slice(at, at + 3), ["or_skyring", "or_setning", "or_tengsl"]);
-  assert.ok(CATALOGUE_IDS.slice(at + 3).every((id) => id.startsWith("fr_") || id.startsWith("les_")), CATALOGUE_IDS.slice(at + 3).join(","));
+  /* … up to #247's types, which begin with so_tid */
+  const upTo = CATALOGUE_IDS.indexOf("so_tid");
+  assert.ok(CATALOGUE_IDS.slice(at + 3, upTo).every((id) => id.startsWith("fr_") || id.startsWith("les_")), CATALOGUE_IDS.slice(at + 3, upTo).join(","));
   assert.ok(CATALOGUE_IDS.indexOf("or_eigin") < CATALOGUE_IDS.indexOf("or_skyring"));
 });
 

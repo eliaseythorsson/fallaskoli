@@ -1,0 +1,35 @@
+# Stafsetning: stór og lítill stafur — reglurnar
+#
+# Ein lína fyrir hvern lykil í dálkinum „regla“ í stor-stafur-ord.tsv.
+#
+# Dálkar:
+#   regla        lykillinn
+#   nafn         heiti reglunnar eins og nemandinn les það
+#   minnisregla  EIN setning til að muna, með dæmi
+#   heimild      greinin í ritreglum Íslenskrar málnefndar (auglýsing um íslenskar ritreglur, 2016)
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Paragraph numbers are those of ritreglur.arnastofnun.is (the 2016 rules as published by Árnastofnun).
+# Chapter 1 has no paragraph of its own on adjectives; they fall under the main rule (1.1, 1.3.1), see NOTES.md.
+#
+
+regla	nafn	minnisregla	heimild
+sérnafn-mannanafn	Nöfn manna, dýra og vætta	Nafn á einum tilteknum manni, dýri eða veru byrjar á stórum staf: *Katrín Jónsdóttir*, *Sámur*, *Freyja*.	gr. 1.2.2.2
+sérnafn-örnefni	Örnefni og nöfn á himinhnöttum	Nafn á einum tilteknum stað byrjar á stórum staf, hvort sem það er land, bær, fjall, gata eða reikistjarna: *Ísland*, *Esja*, *Laugavegur*, *Venus*.	gr. 1.2.2.3
+sérnafn-verk	Nöfn á húsum, bókum og öðrum verkum	Nafn á einu tilteknu húsi, bók eða kvæði byrjar á stórum staf: *Hallgrímskirkja*, *Völuspá*.	gr. 1.2.2.4
+stofnun	Stofnanir, félög og fyrirtæki	Nafn á einni tiltekinni stofnun, félagi eða fyrirtæki byrjar á stórum staf: *Alþingi*, *Landsbjörg*.	gr. 1.2.2.5
+þjóðaheiti	Heiti þjóða	Þjóðin er með stórum staf en tungumálið og lýsingarorðið með litlum: *Dani* talar *dönsku* og er *danskur*.	gr. 1.2.3.1
+íbúaheiti	Heiti íbúa og liðsmanna	Sá sem er kenndur við stað eða félag er með stórum staf: *Reykvíkingur*, *Norðlendingur*, *Valsari*.	gr. 1.2.3.2
+sérnafn-í-samsetningu	Sérnafn fremst í samsettu orði	Ef fyrri hluti orðsins er sérnafn heldur hann oft stóra stafnum: *Þorláksmessa*, *Jónsmessa*, *Nóbelsverðlaun*.	gr. 1.2.4 a
+tungumál	Heiti tungumála	Tungumál eru með litlum staf þótt landið og þjóðin séu með stórum: *íslenska*, *danska*, *enska*.	gr. 1.3.4
+lýsingarorð-af-sérnafni	Lýsingarorð af sérnöfnum	Lýsingarorð eru með litlum staf, líka þau sem eru dregin af sérnafni: *íslenskur*, *danskur*, *reykvískur*.	gr. 1.1 og 1.3.1 (dæmi í gr. 17.3)
+dagar-mánuðir	Vikudagar og mánuðir	Vikudagar og mánuðir eru með litlum staf: *mánudagur*, *janúar*.	gr. 1.3.2 c
+hátíðir	Hátíðir, tyllidagar og tímabil	Hátíðir og tímabil eru með litlum staf nema fyrri hluti orðsins sé sérnafn: *jól*, *páskar*, *miðaldir* en *Þorláksmessa*.	gr. 1.3.3.3
+trú-og-stefnur	Trúarbrögð og stefnur	Heiti trúarbragða og stefna og þeirra sem fylgja þeim eru með litlum staf: *kristni*, *íslam*, *búddisti*.	gr. 1.3.3.2 e og f
+starfsheiti	Starfsheiti og titlar	Starfsheiti og titlar eru með litlum staf, líka þegar átt er við einn mann: *forseti Íslands*, *biskup*, *kennari*.	gr. 1.3.2 a
+samnafn	Árstíðir, námsgreinar og önnur samnöfn	Orð um tegund eða tíma er samnafn og er með litlum staf: *haust*, *stærðfræði*, *króna*, *tungl*.	gr. 1.3.2 d, f og g; gr. 1.2.2.3 c (athugasemd)
+tegundarheiti	Tegundarheiti af sérnöfnum	Heiti á tegund er með litlum staf þótt það sé dregið af sérnafni: *hamborgari*, *vínarbrauð*, *síamsköttur*.	gr. 1.3.3.2 a–d og g

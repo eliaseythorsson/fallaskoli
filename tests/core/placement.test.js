@@ -63,7 +63,9 @@ const round = (skills = YEAR8, o = {}) => startPlacement({ skills, ...o });
 
 test("the round is 12–15 questions: every category once, the three inflection skills twice", () => {
   const p8 = placementPlan(YEAR8), p10 = placementPlan(YEAR10);
-  assert.equal(p8.length, 13);
+  /* 14 since #247 added Stafsetning to year 8; year 10 has sixteen turns and
+     is cut to fifteen, so its last second turn (lýsingarorð) is dropped */
+  assert.equal(p8.length, 14);
   assert.equal(p10.length, 15);
   for (const p of [p8, p10]) assert.ok(p.length >= MIN_QUESTIONS && p.length <= MAX_QUESTIONS);
   /* Every category of the year is asked … */
@@ -373,7 +375,7 @@ for (const said of [8, null]) {
 }
 
 test("every simulated round is 12–15 real questions and writes every switched-on skill as a placement, inside its range", () => {
-  for (const [said, n] of [[8, 13], [10, 15], [null, 13]]) {
+  for (const [said, n] of [[8, 14], [10, 15], [null, 14]]) {
     for (const ability of Object.values(ABILITY)) {
       const r = simulatePlacement({ ability, seed: 77 + n, year: said, now: T0 });
       assert.equal(r.asked.length, n, `${said}: ${r.asked.length} questions`);

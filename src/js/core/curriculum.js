@@ -61,12 +61,12 @@ export const CRITERIA = [
 export const YEARS = [8, 9, 10];
 
 /**
- * Categories the nodes need that are not skills yet. Spelling has an official
- * criterion and no category in the app; whether it gets one is still open.
+ * Categories the nodes need that are not skills yet. None now: spelling, the
+ * one there was, became the skill Stafsetning in #247. Kept so that a later
+ * planned category has its place (the skill map and the presets read it).
+ * @type {{id: string, nm: string}[]}
  */
-export const PLANNED_CATEGORIES = [
-  { id: "stafsetning", nm: "Stafsetning og greinarmerki" },
-];
+export const PLANNED_CATEGORIES = [];
 
 /* ---------- the nodes ---------------------------------------------------- */
 
@@ -142,7 +142,7 @@ export const NODES = [
     types: ["verb", "verbslot", "tbl_so"], lesson: "tid", cover: "full",
     attrs: { tid: ["ÞT"] } },
   { id: "so-samsettar-tidir", nm: "Samsettar tíðir", cat: "sagnord", year: 9,
-    hv: "ordflokkar", types: [], lesson: "tid", cover: "none", item: 27 },
+    hv: "ordflokkar", types: ["so_tid", "so_samsett"], lesson: "samsettar-tidir", cover: "full" },
   { id: "so-vidtengingarhattur", nm: "Framsöguháttur og viðtengingarháttur", cat: "sagnord",
     year: 9, hv: "ordflokkar", types: ["verb", "verbslot", "tbl_so"], lesson: "hattur",
     cover: "full", attrs: { hattur: ["VH"] } },
@@ -178,7 +178,8 @@ export const NODES = [
   { id: "ob-tengiord", nm: "Tengiorð: orsök, tími og andstæða", cat: "obeygjanleg", year: 8,
     hv: "ordflokkar", types: ["ob_tengiord", "ob_skilja"], lesson: "obeygjanleg", cover: "full" },
   { id: "ob-atviksord", nm: "Flokkar atviksorða og stigbreyting þeirra", cat: "obeygjanleg",
-    year: 9, hv: "ordflokkar", types: [], lesson: null, cover: "none", item: 28 },
+    year: 9, hv: "ordflokkar", types: ["ob_ao_flokkur", "ob_ao_stadur", "ob_ao_stig"], lesson: "atviksord",
+    cover: "full" },
 
   /* ---- Orðflokkagreining ---- */
   { id: "gr-ordflokkar", nm: "Orðflokkagreining", cat: "greining", year: 8,
@@ -203,11 +204,11 @@ export const NODES = [
   { id: "or-myndun", nm: "Orðmyndun með forskeytum og viðskeytum", cat: "ordaford", year: 8,
     hv: "skopun", types: ["or_myndun"], lesson: "ordafordi", cover: "full" },
   { id: "or-ordtok", nm: "Orðtök, málshættir og föst orðasambönd", cat: "ordaford", year: 8,
-    hv: "ordtok", types: [], lesson: null, cover: "none", item: 28 },
+    hv: "ordtok", types: ["or_ordtak", "or_malshattur", "or_samband"], lesson: "ordtok", cover: "full" },
   { id: "or-ordhlutar", nm: "Orðhlutar og samsett orð", cat: "ordaford", year: 10,
-    hv: "einkenni", types: [], lesson: null, cover: "none", item: 28 },
+    hv: "einkenni", types: ["or_samsetning", "or_lidir", "or_ordhluti"], lesson: "ordhlutar", cover: "full" },
   { id: "or-hljodbreytingar", nm: "Hljóðbreytingar og skyldleiki orða", cat: "ordaford",
-    year: 10, hv: "einkenni", types: [], lesson: null, cover: "none", item: 28 },
+    year: 10, hv: "einkenni", types: ["or_hljodbreyting", "or_skylt"], lesson: "hljodbreytingar", cover: "full" },
 
   /* ---- Námsorð (#19): the six words in learning (core/wordknowledge.js) ----
      No question type yet: #11 (the graded meaning question), #14 (the
@@ -224,7 +225,7 @@ export const NODES = [
   { id: "mb-umritun", nm: "Umritun", cat: "malbeiting", year: 8, hv: "einkenni",
     types: ["umritun"], lesson: "malbeiting", cover: "full" },
   { id: "mb-malsnid", nm: "Málsnið: talmál og ritmál", cat: "malbeiting", year: 9,
-    hv: "fjolbreytt", types: [], lesson: null, cover: "none", item: 28 },
+    hv: "fjolbreytt", types: ["mb_snid_ord", "mb_snid_finna", "mb_snid"], lesson: "malsnid", cover: "full" },
   { id: "mb-raeda", nm: "Bein og óbein ræða", cat: "malbeiting", year: 10, hv: "einkenni",
     types: ["raeda"], lesson: "raeda", cover: "full" },
   /* Issue #29: two short sentences into one and one into two. Year 8 with
@@ -279,15 +280,16 @@ export const NODES = [
   { id: "fras-tengsl", nm: "Tengiorð og orð um hugsanir í sögu", cat: "frasogn", year: 8,
     hv: "skopun", types: ["fr_tengiord", "fr_innra"], lesson: "frasogn", cover: "full" },
 
-  /* ---- Stafsetning og greinarmerki: a criterion with no category yet ---- */
+  /* ---- Stafsetning og greinarmerki (#247): a category of its own since
+     the owner asked for it (docs/CURRICULUM.md, decision 3) ---- */
   { id: "st-n-nn", nm: "n eða nn", cat: "stafsetning", year: 8, hv: "stafsetning",
-    types: [], lesson: null, cover: "none", item: 28 },
+    types: ["st_nn_greinir", "st_nn"], lesson: "n-nn", cover: "full" },
   { id: "st-y", nm: "y, ý og ey", cat: "stafsetning", year: 8, hv: "stafsetning",
-    types: [], lesson: null, cover: "none", item: 28 },
+    types: ["st_y"], lesson: "y-reglur", cover: "full" },
   { id: "st-stor-stafur", nm: "Stór og lítill stafur", cat: "stafsetning", year: 8,
-    hv: "stafsetning", types: [], lesson: null, cover: "none", item: 28 },
+    hv: "stafsetning", types: ["st_stafur_ord", "st_stafur"], lesson: "stor-stafur", cover: "full" },
   { id: "st-greinarmerki", nm: "Greinarmerki", cat: "stafsetning", year: 8,
-    hv: "stafsetning", types: [], lesson: null, cover: "none", item: 28 },
+    hv: "stafsetning", types: ["st_merki", "st_setning"], lesson: "greinarmerki", cover: "full" },
 ];
 
 export const NODE_IDS = NODES.map((n) => n.id);

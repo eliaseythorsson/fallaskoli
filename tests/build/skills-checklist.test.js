@@ -108,7 +108,9 @@ test("what is derived from core/skills.js really is", () => {
     /* #30: after it — and taken only once a type of it follows the level (core/placement.js) */
     "lesskilningur",
     /* #35: the same */
-    "frasogn"]);
+    "frasogn",
+    /* #247: spelling, the newest */
+    "stafsetning"]);
 });
 
 test("a skill with nothing filled in is told, file by file, what to add", () => {

@@ -544,3 +544,165 @@ def _combine():
 
 
 COMBINE = _combine()
+
+# ============================================================================
+# Issue #247: the ten nodes of the curriculum map that had no questions.
+# What each list is for is at the top of its file in content/; the checks the
+# build holds them to are in exercises_more.py.
+# ============================================================================
+
+def _wrongs(r, stem, n=3):
+    return [r["%s %d" % (stem, k)] for k in range(1, n + 1)]
+
+def _reasons(r, n=2):
+    return [(r["rangt %d" % k], r["af hverju ekki %d" % k]) for k in range(1, n + 1)]
+
+# ---------------------------------------------------------------- Atviksorð
+# Kinds of adverb (content/obeygjanleg/atviksord-flokkar.tsv): only adverbs
+# that are of one kind wherever they stand. The kinds are the closed list
+# below; each has the question that finds it (asked by ob_ao_flokkur).
+#   ADVERB_KINDS      {kind: the question that finds it}
+#   ADVERB_KIND       {adverb: kind}
+ADVERB_KINDS = {
+    "háttaratviksorð": "hvernig?",
+    "staðaratviksorð": "hvar? hvert? hvaðan?",
+    "tíðaratviksorð": "hvenær? hve oft? hve lengi?",
+    "spurnaratviksorð": "",
+    "áhersluatviksorð": "hversu?",
+}
+ADVERB_KIND = _dict("obeygjanleg/atviksord-flokkar.tsv", [("atviksorð", "text"), ("flokkur", "text")])
+
+# inn, inni or innan (content/obeygjanleg/atviksord-stadur.tsv): the sets of
+# three — motion to (hvert?), rest (hvar?), motion from (hvaðan?) — are a
+# closed table; an item's answer is one member and the other two are its
+# wrong options.
+#   ADVERB_PLACE_SETS  [(hvert, hvar, hvaðan)]
+#   ADVERB_PLACE       (sentence with ___, answer)
+ADVERB_PLACE_SETS = [
+    ("inn", "inni", "innan"), ("út", "úti", "utan"), ("upp", "uppi", "ofan"),
+    ("niður", "niðri", "neðan"), ("heim", "heima", "heiman"), ("fram", "frammi", "framan"),
+    ("hingað", "hér", "héðan"), ("þangað", "þar", "þaðan"), ("hvert", "hvar", "hvaðan"),
+]
+ADVERB_PLACE = _table("obeygjanleg/atviksord-stadur.tsv", [("setning", "text"), ("svar", "text")])
+
+# Comparison of adverbs in a sentence (content/obeygjanleg/atviksord-stig.tsv);
+# the form is BÍN's.
+#   ADVERB_DEGREE  (sentence with ___, adverb, "miðstig" | "efsta stig")
+ADVERB_DEGREES = {"miðstig": "MST", "efsta stig": "EST"}
+ADVERB_DEGREE = _table("obeygjanleg/atviksord-stig.tsv", [
+    ("setning", "text"), ("atviksorð", "text"), ("stig", "text")])
+
+# ---------------------------------------------------------------- Orðtök, málshættir, orðasambönd
+#   IDIOMS        (level, idiom, meaning, [wrong ×3], example with _key word_,
+#                  [wrong key words ×3], why, source)
+#   PROVERBS      (level, beginning, ending, [wrong endings ×3], meaning,
+#                  [wrong meanings ×3], why, source)
+#   COLLOCATIONS  (level, sentence with ___, answer, [wrong ×3], phrase, its meaning, why)
+IDIOMS = [(r["þyngd"], r["orðtak"], r["merking"], _wrongs(r, "rangt"), r["dæmi"], r["eyða röng"],
+           r["skýring"], r["heimild"]) for r in _C.rows("ordafordi/ordtok.tsv", [
+    ("þyngd", "int"), ("orðtak", "text"), ("merking", "text"), ("rangt 1", "text"), ("rangt 2", "text"),
+    ("rangt 3", "text"), ("dæmi", "text"), ("eyða röng", "list"), ("skýring", "text"), ("heimild", "text")])]
+PROVERBS = [(r["þyngd"], r["upphaf"], r["endir"], _wrongs(r, "rangur endir"), r["merking"],
+             _wrongs(r, "röng merking"), r["skýring"], r["heimild"]) for r in _C.rows("ordafordi/malshaettir.tsv", [
+    ("þyngd", "int"), ("upphaf", "text"), ("endir", "text"), ("rangur endir 1", "text"),
+    ("rangur endir 2", "text"), ("rangur endir 3", "text"), ("merking", "text"), ("röng merking 1", "text"),
+    ("röng merking 2", "text"), ("röng merking 3", "text"), ("skýring", "text"), ("heimild", "text")])]
+COLLOCATIONS = [(r["þyngd"], r["setning"], r["svar"], _wrongs(r, "rangt"), r["orðasamband"], r["merking"],
+                 r["skýring"]) for r in _C.rows("ordafordi/ordasambond.tsv", [
+    ("þyngd", "int"), ("setning", "text"), ("svar", "text"), ("rangt 1", "text"), ("rangt 2", "text"),
+    ("rangt 3", "text"), ("orðasamband", "text"), ("merking", "text"), ("skýring", "text")])]
+
+# ---------------------------------------------------------------- Orðhlutar og samsett orð
+#   COMPOUNDS        (level, word, (first lemma, class), (second lemma, class), kind)
+#   WORD_PARTS       (level, word, part with its hyphen, kind of part, why)
+# The kinds of compound, and the closed lists of prefixes and suffixes a
+# forskeyti or viðskeyti line must be one of.
+# (tengihljóðssamsetning is Málvísir's word for what other books call a
+# bandstafs- or tengistafssamsetning)
+COMPOUND_KINDS = ("stofnsamsetning", "eignarfallssamsetning", "tengihljóðssamsetning")
+COMPOUNDS = _table("ordafordi/samsett-ord.tsv", [
+    ("þyngd", "int"), ("orð", "text"), ("fyrri liður", "word:2"), ("seinni liður", "word:2"), ("gerð", "text")])
+PART_KINDS = ("forskeyti", "rót", "viðskeyti", "beygingarending")
+PREFIXES = ("ó", "mis", "van", "for", "endur", "sam", "tor", "al", "and", "ör", "of", "sí", "fjöl", "auð",
+            "frum", "gagn", "ný", "sér", "aðal", "einka", "megin", "van")
+SUFFIXES = ("ari", "andi", "ing", "ning", "un", "legur", "lega", "ugur", "óttur", "samur", "ni", "dómur", "skapur",
+            "leiki", "leikur", "ingur", "lingur", "ill", "ull", "sla", "ð", "d", "t", "ska", "na", "laus", "ur",
+            "i", "a", "an", "að", "naður", "aður", "ungur", "nd", "sl", "indi", "erni", "ald", "elsi", "háttur")
+WORD_PARTS = _table("ordafordi/ordhlutar.tsv", [
+    ("þyngd", "int"), ("orð", "text"), ("hluti", "text"), ("tegund", "text"), ("skýring", "text")])
+
+# ---------------------------------------------------------------- Hljóðbreytingar
+#   SOUND_CHANGES    {kind: the vowel changes it may be, "from>to"}; hljóðskipti
+#                    has no table (the alternations are those of the strong verbs)
+#   SOUND_PAIRS      (level, word 1, word 2, kind, "from>to", why)
+SOUND_CHANGES = {
+    "i-hljóðvarp": ("a>e", "á>æ", "e>i", "o>e", "o>y", "ó>æ", "u>y", "ú>ý", "jú>ý", "jó>ý", "au>ey", "ö>e"),
+    "u-hljóðvarp": ("a>ö", "a>u"),
+    "klofning": ("e>ja", "e>jö"),
+    "hljóðskipti": (),
+}
+SOUND_PAIRS = _table("ordafordi/hljodbreytingar.tsv", [
+    ("þyngd", "int"), ("orð 1", "text"), ("orð 2", "text"), ("breyting", "text"), ("hljóð", "text"),
+    ("skýring", "text")])
+
+# ---------------------------------------------------------------- Málsnið
+#   REGISTER_WORD      (level, sentence with one _informal word_, answer, [wrong ×3], why)
+#   REGISTER_FIND      (level, sentence with one to three _informal_ words, why)
+#   REGISTER_SENTENCE  (level, situation, right, [(wrong, why not) ×2], why)
+# INFORMAL: words of talmál that BÍN's core vocabulary does not hold (slettur,
+# clipped forms). Only a word between underscores, or in a wrong option of
+# REGISTER_SENTENCE, may be one of them.
+INFORMAL = set()
+REGISTER_WORD = [(r["þyngd"], r["setning"], r["svar"], _wrongs(r, "rangt"), r["skýring"]) for r in _C.rows(
+    "malbeiting/malsnid-ord.tsv", [("þyngd", "int"), ("setning", "text"), ("svar", "text"), ("rangt 1", "text"),
+                                   ("rangt 2", "text"), ("rangt 3", "text"), ("skýring", "text")])]
+REGISTER_FIND = _table("malbeiting/malsnid-finna.tsv", [("þyngd", "int"), ("setning", "text"), ("skýring", "text")])
+REGISTER_SENTENCE = [(r["þyngd"], r["aðstæður"], r["rétt"], _reasons(r), r["skýring"]) for r in _C.rows(
+    "malbeiting/malsnid-setningar.tsv", [
+        ("þyngd", "int"), ("aðstæður", "text"), ("rétt", "text"), ("rangt 1", "text"), ("af hverju ekki 1", "text"),
+        ("rangt 2", "text"), ("af hverju ekki 2", "text"), ("skýring", "text")])]
+
+# ---------------------------------------------------------------- Stafsetning og greinarmerki
+# Each spelling list names, for every item, the rule it practises (`regla`);
+# the rules — their name, the one sentence to remember, the paragraph of the
+# ritreglur — are in the *-reglur.tsv file beside the list.
+#   SPELL_RULES     {topic: {rule: (name, sentence, source)}}
+#   SPELL_NN        (level, sentence with ___, right, wrong, rule, why)
+#   SPELL_Y         (level, sentence with ___, right, wrong, rule, related word or "", why)
+#   CAPITAL_WORDS   (level, word as it is written, rule, why)
+#   CAPITAL_SENTENCES (level, sentence, [traps], why)
+#   PUNCTUATION     (level, text with ___, the mark's name, [wrong names ×3], rule, why)
+#   PUNCT_SENTENCES (level, right, [(wrong, why not) ×2], rule, why)
+def _rules(rel):
+    out = {}
+    for r in _C.rows(rel, [("regla", "text"), ("nafn", "text"), ("minnisregla", "text"), ("heimild", "text")]):
+        if r["regla"] in out: _bad(r, "reglan „%s“ kemur tvisvar fyrir / the rule appears twice" % r["regla"])
+        out[r["regla"]] = (r["nafn"], r["minnisregla"], r["heimild"])
+    return out
+SPELL_RULES = {
+    "nn": _rules("stafsetning/n-nn-reglur.tsv"),
+    "y": _rules("stafsetning/y-reglur.tsv"),
+    "stafur": _rules("stafsetning/stor-stafur-reglur.tsv"),
+    "merki": _rules("stafsetning/greinarmerki-reglur.tsv"),
+}
+SPELL_NN = _table("stafsetning/n-nn.tsv", [
+    ("þyngd", "int"), ("setning", "text"), ("rétt", "text"), ("rangt", "text"), ("regla", "text"), ("skýring", "text")])
+# The y-rules that name the vowel a related word must have.
+Y_RULE_VOWEL = {"u-y": "u", "o-y": "o", "ú-ý": "ú", "jú-ý": "jú", "jó-ý": "jó", "au-ey": "au"}
+SPELL_Y = _table("stafsetning/y.tsv", [
+    ("þyngd", "int"), ("setning", "text"), ("rétt", "text"), ("rangt", "text"), ("regla", "text"),
+    ("skylt orð", "str"), ("skýring", "text")])
+CAPITAL_WORDS = _table("stafsetning/stor-stafur-ord.tsv", [
+    ("þyngd", "int"), ("orð", "text"), ("regla", "text"), ("skýring", "text")])
+CAPITAL_SENTENCES = _table("stafsetning/stor-stafur-setningar.tsv", [
+    ("þyngd", "int"), ("setning", "text"), ("gildrur", "list"), ("skýring", "text")])
+PUNCT_MARKS = {"punktur": ".", "komma": ",", "spurningarmerki": "?", "upphrópunarmerki": "!", "tvípunktur": ":",
+               "semíkomma": ";", "gæsalappir": "„ “", "ekkert": ""}
+# Abbreviations a punctuation item may be about; their letters are not words.
+ABBREVIATIONS = {"t", "d", "td", "o", "s", "frv", "þ", "e", "kl", "kr", "nr", "kg", "km", "m", "cm", "bls", "u", "þ", "b"}
+PUNCTUATION = _table("stafsetning/greinarmerki.tsv", [
+    ("þyngd", "int"), ("texti", "text"), ("svar", "text"), ("rangt", "list"), ("regla", "text"), ("skýring", "text")])
+PUNCT_SENTENCES = [(r["þyngd"], r["rétt"], _reasons(r), r["regla"], r["skýring"]) for r in _C.rows(
+    "stafsetning/greinarmerki-setningar.tsv", [
+        ("þyngd", "int"), ("rétt", "text"), ("rangt 1", "text"), ("af hverju ekki 1", "text"), ("rangt 2", "text"),
+        ("af hverju ekki 2", "text"), ("regla", "text"), ("skýring", "text")])]

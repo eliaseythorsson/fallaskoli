@@ -32,7 +32,7 @@ const read = (rel) => parseTsv(readFileSync(path.join(root, rel), "utf8"));
 test("content/: every kind of hand-written content has its files", () => {
   const kinds = new Set(FILES.map((f) => f.split("/")[1]));
   for (const k of ["setningar", "villuveidar", "lysingarord", "fornofn", "toluord", "fallstjorn",
-    "obeygjanleg", "ordafordi", "setningafraedi"]) assert.ok(kinds.has(k), "no content/" + k);
+    "obeygjanleg", "ordafordi", "setningafraedi", "stafsetning"]) assert.ok(kinds.has(k), "no content/" + k);
   assert.ok(FILES.length >= 30, FILES.length);
 });
 
@@ -72,6 +72,7 @@ out["ANTONYM_PAIRS"] = sum(len(v) for v in X.ANTONYMS.values())
 out["CONJ_COMPARE_PAIRS"] = sum(len(p) for _, p in X.CONJ_COMPARE)
 out["ADV_PREP_LINES"] = sum(len(p) + len(a) for _, p, a in X.ADV_PREP_FRAMES)
 out["MOTION_SET_LINES"] = sum(len(g) + len(s) + 1 for _, _, g, s, _ in X.MOTION_SETS)
+out["SPELL_RULE_LINES"] = sum(len(v) for v in X.SPELL_RULES.values())
 out["CONJ_FRAME_LINES"] = sum(map(len, [X.CONJ_BOTH, X.CONJ_NEITHER, X.CONJ_EITHER, X.CONJ_RELATIVE, X.CONJ_SAID] + list(X.CONJ_WHETHER)))
 print(json.dumps(out))`);
   assert.equal(r.status, 0, r.stderr);
@@ -123,11 +124,33 @@ print(json.dumps(out))`);
     WORD_IN_CONTEXT_FRAMES: lines("ordafordi/samhengi-rammar.tsv"),
     MEANING_CHOICE: lines("ordafordi/merking.tsv"),
     _WHO_DID: lines("setningafraedi/hver-gerdi-hvad.tsv"),
+    /* #247 */
+    ADVERB_KIND: lines("obeygjanleg/atviksord-flokkar.tsv"),
+    ADVERB_PLACE: lines("obeygjanleg/atviksord-stadur.tsv"),
+    ADVERB_DEGREE: lines("obeygjanleg/atviksord-stig.tsv"),
+    IDIOMS: lines("ordafordi/ordtok.tsv"),
+    PROVERBS: lines("ordafordi/malshaettir.tsv"),
+    COLLOCATIONS: lines("ordafordi/ordasambond.tsv"),
+    COMPOUNDS: lines("ordafordi/samsett-ord.tsv"),
+    WORD_PARTS: lines("ordafordi/ordhlutar.tsv"),
+    SOUND_PAIRS: lines("ordafordi/hljodbreytingar.tsv"),
+    REGISTER_WORD: lines("malbeiting/malsnid-ord.tsv"),
+    REGISTER_FIND: lines("malbeiting/malsnid-finna.tsv"),
+    REGISTER_SENTENCE: lines("malbeiting/malsnid-setningar.tsv"),
+    SPELL_NN: lines("stafsetning/n-nn.tsv"),
+    SPELL_Y: lines("stafsetning/y.tsv"),
+    CAPITAL_WORDS: lines("stafsetning/stor-stafur-ord.tsv"),
+    CAPITAL_SENTENCES: lines("stafsetning/stor-stafur-setningar.tsv"),
+    PUNCTUATION: lines("stafsetning/greinarmerki.tsv"),
+    PUNCT_SENTENCES: lines("stafsetning/greinarmerki-setningar.tsv"),
+    SPELL_RULE_LINES: lines("stafsetning/n-nn-reglur.tsv") + lines("stafsetning/y-reglur.tsv")
+      + lines("stafsetning/stor-stafur-reglur.tsv") + lines("stafsetning/greinarmerki-reglur.tsv"),
   };
   for (const [k, n] of Object.entries(want)) assert.equal(got[k], n, k);
   /* the sizes at the move: a file that suddenly reads short is a bug */
-  /* 1131 with "Bókin fjallar um eldfjall." */
-  assert.equal(got.S, 1131);
+  /* 1131 with "Bókin fjallar um eldfjall."; 1289 with the 158 sentences in
+     the compound tenses (#247) */
+  assert.equal(got.S, 1289);
   assert.equal(got.HUNT, 134);
   /* the VC_* groups the builders know by name are all still there */
   for (const k of ["VC_FAMILY", "VC_OTHERS", "VC_PEOPLE", "VC_ANIMALS", "VC_PETS", "VC_VISITED", "VC_THINGS",

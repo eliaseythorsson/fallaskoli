@@ -1,0 +1,277 @@
+# Orðaforði: hljóðbreytingar og skyldleiki orða
+#
+# Hver lína er par af skyldum orðum (eða tvær myndir sama orðs) þar sem
+# sérhljóðið í stofninum hefur breyst: fullur – fylla, barn – börn, fell – fjall,
+# brjóta – brot. Forritið spyr tvenns:
+#   1. „fullur – fylla. Hvaða hljóðbreyting tengir orðin?“ Kostirnir eru alltaf
+#      i-hljóðvarp, u-hljóðvarp, klofning og hljóðskipti.
+#   2. „Hvaða orð er skylt orðinu fylla?“ Rétta svarið er „orð 1“ (fullur). Röngu
+#      kostirnir eru „orð 1“ úr öðrum línum sem byrja á sama staf.
+#
+# Reglurnar sem pörin eru skrifuð eftir:
+#   * Orðin í pari eru örugglega skyld og skyldleikinn sést á merkingunni
+#     (dómur – dæma). Par sem er aðeins skylt í orðsifjabókum á ekki heima hér.
+#   * „orð 1“ geymir eldra sérhljóðið (fullur), í „orð 2“ hefur það breyst (fylla).
+#   * Hvert par sýnir EINA breytingu. Par þar sem tvær breytingar fara saman
+#     (hönd – hendur, fjörður – firði, drekka – drykkur) er ekki tekið með.
+#   * Breytingin er ein af þeim sem standa í töflunni hér fyrir neðan. Taflan er
+#     úr Málvísi (bls. 46–47) og ritreglum Íslenskrar málnefndar (6. kafla).
+#   * Í i-hljóðvarpi verður    a > e, á > æ, ó > æ, o > e, o > y, u > y, ú > ý,
+#                              jú > ý, jó > ý, au > ey og e > i.
+#     Í u-hljóðvarpi verður    a > ö.
+#     Í klofningu verður       e > ja og e > jö.
+#     Hljóðskipti eru skipti á sérhljóðum í kennimyndum sterkra sagna
+#     (bíta – beit – bitum – bitið).
+#     Hér eru aðeins nafnorð sem eru mynduð af sterkri sögn og hafa sérhljóð sem
+#     sést í kennimyndum hennar (brjóta – brot, eins og brotið).
+#   * Nútíð eintölu af sterkri sögn (fara – fer, bjóða – býður) er i-hljóðvarp,
+#     ekki hljóðskipti. Fleirtala og kvenkyn með ö (börn, glöð) er u-hljóðvarp.
+#   * Hvert „orð 1“ kemur mest tvisvar fyrir. Tvö ólík „orð 1“ eru aldrei úr
+#     sömu orðafjölskyldu, því að þá gæti rangur kostur í spurningu 2 verið réttur.
+#     Þess vegna er til dæmis hvorki „búa – býr“ né „bú – býli“ með „bóndi – bændur“.
+#   * Orðmynd sem gæti líka verið mynd af orði úr annarri línu er ekki notuð
+#     (bið getur verið af bíða og biðja, lýs af lús og lýsa).
+#   * Ef vafi leikur á pari á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd      1–5: 1 = beyging algengra orða (barn – börn), 2 = önnur beyging
+#              (stigbreyting, nútíð sagna), 3 = algeng skyld orð (fullur – fylla),
+#              4 = sjaldgæfari orð, 5 = bókmál
+#   orð 1      orðið með eldra sérhljóðinu, í uppflettimynd
+#   orð 2      skylda orðið í uppflettimynd, eða beygingarmynd af „orð 1“
+#   breyting   i-hljóðvarp, u-hljóðvarp, klofning eða hljóðskipti
+#   hljóð      áherslusérhljóðið í „orð 1“ > áherslusérhljóðið í „orð 2“ (u>y)
+#   skýring    skýringin sem nemandinn les
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Sound changes and related words (node or-hljodbreytingar, skill Orðaforði,
+# year 10): or_hljodbreyting asks which of the four changes links the pair,
+# or_skylt asks for `orð 1` given `orð 2`, with other lines' `orð 1` of the same
+# first letter as wrong options. Both words are word forms in BÍN. `hljóð` is the
+# first vowel of each word, with a preceding j where the table names jó, jú, ja
+# or jö; every line can be held to the table above (NOTES.md has it with its
+# sources). The hljóðskipti lines are noun–verb pairs only; the build takes the
+# verb-internal ones (bíta – beit) from the kennimyndir in BÍN. For every
+# hljóðskipti line the noun's vowel is one of the verb's own kennimyndir
+# vowels. What the build cannot check is that the two words
+# are related and that no other line's `orð 1` is: that is the reader's part.
+#
+
+þyngd	orð 1	orð 2	breyting	hljóð	skýring
+# ---- i-hljóðvarp: a > e: beyging ----
+1	maður	menn	i-hljóðvarp	a>e	*a* í *maður* verður *e* í fleirtölunni *menn*. Það er **i-hljóðvarp**.
+1	dagur	degi	i-hljóðvarp	a>e	*a* í *dagur* verður *e* í þágufallinu *degi*. Það er **i-hljóðvarp**.
+1	fara	fer	i-hljóðvarp	a>e	*a* í *fara* verður *e* í nútíðinni *fer*. Það er **i-hljóðvarp**.
+2	faðir	feður	i-hljóðvarp	a>e	*a* í *faðir* verður *e* í fleirtölunni *feður*. Það er **i-hljóðvarp**.
+2	langur	lengri	i-hljóðvarp	a>e	*a* í *langur* verður *e* í miðstiginu *lengri*. Það er **i-hljóðvarp**.
+# ---- i-hljóðvarp: a > e: skyld orð ----
+2	fara	ferð	i-hljóðvarp	a>e	*a* í *fara* verður *e* í *ferð*. Það er **i-hljóðvarp**.
+3	langur	lengd	i-hljóðvarp	a>e	*a* í *langur* verður *e* í *lengd*. Það er **i-hljóðvarp**.
+3	land	lenda	i-hljóðvarp	a>e	*a* í *land* verður *e* í *lenda*. Það er **i-hljóðvarp**.
+3	nafn	nefna	i-hljóðvarp	a>e	*a* í *nafn* verður *e* í *nefna*. Það er **i-hljóðvarp**.
+3	tala	telja	i-hljóðvarp	a>e	*a* í *tala* verður *e* í *telja*. Það er **i-hljóðvarp**.
+3	val	velja	i-hljóðvarp	a>e	*a* í *val* verður *e* í *velja*. Það er **i-hljóðvarp**.
+3	saga	segja	i-hljóðvarp	a>e	*a* í *saga* verður *e* í *segja*. Það er **i-hljóðvarp**.
+3	glaður	gleði	i-hljóðvarp	a>e	*a* í *glaður* verður *e* í *gleði*. Það er **i-hljóðvarp**.
+3	latur	leti	i-hljóðvarp	a>e	*a* í *latur* verður *e* í *leti*. Það er **i-hljóðvarp**.
+3	fastur	festa	i-hljóðvarp	a>e	*a* í *fastur* verður *e* í *festa*. Það er **i-hljóðvarp**.
+3	karl	kerling	i-hljóðvarp	a>e	*a* í *karl* verður *e* í *kerling*. Það er **i-hljóðvarp**.
+3	fagur	fegurð	i-hljóðvarp	a>e	*a* í *fagur* verður *e* í *fegurð*. Það er **i-hljóðvarp**.
+5	spakur	speki	i-hljóðvarp	a>e	*a* í *spakur* verður *e* í *speki*. Það er **i-hljóðvarp**.
+# ---- i-hljóðvarp: á > æ ----
+1	tá	tær	i-hljóðvarp	á>æ	*á* í *tá* verður *æ* í fleirtölunni *tær*. Það er **i-hljóðvarp**.
+2	gráta	grætur	i-hljóðvarp	á>æ	*á* í *gráta* verður *æ* í nútíðinni *grætur*. Það er **i-hljóðvarp**.
+2	hár	hærri	i-hljóðvarp	á>æ	*á* í *hár* verður *æ* í miðstiginu *hærri*. Það er **i-hljóðvarp**.
+2	lágur	lægri	i-hljóðvarp	á>æ	*á* í *lágur* verður *æ* í miðstiginu *lægri*. Það er **i-hljóðvarp**.
+3	hár	hæð	i-hljóðvarp	á>æ	*á* í *hár* verður *æ* í *hæð*. Það er **i-hljóðvarp**.
+3	lás	læsa	i-hljóðvarp	á>æ	*á* í *lás* verður *æ* í *læsa*. Það er **i-hljóðvarp**.
+3	mál	mæla	i-hljóðvarp	á>æ	*á* í *mál* verður *æ* í *mæla*. Það er **i-hljóðvarp**.
+3	sár	særa	i-hljóðvarp	á>æ	*á* í *sár* verður *æ* í *særa*. Það er **i-hljóðvarp**.
+4	lágur	lægð	i-hljóðvarp	á>æ	*á* í *lágur* verður *æ* í *lægð*. Það er **i-hljóðvarp**.
+# ---- i-hljóðvarp: ó > æ ----
+1	bók	bækur	i-hljóðvarp	ó>æ	*ó* í *bók* verður *æ* í fleirtölunni *bækur*. Það er **i-hljóðvarp**.
+1	fótur	fætur	i-hljóðvarp	ó>æ	*ó* í *fótur* verður *æ* í fleirtölunni *fætur*. Það er **i-hljóðvarp**.
+1	nótt	nætur	i-hljóðvarp	ó>æ	*ó* í *nótt* verður *æ* í fleirtölunni *nætur*. Það er **i-hljóðvarp**.
+1	dóttir	dætur	i-hljóðvarp	ó>æ	*ó* í *dóttir* verður *æ* í fleirtölunni *dætur*. Það er **i-hljóðvarp**.
+2	bóndi	bændur	i-hljóðvarp	ó>æ	*ó* í *bóndi* verður *æ* í fleirtölunni *bændur*. Það er **i-hljóðvarp**.
+1	stór	stærri	i-hljóðvarp	ó>æ	*ó* í *stór* verður *æ* í miðstiginu *stærri*. Það er **i-hljóðvarp**.
+3	stór	stærð	i-hljóðvarp	ó>æ	*ó* í *stór* verður *æ* í *stærð*. Það er **i-hljóðvarp**.
+3	dómur	dæma	i-hljóðvarp	ó>æ	*ó* í *dómur* verður *æ* í *dæma*. Það er **i-hljóðvarp**.
+3	óp	æpa	i-hljóðvarp	ó>æ	*ó* í *óp* verður *æ* í *æpa*. Það er **i-hljóðvarp**.
+3	góður	gæði	i-hljóðvarp	ó>æ	*ó* í *góður* verður *æ* í *gæði*. Það er **i-hljóðvarp**.
+3	bót	bæta	i-hljóðvarp	ó>æ	*ó* í *bót* verður *æ* í *bæta*. Það er **i-hljóðvarp**.
+3	blóð	blæða	i-hljóðvarp	ó>æ	*ó* í *blóð* verður *æ* í *blæða*. Það er **i-hljóðvarp**.
+# ---- i-hljóðvarp: o > e ----
+1	koma	kemur	i-hljóðvarp	o>e	*o* í *koma* verður *e* í nútíðinni *kemur*. Það er **i-hljóðvarp**.
+1	sofa	sefur	i-hljóðvarp	o>e	*o* í *sofa* verður *e* í nútíðinni *sefur*. Það er **i-hljóðvarp**.
+3	troða	treður	i-hljóðvarp	o>e	*o* í *troða* verður *e* í nútíðinni *treður*. Það er **i-hljóðvarp**.
+# ---- i-hljóðvarp: o > y ----
+2	sonur	synir	i-hljóðvarp	o>y	*o* í *sonur* verður *y* í fleirtölunni *synir*. Það er **i-hljóðvarp**: þess vegna er *synir* skrifað með *y*.
+3	koss	kyssa	i-hljóðvarp	o>y	*o* í *koss* verður *y* í *kyssa*. Það er **i-hljóðvarp**: þess vegna er *kyssa* skrifað með *y*.
+3	sofa	syfja	i-hljóðvarp	o>y	*o* í *sofa* verður *y* í *syfja*. Það er **i-hljóðvarp**: þess vegna er *syfja* skrifað með *y*.
+3	norður	nyrðri	i-hljóðvarp	o>y	*o* í *norður* verður *y* í miðstiginu *nyrðri*. Það er **i-hljóðvarp**: þess vegna er *nyrðri* skrifað með *y*.
+3	þorsti	þyrstur	i-hljóðvarp	o>y	*o* í *þorsti* verður *y* í *þyrstur*. Það er **i-hljóðvarp**: þess vegna er *þyrstur* skrifað með *y*.
+3	sorg	syrgja	i-hljóðvarp	o>y	*o* í *sorg* verður *y* í *syrgja*. Það er **i-hljóðvarp**: þess vegna er *syrgja* skrifað með *y*.
+3	oddur	ydda	i-hljóðvarp	o>y	*o* í *oddur* verður *y* í *ydda*. Það er **i-hljóðvarp**: þess vegna er *ydda* skrifað með *y*.
+4	hross	hryssa	i-hljóðvarp	o>y	*o* í *hross* verður *y* í *hryssa*. Það er **i-hljóðvarp**: þess vegna er *hryssa* skrifað með *y*.
+4	þorp	þyrping	i-hljóðvarp	o>y	*o* í *þorp* verður *y* í *þyrping*. Það er **i-hljóðvarp**: þess vegna er *þyrping* skrifað með *y*.
+5	torf	tyrfa	i-hljóðvarp	o>y	*o* í *torf* verður *y* í *tyrfa*. Það er **i-hljóðvarp**: þess vegna er *tyrfa* skrifað með *y*.
+# ---- i-hljóðvarp: u > y ----
+2	ungur	yngri	i-hljóðvarp	u>y	*u* í *ungur* verður *y* í miðstiginu *yngri*. Það er **i-hljóðvarp**: þess vegna er *yngri* skrifað með *y*.
+2	þungur	þyngri	i-hljóðvarp	u>y	*u* í *þungur* verður *y* í miðstiginu *þyngri*. Það er **i-hljóðvarp**: þess vegna er *þyngri* skrifað með *y*.
+2	stuttur	styttri	i-hljóðvarp	u>y	*u* í *stuttur* verður *y* í miðstiginu *styttri*. Það er **i-hljóðvarp**: þess vegna er *styttri* skrifað með *y*.
+3	þunnur	þynnri	i-hljóðvarp	u>y	*u* í *þunnur* verður *y* í miðstiginu *þynnri*. Það er **i-hljóðvarp**: þess vegna er *þynnri* skrifað með *y*.
+3	fullur	fyllri	i-hljóðvarp	u>y	*u* í *fullur* verður *y* í miðstiginu *fyllri*. Það er **i-hljóðvarp**: þess vegna er *fyllri* skrifað með *y*.
+3	fullur	fylla	i-hljóðvarp	u>y	*u* í *fullur* verður *y* í *fylla*. Það er **i-hljóðvarp**: þess vegna er *fylla* skrifað með *y*.
+3	þungur	þyngd	i-hljóðvarp	u>y	*u* í *þungur* verður *y* í *þyngd*. Það er **i-hljóðvarp**: þess vegna er *þyngd* skrifað með *y*.
+3	sund	synda	i-hljóðvarp	u>y	*u* í *sund* verður *y* í *synda*. Það er **i-hljóðvarp**: þess vegna er *synda* skrifað með *y*.
+2	spurning	spyrja	i-hljóðvarp	u>y	*u* í *spurning* verður *y* í *spyrja*. Það er **i-hljóðvarp**: þess vegna er *spyrja* skrifað með *y*.
+3	stuðningur	styðja	i-hljóðvarp	u>y	*u* í *stuðningur* verður *y* í *styðja*. Það er **i-hljóðvarp**: þess vegna er *styðja* skrifað með *y*.
+3	hrun	hrynja	i-hljóðvarp	u>y	*u* í *hrun* verður *y* í *hrynja*. Það er **i-hljóðvarp**: þess vegna er *hrynja* skrifað með *y*.
+4	munnur	mynni	i-hljóðvarp	u>y	*u* í *munnur* verður *y* í *mynni*. Það er **i-hljóðvarp**: þess vegna er *mynni* skrifað með *y*.
+5	dulur	dylja	i-hljóðvarp	u>y	*u* í *dulur* verður *y* í *dylja*. Það er **i-hljóðvarp**: þess vegna er *dylja* skrifað með *y*.
+# ---- i-hljóðvarp: ú > ý ----
+1	mús	mýs	i-hljóðvarp	ú>ý	*ú* í *mús* verður *ý* í fleirtölunni *mýs*. Það er **i-hljóðvarp**: þess vegna er *mýs* skrifað með *ý*.
+2	brú	brýr	i-hljóðvarp	ú>ý	*ú* í *brú* verður *ý* í fleirtölunni *brýr*. Það er **i-hljóðvarp**: þess vegna er *brýr* skrifað með *ý*.
+2	snúa	snýr	i-hljóðvarp	ú>ý	*ú* í *snúa* verður *ý* í nútíðinni *snýr*. Það er **i-hljóðvarp**: þess vegna er *snýr* skrifað með *ý*.
+3	hús	hýsa	i-hljóðvarp	ú>ý	*ú* í *hús* verður *ý* í *hýsa*. Það er **i-hljóðvarp**: þess vegna er *hýsa* skrifað með *ý*.
+3	súr	sýra	i-hljóðvarp	ú>ý	*ú* í *súr* verður *ý* í *sýra*. Það er **i-hljóðvarp**: þess vegna er *sýra* skrifað með *ý*.
+3	fúll	fýla	i-hljóðvarp	ú>ý	*ú* í *fúll* verður *ý* í *fýla*. Það er **i-hljóðvarp**: þess vegna er *fýla* skrifað með *ý*.
+3	hnútur	hnýta	i-hljóðvarp	ú>ý	*ú* í *hnútur* verður *ý* í *hnýta*. Það er **i-hljóðvarp**: þess vegna er *hnýta* skrifað með *ý*.
+4	rúm	rýma	i-hljóðvarp	ú>ý	*ú* í *rúm* verður *ý* í *rýma*. Það er **i-hljóðvarp**: þess vegna er *rýma* skrifað með *ý*.
+# ---- i-hljóðvarp: jú > ý ----
+2	fljúga	flýgur	i-hljóðvarp	jú>ý	*jú* í *fljúga* verður *ý* í nútíðinni *flýgur*. Það er **i-hljóðvarp**: þess vegna er *flýgur* skrifað með *ý*.
+2	ljúga	lýgur	i-hljóðvarp	jú>ý	*jú* í *ljúga* verður *ý* í nútíðinni *lýgur*. Það er **i-hljóðvarp**: þess vegna er *lýgur* skrifað með *ý*.
+2	ljúka	lýkur	i-hljóðvarp	jú>ý	*jú* í *ljúka* verður *ý* í nútíðinni *lýkur*. Það er **i-hljóðvarp**: þess vegna er *lýkur* skrifað með *ý*.
+3	fjúka	fýkur	i-hljóðvarp	jú>ý	*jú* í *fjúka* verður *ý* í nútíðinni *fýkur*. Það er **i-hljóðvarp**: þess vegna er *fýkur* skrifað með *ý*.
+3	mjúkur	mýkri	i-hljóðvarp	jú>ý	*jú* í *mjúkur* verður *ý* í miðstiginu *mýkri*. Það er **i-hljóðvarp**: þess vegna er *mýkri* skrifað með *ý*.
+3	mjúkur	mýkja	i-hljóðvarp	jú>ý	*jú* í *mjúkur* verður *ý* í *mýkja*. Það er **i-hljóðvarp**: þess vegna er *mýkja* skrifað með *ý*.
+3	djúpur	dýpri	i-hljóðvarp	jú>ý	*jú* í *djúpur* verður *ý* í miðstiginu *dýpri*. Það er **i-hljóðvarp**: þess vegna er *dýpri* skrifað með *ý*.
+3	djúpur	dýpi	i-hljóðvarp	jú>ý	*jú* í *djúpur* verður *ý* í *dýpi*. Það er **i-hljóðvarp**: þess vegna er *dýpi* skrifað með *ý*.
+4	sjúkur	sýki	i-hljóðvarp	jú>ý	*jú* í *sjúkur* verður *ý* í *sýki*. Það er **i-hljóðvarp**: þess vegna er *sýki* skrifað með *ý*.
+# ---- i-hljóðvarp: jó > ý ----
+2	bjóða	býður	i-hljóðvarp	jó>ý	*jó* í *bjóða* verður *ý* í nútíðinni *býður*. Það er **i-hljóðvarp**: þess vegna er *býður* skrifað með *ý*.
+2	brjóta	brýtur	i-hljóðvarp	jó>ý	*jó* í *brjóta* verður *ý* í nútíðinni *brýtur*. Það er **i-hljóðvarp**: þess vegna er *brýtur* skrifað með *ý*.
+2	skjóta	skýtur	i-hljóðvarp	jó>ý	*jó* í *skjóta* verður *ý* í nútíðinni *skýtur*. Það er **i-hljóðvarp**: þess vegna er *skýtur* skrifað með *ý*.
+2	frjósa	frýs	i-hljóðvarp	jó>ý	*jó* í *frjósa* verður *ý* í nútíðinni *frýs*. Það er **i-hljóðvarp**: þess vegna er *frýs* skrifað með *ý*.
+3	kjósa	kýs	i-hljóðvarp	jó>ý	*jó* í *kjósa* verður *ý* í nútíðinni *kýs*. Það er **i-hljóðvarp**: þess vegna er *kýs* skrifað með *ý*.
+3	ljós	lýsa	i-hljóðvarp	jó>ý	*jó* í *ljós* verður *ý* í *lýsa*. Það er **i-hljóðvarp**: þess vegna er *lýsa* skrifað með *ý*.
+3	sjón	sýna	i-hljóðvarp	jó>ý	*jó* í *sjón* verður *ý* í *sýna*. Það er **i-hljóðvarp**: þess vegna er *sýna* skrifað með *ý*.
+3	skjól	skýla	i-hljóðvarp	jó>ý	*jó* í *skjól* verður *ý* í *skýla*. Það er **i-hljóðvarp**: þess vegna er *skýla* skrifað með *ý*.
+3	fljótur	flýta	i-hljóðvarp	jó>ý	*jó* í *fljótur* verður *ý* í *flýta*. Það er **i-hljóðvarp**: þess vegna er *flýta* skrifað með *ý*.
+3	stjórn	stýra	i-hljóðvarp	jó>ý	*jó* í *stjórn* verður *ý* í *stýra*. Það er **i-hljóðvarp**: þess vegna er *stýra* skrifað með *ý*.
+4	þjófur	þýfi	i-hljóðvarp	jó>ý	*jó* í *þjófur* verður *ý* í *þýfi*. Það er **i-hljóðvarp**: þess vegna er *þýfi* skrifað með *ý*.
+# ---- i-hljóðvarp: au > ey ----
+1	hlaupa	hleypur	i-hljóðvarp	au>ey	*au* í *hlaupa* verður *ey* í nútíðinni *hleypur*. Það er **i-hljóðvarp**: þess vegna er *hleypur* skrifað með *ey*.
+2	kaupa	keypti	i-hljóðvarp	au>ey	*au* í *kaupa* verður *ey* í þátíðinni *keypti*. Það er **i-hljóðvarp**: þess vegna er *keypti* skrifað með *ey*.
+3	auka	eykur	i-hljóðvarp	au>ey	*au* í *auka* verður *ey* í nútíðinni *eykur*. Það er **i-hljóðvarp**: þess vegna er *eykur* skrifað með *ey*.
+3	draumur	dreyma	i-hljóðvarp	au>ey	*au* í *draumur* verður *ey* í *dreyma*. Það er **i-hljóðvarp**: þess vegna er *dreyma* skrifað með *ey*.
+3	laus	leysa	i-hljóðvarp	au>ey	*au* í *laus* verður *ey* í *leysa*. Það er **i-hljóðvarp**: þess vegna er *leysa* skrifað með *ey*.
+3	raun	reyna	i-hljóðvarp	au>ey	*au* í *raun* verður *ey* í *reyna*. Það er **i-hljóðvarp**: þess vegna er *reyna* skrifað með *ey*.
+3	straumur	streyma	i-hljóðvarp	au>ey	*au* í *straumur* verður *ey* í *streyma*. Það er **i-hljóðvarp**: þess vegna er *streyma* skrifað með *ey*.
+3	traust	treysta	i-hljóðvarp	au>ey	*au* í *traust* verður *ey* í *treysta*. Það er **i-hljóðvarp**: þess vegna er *treysta* skrifað með *ey*.
+3	blautur	bleyta	i-hljóðvarp	au>ey	*au* í *blautur* verður *ey* í *bleyta*. Það er **i-hljóðvarp**: þess vegna er *bleyta* skrifað með *ey*.
+4	hraustur	hreysti	i-hljóðvarp	au>ey	*au* í *hraustur* verður *ey* í *hreysti*. Það er **i-hljóðvarp**: þess vegna er *hreysti* skrifað með *ey*.
+4	aumur	eymsli	i-hljóðvarp	au>ey	*au* í *aumur* verður *ey* í *eymsli*. Það er **i-hljóðvarp**: þess vegna er *eymsli* skrifað með *ey*.
+5	auga	eygja	i-hljóðvarp	au>ey	*au* í *auga* verður *ey* í *eygja*. Það er **i-hljóðvarp**: þess vegna er *eygja* skrifað með *ey*.
+# ---- i-hljóðvarp: e > i ----
+3	regn	rigna	i-hljóðvarp	e>i	*e* í *regn* verður *i* í *rigna*. Það er **i-hljóðvarp**. Hér er skrifað *i*, ekki *y*.
+4	segl	sigla	i-hljóðvarp	e>i	*e* í *segl* verður *i* í *sigla*. Það er **i-hljóðvarp**. Hér er skrifað *i*, ekki *y*.
+4	verð	virði	i-hljóðvarp	e>i	*e* í *verð* verður *i* í *virði*. Það er **i-hljóðvarp**. Hér er skrifað *i*, ekki *y*.
+4	veður	viðra	i-hljóðvarp	e>i	*e* í *veður* verður *i* í *viðra*. Það er **i-hljóðvarp**. Hér er skrifað *i*, ekki *y*.
+# ---- u-hljóðvarp: a > ö: fleirtala nafnorða ----
+1	barn	börn	u-hljóðvarp	a>ö	*a* í *barn* verður *ö* í fleirtölunni *börn*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	land	lönd	u-hljóðvarp	a>ö	*a* í *land* verður *ö* í fleirtölunni *lönd*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	blað	blöð	u-hljóðvarp	a>ö	*a* í *blað* verður *ö* í fleirtölunni *blöð*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	glas	glös	u-hljóðvarp	a>ö	*a* í *glas* verður *ö* í fleirtölunni *glös*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	vatn	vötn	u-hljóðvarp	a>ö	*a* í *vatn* verður *ö* í fleirtölunni *vötn*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	lamb	lömb	u-hljóðvarp	a>ö	*a* í *lamb* verður *ö* í fleirtölunni *lömb*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	nafn	nöfn	u-hljóðvarp	a>ö	*a* í *nafn* verður *ö* í fleirtölunni *nöfn*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+1	fat	föt	u-hljóðvarp	a>ö	*a* í *fat* verður *ö* í fleirtölunni *föt*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	svar	svör	u-hljóðvarp	a>ö	*a* í *svar* verður *ö* í fleirtölunni *svör*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	safn	söfn	u-hljóðvarp	a>ö	*a* í *safn* verður *ö* í fleirtölunni *söfn*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	þak	þök	u-hljóðvarp	a>ö	*a* í *þak* verður *ö* í fleirtölunni *þök*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	app	öpp	u-hljóðvarp	a>ö	*a* í *app* verður *ö* í fleirtölunni *öpp*. Það er **u-hljóðvarp**, eins og í *barn – börn*.
+1	saga	sögur	u-hljóðvarp	a>ö	*a* í *saga* verður *ö* í fleirtölunni *sögur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	taska	töskur	u-hljóðvarp	a>ö	*a* í *taska* verður *ö* í fleirtölunni *töskur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	kaka	kökur	u-hljóðvarp	a>ö	*a* í *kaka* verður *ö* í fleirtölunni *kökur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	gata	götur	u-hljóðvarp	a>ö	*a* í *gata* verður *ö* í fleirtölunni *götur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	amma	ömmur	u-hljóðvarp	a>ö	*a* í *amma* verður *ö* í fleirtölunni *ömmur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	flaska	flöskur	u-hljóðvarp	a>ö	*a* í *flaska* verður *ö* í fleirtölunni *flöskur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	panna	pönnur	u-hljóðvarp	a>ö	*a* í *panna* verður *ö* í fleirtölunni *pönnur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	planta	plöntur	u-hljóðvarp	a>ö	*a* í *planta* verður *ö* í fleirtölunni *plöntur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	tala	tölur	u-hljóðvarp	a>ö	*a* í *tala* verður *ö* í fleirtölunni *tölur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+# ---- u-hljóðvarp: a > ö: önnur beyging nafnorða ----
+2	dagur	dögum	u-hljóðvarp	a>ö	*a* í *dagur* verður *ö* í *dögum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	maður	mönnum	u-hljóðvarp	a>ö	*a* í *maður* verður *ö* í *mönnum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	garður	görðum	u-hljóðvarp	a>ö	*a* í *garður* verður *ö* í *görðum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	faðir	föður	u-hljóðvarp	a>ö	*a* í *faðir* verður *ö* í *föður*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+# ---- u-hljóðvarp: a > ö: kvenkyn lýsingarorða og fornafna ----
+1	allur	öll	u-hljóðvarp	a>ö	*a* í *allur* verður *ö* í kvenkyninu *öll*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	annar	önnur	u-hljóðvarp	a>ö	*a* í *annar* verður *ö* í kvenkyninu *önnur*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	glaður	glöð	u-hljóðvarp	a>ö	*a* í *glaður* verður *ö* í kvenkyninu *glöð*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	svangur	svöng	u-hljóðvarp	a>ö	*a* í *svangur* verður *ö* í kvenkyninu *svöng*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	latur	löt	u-hljóðvarp	a>ö	*a* í *latur* verður *ö* í kvenkyninu *löt*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	kaldur	köld	u-hljóðvarp	a>ö	*a* í *kaldur* verður *ö* í kvenkyninu *köld*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	gamall	gömul	u-hljóðvarp	a>ö	*a* í *gamall* verður *ö* í kvenkyninu *gömul*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	svartur	svört	u-hljóðvarp	a>ö	*a* í *svartur* verður *ö* í kvenkyninu *svört*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+2	harður	hörð	u-hljóðvarp	a>ö	*a* í *harður* verður *ö* í kvenkyninu *hörð*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+3	fastur	föst	u-hljóðvarp	a>ö	*a* í *fastur* verður *ö* í kvenkyninu *föst*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+3	fagur	fögur	u-hljóðvarp	a>ö	*a* í *fagur* verður *ö* í kvenkyninu *fögur*. Það er **u-hljóðvarp**.
+# ---- u-hljóðvarp: a > ö: sagnir með endingunni -um ----
+1	kalla	köllum	u-hljóðvarp	a>ö	*a* í *kalla* verður *ö* í *köllum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	baka	bökum	u-hljóðvarp	a>ö	*a* í *baka* verður *ö* í *bökum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	dansa	dönsum	u-hljóðvarp	a>ö	*a* í *dansa* verður *ö* í *dönsum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	taka	tökum	u-hljóðvarp	a>ö	*a* í *taka* verður *ö* í *tökum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+1	ganga	göngum	u-hljóðvarp	a>ö	*a* í *ganga* verður *ö* í *göngum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+2	halda	höldum	u-hljóðvarp	a>ö	*a* í *halda* verður *ö* í *höldum*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+# ---- u-hljóðvarp: a > ö: skyld orð ----
+3	þakka	þökk	u-hljóðvarp	a>ö	*a* í *þakka* verður *ö* í *þökk*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+3	hanna	hönnun	u-hljóðvarp	a>ö	*a* í *hanna* verður *ö* í *hönnun*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+3	kanna	könnun	u-hljóðvarp	a>ö	*a* í *kanna* verður *ö* í *könnun*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+3	kvarta	kvörtun	u-hljóðvarp	a>ö	*a* í *kvarta* verður *ö* í *kvörtun*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+3	panta	pöntun	u-hljóðvarp	a>ö	*a* í *panta* verður *ö* í *pöntun*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+4	skapa	sköpun	u-hljóðvarp	a>ö	*a* í *skapa* verður *ö* í *sköpun*. Það er **u-hljóðvarp**: *u* í næsta atkvæði breytir *a* í *ö*.
+3	vaxa	vöxtur	u-hljóðvarp	a>ö	*a* í *vaxa* verður *ö* í *vöxtur*. Það er **u-hljóðvarp**.
+3	grafa	gröf	u-hljóðvarp	a>ö	*a* í *grafa* verður *ö* í *gröf*. Það er **u-hljóðvarp**. Áður var *u* í endingunni en nú er það horfið.
+# ---- klofning: e > ja, e > jö ----
+2	fell	fjall	klofning	e>ja	*e* í *fell* verður *ja* í *fjall*. Það er **klofning**: gamalt *e* klofnaði í *ja*.
+3	berg	bjarg	klofning	e>ja	*e* í *berg* verður *ja* í *bjarg*. Það er **klofning**: gamalt *e* klofnaði í *ja*.
+3	gefa	gjöf	klofning	e>jö	*e* í *gefa* verður *jö* í *gjöf*. Það er **klofning**: gamalt *e* klofnaði í *jö*.
+# ---- hljóðskipti: í > i ----
+2	bíta	biti	hljóðskipti	í>i	Sérhljóðið er *í* í *bíta* en *i* í *biti*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *bíta – beit – bitum – bitið*.
+2	skína	skin	hljóðskipti	í>i	Sérhljóðið er *í* í *skína* en *i* í *skin*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *skína – skein – skinum – skinið*.
+3	grípa	grip	hljóðskipti	í>i	Sérhljóðið er *í* í *grípa* en *i* í *grip*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *grípa – greip – gripum – gripið*.
+3	svíkja	svik	hljóðskipti	í>i	Sérhljóðið er *í* í *svíkja* en *i* í *svik*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *svíkja – sveik – svikum – svikið*.
+3	stíga	stig	hljóðskipti	í>i	Sérhljóðið er *í* í *stíga* en *i* í *stig*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *stíga – steig – stigum – stigið*.
+3	þrífa	þrif	hljóðskipti	í>i	Sérhljóðið er *í* í *þrífa* en *i* í *þrif*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *þrífa – þreif – þrifum – þrifið*.
+4	skríða	skriða	hljóðskipti	í>i	Sérhljóðið er *í* í *skríða* en *i* í *skriða*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *skríða – skreið – skriðum – skriðið*.
+# ---- hljóðskipti: jó, jú, ú > o, u ----
+2	brjóta	brot	hljóðskipti	jó>o	Sérhljóðið er *jó* í *brjóta* en *o* í *brot*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *brjóta – braut – brutum – brotið*.
+2	skjóta	skot	hljóðskipti	jó>o	Sérhljóðið er *jó* í *skjóta* en *o* í *skot*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *skjóta – skaut – skutum – skotið*.
+2	frjósa	frost	hljóðskipti	jó>o	Sérhljóðið er *jó* í *frjósa* en *o* í *frost*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *frjósa – fraus – frusum – frosið*.
+3	bjóða	boð	hljóðskipti	jó>o	Sérhljóðið er *jó* í *bjóða* en *o* í *boð*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *bjóða – bauð – buðum – boðið*.
+3	kjósa	kosning	hljóðskipti	jó>o	Sérhljóðið er *jó* í *kjósa* en *o* í *kosning*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *kjósa – kaus – kusum – kosið*.
+3	gjósa	gos	hljóðskipti	jó>o	Sérhljóðið er *jó* í *gjósa* en *o* í *gos*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *gjósa – gaus – gusum – gosið*.
+3	þjóta	þota	hljóðskipti	jó>o	Sérhljóðið er *jó* í *þjóta* en *o* í *þota*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *þjóta – þaut – þutum – þotið*.
+3	hrjóta	hrotur	hljóðskipti	jó>o	Sérhljóðið er *jó* í *hrjóta* en *o* í *hrotur*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *hrjóta – hraut – hrutum – hrotið*.
+3	sjóða	suða	hljóðskipti	jó>u	Sérhljóðið er *jó* í *sjóða* en *u* í *suða*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *sjóða – sauð – suðum – soðið*.
+2	fljúga	flug	hljóðskipti	jú>u	Sérhljóðið er *jú* í *fljúga* en *u* í *flug*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *fljúga – flaug – flugum – flogið*.
+3	ljúka	lok	hljóðskipti	jú>o	Sérhljóðið er *jú* í *ljúka* en *o* í *lok*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *ljúka – lauk – lukum – lokið*.
+4	fjúka	fok	hljóðskipti	jú>o	Sérhljóðið er *jú* í *fjúka* en *o* í *fok*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *fjúka – fauk – fukum – fokið*.
+3	súpa	sopi	hljóðskipti	ú>o	Sérhljóðið er *ú* í *súpa* en *o* í *sopi*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *súpa – saup – supum – sopið*.
+# ---- hljóðskipti: i, e > a, u ----
+2	binda	band	hljóðskipti	i>a	Sérhljóðið er *i* í *binda* en *a* í *band*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *binda – batt – bundum – bundið*.
+3	springa	sprunga	hljóðskipti	i>u	Sérhljóðið er *i* í *springa* en *u* í *sprunga*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *springa – sprakk – sprungum – sprungið*.
+3	stinga	stunga	hljóðskipti	i>u	Sérhljóðið er *i* í *stinga* en *u* í *stunga*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *stinga – stakk – stungum – stungið*.
+3	brenna	bruni	hljóðskipti	e>u	Sérhljóðið er *e* í *brenna* en *u* í *bruni*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *brenna – brann – brunnum – brunnið*.
+5	spinna	spuni	hljóðskipti	i>u	Sérhljóðið er *i* í *spinna* en *u* í *spuni*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *spinna – spann – spunnum – spunnið*.
+# ---- hljóðskipti: e > á ----
+3	nema	nám	hljóðskipti	e>á	Sérhljóðið er *e* í *nema* en *á* í *nám*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *nema – nam – námum – numið*.
+3	gefa	gáfa	hljóðskipti	e>á	Sérhljóðið er *e* í *gefa* en *á* í *gáfa*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *gefa – gaf – gáfum – gefið*.
+3	geta	gáta	hljóðskipti	e>á	Sérhljóðið er *e* í *geta* en *á* í *gáta*. Það eru **hljóðskipti**: sögnin er sterk og sérhljóðið skiptist eins og í kennimyndum hennar, *geta – gat – gátum – getið*.

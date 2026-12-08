@@ -1,0 +1,191 @@
+# Stafsetning: greinarmerki — hvaða merki á að standa í eyðunni?
+#
+# Spurt er: „Hvaða greinarmerki á að standa í eyðunni?“ Nemandinn sér stuttan texta
+# þar sem eyða (___) stendur á einum stað og velur úr fjórum kostum: punktur, komma,
+# spurningarmerki, upphrópunarmerki, tvípunktur, semíkomma, gæsalappir eða ekkert
+# greinarmerki. Í hverri línu er EITT rétt svar.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Heimildin er ritreglur Íslenskrar málnefndar um greinarmerki (auglýsing nr. 755/2018,
+#     21.–32. kafli). Númer greinarinnar stendur við hverja reglu í reglur.tsv.
+#   * Aðeins er spurt um það sem reglurnar SEGJA AÐ EIGI AÐ VERA. Það sem þær leyfa en
+#     krefjast ekki er aldrei rétt svar: upphrópunarmerki („má setja“, 30.1), semíkomma
+#     („má setja“, 23.1) og komma til skýrleika eða til að sýna hlé („heimilt“, 21.1.3).
+#   * Rangur kostur er rangur samkvæmt reglunum, ekki bara sjaldgæfari. Merki sem gæti
+#     líka gengið er ALDREI boðið: upphrópunarmerki ekki í lok málsgreinar, semíkomma
+#     ekki milli tveggja setninga eða liða í upptalningu, komma ekki á undan
+#     upptalningu, tvípunktur ekki strax á eftir nafni fremst í línu.
+#   * Texti er rétt skrifaður að öllu öðru leyti. Eyðan stendur þar sem merkið á að vera,
+#     án bils á undan (nema fremri gæsalappir: þar er bil á undan eyðunni). Þar sem rétta
+#     svarið er „ekkert“ stendur eyðan þar sem nemendur setja oft merki að óþörfu.
+#   * Setningarnar þar sem „ekkert“ er rétt eru stuttar og ótvíræðar; í löngum
+#     málsgreinum leyfa reglurnar kommu til skýrleika og þar er ekki spurt.
+#   * Viðurlag sem er aðeins tvö orð og er starfsheiti, titill eða frændsemisorð
+#     (Jói frændi okkar) er ekki afmarkað með kommum (21.2.6). Um það er ekki spurt
+#     og innskotin hér eru annars konar eða þrjú orð.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5: lengd textans í orðum (til 5 orða → 1, 6–7 → 2, 8–9 → 3, 10–11 → 4,
+#             12+ → 5), +1 fyrir beina ræðu, +1 fyrir óbeina spurningu, +1 þar sem svarið
+#             er „ekkert“, mest 5
+#   texti     ein eða tvær málsgreinar; ___ stendur þar sem merkið á að vera (eða ekki að vera)
+#   svar      rétta svarið: punktur, komma, spurningarmerki, tvípunktur, gæsalappir eða ekkert
+#   rangt     þrír rangir kostir, aðskildir með kommu
+#   regla     lykill reglunnar (sjá reglur.tsv)
+#   skýring   skýringin sem nemandinn les: reglan eins og hún á við þennan texta
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Question type st_merki (node st-greinarmerki, skill stafsetning, year 8). The completed
+# text is `texti` with ___ replaced by the mark (nothing for "ekkert"; „ for gæsalappir
+# when the blank starts a word, otherwise “). Every option name is one of the eight in
+# the brief; "upphrópunarmerki" and "semíkomma" are never the answer because the rules
+# make them optional. A build should check: svar and rangt are from the closed list,
+# exactly one ___, the words against BÍN (the letters of the abbreviations t.d., kl.,
+# kr., nr., o.s.frv., þ.e., kg, km need an allowance) and the completed sentence
+# through Greynir (a text with quotation marks may need the quoted sentence parsed on
+# its own; see NOTES.md). What the build cannot check is that each wrong option is
+# wrong by the rules: that is the reader's part.
+#
+
+þyngd	texti	svar	rangt	regla	skýring
+# ---- punktur í lok málsgreinar (22.1)
+2	Ég fór í sund í gær___	punktur	spurningarmerki,komma,ekkert	punktur-málsgrein	Þetta er fullyrðing og málsgreinin er búin. Á eftir málsgrein kemur **punktur**.
+1	Hundurinn sefur undir borðinu___	punktur	spurningarmerki,tvípunktur,komma	punktur-málsgrein	Hér er sagt frá, ekki spurt. Málsgreinin er búin og þá kemur **punktur**.
+1	Við borðum kvöldmat klukkan sjö___	punktur	ekkert,komma,semíkomma	punktur-málsgrein	Málsgrein má ekki enda á engu. Þetta er fullyrðing og henni lýkur með **punkti**.
+3	Sara á tvo bræður. Þeir heita Aron og Daníel___	punktur	spurningarmerki,komma,ekkert	punktur-málsgrein	Hér eru tvær málsgreinar og báðar segja frá. Hvor um sig endar á **punkti**.
+4	Ég fór snemma að sofa___ Samt var ég þreytt í morgun.	punktur	komma,ekkert,spurningarmerki	punktur-málsgrein	Skoðaðu næsta orð: *Samt* byrjar á stórum staf. Þar byrjar ný málsgrein og sú fyrri endar á **punkti**.
+4	Það rigndi í allan dag___ Við vorum inni og spiluðum.	punktur	komma,ekkert,spurningarmerki	punktur-málsgrein	Orðið *Við* byrjar á stórum staf, svo að þar byrjar ný málsgrein. Sú fyrri segir frá og endar á **punkti**.
+1	Mamma bakaði pönnukökur í morgun___	punktur	spurningarmerki,komma,tvípunktur	punktur-málsgrein	Þetta er fullyrðing og málsgreinin er búin. Á eftir málsgrein kemur **punktur**.
+1	Mig langar í ís___	punktur	spurningarmerki,ekkert,semíkomma	punktur-málsgrein	Lestu upphátt: er þetta spurning? Nei, hér er sagt frá. Þá kemur **punktur**.
+# ---- spurningarmerki á eftir beinni spurningu (25.1)
+1	Hvenær kemur þú heim___	spurningarmerki	punktur,komma,tvípunktur	spurningarmerki	Lestu upphátt: hér er einhver spurður beint. Á eftir **beinni spurningu** kemur **spurningarmerki**.
+1	Hvað er í matinn___	spurningarmerki	punktur,ekkert,semíkomma	spurningarmerki	Málsgreinin byrjar á spurnarorðinu *hvað* og spyr beint. Þá kemur **spurningarmerki**.
+2	Ert þú búinn að læra heima___	spurningarmerki	punktur,komma,ekkert	spurningarmerki	Sögnin *ert* stendur fremst. Þannig byrjar spurning sem má svara með já eða nei. Á eftir henni kemur **spurningarmerki**.
+1	Hvar er síminn minn___	spurningarmerki	punktur,tvípunktur,komma	spurningarmerki	Málsgreinin byrjar á spurnarorðinu *hvar* og spyr beint. Þá kemur **spurningarmerki**.
+3	„Hvar áttu heima___“ spurði nýi strákurinn.	spurningarmerki	komma,punktur,tvípunktur	spurningarmerki	Innan gæsalappanna er bein spurning. Á eftir henni kemur **spurningarmerki**, og þá kemur engin komma.
+3	Pabbi spurði: „Hver á þessa skó___“	spurningarmerki	punktur,komma,ekkert	spurningarmerki	Orð pabba eru höfð orðrétt eftir og þau eru spurning. Á eftir **beinni spurningu** kemur **spurningarmerki**, innan gæsalappanna.
+2	Kemur þú með í bíó í kvöld___	spurningarmerki	punktur,komma,semíkomma	spurningarmerki	Sögnin *kemur* stendur fremst og einhver er spurður beint. Þá kemur **spurningarmerki**.
+1	Áttu systkini___	spurningarmerki	punktur,ekkert,tvípunktur	spurningarmerki	Sögnin *áttu* stendur fremst. Þetta er spurning sem má svara með já eða nei. Á eftir henni kemur **spurningarmerki**.
+# ---- punktur, ekki spurningarmerki, á eftir óbeinni spurningu (25.2, 22.1)
+2	Hún spurði hvort ég kæmi___	punktur	spurningarmerki,komma,ekkert	óbein-spurning	Þetta er **óbein spurning**: sagt er frá því að hún spurði. Enginn er spurður beint og þá kemur **punktur**.
+3	Pabbi spurði hvar ég hefði verið___	punktur	spurningarmerki,komma,tvípunktur	óbein-spurning	Hér er sagt frá spurningu pabba, orðin hans eru ekki höfð orðrétt eftir. Á eftir **óbeinni spurningu** kemur **punktur**.
+3	Ég veit ekki hvenær leikurinn byrjar___	punktur	spurningarmerki,ekkert,semíkomma	óbein-spurning	Orðið *hvenær* er spurnarorð, en málsgreinin byrjar á *Ég veit ekki*. Þú segir frá og þá kemur **punktur**.
+3	Kennarinn spurði hver ætti þessa úlpu___	punktur	spurningarmerki,komma,ekkert	óbein-spurning	Bein spurning væri: *Hver á þessa úlpu?* Hér er aðeins sagt frá henni. Á eftir **óbeinni spurningu** kemur **punktur**.
+3	Óli vildi vita hvort við ættum hund___	punktur	spurningarmerki,tvípunktur,komma	óbein-spurning	Lestu upphátt: spyr einhver þig beint? Nei, hér er sagt frá því hvað Óli vildi vita. Þá kemur **punktur**.
+2	Segðu mér hvað þú heitir___	punktur	spurningarmerki,komma,tvípunktur	óbein-spurning	Málsgreinin byrjar á *Segðu mér*. Það er beiðni, ekki spurning, þó að *hvað* standi í henni. Þá kemur ekki spurningarmerki.
+3	Embla spurði hvað væri í matinn___	punktur	spurningarmerki,ekkert,komma	óbein-spurning	Bein spurning væri: *Hvað er í matinn?* Hér er sagt frá spurningunni og þá kemur **punktur**.
+3	Ég man ekki hvar ég lagði símann___	punktur	spurningarmerki,semíkomma,ekkert	óbein-spurning	Málsgreinin byrjar á *Ég man ekki*. Þú segir frá og spyrð engan. Þá kemur **punktur**.
+# ---- punktur á eftir raðtölustaf, ekki á eftir venjulegri tölu (22.2)
+1	Guðrún er í 8___ bekk.	punktur	komma,ekkert,tvípunktur	raðtala	Lestu upphátt: *í áttunda bekk*. Þetta er **raðtala** og á eftir raðtölustaf kemur **punktur**.
+1	Ég á afmæli 1___ maí.	punktur	ekkert,komma,semíkomma	raðtala	Lestu upphátt: *fyrsta maí*. Þetta er **raðtala** og á eftir raðtölustaf kemur **punktur**.
+3	Liðið okkar lenti í 3___ sæti á mótinu.	punktur	ekkert,komma,tvípunktur	raðtala	Lestu upphátt: *í þriðja sæti*. Þetta er **raðtala** og á eftir raðtölustaf kemur **punktur**.
+2	Við eigum heima á 2___ hæð.	punktur	komma,ekkert,semíkomma	raðtala	Lestu upphátt: *á annarri hæð*. Þetta er **raðtala** og á eftir raðtölustaf kemur **punktur**.
+1	Skólinn byrjar 22___ ágúst.	punktur	ekkert,tvípunktur,komma	raðtala	Lestu upphátt: *tuttugasta og annan ágúst*. Dagur í mánuði er **raðtala** og á eftir raðtölustaf kemur **punktur**.
+1	Lestu 4___ kafla fyrir morgundaginn.	punktur	komma,ekkert,tvípunktur	raðtala	Lestu upphátt: *fjórða kafla*. Þetta er **raðtala** og á eftir raðtölustaf kemur **punktur**.
+3	Það eru 25___ nemendur í bekknum.	ekkert	punktur,komma,tvípunktur	raðtala	Lestu upphátt: *tuttugu og fimm nemendur*. Þetta er venjuleg tala sem segir hve margir þeir eru. Punktur kemur aðeins á eftir **raðtölu**.
+3	Bjarki skoraði 3___ mörk í leiknum.	ekkert	punktur,komma,semíkomma	raðtala	Lestu upphátt: *þrjú mörk*. Talan segir hve mörg mörkin voru. Punktur kemur aðeins á eftir **raðtölu**, til dæmis *í 3. sæti*.
+# ---- punktar í skammstöfunum; enginn punktur í kg, km (22.6, 22.3)
+2	Leikurinn byrjar kl___ 8 í kvöld.	punktur	ekkert,komma,tvípunktur	skammstöfun	*Kl.* er skammstöfun fyrir *klukkan*. Á eftir orði sem er stytt kemur **punktur**.
+2	Miðinn kostar 500 kr___ fyrir börn.	punktur	ekkert,komma,semíkomma	skammstöfun	*Kr.* er skammstöfun fyrir *krónur*. Á eftir orði sem er stytt kemur **punktur**.
+2	Við eigum heima í húsi nr___ 12.	punktur	ekkert,komma,tvípunktur	skammstöfun	*Nr.* er skammstöfun fyrir *númer*. Á eftir orði sem er stytt kemur **punktur**.
+4	Pokinn er 2 kg___ og of þungur fyrir mig.	ekkert	punktur,komma,tvípunktur	skammstöfun	*Kg* er mælieining úr metrakerfinu, eins og *km*, *m* og *cm*. Slíkar skammstafanir eru skrifaðar **án punkts**.
+3	Við hjóluðum 12 km___ í gær.	ekkert	punktur,komma,semíkomma	skammstöfun	*Km* er mælieining úr metrakerfinu, eins og *kg*, *m* og *cm*. Slíkar skammstafanir eru skrifaðar **án punkts**.
+# ---- komma milli liða í upptalningu, engin komma þar sem og/eða tengir (21.2.2)
+2	Ég keypti epli___ banana og perur.	komma	ekkert,punktur,tvípunktur	upptalning	Þetta er **upptalning**. Milli liðanna kemur **komma**, nema á undan síðasta liðnum þar sem *og* tengir.
+3	Anna, Jón___ Sara og Óli eru saman í hóp.	komma	ekkert,tvípunktur,punktur	upptalning	Fjögur nöfn eru talin upp. Milli liða í **upptalningu** kemur **komma**, nema þar sem *og* tengir þá.
+2	Í töskunni eru bækur___ pennaveski og nesti.	komma	ekkert,punktur,tvípunktur	upptalning	Þetta er **upptalning**. Milli liðanna kemur **komma**, nema á undan síðasta liðnum þar sem *og* tengir.
+3	Við sáum hesta, kindur___ kýr og hunda í sveitinni.	komma	ekkert,tvípunktur,punktur	upptalning	Fjögur dýr eru talin upp. Milli liða í **upptalningu** kemur **komma**, nema þar sem *og* tengir þá.
+2	Embla æfir fótbolta___ sund og fimleika.	komma	ekkert,punktur,tvípunktur	upptalning	Þetta er **upptalning**. Milli liðanna kemur **komma**, nema á undan síðasta liðnum þar sem *og* tengir.
+3	Ég keypti mjólk, brauð___ og ost.	ekkert	komma,semíkomma,tvípunktur	upptalning	Í upptalningu er komma milli liða, **nema þar sem *og* eða *eða* tengir þá**. Tengiorðið kemur í stað kommunnar.
+3	Katrín, Bjarki___ og Elísa fóru í sund.	ekkert	komma,tvípunktur,semíkomma	upptalning	Í upptalningu er komma milli liða, **nema þar sem *og* eða *eða* tengir þá**. Tengiorðið kemur í stað kommunnar.
+3	Vilt þú vatn, mjólk___ eða safa?	ekkert	komma,semíkomma,tvípunktur	upptalning	Í upptalningu er komma milli liða, **nema þar sem *og* eða *eða* tengir þá**. Tengiorðið kemur í stað kommunnar.
+4	Hann er hár, sterkur___ og fljótur að hlaupa.	ekkert	komma,tvípunktur,semíkomma	upptalning	Í upptalningu er komma milli liða, **nema þar sem *og* eða *eða* tengir þá**. Tengiorðið kemur í stað kommunnar.
+# ---- komma milli setninga sem ekkert tengiorð tengir (21.1.1)
+3	Sumir fóru í sund___ aðrir fóru í bíó.	komma	ekkert,punktur,spurningarmerki	ótengdar-setningar	Hér eru tvær setningar og ekkert tengiorð á milli þeirra. Þá kemur **komma** á milli.
+3	Ég vaknaði snemma___ borðaði morgunmat og hjólaði í skólann.	komma	ekkert,punktur,upphrópunarmerki	ótengdar-setningar	Hér er sagt frá þrennu sem ég gerði. Milli setninga sem ekkert tengiorð tengir kemur **komma**; *og* tengir þá síðustu.
+2	Sara spilar á gítar___ bróðir hennar syngur.	komma	ekkert,punktur,spurningarmerki	ótengdar-setningar	Hér eru tvær setningar og ekkert tengiorð á milli þeirra. Þá kemur **komma** á milli.
+3	Aron stóð í markinu___ hinir strákarnir spiluðu í vörninni.	komma	ekkert,punktur,spurningarmerki	ótengdar-setningar	Hér eru tvær setningar og ekkert tengiorð á milli þeirra. Þá kemur **komma** á milli.
+4	Pabbi eldaði matinn___ mamma lagði á borð og ég vaskaði upp.	komma	ekkert,punktur,spurningarmerki	ótengdar-setningar	Hér eru þrjár setningar. Milli tveggja fyrstu er ekkert tengiorð og þá kemur **komma**; *og* tengir þá síðustu.
+3	Hún opnaði dyrnar___ kveikti ljósið og fór úr skónum.	komma	ekkert,punktur,upphrópunarmerki	ótengdar-setningar	Hér er sagt frá þrennu sem hún gerði. Milli setninga sem ekkert tengiorð tengir kemur **komma**; *og* tengir þá síðustu.
+2	Ég á kött___ systir mín á hund.	komma	ekkert,punktur,spurningarmerki	ótengdar-setningar	Hér eru tvær setningar og ekkert tengiorð á milli þeirra. Þá kemur **komma** á milli.
+5	Við hlupum út á stoppistöð___ náðum strætó og komum á réttum tíma í skólann.	komma	ekkert,punktur,upphrópunarmerki	ótengdar-setningar	Hér er sagt frá þrennu sem við gerðum. Milli setninga sem ekkert tengiorð tengir kemur **komma**; *og* tengir þá síðustu.
+# ---- engin komma á undan að og hvort sem tengja setningar (21.1.1)
+3	Ég veit___ að hún kemur á morgun.	ekkert	komma,tvípunktur,semíkomma	engin-komma-samtenging	Orðið *að* tengir setningarnar. Þegar tengiorð tengir setningar kemur **engin komma** á undan því.
+4	Mamma sagði___ að við færum í sumarbústað um helgina.	ekkert	komma,tvípunktur,upphrópunarmerki	engin-komma-samtenging	Orðið *að* tengir setningarnar. Þegar tengiorð tengir setningar kemur **engin komma** á undan því.
+3	Hún spurði___ hvort ég vildi koma með.	ekkert	komma,tvípunktur,spurningarmerki	engin-komma-samtenging	Orðið *hvort* tengir setningarnar og þetta er óbein spurning. Þá kemur **engin komma** og enginn tvípunktur.
+# ---- engin komma við sem-setningu sem má ekki missa sig (21.1.2)
+3	Stelpan___ sem situr við gluggann heitir Embla.	ekkert	komma,tvípunktur,semíkomma	engin-komma-sem	Taktu *sem*-setninguna burt: *Stelpan heitir Embla.* Hvaða stelpa? Setningin segir það og má ekki missa sig. Þá kemur **engin komma**.
+4	Bókin___ sem ég las í gær var spennandi.	ekkert	komma,semíkomma,tvípunktur	engin-komma-sem	Taktu *sem*-setninguna burt: *Bókin var spennandi.* Hvaða bók? Setningin segir það og má ekki missa sig. Þá kemur **engin komma**.
+3	Sá___ sem kemur fyrstur fær að velja.	ekkert	komma,tvípunktur,semíkomma	engin-komma-sem	Taktu *sem*-setninguna burt: *Sá fær að velja.* Hver? Setningin segir það og má ekki missa sig. Þá kemur **engin komma**.
+4	Þetta er besta bókin___ sem ég hef lesið.	ekkert	komma,tvípunktur,semíkomma	engin-komma-sem	*Sem*-setningin segir við hvaða bækur er miðað og má ekki missa sig. Á undan slíkri setningu kemur **engin komma**.
+3	Allir___ sem vilja mega koma með.	ekkert	komma,semíkomma,upphrópunarmerki	engin-komma-sem	Taktu *sem*-setninguna burt: *Allir mega koma með.* Hverjir? Setningin segir það og má ekki missa sig. Þá kemur **engin komma**.
+4	Myndin sem við sáum í gær___ var mjög fyndin.	ekkert	komma,semíkomma,tvípunktur	engin-komma-sem	*Sem*-setningin segir hvaða mynd þetta er og má ekki missa sig. Þá kemur **engin komma**, hvorki á undan henni né á eftir.
+4	Ég þekki engan___ sem á heima á Ísafirði.	ekkert	komma,tvípunktur,semíkomma	engin-komma-sem	*Sem*-setningin segir hvern ég þekki ekki og má ekki missa sig. Á undan slíkri setningu kemur **engin komma**.
+4	Kennarinn sem kennir okkur ensku___ er frá Akureyri.	ekkert	komma,semíkomma,tvípunktur	engin-komma-sem	*Sem*-setningin segir hvaða kennari þetta er og má ekki missa sig. Þá kemur **engin komma**, hvorki á undan henni né á eftir.
+# ---- komma afmarkar ávarp (21.2.4)
+1	Jón___ komdu hingað!	komma	ekkert,semíkomma,punktur	ávarp	Hér er einhver **ávarpaður**: talað er beint við Jón. Ávarp er afmarkað með **kommu**.
+1	Þú stóðst þig vel___ Sara.	komma	ekkert,tvípunktur,semíkomma	ávarp	Hér er einhver **ávarpaður**: talað er beint við Söru. Ávarp er afmarkað með **kommu**.
+2	Getur þú rétt mér saltið___ pabbi?	komma	ekkert,punktur,tvípunktur	ávarp	Hér er einhver **ávarpaður**: talað er beint við pabba. Ávarp er afmarkað með **kommu**.
+1	Mamma___ hvar eru skórnir mínir?	komma	ekkert,semíkomma,punktur	ávarp	Hér er einhver **ávarpaður**: talað er beint við mömmu. Ávarp er afmarkað með **kommu**.
+1	Krakkar___ nú förum við út.	komma	ekkert,semíkomma,punktur	ávarp	Hér er einhver **ávarpaður**: talað er beint við krakkana. Ávarp er afmarkað með **kommu**.
+2	Nú er komið að þér___ Katrín.	komma	ekkert,tvípunktur,semíkomma	ávarp	Hér er einhver **ávarpaður**: talað er beint við Katrínu. Ávarp er afmarkað með **kommu**.
+3	Þú mátt koma inn, Aron___ og fá þér sæti.	komma	ekkert,semíkomma,tvípunktur	ávarp	Talað er beint við Aron. **Ávarp** inni í málsgrein er afmarkað með **kommu** báðum megin.
+1	Elísa___ ertu búin með verkefnið?	komma	ekkert,semíkomma,punktur	ávarp	Hér er einhver **ávarpaður**: talað er beint við Elísu. Ávarp er afmarkað með **kommu**.
+# ---- komma á eftir já, nei, jæja og upphrópunum (21.2.4)
+2	Nei___ ég hef aldrei komið til Akureyrar.	komma	ekkert,tvípunktur,semíkomma	já-nei	Orðið *nei* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+1	Já___ ég kem með ykkur.	komma	ekkert,semíkomma,punktur	já-nei	Orðið *já* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+1	Jæja___ nú förum við heim.	komma	ekkert,tvípunktur,semíkomma	já-nei	Orðið *jæja* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+1	Æ___ ég gleymdi nestinu heima.	komma	ekkert,semíkomma,tvípunktur	já-nei	Orðið *æ* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+2	Jú___ ég er búin að læra.	komma	ekkert,tvípunktur,punktur	já-nei	Orðið *jú* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+2	Já___ auðvitað máttu fá lánaðan penna.	komma	ekkert,tvípunktur,semíkomma	já-nei	Orðið *já* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+2	Nei___ þetta er ekki taskan mín.	komma	ekkert,semíkomma,punktur	já-nei	Orðið *nei* stendur fremst sem svar eða upphrópun. Á eftir því kemur **komma**.
+# ---- kommur báðum megin við innskot; komma á undan viðauka (21.2.1, 21.1.2)
+3	Kennarinn okkar, hún Katrín___ er veik í dag.	komma	ekkert,semíkomma,tvípunktur	innskot	*Hún Katrín* er **innskot** sem skýrir nánar hver kennarinn er. Innskot er afmarkað með **kommu** báðum megin.
+3	Aron___ sem er með mér í bekk, vann hlaupið.	komma	ekkert,semíkomma,tvípunktur	innskot	Taktu innskotið burt: *Aron vann hlaupið.* Það gengur, svo að þetta eru aukaupplýsingar. Þær eru afmarkaðar með **kommu** báðum megin.
+3	Margir krakkar, til dæmis Sara og Óli___ æfa sund.	komma	ekkert,tvípunktur,semíkomma	innskot	*Til dæmis Sara og Óli* er **innskot**. Það byrjar á kommu og þá endar það líka á **kommu**.
+1	Réttu mér peysuna___ þessa bláu.	komma	ekkert,semíkomma,punktur	innskot	*Þessa bláu* er **viðauki** sem skýrir nánar hvaða peysu er átt við. Viðauki er afmarkaður með **kommu**.
+3	Bjarki, besti vinur minn___ á afmæli í dag.	komma	ekkert,semíkomma,tvípunktur	innskot	*Besti vinur minn* er **innskot** sem segir meira um Bjarka. Innskot er afmarkað með **kommu** báðum megin.
+4	Amma mín, sem býr á Akureyri___ kemur í heimsókn um helgina.	komma	ekkert,tvípunktur,semíkomma	innskot	Taktu innskotið burt: *Amma mín kemur í heimsókn um helgina.* Það gengur. Innskotið byrjar á kommu og endar líka á **kommu**.
+1	Þær eru farnar heim___ stelpurnar.	komma	ekkert,semíkomma,punktur	innskot	*Stelpurnar* er **viðauki** sem skýrir hverjar *þær* eru. Viðauki er afmarkaður með **kommu**.
+4	Systir mín, hún Embla___ er tveimur árum eldri en ég.	komma	ekkert,semíkomma,tvípunktur	innskot	*Hún Embla* er **innskot** sem skýrir nánar hver systirin er. Innskot er afmarkað með **kommu** báðum megin.
+# ---- tvípunktur á undan upptalningu sem er boðuð (29.3)
+3	Ég á þrjú gæludýr___ hund, kött og hamstur.	tvípunktur	semíkomma,ekkert,punktur	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*þrjú gæludýr*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+4	Í salatinu eru þrjár tegundir af grænmeti___ tómatar, gúrka og paprika.	tvípunktur	semíkomma,ekkert,punktur	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*þrjár tegundir af grænmeti*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+4	Við lærum þrjú tungumál í skólanum___ íslensku, ensku og dönsku.	tvípunktur	semíkomma,ekkert,punktur	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*þrjú tungumál*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+3	Í bakpokanum eru þrír hlutir___ svefnpoki, nesti og húfa.	tvípunktur	semíkomma,ekkert,punktur	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*þrír hlutir*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+3	Fjórir krakkar komust áfram___ Anna, Bjarki, Elísa og Daníel.	tvípunktur	semíkomma,ekkert,spurningarmerki	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*fjórir krakkar*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+4	Ég hef komið til þriggja landa___ Danmerkur, Noregs og Spánar.	tvípunktur	semíkomma,ekkert,spurningarmerki	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*þriggja landa*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+2	Tveir hlutir gleymdust heima___ síminn og lyklarnir.	tvípunktur	semíkomma,ekkert,punktur	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*tveir hlutir*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+3	Í liðinu eru þessir leikmenn___ Aron, Óli og Jón.	tvípunktur	semíkomma,ekkert,spurningarmerki	upptalning-tvípunktur	Fyrst er sagt hvað á að telja upp (*þessir leikmenn*) og svo kemur upptalningin. Á undan slíkri **upptalningu** kemur **tvípunktur**.
+# ---- tvípunktur á undan beinni ræðu (29.1)
+3	Hún sagði___ „Ég kem á morgun.“	tvípunktur	komma,ekkert,semíkomma	bein-ræða-tvípunktur	Fyrst er sagt hver talar og svo koma orðin orðrétt innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+3	Kennarinn spurði___ „Hver vill lesa upphátt?“	tvípunktur	komma,ekkert,semíkomma	bein-ræða-tvípunktur	Á eftir *Kennarinn spurði* kemur spurningin orðrétt innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+2	Pabbi kallaði___ „Maturinn er tilbúinn!“	tvípunktur	komma,ekkert,semíkomma	bein-ræða-tvípunktur	Á eftir *Pabbi kallaði* koma orðin hans orðrétt innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+3	Óli hvíslaði___ „Ég er með hugmynd.“	tvípunktur	komma,ekkert,semíkomma	bein-ræða-tvípunktur	Á eftir *Óli hvíslaði* koma orðin hans orðrétt innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+2	Amma segir alltaf___ „Farðu varlega.“	tvípunktur	komma,ekkert,semíkomma	bein-ræða-tvípunktur	Orð ömmu eru höfð orðrétt eftir innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+3	Þá sagði Sara___ „Nú veit ég svarið.“	tvípunktur	komma,ekkert,punktur	bein-ræða-tvípunktur	Á eftir *Þá sagði Sara* koma orðin hennar orðrétt innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+5	Jón leit á klukkuna og sagði___ „Við erum orðin of sein.“	tvípunktur	komma,ekkert,punktur	bein-ræða-tvípunktur	Fyrst er sagt hvað Jón gerði og svo koma orðin hans orðrétt innan gæsalappa. Á undan **beinni ræðu** kemur **tvípunktur**.
+# ---- gæsalappir utan um beina ræðu (28.1)
+2	Anna sagði: ___Ég er þreytt.“	gæsalappir	ekkert,komma,punktur	gæsalappir	Hér byrja orðin sem eru höfð orðrétt eftir. **Bein ræða** stendur innan **gæsalappa** og þær opnast niðri: „
+2	Jón spurði: „Hvar er boltinn?___	gæsalappir	ekkert,punktur,komma	gæsalappir	Hér lýkur orðunum sem eru höfð orðrétt eftir. **Gæsalappir** sem opnast þurfa líka að lokast, uppi: “
+3	___Ég kem á eftir,“ sagði Sara.	gæsalappir	ekkert,tvípunktur,komma	gæsalappir	Hér byrja orðin sem eru höfð orðrétt eftir. **Bein ræða** stendur innan **gæsalappa** og þær opnast niðri: „
+2	„Þetta er skemmtilegt,___ sagði Óli.	gæsalappir	ekkert,punktur,tvípunktur	gæsalappir	Hér lýkur orðunum sem eru höfð orðrétt eftir. **Gæsalappir** sem opnast þurfa líka að lokast, uppi: “
+3	Mamma kallaði: ___Komið þið að borða!“	gæsalappir	ekkert,komma,punktur	gæsalappir	Hér byrja orðin sem eru höfð orðrétt eftir. **Bein ræða** stendur innan **gæsalappa** og þær opnast niðri: „
+2	Kennarinn sagði: „Opnið bækurnar.___	gæsalappir	ekkert,komma,spurningarmerki	gæsalappir	Hér lýkur orðunum sem eru höfð orðrétt eftir. **Gæsalappir** sem opnast þurfa líka að lokast, uppi: “
+3	___Hver á þessa húfu?“ spurði Embla.	gæsalappir	ekkert,tvípunktur,komma	gæsalappir	Hér byrja orðin sem eru höfð orðrétt eftir. **Bein ræða** stendur innan **gæsalappa** og þær opnast niðri: „
+3	„Ég skal hjálpa þér,___ sagði Daníel.	gæsalappir	ekkert,tvípunktur,punktur	gæsalappir	Hér lýkur orðunum sem eru höfð orðrétt eftir. **Gæsalappir** sem opnast þurfa líka að lokast, uppi: “
+# ---- komma á eftir beinni ræðu, á undan seinni gæsalöppunum; engin komma á eftir ? og ! (21.2.5, 32.1)
+3	„Ég kem á morgun___“ sagði hún.	komma	punktur,ekkert,tvípunktur	bein-ræða-komma	Bein ræða kemur fyrst og svo er sagt hver talaði. Þá endar hún á **kommu**, og komman stendur á undan seinni gæsalöppunum.
+3	„Þetta er bókin mín___“ sagði Elísa.	komma	punktur,ekkert,tvípunktur	bein-ræða-komma	Bein ræða kemur fyrst og svo er sagt hver talaði. Þá endar hún á **kommu**, og komman stendur á undan seinni gæsalöppunum.
+3	„Við skulum fara út___“ sagði pabbi.	komma	punktur,ekkert,semíkomma	bein-ræða-komma	Bein ræða kemur fyrst og svo er sagt hver talaði. Þá endar hún á **kommu**, og komman stendur á undan seinni gæsalöppunum.
+4	„Ég er svangur___“ sagði Bjarki og opnaði ísskápinn.	komma	punktur,ekkert,spurningarmerki	bein-ræða-komma	Bein ræða kemur fyrst og svo er sagt hver talaði. Þá endar hún á **kommu**, og komman stendur á undan seinni gæsalöppunum.
+3	„Ég veit það ekki___“ svaraði Sara.	komma	punktur,ekkert,tvípunktur	bein-ræða-komma	Bein ræða kemur fyrst og svo er sagt hver talaði. Þá endar hún á **kommu**, og komman stendur á undan seinni gæsalöppunum.
+5	„Ég held,“ sagði Anna___ „að við séum villt.“	komma	ekkert,punktur,tvípunktur	bein-ræða-komma	*Sagði Anna* er skotið inn í miðja beina ræðu. Þá er það afmarkað með **kommu** báðum megin, og hér heldur sama málsgreinin áfram.
+3	„Hvar er boltinn?“___ spurði Óli.	ekkert	komma,punktur,tvípunktur	bein-ræða-komma	Beina ræðan endar á spurningarmerki. Þá er kommunni **sleppt**: aðeins eitt merki stendur þar.
+3	„Passaðu þig!“___ kallaði mamma.	ekkert	komma,punktur,semíkomma	bein-ræða-komma	Beina ræðan endar á upphrópunarmerki. Þá er kommunni **sleppt**: aðeins eitt merki stendur þar.

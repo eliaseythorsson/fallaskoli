@@ -37,6 +37,21 @@ table names a word BÍN does not have.
     *og, en, eða* the only aðaltengingar named.
 14. **Beint/óbeint andlag** defined by meaning (the thing given vs. the receiver).
 
+15. **The ten pages added with the last ten nodes** (*Samsettar tíðir*,
+    *Atviksorð: flokkar og stigbreyting*, *Orðtök, málshættir og föst
+    orðasambönd*, *Orðhlutar og samsett orð*, *Hljóðbreytingar og skyldleiki
+    orða*, *Málsnið: talmál og ritmál*, *n eða nn*, *y, ý og ey*, *Stór og
+    lítill stafur*, *Greinarmerki*) were each drafted with its items and read
+    by a second AI reviewer, not yet by a teacher. Least sure: six names for
+    the compound tenses where Málvísir counts two tenses; *sagnbót* as a term;
+    *tengihljóðssamsetning* (Málvísir's word) for what other books call
+    bandstafs- or tengistafssamsetning; *rót* used only where root and stem
+    coincide; the present tense of strong verbs (*fara – fer*) called
+    i-hljóðvarp beside hljóðskipti for the same verbs; the comma after *já*,
+    *nei* and *jæja* taught as obligatory; and that the spelling pages follow
+    the ritreglur as a fetch tool reported them, paragraph by paragraph, not
+    as read by eye. `content/REVIEW-NOTES.md` has the items to read first.
+
 ## Glossary entries (core/glossary.js) the author thinks are off
 
 Not changed; the pages do not contradict them.

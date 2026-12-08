@@ -134,6 +134,26 @@ export function itemsForBand(view, skill, items, key, min = 4) {
   return nearBand(unseen.length ? unseen : pool, (x) => x.lvl, bandFor(view, skill), min);
 }
 
+/**
+ * One hand-written item to ask now (#247): the very item a review asks for
+ * (`force.item`); else an item of the cell a review or a duel asks for — or
+ * nothing, if the list has none of that cell; else one of `itemsForBand`.
+ * The step every builder on a hand-written list of its own takes first.
+ *
+ * @template {{lvl: number}} T
+ * @param {View} view @param {string} skill @param {T[]} items
+ * @param {(x: T) => string} keyOf  what `FX.exSeen` and `task.item` carry
+ * @param {(x: T) => string} cellOf @param {Rng} rng @param {number} [min]
+ * @returns {?T}
+ */
+export function pickItem(view, skill, items, keyOf, cellOf, rng, min = 4) {
+  const want = forcedItem(view);
+  if (want) return items.find((x) => keyOf(x) === want) || null;
+  const mine = forcedCell(view) ? items.filter((x) => cellOf(x) === forcedCell(view)) : items;
+  if (!mine.length) return null;
+  return pick(itemsForBand(view, skill, mine, keyOf, min), rng);
+}
+
 /* ---------- a review (tasks/review.js) -----------------------------
  *
  * A review asks for one cell, one word, or both (tasks/view.js). The word is
@@ -464,3 +484,5 @@ export const halfOf = (t) => Object.fromEntries(HALF.filter((k) => t[k] !== unde
 /** `first` and `second` are two choice tasks made by the type's single-question
     code; the pair is `first` with `second` attached, and a lead line. */
 export const pairOf = (first, second) => ({ ...first, second: halfOf(second), lead: PAIR_LEAD });
+/** The lead of a pair whose two sentences are not about one word (spelling). */
+export const PAIR_LEAD_TWO = "Tvær setningar. Báðar þurfa að vera réttar.";

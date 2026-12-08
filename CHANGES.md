@@ -51,6 +51,54 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   stöðvar það ef forritið opnast ekki, spurning kemur ekki, flipi opnast ekki eða villa birtist.
 - `docs/PRIVACY.md` §0: enginn annar umsjónarmaður, af ráðnum hug.
 
+### Tíu hnútar færnikortsins fá spurningar og lesefni; Stafsetning er nýr flokkur (#247)
+- **Hvað er nýtt.** Tíu hnútar á færnikortinu höfðu enga spurningagerð og voru læstir. Nú hefur hver
+  þeirra spurningar, lesefnissíðu, sýnidæmi og villumynstur:
+  - *Samsettar tíðir* (Sagnorð, 9. bekkur): „Í hvaða tíð er sögnin?“ (`so_tid`) og „Samsett tíð“
+    (`so_samsett`). Tíðin er lesin úr greiningu Greynis á setningu úr bankanum, ekki skrifuð í höndunum.
+  - *Flokkar atviksorða og stigbreyting þeirra* (Óbeygjanleg orð, 9. bekkur): `ob_ao_flokkur`,
+    `ob_ao_stadur` (inn, inni eða innan) og `ob_ao_stig` (myndirnar eru úr BÍN).
+  - *Orðtök, málshættir og föst orðasambönd* (Orðaforði, 8. bekkur): `or_ordtak`, `or_malshattur`,
+    `or_samband`. Hvert orðtak er í Íslenskri nútímamálsorðabók og merkingin borin saman við hana.
+  - *Orðhlutar og samsett orð* (Orðaforði, 10. bekkur): `or_samsetning`, `or_lidir`, `or_ordhluti`.
+    Skipting samsetts orðs er úr ÍNO og gerð samsetningarinnar er borin saman við myndir fyrri liðar í BÍN.
+  - *Hljóðbreytingar og skyldleiki orða* (Orðaforði, 10. bekkur): `or_hljodbreyting`, `or_skylt`.
+  - *Málsnið: talmál og ritmál* (Málbeiting, 9. bekkur): `mb_snid_ord`, `mb_snid_finna`, `mb_snid`.
+  - *n eða nn*, *y, ý og ey*, *Stór og lítill stafur* og *Greinarmerki*: `st_nn_greinir`, `st_nn`,
+    `st_y`, `st_stafur_ord`, `st_stafur`, `st_merki`, `st_setning`.
+- **Stafsetning er nýr, sextándi flokkur** (`stafsetning`), í 8. bekkjar stillingunni og því kveikt á
+  honum hjá nýjum nemendum. Þetta er ákvörðun 3 í `docs/CURRICULUM.md`, tekin þegar eigandinn bað um
+  efnið. Nemandi sem á vistaðar stillingar fær flokkinn eins og aðra nýja flokka; hægt er að slökkva á
+  honum í *Stillingar og námsefni*. Stöðuprófið spyr nú einnar spurningar í viðbót (14 í 8. bekk; í 10.
+  bekk eru þær áfram 15 og seinni lýsingarorðaspurningin fellur þá út).
+- **Efnið.** 22 nýjar skrár í `content/` (um 2.300 atriði), 158 nýjar setningar í setningabankanum í
+  samsettum tíðum og 10 nýjar lesefnissíður (37 alls). Reglurnar sem atriðin eru skrifuð eftir standa
+  efst í hverri skrá. Stafsetningaratriðin nefna hvert sína grein í ritreglum Íslenskrar málnefndar
+  (`content/stafsetning/*-reglur.tsv`), og aðeins það sem ritreglurnar segja skylt er æft.
+- **Hvernig það varð til.** Gervigreind (Claude) skrifaði efnið, einn höfundur fyrir hvert efni, og
+  prófaði hvert orð í BÍN, hverja setningu í Greyni, merkingar í ÍNO og reglurnar í ritreglunum. Annar,
+  óháður yfirlesari (einnig gervigreind) las síðan hvert atriði og felldi út það sem hann gat ekki ábyrgst,
+  um eitt atriði af hverjum fimmtán. **Enginn móðurmálshafi hefur enn lesið efnið.** Það sem ætti að
+  lesa fyrst er í `content/REVIEW-NOTES.md`, og yfirlitssíðan (`node tools/review.mjs`) merkir þau atriði.
+- **Smíðin.** `pipeline/exercises_more.py` heldur nýju listunum við BÍN, Greyni og ÍNO og stöðvar
+  smíðina á atriði sem stenst ekki (til dæmis: eignarfallssamsetning þar sem fyrri liðurinn er ekki
+  eignarfall í BÍN; y-atriði þar sem skylda orðið hefur ekki sérhljóðið sem reglan nefnir; þrjár
+  útgáfur setningar sem eru ekki sömu orðin). `pipeline/ino_phrases.py` les orðtök og orðaskiptingu úr ÍNO.
+  Báðar eru í inntaki manifestsins. `data/sentences.json`, `data/data_bundle.js` og `data/exercises.js`
+  breytast af þessum sökum og manifestið var samþykkt eftir lestur: engin eldri setning greinist öðruvísi.
+- **Annað sem breyttist með þessu.**
+  - Villumynstrin *n eða nn* og *y, ý og ey* voru „laus“ (lesin úr öllum skrifuðum myndum). Þau eru það
+    áfram, en eiga nú hvort sinn hnút á færnikortinu og hnappur hnútsins æfir þau.
+  - Þjónninn geymdi mest 60 villumynstur á nemanda en mynstrin voru orðin 64 (nú 76): mörkin eru 120.
+  - Spurning án setningar þekkist nú á atriðinu sem hún spyr um (`questionSig`), ekki aðeins á titlinum.
+    Áður töldust tveir ólíkir málshættir „sama spurningin“ og hefðu ekki mátt koma hvor á eftir öðrum.
+  - Vistuð framvinda (`tests/fixtures/saved-progress.expected.json`) fær flokkinn `stafsetning` í
+    `skills` og `enabled`; annað er óbreytt. Festu gildin í `tests/core/wordknowledge-readers.test.js`
+    eru endurnýjuð, því setningabankinn stækkaði og sömu fræ draga aðrar spurningar.
+- Próf: `tests/tasks/ten-nodes.test.js` (hver gerð á sínum hnút; tíðin borin saman við greininguna;
+  greinirinn og *minn*-reglan; pörin í stafsetningu; röngu kostirnir í hverri gerð).
+
+
 ### Skjölin segja ástæðuna, ekki söguna (#233)
 - `docs/*.md` og `CLAUDE.md` vísa ekki lengur í „critique item N“, „item N“ eða ákvarðanir „with the
   owner“, heldur segja hvað hluturinn er eða hvers vegna. `docs/CURRICULUM.md` heldur númerunum 27 og 28:

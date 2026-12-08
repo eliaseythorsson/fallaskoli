@@ -290,6 +290,460 @@ Eru setningarnar eðlilegar og skýringarnar réttar og auðskildar? Er rétt a�
 kalla *alltaf* og *hingað* atviksorð og *sitt* eignarfornafn á því stigi
 sem nemendur eru?
 
+<!-- #247:start -->
+## Nýtt efni í tíu hnútum færnikortsins (#247): hvernig það varð til
+Skrá: `content/stafsetning/greinarmerki-reglur.tsv`
+Úr: #247
+
+Efnið í þessum hnútum (setningar, orðalistar, Lesefnissíður og sýnidæmi) sömdu gervigreindarhöfundar. Hvert atriði var borið
+saman við BÍN, Greyni, ÍNO og ritreglur Íslenskrar málnefndar. Síðan las annar, óháður gervigreindaryfirlesari allt efnið og
+eyddi því sem vafi lék á. Enginn móðurmálshafi hefur lesið það enn. Ritreglurnar og Málvísir voru lesin með tóli sem sækir
+vefsíður og endursegir þær: greinanúmerin eru staðfest en orðalagið ekki, svo að bera þarf reglnaskrárnar saman við
+frumtextann áður en vitnað er í hann. Athugasemdirnar hér á eftir segja hvað ætti að lesa fyrst í hverjum hnút; brýnasti
+vafinn stendur fremst.
+
+## Samsettar tíðir: þáskildagatíð (*myndi hafa* + sagnbót)
+Leita: `Ég myndi hafa gert það líka.` `Ég myndi hafa sagt þér frá því.` `Þú myndir hafa hlegið að þessu.` `Flestir myndu hafa hætt við í þessu veðri.` `Annars myndi hún hafa sagt eitthvað.` `Án þín myndum við hafa tapað leiknum.` `Þeir myndu hafa komið fyrr ef þeir ættu bíl.` `Hún myndi hafa hringt ef eitthvað væri að.` `Hann myndi hafa sent skilaboð ef hann væri veikur.` `Við myndum hafa séð ljósin ef einhver væri heima.`
+Úr: #247 (höfundur og yfirlesari)
+
+Þetta er sá flokkur sem bæði höfundur og yfirlesari voru síst vissir um. Formið er rétt samkvæmt málfræðibókum, en í daglegu
+máli er sagt *hefði gert*, ekki *myndi hafa gert*. Hljóma setningarnar eins og íslenska eða eins og þýðing á „would have“?
+Veikastar eru þær fjórar þar sem ef-setningin lýsir ástandi sem enn varir, og af þeim *ef þeir ættu bíl*. Ef eyrað segir nei á
+allur flokkurinn (tíu línur) að fara út og þá á ekki að spyrja um þáskildagatíð.
+
+## Samsettar tíðir: þáframtíð sem ágiskun, og *hafa* þar sem talmálið hefur *vera*
+Leita: `Hann mun hafa farið heim.` `Húsið mun hafa staðið hér lengi.` `Einhver mun hafa tekið bókina í misgripum.` `Leikurinn hafði byrjað þegar við mættum.` `Þið höfðuð farið heim þegar ég kom.` `Hann hafði sofnað þegar myndin byrjaði.` `Ég mun hafa sofnað þegar þú kemur heim.` `Snjórinn mun hafa bráðnað fyrir helgi.`
+Úr: #247 (höfundur og yfirlesari)
+
+Í þremur fyrstu setningunum merkir *mun hafa* „hefur líklega“, ekki framtíð, og Lesefnissíðan nefnir ekki þá merkingu.
+Annaðhvort þarf setningu um hana á síðuna eða þessar þrjár fara út. Í hinum fimm stendur *hafa* + sagnbót með sögn um
+hreyfingu eða breytingu, þar sem flestir segja *var byrjaður*, *voruð farin*, *var sofnaður*. Þær eru rétt mál í frásögn;
+mestur vafi er um þá fyrstu (*Leikurinn hafði byrjað*).
+
+## Samsettar tíðir: *mun* í hversdagslegum setningum, *mundi* og fleira
+Leita: `Leikurinn mun byrja klukkan átta.` `Ég mun hjálpa þér með verkefnið.` `Hann mun ekki koma í kvöld.` `Þið munuð fá einkunnirnar á föstudaginn.` `Ég mun ekki segja neinum frá þessu.` `Þú munt þakka mér seinna.` `Hann mundi hjálpa þér ef hann væri hér.` `Ég mundi aldrei segja frá þessu.` `Krakkarnir myndu leika úti ef það væri ekki svona kalt.` `Ég hafði gleymt sundfötunum.`
+Úr: #247 (höfundur og yfirlesari)
+
+Sex fyrstu setningarnar eru réttar, en í tali er höfð nútíð eða *ætla að*, og síðan segir það sjálf. Hljóma þær of formlega
+eða eins og þýðing á „will“? Tvær setningar hafa *mundi* í stað *myndi*; báðar myndir eru réttar, en ef aðeins *myndi* á að
+sjást má eyða þeim og setningunni um *mundi* á síðunni. Smærra: á að standa *leika sér úti*? Og stendur þáliðin tíð nógu vel
+ein þegar hinn atburðurinn er aðeins undirskilinn, eins og í *Ég hafði gleymt sundfötunum*?
+
+## Samsettar tíðir: Lesefnissíðan
+Leita: `Í mörgum málfræðibókum eru taldar sex samsettar tíðir.` `Það er gott að **hafa** hund` `Hafa og munu.`
+Úr: #247 (höfundur og yfirlesari)
+
+Nöfnin sex (núliðin tíð, þáliðin tíð, framtíð, þáframtíð, skildagatíð, þáskildagatíð) eru úr eldri málfræðibókum og af
+Vísindavefnum. Málvísir telur aðeins tvær tíðir og notar hvorki þessi nöfn né orðið *sagnbót*. Kennari ætti að bera síðuna
+saman við bókina sem bekkurinn notar: ef hún nefnir ekki skildagatíð og þáskildagatíð á ekki að spyrja um þær. Svarið „Hafa og
+munu.“ sleppir *vera (verða)*, sem Málvísir telur líka til hjálparsagna. Gengur dæmið *að hafa hund*, þar sem venjulega er
+sagt *eiga hund*?
+
+## Atviksorð, staður: fleiri en eitt svar gæti gengið
+Leita: `Lyftan fór ___ á fimmtu hæð.` `Kötturinn klifraði ___ í tréð.` `Hlauptu ___ til mín!` `Komdu ___, það er kalt úti.` `Ég hef aldrei komið til Grímseyjar en mig langar ___.` `Afi á bóndabæ og ___ eru margir hestar.` `___ eru skórnir mínir?` `Hundurinn vill komast ___.`
+Úr: #247 (höfundur og yfirlesari)
+
+ÍNO gefur atviksorðinu *ofan* merkinguna „um hreyfingu niður“. Þar sem svarið er *upp* er kosturinn *ofan* því aðeins rangur
+ef setningin sjálf segir að farið sé upp; tvö slík atriði standa eftir (lyftan og kötturinn), og ákveða þarf hvort þrenndin
+*upp – uppi – ofan* á að vera með yfirleitt. Aðeins eitt atriði er eftir með svarið *hingað*, og einmitt þar heyrist *hér* í
+tali; af sömu ástæðu þarf að hlusta á setningarnar með *komdu* og *komið*. Í þremur síðustu er til veikur annar lestur
+(*þaðan* = ættaðir þaðan, *hvaðan* eru skórnir, *komast utan* = til útlanda); línu á að eyða ef hann þykir tækur.
+
+## Atviksorð, staður: *innan*, *utan*, *ofan* og *neðan* með *úr* og *frá*
+Leita: `Það heyrðist hávaði ___ úr kjallaranum.` `Þau komu gangandi ___ úr fjörunni.` `Einhver kallaði til okkar ___ frá.` `Loftsteinninn kom ___ úr geimnum.` `Hurðin var læst ___ frá.` `Ekki er hægt að opna gluggann ___ frá.` `Hávaðinn kom ___ frá, ekki úr húsinu.`
+Úr: #247 (höfundur og yfirlesari)
+
+Þessi orð standa ekki ein um hreyfingu frá stað heldur með *úr* eða *frá*. ÍNO hefur *innan úr*, *innan frá*, *utan úr*, *utan
+frá* og *neðan frá*, en *neðan úr* (tvær fyrstu setningarnar) fannst hvorki þar né í annarri heimild. Eru setningarnar sjö
+eðlilegar, og gengur *inn*, *út* eða *niður* örugglega ekki í neinni þeirra (*út úr geimnum*, *niður frá*)? Í *læst innan frá*
+og *opna utan frá* er engin hreyfing þótt orðið svari spurningunni *hvaðan*.
+
+## Atviksorð, stigbreyting: aðeins mynd BÍN er talin rétt
+Leita: `Aron mætti ___ af öllum á æfinguna.` `Af öllum á heimilinu vaknar pabbi ___.` `Ég lærði ljóðið fljótt en Anna lærði það enn ___.` `Snjórinn bráðnar ___ í sól en í skugga.` `Mér gekk illa í gær en enn ___ í dag.` `Gamla hjólið bremsar ___ en það nýja.` `Hundurinn hleypur hratt en kötturinn hleypur enn ___.` `Tíminn líður ___ í fríinu en í skólanum.` `Hún vildi ___ vera heima en fara út.` `Við viljum ___ ganga en taka strætó.` `Elísu langar allra ___ að eignast hund.` `Af öllu vil ég ___ fara í sund.` `Bókin er uppi í hillu en orðabókin er enn ___.` `Stjarnan er allra ___ á jólatrénu.` `Skálinn er niðri í dalnum en vatnið er enn ___.` `Þyngstu bækurnar eru allra ___ í hillunni.` `Við sátum inni í salnum en þau sátu enn ___.` `Herbergið mitt er allra ___ á ganginum.`
+Úr: #247 (höfundur og yfirlesari)
+
+Eðlilega setningin með *mætti … af öllum* hefur lýsingarorðið *fyrstur*, ekki atviksorðið *fyrst*. Miðstig af *fljótt* er
+*fljótar*, en margir segðu *fyrr* eða *hraðar*; *ver* í stað *verr* er algengur ritháttur og verður merktur rangur, og af
+*hratt* gefur BÍN bæði *hraðar* og *hraðara*. Á að taka báðar myndir gildar eða eyða línunum? Nemandinn sér „(gjarna ·
+miðstig)“ og á að skrifa *heldur*; margir hugsa fyrst um *frekar*, og unglingar þekkja varla aðra uppflettimynd en *gjarnan*.
+Eins sér hann „(uppi · miðstig)“ og á að skrifa *ofar* (*niðri – neðar*, *inni – innar*), sem hvorki Málvísir né Neistar sýna.
+Ef það er of langt gengið fyrir 9. bekk má taka línurnar sex um *uppi*, *niðri* og *inni* út og setninguna um þær af
+Lesefnissíðunni.
+
+## Atviksorð, flokkar: áhersluatviksorð, spurnaratviksorð og bókleg orð
+Leita: `áhersluatviksorð` `spurnaratviksorð` `varfærnislega` `fyrirhafnarlaust` `hástöfum` `heimleiðis` `afsíðis` `jafnóðum` `iðulega`
+Úr: #247 (höfundur og yfirlesari)
+
+Áhersluatviksorðin tuttugu eru þau sem ÍNO skýrir með „til áherslu: mjög“. Sum þeirra (*rosalega*, *gríðarlega*) standa líka
+með sögn (*það rigndi gríðarlega*) og svara þá *hvernig?*; á að stytta listann í *afar, býsna, harla, einkar, sérlega,
+einstaklega*? *Hvar*, *hvernig* og *hvenær* eru kölluð spurnaratviksorð líka í óbeinni spurningu (*Ég veit ekki hvar taskan
+er*), eins og í ÍNO; ef kennslubókin kallar orðið tengingu þar á aðeins að spyrja um beinar spurningar. Um hundrað orð í
+töflunni eru ekki í setningabankanum og sum eru bókleg, til dæmis síðustu sjö í leitinni; eiga þau erindi við 9. bekk? *Heima*
+og *út* voru tekin úr töflunni vegna *eiga heima*, *renna út* og *gefa út*. Er það rétt ákvörðun?
+
+## Orðtök: merking orðuð einfaldar en í ÍNO, og nýtt dæmi yfirlesarans
+Leita: `Fréttin um lokun íþróttahússins kom eins og _þruma_ úr heiðskíru lofti.` `byrja að tala þegar allir þegja` `vita ekkert um það sem talað er um` `kunna mjög vel við sig` `forðast að tala beint um e-ð` `fá góð svör hjá e-m sem veit mikið` `tala á léttan og fyndinn hátt` `láta plata sig í kaupum`
+Úr: #247 (höfundur og yfirlesari)
+
+ÍNO segir að *þruma úr heiðskíru lofti* komi „mikið og óþægilega á óvart“. Dæmið var um nýtt íþróttahús (góðar fréttir) og
+yfirlesarinn breytti því í *lokun íþróttahússins*; lesa þarf nýju setninguna og meta hvort merkingin „koma mjög á óvart“ dugir
+án „óþægilega“. Hinar sjö merkingarnar eru einfaldaðar og segja ekki alveg það sama og ÍNO, til dæmis: *brjóta ísinn* „taka
+fyrsta skrefið í samskiptum“; *koma af fjöllum* „heyra eitthvað óvænt, í fyrsta sinn“; *vera eins og fiskur í vatni* „búa við
+ákjósanlegar aðstæður“. Segir einfaldaða orðalagið of mikið eða of lítið? Mest þarf að gæta að þessum þremur.
+
+## Orðtök: myndir í skýringum sem engin heimild staðfestir
+Leita: `Sá sem hefur verið lengi á fjöllum hefur ekki heyrt neinar fréttir.` `Það sem fer út um allar þúfur lendir ekki þar sem það átti að lenda` `Sá sem gengur í garð er kominn heim að húsinu.` `*Lest* er hér röð, til dæmis af hestum` `Sá sem ríður fyrstur út í ána sýnir hinum leiðina.` `Sá sem ætlar að vinna dregur ermarnar upp svo að hendurnar séu lausar.` `Köttur sem á heima í húsinu er alltaf á ferli þar.` `Sá sem fer til dyra í þeim fötum sem hann er í` `Hugsaðu þér veiðimann sem rennir færi í sjóinn` `Hugsaðu þér mann sem fer yfir ofan við vaðið` `Hugsaðu þér hús sem losnar frá göflunum` `*Barmur* er brjóstið.` `*Pistill* er stuttur texti eða ræða`
+Úr: #247 (höfundur og yfirlesari)
+
+Merking stakra orða er úr ÍNO, en uppruni orðtakanna fannst ekki í neinni heimild (Mergur málsins var ekki tiltækur).
+Skýringarnar lýsa því mynd án þess að segja upprunasögu. Sumar byrja á „Hugsaðu þér …“, en fyrstu átta eru orðaðar sem
+staðreynd og lesast eins og uppruni. Sá sem á Merg málsins ætti að bera þær saman við hann og leiðrétta mynd sem er röng. Tvær
+orðskýringar víkja frá ÍNO: *barmur* er þar „brjóst konu“ eða „boðungur á flík“, og *pistill* „grein, þáttur“ eða pistillinn í
+messu, ekki „ræða“.
+
+## Orðtök: röng orð í eyðuna sem gefa bókstaflega setningu, og dæmi sem sýna ekki merkinguna
+Leita: `götuna, stofuna, klukkuna` `þykkan, hvítan, kaldan` `sófanum, koddanum, bátnum` `blaði, fjalli, þaki` `net, segl, stígvél` `blómapottinn, kjallarann, skurðinn` `matseðilinn` `Ég hjóla í skólann og slæ tvær _flugur_ í einu höggi.` `Óli kemur alltaf til _dyranna_ eins og hann er klæddur.` `Hættu að fara í kringum þetta eins og _köttur_ í kringum heitan graut.`
+Úr: #247 (höfundur og yfirlesari)
+
+Rangt orð í eyðuna má hvorki gefa annað orðtak né venjulega setningu sem passar. Ekkert þessara gefur orðtak sem er í ÍNO, en
+nemandi gæti hikað við *sér ekki götuna fyrir …*, *hætti mér út á þykkan ís*, *sofnaði á sófanum*, *stóð á þaki*, *leggja net
+í bát*, *datt í skurðinn* og *las liðinu matseðilinn*. Í setningunum um *tvær flugur* og *til dyranna* sýna aðstæðurnar ekki
+hvað orðtakið merkir. Þyngdin ræðst af lengd dæmisins, svo að alþekkt orðtak í langri setningu (*köttur í kringum heitan
+graut*) fær 5. Á lengdin að ráða svo miklu?
+
+## Málshættir: merking og skýringar sem höfundur orðaði án heimildar
+Leita: `merking: höfundur` `Sá sem leggur eitthvað á sig fær eitthvað fyrir það.` `*Garður* er hér girðing eða veggur` `Jafnvel sterkasti viður getur brotnað` `*Holt* er hæð í landslaginu, hér staður þar sem maður heldur að enginn sé.` `*Ber að baki* þýðir hér óvarinn að aftan.` `Á tímum Rómverja lágu vegir úr öllum áttum til Rómar.` `*Eyrir* var hundraðasti hluti úr krónu.`
+Úr: #247 (höfundur og yfirlesari)
+
+Í tuttugu málsháttum er orðalagið staðfest (ms.is, ÍNO) en merkinguna orðaði höfundur sjálfur; í dálkinum „heimild“ stendur
+„merking: höfundur“. Sama á við um *Þeir fiska sem róa* í sýnidæminu. Yfirlesarinn telur merkingarnar óumdeildar, en hvorugur
+gat borið þær saman við prentað málsháttasafn (til dæmis Sölva Sveinssonar). Það ætti að gera; minnst er vissan um *Sígandi
+lukka er best*, *Hugurinn ber mann hálfa leið* og *Græddur er geymdur eyrir*. Það sem skýringarnar segja um myndina á bak við
+málsháttinn er líka lýsing höfundar (*garður* sem girðing, *krosstré* sem sérlega traustur viður, *holt* sem staður þar sem
+enginn virðist vera). Leiðrétta þarf það sem er rangt.
+
+## Málshættir: orðalag sem er til í fleiri en einni gerð
+Leita: `Að hika er sama` `Kemst þó` `Bylur hæst` `Margur er knár` `Sjaldséðir eru` `Sjaldan veldur einn` `Sjaldan fellur eplið` `Sinn er siður` `Ekki er sopið kálið þó í ausuna`
+Úr: #247 (höfundur og yfirlesari)
+
+Spurningin „Hvernig endar málshátturinn?“ þarf einn endi. Mestu skiptir *Að hika er sama og tapa*: gerðin *… og að tapa* er
+jafn algeng og breytir endinum. *Kemst þótt hægt fari* og *Hæst bylur í tómri tunnu* heyrast ekki síður en gerðirnar hér, en
+endirinn er sá sami. *Margur er knár þótt hann sé smár* er líka til með *þó*, og ÍNO hefur *sjaldséðir hvítir hrafnar* án
+*eru*. Hin gerðin er nefnd í athugasemd fyrir ofan hverja línu í skránni. Eigandinn velur þá gerð sem hann þekkir best eða
+eyðir línunni.
+
+## Málshættir: rangir kostir sem eru of nálægt, einfölduð merking og málshættir sem eru ekki speki
+Leita: `heyrn betri` `sem hæst hlær` `aflið hefur minna` `gott batnað` `í fullri tunnu` `bókum fróður` `sig mestan` `ólíkan heim` `til einskis` `Sum börn eru betri en önnur.` `Börn hafa gott af því að kynnast bæði góðu og erfiðu.` `Sagt í gamni við gest sem kemur sjaldan í heimsókn.` `Það er oft erfiðast að fá sitt eigið fólk til að hlusta á sig og meta sig.` `Það sem er gott og satt má endurtaka oft.` `Hægt er að ná sama marki eftir mörgum ólíkum leiðum.` `Sá sem er of montinn og þykist meiri en aðrir á á hættu að fara illa.`
+Úr: #247 (höfundur og yfirlesari)
+
+Rangur endir má vera skynsamleg setning en ekki málsháttur. *Sjón er heyrn betri* segir nærri því það sama og málshátturinn
+sjálfur, og hinir átta endarnir hljóma mest eins og málsháttur; þekkir eigandinn *Sá hlær best sem hæst hlær* eða *Margur
+verður af bókum fróður* sem orðatiltæki? *Á misjöfnu þrífast börnin best* er oft sagt í hálfkæringi, og ranga merkingin *Sum
+börn eru betri en önnur* er óvingjarnleg. *Sjaldséðir eru hvítir hrafnar* er kveðja en ekki speki; á hún heima í „Hvað merkir
+málshátturinn?“ Í næstu þremur línum er merkingin þrengd eða aðeins studd þýðingu (*Enginn er spámaður í sínu föðurlandi*,
+*Aldrei er góð vísa of oft kveðin*, *Allir vegir liggja til Rómar*). Í síðustu setningunni stendur *á á* í röð, sem er erfitt
+fyrir slakan lesara.
+
+## Föst orðasambönd: rangt orð sem gæti gengið
+Leita: `Hún ___ við loforðið og kom með kökuna.` `Við þurfum að ___ ákvörðun fyrir föstudag.` `Ég þarf að tala ___ kennarann eftir tímann.` `Nýja hjólið hans Arons ___ mikla athygli.` `Ég fer af og ___ í sund með afa.` `Katrín hefur mikinn áhuga ___ tónlist.` `Mamma hefur áhyggjur ___ ömmu.`
+Úr: #247 (höfundur og yfirlesari)
+
+Röngu kostirnir eiga að vera röng íslenska í setningunni. Yfirlesarinn eyddi sex atriðum þar sem ranga orðið er algengt í tali
+(*setja áherslu á*, *breytir engu máli*). Þessi standa eftir og þarf að hlusta á: *hélt við loforðið* (ef það þykir hugsanlegt
+á línan að fara), *hafa ákvörðun fyrir föstudag* (setningin er líka dæmi á Lesefnissíðunni; betra væri annað rangt sagnorð),
+*tala með kennarann*, *tók mikla athygli*, *af og frá* (raunverulegt orðasamband sem á ekki við hér), *áhuga um* og *áhyggjur
+um*. Dómurinn um hvað heyrist í tali hvílir á máltilfinningu yfirlesarans og þögn ÍNO, ekki á talningu í textasafni.
+
+## Föst orðasambönd: gildrur, hvað telst fast orðasamband, og Lesefnissíðan
+Leita: `Enginn tók ___ á viðvöruninni.` `Ég gerði mér ekki ___ fyrir því hvað klukkan var orðin margt.` `Ég kom strax ___ á villuna í dæminu.` `Daníel leggur ___ á tónlist.` `Við biðum ___ strætó í tuttugu mínútur.` `Ég hlakka ___ jólanna.` `Því ___ kemst ég ekki í afmælið þitt.` `Allt í ___ slokknuðu öll ljósin.` `Orðtak er oftast hluti af setningu og segir enga speki` `hnappurinn er við hverja spurningu.`
+Úr: #247 (höfundur og yfirlesari)
+
+Í fjórum fyrstu atriðunum er rangi kosturinn orð úr skyldu orðasambandi (*taka mið af*, *gera sér hugmynd um*, *vekja athygli
+á*, *leggja tíma í*). Er sú gildra sanngjörn í 8. bekk? Næstu fjögur eru dæmi um atriði þar sem sögn eða lýsingarorð tekur
+fasta forsetningu (*bíða eftir*, *stoltur af*) eða sambandið tengir og tímasetur (*því miður*, *allt í einu*); slík atriði eru
+um þrjátíu. Kennari þarf að segja hvort þau teljast föst orðasambönd í skilningi námskrárinnar; ef ekki má taka hópana tvo út,
+þeir standa aftast í skránni. Síðan segir að orðtak sé „oftast hluti af setningu“, því að sum eru heilar setningar. Hvorki
+höfundur né yfirlesari vissi hvað 📖 hnappurinn opnar; setninguna um hann þarf að laga eftir því.
+
+## Orðhlutar og samsett orð: veik karlkynsorð í fyrri lið voru tekin út, og Lesefnissíðan
+Leita: `*skóli* + *taska* verður *skólataska*` `Seinni liðurinn ræður.` `**Ósamsett orð** hefur eina rót og ekkert skeyti`
+Úr: #247 (höfundur og yfirlesari)
+
+*Skólataska*, *skólastjóri* og *símanúmer* voru skráð sem eignarfallssamsetning en þeim var eytt í yfirlestri: bók sem telur
+stofninn vera *skóla* kallar þau stofnsamsetningu, og eignarfall eintölu og fleirtölu er eins. Guðrún Kvaran (Vísindavefurinn)
+fer þó með veik karlkynsorð sem eignarfall (*bónda-býli*). Það er því verjandi að setja þau inn aftur, en aðeins í
+spurningunni um gerð samsetningar, aldrei um tölu fyrri liðar. Eigandinn þarf að ákveða þetta; síðan notar *skólataska* enn
+sem dæmi og segir berum orðum að seinni liðurinn ráði orðflokki, kyni og beygingu, sem Málvísir gerir ekki. Hún kallar líka
+orð með eina rót og ekkert skeyti *ósamsett*, en í skólum merkir það oftast aðeins „ekki samsett“, svo að *kennari* er líka
+ósamsett. Myndi kennari segja *frumorð* eða *stofnorð*?
+
+## Orðhlutar: viðskeyti nefnt með beygingarendingunni
+Leita: `-legur` `-ugur` `-óttur` `-samur` `-ingur` `-lingur` `vinskapur` `skyldleiki` `frægð`
+Úr: #247 (höfundur og yfirlesari)
+
+Málvísir skrifar *-leg(ur)*, *-ug(ur)*, *-ar(i)*: viðskeytið er *-leg-* og *-ur* er beygingarending. Hér er viðskeytið skrifað
+eins og það stendur aftast í uppflettimyndinni (*-legur*, *-ari*), eins og ÍNO skiptir orðunum. Nemandi sem lærir af Málvísi
+er þá spurður um orðhluta sem inniheldur endingu; „viðskeyti“ er eini rétti kosturinn af fjórum, en kennari þarf að segja
+hvort það dugir. *-skapur* og *-leiki* eru á listum eldri kennslubóka en ekki í Málvísi; ef aðeins listi hans á að gilda fara
+*vinskapur* og *skyldleiki* út. *Frægð* er nú eina orðið með *-ð*, því að *tryggð*, sem er dæmi Málvísis, var eytt vegna þess
+að myndin er líka lýsingarháttur.
+
+## Orðhlutar: forskeytin *ör-*, *for-*, *tor-*, *van-* og *mis-*, og skýringarnar
+Leita: `örstuttur` `örlítill` `örsmár` `Forskeyti og viðskeyti geta ekki staðið ein.` `*óveður* er mjög vont veður` `*sígild* saga heldur alltaf gildi sínu` `*formaður* er fremstur í félagi og stjórnar því` `sá sem er *síungur* er alltaf ungur í anda` `Berðu saman: *kona* – *konur*.` `Berðu saman: *stelpa* – *stelpur*.`
+Úr: #247 (höfundur og yfirlesari)
+
+Síðan segir að forskeyti geti ekki staðið ein, en *ör* og *for* eru líka sjálfstæð orð. Málvísir nefnir *ör-* sjálfur, en ekki
+*for-*, *tor-*, *van-* og *mis-*; ÍNO merkir þau öll sem forskeyti. Er *ör-* í *örstuttur* forskeyti eða það sem Málvísir
+kallar áhersluforlið? Lesa þarf merkingarskýringarnar einu sinni, til dæmis þessar fjórar; í *óveður* er *ó-* ekki neitun.
+*Konur* og *stelpur* eru einu veiku nafnorðin þar sem spurt er um beygingarendingu; skiptingin *kon-ur* fylgir Málvísi.
+
+## Samsett orð: uppflettimynd liðanna og einstök orð
+Leita: `háskóli` `hálftími` `hálfbróðir` `ráðunautur` `fjárhús` `kvennalið` `næturvakt` `heimilisfang` `sundföt` `stuttbuxur` `páskaegg` `helgarfrí` `leikfimishús` `eldiviður` `veðurspá` `sykurmoli` `morgunmatur` `mánaðamót` `keppnisskap` `athyglisbrestur` `augnablik`
+Úr: #247 (höfundur og yfirlesari)
+
+Þar sem nemandinn skrifar liðina í uppflettimynd þarf hann að skrifa *hár* (há-skóli), *hálfur*, *nautur* (orð sem enginn
+nemandi þekkir), *fé*, *kona*, *nótt* og *fang*, og í *sundföt*, *stuttbuxur* og *páskaegg* er liðurinn fleirtöluorð þótt
+síðan segi að hann standi í nefnifalli eintölu. Á aðeins að spyrja um gerð samsetningar í þessum orðum? BÍN gefur tvö
+eignarföll af *helgi* (*helgarfrí*). *Leikfimishús* hefur þrjá liði og *eldi* í *eldiviður* er líka þágufall; bæði eru
+kennslubókardæmi. Í *veðurspá*, *sykurmoli* og *morgunmatur* lítur stofninn út eins og eignarfallsending; er þyngdin of lág?
+Margir skrifa *mánaðarmót*. Eru *keppnisskap* og *athyglisbrestur* skýr dæmi um tengihljóð, og á að spyrja um tölu fyrri liðar
+í *augnablik*?
+
+## Hljóðbreytingar: nútíð sterkra sagna og *e* – *i* sem i-hljóðvarp
+Leita: `í nútíðinni` `Nútíð sterkra sagna er i-hljóðvarp en ekki hljóðskipti` `*e* í *regn* verður *i* í *rigna*` `*e* í *segl* verður *i* í *sigla*` `*e* í *verð* verður *i* í *virði*` `*e* í *veður* verður *i* í *viðra*`
+Úr: #247 (höfundur og yfirlesari)
+
+*Fara – fer*, *bjóða – býður* og hinar nútíðarmyndirnar eru merktar i-hljóðvarp, eins og ritreglurnar gera (*frýs – frjósa*).
+Sömu sagnir koma líka fyrir sem hljóðskipti (*bjóða – boð*, *bjóða – bauð*), og nemandi sem hefur lært að sterkar sagnir hafi
+hljóðskipti velur þau. Ekki tókst að staðfesta að kennslubækurnar kenni þetta svona. Er þetta of fínn munur fyrir 10. bekk? Ef
+svo er má taka allar línur með „í nútíðinni“ út og viðvörunina af síðunni. Línan „e – i“ er í töflu Málvísis um i-hljóðvarp
+(*verð – virði*), en sumar kennslubækur sleppa henni; ef skólinn kennir hana ekki má taka línurnar fjórar og línuna á síðunni
+út.
+
+## Hljóðbreytingar: hljóðskipti og klofning — *syngja – söngur* var eytt, og aðeins þrjú klofningspör
+Leita: `Sérhljóðið er *i* í *binda* en *a* í *band*` `Farðu þá með kennimyndirnar.` `Það er **klofning**`
+Úr: #247 (höfundur og yfirlesari)
+
+*Syngja – söngur* var eytt þótt verklýsingin nefndi parið sem fyrirmynd: *ö* í *söngur* er hljóðvarp af *a*, svo að kennari
+getur varið svarið u-hljóðvarp. Ef eigandinn vill kenna parið sem hljóðskipti, eins og margar kennslubækur gera, má setja
+línuna inn aftur. Auk línanna í skránni eru hljóðskiptapör búin til úr nafnhætti og þátíð sterkra sagna; þá verða til pör eins
+og *gráta – grét*, *halda – hélt* og *auka – jók*, sem eru í engri af sjö hljóðskiptaröðum Málvísis. Á að sleppa þeim sögnum?
+Klofning á aðeins þrjú pör (*fell – fjall*, *berg – bjarg*, *gefa – gjöf*), svo að nemandinn kann svörin fljótt utan að. Pör
+eins og *fjörður – firði* eru ekki með, því að þar hefur annað orðið klofningu og hitt *i* og tvö svör væru verjandi, þótt
+Málvísir kenni þau undir klofningu. Á að bæta þeim við?
+
+## Hljóðbreytingar: sér nemandinn skyldleikann? Bókleg orð, *kerling* og orðalag
+Leita: `*au* í *raun* verður *ey* í *reyna*` `*ú* í *rúm* verður *ý* í *rýma*` `*u* í *munnur* verður *y* í *mynni*` `*jó* í *stjórn* verður *ý* í *stýra*` `Sérhljóðið er *e* í *gefa* en *á* í *gáfa*` `Sérhljóðið er *e* í *nema* en *á* í *nám*` `*a* í *spakur* verður *e* í *speki*` `*u* í *dulur* verður *y* í *dylja*` `*o* í *torf* verður *y* í *tyrfa*` `*au* í *auga* verður *ey* í *eygja*` `Sérhljóðið er *i* í *spinna* en *u* í *spuni*` `*jó* í *þjófur* verður *ý* í *þýfi*` `*a* í *karl* verður *e* í *kerling*` `Þau líkjast hvort öðru og merking þeirra tengist` `*a* í *barn* verður *ö* í fleirtölunni *börn*`
+Úr: #247 (höfundur og yfirlesari)
+
+Pörin eru örugglega skyld, en í sex fyrstu er óvíst að nemandi í 10. bekk sjái tengslin á merkingunni (*raun* og *reyna*,
+*rúm* og *rýma*, *munnur* og *mynni*). Næstu sex eru bókleg orð á þyngd 4–5; eiga þau að vera með? ÍNO merkir eina merkingu
+orðsins *kerling* „niðrandi“. Flestar orðsifjarnar hvíla á listum ritreglnanna og handbókaþekkingu; aðeins sex þeirra var
+flett upp í Íslenskri orðsifjabók. Á síðunni stendur um skyld orð „Þau líkjast hvort öðru“; á að vera *hvert öðru*? Og í
+rúmlega tuttugu skýringum (*barn – börn*) segir „Áður var *u* í endingunni en nú er það horfið“: er það meiri saga en
+nemandinn þarf?
+
+## Málsnið: orð sem ÍNO merkir óformleg en margir nota í öllu máli
+Leita: `_Hjúkkan_ mældi hitann í mér.` `Frænka hans er _hjúkka_ á sjúkrahúsinu.` `Við tókum _taxa_ heim af flugvellinum.` `Við tókum _taxa_ á flugvöllinn.` `Hestar eru helsta _hobbíið_ hennar.` `Það er alveg _normal_ að gera mistök.` `Það er _normal_ að vera þreyttur eftir langan dag.` `Það var algjört _kaos_ í búningsklefanum.` `Það var _kaos_ á ganginum þegar bjallan hringdi.` `Fréttin var mikið _sjokk_ fyrir alla.` `Við tökum stutt _test_ í ensku á morgun.` `_Beljurnar_ voru úti á túni.` `Barnið meiddi sig á _puttanum_.` `_klink_` `_gigg_` `_orginal_`
+Úr: #247 (höfundur og yfirlesari)
+
+Höfundur lét merkinguna „óformlegt“ í ÍNO ráða því hvað telst talmál. Yfirlesarinn eyddi 22 línum með orðum sem eru hlutlaus í
+rituðu máli nú á dögum (*pípari*, *túristi*, *lógó*, *týpískur*) eða unglingar nota varla. Þessi standa eftir. Hann taldi
+*hjúkka*, *taxi*, *hobbí* og *normal* greinilega óformleg og var í minni vafa um hin. Hvar mörkin liggja er mat kennara, ekki
+staðreynd úr orðabók: ef eigandinn tæki orðið gilt í ritgerð á línan að fara út, því að nemandinn er látinn „leiðrétta“ það.
+
+## Málsnið: þekkja unglingar orðin? Eldri talmálsorð, *beila* og *tjilla*
+Leita: `Kennarinn _parkeraði_ bílnum við íþróttahúsið.` `Við _slaufuðum_ æfingunni vegna veðurs.` `Hún sagðist ætla að _slaufa_ fundinum.` `Þú getur alltaf _stólað_ á mig.` `Kennarinn var _nett_ hissa á svarinu.` `Fyrri hálfleikurinn var _lala_.` `_Busarnir_ fengu kynningu á skólanum.` `_djobb_` `Sara _beilaði á_ æfingunni í gær.` `Hann _beilaði_ á síðustu stundu.` `Við ætlum að _tjilla_ heima í kvöld.` `Sorrí, ég beila á æfingunni á morgun.` `Svo var hérna tjillað við fossinn með nesti og svona.`
+Úr: #247 (höfundur og yfirlesari)
+
+*Parkera*, *slaufa*, *stóla á*, *nett* (= nokkuð), *lala*, *busi* og *djobb* eru merkt óformleg í ÍNO, en sum eru frekar mál
+fullorðinna en unglinga. Nemandi sem þekkir ekki orðið getur aðeins giskað á merkinguna. Nota nemendur þessi orð? *Beila* og
+*tjilla* eru ekki uppflettiorð í ÍNO (BÍN hefur bæði). Athuga þarf ritháttinn og hvort sagt er *beila á æfingunni* eða *beila
+á æfingu*.
+
+## Málsnið: *hérna*, *sko* og *bara* sem talmálseinkenni
+Leita: `Ég ætlaði _hérna_ að spyrja um heimavinnuna.` `Ég _hérna_ gleymdi _sko_ bókinni heima.` `Þetta er _sko_ ekki mér að kenna.` `Má ég ekki bara sleppa skólanum á föstudaginn?` `Getið þið ekki bara græjað hjólabrettagarð handa okkur?` `Þú bara skellir eggjum og sykri saman og hrærir eitthvað.`
+Úr: #247 (höfundur og yfirlesari)
+
+Nemandinn á að merkja *hérna* sem hikorð, en orðið er líka venjulegt atviksorð; eru setningarnar tvær nógu skýrar? Í *Þetta er
+sko ekki mér að kenna* er *sko* kallað hikorð þótt það herði þar á orðunum (ÍNO: „innskotsorð í talmáli“). *Bara* er hvergi
+merkt lengur, en í þremur síðustu setningunum segir skýringin að *má ég ekki bara*, *getið þið ekki bara* og *þú bara skellir*
+sé talmál. Er það nógu skýrt?
+
+## Málsnið: setningarnar í „Hvaða setning hæfir?“
+Leita: `Mér væri þökk á því að snæða með þér kvöldverð.` `Virðulega frú, gætuð þér vísað mér veginn að sundlauginni?` `Virðulegi faðir, ég bið yður að sækja mig að æfingu lokinni.` `Hér með tilkynnist framboð mitt til setu í téðu ráði.` `Hvað hefst þú að um þessar mundir?` `Heyrnartólin frá ykkur krössuðu strax, ógeðslega lélegt!` `Ég er svaka klár og fíla að vinna með liði.` `Hæ, ég þarf að láta tékka á tönnunum, eigið þið tíma?` `Kemst ekki á morgun, bömmer!` `Kúl skór, hvar fékkstu þá?` `Mig langar sjúklega í pítsu, kemurðu með?` `Getur þú sótt mig eftir æfingu?` `Fattaðir þú síðasta dæmið?`
+Úr: #247 (höfundur og yfirlesari)
+
+Of hátíðlegu setningarnar samdi höfundur og þær þurfa að vera rétt mál á sínu sniði, ekki bara skrítnar. *Þökk á því* fannst
+ekki í orðabók (yfirlesarinn þekkir *þökk í því*), og sú setning talar um kvöldverð þar sem aðstæðurnar eru pítsa. Of
+óformlegu setningarnar eiga að vera eðlilegt unglingamál: *krassa* er sagt um tölvur, og *svaka klár og fíla að vinna með
+liði* gæti hljómað falskt. Tvær eru svo vægar að margir nemendur myndu senda þær í raun (*tékka á tönnunum*, *bömmer*). Réttu
+talmálssetningarnar þurfa að vera eins og unglingar segja; *Getur þú* og *Fattaðir þú* eru skrifuð sundur þótt *Geturðu* væri
+eðlilegra.
+
+## Málsnið: formlega orðið, orðalag skýringanna og Lesefnissíðan
+Leita: `Bjarki á mjög _kúl_ hjól.` `Embla keypti _töff_ jakka.` `Aron á _kúl_ hjólabretti.` `Mig langar _sjúklega_ í ís.` `_Gaurinn_ í búðinni var mjög hjálpsamur.` `Það tekur _sirkabát_ tíu mínútur að ganga í skólann.` `Tölvan _krassaði_ í miðju verkefni.` `Elísa var _sjokkeruð_ þegar hún heyrði fréttirnar.` `Sögnin *tékka* er sletta úr ensku` `Íslenska orðið er` `Á íslensku er sagt *í lagi*` `Hvernig þekki ég talmál?`
+Úr: #247 (höfundur og yfirlesari)
+
+Fyrir *kúl* og *töff* er rétta svarið *flott*. ÍNO merkir *flottur* ekki sem óformlegt, en sumum kennurum þykir það svo; er
+það nógu hlutlaust? Í næstu línum er formlega orðið ekki nákvæmt samheiti: *mjög* fyrir *sjúklega* (*mikið* gæti verið
+eðlilegra), *Maðurinn* fyrir *Gaurinn* (gaur getur líka verið strákur), *um* fyrir *sirkabát*, *bilaði* fyrir *krassaði*,
+*slegin* fyrir *sjokkeruð*. Skýringarnar kalla um tuttugu orð „slettu úr ensku“; *tékka*, *testa* og *test* gætu verið komin
+úr dönsku. Í fjórum skýringum stendur „Íslenska orðið er …“ eða „Á íslensku er sagt …“, sem gefur í skyn að talmálsorðið sé
+ekki íslenska; mildara væri „Í formlegum texta hæfir … betur“. Síðuna þarf að bera saman við Neista og Málvísi; yfirlesarinn
+las kaflana ekki sjálfur.
+
+## n eða nn: *minn* og *min*, *mín* og *mínn*
+Leita: `Þetta er hundurinn ___.` `Ég fann lykilinn ___ undir rúminu.` `Þetta er kisan ___.` `Hvar er taskan ___?` `Ég fann húfuna ___ undir rúminu.` `Fötin ___ eru blaut.`
+Úr: #247 (höfundur og yfirlesari)
+
+Kostirnir mega aðeins muna *n* og *nn*, svo að þeir eru *minn · min* og *mín · mínn*. Ranga orðið er aldrei til og sérhljóðið
+heyrist, en raunveruleg villa nemenda er oftar *mín* fyrir *minn*. Skýringin styðst auk þess við greininn („eins og greinirinn
+í *hundurinn*“), sem snýr minn-reglunni við. Ekkert er rangt í atriðunum; spurningin er hvort þau gera gagn. Atriðin með
+*minni* og *minnar* eru þau sem nýtast.
+
+## n eða nn: *megin* kallað hvorugkynsorð, og atviksorð á *-an*
+Leita: `Skólinn er hinum ___ við götuna.` `Hvorugkynsnafnorð sem enda á *-an* eða *-in* hafa alltaf eitt *n*` `Hvorugkynsorðin *gaman* og *megin* líka.` `smáorð-an`
+Úr: #247 (höfundur og yfirlesari)
+
+Reglan og síðan fylgja flokkun ritreglnanna (gr. 12.6.1) og kalla *megin* hvorugkynsorð, en í *hinum megin* telja ÍNO og BÍN
+orðið atviksorð. Fullyrðingin var tekin úr skýringu atriðisins en stendur enn í reglunni og á síðunni. *Þaðan* og *áðan* voru
+tekin út, því að gr. 12.6.1 telur atviksorðin upp (*héðan, hvaðan, innan, utan, sunnan, norðan*) og þau eru ekki þar; ef
+eigandinn les greinina sem opinn flokk mega þau koma inn aftur. Atriðin með atviksorðum á *-an* (lykillinn `smáorð-an`) lenda
+á spjaldi með *en* og *enn*, sem æfa óskylda reglu. Ef það þykir ósamstætt má taka þau út.
+
+## n eða nn: mannanöfn, og setningar sem þarf að hlusta á
+Leita: `___ á nýtt hjól.` `Ég hitti ___ í skólanum.` `Við heimsóttum ___ um helgina.` `Í gær bakaði ___ köku handa okkur.` `___ á tvo hunda og einn kött.` `Hver ___ byrjar á hafragraut heima hjá mér.` `Í gær var ___ kaldur og bjartur.` `Yfir okkur var heiður ___.` `Nú er kominn ___.` `Vindurinn blæs að ___ í dag.` `Hurðin var læst að ___.` `Húsið er rautt að ___.` `Snjórinn er ___ úr garðinum.` `Fiskurinn í frystinum er ___.` `Sólin er ___ á bak við ský.` `Tjörnin er ___.`
+Úr: #247 (höfundur og yfirlesari)
+
+Skýringin við nöfn á *-an* segir að þau hafi alltaf eitt *n*. Nemandi sem fer eftir hljóðinu gæti beitt því á *Jóhann*; reglan
+nefnir muninn en Lesefnissíðan ekki. Atriðinu með *Kristinn* í nefnifalli var eytt, því að *Kristin* er samþykkt kvenmannsnafn
+(heimildin er nordicnames.de, ekki mannanafnaskrá sjálf); þolfallsatriðið stendur. *Óðinn* og *Huginn* eru notuð sem venjuleg
+strákanöfn. Setningarnar með *himinn* og *morgunn* í nefnifalli án greinis eru sumar dálítið tilbúnar (*Hver ___ byrjar …*, *Í
+gær var ___ kaldur …*). Eru samböndin *að sunnan*, *að innan* og *að utan* eðlileg hér? Í fjórum síðustu skýringunum er
+minn-prófið dálítið skondið (*snjórinn minn*, *sólin mín*).
+
+## y, ý og ey: skyld orð sem nemandinn finnur varla, og orð sem þarf að muna
+Leita: `Ég finn ekki ___ að hjólinu.` `Mundu að ___ vel eftir hlaupið.` `Ég hef ___ af prófinu á morgun.` `Jón ___ kassanum upp á borð.` `Haltu fast um ___ á hjólinu.` `Ég er alltaf ___ á mánudögum.` `Mjólk er góður ___ með kökunni.` `Kennarinn bað um að kórinn ___ lagið aftur.` `Hver vill ___ þessa setningu á ensku?` `Hver vill ___ dæmið fyrir bekknum?` `Í kvöldmatinn var soðin ___ með kartöflum.` `Hvenær ___ sumarfríið?` `Jólin eru á næsta ___.` `Hafðu gott ___ á milli orðanna.` `Mundu að ___ kjötið fyrir kvöldmat.` `Björninn sefur í ___ allan veturinn.`
+Úr: #247 (höfundur og yfirlesari)
+
+Skýringin vísar á skylt orð: *lykill – loka* (yfirlesarinn flutti atriðið úr „orð sem þarf að muna“), *teygja – taug*,
+*áhyggjur – hugur*, *lyfti – loft*, *stýri – stjórn*, *þreyttur – þraut*, *drykkur – drukkum*. Skyldleikinn er réttur, þótt
+orðsifjarnar utan ritreglnanna hafi ekki verið bornar saman við Íslenska orðsifjabók, en finnur 13 ára nemandi þessi orð? Ef
+ekki á að eyða atriðinu fremur en að segja að ekkert skylt orð sé til. Atriðið með *syngi* æfir ekki regluna sem það er skráð
+undir, því að *syngja* hefur *y* í öllum myndum. Listinn yfir orð sem þarf að muna (14 orð, til dæmis *fyrir, mynd, systir,
+byrja, heyra, gleyma*) er val höfundar; ritreglurnar gefa engan slíkan lista. *Þýða*, *skýra* og *ýsa* eru í raun samhljóma
+orð en skráð þar, og fjögur síðustu atriðin eru samhljóma orð skráð undir reglunni um *i*, svo að reglan sem nemandinn sér á
+eftir á ekki við.
+
+## y, ý og ey: setningar sem þarf að hlusta á, sjaldgæf orð og röng mynd á síðunni
+Leita: `Þú mátt ekki ___ neinu af matnum.` `Ég er ekki ___ spennt en þú.` `Í dýragarðinum sáum við tvo ___ með langa rana.` `Hér má ekki ___ matar eða drykkjar.` `Sara fann loksins húfuna ___.` `Frændi minn er ___ og á þrjá bíla.` `Hún ___ hestinn heim að bænum.` `Afi ___ á heitu kaffinu.` `Það ___ úr heitri súpunni.` `Í safninu er ný ___ um eldgos.` `Hvað myndir þú gera ef þú ___ eins og fugl?` `Á bænum er brún ___ með folald.` `Í lífinu skiptast á ___ og skúrir.` `Besta ___ liðsins skoraði átta mörk.` `ef ég findi` `*fylla* eða *filla*`
+Úr: #247 (höfundur og yfirlesari)
+
+Í samhljóma atriðunum á hitt orðið að vera útilokað (*leifa* og *leyfa*, *síður* og *sýður*, *fíla* og *fýla*, *neyta* og
+*neita*, *sína* og *sýna*); í *ríkur* á móti *rýkur* útilokar aðeins merkingin það. *Teymir*, *sýpur* og *rýkur* þarf að
+hlusta á; algengara er *á safninu* en *í safninu*, og í stað *ef þú flygir* væri eðlilegra *ef þú gætir flogið*. *Hryssa* og
+*skin og skúrir* eru ekki dagleg orð 13 ára nemanda, og *skytta* er hér handboltaorð en ÍNO skráir aðeins „sá sem skýtur af
+byssu“. Í einni spurningu síðunnar stendur ranga myndin *findi* við hlið þeirrar réttu, og sýnidæmið notar parið *fylla /
+filla*, sem höfundur sleppti úr atriðunum af því að *filla* er til sem nafnorð í BÍN.
+
+## Stór og lítill stafur: tvær reglur á veikum grunni — sérnafn í samsetningu og lýsingarorð af sérnöfnum
+Leita: `Ef fyrri hluti orðsins er sérnafn heldur hann oft stóra stafnum` `Samsett orð fær oft stóran staf ef fyrri hlutinn er sérnafn` `Nóbelsverðlaun` `Sturlungaöld` `Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni` `Lýsingarorð eru með litlum staf: *norrænn*`
+Úr: #247 (höfundur og yfirlesari)
+
+Gr. 1.2.4 segir að stór stafur sé „oft“ ritaður í samsettum orðum og nefnir *Jónsmessa*, *Þorláksmessa*, *Nóbelsverðlaun* og
+*Sturlungaöld*. *Íslandsmót*, *Íslandsmeistari*, *Evrópumót*, *Ólympíuleikar* og *Óskarsverðlaun* og fleiri orð eru ekki nefnd
+þar og þeim var eytt, þótt BÍN og ÍNO hafi þau með stórum staf. Ef Stafsetningarorðabókin, sem tókst ekki að opna, hefur þau
+aðeins með stórum staf má setja þau inn aftur. Annars æfa aðeins fjögur orð regluna (og reglan um stofnanir á fimm eftir); á
+hún þá að vera sérstök regla? Um lýsingarorð eins og *íslenskur* er engin grein í 1. kafla; þau eru með litlum staf samkvæmt
+meginreglunni (gr. 1.1 og 1.3.1). Stafsetningin er óumdeild, en samþykkir eigandinn að spurt sé á þeim grunni?
+
+## Stór og lítill stafur: orð sem BÍN á líka með hinum stafnum
+Leita: `*Akureyri* er nafn á einum tilteknum bæ` `*Esja* er nafn á einu tilteknu fjalli` `*Alþingi* er nafn á einni tiltekinni stofnun` `eru með litlum staf: *biskup*` `eru með litlum staf: *prestur*` `eru með litlum staf: *drottning*` `Nöfn dýra eru sérnöfn og byrja á stórum staf: *Sámur*` `eru með litlum staf: *forseti*`
+Úr: #247 (höfundur og yfirlesari)
+
+Í spurningunni „Hvaða orð er rétt skrifað?“ sést ranga myndin, til dæmis *akureyri* eða *Biskup*. Orðum sem eru til í báðum
+myndum var því sleppt (*Anna*/*anna*, *Frakki*/*frakki*). Þessi átta eru undantekning: BÍN á *akureyri* (samnafn), *esja*
+(steintegund), *alþingi* (þágufall af *alþing*), örnefnin *Biskup*, *Prestur* og *Drottning* og úrelta orðið *sámur*, og
+*Forseti* er goð í norrænni goðafræði. Höfundur og yfirlesari telja að enginn lesi þau svo. Ef eigandinn er ósammála á að eyða
+línunum.
+
+## Stór og lítill stafur: nöfn stofnana, félaga og húsa
+Leita: `Norðurlandaráð` `Hann vinnur hjá Landsbjörg og kennir skyndihjálp á veturna.` `Leifsstöð` `Landspítalanum` `Evrópusambandið` `Evrópusambandinu`
+Úr: #247 (höfundur og yfirlesari)
+
+Nöfn fyrirtækja voru tekin út (*Hagkaup*, *Íslandsbanki*, *Samskip*, *Smáralind*). Þessi standa eftir og eru raunveruleg:
+*Landsbjörg*, *Leifsstöð* (daglegt heiti flugstöðvarinnar), *Landspítalinn* og *Evrópusambandið*. Vill eigandinn hafa þau?
+*Norðurlandaráð* er ekki nefnt í reglunum, og gr. 1.3.6.4 leyfir lítinn staf í heitum ráða og nefnda þegar heitið er lýsandi
+(*kjararáð/Kjararáð*). Yfirlesarinn taldi nafnið ekki lýsandi; orðinu á að eyða ef vafi er á.
+
+## Stór og lítill stafur: Lesefnissíðan
+Leita: `Stór stafur er aðeins notaður á tveimur stöðum` `heiti þjóða og íbúa` `Flestir **Danir** tala *dönsku*.` `Um *páskana* fórum við til **Ísafjarðar**.` `Afi er **Norðlendingur** og vill bara *norðlenskt* lambakjöt.`
+Úr: #247 (höfundur og yfirlesari)
+
+Síðan segir að stór stafur sé aðeins notaður í upphafi málsgreinar og í sérnöfnum og telur heiti þjóða og íbúa með sérnöfnum.
+Ritreglurnar fjalla um þau í sérstakri grein (1.2.3), aðskilið frá sérnöfnum (1.2.2). Þetta er skynsamleg einföldun fyrir
+skóla, en eigandinn þarf að samþykkja hana. Þrjár dæmasetningar á síðunni eru líka atriði í æfingunni, svo að nemandinn hefur
+séð svarið. Annaðhvort þarf að breyta dæmunum á síðunni eða eyða atriðunum þremur.
+
+## Stór og lítill stafur: trúarbrögð og stefnur, áttir, dýranöfn og tegundarheiti
+Leita: `marxismi` `sósíalisti` `er kristinn en mamma hans er búddisti` `lærðum við um íslam og kristni` `messaði biskupinn í Hallgrímskirkju` `keyrðum við norður í Skagafjörð` `keyrðum við austur á Austurland` `Kötturinn Brandur svaf` `sem heitir Loki` `heitir Sámur og er` `berlínarbolla` `kínarúlla` `labradorhundur` `borðuðum við hamborgara`
+Úr: #247 (höfundur og yfirlesari)
+
+Orð um trú og stjórnmálastefnur eru nefnd hlutlaust og aðeins sem stafsetningardæmi (gr. 1.3.3.2). Er eigandinn sáttur við þau
+í efni fyrir 13 ára nemendur? Áttirnar *norður* og *austur* eru gildrur, en ritreglurnar nefna áttir ekki; þær eru með litlum
+staf samkvæmt meginreglunni. Setningin er sýnd með litlum stöfum, svo að nemandinn sér *brandur*, *loki* og *sámur*; sýnir
+samhengið nógu skýrt að þetta eru nöfn? Tegundarheitin eru í BÍN með litlum staf og flest dæmi í ritreglunum, en ÍNO hefur þau
+ekki sem flettur.
+
+## Greinarmerki: komma á eftir *já*, *nei*, *jú*, *jæja* og *æ*
+Leita: `Jæja___ nú förum við heim.` `Æ___ ég gleymdi nestinu heima.` `Jú___ ég er búin að læra.` `já-nei`
+Úr: #247 (höfundur og yfirlesari)
+
+Gr. 21.2.4 segir að komma sé höfð til að afmarka ávörp og upphrópanir og sýnir *Nei, það kemur ekki til greina.* Atriðin tíu
+(lykillinn `já-nei`) fengu því að standa. En *jæja* og *jú* eru ekki í dæmum reglnanna og BÍN telur *jæja* og *æ* líka
+atviksorð. Er það raunveruleg villa í augum eigandans að sleppa kommunni í þessum þremur setningum? Ef ekki á að eyða öllum
+hópnum og línu hans í reglnaskránni og á síðunni.
+
+## Greinarmerki: engin komma á undan *að* og *hvort*
+Leita: `Ég veit___ að hún kemur á morgun.` `Mamma sagði___ að við færum í sumarbústað um helgina.` `Hún spurði, hvort ég kæmi með.` `Ég veit ekki, hvar úlpan mín er.` `Ert þú búin, að borða?` `Algengasta villan er komma á undan *að* og *sem*.`
+Úr: #247 (höfundur og yfirlesari)
+
+Gr. 21.1.3 heimilar kommu milli setninga til að koma í veg fyrir misskilning eða sýna lestrarhlé. Þess vegna var öllum atriðum
+eytt þar sem komma á undan *en*, *þegar*, *ef* og *af því að* var talin villa. Atriðin um *að* og *hvort* standa, því að
+yfirlesarinn taldi hvoruga ástæðuna geta átt við þar. Ef kennarar í skólanum telja gömlu kommuna á undan *að* enn rétta eiga
+þessi atriði líka að fara, og setningin á síðunni um algengustu villuna. Orðalag gr. 21.1.3 barst aðeins sem endursögn.
+
+## Greinarmerki: bein ræða — klofin ræða og komma í stað tvípunkts
+Leita: `„Ég held,“ sagði Anna___ „að við séum villt.“` `„Ég held“, sagði Óli, „að við séum of sein.“` `Pabbi spurði, „Hvar eru lyklarnir?“` `Kennarinn sagði, „Nú byrjum við.“` `Þá kallaði Bjarki, „Bíðið eftir mér!“`
+Úr: #247 (höfundur og yfirlesari)
+
+Dæmi reglnanna (gr. 32.1) er *„Ég held,“ sagði hún, „að þetta geti gengið.“*, með kommuna innan gæsalappa, en sama grein hefur
+hana utan þeirra í *„Hani, krummi …“, sagði hann.* Í fyrsta atriðinu er tvípunktur boðinn sem rangur kostur þótt nemandinn
+hafi lært að tvípunktur komi á undan beinni ræðu, og í öðru er komman utan gæsalappa talin villa. Þetta er erfiðasta atriðið
+(þyngd 5); er það sanngjarnt í 8. bekk? Komma á undan beinni ræðu er talin villa (gr. 29.1), bæði í þremur síðustu setningunum
+og sem rangur kostur í öðrum atriðum, en í þýddum skáldsögum sést hún stundum.
+
+## Greinarmerki: skammstafanir
+Leita: `Leikurinn byrjar kl___ 8 í kvöld.` `Miðinn kostar 500 kr___ fyrir börn.` `Við eigum heima í húsi nr___ 12.` `2 kg___ og of þungur` `12 km___ í gær`
+Úr: #247 (höfundur og yfirlesari)
+
+„Ekkert“ er rangur kostur við *kl.*, *kr.* og *nr.*, og *td.*, *t.d* og *kl 7* eru rangar gerðir í setningaskránni. Gr. 22.6
+segir að punktar séu „að jafnaði“ notaðir í skammstöfunum; undantekningarnar sem hún nefnir (*kg*, *km*, *Rvík*) eiga ekki við
+þessi orð. Er „að jafnaði“ nógu sterkt til að kalla punktlausa skammstöfun villu?
+
+## Greinarmerki: viðurlag, upptalning, upphrópunarmerki og *þú* skrifað sér
+Leita: `Bjarki, besti vinur minn___ á afmæli í dag.` `Óli, besti vinur minn, flutti til Akureyrar.` `Kennarinn okkar, hún Katrín___ er veik í dag.` `Réttu mér peysuna___ þessa bláu.` `Ég keypti epli, banana, og perur.` `Vilt þú mjólk, vatn, eða safa?` `Í liðinu eru þessir leikmenn___ Aron, Óli og Jón.` `Tveir hlutir gleymdust heima___ síminn og lyklarnir.` `**Upphrópunarmerki** má setja á eftir upphrópun, skipun eða kveðju` `Ert þú búinn að læra heima___` `Kemur þú með í bíó í kvöld___`
+Úr: #247 (höfundur og yfirlesari)
+
+Gr. 21.2.6 segir að kommur afmarki ekki titla og frændsemisorð sem eru aðeins tvö orð (*Jói frændi okkar kom*), svo að hvergi
+er spurt um *Sara, systir mín,*. *Besti vinur minn* er þrjú orð og hvorki titill né frændsemisorð, og *Réttu mér peysuna,
+þessa bláu* fylgir dæmi reglnanna; finnst eigandanum „ekkert“ vera rangt þar? Komma á undan *og* í upptalningu er villa
+samkvæmt gr. 21.2.2, en *eða* er ekki í dæmum greinarinnar. Reglurnar skilgreina ekki „formleg inngangsorð“ á undan
+upptalningu (gr. 29.3). Upphrópunarmerki er hvergi rétt svar, því að gr. 30.1 segir „má setja“, og síðan segir að það sé
+aldrei skylda. Í spurningunum er skrifað *Ert þú* og *Kemur þú* þar sem unglingur skrifar *Ertu* og *Kemurðu*.
+<!-- #247:end -->
+
 # Utan síðunnar
 
 Texti sem er ekki á yfirlitssíðunni. Skráin er nefnd við hvert atriði.

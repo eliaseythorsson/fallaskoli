@@ -24,3 +24,9 @@ ignore = [
   # where lengths may differ on purpose.
   "B905",
 ]
+
+[lint.per-file-ignores]
+# ABBREVIATIONS lists "þ" twice (B033): harmless in a set. The file is an
+# input of the data manifest, so the duplicate goes with the next change to
+# the data, when the manifest is read and accepted anyway; delete this then.
+"pipeline/exercises.py" = ["B033"]

@@ -1,0 +1,157 @@
+# Stafsetning: stór og lítill stafur — setningarnar
+#
+# Nemandinn sér setningu sem er öll með litlum stöfum; aðeins fyrsta orðið heldur
+# stóra stafnum. Fyrirmælin eru: „Smelltu á orðin sem eiga að byrja á stórum staf.“
+# Hér í skránni er setningin skrifuð RÉTT. Forritið breytir stöfunum sjálft.
+#
+# Reglurnar sem setningarnar eru skrifaðar eftir:
+#   * Í hverri setningu eru eitt til fjögur orð á eftir fyrsta orðinu sem eiga að
+#     byrja á stórum staf. Hvert þeirra er eitt orð. Nöfn úr mörgum orðum, eins
+#     og *Háskóli Íslands*, eru ekki notuð.
+#   * Í hverri setningu er að minnsta kosti ein gildra: orð sem margir skrifa
+#     ranglega með stórum staf en á að vera með litlum (vikudagur, mánuður,
+#     tungumál, lýsingarorð, hátíð, starfsheiti, árstíð, tegundarheiti …).
+#   * Fyrsta orð setningarinnar er hvorki sérnafn né gildra. Það er sýnt með
+#     stórum staf og ekki er spurt um það.
+#   * Stafsetningin fylgir ritreglum Íslenskrar málnefndar (2016), 1. kafla.
+#     Orð sem má skrifa á báða vegu (jörðin/Jörðin, norðurpóllinn/Norðurpóllinn,
+#     heiti nefnda og ráðuneyta, miðbær/Miðbær sem hverfisheiti …) koma ekki fyrir.
+#   * Skýringin nefnir hvert orð með stórum staf og hverja gildru og segir hvers
+#     vegna. Gildra stendur aldrei fremst í málsgrein í skýringunni, svo að hún
+#     sjáist ekki með stórum staf.
+#   * Ef vafi leikur á setningu á hún ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5 eftir lengd setningarinnar (allt að 5 orð → 1, 6–7 → 2, 8–9 → 3,
+#             10–11 → 4, 12 eða fleiri → 5), og +1 ef setningin reynir á reglu
+#             af þyngd 4–5 (íbúaheiti, stofnun, starfsheiti, trúarbrögð,
+#             tímabil, sérnafn í samsettu orði, tegundarheiti)
+#   setning   setningin, rétt skrifuð
+#   gildrur   orð úr setningunni, eins og þau standa þar, sem eiga að vera með
+#             litlum staf en margir skrifa með stórum; komma á milli
+#   skýring   skýringin sem nemandinn les
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Sentences for st_stafur (node st-stor-stafur, skill stafsetning, brief T10).
+# The answer is not a column: it is every word after the first that begins
+# with a capital in `setning`. The app shows the sentence lower-cased except
+# its first letter. `gildrur` are the lower-case words to offer as the likely
+# wrong taps; each occurs exactly once in its sentence. Every sentence parses
+# with Greynir and every word is in BÍN; each capitalised word has a
+# capitalised BÍN entry and each gildra a lower-case one. The level here is
+# the brief's formula, written out so that a reader sees it; the build may
+# recompute it from the length and keep the +1 (it is the difference between
+# the length level and the number given).
+#
+
+þyngd	setning	gildrur	skýring
+# ---- Mannanöfn og örnefni á móti vikudögum og mánuðum ----
+1	Ég hitti Jón á mánudaginn.	mánudaginn	*Jón* er mannsnafn og fær stóran staf. Vikudagar eins og *mánudaginn* eru með litlum staf.
+1	Í febrúar á Katrín afmæli.	febrúar	*Katrín* er mannsnafn. Mánuðir eins og *febrúar* eru með litlum staf.
+3	Í dag er miðvikudagur og Sigurður er veikur.	miðvikudagur	*Sigurður* er mannsnafn. Vikudagurinn *miðvikudagur* er samnafn: lítill stafur.
+2	Í janúar flytur Elísa til Danmerkur.	janúar	*Elísa* er mannsnafn og *Danmerkur* nafn á landi. Mánuðurinn *janúar* er með litlum staf.
+2	Á þriðjudögum æfir Kristín sund í Kópavogi.	þriðjudögum	*Kristín* er mannsnafn og *Kópavogi* örnefni. Vikudagar eins og *þriðjudögum* eru með litlum staf.
+3	Hún sagði að Esjan væri falleg í október.	október	*Esjan* er nafn á einu tilteknu fjalli. Mánuðurinn *október* er með litlum staf.
+3	Við flugum frá Keflavík til Kaupmannahafnar í maí.	maí	*Keflavík* og *Kaupmannahafnar* eru örnefni. Mánuðurinn *maí* er með litlum staf.
+2	Skipið sigldi yfir Atlantshafið í mars.	mars	*Atlantshafið* er nafn á einu tilteknu hafi. Mánuðurinn *mars* er með litlum staf.
+4	Hvenær kemur Katrín heim frá Svíþjóð, á laugardag eða sunnudag?	laugardag,sunnudag	*Katrín* er mannsnafn og *Svíþjóð* nafn á landi. Vikudagarnir *laugardag* og *sunnudag* eru með litlum staf.
+4	Á laugardögum gengur Elísa oft niður Laugaveg með vinkonum sínum.	laugardögum	*Elísa* er mannsnafn og *Laugaveg* nafn á einni tiltekinni götu. Vikudagurinn *laugardögum* er með litlum staf þótt orðin byrji eins.
+3	Gamla bókabúðin við Austurstræti er lokuð á sunnudögum.	sunnudögum	*Austurstræti* er nafn á götu. Vikudagar eins og *sunnudögum* eru með litlum staf.
+1	Kötturinn Brandur svaf allan laugardaginn.	laugardaginn	*Brandur* er nafn kattarins, og nöfn dýra eru sérnöfn. Vikudagurinn *laugardaginn* er með litlum staf.
+2	Hún heitir Helga Jónsdóttir og kennir frönsku.	frönsku	*Helga* er eiginnafn og *Jónsdóttir* föðurnafn: bæði fá stóran staf. Tungumálið *frönsku* er með litlum staf.
+# ---- Árstíðir og áttir ----
+2	Amma býr á Akureyri á sumrin.	sumrin	*Akureyri* er örnefni. Árstíðir eins og *sumrin* eru samnöfn og fá lítinn staf.
+4	Í ágúst keyrðum við austur á Austurland og gistum á Egilsstöðum.	ágúst,austur	*Austurland* og *Egilsstöðum* eru örnefni. Mánuðurinn *ágúst* er með litlum staf og líka áttin *austur*, því hún er ekki nafn á stað.
+3	Á skírdag keyrðum við norður í Skagafjörð.	skírdag,norður	*Skagafjörð* er örnefni. Hátíðisdagurinn *skírdag* er með litlum staf og líka áttin *norður*.
+# ---- Tungumál ----
+1	Við Sara lærum dönsku.	dönsku	*Sara* er mannsnafn. Heiti tungumála eins og *dönsku* eru með litlum staf.
+1	Hann talar íslensku við Daníel.	íslensku	*Daníel* er mannsnafn. Tungumálið *íslensku* er með litlum staf.
+3	Kennarinn okkar er frá Húsavík og kennir ensku.	ensku	*Húsavík* er örnefni. Tungumálið *ensku* er með litlum staf.
+3	Hún Þórunn kennir okkur bæði stærðfræði og ensku.	stærðfræði,ensku	*Þórunn* er mannsnafn. Námsgreinar eins og *stærðfræði* og tungumál eins og *ensku* eru með litlum staf.
+4	Talar þú sænsku eða norsku við ömmu þína í Ósló?	sænsku,norsku	*Ósló* er nafn á borg. Tungumálin *sænsku* og *norsku* eru með litlum staf.
+3	Á Íslandi er töluð íslenska en í Danmörku danska.	íslenska,danska	*Íslandi* og *Danmörku* eru nöfn á löndum. Tungumálin *íslenska* og *danska* eru með litlum staf.
+3	Í sumar ætlar Aron til Þýskalands að læra þýsku.	sumar,þýsku	*Aron* er mannsnafn og *Þýskalands* nafn á landi. Árstíðin *sumar* og tungumálið *þýsku* eru með litlum staf.
+# ---- Þjóðaheiti á móti tungumálum og lýsingarorðum ----
+1	Flestir Danir tala dönsku.	dönsku	Heiti þjóða eru með stórum staf: *Danir*. Tungumálið *dönsku* er með litlum staf.
+1	Margir Færeyingar skilja íslensku vel.	íslensku	*Færeyingar* er heiti þjóðar: stór stafur. Tungumálið *íslensku* er með litlum staf.
+2	Margir Íslendingar tala bæði íslensku og ensku.	íslensku,ensku	*Íslendingar* er heiti þjóðar: stór stafur. Tungumálin *íslensku* og *ensku* eru með litlum staf.
+3	Besti vinur minn er Pólverji og talar pólsku heima.	pólsku	*Pólverji* er heiti manns af tiltekinni þjóð: stór stafur. Tungumálið *pólsku* er með litlum staf.
+3	Hún er Grænlendingur og talar grænlensku, dönsku og íslensku.	grænlensku,dönsku,íslensku	*Grænlendingur* er þjóðarheiti: stór stafur. Tungumálin *grænlensku*, *dönsku* og *íslensku* eru öll með litlum staf.
+1	Pabbi hennar Emblu er danskur.	danskur	*Emblu* er mannsnafn. Orðið *danskur* er lýsingarorð og lýsingarorð eru með litlum staf þótt þau séu dregin af nafni lands.
+2	Nýi þjálfarinn er sænskur og heitir Gunnar.	sænskur	*Gunnar* er mannsnafn. Lýsingarorðið *sænskur* er með litlum staf.
+2	Á föstudaginn keppir Bjarki við norskan strák.	föstudaginn,norskan	*Bjarki* er mannsnafn. Vikudagurinn *föstudaginn* og lýsingarorðið *norskan* eru með litlum staf.
+3	Þessi franski leikmaður spilar með liði á Englandi.	franski	*Englandi* er nafn á landi. Lýsingarorðið *franski* er með litlum staf.
+4	Kokkurinn er Ítali og eldar ítalskan mat á hverjum föstudegi.	ítalskan,föstudegi	*Ítali* er þjóðarheiti: stór stafur. Lýsingarorðið *ítalskan* og vikudagurinn *föstudegi* eru með litlum staf.
+3	Nýi nemandinn er Japani og kennir okkur japönsk orð.	japönsk	*Japani* er þjóðarheiti: stór stafur. Lýsingarorðið *japönsk* er með litlum staf.
+3	Hundurinn hennar Önnu heitir Sámur og er íslenskur fjárhundur.	íslenskur	*Önnu* er mannsnafn og *Sámur* nafn hundsins. Lýsingarorðið *íslenskur* er með litlum staf.
+3	Í júlí gengum við á Snæfellsjökul með þýskum ferðamönnum.	júlí,þýskum	*Snæfellsjökul* er örnefni. Mánuðurinn *júlí* og lýsingarorðið *þýskum* eru með litlum staf.
+3	Bæði Englendingar og Spánverjar komu á mótið í ágúst.	ágúst	*Englendingar* og *Spánverjar* eru heiti þjóða: stór stafur. Mánuðurinn *ágúst* er með litlum staf.
+4	Í ensku horfðum við á mynd um skoskan strák í London.	ensku,skoskan	*London* er nafn á borg. Tungumálið *ensku* og lýsingarorðið *skoskan* eru með litlum staf.
+2	Í norrænum sögum heitir hestur Óðins Sleipnir.	norrænum	*Óðins* er nafn á goði og *Sleipnir* nafn á hesti: sérnöfn. Lýsingarorðið *norrænum* er með litlum staf.
+# ---- Hátíðir og tyllidagar ----
+2	Um páskana fórum við til Ísafjarðar.	páskana	*Ísafjarðar* er örnefni. Heiti hátíða eins og *páskana* eru með litlum staf.
+2	Á jólunum heimsækjum við afa á Selfossi.	jólunum	*Selfossi* er örnefni. Hátíðin *jólunum* er með litlum staf.
+2	Ég fékk bók um Vatnajökul í jólagjöf.	jólagjöf	*Vatnajökul* er örnefni. Orðið *jólagjöf* er samnafn eins og *jól*: lítill stafur.
+3	Í jólafríinu fór Daníel á skíði í Bláfjöllum.	jólafríinu	*Daníel* er mannsnafn og *Bláfjöllum* örnefni. Orðið *jólafríinu* er samnafn: lítill stafur.
+2	Um hvítasunnuna tjölduðum við á Þingvöllum.	hvítasunnuna	*Þingvöllum* er örnefni. Hátíðin *hvítasunnuna* er með litlum staf.
+2	Þau fóru til Vestmannaeyja um verslunarmannahelgina.	verslunarmannahelgina	*Vestmannaeyja* er örnefni. Orðið *verslunarmannahelgina* er heiti á frídögum, ekki sérnafn: lítill stafur.
+2	Á öskudaginn klæddi Stína sig sem norn.	öskudaginn	*Stína* er mannsnafn. Tyllidagar eins og *öskudaginn* eru með litlum staf.
+3	Á bolludaginn bakaði Jónas bollur fyrir allan bekkinn.	bolludaginn	*Jónas* er mannsnafn. Tyllidagurinn *bolludaginn* er með litlum staf.
+2	Á þjóðhátíðardaginn var mikið fjör í Reykjavík.	þjóðhátíðardaginn	*Reykjavík* er örnefni. Orðið *þjóðhátíðardaginn* er heiti á hátíðisdegi: lítill stafur.
+3	Margir Bandaríkjamenn halda upp á hrekkjavöku í október.	hrekkjavöku,október	*Bandaríkjamenn* er heiti þjóðar: stór stafur. Hátíðin *hrekkjavöku* og mánuðurinn *október* eru með litlum staf.
+4	Í desember koma jólasveinarnir til byggða og Stekkjastaur kemur fyrstur.	desember,jólasveinarnir	*Stekkjastaur* er nafn á einum tilteknum jólasveini. Mánuðurinn *desember* er með litlum staf og *jólasveinarnir* líka, því það er samnafn.
+1	Mamma jólasveinanna heitir Grýla.	jólasveinanna	*Grýla* er nafn: stór stafur. Orðið *jólasveinanna* er samnafn: lítill stafur.
+4	Á sjómannadaginn sigldum við út á Eyjafjörð með afa.	sjómannadaginn	*Eyjafjörð* er örnefni. Hátíðisdagurinn *sjómannadaginn* er með litlum staf.
+3	Á þorrablótinu söng Guðmundur gömul íslensk lög.	þorrablótinu,íslensk	*Guðmundur* er mannsnafn. Orðið *þorrablótinu* er samnafn og *íslensk* lýsingarorð: lítill stafur.
+# ---- Sérnafn í samsettu orði ----
+3	Á Þorláksmessu skreytum við jólatréð með ömmu.	jólatréð	*Þorláksmessu* er með stórum staf af því að fyrri hlutinn er mannsnafnið *Þorlákur*. Orðið *jólatréð* er samnafn: lítill stafur.
+4	Hún sagði að Jónsmessan væri alltaf í júní.	júní	*Jónsmessan* er með stórum staf af því að fyrri hlutinn er mannsnafnið *Jón*. Mánuðurinn *júní* er með litlum staf.
+3	Hver fékk Nóbelsverðlaunin í bókmenntum í haust?	haust	*Nóbelsverðlaunin* eru kennd við mann og fyrri hluti orðsins er nafnið hans: stór stafur. Árstíðin *haust* er með litlum staf.
+# ---- Íbúaheiti ----
+5	Frændi minn er Akureyringur en býr í Reykjavík á veturna.	veturna	*Akureyringur* er heiti íbúa og dregið af örnefni: stór stafur. *Reykjavík* er örnefni. Árstíðin *veturna* er með litlum staf.
+4	Afi er Norðlendingur og vill bara norðlenskt lambakjöt.	norðlenskt	*Norðlendingur* er heiti íbúa: stór stafur. Lýsingarorðið *norðlenskt* er með litlum staf.
+5	Mamma er Reykvíkingur en pabbi er Ísfirðingur og talar um vestfirskan harðfisk.	vestfirskan	*Reykvíkingur* og *Ísfirðingur* eru heiti íbúa: stór stafur. Lýsingarorðið *vestfirskan* er með litlum staf.
+4	Þessi reykvíski strákur flutti til Dalvíkur í haust.	reykvíski,haust	*Dalvíkur* er örnefni. Lýsingarorðið *reykvíski* er með litlum staf þótt það sé dregið af *Reykjavík*, og árstíðin *haust* líka.
+4	Allir Evrópubúar þekkja evruna en ekki íslensku krónuna.	evruna,íslensku,krónuna	*Evrópubúar* er heiti íbúa og byrjar á sérnafninu *Evrópa*: stór stafur. Gjaldmiðlarnir *evruna* og *krónuna* og lýsingarorðið *íslensku* eru með litlum staf.
+4	Í september fengu Sunnlendingar mikla rigningu en Norðlendingar sól.	september	*Sunnlendingar* og *Norðlendingar* eru heiti íbúa: stór stafur. Mánuðurinn *september* er með litlum staf.
+3	Á fimmtudaginn unnu Keflvíkingar leikinn gegn Grindvíkingum.	fimmtudaginn	*Keflvíkingar* og *Grindvíkingum* eru heiti íbúa: stór stafur. Vikudagurinn *fimmtudaginn* er með litlum staf.
+5	Fyrsti Íslendingurinn sem við hittum í Noregi í júlí var Hafnfirðingur.	júlí	*Íslendingurinn* er þjóðarheiti, *Noregi* nafn á landi og *Hafnfirðingur* heiti íbúa: stór stafur. Mánuðurinn *júlí* er með litlum staf.
+# ---- Starfsheiti og titlar ----
+2	Á Bessastöðum býr forseti Íslands.	forseti	*Bessastöðum* og *Íslands* eru örnefni. Starfsheiti eins og *forseti* eru samnöfn: lítill stafur.
+4	Í gær heimsótti forsætisráðherrann skólann okkar á Egilsstöðum.	forsætisráðherrann	*Egilsstöðum* er örnefni. Starfsheitið *forsætisráðherrann* er með litlum staf.
+3	Á jóladag messaði biskupinn í Hallgrímskirkju.	jóladag,biskupinn	*Hallgrímskirkju* er nafn á einni tiltekinni kirkju. Hátíðisdagurinn *jóladag* og starfsheitið *biskupinn* eru með litlum staf.
+3	Nýi skólastjórinn bauð Ragnheiði velkomna á dönsku.	skólastjórinn,dönsku	*Ragnheiði* er mannsnafn. Starfsheitið *skólastjórinn* og tungumálið *dönsku* eru með litlum staf.
+4	Í ævintýrinu býr konungurinn í höll í Danmörku.	konungurinn	*Danmörku* er nafn á landi. Titillinn *konungurinn* er samnafn: lítill stafur.
+4	Í gær opnaði borgarstjórinn nýja sundlaug í Breiðholti.	borgarstjórinn	*Breiðholti* er örnefni. Starfsheitið *borgarstjórinn* er með litlum staf.
+3	Langafi minn var prestur á Siglufirði.	prestur	*Siglufirði* er örnefni. Starfsheitið *prestur* er með litlum staf.
+4	Bréfið er til Bjarka Sigurðssonar, kennara á Ísafirði.	kennara	*Bjarka* og *Sigurðssonar* eru nöfn manns og *Ísafirði* örnefni. Starfsheitið *kennara* er með litlum staf, líka þegar það stendur við nafn.
+# ---- Stofnanir, fyrirtæki og verk ----
+4	Á fimmtudaginn fór bekkurinn í heimsókn á Alþingi.	fimmtudaginn	*Alþingi* er nafn á stofnun: stór stafur. Vikudagurinn *fimmtudaginn* er með litlum staf.
+4	Hann vinnur hjá Landsbjörg og kennir skyndihjálp á veturna.	veturna	*Landsbjörg* er nafn á félagi: stór stafur. Árstíðin *veturna* er með litlum staf.
+5	Í Evrópusambandinu eru töluð mörg tungumál, til dæmis þýska og franska.	þýska,franska	*Evrópusambandinu* er nafn á einu tilteknu bandalagi: stór stafur. Tungumálin *þýska* og *franska* eru með litlum staf.
+4	Á þriðjudaginn var tekin röntgenmynd af Söru á Landspítalanum.	þriðjudaginn,röntgenmynd	*Söru* er mannsnafn og *Landspítalanum* nafn á stofnun. Vikudagurinn *þriðjudaginn* er með litlum staf og *röntgenmynd* líka: orðið er heiti á tegund myndar þótt það sé dregið af mannsnafni.
+3	Í íslensku lesum við Völuspá fyrir jól.	íslensku,jól	*Völuspá* er nafn á kvæði: stór stafur. Námsgreinin *íslensku* og hátíðin *jól* eru með litlum staf.
+3	Við lásum Íslandsklukkuna í íslensku hjá Ragnheiði.	íslensku	*Íslandsklukkuna* er nafn á bók og *Ragnheiði* mannsnafn. Námsgreinin *íslensku* er með litlum staf.
+3	Í norrænni goðafræði á Þór hamarinn Mjölni.	norrænni,goðafræði	*Þór* er nafn á goði og *Mjölni* nafn á hamrinum hans: sérnöfn. Lýsingarorðið *norrænni* og samnafnið *goðafræði* eru með litlum staf.
+# ---- Trúarbrögð, tímabil og tegundarheiti ----
+5	Vinur minn Daníel er kristinn en mamma hans er búddisti.	kristinn,búddisti	*Daníel* er mannsnafn. Orð um trú og þá sem aðhyllast hana, eins og *kristinn* og *búddisti*, eru með litlum staf.
+5	Í samfélagsfræði lærðum við um íslam og kristni í Evrópu.	samfélagsfræði,íslam,kristni	*Evrópu* er nafn á heimsálfu. Heiti trúarbragða, *íslam* og *kristni*, eru með litlum staf og námsgreinin *samfélagsfræði* líka.
+3	Á miðöldum sigldu norrænir menn til Grænlands.	miðöldum,norrænir	*Grænlands* er nafn á landi. Tímabilið *miðöldum* og lýsingarorðið *norrænir* eru með litlum staf.
+4	Á landnámsöld komu margir frá Noregi til Íslands.	landnámsöld	*Noregi* og *Íslands* eru nöfn á löndum. Tímabilið *landnámsöld* er með litlum staf.
+3	Á sunnudaginn borðuðum við hamborgara í Borgarnesi.	sunnudaginn,hamborgara	*Borgarnesi* er örnefni. Vikudagurinn *sunnudaginn* er með litlum staf og *hamborgara* líka: það er heiti á mat þótt það sé dregið af borgarnafni.
+2	Amma bakaði vínarbrauð handa Guðrúnu.	vínarbrauð	*Guðrúnu* er mannsnafn. Orðið *vínarbrauð* er heiti á tegund af brauði, ekki sérnafn: lítill stafur.
+3	Vinkona mín á síamskött sem heitir Loki.	síamskött	*Loki* er nafn kattarins: stór stafur. Orðið *síamskött* er heiti á kattategund: lítill stafur.
+4	Við veginn til Húsavíkur vex mikið af alaskalúpínu.	alaskalúpínu	*Húsavíkur* er örnefni. Orðið *alaskalúpínu* er heiti á jurtategund: lítill stafur þótt það sé dregið af *Alaska*.
+# ---- Himintungl, námsgreinar og önnur samnöfn ----
+3	Í gærkvöldi sáum við Venus og tunglið á himninum.	tunglið	*Venus* er nafn á reikistjörnu: stór stafur. Orðið *tunglið* er með litlum staf.
+2	Stærsta reikistjarnan í sólkerfinu heitir Júpíter.	reikistjarnan,sólkerfinu	*Júpíter* er nafn á einni tiltekinni reikistjörnu. Orðin *reikistjarnan* og *sólkerfinu* eru samnöfn: lítill stafur.
+2	Við sáum norðurljós yfir Mývatni í desember.	norðurljós,desember	*Mývatni* er örnefni. Orðið *norðurljós* er samnafn og *desember* mánuður: lítill stafur.
+3	Í náttúrufræði lærðum við um eldgosið í Heimaey.	náttúrufræði	*Heimaey* er örnefni. Námsgreinar eins og *náttúrufræði* eru með litlum staf.
+3	Í landafræði lærðum við að Stokkhólmur er höfuðborg Svíþjóðar.	landafræði,höfuðborg	*Stokkhólmur* er nafn á borg og *Svíþjóðar* nafn á landi. Námsgreinin *landafræði* og samnafnið *höfuðborg* eru með litlum staf.
+3	Systir mín lærir sagnfræði í háskóla í Kaupmannahöfn.	sagnfræði,háskóla	*Kaupmannahöfn* er nafn á borg. Námsgreinin *sagnfræði* og samnafnið *háskóla* eru með litlum staf.
+3	Fyrir ferðina til Spánar skipti Jónas krónum í evrur.	krónum,evrur	*Spánar* er nafn á landi og *Jónas* mannsnafn. Gjaldmiðlar eins og *krónum* og *evrur* eru með litlum staf.

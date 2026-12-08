@@ -1,0 +1,102 @@
+# Málsnið: finndu orðin sem eiga heima í talmáli
+#
+# Spurt er: „Smelltu á orðin sem eiga heima í talmáli en ekki í formlegum texta.“
+# Nemandinn sér setningu og smellir á óformlegu orðin í henni. Þau eru eitt, tvö
+# eða þrjú.
+#
+# Ekkert málsnið er rangt í sjálfu sér. Orðin sem hér eru merkt eru rétt mál
+# í spjalli við vini. Spurningin er aðeins hvað ætti ekki heima í formlegum texta.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Hvert óformlegt orð stendur á milli undirstrika: _sko_. Aðeins eitt orð er
+#     merkt í einu, aldrei orðasamband.
+#   * Merktu orðin eru merkt „óformlegt“ í Íslenskri nútímamálsorðabók (ÍNO), eða
+#     þau eru talmálseinkenni sem kennsluefnið nefnir: hikorð (sko, hérna),
+#     slettur (ókei, tjilla, beila) og framburðarmyndir (dáldið).
+#   * ÖLL önnur orð í setningunni eru hlutlaus og gætu staðið í formlegum texta.
+#     Orð sem sumum þætti óformlegt en ÍNO merkir ekki (rosalega, vesen, drasl,
+#     nenna) er því ekki haft ómerkt í setningu.
+#   * *Hérna* og *bara* eru aðeins merkt þar sem þau eru hikorð eða áhersluorð
+#     og má sleppa án þess að merkingin breytist. Þau standa hvergi ómerkt.
+#   * Skýringin segir hvers konar orð þetta eru og sýnir setninguna eins og hún
+#     væri í formlegum texta.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5, eftir lengd setningarinnar; +1 ef orðið er vandfundið (hikorð
+#             sem lítur út eins og venjulegt orð, sjaldgæft orð) eða merktu orðin þrjú
+#   setning   setningin; hvert óformlegt orð stendur á milli undirstrika
+#   skýring   skýringin sem nemandinn les; formlega setningin stendur aftast
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Register (node mb-malsnid), question type mb_snid_finna: the pupil taps the
+# marked words. The formal version of each sentence stands in `skýring` after
+# "Í formlegum texta: *…*"; that version parses with Greynir and all its words
+# are in BÍN. The informal sentence itself is not required to parse (two do
+# not: bögga, splittuðum; see NOTES.md).
+#
+
+þyngd	setning	skýring
+# ---- Hikorð og upphrópanir
+1	Leikurinn var _sko_ _geðveikt_ spennandi.	*Sko* er hikorð og *geðveikt* er áhersluorð úr talmáli. Í formlegum texta: *Leikurinn var mjög spennandi.*
+3	Ég ætlaði _hérna_ að spyrja um heimavinnuna.	Hér er *hérna* hikorð: það fyllir þögn en merkir ekkert. Í formlegum texta: *Ég ætlaði að spyrja um heimavinnuna.*
+2	Þetta er _sko_ ekki mér að kenna.	*Sko* er hikorð sem heyrist í tali en er ekki skrifað í formlegum texta. Í formlegum texta: *Þetta er ekki mér að kenna.*
+3	Ég _hérna_ gleymdi _sko_ bókinni heima.	*Hérna* og *sko* eru hikorð. Prófaðu að sleppa þeim: merkingin breytist ekki. Í formlegum texta: *Ég gleymdi bókinni heima.*
+2	_Ókei_, við byrjum þá á fyrsta kaflanum.	*Ókei* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Við byrjum þá á fyrsta kaflanum.*
+1	Var þetta _ókei_ hjá mér?	*Ókei* er sletta úr ensku. Á íslensku er sagt *í lagi*. Í formlegum texta: *Var þetta í lagi hjá mér?*
+2	_Sorrí_, ég gleymdi að skila bókinni.	*Sorrí* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Fyrirgefðu, ég gleymdi að skila bókinni.*
+1	Hún sagði _bæ_ og fór.	*Bæ* er óformleg kveðja úr talmáli. Í formlegum texta: *Hún kvaddi og fór.*
+3	_Sko_, _gaurinn_ var _ógeðslega_ fljótur að hlaupa.	*Sko* er hikorð, *gaur* er óformlegt orð og *ógeðslega* er áhersluorð úr talmáli. Í formlegum texta: *Maðurinn var mjög fljótur að hlaupa.*
+3	_Ókei_, þetta var _soldið_ _glatað_ hjá okkur.	*Ókei* er sletta, *soldið* er framburðarmynd af *svolítið* og *glatað* merkir í talmáli *lélegt*. Í formlegum texta: *Þetta var svolítið lélegt hjá okkur.*
+# ---- Áhersluorð og orð um magn
+1	Dómarinn var _ógeðslega_ strangur.	*Ógeðslega* er áhersluorð úr talmáli. Í formlegum texta: *Dómarinn var mjög strangur.*
+2	Ég er _sjúklega_ spenntur fyrir ferðinni.	*Sjúklega* er áhersluorð úr talmáli. Í formlegum texta: *Ég er mjög spenntur fyrir ferðinni.*
+2	Bjarki er _svaka_ góður í körfubolta.	*Svaka* er áhersluorð úr talmáli. Í formlegum texta: *Bjarki er mjög góður í körfubolta.*
+1	Mig langar _sjúklega_ í ís.	*Sjúklega* er áhersluorð úr talmáli. Í formlegum texta: *Mig langar mjög í ís.*
+3	Maturinn í mötuneytinu var _pínu_ kaldur í dag.	*Pínu* er óformlegt orð úr talmáli. Í formlegum texta: *Maturinn í mötuneytinu var svolítið kaldur í dag.*
+1	Mér finnst þetta _dáldið_ ósanngjarnt.	*Dáldið* er framburðarmynd af *dálítið*. Þannig er sagt í tali en ekki skrifað í formlegum texta. Í formlegum texta: *Mér finnst þetta dálítið ósanngjarnt.*
+3	Kennarinn var _nett_ þreyttur á hávaðanum.	Í talmáli merkir *nett* það sama og *nokkuð* eða *dálítið*. Í formlegum texta: *Kennarinn var nokkuð þreyttur á hávaðanum.*
+3	Það tók _sirkabát_ klukkutíma að ganga upp á fjallið.	*Sirkabát* er óformlegt orð úr talmáli. Í formlegum texta: *Það tók um það bil klukkutíma að ganga upp á fjallið.*
+3	Mér fannst myndin _soldið_ löng en _geðveikt_ fyndin.	*Soldið* er framburðarmynd af *svolítið* og *geðveikt* er áhersluorð úr talmáli. Í formlegum texta: *Mér fannst myndin svolítið löng en mjög fyndin.*
+2	Það var _hellingur_ af fólki á tónleikunum.	*Hellingur* er óformlegt orð og merkir *mikið af einhverju*. Í formlegum texta: *Það var margt fólk á tónleikunum.*
+1	Miðinn kostaði _þúsundkall_.	*Þúsundkall* er óformlegt orð um þúsund krónur. Í formlegum texta: *Miðinn kostaði þúsund krónur.*
+# ---- Slettur og slangur
+1	Ég _fattaði_ ekki spurninguna.	*Fatta* er óformlegt orð úr talmáli. Í formlegum texta: *Ég skildi ekki spurninguna.*
+2	_Gaurinn_ í afgreiðslunni var mjög _næs_.	*Gaur* er óformlegt orð og *næs* er sletta úr ensku. Í formlegum texta: *Maðurinn í afgreiðslunni var mjög vingjarnlegur.*
+2	Katrín _reddaði_ okkur miðum á tónleikana.	*Redda* er óformlegt orð úr talmáli. Í formlegum texta: *Katrín útvegaði okkur miða á tónleikana.*
+2	Ég _tékkaði_ hvort búðin væri opin.	*Tékka* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Ég athugaði hvort búðin væri opin.*
+3	Litli bróðir minn er alltaf að _bögga_ mig.	*Bögga* er slangur og á heima í talmáli. Í formlegum texta: *Litli bróðir minn er alltaf að trufla mig.*
+2	Kennarinn hélt að þetta væri _djók_.	*Djók* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Kennarinn hélt að þetta væri grín.*
+2	Nýja _djobbið_ hennar er mjög skemmtilegt.	*Djobb* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Nýja starfið hennar er mjög skemmtilegt.*
+1	Aron á _kúl_ hjólabretti.	*Kúl* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Aron á flott hjólabretti.*
+3	Það er _kósí_ að lesa uppi í rúmi.	*Kósí* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Það er notalegt að lesa uppi í rúmi.*
+3	Sara fékk _sjokk_ þegar síminn datt í gólfið.	*Sjokk* er óformlegt orð úr talmáli. Í formlegum texta: *Söru brá þegar síminn datt í gólfið.*
+2	Við þurfum að _græja_ þetta fyrir föstudaginn.	*Græja* er óformlegt orð úr talmáli. Í formlegum texta: *Við þurfum að ljúka þessu fyrir föstudaginn.*
+3	Veðrið var _glatað_ en ferðin var samt _geðveik_.	Í talmáli merkir *glataður* *slæmur* og *geðveikur* merkir *frábær*. Í formlegum texta: *Veðrið var slæmt en ferðin var samt frábær.*
+2	Við ætlum að _tjilla_ heima í kvöld.	*Tjilla* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Við ætlum að slaka á heima í kvöld.*
+1	Hann _beilaði_ á síðustu stundu.	*Beila* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Hann hætti við á síðustu stundu.*
+1	Elísa _fílar_ ekki hryllingsmyndir.	*Fíla* er óformlegt orð úr talmáli. Í formlegum texta: *Elísa hefur ekki gaman af hryllingsmyndum.*
+2	Það var mikið _stuð_ í afmælinu.	*Stuð* er óformlegt orð úr talmáli. Í formlegum texta: *Það var mikið fjör í afmælinu.*
+1	Tölvan mín _krassaði_ í gær.	*Krassa* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Tölvan mín bilaði í gær.*
+2	Fyrri hálfleikurinn var _lala_.	*Lala* er óformlegt orð úr talmáli og merkir *ekki mjög góður*. Í formlegum texta: *Fyrri hálfleikurinn var sæmilegur.*
+2	Við _splittuðum_ nestinu á milli okkar.	*Splitta* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Við skiptum nestinu á milli okkar.*
+2	Þjálfarinn reyndi að _peppa_ liðið í hálfleik.	*Peppa* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Þjálfarinn reyndi að hvetja liðið í hálfleik.*
+2	Jón sýndi okkur nýtt _trikk_ á hjólabrettinu.	*Trikk* er óformlegt orð úr talmáli. Í formlegum texta: *Jón sýndi okkur nýtt bragð á hjólabrettinu.*
+2	Hljóðið í _græjunum_ var _geðveikt_ gott.	*Græjur* er óformlegt orð um tæki og *geðveikt* er áhersluorð úr talmáli. Í formlegum texta: *Hljóðið í tækjunum var mjög gott.*
+4	Það var _kaos_ á ganginum þegar bjallan hringdi.	*Kaos* er óformlegt orð. Íslenska orðið er *ringulreið*. Í formlegum texta: *Það var ringulreið á ganginum þegar bjallan hringdi.*
+2	Hún sagðist ætla að _slaufa_ fundinum.	*Slaufa* er óformlegt orð úr talmáli og merkir *sleppa* eða *hætta við*. Í formlegum texta: *Hún sagðist ætla að sleppa fundinum.*
+2	Strákarnir voru _geðveikt_ lengi að _fatta_ reglurnar.	*Geðveikt* er áhersluorð og *fatta* er óformlegt orð úr talmáli. Í formlegum texta: *Strákarnir voru mjög lengi að skilja reglurnar.*
+3	Það er _normal_ að vera þreyttur eftir langan dag.	*Normal* er óformlegt orð. Íslenska orðið er *eðlilegur*. Í formlegum texta: *Það er eðlilegt að vera þreyttur eftir langan dag.*
+1	Kötturinn okkar er _pínu_ _spes_.	*Pínu* og *spes* eru óformleg orð úr talmáli. Í formlegum texta: *Kötturinn okkar er svolítið sérstakur.*
+2	Við _testuðum_ nýja forritið í gær.	*Testa* er sletta úr ensku og á heima í talmáli. Í formlegum texta: *Við prófuðum nýja forritið í gær.*
+# ---- Styttingar og óformleg heiti
+2	_Löggan_ kom á staðinn eftir tíu mínútur.	*Löggan* er stytting úr talmáli. Í formlegum texta: *Lögreglan kom á staðinn eftir tíu mínútur.*
+1	Við tókum _taxa_ á flugvöllinn.	*Taxi* er óformlegt orð. Íslenska orðið er *leigubíll*. Í formlegum texta: *Við tókum leigubíl á flugvöllinn.*
+1	Frænka mín kennir í _menntó_.	*Menntó* er stytting úr talmáli. Í formlegum texta: *Frænka mín kennir í menntaskóla.*
+2	Við fengum _pönnsur_ með sultu í kaffinu.	*Pönnsur* er stytting úr talmáli. Í formlegum texta: *Við fengum pönnukökur með sultu í kaffinu.*
+3	Frænka hans er _hjúkka_ á sjúkrahúsinu.	*Hjúkka* er óformlegt orð um hjúkrunarfræðing. Í formlegum texta: *Frænka hans er hjúkrunarfræðingur á sjúkrahúsinu.*
