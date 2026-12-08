@@ -209,6 +209,17 @@ whole page, where the app's own start-up dominates. `FALLASKOLI_MINIFY=1 node
 tools/build.mjs` still builds a fully minified file for anyone who wants one.
 Measure again if the data grows several times over.
 
+**The page carries the paradigms written short.** `tools/build.mjs`
+(`packLexicon`) does not copy `data/data_bundle.js` into the page as it is:
+each word's forms (`f`) are written relative to its lemma (`pf`,
+`src/js/core/paradigm.js`), so the endings repeat from word to word and
+compress well, and `buildLexicon` reads them back when a word's forms are
+first asked for. The data file, its manifest and the server are untouched.
+Measured on v6.16 (#188): the page went from 9.31 to 7.84 MB, and from 1.55 to
+1.23 MB with Brotli (q9, as the server sends it); the paradigms alone from
+0.36 to 0.04 MB. Sending the paradigms later, in a second request, was
+measured and not done: written short they are too small for that to pay.
+
 `node tools/pack.mjs` writes `dist/fallaskoli-v<version>-src.zip` with everything
 the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the
 type check, the bundle and the data manifest on every pull request into main,

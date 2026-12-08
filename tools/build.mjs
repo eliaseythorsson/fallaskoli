@@ -17,6 +17,34 @@ const p = (...x) => path.join(root, ...x);
 
 const OUT = process.argv[2] || htmlPath();
 
+/* ---------- the paradigms, written short (#188) ----------
+   data/data_bundle.js stays as the pipeline wrote it; what the page carries of
+   it is the same object with each word's forms written relative to its lemma
+   (`pf` in place of `f`, src/js/core/paradigm.js). Only the page: the server
+   and the tests import the file itself. A word whose forms would not come back
+   exactly keeps `f`, and nothing else in the bundle changes — not a key of
+   DATA.lex (core/duel.js `dataPrint` counts them). */
+function packLexicon() {
+  const BUNDLE = p("data/data_bundle.js");
+  const HEAD = "export const DATA=";
+  return {
+    name: "pack-lexicon",
+    setup(b) {
+      b.onLoad({ filter: /[\\/]data[\\/]data_bundle\.js$/ }, async (args) => {
+        if (path.resolve(args.path) !== BUNDLE) return undefined;
+        const src = await readFile(BUNDLE, "utf8");
+        const end = src.indexOf(";\nexport default DATA;");
+        if (!src.startsWith(HEAD) || end < 0)
+          throw new Error("data/data_bundle.js is not `export const DATA={…};` any more — see packLexicon in tools/build.mjs.");
+        const DATA = JSON.parse(src.slice(HEAD.length, end));
+        const { packWords } = await import("../src/js/core/paradigm.js");
+        DATA.lex.w = packWords(DATA.lex);
+        return { contents: HEAD + JSON.stringify(DATA) + src.slice(end), loader: "js" };
+      });
+    },
+  };
+}
+
 const result = await build({
   entryPoints: [p("src/js/app.js")],
   bundle: true,
@@ -28,6 +56,7 @@ const result = await build({
   write: false,
   logLevel: "warning",
   define: { __APP_VERSION__: JSON.stringify(VERSION) },
+  plugins: [packLexicon()],
 });
 
 const js = result.outputFiles[0].text;

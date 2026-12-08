@@ -7,6 +7,7 @@
 
 import { ordKey, CLASSNAME, readMark } from "./marks.js";
 import { normalise } from "./grading.js";
+import { unpackForms } from "./paradigm.js";
 
 /* The scores of the second difficulty axis are read here
    and nowhere else:
@@ -73,16 +74,31 @@ export function buildLexicon(DATA, { hide = null, hardness = null } = {}) {
   });
 
   const hidden = (w) => skip.has(w.o) || skip.has(`${w.o}|${w.c}`);
-  const W = (skip ? DATA.lex.w.filter((w) => !hidden(w)) : DATA.lex.w).map((w) => {
-    const key = ordKey(w.c);
-    const cells = String(w.f).split(";");
+  /* A word's forms are read out of its paradigm string the first time
+     something asks for them, not all 7,000 at start-up: most words are never
+     asked about in a visit, and splitting them all was a fifth of the time
+     before the first question on a slow phone (#188). The built page carries
+     some paradigms written short (`pf`, core/paradigm.js); `f` reads the
+     same either way. */
+  const formsOf = (w, f) => {
+    const order = ORD[ordKey(w.c)];
     const forms = {};
-    if (key && ORD[key]) {
-      ORD[key].forEach((m, i) => { if (cells[i]) forms[m] = cells[i].split("|"); });
-    } else {
-      forms.OBEYGJANLEGT = [w.f];
-    }
-    const out = { ...w, lemma: w.o, forms, fl: CLASSNAME[w.c] || w.c };
+    if (!order) { forms.OBEYGJANLEGT = [f]; return forms; }
+    const cells = String(f).split(";");
+    order.forEach((m, i) => { if (cells[i]) forms[m] = cells[i].split("|"); });
+    return forms;
+  };
+  const W = (skip ? DATA.lex.w.filter((w) => !hidden(w)) : DATA.lex.w).map((w) => {
+    const { pf, ...rest } = w;
+    const out = { ...rest, lemma: w.o, fl: CLASSNAME[w.c] || w.c };
+    let f = w.f, packed = pf != null, forms = null;
+    Object.defineProperties(out, {
+      f: { enumerable: true, get: () => {
+        if (packed) { f = unpackForms(w.o, pf); packed = false; }
+        return f;
+      } },
+      forms: { enumerable: true, get: () => (forms ||= formsOf(w, out.f)) },
+    });
     const adj = hardScore(adjWord[`${w.o}|${w.c}`]) ?? hardScore(adjIrr[w.irr]);
     if (adj != null && adj !== w.irr) { out.irrBuilt = w.irr; out.irr = adj; }
     return out;

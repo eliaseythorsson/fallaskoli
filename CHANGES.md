@@ -53,6 +53,14 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   eða viðskeyti og báðir eru BÍN-uppflettiorð í orðaforðanum. 121 orð af 2.177; skráin er 6,5 KB (1,7 KB með Brotli).
 - Beyging heilla orðasambanda (reynir.NounPhrase) bíður: LÍNO-2 hefur engin orðasambönd.
 
+### Forritið er fimmtungi minna á leiðinni (#188)
+- Beygingarmyndir orðasafnsins eru skrifaðar styttra í forritinu: hver mynd sem það sem tekið er
+  af uppflettiorðinu og það sem bætist við (`src/js/core/paradigm.js`, `packLexicon` í
+  `tools/build.mjs`). Skráin fer úr 9,31 í 7,84 MB og þjappað (Brotli) úr 1,55 í 1,23 MB.
+  `data/data_bundle.js`, þjónninn og prófin eru óbreytt; nákvæmlega sömu myndir koma til baka.
+- Myndir orðs eru lesnar þegar fyrst er spurt um þær, ekki allar 7.400 við ræsingu
+  (`buildLexicon`). Fyrsta spurningin kemur fyrr á hægum síma.
+
 ### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan
