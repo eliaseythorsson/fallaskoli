@@ -161,3 +161,21 @@ test("review page: the page's own esc is core esc, and md still italicises besid
   assert.equal(md("**feitt** og *læknirar"), "<b>feitt</b> og *læknirar");
   assert.equal(md("(*orð*)"), "(<i>orð</i>)");
 });
+
+test("review page: a text's card shows what each marked pronoun points at, and the other words a pupil could tap (#138)", async () => {
+  const { pronounLines } = await import("../../tools/review.mjs");
+  const { EX } = await import("../../data/exercises.js");
+  const lykill = col.items.find((it) => it.kind === "textar" && it.file.endsWith("saga-lykillinn.txt"));
+  const lines = lykill.body.filter(([k, v]) => k === "p" && /„.*“ → /.test(v)).map(([, v]) => v);
+  /* "Ari hringdi í pabba sinn og bað hann um hjálp": hann is pabba; Ari is the same gender. */
+  assert.ok(lines.includes("4. setning, „hann“ → pabba — sama kyn og tala: Ari"), lines.join("\n"));
+  assert.ok(lines.some((l) => /^5\. setning, „hans“ → Ari — sama kyn og tala: pabba — annað kyn eða tala: /.test(l)), lines.join("\n"));
+  /* Every marked pronoun of every built text has its line. */
+  for (const t of EX.textar) {
+    const n = t.s.reduce((a, s) => a + (s.ref || []).length, 0);
+    assert.equal(pronounLines(t).length, n, t.id);
+    const card = col.items.find((it) => it.kind === "textar" && it.file.endsWith(`/${t.id}.txt`));
+    assert.equal(card.body.filter(([k, v]) => k === "p" && /setning, „.*“ → /.test(v)).length, n, t.id);
+  }
+  assert.deepEqual(pronounLines(undefined), [], "a text that is not in the built data has none");
+});

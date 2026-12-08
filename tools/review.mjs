@@ -223,6 +223,39 @@ async function builtData() {
   return { sent: new Map(D.sent.map((s) => [s.t, s])), nouns, order };
 }
 
+/** The built texts by id (data/exercises.js `textar`), or an empty map where
+    the data is not built: the page then shows the files without what the
+    build worked out. */
+async function builtTexts() {
+  const f = p("data/exercises.js");
+  if (!existsSync(f)) return new Map();
+  const { EX } = await import(pathToFileURL(f).href);
+  return new Map((EX.textar || []).map((t) => [t.id, t]));
+}
+
+/**
+ * What the build worked out for each marked pronoun of a text (#33, #138):
+ * the word it points at, the other characters of the same gender and number
+ * (the hard wrong options of `les_visun`) and nouns of another (the easy
+ * ones). A reader can then see whether a "wrong" option could also be right.
+ * @param {any} text  one entry of EX.textar, or undefined
+ * @returns {[string, string][]} body lines for the card
+ */
+export function pronounLines(text) {
+  if (!text) return [];
+  const words = ([s, a, b]) => text.s[s].tok.slice(a, b + 1).map((t) => t.w).join(" ");
+  const out = [];
+  text.s.forEach((sent, k) => {
+    for (const r of sent.ref || []) {
+      const list = (xs) => (xs || []).map(words).join(" · ");
+      out.push(["p", `${k + 1}. setning, „${sent.tok[r.i].w}“ → ${words(r.to)}`
+        + (r.same ? ` — sama kyn og tala: ${list(r.same)}` : "")
+        + (r.other ? ` — annað kyn eða tala: ${list(r.other)}` : "")]);
+    }
+  });
+  return out;
+}
+
 /** The pair's card: the filled sentence as the text, the frame as written
     and the form beside it, the frame's own þyngd. */
 function pairItem(it, cells, data) {
@@ -357,7 +390,13 @@ export async function collect({ queueDir = QUEUE_DIR, fillinDir = FILLIN_DIR } =
   }
 
   const texts = await textFiles();
-  for (const rel of texts) items.push(textItem(rel, await readFile(p(rel), "utf8")));
+  const built = await builtTexts();
+  for (const rel of texts) {
+    const it = textItem(rel, await readFile(p(rel), "utf8"));
+    const lines = pronounLines(built.get(rel.split("/").pop().replace(/\.txt$/, "")));
+    if (lines.length) it.body.push(["q", "Fornöfn með vísun (úr smíðinni): það sem fornafnið vísar til, og hin orðin sem nemandinn gæti bent á"], ...lines);
+    items.push(it);
+  }
   if (texts.length) lists.push({ file: TEXT_DIR, title: "Textar: sögur og fræðitextar", n: texts.length });
 
   const lessonsRel = "src/js/content/lessons.js", examplesRel = "src/js/content/examples.js";

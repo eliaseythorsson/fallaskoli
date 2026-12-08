@@ -32,6 +32,14 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - Ekki gert hér: málfræðiyfirlestur á undan Claude (sparar ekkert kall), og ákvörðun eiganda um
   hvort nemandi án þjónsyfirlestrar megi fá hluta af þessu (ADR 0004); hvort tveggja er áfram í #135.
 
+### Yfirferðarsíðan sýnir vísun fornafna (#138)
+- Spjald hvers texta á `dist/review.html` sýnir nú það sem smíðin reiknar fyrir hvert merkt fornafn:
+  orðið sem það vísar til, aðrar persónur í sama kyni og tölu (erfiðu röngu kostirnir í `les_visun`)
+  og nafnorð í öðru kyni eða tölu. Lesandi sér þá hvort „rangur“ kostur gæti líka verið réttur
+  (`pronounLines` í `tools/review.mjs`).
+- Hinir hlutar #138 voru þegar til frá #33: smíðin stöðvast á vísun sem getur ekki átt við
+  (`hún{Jón}`: kyn eða tala stemmir ekki, með skrá og línu), og kostirnir eru í gögnunum.
+
 ### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
 - Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem
   sendar voru Miðeind úr #141 (*Ég sá hestana*, *yrði leyft*, *svo að grasið sprytti*, *Mamma vill að ég
