@@ -28,6 +28,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DATA } from "../../data/data_bundle.js";
+import { EX } from "../../data/exercises.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";
 import { normalise, stripAccents } from "../../src/js/core/grading.js";
 import { seeded } from "../../src/js/core/duel.js";
@@ -106,7 +107,9 @@ test("a choice: the right answer is among the options, no two options are alike,
   forAll(cases, (c) => {
     for (const q of lists(c.task)) {
       n++;
-      const keys = q.options.map((o) => normalise(o));
+      /* "Hvaða setning er rétt skrifuð?" (#247): the options are one sentence
+         punctuated three ways, alike in everything `normalise` keeps */
+      const keys = q.options.map((o) => (c.type === "st_setning" ? o.trim() : normalise(o)));
       if (keys.some((k) => !k)) return `an empty option in ${JSON.stringify(q.options)}`;
       if (new Set(keys).size !== keys.length) return `two options alike: ${JSON.stringify(q.options)}`;
       if (q.options.length < 2) return `fewer than two options: ${JSON.stringify(q.options)}`;
@@ -184,6 +187,27 @@ function isFormOf(form, m, entries, paradigm = null) {
 const BY_PARADIGM = new Set();
 let CURRENT = null;
 
+/* so_samsett: every word is a form of *hafa* or *munu* or of the verb asked
+   (in a sentence: the very words the bank sentence had). ob_ao_stig: a
+   miðstig or efsta stig BÍN gave the build (the lexicon holds an adverb's
+   frumstig only). or_lidir: the lemma of a part of a compound of the file. */
+const formsOf = (w) => new Set(Object.values((w && w.forms) || {}).flat().map(key));
+const AUX = new Set([...formsOf(lex.lookup("hafa", "so")), ...formsOf(lex.lookup("munu", "so"))]);
+const ADVERB_DEGREES = new Set([...EX.adverbForms.flatMap((x) => [...x.mst, ...x.est]), ...EX.adverbDegree.flatMap((x) => x.a)].map(key));
+const COMPOUND_PARTS = new Set(EX.compounds.flatMap((x) => [x.a, x.b]).map(key));
+const FROM_ELSEWHERE = {
+  so_samsett: (a, t, entries) => {
+    const own = new Set(entries.flatMap((w) => [...formsOf(w)]));
+    const words = key(a).split(" ");
+    /* in a sentence the answer is the words the bank sentence had, parsed and
+       guarded by the build — the verb need not be in the lexicon (*prjóna*) */
+    return words.length >= 2 && AUX.has(words[0])
+      && (!!t.s || words.every((w) => AUX.has(w) || own.has(w) || lex.analyse(w).length > 0));
+  },
+  ob_ao_stig: (a) => ADVERB_DEGREES.has(key(a)),
+  or_lidir: (a) => COMPOUND_PARTS.has(key(a)),
+};
+
 test("every typed answer the judge accepts is a BÍN form of the cell asked", () => {
   let looked = 0;
   forAll(cases, (c) => {
@@ -198,6 +222,13 @@ test("every typed answer the judge accepts is a BÍN form of the cell asked", ()
       const open = OWN_WORD_TYPES.has(c.type);
       for (const [k, a] of t.answers.entries()) {
         looked++;
+        /* #247: three types whose answer is not one cell of one word of the
+           lexicon — each is held to where its forms come from instead. */
+        if (FROM_ELSEWHERE[c.type]) {
+          if (!FROM_ELSEWHERE[c.type](a, t, entries)) return `"${a}" is not what ${c.type} may accept`;
+          if (!judge(t, { text: a }).ok) return `the judge does not accept its own answer "${a}"`;
+          continue;
+        }
         if (open && k) {
           if (!entries.some((w) => Object.values(w.forms).flat().some((f) => key(f) === key(a))))
             return `"${a}" is not a form of ${t.word}`;

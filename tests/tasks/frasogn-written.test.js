@@ -82,8 +82,10 @@ const policy = (serverGrading) => createPolicy({ serverGrading },
 
 /* ---------- 1. the three types ------------------------------------------------------- */
 
-test("three server-graded types at the end of the catalogue, on their node, with examples", () => {
-  assert.deepEqual(CATALOGUE_IDS.slice(-3), TYPES);
+test("three server-graded types together in the catalogue, on their node, with examples", () => {
+  /* the last three until #247 filed its types after them */
+  const at = CATALOGUE_IDS.indexOf(TYPES[0]);
+  assert.deepEqual(CATALOGUE_IDS.slice(at, at + 3), TYPES);
   for (const id of TYPES) {
     const c = catalogueEntry(id);
     assert.deepEqual([c.skill, c.grader, c.recall, c.renderer, c.tags, c.bands],

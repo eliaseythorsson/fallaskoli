@@ -132,7 +132,9 @@ test("the lookups agree with the list", () => {
 
 test("the label on each category is the year the map says it starts", () => {
   for (const s of SKILLS) assert.equal(s.cur, `${firstYearOf(s.id)}.b`, s.id);
-  assert.equal(firstYearOf("stafsetning"), null);
+  /* a category of its own since #247; a category nobody planned has no year */
+  assert.equal(firstYearOf("stafsetning"), 8);
+  assert.equal(firstYearOf("ekki-til"), null);
 });
 
 /* ---------- the verb nodes say what the questions really ask ------------- */
@@ -187,13 +189,17 @@ test("what each year adds is what its description says", () => {
   };
   assert.deepEqual(added(8).skills, SKILL_IDS.filter((s) =>
     s !== "setningafraedi" && s !== "setningagerd").sort());
-  assert.deepEqual(added(9), { skills: [], types: ["fn_aftur", "fs_operson", "ob_fsao", "ob_st",
-    "so_beyging", "so_bodhattur", "so_mynd"] });
+  /* #247 added the compound tenses, the kinds of adverb and register to year 9 … */
+  assert.deepEqual(added(9), { skills: [], types: ["fn_aftur", "fs_operson", "mb_snid", "mb_snid_finna",
+    "mb_snid_ord", "ob_ao_flokkur", "ob_ao_stadur", "ob_ao_stig", "ob_fsao", "ob_st",
+    "so_beyging", "so_bodhattur", "so_mynd", "so_samsett", "so_tid"] });
   assert.deepEqual(added(10), {
     skills: ["setningafraedi", "setningagerd"],
     /* years 9 and 10 added gerd_tegund, lid_finna, raeda and setn_lidir */
     /* issue 27 added hver_gerdi (on the node of the setningarhlutar) */
-    types: ["clause", "gerd_finna", "gerd_tegund", "gerd_upphaf", "hver_gerdi", "lid_finna", "raeda",
+    /* … and word parts, compounds and sound changes to year 10 */
+    types: ["clause", "gerd_finna", "gerd_tegund", "gerd_upphaf", "hver_gerdi", "lid_finna",
+      "or_hljodbreyting", "or_lidir", "or_ordhluti", "or_samsetning", "or_skylt", "raeda",
       "setn_flokka", "setn_hlut", "setn_lidir", "syntax"],
   });
   assert.deepEqual([8, 9, 10].map((y) => presetContent(y).topLevel), [5, 6, 7]);

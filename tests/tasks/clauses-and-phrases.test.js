@@ -610,9 +610,12 @@ test("all four are in the curriculum switch, the map, the year-10 preset and the
     assert.equal(n.year, 10);
     assert.ok(!backlog(28).some((x) => x.id === node), `${node} is still in the backlog`);
   }
-  /* What was not built stays in the backlog, honestly. */
-  for (const node of ["or-ordhlutar", "st-n-nn", "st-y", "st-stor-stafur", "st-greinarmerki"])
-    assert.ok(backlog(28).some((x) => x.id === node), node);
+  /* What was not built then stayed in the backlog, honestly, until #247 built
+     it: word parts and the four spelling nodes have questions and a page now. */
+  for (const node of ["or-ordhlutar", "st-n-nn", "st-y", "st-stor-stafur", "st-greinarmerki"]) {
+    assert.ok(!backlog(28).some((x) => x.id === node), node);
+    assert.equal(nodeById(node).cover, "full", node);
+  }
   for (const id of ["aukasetn_tegund", "svo_ad", "lidir", "lidir_fl", "obein_raeda"]) {
     const p = patternById(id);
     assert.ok(p, id);

@@ -216,7 +216,9 @@ function someWordOf(id, p) {
     const w = b && b.task.word;
     if (w) n.set(w, (n.get(w) || 0) + 1);
   }
-  return [...n.entries()].filter(([, c]) => c >= 3 && c <= 20).sort((a, b) => b[1] - a[1])[0][0];
+  /* at most 15 of 300 (it was 20 until #247 added 159 sentences to the bank, many with *ég*,
+     which then came out at 9% on the seeds counted below: not a word asked rarely) */
+  return [...n.entries()].filter(([, c]) => c >= 3 && c <= 15).sort((a, b) => b[1] - a[1])[0][0];
 }
 
 for (const id of ["parse", "govern"]) {

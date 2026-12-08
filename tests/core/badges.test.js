@@ -124,7 +124,8 @@ test("the catalogue that can still be won is about half what it was", async () =
      which the badges for getting better made smaller, not larger, to make room. */
   const volume = ACTIVE_BADGES.filter((b) => b.group !== "framfarir");
   const better = ACTIVE_BADGES.filter((b) => b.group === "framfarir");
-  assert.ok(volume.length <= 210, `${volume.length} active badges outside Framfarir`);
+  /* 210 until #247 added a sixteenth skill, Stafsetning, with its three */
+  assert.ok(volume.length <= 213, `${volume.length} active badges outside Framfarir`);
   assert.ok(volume.length >= 150, `${volume.length} active badges outside Framfarir`);
   assert.ok(better.length <= 2 * SKILLS.length + 10, `${better.length} Framfarir badges`);
   const ids = new Set(BADGES.map((b) => b.id));
