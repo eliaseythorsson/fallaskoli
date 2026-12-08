@@ -80,7 +80,7 @@ test("with server grading on, steps 3–5 are free text, each in place of its st
   assert.deepEqual(ids.slice(0, 5), ["lesa", "mat", "eigin", "min", "tengsl"]);
   for (const [free, structured] of Object.entries(REPLACES)) {
     assert.ok(ids.includes(free), free);
-    assert.ok(!ids.includes(structured), `${structured} is still on the card beside ${free}`);
+    for (const id of structured) assert.ok(!ids.includes(id), `${id} is still on the card beside ${free}`);
   }
   for (const id of Object.keys(REPLACES)) {
     const s = card.steps.find((x) => x.id === id);
@@ -118,7 +118,7 @@ test("step 5 is never skipped: every card of a switched-on pupil asks for three 
     if (!off.steps.some((s) => s.id === "skyld")) without++;
     /* The free text does not take a step that the structured card has no
        replacement for: whatever is not 3–5 is the same. */
-    const rest = (c) => c.steps.filter((s) => !["skyring", "setning", "skyld", ...Object.keys(REPLACES)].includes(s.id));
+    const rest = (c) => c.steps.filter((s) => ![...Object.values(REPLACES).flat(), ...Object.keys(REPLACES)].includes(s.id));
     assert.deepEqual(rest(on), rest(off), key(w));
   }
   assert.ok(without > 0, "some words have no structured step 5 — and get the free one all the same");

@@ -73,6 +73,8 @@ const INPUTS = [
   "pipeline/story_gaps.py",
   /* Issue #33: the other words a pronoun could point at (EX.textar … ref.same / ref.other) */
   "pipeline/pronoun_options.py",
+  /* Issue #139: the two parts of each LÍNO-2 compound (data/word_parts.js) */
+  "pipeline/build_word_parts.py",
   ...contentFiles(),
 ];
 
@@ -95,7 +97,7 @@ function contentFiles() {
 /* Artefacts: what the build *writes*. A change here is a consequence. */
 const ARTIFACTS = [
   "data/freq_lemmas.json", "data/lexicon.json", "data/sentences.json", "data/data_bundle.js",
-  "data/exercises.js",
+  "data/exercises.js", "data/word_parts.js",
 ];
 
 async function hashFile(rel) {

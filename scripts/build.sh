@@ -84,6 +84,7 @@ echo "── 3. data ───────────────────�
 "$PY" pipeline/build_sentences.py   # parse + guard every token      -> data/sentences.json
 "$PY" pipeline/build_bundle.py      # lexicon + sentences + classes + definitions -> data/data_bundle.js
 "$PY" pipeline/build_exercises.py   # content/*/*.tsv, every form looked up in BÍN -> data/exercises.js
+"$PY" pipeline/build_word_parts.py  # the two parts of each LÍNO-2 compound (#139) -> data/word_parts.js
 node tools/licenses.mjs    # requirements/build.txt + package.json -> data/licenses.js
 node tools/coverage.mjs --json | tail -14
 
