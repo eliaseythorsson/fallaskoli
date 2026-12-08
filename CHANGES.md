@@ -40,6 +40,15 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - Hinir hlutar #138 voru þegar til frá #33: smíðin stöðvast á vísun sem getur ekki átt við
   (`hún{Jón}`: kyn eða tala stemmir ekki, með skrá og línu), og kostirnir eru í gögnunum.
 
+### Tegundaprófun: `strictNullChecks` á fyrir forritið (#242, 1. skref)
+- 131 villa sem `--strictNullChecks` fann í `src/js/core/` (answer, review, skillmap, diagnosis, run,
+  mastery, wordcard, today, difficulty) er leyst með tegundum í athugasemdum: breytur sem byrja sem
+  `null` eða `[]` fá tegund þar sem þær verða til, `isObj` er tegundarvörður, villumynstrin fá
+  tegundina `Pattern`, og gildi sem kóðinn hefur þegar gætt er steypt á staðnum með skýringu. Engin
+  setning gerir annað en áður; `test:all` og vafraprófin eru óbreytt.
+- Flaggið er nú á í `tsconfig.json` (forritið). `server/tsconfig.json` erfir það og slekkur aftur á því
+  þar til 223 villur þjónsins sjálfs eru leystar (skref 2–5 í `docs/TYPES.md`).
+
 ### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
 - Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem
   sendar voru Miðeind úr #141 (*Ég sá hestana*, *yrði leyft*, *svo að grasið sprytti*, *Mamma vill að ég

@@ -227,7 +227,7 @@ export function runPolicy(S, r) {
   if (!r) return P;
   /* Asked for by name, so the child's own switches give way for
      these types (core/policy.js openFor); the administrator's do not. */
-  if (r.types) return typesPolicy(S, r);
+  if (r.types) return typesPolicy(S, /** @type {{skills?: string[]|null, types: string[], attrs?: any}} */ (r));
   return narrowPolicy(P, {
     skills: SKILL_IDS.includes(r.topic) ? [r.topic] : null,
     types: r.focus ? [...focusTypes(r.focus)] : null,
@@ -380,7 +380,7 @@ export function summaryOf(r, report, xp, early, now) {
  */
 export function lastStory(d) {
   const it = [...((d && d.items) || [])].reverse().find((x) => Array.isArray(x.story));
-  return it ? it.story : null;
+  return (it && it.story) || null;
 }
 
 /**

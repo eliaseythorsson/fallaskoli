@@ -11,6 +11,7 @@
       "dom"
     ],
     "strict": false,
+    "strictNullChecks": true,
     "skipLibCheck": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,

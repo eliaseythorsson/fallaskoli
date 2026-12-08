@@ -124,7 +124,7 @@ export const NEW_SKILLS_SHARE = 0.3;
     skill with none may take the whole share.
     @type {Readonly<Record<string, number>>} */
 export const NEW_SKILL_MAX = Object.freeze(Object.fromEntries(
-  SKILLS.filter((s) => s.newShare && s.newMax != null).map((s) => [s.id, s.newMax])));
+  SKILLS.filter((s) => s.newShare && s.newMax != null).map((s) => [s.id, /** @type {number} */ (s.newMax)])));
 
 /** How many skills `fresh` new questions are spread over. */
 export const freshSpread = (fresh) => Math.max(FRESH_MIN, Math.ceil(Math.max(0, fresh) / FRESH_PER));

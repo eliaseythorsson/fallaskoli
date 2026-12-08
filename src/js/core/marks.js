@@ -120,7 +120,8 @@ export const MOODS = (() => {
 export const STYFDUR_BH = "GM-BH-ST";
 export const isStyfdur = (m) => !!readMark(m).stýfður;
 
-/** Human-readable one-liner for a mark, used in feedback panels. */
+/** Human-readable one-liner for a mark, used in feedback panels.
+    @param {string} m @param {?string} [cls] */
 export function describeMark(m, cls = null) {
   const a = readMark(m);
   const bits = [];

@@ -151,6 +151,7 @@ export const GATE_MIN = 4;
 
 const SOURCES = new Set(["play", "xp", "cal", "placement"]);
 const round2 = (x) => Math.round(x * 100) / 100;
+/** @param {any} x @returns {x is Record<string, any>} */
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
 /* ---------- the saved record ---------------------------------------------- */

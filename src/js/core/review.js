@@ -267,14 +267,16 @@ const patternOf = (findings) => {
 export function readAnswer(task, j) {
   const t = task.typeId || task.type;
   const p = patternOf(j.findings);
+  /** @type {{miss: ?{t:string, sk:?string, p:?string, c:?string, w:?string, i:?string}, right: string[], wrong: string[]}} */
   const out = { miss: null, right: [], wrong: [] };
+  /** @param {?string} [c] @param {?string} [w] @param {?string} [i] */
   const mk = (c, w, i = null) => ({ t, sk: task.skill || null, p, c: c || null, w: w || null, i });
 
   if (COMPOSITE.has(t)) {
     /* A hunt or a built sentence put right has had a chance at every pattern
        it tests; one that went wrong is filed under what the diagnosis read. */
     if (j.ok) out.right = chancesIn(task).map((id) => keyFor({ t, p: id }));
-    else { out.miss = mk(null, null); out.wrong = [keyFor(out.miss)]; }
+    else { const miss = mk(null, null); out.miss = miss; out.wrong = [keyFor(miss)]; }
     return out;
   }
 
@@ -282,7 +284,7 @@ export function readAnswer(task, j) {
      questions have one, and it is the task's own cell and word. */
   const recs = (j.effects || []).filter(
     /** @returns {e is import("../types").RecordEffect} */ (e) => e.do === "record" && e.counts !== false);
-  /** @type {{c: ?string, w: ?string, i?: ?string, ok: ?boolean}[]} */
+  /** @type {{c?: ?string, w?: ?string, i?: ?string, ok: ?boolean}[]} */
   const parts = task.type === "table"
     ? recs.map((e) => ({ c: e.cell, w: e.word, ok: e.ok }))
     : [{ c: task.cell, w: task.word, i: task.item || null, ok: j.ok }];
@@ -294,7 +296,7 @@ export function readAnswer(task, j) {
     else { out.wrong.push(k); out.miss ||= e; }
   }
   /* Wrong, and nothing to name it by: the type and the pattern. */
-  if (!j.ok && !out.miss) { out.miss = mk(null, null); out.wrong = [keyFor(out.miss)]; }
+  if (!j.ok && !out.miss) { const miss = mk(null, null); out.miss = miss; out.wrong = [keyFor(miss)]; }
   if (j.ok) out.wrong = [];
   return out;
 }
@@ -344,6 +346,7 @@ function pass(R, e, today) {
  *   `next`: days until that entry comes again.
  */
 export function noteReview(S, task, j, now) {
+  /** @type {{added:?string, lapsed:string[], passed:{k:string, next:?number}[], done:string[]}} */
   const out = { added: null, lapsed: [], passed: [], done: [] };
   if (!task || !j || (j.ok !== true && j.ok !== false)) return out;
   const today = dayOf(now);
@@ -372,19 +375,20 @@ export function noteReview(S, task, j, now) {
       lapse(R, e, today);
       out.lapsed.push(k);
     }
-    const k = a.miss ? keyFor(a.miss) : null;
-    if (k && !find(k)) {
-      const e = { k, ...a.miss, s: 0, due: addDays(today, INTERVALS[0]),
+    const miss = a.miss;
+    const k = miss ? keyFor(miss) : null;
+    if (miss && k && !find(k)) {
+      const e = { k, ...miss, s: 0, due: addDays(today, INTERVALS[0]),
         add: today, last: today, l: 1, ok: 0 };
       R.items.push(e);
       bump(R.stats, e, "a");
       out.added = k;
-    } else if (k) {
+    } else if (miss && k) {
       /* The entry was already there: it now names the question and the
          pattern of the latest miss, which is the one to ask about. */
-      const e = find(k);
-      e.t = a.miss.t; e.sk = a.miss.sk || e.sk; e.p = a.miss.p || e.p;
-      if (a.miss.w) e.w = a.miss.w;
+      const e = /** @type {ReviewEntry} */ (find(k));   // it is there: the branch above took the other case
+      e.t = miss.t; e.sk = miss.sk || e.sk; e.p = miss.p || e.p;
+      if (miss.w) e.w = miss.w;
     }
   }
   tidyReview(S, today);

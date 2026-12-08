@@ -66,6 +66,7 @@
 
 /** @typedef {import("../types").WordCards} WordCards */
 /** @typedef {import("../types").WordCardRecord} WordCardRecord */
+/** @typedef {import("../types").WordCardAdd} WordCardAdd */
 /** @typedef {import("../types").DayKey} DayKey */
 
 /** The self-rating, in the order it is asked; saved as the index. */
@@ -98,6 +99,7 @@ export const REVISIT_RATE = 1 / 3;
 const STEP_ID = /^[a-z][a-z0-9_]{0,23}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** @param {any} x @returns {x is Record<string, any>} */
 const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 /* The same test core/wordknowledge.js uses for a word key: "lemma|class". */
 const isWordKey = (k) => typeof k === "string" && k.length > 2 && k.length <= 80
@@ -124,8 +126,9 @@ function cleanAdd(raw) {
   return { d: raw.d, ...(r != null ? { r } : {}), ...(s ? { s } : {}) };
 }
 
-/** The additions, oldest first, the newest ADDS_MAX. */
-const cleanAdds = (raw) => (Array.isArray(raw) ? raw : []).map(cleanAdd).filter(Boolean)
+/** The additions, oldest first, the newest ADDS_MAX.
+    @param {any} raw @returns {WordCardAdd[]} */
+const cleanAdds = (raw) => /** @type {WordCardAdd[]} */ ((Array.isArray(raw) ? raw : []).map(cleanAdd).filter(Boolean))
   .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(-ADDS_MAX);
 
 /** One card, or null. @returns {WordCardRecord | null} */
@@ -254,6 +257,6 @@ export const wordCardsSlice = {
   /* The server: the same rebuilding, and no day after tomorrow. */
   clean: (value, { limit }) => Object.fromEntries(Object.entries(sanitiseCards(value))
     .filter(([, c]) => c.d <= limit)
-    .map(([k, c]) => [k, !c.x ? c : cleanCard({ ...c, x: c.x.filter((x) => x.d <= limit) })])),
+    .map(([k, c]) => [k, !c.x ? c : /** @type {WordCardRecord} */ (cleanCard({ ...c, x: c.x.filter((x) => x.d <= limit) }))])),
   ownText: true,
 };

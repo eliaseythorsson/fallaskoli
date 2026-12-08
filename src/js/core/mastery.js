@@ -104,6 +104,7 @@ export const LABELS = ["Of fá svör", "Þarf æfingu", "Á góðri leið", "Got
 
 const KNOWN = new Set(TYPE_IDS);
 const SKILL_OF = new Map(QUESTION_TYPES.map((t) => [t.id, t.skill]));
+/** @param {any} x @returns {x is Record<string, any>} */
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const int = (x, max = 1e9) =>
   (typeof x === "number" && Number.isFinite(x) ? Math.min(Math.max(0, Math.round(x)), max) : 0);
@@ -225,7 +226,8 @@ export function recentAtLevel(S, typeIds, { window = WINDOW, bandOf = null } = {
     /* `bandOf(skill)`: the step to read at, when it is not the level now —
        the skill map reads at the highest step it has shown (core/skillmap.js
        `ringBand`), so a ring does not move with every half step. */
-    const cur = bandOf ? bandOf(SKILL_OF.get(id)) : bandNow(S, SKILL_OF.get(id));
+    const skill = /** @type {string} */ (SKILL_OF.get(id));
+    const cur = bandOf ? bandOf(skill) : bandNow(S, skill);
     const lane = [...String(r.h)].reverse().map(readChar)
       .filter((x) => Math.abs(x.band - cur) <= NEAR);
     if (lane.length) lanes.push(lane);
@@ -272,14 +274,16 @@ export function markFrom(recent, rev) {
   const n = recent.length;
   const right = recent.filter((x) => x.ok).length;
   const accuracy = n ? right / n : null;
+  /* Compared only once there are MIN_ANSWERS answers, so it is a number there. */
+  const acc = /** @type {number} */ (accuracy);
   const r = { added: 0, passed: 0, onTime: 0, lapsed: 0, overdue: 0, ...(rev || {}) };
   const reviewsKept = r.overdue === 0 &&
     (r.added === 0 || (r.onTime >= REVIEWS_MIN && r.onTime >= r.lapsed));
   let level;
   if (n < MIN_ANSWERS) level = 0;
-  else if (accuracy < AT_2) level = 1;
-  else if (accuracy < AT_3) level = 2;
-  else if (accuracy >= AT_4 && n >= WINDOW && reviewsKept) level = 4;
+  else if (acc < AT_2) level = 1;
+  else if (acc < AT_3) level = 2;
+  else if (acc >= AT_4 && n >= WINDOW && reviewsKept) level = 4;
   else level = 3;
   return { level, label: LABELS[level], accuracy, n, right,
     reviewsOnTime: r.onTime, reviewsPassed: r.passed, lapsed: r.lapsed, overdue: r.overdue, reviewsKept };
