@@ -11,10 +11,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { corpus, readAll, report, caughtAtWord, mustFlagMissed, REPORT } from "../../tools/greynir-corpus.mjs";
+import { WRITING_PYTHON } from "../../server/reader-greynir.mjs";
 import { slow } from "../slow.js";
 
 const HAVE_GC = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 
@@ -24,7 +25,7 @@ test("the corpus: every text Fallaskóli knows to be correct, and Villuveiðar b
   assert.equal(right.length, wrong.length);
   assert.ok(items.filter((x) => x.src === "bank").length > 1000);
   assert.ok(items.some((x) => x.src === "text") && items.some((x) => x.src === "topic"));
-  for (const x of items.filter((i) => i.src === "must-flag")) assert.ok(x.span[0] >= 0, x.text);
+  for (const x of items.filter((i) => i.src === "must-flag" || i.src === "not-flagged")) assert.ok(x.span[0] >= 0, x.text);
   for (const x of wrong) {
     assert.notEqual(x.text, x.right, "the error is in: " + x.right);
     assert.equal(x.text.slice(0, x.span[0]), x.right.slice(0, x.span[0]), "the wrong word is where the right one was");

@@ -1,16 +1,34 @@
 # The server's writing check: GreynirCorrect, run by
 # server/greynir_worker.py. Only needed on a server whose teachers switch the
-# check on; the build (./scripts/build.sh) does not use it. Installed on top of the
-# build's own pins (requirements/build.txt: islenska, reynir, tokenizer), which it
-# must not move and which are therefore NOT repeated here:
-#   pip install -r requirements/build.txt -r requirements/writing.txt
-# (from the repository root). reynir-correct 4.2.0 needs reynir>=3.7.0 and
-# accepts the pinned 3.8.0; icegrams 2.3.0 needs icegrams-data 2026.11.*.
+# check on; the build (./scripts/build.sh) does not use it.
+#
+# This is the check's WHOLE set of packages, and it goes into a Python of its
+# own. GreynirCorrect works with one minor version of Greynir (reynir-correct
+# 4.4.0 with reynir 4.4.x), and the data is built with reynir 3.8.0
+# (requirements/build.txt), so the two cannot share an environment: installing
+# one over the other would move the parser under the build or break the check.
+#
+#   python3 -m venv ~/.venvs/fallaskoli-writing
+#   ~/.venvs/fallaskoli-writing/bin/pip install -r requirements/writing.txt
+#   export FALLASKOLI_WRITING_PYTHON=~/.venvs/fallaskoli-writing/bin/python
+#
+# The server, tools/greynir-corpus.mjs, tools/server-test.mjs and the tests
+# that start the real worker all read FALLASKOLI_WRITING_PYTHON (python3
+# when it is not set).
 #
 # The container (Dockerfile, target `greynir`) installs the same versions by
-# hash from requirements/writing.lock.txt, next to
-# requirements/build.lock.txt; tests/server/writing.test.js holds the two files together.
-reynir-correct==4.2.0
+# hash from requirements/writing.lock.txt; tests/server/writing.test.js holds
+# the two files together. Moving a version: run `node tools/greynir-corpus.mjs
+# --check` and read what moved (docs/SERVER.md).
+reynir-correct==4.4.0
+reynir==4.4.0
+islenska==2.3.0
+islenska-data==5.0.1
+tokenizer==3.7.0
 icegrams==2.3.0
 icegrams-data==2026.11.0
 certifi==2026.10.18
+cffi==2.1.1
+pycparser==3.0
+filelock==4.2.10
+typing_extensions==4.16.0

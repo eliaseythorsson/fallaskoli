@@ -10,7 +10,7 @@ stdin/stdout, one JSON object per line:
                             "suggest": "Mig"}]}
 
 The first line it writes is {"ready": true} once GreynirCorrect is loaded
-and warmed up (loading takes a few seconds and ~400 MB; that is why it is one
+and warmed up (loading takes a few seconds and ~300 MB; that is why it is one
 process kept running rather than one per text), or {"ready": false} and an
 exit if the package is not installed.
 

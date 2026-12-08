@@ -287,8 +287,9 @@ scripts/              build.sh (the full build), build-in-container.sh (the
 docker/               build.Dockerfile and its .dockerignore: the pinned
                       build container
 requirements/         the Python packages: build.txt (what the data is built
-                      with) and writing.txt (the server's writing check), each
-                      with its hash-pinned .lock.txt
+                      with) and writing.txt (the server's writing check, a
+                      whole set of its own on a newer Greynir), each with
+                      its hash-pinned .lock.txt
 mac/                  the owner's double-click files: Start test server,
                       Update website (sync this folder with GitHub)
 .github/workflows/    ci.yml (tests, types, bundle, manifest — on pull requests),

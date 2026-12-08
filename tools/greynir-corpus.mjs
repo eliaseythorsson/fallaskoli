@@ -16,6 +16,9 @@
  *     wrong word, before the veto and after it;
  *   - the same for MUST_FLAG below: errors a veto rule once dropped by
  *     mistake, which must stay flagged at the word;
+ *   - the same for NOT_FLAGGED below: errors GreynirCorrect itself stopped
+ *     flagging, written down so that a later version that flags them again
+ *     shows up as a change;
  *   - which "could not parse" remarks reach the pupil as the neutral note
  *     instead (#195), and how many Villuveiðar items with no remark get it.
  * A bump of reynir-correct (requirements/writing.txt), a new rule in the
@@ -49,11 +52,22 @@ export const MUST_FLAG = [
   ["Hundurinn hlaupa hratt.", "hlaupa"],
   ["Við vorum út í garðinum.", "út"],
   ["Krakkarnir eru út á skólalóðinni.", "út"],
+  ["Ég horfði á fuglana út í garðinum.", "út"],
+];
+
+/** Errors GreynirCorrect 4.2.0 flagged at the word and 4.4.0 does not: *út*
+    before a place in the dative, after a verb of motion. Since
+    mideind/GreynirCorrect 76 the checker leaves *út* alone after such a
+    verb, because the phrase after it may say where the event takes place and
+    not where *út* points (*Allir krakkarnir fóru út í frímínútum*). No veto
+    rule is involved, and Fallaskóli has no check of its own for these (#249
+    has the owner's question). Nothing is asserted about them: the report
+    says what happens to each. */
+export const NOT_FLAGGED = [
   ["Krakkarnir hlupu út í snjónum allan daginn.", "út"],
   ["Hann hljóp út á túninu.", "út"],
   ["Við fórum út í garðinum.", "út"],
   ["Hann var að hlaupa út í garðinum.", "út"],
-  ["Ég horfði á fuglana út í garðinum.", "út"],
 ];
 
 /** Where the i-th token of `toks` starts in `t` (tokens in order). */
@@ -70,8 +84,8 @@ function tokenAt(t, toks, i) {
 
 /**
  * Every text, in a fixed order:
- *   { src: "bank" | "text" | "hunt" | "topic" | "hunt-wrong" | "must-flag", text, span? }
- * `span` ([start, end)) is the wrong word of a "hunt-wrong" or "must-flag" text.
+ *   { src: "bank" | "text" | "hunt" | "topic" | "hunt-wrong" | "must-flag" | "not-flagged", text, span? }
+ * `span` ([start, end)) is the wrong word of a "hunt-wrong", "must-flag" or "not-flagged" text.
  */
 export async function corpus() {
   const sentences = JSON.parse(await fs.readFile(path.join(ROOT, "data", "sentences.json"), "utf8"));
@@ -91,6 +105,10 @@ export async function corpus() {
   for (const [text, w] of MUST_FLAG) {
     const at = text.indexOf(w);
     out.push({ src: "must-flag", text, span: [at, at + w.length] });
+  }
+  for (const [text, w] of NOT_FLAGGED) {
+    const at = text.indexOf(w);
+    out.push({ src: "not-flagged", text, span: [at, at + w.length] });
   }
   return out;
 }
@@ -126,9 +144,10 @@ function line(f, why) {
 
 /** The report, as text. Deterministic for one set of versions and content. */
 export function report({ versions, read }) {
-  const right = read.filter((x) => x.src !== "hunt-wrong" && x.src !== "must-flag");
+  const right = read.filter((x) => x.src !== "hunt-wrong" && x.src !== "must-flag" && x.src !== "not-flagged");
   const wrong = read.filter((x) => x.src === "hunt-wrong");
   const must = read.filter((x) => x.src === "must-flag");
+  const left = read.filter((x) => x.src === "not-flagged");
   const byCode = new Map();
   const body = [];
   let raw = 0, shown = 0, notes = 0;
@@ -183,6 +202,12 @@ export function report({ versions, read }) {
     "",
     "## Errors that must stay flagged (tools/greynir-corpus.mjs MUST_FLAG)",
     ...must.flatMap((x) => {
+      const b = where(x.findings, x.span), a = where(x.findings.filter((f) => !vetoReason(f)), x.span);
+      return [`${b === a ? a : `${b} → ${a}`} | ${x.text}`, ...x.findings.map((f) => line(f, vetoReason(f)))];
+    }),
+    "",
+    "## Errors GreynirCorrect no longer flags (tools/greynir-corpus.mjs NOT_FLAGGED)",
+    ...left.flatMap((x) => {
       const b = where(x.findings, x.span), a = where(x.findings.filter((f) => !vetoReason(f)), x.span);
       return [`${b === a ? a : `${b} → ${a}`} | ${x.text}`, ...x.findings.map((f) => line(f, vetoReason(f)))];
     }),

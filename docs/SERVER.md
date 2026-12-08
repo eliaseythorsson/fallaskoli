@@ -752,34 +752,46 @@ the checked texts for the teacher to read (at most 12 per pupil, 60 days;
 switching it off deletes them all). Both are off by default; read
 `docs/PRIVACY.md` §1f before switching keeping on, and tell the families.
 
-**The checker has to be installed** — it is Python, like the build:
+**The checker has to be installed** — it is Python, like the build, but in
+a Python of its own:
 
 ```
-pip install -r requirements/build.txt -r requirements/writing.txt
+python3 -m venv ~/.venvs/fallaskoli-writing
+~/.venvs/fallaskoli-writing/bin/pip install -r requirements/writing.txt
+export FALLASKOLI_WRITING_PYTHON=~/.venvs/fallaskoli-writing/bin/python
 ```
 
-(in the program's folder; add `--break-system-packages` on a Debian/Ubuntu
-whose Python refuses, or use a virtual environment and point
-`FALLASKOLI_WRITING_PYTHON` at its `python`). The build's own pins come first
-so GreynirCorrect cannot move the grammar libraries under the build.
+`requirements/writing.txt` is the check's whole set of packages. It cannot
+share an environment with the build's (`requirements/build.txt`):
+GreynirCorrect works with one minor version of Greynir, reynir-correct 4.4.0
+with reynir 4.4.x, and the data is built with reynir 3.8.0. Installing one
+over the other would either move the parser under the build or break the
+check. So the checker reads a pupil's text with a newer parser than the one
+the sentence bank was built with; the two meet nowhere, since the check never
+reads the bank's marks and the build never reads a pupil's text. The server,
+`tools/greynir-corpus.mjs`, `tools/server-test.mjs` and the tests that start
+the real worker all read `FALLASKOLI_WRITING_PYTHON`.
 
 How it runs, so you know what to expect from the machine:
 
 - `server/writing.mjs` (through the text reader, `server/reader.mjs`, and its
   GreynirCorrect plug, `server/reader-greynir.mjs`) starts **one** Python process, `server/greynir_worker.py`,
   the first time a group with the check on needs it, and keeps it. It holds
-  about **420 MB** of memory once started (about 540 MB after 500 texts)
-  and takes a few seconds to start; after that a text takes a fraction of a
-  second.
+  about **300 MB** of memory once started (about 410 MB after 500 texts)
+  and takes a few seconds to start; after that a text takes a few hundredths
+  of a second.
 - Not every remark reaches the pupil. GreynirCorrect also marks correct
-  Icelandic as wrong now and then (*Ég sá hestana*, *svo að ég komst ekki
-  inn*, any sentence it cannot parse), so `server/greynir-veto.mjs` drops a
+  Icelandic as wrong now and then (*svo að ég komst ekki inn*, *Bækurnar voru
+  út um allt*, any sentence it cannot parse; before 4.4.0 also *Ég sá
+  hestana*), so `server/greynir-veto.mjs` drops a
   remark when BÍN, a plain Greynir parse of the pupil's own sentence or the
   n-gram model shows the pupil's word is right; it never adds or changes one.
   `node tools/greynir-corpus.mjs` runs GreynirCorrect over all of
   Fallaskóli's own text and writes `tests/fixtures/greynir-corpus.txt`: every
   remark on correct text and the rule that drops it, and how many Villuveiðar
-  errors are caught at the word. Run it after moving `reynir-correct`, and
+  errors are caught at the word, and what happens to the errors it once
+  flagged and no longer does (*Við fórum út í garðinum*: since 4.4.0 *út*
+  is left alone after a verb of motion). Run it after moving `reynir-correct`, and
   read the change like the build's parse-diff (`tests/tools/greynir-corpus.test.js`
   fails until it is accepted). On a small VPS give the machine 1 GB.
 - Every text has a strict limit: 600 characters, 8 seconds. A text that takes
@@ -809,7 +821,7 @@ Settings (environment variables, all optional):
 
 **On Fly.io (or any container host)** the default image is Debian slim with
 Node only, without Python: Python and GreynirCorrect add several hundred MB,
-and the checker holds ~400 MB of memory when it runs. The Dockerfile has a
+and the checker holds 300 to 400 MB of memory when it runs. The Dockerfile has a
 second target with them:
 
 ```
@@ -821,9 +833,8 @@ target everything else works, and the weekly task is offered unchecked.
 
 That target is pinned like the build container (`docker/build.Dockerfile`): the same
 exact Python and Node images on x86_64, and the Python packages installed by
-hash from `requirements/build.lock.txt` together with
-`requirements/writing.lock.txt`, so the checker reads a text with
-exactly the parser the data was built with. To move GreynirCorrect, change
+hash from `requirements/writing.lock.txt` alone, which is the check's whole
+set. To move GreynirCorrect, change
 `requirements/writing.txt` and `requirements/writing.lock.txt`
 together (the hashes come from `pip download`, as the file says);
 `tests/server/writing.test.js` holds them together.

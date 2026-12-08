@@ -1,8 +1,11 @@
 /* #134 — the veto on GreynirCorrect's remarks (server/greynir-veto.mjs).
  *
  * The findings below are what the real worker (server/greynir_worker.py)
- * answers for these sentences with reynir-correct 4.2.0, facts and all, so
- * the rules are held without Python. At the end, when reynir-correct is
+ * answered for these sentences with reynir-correct 4.2.0, facts and all, so
+ * the rules are held without Python. reynir-correct 4.4.0 no longer makes
+ * most of the false remarks (mideind/GreynirCorrect 73 to 78 fixed them);
+ * the rules stay, for the day a version makes one again, and the corpus
+ * report says which rule still fires. At the end, when reynir-correct is
  * installed, the same sentences go through the real thing. The whole corpus
  * is tests/tools/greynir-corpus.test.js. */
 
@@ -14,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { veto, vetoReason, NOT_SHOWN, UNREAD } from "../../server/greynir-veto.mjs";
 import { createChecker } from "../../server/writing.mjs";
+import { WRITING_PYTHON } from "../../server/reader-greynir.mjs";
 import { cleanAnnotations, WRITING } from "../../src/js/core/writing.js";
 import { slow } from "../slow.js";
 
@@ -175,7 +179,7 @@ print(json.dumps(out))
 `;
 
 const HAVE_PY = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import sys"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import sys"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 
@@ -194,7 +198,7 @@ test("worker: at most one plain parse per sentence, and none for a pattern code 
      s(["Ég", "er", "hér", "."], [[0, "P_X"]])],
   ];
   const SERVER = path.join(HERE, "..", "server");
-  const out = JSON.parse(execFileSync("python3", ["-I", "-c", PARSES, SERVER],
+  const out = JSON.parse(execFileSync(WRITING_PYTHON, ["-I", "-c", PARSES, SERVER],
     { input: JSON.stringify(cases), encoding: "utf8", timeout: 60000 }));
   assert.deepEqual(out.map((p) => p.length), [1, 14, 0, 1]);
   assert.deepEqual(out[3], ["Hún lesa bókina ."], "the parse is of the sentence with the spelling remark");
@@ -215,7 +219,7 @@ test("veto: the Greynir plug applies it to what the worker answers", async () =>
 /* ---------- the real thing, when it is installed ------------------------------------------------ */
 
 const HAVE_GC = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 
@@ -235,11 +239,13 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       "Ekki gera grín að litla bróður þínum.",
       "Bækurnar voru út um allt.",
     ]) assert.deepEqual((await check(text)).filter((n) => n.kind !== "unread"), [], text);
-    /* The sentence it cannot read gets the neutral note, over the sentence (#195). */
-    const hvor = "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið. Ég fór heim.";
-    const unread = await check(hvor);
-    assert.deepEqual(unread.map((n) => [n.kind, hvor.slice(n.start, n.end), n.suggest]),
-      [["unread", "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.", null]]);
+    /* A sentence it cannot read gets the neutral note, over the sentence
+       (#195). reynir-correct 4.4.0 reads *hvor öðrum*; it does not read
+       this one, which has an error in it (*Mig minnir*). */
+    const minnir = "Mér minnir að prófið sé á föstudaginn. Ég fór heim.";
+    const unread = await check(minnir);
+    assert.deepEqual(unread.map((n) => [n.kind, minnir.slice(n.start, n.end), n.suggest]),
+      [["unread", "Mér minnir að prófið sé á föstudaginn.", null]]);
     for (const [text, at] of [
       ["Mér langar að fara í sund.", "Mér"],
       ["Ég vill fá að vita svarið.", "vill"],
@@ -253,11 +259,11 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       ["Hundurinn hlaupa hratt.", "hlaupa"],
       ["Við vorum út í garðinum.", "út"],
       ["Krakkarnir eru út á skólalóðinni.", "út"],
-      ["Krakkarnir hlupu út í snjónum allan daginn.", "út"],
-      ["Hann hljóp út á túninu.", "út"],
-      ["Við fórum út í garðinum.", "út"],
-      ["Hann var að hlaupa út í garðinum.", "út"],
       ["Ég horfði á fuglana út í garðinum.", "út"],
+      /* Caught since reynir-correct 4.4.0, and taught in Villuveiðar. */
+      ["Leiknum var frestað vegna rigningu.", "rigningu"],
+      ["Ég vona að þú kemur í afmælið mitt.", "kemur"],
+      ["Jón og Gunnar hjálpuðu hvorum öðrum með verkefnið.", "hvorum"],
     ]) {
       const notes = await check(text);
       assert.ok(notes.some((n) => n.start !== null && text.slice(n.start, n.end).includes(at)), `${text}: ${at}`);

@@ -125,7 +125,9 @@ describes the format; each file's header describes its columns in Icelandic.
   (`tests/fixtures/greynir-corpus.txt`): a new sentence GreynirCorrect flags shows
   up there. `tests/tools/greynir-corpus.test.js` runs only where reynir-correct is
   installed (not in CI), so run `node tools/greynir-corpus.mjs --check` locally
-  before such a PR.
+  before such a PR. reynir-correct lives in a Python of its own, named by
+  `FALLASKOLI_WRITING_PYTHON` (`requirements/writing.txt` says how): it needs a
+  newer Greynir than the build's.
 
 ## Files many branches touch
 

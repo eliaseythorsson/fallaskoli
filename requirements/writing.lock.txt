@@ -1,25 +1,42 @@
 # The writing check's Python packages, locked (Dockerfile target
 # `greynir`), in the manner of requirements/build.lock.txt.
 #
-# requirements/writing.txt says WHICH packages the check adds to the
-# build's grammar libraries. This file pins each of them, and what they pull
-# in beyond requirements/build.lock.txt, to an exact file by its SHA-256, for
-# CPython 3.13 on x86_64 Linux. The `greynir` target installs
+# requirements/writing.txt says WHICH packages the check runs on. This file
+# pins every one of them to an exact file by its SHA-256, for CPython 3.13 on
+# x86_64 Linux. The `greynir` target installs
 #   pip install --require-hashes --only-binary=:all: \
-#     -r requirements/build.lock.txt -r requirements/writing.lock.txt
-# so the two locks together are the whole set: reynir-correct needs reynir and
-# typing_extensions, icegrams needs cffi (all three in requirements/build.lock.txt),
-# certifi and icegrams-data (here).
+#     -r requirements/writing.lock.txt
+# and nothing else: this lock is the whole set. It does not share the build's
+# grammar libraries (requirements/build.lock.txt), because reynir-correct
+# 4.4.0 requires reynir 4.4.x and the data is built with reynir 3.8.0. The
+# packages that only carry the two (cffi, pycparser, filelock,
+# typing_extensions) are the same files in both locks.
 #
 # Hashes taken from PyPI with `pip download --no-deps --only-binary=:all:
 #   --python-version 3.13 --platform manylinux_2_28_x86_64 …` and sha256sum.
 # Changing a line here: change requirements/writing.txt with it.
 
-reynir-correct==4.2.0 \
-    --hash=sha256:8eb3b328e52874d86d7e4662022de8cf264765e5c548b172a76c963ab22df681
+reynir-correct==4.4.0 \
+    --hash=sha256:6ca290e5c79325fe10da721e7517e1dade124e7620c917a6f28adbbe8f65beb9
+reynir==4.4.0 \
+    --hash=sha256:452e98fafcd33404cdec1347c38e41015511f4de240e017eda94a52e0417f8ee
+islenska==2.3.0 \
+    --hash=sha256:4ac3a12829d7c0dfe860c98e43b285dd8d4c0904fe4afeb00016d56012de4a68
+islenska-data==5.0.1 \
+    --hash=sha256:12957736037c72afbfdf08e4f5c35fe49a093ef030310e64b0efb2478e84cc0d
+tokenizer==3.7.0 \
+    --hash=sha256:f0383b553d6cde4be2402d8f11b83e0c9557f9613052b33d0e4d341bc7889caf
 icegrams==2.3.0 \
     --hash=sha256:5d4549c72e1539623125365780f0dac84b371a1cb2a82ee495e09b41f1d8fc2b
 icegrams-data==2026.11.0 \
     --hash=sha256:28e51af7462eff6524307ab7f7d5a8bb3639d0eca0beb80ac8710efd15178bbf
 certifi==2026.10.18 \
     --hash=sha256:73191c47aaa79da394e8fee2dbc2ec827432cab56311122c9e47abf79e390f62
+cffi==2.1.1 \
+    --hash=sha256:a931079504ecc49efed7744c476a5c343a92fabf66dec2db95edb1b2fdc770e2
+pycparser==3.0 \
+    --hash=sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992
+filelock==4.2.10 \
+    --hash=sha256:9479aaeb4db20b5a53e3da28493edd24720b66b8a0b84030aa56ccdf243d6857
+typing_extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

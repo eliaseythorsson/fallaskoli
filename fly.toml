@@ -85,8 +85,10 @@ kill_timeout = 10
 # The worker grows as it reads texts: about 470 MB after a few hundred before
 # #134; since #134, which adds a plain Greynir parser for the veto, about
 # 420 MB once started and about 540 MB after 500 texts (measured 2 Dec 2026).
-# With the server at its peak that is about 910 MB of the 1 GB, so the
-# machine has 512 MB of swap: a busy moment is slower, not killed. If the log
+# With GreynirCorrect 4.4.0 (#249) it is about 300 MB once started and about
+# 410 MB after 500 texts (measured 8 Dec 2026). With the server at its peak
+# that is about 785 MB of the 1 GB, still more than 512 MB; the machine keeps
+# its 512 MB of swap, so a busy moment is slower, not killed. If the log
 # shows the machine swapping often, give it 2 GB instead. (`swap_size_mb` is
 # at the top of this file: Fly reads it only there.)
 [[vm]]
