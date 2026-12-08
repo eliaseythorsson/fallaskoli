@@ -1,0 +1,6747 @@
+# Icegrams counts for the review page's flags (#136).
+# Written by tools/icegrams.mjs; do not edit. tests/tools/icegrams.test.js reads it.
+# icegrams 2.3.0, icegrams-data 2026.11.0
+f	, af því	17534
+f	, enda hafði	2110
+f	, svo að	10912
+f	, til þess	18524
+f	. af því	0
+f	. en borðaði	0
+f	. en fengum	0
+f	. en fer	0
+f	. en fór	0
+f	. en fórum	0
+f	. en förum	0
+f	. en greiddi	0
+f	. en horfði	0
+f	. en keyptum	0
+f	. en komst	0
+f	. en komum	0
+f	. síðan borðaði	0
+f	. síðan fengum	0
+f	. síðan fór	0
+f	. síðan fórum	0
+f	. síðan greiddi	0
+f	. síðan horfði	0
+f	. þegar fer	0
+f	. þegar förum	0
+f	. þegar keyptum	0
+f	. þegar komst	0
+f	. þegar komum	0
+f	. þess vegna	0
+f	Af hverju komstu	22
+f	Af mínu	6
+f	Af sjálfsögðu	19
+f	Afhverju komstu	0
+f	Afleiðingin gelti	0
+f	Amma sagði að	24
+f	Amma sagði en	0
+f	Amma sagði nema	0
+f	Amma sagði sem	0
+f	Amma á tvenn	0
+f	Amma á tvö	0
+f	Anna hljóp en	0
+f	Anna hljóp síðan	0
+f	Anna hljóp þegar	0
+f	Annaðhvort amma en	0
+f	Annaðhvort amma eða	0
+f	Annaðhvort amma né	0
+f	Annaðhvort amma og	0
+f	Annaðhvort amma sem	0
+f	Annaðhvort kennarinn en	0
+f	Annaðhvort kennarinn eða	0
+f	Annaðhvort kennarinn né	0
+f	Annaðhvort kennarinn og	0
+f	Annaðhvort kennarinn sem	0
+f	Annaðhvort mamma en	0
+f	Annaðhvort mamma eða	0
+f	Annaðhvort mamma né	0
+f	Annaðhvort mamma og	0
+f	Annaðhvort mamma sem	0
+f	Að mínu	12774
+f	Að sjálfsögðu	22780
+f	Aðferðin datt	0
+f	Aðstoðin flaug	0
+f	Barnið flokkaði	0
+f	Barnið flokkaði vært	0
+f	Breytingin mjálmaði	0
+f	Bæði Siggi en	0
+f	Bæði Siggi eða	0
+f	Bæði Siggi né	0
+f	Bæði Siggi og	0
+f	Bæði amma en	0
+f	Bæði amma eða	0
+f	Bæði amma né	0
+f	Bæði amma og	7
+f	Bæði amma sem	0
+f	Bæði kennarinn en	0
+f	Bæði kennarinn eða	0
+f	Bæði kennarinn né	0
+f	Bæði kennarinn og	0
+f	Bæði kennarinn sem	0
+f	Bæði mamma en	0
+f	Bæði mamma eða	0
+f	Bæði mamma né	0
+f	Bæði mamma og	19
+f	Bæði mamma sem	0
+f	Bíllinn bilaði hvort	0
+f	Bókin að	4
+f	Bókin að ég	0
+f	Bókin hvort	0
+f	Bókin hvort ég	0
+f	Bókin nema	0
+f	Bókin nema ég	0
+f	Bókin sem	491
+f	Bókin sem ég	23
+f	Bókin þegar	0
+f	Bókin þegar ég	0
+f	Bókinn sem	0
+f	Bóndinn mjólkaði blómin	0
+f	Bóndinn mjólkaði bílana	0
+f	Bóndinn mjólkaði kýrnar	0
+f	Bóndinn mjólkaði stólana	0
+f	Bóndinn rak bækurnar	0
+f	Bóndinn rak diskana	0
+f	Bóndinn rak geiturnar	0
+f	Bóndinn rak hestana	0
+f	Bóndinn rak kindurnar	0
+f	Bóndinn rak klukkurnar	0
+f	Bóndinn rak kýrnar	0
+f	Bóndinn rak skeiðarnar	0
+f	Bóndinn rak stólana	0
+f	Bóndinn rak símana	0
+f	Ef þú viljir	0
+f	Ef þú vilt	1785
+f	Einkennin hlupu	0
+f	Engin stelpa	10
+f	Enginn stelpa	0
+f	Ertu en	0
+f	Ertu en að	0
+f	Ertu enn	186
+f	Ertu enn að	39
+f	Ertu ennþá	80
+f	Ertu ennþá að	11
+f	Fingurnar voru	0
+f	Fingurnir voru	4
+f	Forsendan flaug	0
+f	Frelsið gelti	0
+f	Frásögnin synti	0
+f	Fuglinn verndaði	0
+f	Fuglinn verndaði yfir	0
+f	Fyrst þú	155
+f	Fæturnar á	0
+f	Fæturnir á	51
+f	Gunnar hjálpuðu hvor	0
+f	Gunnar hjálpuðu hvorum	0
+f	Hana dreymdi	144
+f	Hana langar	369
+f	Hann batt skortinn	0
+f	Hann drakk hefð	0
+f	Hann drakk svæði	0
+f	Hann drakk árangur	0
+f	Hann dró	1396
+f	Hann dró sleðann	0
+f	Hann dróg	24
+f	Hann dróg sleðann	0
+f	Hann hellti aðferð	0
+f	Hann hitti bróðir	0
+f	Hann hitti bróður	0
+f	Hann hlakkar	364
+f	Hann hélt að	285
+f	Hann hélt en	0
+f	Hann hélt hvort	0
+f	Hann hélt sem	2
+f	Hann las bók	0
+f	Hann las eldavél	0
+f	Hann las mjólk	0
+f	Hann las skeið	0
+f	Hann móðgaðist af	0
+f	Hann móðgaðist að	0
+f	Hann sagaði upphafið	0
+f	Hann skildi	1086
+f	Hann skildi ekki	92
+f	Hann skyldi	247
+f	Hann skyldi ekki	16
+f	Hann smurði heimild	0
+f	Hann smurði áætlun	0
+f	Hann vantar	225
+f	Hann verndaði	5
+f	Hann verndaði heim	0
+f	Hann útskýrði	679
+f	Hann útskýrði boltann	0
+f	Hefðin synti	0
+f	Heimildin synti	0
+f	Hendin á	5
+f	Henni dreymdi	0
+f	Henni kvíðir	0
+f	Henni langar	17
+f	Hesturinn borðaði blek	0
+f	Hesturinn borðaði gler	0
+f	Hesturinn borðaði hey	0
+f	Hesturinn borðaði járn	0
+f	Hljómsveitin hélt tvenna	3
+f	Hljómsveitin hélt tvo	0
+f	Hlutverkið mjálmaði	0
+f	Honum hlakkar	5
+f	Honum vantar	27
+f	Hraðinn sofnaði	0
+f	Hugmyndin gelti	0
+f	Hundurinn að	2
+f	Hundurinn að ég	0
+f	Hundurinn nagaði bein	0
+f	Hundurinn nagaði himin	0
+f	Hundurinn nagaði regnboga	0
+f	Hundurinn nagaði rigningu	0
+f	Hundurinn nagaði skó	0
+f	Hundurinn nagaði ský	0
+f	Hundurinn nagaði spýtu	0
+f	Hundurinn nagaði tungl	0
+f	Hundurinn nagaði vind	0
+f	Hundurinn nema	0
+f	Hundurinn nema ég	0
+f	Hundurinn sem	122
+f	Hundurinn sem ég	0
+f	Hundurinn staðfesti	0
+f	Hundurinn staðfesti á	0
+f	Hundurinn þegar	0
+f	Hundurinn þegar ég	0
+f	Hver ykkar	17
+f	Hvor ykkar	32
+f	Hvorki amma en	0
+f	Hvorki amma eða	0
+f	Hvorki amma né	0
+f	Hvorki amma og	0
+f	Hvorki amma sem	0
+f	Hvorki kennarinn en	0
+f	Hvorki kennarinn eða	0
+f	Hvorki kennarinn né	0
+f	Hvorki kennarinn og	0
+f	Hvorki kennarinn sem	0
+f	Hvorki mamma en	0
+f	Hvorki mamma eða	0
+f	Hvorki mamma né	3
+f	Hvorki mamma og	0
+f	Hvorki mamma sem	0
+f	Hvorki ég en	0
+f	Hvorki ég eða	5
+f	Hvorki ég né	170
+f	Hvorki ég og	0
+f	Hvorugt liðið skoraði	7
+f	Hvorugt liðið skoruðu	0
+f	Hvorugt strákanna	0
+f	Hvorugur strákanna	0
+f	Hvorugur þeirra vildi	14
+f	Hvorugur þeirra vildu	0
+f	Höndin á	30
+f	Hún bakaði heilsu	0
+f	Hún bakaði menntun	0
+f	Hún bakaði merkingu	0
+f	Hún borðaði hraða	0
+f	Hún burstaði eldavélarnar	0
+f	Hún burstaði gluggana	0
+f	Hún burstaði stjörnurnar	0
+f	Hún burstaði tennurnar	0
+f	Hún drakk staðreynd	0
+f	Hún er komin	541
+f	Hún er kominn	8
+f	Hún hellti afleiðingu	0
+f	Hún hellti einstaklingi	0
+f	Hún hellti kynslóð	0
+f	Hún hellti viðhorfi	0
+f	Hún hellti íbúum	0
+f	Hún hengdi bílinn	0
+f	Hún hengdi snjóinn	0
+f	Hún hengdi sófann	0
+f	Hún hengdi þvottinn	0
+f	Hún hló	289
+f	Hún hló að	14
+f	Hún hlóg	0
+f	Hún hlóg að	0
+f	Hún hvatti	793
+f	Hún hvatti heim	0
+f	Hún klippti skilyrðið	0
+f	Hún kvíðir	33
+f	Hún líkist móðir	0
+f	Hún líkist móður	0
+f	Hún opnaði hurðina	5
+f	Hún opnaði mjólkina	0
+f	Hún opnaði skýið	0
+f	Hún opnaði sólina	0
+f	Hún prjónaði aðstoð	0
+f	Hún prjónaði fyrirmynd	0
+f	Hún prjónaði tillögu	0
+f	Hún safnaði	109
+f	Hún safnaði hurðinni	0
+f	Hún sagði að	7749
+f	Hún sagði en	0
+f	Hún sagði hvort	0
+f	Hún sagði nema	0
+f	Hún sagði sem	8
+f	Hún saknar hann	0
+f	Hún saknar hans	0
+f	Hún skar orsökina	0
+f	Hún skar samhengið	0
+f	Hún spurði að	7
+f	Hún spurði ef	0
+f	Hún spurði hvort	190
+f	Hún vökvaði blómin	0
+f	Hún vökvaði bækurnar	0
+f	Hún vökvaði bílana	0
+f	Hún vökvaði skóna	0
+f	Kakan hvort	0
+f	Kakan hvort mamma	0
+f	Kakan nema	0
+f	Kakan nema mamma	0
+f	Kakan sem	40
+f	Kakan sem mamma	0
+f	Kakan þegar	0
+f	Kakan þegar mamma	0
+f	Kauptu mjólk	0
+f	Kennarinn sagði að	12
+f	Kennarinn sagði en	0
+f	Kennarinn sagði hvort	0
+f	Kennarinn sagði nema	0
+f	Keyptu mjólk	0
+f	Krakkana vantar	0
+f	Krakkarnir hlógu af	0
+f	Krakkarnir hlógu að	0
+f	Krökkunum vantar	0
+f	Kötturinn elti eldavél	0
+f	Kötturinn elti fiðrildi	0
+f	Kötturinn elti flugu	0
+f	Kötturinn elti fugl	0
+f	Kötturinn elti kirkju	0
+f	Kötturinn elti klukku	0
+f	Kötturinn elti mús	0
+f	Kötturinn elti sófa	0
+f	Kötturinn elti ísskáp	0
+f	Kötturinn elti þvottavél	0
+f	Kötturinn veiddi bók	0
+f	Kötturinn veiddi klukku	0
+f	Kötturinn veiddi mús	0
+f	Kötturinn veiddi sófa	0
+f	Kúin stóð	0
+f	Kýrin stóð	0
+f	Lagið að	0
+f	Lagið að hún	0
+f	Lagið hvort	0
+f	Lagið hvort hún	0
+f	Lagið nema	0
+f	Lagið nema hún	0
+f	Lagið sem	789
+f	Lagið sem hún	18
+f	Leikurinn að	17
+f	Leikurinn að við	0
+f	Leikurinn birjar	0
+f	Leikurinn birjar klukkan	0
+f	Leikurinn byrjar	98
+f	Leikurinn byrjar klukkan	0
+f	Leikurinn nema	0
+f	Leikurinn nema við	0
+f	Leikurinn sem	321
+f	Leikurinn sem við	5
+f	Leikurinn þegar	0
+f	Leikurinn þegar við	0
+f	Liðið vann þrenn	0
+f	Liðið vann þrjú	0
+f	Magnið hringdi	0
+f	Mamma bakaði penna	0
+f	Mamma bakaði smákökur	0
+f	Mamma bakaði sokka	0
+f	Mamma bakaði steina	0
+f	Mamma eldaði blýant	0
+f	Mamma eldaði bíl	0
+f	Mamma eldaði fisk	0
+f	Mamma eldaði glugga	0
+f	Mamma eldaði graut	0
+f	Mamma eldaði hamar	0
+f	Mamma eldaði kjúkling	0
+f	Mamma eldaði pasta	0
+f	Mamma eldaði skó	0
+f	Mamma eldaði sófa	0
+f	Mamma eldaði súpu	0
+f	Mamma leifði	0
+f	Mamma leifði mér	0
+f	Mamma leyfði	8
+f	Mamma leyfði mér	5
+f	Mamma vökvaði blómin	0
+f	Mamma vökvaði bækurnar	0
+f	Mamma vökvaði bílana	0
+f	Mamma vökvaði klukkurnar	0
+f	Mamma vökvaði plönturnar	0
+f	Mamma vökvaði rósirnar	0
+f	Mamma vökvaði skóna	0
+f	Mamma vökvaði stólana	0
+f	Mamma vökvaði símana	0
+f	Mamma vökvaði trén	0
+f	Menntunin beit	0
+f	Merkingin hljóp	0
+f	Mig dreymdi	671
+f	Mig grunar	2178
+f	Mig hlakkar svo	0
+f	Mig klæjar	33
+f	Mig langar	65271
+f	Mig minnir	3108
+f	Mig syfjar	4
+f	Mig vantar	560
+f	Morguninn var	25
+f	Morgunninn var	15
+f	Myndin að	143
+f	Myndin að við	0
+f	Myndin hvort	0
+f	Myndin hvort við	0
+f	Myndin sem	1796
+f	Myndin sem við	32
+f	Myndin þegar	0
+f	Myndin þegar við	0
+f	Mér dreymdi	0
+f	Mér grunar	2
+f	Mér hlakkar til	3
+f	Mér klæjar	0
+f	Mér langar	82
+f	Mér minnir	0
+f	Mér syfjar	0
+f	Mér vantar	0
+f	Notkunin mjálmaði	0
+f	Orsökin mjálmaði	0
+f	Pabbi lagaði hjólið	0
+f	Pabbi lagaði hunangið	0
+f	Pabbi lagaði hurðina	0
+f	Pabbi lagaði leikfangið	0
+f	Pabbi lagaði mjólkina	0
+f	Pabbi lagaði rigninguna	0
+f	Pabbi lagaði skápinn	0
+f	Pabbi lagaði skýið	0
+f	Pabbi lagaði snjóinn	0
+f	Pabbi lagaði stólinn	0
+f	Pabbi lagaði súpuna	0
+f	Pabbi sagði að	61
+f	Pabbi sagði hvort	0
+f	Pabbi sagði nema	0
+f	Pabbi sagði sem	0
+f	Peysan að	0
+f	Peysan að amma	0
+f	Peysan hvort	0
+f	Peysan hvort amma	0
+f	Peysan sem	21
+f	Peysan sem amma	0
+f	Peysan þegar	0
+f	Peysan þegar amma	0
+f	Rútan hvort	0
+f	Rútan hvort við	0
+f	Rútan nema	0
+f	Rútan nema við	0
+f	Rútan sem	87
+f	Rútan sem við	0
+f	Rútan þegar	0
+f	Rútan þegar við	0
+f	Samhengið vaknaði	0
+f	Samningurinn gelti	0
+f	Samvinnan mjálmaði	0
+f	Sigga sakna hvor	0
+f	Sigga sakna hvorrar	0
+f	Siggi en Gunna	0
+f	Siggi eða Gunna	0
+f	Siggi né Gunna	0
+f	Siggi og Gunna	2
+f	Skorturinn mjálmaði	0
+f	Smiðurinn negldi bollana	0
+f	Smiðurinn negldi eggin	0
+f	Smiðurinn negldi eplin	0
+f	Smiðurinn negldi fjalirnar	0
+f	Smiðurinn negldi kökurnar	0
+f	Smiðurinn negldi plankana	0
+f	Smiðurinn negldi skýin	0
+f	Smiðurinn negldi spýturnar	0
+f	Smiðurinn negldi súpurnar	0
+f	Snjórinn hvatti	0
+f	Snjórinn hvatti í	0
+f	Spyrðu kennarann ef	0
+f	Spyrðu kennarann hvort	0
+f	Staðreyndin gelti	0
+f	Stelpuna langaði	0
+f	Stelpunni langaði	0
+f	Strákana langar	4
+f	Strákunum langar	0
+f	Svæðið hringdi	0
+f	Sólin skein en	2
+f	Sólin skein hvort	0
+f	Sólin skein þegar	3
+f	Talvan mín	0
+f	Tillagan gelti	0
+f	Tveir læknar	211
+f	Tveir læknar vinna	0
+f	Tveir læknirar	0
+f	Tveir læknirar vinna	0
+f	Tölvan mín	28
+f	Upphafið gelti	0
+f	Vandamálið át	0
+f	Veturnar á	0
+f	Veturnir á	10
+f	Viltu sína	0
+f	Viltu sína mér	0
+f	Viltu sýna	13
+f	Viltu sýna mér	4
+f	Við borðuðum blýant	0
+f	Við borðuðum fisk	0
+f	Við borðuðum glugga	0
+f	Við borðuðum hamar	0
+f	Við borðuðum hamborgara	0
+f	Við borðuðum kjúkling	0
+f	Við borðuðum lambakjöt	0
+f	Við borðuðum sokk	0
+f	Við borðuðum stól	0
+f	Við borðuðum sófa	0
+f	Við borðuðum súpu	0
+f	Við grilluðum blýanta	0
+f	Við grilluðum hlutverk	0
+f	Við grilluðum pylsur	0
+f	Við grilluðum sokka	0
+f	Við grilluðum steina	0
+f	Við komumst af	9
+f	Við komumst að	434
+f	Við settum bensín	0
+f	Við settum hunang	0
+f	Við settum kakó	0
+f	Við settum mjólk	0
+f	Við settum olíu	0
+f	Við settum sykur	0
+f	Við settum súpu	0
+f	Viðhorfið synti	0
+f	Vísbendingin synti	0
+f	Víst þú	0
+f	af bíl með	15
+f	af hverju komstu	9
+f	af mjólk með	10
+f	af mínu	2303
+f	af sjálfsögðu	89
+f	af skó með	0
+f	af stól með	0
+f	afhverju komstu	0
+f	afleiðingin gelti	0
+f	allan daginn hvort	7
+f	allan daginn nema	8
+f	allan vetur hvort	0
+f	allt án hjálp	0
+f	allt án hjálpar	0
+f	amma en afi	0
+f	amma eða afi	31
+f	amma né afi	3
+f	amma og afi	1142
+f	amma sagði að	20
+f	amma sagði en	0
+f	amma sagði nema	0
+f	amma sagði sem	0
+f	amma sem afi	0
+f	amma á tvenn	0
+f	amma á tvö	0
+f	anna hljóp en	0
+f	anna hljóp síðan	0
+f	anna hljóp þegar	0
+f	annaðhvort amma en	0
+f	annaðhvort amma eða	2
+f	annaðhvort amma né	0
+f	annaðhvort amma og	0
+f	annaðhvort amma sem	0
+f	annaðhvort kennarinn en	0
+f	annaðhvort kennarinn eða	0
+f	annaðhvort kennarinn né	0
+f	annaðhvort kennarinn og	0
+f	annaðhvort kennarinn sem	0
+f	annaðhvort mamma en	0
+f	annaðhvort mamma eða	3
+f	annaðhvort mamma né	0
+f	annaðhvort mamma og	0
+f	annaðhvort mamma sem	0
+f	að brauðinu sem	0
+f	að bókin stakk	0
+f	að flugan stakk	0
+f	að hann er	19278
+f	að hann sé	39383
+f	að hún var	11978
+f	að hún væri	23372
+f	að mínu	59747
+f	að póstinum sem	2
+f	að sjálfsögðu	149233
+f	að skeiðin stakk	0
+f	að skýinu sem	0
+f	að sofa þótt	3
+f	að stólnum sem	2
+f	að synda hvort	0
+f	að synda nema	2
+f	að synda þótt	0
+f	að sólin stakk	0
+f	að ég taki	839
+f	að ég tek	1109
+f	að ég vil	3152
+f	að ég vill	49
+f	að þú kemur	116
+f	að þú komir	303
+f	aðferðin datt	0
+f	aðstoða hana	1168
+f	aðstoða hennar	0
+f	aðstoða henni	0
+f	aðstoða honum	0
+f	aðstoða mig	1092
+f	aðstoða mér	0
+f	aðstoða mín	0
+f	aðstoða þig	308
+f	aðstoða þér	0
+f	aðstoða þín	0
+f	aðstoðar hana	70
+f	aðstoðar hennar	79
+f	aðstoðar henni	0
+f	aðstoðar honum	9
+f	aðstoðar mig	67
+f	aðstoðar mér	2
+f	aðstoðar mín	0
+f	aðstoðar þig	43
+f	aðstoðar þér	0
+f	aðstoðar þín	0
+f	aðstoðaði hana	292
+f	aðstoðaði hennar	0
+f	aðstoðaði henni	0
+f	aðstoðaði honum	0
+f	aðstoðaði mig	265
+f	aðstoðaði mér	0
+f	aðstoðaði mín	0
+f	aðstoðaði þig	14
+f	aðstoðaði þér	0
+f	aðstoðaði þín	0
+f	aðstoðaðir hana	0
+f	aðstoðaðir hennar	0
+f	aðstoðaðir henni	0
+f	aðstoðaðir honum	0
+f	aðstoðaðir mig	24
+f	aðstoðaðir mér	0
+f	aðstoðaðir mín	0
+f	aðstoðaðir þig	0
+f	aðstoðaðir þér	0
+f	aðstoðaðir þín	0
+f	aðstoðin flaug	0
+f	aðstoðið hana	0
+f	aðstoðið hennar	0
+f	aðstoðið henni	0
+f	aðstoðið honum	0
+f	aðstoðið mig	0
+f	aðstoðið mér	0
+f	aðstoðið mín	0
+f	aðstoðið þig	0
+f	aðstoðið þér	0
+f	aðstoðið þín	0
+f	aðstoðum hana	5
+f	aðstoðum hennar	0
+f	aðstoðum henni	0
+f	aðstoðum honum	0
+f	aðstoðum mig	0
+f	aðstoðum mér	0
+f	aðstoðum mín	0
+f	aðstoðum þig	0
+f	aðstoðum þér	0
+f	aðstoðum þín	0
+f	aðstoðuðu hana	112
+f	aðstoðuðu hennar	0
+f	aðstoðuðu henni	0
+f	aðstoðuðu honum	0
+f	aðstoðuðu mig	95
+f	aðstoðuðu mér	0
+f	aðstoðuðu mín	0
+f	aðstoðuðu þig	0
+f	aðstoðuðu þér	0
+f	aðstoðuðu þín	0
+f	aðstoðuðum hana	3
+f	aðstoðuðum hennar	0
+f	aðstoðuðum henni	0
+f	aðstoðuðum honum	0
+f	aðstoðuðum mig	0
+f	aðstoðuðum mér	0
+f	aðstoðuðum mín	0
+f	aðstoðuðum þig	0
+f	aðstoðuðum þér	0
+f	aðstoðuðum þín	0
+f	aðstoðuðuð hana	0
+f	aðstoðuðuð hennar	0
+f	aðstoðuðuð henni	0
+f	aðstoðuðuð honum	0
+f	aðstoðuðuð mig	0
+f	aðstoðuðuð mér	0
+f	aðstoðuðuð mín	0
+f	aðstoðuðuð þig	0
+f	aðstoðuðuð þér	0
+f	aðstoðuðuð þín	0
+f	bakaði heilsu í	0
+f	bakaði kökuna nema	0
+f	bakaði kökuna þótt	0
+f	bakaði menntun í	0
+f	bakaði merkingu í	0
+f	bakaði penna í	0
+f	bakaði smákökur í	0
+f	bakaði sokka í	0
+f	bakaði steina í	0
+f	barnið flokkaði	0
+f	barnið flokkaði vært	0
+f	batt skortinn við	0
+f	beið hana	0
+f	beið hennar	364
+f	beið henni	0
+f	beið honum	0
+f	beið mig	0
+f	beið mér	0
+f	beið mín	427
+f	beið þig	0
+f	beið þér	0
+f	beið þín	44
+f	beiðst hana	0
+f	beiðst hennar	0
+f	beiðst henni	0
+f	beiðst honum	0
+f	beiðst mig	0
+f	beiðst mér	0
+f	beiðst mín	7
+f	beiðst þig	0
+f	beiðst þér	0
+f	beiðst þín	0
+f	bilaði . en	0
+f	bilaði . þegar	0
+f	bilaði af því	0
+f	bilaði hvort við	0
+f	bilaði svo að	0
+f	bilaði til þess	0
+f	biðu hana	0
+f	biðu hennar	131
+f	biðu henni	0
+f	biðu honum	0
+f	biðu mig	0
+f	biðu mér	4
+f	biðu mín	148
+f	biðu þig	0
+f	biðu þér	0
+f	biðu þín	13
+f	biðum hana	0
+f	biðum hennar	0
+f	biðum henni	0
+f	biðum honum	0
+f	biðum mig	0
+f	biðum mér	0
+f	biðum mín	0
+f	biðum þig	0
+f	biðum þér	0
+f	biðum þín	0
+f	biðuð hana	0
+f	biðuð hennar	0
+f	biðuð henni	0
+f	biðuð honum	0
+f	biðuð mig	0
+f	biðuð mér	0
+f	biðuð mín	0
+f	biðuð þig	0
+f	biðuð þér	0
+f	biðuð þín	0
+f	bjarga hana	0
+f	bjarga hennar	0
+f	bjarga henni	928
+f	bjarga honum	1329
+f	bjarga mig	0
+f	bjarga mér	833
+f	bjarga mín	0
+f	bjarga þig	0
+f	bjarga þér	243
+f	bjarga þín	0
+f	bjargar hana	0
+f	bjargar hennar	4
+f	bjargar henni	44
+f	bjargar honum	51
+f	bjargar mig	0
+f	bjargar mér	126
+f	bjargar mín	0
+f	bjargar þig	0
+f	bjargar þér	26
+f	bjargar þín	0
+f	bjargaði hana	0
+f	bjargaði hennar	0
+f	bjargaði henni	270
+f	bjargaði honum	419
+f	bjargaði mig	0
+f	bjargaði mér	876
+f	bjargaði mín	0
+f	bjargaði þig	0
+f	bjargaði þér	32
+f	bjargaði þín	0
+f	bjargaðir hana	0
+f	bjargaðir hennar	0
+f	bjargaðir henni	2
+f	bjargaðir honum	0
+f	bjargaðir mig	0
+f	bjargaðir mér	14
+f	bjargaðir mín	0
+f	bjargaðir þig	0
+f	bjargaðir þér	0
+f	bjargaðir þín	0
+f	bjargið hana	0
+f	bjargið hennar	0
+f	bjargið henni	0
+f	bjargið honum	4
+f	bjargið mig	0
+f	bjargið mér	2
+f	bjargið mín	0
+f	bjargið þig	0
+f	bjargið þér	0
+f	bjargið þín	0
+f	björgum hana	0
+f	björgum hennar	0
+f	björgum henni	0
+f	björgum honum	0
+f	björgum mig	0
+f	björgum mér	0
+f	björgum mín	0
+f	björgum þig	0
+f	björgum þér	0
+f	björgum þín	0
+f	björguðu hana	0
+f	björguðu hennar	0
+f	björguðu henni	63
+f	björguðu honum	107
+f	björguðu mig	0
+f	björguðu mér	89
+f	björguðu mín	0
+f	björguðu þig	0
+f	björguðu þér	4
+f	björguðu þín	0
+f	björguðum hana	0
+f	björguðum hennar	0
+f	björguðum henni	0
+f	björguðum honum	16
+f	björguðum mig	0
+f	björguðum mér	0
+f	björguðum mín	0
+f	björguðum þig	0
+f	björguðum þér	0
+f	björguðum þín	0
+f	björguðuð hana	0
+f	björguðuð hennar	0
+f	björguðuð henni	0
+f	björguðuð honum	0
+f	björguðuð mig	0
+f	björguðuð mér	0
+f	björguðuð mín	0
+f	björguðuð þig	0
+f	björguðuð þér	0
+f	björguðuð þín	0
+f	blautt af því	2
+f	blautt en ég	0
+f	blautt þegar ég	0
+f	blautt þess vegna	0
+f	blaðið með eggjum	0
+f	blaðið með skærum	0
+f	blaðið með skýjum	0
+f	blaðið með sokkum	0
+f	borðaði aðferð með	0
+f	borðaði blek í	0
+f	borðaði gler í	0
+f	borðaði hafragraut í	0
+f	borðaði hamar í	0
+f	borðaði hey í	0
+f	borðaði hraða með	0
+f	borðaði járn í	0
+f	borðaði notkun í	0
+f	borðaði skort í	0
+f	borðaði stól í	0
+f	borðaði sófa í	0
+f	borðaði áhrif í	0
+f	borðuðum blýant í	0
+f	borðuðum fisk í	0
+f	borðuðum glugga í	0
+f	borðuðum hamar í	0
+f	borðuðum hamborgara í	0
+f	borðuðum kjúkling í	0
+f	borðuðum kökuna hvort	0
+f	borðuðum kökuna nema	0
+f	borðuðum lambakjöt í	0
+f	borðuðum sokk í	0
+f	borðuðum stól í	0
+f	borðuðum sófa í	0
+f	borðuðum súpu í	0
+f	boðið mér í	45
+f	braut hraðann saman	0
+f	brauð í bakaríinu	5
+f	brauð í bókasafninu	0
+f	brauð í fjósinu	0
+f	brauð í kirkjunni	0
+f	brauðið með hnífnum	0
+f	brauðið með koddanum	0
+f	brauðið með pennanum	0
+f	brauðið með sokknum	0
+f	breikkuð vegna aukningar	0
+f	breikkuð vegna aukningu	0
+f	breytingin mjálmaði	0
+f	bréf til drottningar	0
+f	bréf til drottningu	0
+f	bréfið eftir að	27
+f	bréfið hvort ég	0
+f	bréfið með diski	0
+f	bréfið með hamri	0
+f	bréfið með penna	0
+f	bréfið með skó	0
+f	bréfið nema ég	0
+f	bréfið áður en	13
+f	bréfið í fjallið	0
+f	bréfið í skýið	0
+f	bréfið í tunglið	0
+f	bréfið í umslagið	0
+f	bréfið þótt ég	0
+f	bróðir minn en	17
+f	bróðir minn eða	6
+f	bróðir minn né	0
+f	bróðir minn og	254
+f	bróðir minn sem	89
+f	burstaði eldavélarnar fyrir	0
+f	burstaði gluggana fyrir	0
+f	burstaði stjörnurnar fyrir	0
+f	burstaði tennurnar fyrir	0
+f	burstaði tennurnar hvort	0
+f	burstaði tennurnar nema	0
+f	byggði sér bíl	0
+f	byggði sér hreiður	0
+f	byggði sér kirkju	0
+f	byggði sér sundlaug	0
+f	bæði Siggi en	0
+f	bæði Siggi eða	0
+f	bæði Siggi né	0
+f	bæði Siggi og	0
+f	bæði amma en	0
+f	bæði amma eða	0
+f	bæði amma né	0
+f	bæði amma og	21
+f	bæði amma sem	0
+f	bæði kennarinn en	0
+f	bæði kennarinn eða	0
+f	bæði kennarinn né	0
+f	bæði kennarinn og	4
+f	bæði kennarinn sem	0
+f	bæði mamma en	0
+f	bæði mamma eða	0
+f	bæði mamma né	0
+f	bæði mamma og	38
+f	bæði mamma sem	0
+f	bæði mjög þreytt	0
+f	bæði mjög þreyttir	0
+f	bíll föður míns	0
+f	bíll föðurs míns	0
+f	bíllinn bilaði hvort	0
+f	bíð hana	0
+f	bíð hennar	0
+f	bíð henni	0
+f	bíð honum	0
+f	bíð mig	16
+f	bíð mér	0
+f	bíð mín	0
+f	bíð þig	0
+f	bíð þér	5
+f	bíð þín	53
+f	bíða hana	14
+f	bíða hennar	230
+f	bíða henni	0
+f	bíða honum	0
+f	bíða mig	0
+f	bíða mér	0
+f	bíða mín	306
+f	bíða þig	0
+f	bíða þér	0
+f	bíða þín	176
+f	bíðið hana	0
+f	bíðið hennar	0
+f	bíðið henni	0
+f	bíðið honum	0
+f	bíðið mig	0
+f	bíðið mér	0
+f	bíðið mín	0
+f	bíðið þig	0
+f	bíðið þér	0
+f	bíðið þín	0
+f	bíðum hana	0
+f	bíðum hennar	6
+f	bíðum henni	0
+f	bíðum honum	0
+f	bíðum mig	0
+f	bíðum mér	0
+f	bíðum mín	0
+f	bíðum þig	0
+f	bíðum þér	0
+f	bíðum þín	6
+f	bíður hana	4
+f	bíður hennar	181
+f	bíður henni	0
+f	bíður honum	9
+f	bíður mig	0
+f	bíður mér	3
+f	bíður mín	416
+f	bíður þig	0
+f	bíður þér	185
+f	bíður þín	188
+f	bíó en í	3
+f	bíó eða í	25
+f	bíó með systir	0
+f	bíó með systur	0
+f	bíó né í	0
+f	bíó og í	19
+f	bíósalinn eftir að	0
+f	bíósalinn hvort við	0
+f	bíósalinn nema við	0
+f	bíósalinn áður en	2
+f	bók . en	0
+f	bók . síðan	0
+f	bókin að	169
+f	bókin að ég	0
+f	bókin hvort	0
+f	bókin hvort ég	0
+f	bókin nema	0
+f	bókin nema ég	0
+f	bókin sem	1495
+f	bókin sem ég	160
+f	bókin þegar	18
+f	bókin þegar ég	0
+f	bókinn sem	0
+f	bóndinn mjólkaði blómin	0
+f	bóndinn mjólkaði bílana	0
+f	bóndinn mjólkaði kýrnar	0
+f	bóndinn mjólkaði stólana	0
+f	bóndinn rak bækurnar	0
+f	bóndinn rak diskana	0
+f	bóndinn rak geiturnar	0
+f	bóndinn rak hestana	0
+f	bóndinn rak kindurnar	0
+f	bóndinn rak klukkurnar	0
+f	bóndinn rak kýrnar	0
+f	bóndinn rak skeiðarnar	0
+f	bóndinn rak stólana	0
+f	bóndinn rak símana	0
+f	daginn af því	41
+f	daginn hvort við	7
+f	daginn nema við	0
+f	daginn svo að	19
+f	datt af því	6
+f	datt en það	3
+f	datt nema það	0
+f	datt svo að	0
+f	datt síðan það	0
+f	datt til þess	0
+f	datt þess vegna	12
+f	drakk brauð úr	0
+f	drakk breytingu úr	0
+f	drakk forsendu úr	0
+f	drakk gos úr	0
+f	drakk grjót úr	0
+f	drakk hamar úr	0
+f	drakk hefð úr	0
+f	drakk kaffi úr	7
+f	drakk kalda tillögu	0
+f	drakk mjólk úr	0
+f	drakk safa úr	0
+f	drakk sand úr	0
+f	drakk skilyrði úr	0
+f	drakk sokk úr	0
+f	drakk staðreynd úr	0
+f	drakk stein úr	0
+f	drakk stól úr	0
+f	drakk svæði með	0
+f	drakk vandamál með	0
+f	drakk vatn úr	7
+f	drakk vísbendingu með	0
+f	drakk áhættu úr	0
+f	drakk árangur úr	0
+f	drakk áætlun úr	0
+f	dáist af henni	4
+f	dáist að henni	24
+f	dálítið feimin .	3
+f	dálítið feiminn .	4
+f	ef hann kemur	335
+f	ef hann komi	19
+f	ef veðrið er	104
+f	ef veðrið sé	2
+f	ef ég hafi	9
+f	ef ég hef	1189
+f	ef þú viljir	4
+f	ef þú vilt	1573
+f	eftir að bókin	141
+f	eftir að flugan	8
+f	eftir að mamma	309
+f	eftir að skeiðin	0
+f	eftir að sólin	62
+f	eftir að við	5420
+f	eftir að ég	9852
+f	einkennin hlupu	0
+f	ekki ef amma	0
+f	ekki ef búðin	0
+f	ekki ef hún	60
+f	ekki ef nýi	0
+f	ekki ef skólinn	0
+f	ekki ef strætó	0
+f	ekki ef sundlaugin	0
+f	ekki ef við	161
+f	ekki hvort amma	5
+f	ekki hvort búðin	0
+f	ekki hvort hún	741
+f	ekki hvort nýi	0
+f	ekki hvort sem	43
+f	ekki hvort skólinn	2
+f	ekki hvort strætó	0
+f	ekki hvort sundlaugin	0
+f	ekki hvort við	705
+f	ekki inn en	43
+f	ekki inn nema	36
+f	ekki inn þegar	14
+f	ekki til Akureyrar	29
+f	ekki til Akureyri	0
+f	ekki þegar amma	0
+f	ekki þegar búðin	0
+f	ekki þegar hún	257
+f	ekki þegar nýi	0
+f	ekki þegar skólinn	0
+f	ekki þegar strætó	0
+f	ekki þegar sundlaugin	0
+f	ekki þegar við	352
+f	ekki þótt amma	0
+f	ekki þótt búðin	0
+f	ekki þótt hún	36
+f	ekki þótt nýi	0
+f	ekki þótt skólinn	0
+f	ekki þótt strætó	0
+f	ekki þótt sundlaugin	0
+f	ekki þótt við	57
+f	eldaði blýant handa	0
+f	eldaði bíl handa	0
+f	eldaði fisk handa	0
+f	eldaði glugga handa	0
+f	eldaði graut handa	0
+f	eldaði hamar handa	0
+f	eldaði kjúkling handa	0
+f	eldaði pasta handa	0
+f	eldaði skó handa	0
+f	eldaði sófa handa	0
+f	eldaði súpu handa	4
+f	eldri ef mamma	0
+f	eldri ef ég	2
+f	eldri en mamma	22
+f	eldri en pabbi	12
+f	eldri en ég	1207
+f	eldri eða mamma	0
+f	eldri eða pabbi	0
+f	eldri eða ég	0
+f	eldri hvort sem	0
+f	eldri né mamma	0
+f	eldri né pabbi	0
+f	eldri og pabbi	0
+f	eldri og ég	39
+f	eldri sem ég	39
+f	elti eldavél úti	0
+f	elti fiðrildi úti	0
+f	elti flugu úti	0
+f	elti fugl úti	0
+f	elti kirkju úti	0
+f	elti klukku úti	0
+f	elti mús úti	0
+f	elti sófa úti	0
+f	elti ísskáp úti	0
+f	elti þvottavél úti	0
+f	engin stelpa	48
+f	enginn stelpa	0
+f	er af mörgu	306
+f	er að mörgu	3498
+f	er blautt en	3
+f	er blautt þegar	0
+f	er bíll föður	0
+f	er bíll föðurs	0
+f	er dálítið feimin	2
+f	er dálítið feiminn	0
+f	er eldri ef	0
+f	er eldri en	437
+f	er eldri eða	2
+f	er eldri né	0
+f	er eldri og	74
+f	er eldri sem	0
+f	er fljótari ef	0
+f	er fljótari en	15
+f	er fljótari eða	0
+f	er fljótari og	7
+f	er gamalt en	23
+f	er gamalt þegar	0
+f	er hlýrra en	14
+f	er hlýrra né	0
+f	er hlýrra og	11
+f	er hlýrri en	13
+f	er hlýrri eða	0
+f	er hlýrri né	0
+f	er hlýrri og	8
+f	er hár en	21
+f	er hár síðan	0
+f	er hár þegar	0
+f	er hærra en	945
+f	er hærra eða	9
+f	er hærra né	0
+f	er hærra og	41
+f	er hærri ef	6
+f	er hærri en	880
+f	er hærri eða	13
+f	er hærri né	0
+f	er kaldari ef	0
+f	er kaldari en	25
+f	er kaldari eða	0
+f	er kaldari né	0
+f	er komin heim	352
+f	er kominn heim	849
+f	er lengra en	239
+f	er lengra eða	0
+f	er lengra né	0
+f	er lengra og	36
+f	er lengri ef	3
+f	er lengri en	346
+f	er lengri né	0
+f	er lengri og	95
+f	er léttara ef	0
+f	er léttara en	54
+f	er léttara eða	0
+f	er léttara né	0
+f	er léttari en	54
+f	er léttari eða	0
+f	er léttari né	0
+f	er léttari og	37
+f	er lítill en	94
+f	er lítill þegar	5
+f	er minni ef	18
+f	er minni en	1298
+f	er minni eða	17
+f	er minni né	0
+f	er minni og	223
+f	er mjög fyndin	41
+f	er mjög fyndinn	32
+f	er nóg af	1324
+f	er nóg að	2937
+f	er ný talva	0
+f	er ný tölva	0
+f	er strákurinn sem	16
+f	er styttri ef	3
+f	er styttri en	207
+f	er styttri eða	0
+f	er styttri né	0
+f	er styttri og	54
+f	er stærra ef	0
+f	er stærra en	495
+f	er stærra og	120
+f	er stærri ef	0
+f	er stærri en	641
+f	er stærri enn	0
+f	er stærri eða	9
+f	er stærri né	0
+f	er stærri og	224
+f	er stærsta kú	0
+f	er stærsta kýr	0
+f	er svangur en	4
+f	er svangur þegar	0
+f	er yngri ef	0
+f	er yngri en	472
+f	er yngri eða	0
+f	er yngri né	0
+f	er yngri og	44
+f	er þreytt en	9
+f	er þreytt þegar	3
+f	er þyngri ef	2
+f	er þyngri en	122
+f	er þyngri eða	3
+f	er þyngri né	0
+f	er þyngri og	22
+f	ertu en	0
+f	ertu en að	0
+f	ertu enn	75
+f	ertu enn að	17
+f	ertu ennþá	39
+f	ertu ennþá að	7
+f	eru margir hellar	4
+f	eru margir hellirar	0
+f	eru tvenn skæri	0
+f	eru tvö skæri	0
+f	eru þrennar dyr	0
+f	eru þrjár dyr	0
+f	eru þrjár hurðar	0
+f	eru þrjár hurðir	3
+f	fagna hana	0
+f	fagna hennar	2
+f	fagna henni	436
+f	fagna honum	223
+f	fagna mig	0
+f	fagna mér	29
+f	fagna mín	0
+f	fagna þig	0
+f	fagna þér	34
+f	fagna þín	0
+f	fagnar hana	0
+f	fagnar hennar	0
+f	fagnar henni	40
+f	fagnar honum	40
+f	fagnar mig	0
+f	fagnar mér	16
+f	fagnar mín	0
+f	fagnar þig	0
+f	fagnar þér	14
+f	fagnar þín	0
+f	fagnaði hana	0
+f	fagnaði hennar	0
+f	fagnaði henni	48
+f	fagnaði honum	55
+f	fagnaði mig	0
+f	fagnaði mér	29
+f	fagnaði mín	0
+f	fagnaði þig	0
+f	fagnaði þér	2
+f	fagnaði þín	0
+f	fagnaðir hana	0
+f	fagnaðir hennar	0
+f	fagnaðir henni	0
+f	fagnaðir honum	0
+f	fagnaðir mig	0
+f	fagnaðir mér	4
+f	fagnaðir mín	0
+f	fagnaðir þig	0
+f	fagnaðir þér	0
+f	fagnaðir þín	0
+f	fagnið hana	0
+f	fagnið hennar	0
+f	fagnið henni	0
+f	fagnið honum	0
+f	fagnið mig	0
+f	fagnið mér	0
+f	fagnið mín	0
+f	fagnið þig	0
+f	fagnið þér	0
+f	fagnið þín	0
+f	falla bækurnar af	0
+f	falla diskarnir af	0
+f	falla laufin af	0
+f	falla skórnir af	0
+f	fara heim fyrst	4
+f	fara heim víst	0
+f	fara út en	160
+f	fara út hvort	0
+f	fellur brauð af	0
+f	fellur gras af	0
+f	fellur snjór af	0
+f	fellur stóll af	0
+f	fer í bakaríið	3
+f	fer í bókasafnið	0
+f	fer í kirkjuna	4
+f	fer í sjóinn	89
+f	fer í skápinn	3
+f	fer í sundlaugina	0
+f	fer í vatnið	5
+f	fer í ísskápinn	6
+f	ferðir í bakaríinu	0
+f	ferðir í bókasafninu	0
+f	ferðir í sundlauginni	9
+f	ferðir í ísskápnum	0
+f	fingurnar voru	0
+f	fingurnir voru	28
+f	fisk eða kjöt	38
+f	fisk né kjöt	2
+f	fjallinu með eldavél	0
+f	fjallinu með myndavél	0
+f	fjallinu með skeið	0
+f	fjallinu með þvottavél	0
+f	fljótari ef bíllinn	0
+f	fljótari ef hjólið	0
+f	fljótari en bíllinn	0
+f	fljótari en hjólið	0
+f	fljótari eða hjólið	0
+f	fljótari hvort sem	0
+f	fljótari og bíllinn	0
+f	forsendan flaug	0
+f	frelsið gelti	0
+f	frestað vegna rigningar	14
+f	frestað vegna rigningu	0
+f	frestað út af	24
+f	frestað útaf veðrinu	0
+f	frásögnin synti	0
+f	frændi minn en	2
+f	frændi minn eða	6
+f	frændi minn né	0
+f	frændi minn og	126
+f	frændi minn sem	39
+f	frímerki á bréfið	0
+f	frímerki á eplið	0
+f	frímerki á fjallið	0
+f	frímerki á rúmið	0
+f	fuglinn verndaði	0
+f	fuglinn verndaði yfir	0
+f	fylgdi hana	0
+f	fylgdi hennar	4
+f	fylgdi henni	1378
+f	fylgdi honum	1708
+f	fylgdi mig	0
+f	fylgdi mér	658
+f	fylgdi mín	0
+f	fylgdi þig	0
+f	fylgdi þér	237
+f	fylgdi þín	0
+f	fylgdir hana	0
+f	fylgdir hennar	0
+f	fylgdir henni	2
+f	fylgdir honum	2
+f	fylgdir mig	0
+f	fylgdir mér	30
+f	fylgdir mín	0
+f	fylgdir þig	0
+f	fylgdir þér	0
+f	fylgdir þín	0
+f	fylgdu hana	0
+f	fylgdu hennar	4
+f	fylgdu henni	520
+f	fylgdu honum	855
+f	fylgdu mig	0
+f	fylgdu mér	151
+f	fylgdu mín	0
+f	fylgdu þig	0
+f	fylgdu þér	28
+f	fylgdu þín	0
+f	fylgdum hana	0
+f	fylgdum hennar	0
+f	fylgdum henni	46
+f	fylgdum honum	35
+f	fylgdum mig	0
+f	fylgdum mér	0
+f	fylgdum mín	0
+f	fylgdum þig	0
+f	fylgdum þér	5
+f	fylgdum þín	0
+f	fylgduð hana	0
+f	fylgduð hennar	0
+f	fylgduð henni	0
+f	fylgduð honum	0
+f	fylgduð mig	0
+f	fylgduð mér	2
+f	fylgduð mín	0
+f	fylgduð þig	0
+f	fylgduð þér	0
+f	fylgduð þín	0
+f	fylgi hana	0
+f	fylgi hennar	368
+f	fylgi henni	357
+f	fylgi honum	260
+f	fylgi mig	0
+f	fylgi mér	61
+f	fylgi mín	0
+f	fylgi þig	0
+f	fylgi þér	330
+f	fylgi þín	0
+f	fylgir hana	0
+f	fylgir hennar	4
+f	fylgir henni	1049
+f	fylgir honum	832
+f	fylgir mig	0
+f	fylgir mér	455
+f	fylgir mín	0
+f	fylgir þig	0
+f	fylgir þér	195
+f	fylgir þín	0
+f	fylgið hana	0
+f	fylgið hennar	0
+f	fylgið henni	0
+f	fylgið honum	4
+f	fylgið mig	0
+f	fylgið mér	123
+f	fylgið mín	0
+f	fylgið þig	0
+f	fylgið þér	0
+f	fylgið þín	0
+f	fylgja hana	0
+f	fylgja hennar	33
+f	fylgja henni	4367
+f	fylgja honum	2889
+f	fylgja mig	0
+f	fylgja mér	2112
+f	fylgja mín	6
+f	fylgja þig	0
+f	fylgja þér	801
+f	fylgja þín	0
+f	fylgjum hana	0
+f	fylgjum hennar	0
+f	fylgjum henni	91
+f	fylgjum honum	77
+f	fylgjum mig	0
+f	fylgjum mér	0
+f	fylgjum mín	0
+f	fylgjum þig	0
+f	fylgjum þér	143
+f	fylgjum þín	0
+f	fyrst þú	348
+f	fætur eftir að	38
+f	fætur hvort ég	0
+f	fætur nema ég	0
+f	fætur áður en	26
+f	fæturnar á	98
+f	fæturnir á	81
+f	fékk bolta í	19
+f	fékk bók í	5
+f	fékk eldfjall í	0
+f	fékk glugga í	0
+f	fékk góðar einkannir	0
+f	fékk góðar einkunnir	15
+f	fékk haf í	0
+f	fékk himin í	0
+f	fékk hjól í	4
+f	fékk leikfang í	0
+f	fékk mér epli	0
+f	fékk mér glugga	0
+f	fékk mér hurð	0
+f	fékk mér jógúrt	0
+f	fékk mér klukku	0
+f	fékk mér mjólk	0
+f	fékk mér ost	0
+f	fékk mér rúm	0
+f	fékk mér safa	0
+f	fékk mér skyr	2
+f	fékk mér sófa	0
+f	fékk mér teppi	0
+f	fékk peysu í	0
+f	fékk rigningu í	0
+f	fékk ský í	0
+f	fékk síma í	3
+f	fékk tungl í	0
+f	fékk verk í	22
+f	fékk úr í	0
+f	fór með brauðið	0
+f	fór með bílinn	46
+f	fór með eplið	0
+f	fór með hjólið	5
+f	fór með mjólkina	0
+f	fór með skýið	0
+f	fór með snjóinn	0
+f	fór með símann	6
+f	fór með súpuna	0
+f	fór með tölvuna	7
+f	fór með úrið	0
+f	fór til læknirs	0
+f	fór til læknis	249
+f	fór í bókasafnið	0
+f	fór í búðina	40
+f	fór í eldavél	0
+f	fór í fjallið	3
+f	fór í gaffal	0
+f	fór í hefð	0
+f	fór í heimild	0
+f	fór í jakka	2
+f	fór í kartöflu	0
+f	fór í kirkjuna	11
+f	fór í kápu	2
+f	fór í köku	5
+f	fór í matvöruverslunina	2
+f	fór í peysu	3
+f	fór í sjóinn	362
+f	fór í sundlaugina	8
+f	fór í sófa	0
+f	fór í súpu	0
+f	fór í upphaf	0
+f	fór í verslunina	14
+f	fór í úlpu	7
+f	fórum með blýantinn	0
+f	fórum með ferjunni	0
+f	fórum með hundinn	0
+f	fórum með kökunni	0
+f	fórum með skeiðinni	0
+f	fórum með snjóinn	0
+f	fórum með sápunni	0
+f	fórum með sófann	0
+f	fórum yfir fljótið	0
+f	fórum yfir gaffalinn	0
+f	fórum yfir koddann	0
+f	fórum yfir lækinn	0
+f	fórum yfir stólinn	0
+f	fórum yfir sófann	0
+f	fórum yfir súpuna	0
+f	fórum yfir ána	0
+f	fórum yfir ísskápinn	0
+f	fögnum hana	0
+f	fögnum hennar	0
+f	fögnum henni	45
+f	fögnum honum	10
+f	fögnum mig	0
+f	fögnum mér	0
+f	fögnum mín	0
+f	fögnum þig	0
+f	fögnum þér	0
+f	fögnum þín	0
+f	fögnuðu hana	0
+f	fögnuðu hennar	0
+f	fögnuðu henni	58
+f	fögnuðu honum	87
+f	fögnuðu mig	0
+f	fögnuðu mér	0
+f	fögnuðu mín	0
+f	fögnuðu þig	0
+f	fögnuðu þér	0
+f	fögnuðu þín	0
+f	fögnuðum hana	0
+f	fögnuðum hennar	0
+f	fögnuðum henni	0
+f	fögnuðum honum	6
+f	fögnuðum mig	0
+f	fögnuðum mér	0
+f	fögnuðum mín	0
+f	fögnuðum þig	0
+f	fögnuðum þér	0
+f	fögnuðum þín	0
+f	fögnuðuð hana	0
+f	fögnuðuð hennar	0
+f	fögnuðuð henni	0
+f	fögnuðuð honum	0
+f	fögnuðuð mig	0
+f	fögnuðuð mér	0
+f	fögnuðuð mín	0
+f	fögnuðuð þig	0
+f	fögnuðuð þér	0
+f	fögnuðuð þín	0
+f	fötin í bókahillunni	0
+f	fötin í eldavélinni	0
+f	fötin í klukkunni	0
+f	fötin í þvottavélinni	0
+f	gaf hana	371
+f	gaf hennar	0
+f	gaf henni	2227
+f	gaf honum	3765
+f	gaf mig	317
+f	gaf mér	7714
+f	gaf mín	0
+f	gaf þig	0
+f	gaf þér	563
+f	gaf þín	0
+f	gafst hana	0
+f	gafst hennar	0
+f	gafst henni	92
+f	gafst honum	160
+f	gafst mig	0
+f	gafst mér	2184
+f	gafst mín	0
+f	gafst þig	53
+f	gafst þér	280
+f	gafst þín	0
+f	gamalt af því	3
+f	gamalt en það	42
+f	gamalt þegar það	37
+f	gamalt þess vegna	0
+f	gaman af tónlist	158
+f	gaman að tónlist	8
+f	ganginum eru þrennar	0
+f	ganginum eru þrjár	0
+f	gef hana	13
+f	gef hennar	0
+f	gef henni	74
+f	gef honum	142
+f	gef mig	154
+f	gef mér	1570
+f	gef mín	0
+f	gef þig	8
+f	gef þér	185
+f	gef þín	0
+f	gefa hana	1903
+f	gefa hennar	0
+f	gefa henni	3485
+f	gefa honum	7227
+f	gefa mig	442
+f	gefa mér	5718
+f	gefa mín	0
+f	gefa þig	87
+f	gefa þér	2123
+f	gefa þín	0
+f	gefið hana	186
+f	gefið hennar	0
+f	gefið henni	2640
+f	gefið honum	3997
+f	gefið mig	137
+f	gefið mér	4823
+f	gefið mín	0
+f	gefið þig	6
+f	gefið þér	540
+f	gefið þín	0
+f	gefum hana	19
+f	gefum hennar	0
+f	gefum henni	126
+f	gefum honum	183
+f	gefum mig	0
+f	gefum mér	0
+f	gefum mín	0
+f	gefum þig	0
+f	gefum þér	14
+f	gefum þín	0
+f	gefur hana	187
+f	gefur hennar	2
+f	gefur henni	903
+f	gefur honum	1244
+f	gefur mig	0
+f	gefur mér	3414
+f	gefur mín	0
+f	gefur okkur bensín	0
+f	gefur okkur blek	0
+f	gefur okkur mjólk	0
+f	gefur okkur sápu	0
+f	gefur þig	48
+f	gefur þér	1127
+f	gefur þín	0
+f	gelti að brauðinu	0
+f	gelti að póstinum	0
+f	gelti að skýinu	0
+f	gelti að stólnum	0
+f	gera grín af	155
+f	gera grín að	2430
+f	gistum á blómi	0
+f	gistum á eggi	0
+f	gistum á hóteli	24
+f	gistum á skýi	0
+f	glas af bíl	0
+f	glas af mjólk	18
+f	glas af skó	0
+f	glas af stól	0
+f	gleyma hana	0
+f	gleyma hennar	2
+f	gleyma henni	402
+f	gleyma honum	346
+f	gleyma mig	0
+f	gleyma mér	410
+f	gleyma mín	0
+f	gleyma þig	0
+f	gleyma þér	1134
+f	gleyma þín	0
+f	gleymdi hana	0
+f	gleymdi hennar	0
+f	gleymdi henni	28
+f	gleymdi honum	50
+f	gleymdi lyklinum hvort	0
+f	gleymdi mig	0
+f	gleymdi mér	238
+f	gleymdi mín	0
+f	gleymdi þig	0
+f	gleymdi þér	8
+f	gleymdi þín	0
+f	gleymdir hana	0
+f	gleymdir hennar	0
+f	gleymdir henni	0
+f	gleymdir honum	0
+f	gleymdir mig	0
+f	gleymdir mér	0
+f	gleymdir mín	0
+f	gleymdir þig	0
+f	gleymdir þér	2
+f	gleymdir þín	0
+f	gleymdu hana	0
+f	gleymdu hennar	0
+f	gleymdu henni	5
+f	gleymdu honum	12
+f	gleymdu mig	0
+f	gleymdu mér	12
+f	gleymdu mín	0
+f	gleymdu þig	0
+f	gleymdu þér	3
+f	gleymdu þín	0
+f	gleymdum hana	0
+f	gleymdum hennar	0
+f	gleymdum henni	6
+f	gleymdum honum	2
+f	gleymdum mig	0
+f	gleymdum mér	0
+f	gleymdum mín	0
+f	gleymdum þig	0
+f	gleymdum þér	0
+f	gleymdum þín	0
+f	gleymduð hana	0
+f	gleymduð hennar	0
+f	gleymduð henni	0
+f	gleymduð honum	0
+f	gleymduð mig	0
+f	gleymduð mér	0
+f	gleymduð mín	0
+f	gleymduð þig	0
+f	gleymduð þér	0
+f	gleymduð þín	0
+f	gleymi hana	0
+f	gleymi hennar	0
+f	gleymi henni	41
+f	gleymi honum	34
+f	gleymi mig	0
+f	gleymi mér	154
+f	gleymi mín	0
+f	gleymi þig	0
+f	gleymi þér	131
+f	gleymi þín	0
+f	gleymir hana	0
+f	gleymir hennar	0
+f	gleymir henni	21
+f	gleymir honum	12
+f	gleymir mig	0
+f	gleymir mér	6
+f	gleymir mín	0
+f	gleymir þig	0
+f	gleymir þér	52
+f	gleymir þín	0
+f	gleymið hana	0
+f	gleymið hennar	0
+f	gleymið henni	0
+f	gleymið honum	0
+f	gleymið mig	0
+f	gleymið mér	0
+f	gleymið mín	0
+f	gleymið þig	0
+f	gleymið þér	0
+f	gleymið þín	0
+f	gleymum hana	0
+f	gleymum hennar	0
+f	gleymum henni	22
+f	gleymum honum	20
+f	gleymum mig	0
+f	gleymum mér	0
+f	gleymum mín	0
+f	gleymum þig	0
+f	gleymum þér	89
+f	gleymum þín	0
+f	grilluðum blýanta í	0
+f	grilluðum hlutverk í	0
+f	grilluðum pylsur í	0
+f	grilluðum sokka í	0
+f	grilluðum steina í	0
+f	grætur af því	4
+f	grætur en hann	0
+f	grætur þegar hann	3
+f	grætur þess vegna	0
+f	grín af litla	0
+f	grín að litla	0
+f	gáfu hana	57
+f	gáfu hennar	0
+f	gáfu henni	366
+f	gáfu honum	705
+f	gáfu mig	0
+f	gáfu mér	1006
+f	gáfu mín	0
+f	gáfu þig	0
+f	gáfu þér	47
+f	gáfu þín	0
+f	gáfum hana	21
+f	gáfum hennar	14
+f	gáfum henni	79
+f	gáfum honum	149
+f	gáfum mig	0
+f	gáfum mér	0
+f	gáfum mín	0
+f	gáfum við apanum	0
+f	gáfum við eldavélinni	0
+f	gáfum við fílnum	0
+f	gáfum við gafflinum	0
+f	gáfum við gíraffanum	0
+f	gáfum við klukkunni	0
+f	gáfum við ljóninu	0
+f	gáfum við selnum	0
+f	gáfum við stólnum	0
+f	gáfum við sófanum	0
+f	gáfum við ísskápnum	0
+f	gáfum þig	0
+f	gáfum þér	32
+f	gáfum þín	0
+f	gáfuð hana	0
+f	gáfuð hennar	0
+f	gáfuð henni	0
+f	gáfuð honum	0
+f	gáfuð mig	0
+f	gáfuð mér	176
+f	gáfuð mín	0
+f	gáfuð þig	0
+f	gáfuð þér	0
+f	gáfuð þín	0
+f	gæta hana	0
+f	gæta hennar	247
+f	gæta henni	0
+f	gæta honum	0
+f	gæta mig	0
+f	gæta mér	0
+f	gæta mín	255
+f	gæta þig	0
+f	gæta þér	0
+f	gæta þín	257
+f	gæti hana	0
+f	gæti hennar	69
+f	gæti henni	55
+f	gæti honum	43
+f	gæti mig	4
+f	gæti mér	32
+f	gæti mín	21
+f	gæti þig	0
+f	gæti þér	8
+f	gæti þín	61
+f	gætir hana	0
+f	gætir hennar	12
+f	gætir henni	0
+f	gætir honum	0
+f	gætir mig	0
+f	gætir mér	0
+f	gætir mín	32
+f	gætir þig	0
+f	gætir þér	0
+f	gætir þín	10
+f	gætið hana	0
+f	gætið hennar	0
+f	gætið henni	0
+f	gætið honum	0
+f	gætið mig	0
+f	gætið mér	0
+f	gætið mín	0
+f	gætið þig	0
+f	gætið þér	0
+f	gætið þín	0
+f	gætti hana	0
+f	gætti hennar	33
+f	gætti henni	0
+f	gætti honum	0
+f	gætti mig	0
+f	gætti mér	0
+f	gætti mín	55
+f	gætti þig	0
+f	gætti þér	0
+f	gætti þín	4
+f	gættir hana	0
+f	gættir hennar	0
+f	gættir henni	0
+f	gættir honum	0
+f	gættir mig	0
+f	gættir mér	0
+f	gættir mín	0
+f	gættir þig	0
+f	gættir þér	0
+f	gættir þín	0
+f	gættu hana	0
+f	gættu hennar	15
+f	gættu henni	0
+f	gættu honum	0
+f	gættu mig	0
+f	gættu mér	0
+f	gættu mín	8
+f	gættu þig	0
+f	gættu þér	0
+f	gættu þín	25
+f	gættum hana	0
+f	gættum hennar	0
+f	gættum henni	0
+f	gættum honum	0
+f	gættum mig	0
+f	gættum mér	0
+f	gættum mín	0
+f	gættum þig	0
+f	gættum þér	0
+f	gættum þín	4
+f	gættuð hana	0
+f	gættuð hennar	0
+f	gættuð henni	0
+f	gættuð honum	0
+f	gættuð mig	0
+f	gættuð mér	0
+f	gættuð mín	0
+f	gættuð þig	0
+f	gættuð þér	0
+f	gættuð þín	0
+f	gætum hana	0
+f	gætum hennar	0
+f	gætum henni	0
+f	gætum honum	0
+f	gætum mig	0
+f	gætum mér	0
+f	gætum mín	0
+f	gætum þig	0
+f	gætum þér	0
+f	gætum þín	0
+f	gólfið með breytingu	0
+f	gólfið með diski	0
+f	gólfið með kynslóð	0
+f	gólfið með kústi	0
+f	gólfið með osti	0
+f	gólfið með síma	0
+f	góðar einkannir í	0
+f	góðar einkunnir í	40
+f	gönguferð ef það	0
+f	gönguferð hvort sem	0
+f	gönguferð hvort það	0
+f	gönguferð þótt það	0
+f	götunum af því	0
+f	götunum hvort margir	0
+f	götunum nema margir	0
+f	götunum svo að	0
+f	haldið fern jól	0
+f	haldið fjögur jól	0
+f	hana dreymdi	217
+f	hana langar	796
+f	hann batt skortinn	0
+f	hann drakk hefð	0
+f	hann drakk svæði	0
+f	hann drakk árangur	0
+f	hann dró	2125
+f	hann dró sleðann	0
+f	hann dróg	17
+f	hann dróg sleðann	0
+f	hann er heima	83
+f	hann hellti aðferð	0
+f	hann hitti bróðir	0
+f	hann hitti bróður	2
+f	hann hlakkar	177
+f	hann hélt að	659
+f	hann hélt en	4
+f	hann hélt hvort	0
+f	hann hélt sem	3
+f	hann kemur ekki	239
+f	hann komi ekki	229
+f	hann las bók	11
+f	hann las eldavél	0
+f	hann las mjólk	0
+f	hann las skeið	0
+f	hann móðgaðist af	0
+f	hann móðgaðist að	0
+f	hann sagaði upphafið	0
+f	hann skildi	2858
+f	hann skildi ekki	297
+f	hann skyldi	5703
+f	hann skyldi ekki	353
+f	hann smurði heimild	0
+f	hann smurði áætlun	0
+f	hann sé heima	20
+f	hann vantar	435
+f	hann verndaði	4
+f	hann verndaði heim	0
+f	hann útskýrði	672
+f	hann útskýrði boltann	0
+f	haustin falla bækurnar	0
+f	haustin falla diskarnir	0
+f	haustin falla laufin	0
+f	haustin falla skórnir	0
+f	hefðin synti	0
+f	heilsa hana	0
+f	heilsa hennar	509
+f	heilsa henni	137
+f	heilsa honum	251
+f	heilsa mig	0
+f	heilsa mér	191
+f	heilsa mín	107
+f	heilsa þig	0
+f	heilsa þér	145
+f	heilsa þín	76
+f	heilsar hana	0
+f	heilsar hennar	0
+f	heilsar henni	18
+f	heilsar honum	14
+f	heilsar mig	0
+f	heilsar mér	87
+f	heilsar mín	0
+f	heilsar þig	0
+f	heilsar þér	19
+f	heilsar þín	0
+f	heilsaði hana	0
+f	heilsaði hennar	0
+f	heilsaði henni	88
+f	heilsaði honum	192
+f	heilsaði mig	0
+f	heilsaði mér	284
+f	heilsaði mín	0
+f	heilsaði þig	0
+f	heilsaði þér	16
+f	heilsaði þín	0
+f	heilsaðir hana	0
+f	heilsaðir hennar	0
+f	heilsaðir henni	0
+f	heilsaðir honum	0
+f	heilsaðir mig	0
+f	heilsaðir mér	358
+f	heilsaðir mín	0
+f	heilsaðir þig	0
+f	heilsaðir þér	0
+f	heilsaðir þín	0
+f	heilsið hana	0
+f	heilsið hennar	0
+f	heilsið henni	0
+f	heilsið honum	0
+f	heilsið mig	0
+f	heilsið mér	0
+f	heilsið mín	0
+f	heilsið þig	0
+f	heilsið þér	0
+f	heilsið þín	0
+f	heilsum hana	0
+f	heilsum hennar	0
+f	heilsum henni	0
+f	heilsum honum	0
+f	heilsum mig	0
+f	heilsum mér	0
+f	heilsum mín	0
+f	heilsum þig	0
+f	heilsum þér	0
+f	heilsum þín	0
+f	heilsuðu hana	0
+f	heilsuðu hennar	0
+f	heilsuðu henni	2
+f	heilsuðu honum	18
+f	heilsuðu mig	0
+f	heilsuðu mér	15
+f	heilsuðu mín	0
+f	heilsuðu þig	0
+f	heilsuðu þér	2
+f	heilsuðu þín	0
+f	heilsuðum hana	0
+f	heilsuðum hennar	0
+f	heilsuðum henni	2
+f	heilsuðum honum	0
+f	heilsuðum mig	0
+f	heilsuðum mér	0
+f	heilsuðum mín	0
+f	heilsuðum þig	0
+f	heilsuðum þér	0
+f	heilsuðum þín	0
+f	heilsuðuð hana	0
+f	heilsuðuð hennar	0
+f	heilsuðuð henni	0
+f	heilsuðuð honum	0
+f	heilsuðuð mig	0
+f	heilsuðuð mér	0
+f	heilsuðuð mín	0
+f	heilsuðuð þig	0
+f	heilsuðuð þér	0
+f	heilsuðuð þín	0
+f	heim fyrst það	0
+f	heim víst það	0
+f	heimildin synti	0
+f	heimsæki hana	25
+f	heimsæki hennar	0
+f	heimsæki henni	0
+f	heimsæki honum	0
+f	heimsæki mig	2
+f	heimsæki mér	0
+f	heimsæki mín	0
+f	heimsæki þig	14
+f	heimsæki þér	0
+f	heimsæki þín	0
+f	heimsækir hana	38
+f	heimsækir hennar	0
+f	heimsækir henni	0
+f	heimsækir honum	0
+f	heimsækir mig	21
+f	heimsækir mér	0
+f	heimsækir mín	0
+f	heimsækir þig	0
+f	heimsækir þér	0
+f	heimsækir þín	0
+f	heimsækið hana	0
+f	heimsækið hennar	0
+f	heimsækið henni	0
+f	heimsækið honum	0
+f	heimsækið mig	0
+f	heimsækið mér	0
+f	heimsækið mín	0
+f	heimsækið þig	0
+f	heimsækið þér	0
+f	heimsækið þín	0
+f	heimsækja hana	1300
+f	heimsækja hennar	2
+f	heimsækja henni	0
+f	heimsækja honum	0
+f	heimsækja mig	526
+f	heimsækja mér	0
+f	heimsækja mín	0
+f	heimsækja þig	723
+f	heimsækja þér	0
+f	heimsækja þín	0
+f	heimsækjum hana	7
+f	heimsækjum hennar	0
+f	heimsækjum henni	0
+f	heimsækjum honum	0
+f	heimsækjum mig	0
+f	heimsækjum mér	0
+f	heimsækjum mín	0
+f	heimsækjum þig	0
+f	heimsækjum þér	0
+f	heimsækjum þín	0
+f	heimsókn til dóttir	0
+f	heimsókn til dóttur	10
+f	heimsótti hana	666
+f	heimsótti hennar	0
+f	heimsótti henni	0
+f	heimsótti honum	0
+f	heimsótti mig	195
+f	heimsótti mér	0
+f	heimsótti mín	0
+f	heimsótti þig	263
+f	heimsótti þér	0
+f	heimsótti þín	0
+f	heimsóttir hana	7
+f	heimsóttir hennar	0
+f	heimsóttir henni	0
+f	heimsóttir honum	0
+f	heimsóttir mig	29
+f	heimsóttir mér	0
+f	heimsóttir mín	0
+f	heimsóttir þig	0
+f	heimsóttir þér	0
+f	heimsóttir þín	0
+f	heimsóttu hana	119
+f	heimsóttu hennar	0
+f	heimsóttu henni	0
+f	heimsóttu honum	0
+f	heimsóttu mig	52
+f	heimsóttu mér	0
+f	heimsóttu mín	0
+f	heimsóttu þig	7
+f	heimsóttu þér	0
+f	heimsóttu þín	0
+f	heimsóttum hana	203
+f	heimsóttum hennar	0
+f	heimsóttum henni	0
+f	heimsóttum honum	0
+f	heimsóttum mig	0
+f	heimsóttum mér	0
+f	heimsóttum mín	0
+f	heimsóttum þig	158
+f	heimsóttum þér	0
+f	heimsóttum þín	0
+f	heimsóttuð hana	0
+f	heimsóttuð hennar	0
+f	heimsóttuð henni	0
+f	heimsóttuð honum	0
+f	heimsóttuð mig	7
+f	heimsóttuð mér	0
+f	heimsóttuð mín	0
+f	heimsóttuð þig	0
+f	heimsóttuð þér	0
+f	heimsóttuð þín	0
+f	heitan ofninn hvort	0
+f	heitan ofninn nema	0
+f	heitan ofninn þótt	0
+f	hellti afleiðingu í	0
+f	hellti aðferð í	0
+f	hellti einkennum í	0
+f	hellti einstaklingi í	0
+f	hellti fyrirmynd í	0
+f	hellti hlutverki í	0
+f	hellti kynslóð í	0
+f	hellti samvinnu í	0
+f	hellti viðhorfi í	0
+f	hellti ábyrgð yfir	0
+f	hellti íbúum í	0
+f	henda hana	13
+f	henda hennar	0
+f	henda henni	815
+f	henda honum	1006
+f	henda mig	50
+f	henda mér	711
+f	henda mín	0
+f	henda þig	6
+f	henda þér	138
+f	henda þín	0
+f	hendi hana	0
+f	hendi hennar	462
+f	hendi henni	19
+f	hendi honum	44
+f	hendi mig	10
+f	hendi mér	400
+f	hendi mín	0
+f	hendi þig	2
+f	hendi þér	95
+f	hendi þín	0
+f	hendin á	20
+f	hendir hana	4
+f	hendir hennar	0
+f	hendir henni	61
+f	hendir honum	89
+f	hendir mig	28
+f	hendir mér	45
+f	hendir mín	0
+f	hendir þig	15
+f	hendir þér	17
+f	hendir þín	0
+f	hendið hana	0
+f	hendið hennar	0
+f	hendið henni	6
+f	hendið honum	0
+f	hendið mig	0
+f	hendið mér	10
+f	hendið mín	0
+f	hendið þig	0
+f	hendið þér	0
+f	hendið þín	0
+f	hendum hana	0
+f	hendum hennar	0
+f	hendum henni	20
+f	hendum honum	28
+f	hendum mig	0
+f	hendum mér	0
+f	hendum mín	0
+f	hendum þig	0
+f	hendum þér	0
+f	hendum þín	0
+f	hendurnar með bleki	0
+f	hendurnar með hunangi	0
+f	hendurnar með mjólk	0
+f	hendurnar með sápu	9
+f	hengdi bílinn upp	0
+f	hengdi heilsuna á	0
+f	hengdi menntunina upp	0
+f	hengdi snjóinn upp	0
+f	hengdi sófann upp	0
+f	hengdi árangurinn á	0
+f	hengdi þvottinn upp	0
+f	henni dreymdi	2
+f	henni kvíðir	0
+f	henni langar	73
+f	henni strítt í	0
+f	henti hana	22
+f	henti hennar	2
+f	henti henni	416
+f	henti honum	709
+f	henti mig	54
+f	henti mér	618
+f	henti mín	0
+f	henti þig	0
+f	henti þér	49
+f	henti þín	0
+f	hentir hana	0
+f	hentir hennar	0
+f	hentir henni	0
+f	hentir honum	0
+f	hentir mig	0
+f	hentir mér	0
+f	hentir mín	0
+f	hentir þig	0
+f	hentir þér	7
+f	hentir þín	0
+f	hentu hana	11
+f	hentu hennar	0
+f	hentu henni	52
+f	hentu honum	92
+f	hentu mig	8
+f	hentu mér	71
+f	hentu mín	0
+f	hentu þig	0
+f	hentu þér	9
+f	hentu þín	0
+f	hentum hana	0
+f	hentum hennar	0
+f	hentum henni	2
+f	hentum honum	13
+f	hentum mig	0
+f	hentum mér	0
+f	hentum mín	0
+f	hentum þig	0
+f	hentum þér	0
+f	hentum þín	0
+f	hentuð hana	0
+f	hentuð hennar	0
+f	hentuð henni	0
+f	hentuð honum	0
+f	hentuð mig	0
+f	hentuð mér	0
+f	hentuð mín	0
+f	hentuð þig	0
+f	hentuð þér	0
+f	hentuð þín	0
+f	hesturinn borðaði blek	0
+f	hesturinn borðaði gler	0
+f	hesturinn borðaði hey	0
+f	hesturinn borðaði járn	0
+f	heyrði eitthvað hljóð	6
+f	heyrði eitthvert hljóð	2
+f	hita . en	0
+f	hita . þegar	0
+f	hitann með diski	0
+f	hitann með hitamæli	0
+f	hitann með kodda	0
+f	hitann með sokk	0
+f	hitti bróðir sinn	0
+f	hitti bróður sinn	4
+f	hjá lækninum á	8
+f	hjá læknirnum á	0
+f	hjá ömmu nema	0
+f	hjálpa hana	0
+f	hjálpa hennar	0
+f	hjálpa henni	2757
+f	hjálpa honum	4128
+f	hjálpa mig	0
+f	hjálpa mér	5792
+f	hjálpa mín	0
+f	hjálpa þig	0
+f	hjálpa þér	2224
+f	hjálpa þín	0
+f	hjálpar hana	0
+f	hjálpar hennar	2
+f	hjálpar henni	345
+f	hjálpar honum	440
+f	hjálpar mig	0
+f	hjálpar mér	1957
+f	hjálpar mín	0
+f	hjálpar þig	0
+f	hjálpar þér	668
+f	hjálpar þín	0
+f	hjálpaði hana	0
+f	hjálpaði hennar	0
+f	hjálpaði henni	809
+f	hjálpaði honum	1013
+f	hjálpaði mig	0
+f	hjálpaði mér	4322
+f	hjálpaði mín	0
+f	hjálpaði þig	0
+f	hjálpaði þér	97
+f	hjálpaði þín	0
+f	hjálpaðir hana	0
+f	hjálpaðir hennar	0
+f	hjálpaðir henni	5
+f	hjálpaðir honum	4
+f	hjálpaðir mig	0
+f	hjálpaðir mér	351
+f	hjálpaðir mín	0
+f	hjálpaðir þig	0
+f	hjálpaðir þér	0
+f	hjálpaðir þín	0
+f	hjálpið hana	0
+f	hjálpið hennar	0
+f	hjálpið henni	0
+f	hjálpið honum	4
+f	hjálpið mig	0
+f	hjálpið mér	133
+f	hjálpið mín	0
+f	hjálpið þig	0
+f	hjálpið þér	0
+f	hjálpið þín	0
+f	hjálpum hana	0
+f	hjálpum hennar	0
+f	hjálpum henni	34
+f	hjálpum honum	29
+f	hjálpum mig	0
+f	hjálpum mér	0
+f	hjálpum mín	0
+f	hjálpum þig	0
+f	hjálpum þér	22
+f	hjálpum þín	0
+f	hjálpuðu hana	0
+f	hjálpuðu hennar	0
+f	hjálpuðu henni	276
+f	hjálpuðu honum	299
+f	hjálpuðu hvor öðrum	6
+f	hjálpuðu hvorum öðrum	2
+f	hjálpuðu mig	0
+f	hjálpuðu mér	868
+f	hjálpuðu mín	0
+f	hjálpuðu þig	0
+f	hjálpuðu þér	24
+f	hjálpuðu þín	0
+f	hjálpuðum hana	0
+f	hjálpuðum hennar	0
+f	hjálpuðum henni	24
+f	hjálpuðum honum	39
+f	hjálpuðum mig	0
+f	hjálpuðum mér	0
+f	hjálpuðum mín	0
+f	hjálpuðum þig	0
+f	hjálpuðum þér	17
+f	hjálpuðum þín	0
+f	hjálpuðuð hana	0
+f	hjálpuðuð hennar	0
+f	hjálpuðuð henni	0
+f	hjálpuðuð honum	0
+f	hjálpuðuð mig	0
+f	hjálpuðuð mér	21
+f	hjálpuðuð mín	0
+f	hjálpuðuð þig	0
+f	hjálpuðuð þér	0
+f	hjálpuðuð þín	0
+f	hjólaði á aðstoð	0
+f	hjólaði á staðreynd	0
+f	hljómsveitin hélt tvenna	0
+f	hljómsveitin hélt tvo	0
+f	hljóp af því	0
+f	hljóp en hún	0
+f	hljóp síðan hún	0
+f	hljóp þegar hún	0
+f	hlustaði á eldavélina	0
+f	hlustaði á eldhúsið	0
+f	hlustaði á gaffalinn	0
+f	hlustaði á gluggann	0
+f	hlustaði á hjartað	9
+f	hlustaði á lagið	22
+f	hlustaði á skóinn	0
+f	hlustaði á steininn	0
+f	hlustaði á sófann	0
+f	hlustaði á viðtalið	9
+f	hlustaði á ísskápinn	0
+f	hlustaði á þáttinn	16
+f	hlutverkið mjálmaði	0
+f	hlógu af brandaranum	0
+f	hlógu að brandaranum	0
+f	hlýja afleiðingu því	0
+f	hlýrra en veturinn	2
+f	hlýrra hvort sem	0
+f	hlýrra né veturinn	0
+f	hlýrra og veturinn	0
+f	hlýrri en janúar	0
+f	hlýrri eða janúar	0
+f	hlýrri né janúar	0
+f	hlýrri og janúar	0
+f	hlýtt magn .	0
+f	honum hlakkar	0
+f	honum hrósað fyrir	14
+f	honum vantar	29
+f	horfðu hvor á	9
+f	horfðu á hvora	0
+f	horfðum á eldavélina	0
+f	horfðum á gluggann	0
+f	horfðum á leikinn	22
+f	horfðum á myndina	10
+f	horfðum á stólinn	0
+f	horfðum á sófann	0
+f	horfðum á teppið	0
+f	horfðum á ísskápinn	0
+f	horfðum á þáttinn	2
+f	hraðinn sofnaði	0
+f	hrósað honum fyrir	48
+f	hugmyndin gelti	0
+f	hund eða kött	96
+f	hund né kött	5
+f	hundinn í bakarí	0
+f	hundinn í eldhús	0
+f	hundinn í gönguferð	0
+f	hundinn í göngutúr	7
+f	hundinn í sundlaug	0
+f	hundinn í ísskáp	0
+f	hundinn í þvottavél	0
+f	hundurinn að	55
+f	hundurinn að ég	0
+f	hundurinn nagaði bein	0
+f	hundurinn nagaði himin	0
+f	hundurinn nagaði regnboga	0
+f	hundurinn nagaði rigningu	0
+f	hundurinn nagaði skó	0
+f	hundurinn nagaði ský	0
+f	hundurinn nagaði spýtu	0
+f	hundurinn nagaði tungl	0
+f	hundurinn nagaði vind	0
+f	hundurinn nema	0
+f	hundurinn nema ég	0
+f	hundurinn sem	148
+f	hundurinn sem ég	8
+f	hundurinn staðfesti	0
+f	hundurinn staðfesti á	0
+f	hundurinn þegar	0
+f	hundurinn þegar ég	0
+f	hurðinni með áhrifum	0
+f	hver ykkar	11
+f	hvor við annan	381
+f	hvor ykkar	19
+f	hvor á aðra	250
+f	hvorki amma en	0
+f	hvorki amma eða	0
+f	hvorki amma né	2
+f	hvorki amma og	0
+f	hvorki amma sem	0
+f	hvorki fisk eða	0
+f	hvorki fisk né	2
+f	hvorki hund eða	0
+f	hvorki hund né	2
+f	hvorki kennarinn en	0
+f	hvorki kennarinn eða	0
+f	hvorki kennarinn né	0
+f	hvorki kennarinn og	0
+f	hvorki kennarinn sem	0
+f	hvorki mamma en	0
+f	hvorki mamma eða	0
+f	hvorki mamma né	3
+f	hvorki mamma og	0
+f	hvorki mamma sem	0
+f	hvorki ég en	0
+f	hvorki ég eða	10
+f	hvorki ég né	295
+f	hvorki ég og	0
+f	hvort sem afi	0
+f	hvort sem amma	0
+f	hvort sem björninn	0
+f	hvort sem bíllinn	9
+f	hvort sem búðin	2
+f	hvort sem dagurinn	0
+f	hvort sem fjöðrin	0
+f	hvort sem fíllinn	0
+f	hvort sem hesturinn	0
+f	hvort sem hjólið	0
+f	hvort sem hundurinn	0
+f	hvort sem hvalurinn	0
+f	hvort sem hún	1638
+f	hvort sem húsið	4
+f	hvort sem júlí	0
+f	hvort sem kofinn	0
+f	hvort sem mamma	0
+f	hvort sem mánuðurinn	0
+f	hvort sem músin	0
+f	hvort sem nýi	0
+f	hvort sem refurinn	0
+f	hvort sem skólinn	5
+f	hvort sem strætó	0
+f	hvort sem sundlaugin	0
+f	hvort sem sólin	12
+f	hvort sem veturinn	0
+f	hvort sem vikan	0
+f	hvort sem við	1869
+f	hvort sem árið	3
+f	hvort sem ég	410
+f	hvort sem það	24907
+f	hvorugt liðið skoraði	5
+f	hvorugt liðið skoruðu	0
+f	hvorugt strákanna	0
+f	hvorugur strákanna	0
+f	hvorugur þeirra vildi	10
+f	hvorugur þeirra vildu	0
+f	hálka af því	2
+f	hálka hvort ég	0
+f	hálka nema ég	0
+f	hálka svo að	0
+f	hálka til þess	0
+f	hálka þótt margir	0
+f	hár af því	0
+f	hár en mamma	0
+f	hár síðan mamma	0
+f	hár þegar mamma	0
+f	hærra en blómið	0
+f	hærra en húsið	5
+f	hærra eða blómið	0
+f	hærra hvort sem	0
+f	hærra né blómið	0
+f	hærra né húsið	0
+f	hærra og blómið	0
+f	hærra og húsið	0
+f	hærri ef hesturinn	0
+f	hærri en hesturinn	0
+f	hærri eða hesturinn	0
+f	hærri né hesturinn	0
+f	hélt að búðin	0
+f	hélt en búðin	0
+f	hélt hvort búðin	0
+f	hélt sem búðin	0
+f	hélt tvenna tónleika	73
+f	hélt tvo tónleika	0
+f	höfum haldið fern	0
+f	höfum haldið fjögur	0
+f	höfuðið á gaffalinn	0
+f	höfuðið á hnífinn	0
+f	höfuðið á koddann	33
+f	höfuðið á ofninn	0
+f	höndin á	170
+f	hún bakaði heilsu	0
+f	hún bakaði menntun	0
+f	hún bakaði merkingu	0
+f	hún borðaði hraða	0
+f	hún burstaði eldavélarnar	0
+f	hún burstaði gluggana	0
+f	hún burstaði stjörnurnar	0
+f	hún burstaði tennurnar	0
+f	hún drakk staðreynd	0
+f	hún er komin	1397
+f	hún er kominn	26
+f	hún hellti afleiðingu	0
+f	hún hellti einstaklingi	0
+f	hún hellti kynslóð	0
+f	hún hellti viðhorfi	0
+f	hún hellti íbúum	0
+f	hún hengdi bílinn	0
+f	hún hengdi snjóinn	0
+f	hún hengdi sófann	0
+f	hún hengdi þvottinn	0
+f	hún hló	215
+f	hún hló að	9
+f	hún hlóg	0
+f	hún hlóg að	0
+f	hún hvatti	586
+f	hún hvatti heim	0
+f	hún klippti skilyrðið	0
+f	hún kvíðir	20
+f	hún líkist móðir	0
+f	hún líkist móður	2
+f	hún opnaði hurðina	13
+f	hún opnaði mjólkina	0
+f	hún opnaði skýið	0
+f	hún opnaði sólina	0
+f	hún prjónaði aðstoð	0
+f	hún prjónaði fyrirmynd	0
+f	hún prjónaði tillögu	0
+f	hún safnaði	212
+f	hún safnaði hurðinni	0
+f	hún sagði að	1762
+f	hún sagði en	21
+f	hún sagði hvort	0
+f	hún sagði nema	0
+f	hún sagði sem	13
+f	hún saknar hann	0
+f	hún saknar hans	5
+f	hún skar orsökina	0
+f	hún skar samhengið	0
+f	hún skömmuð fyrir	3
+f	hún spurði að	9
+f	hún spurði ef	0
+f	hún spurði hvort	149
+f	hún var lasin	12
+f	hún væri lasin	12
+f	hún vökvaði blómin	0
+f	hún vökvaði bækurnar	0
+f	hún vökvaði bílana	0
+f	hún vökvaði skóna	0
+f	inn af því	208
+f	inn en ég	115
+f	inn hvort sem	12
+f	inn nema ég	5
+f	inn til þess	493
+f	inn í gluggann	10
+f	inn í hattinn	0
+f	inn í hellinn	222
+f	inn í hellirinn	0
+f	inn í sófann	4
+f	inn í ísskápinn	32
+f	inn þegar ég	66
+f	inn þess vegna	4
+f	inni af því	35
+f	inni hvort sem	5
+f	inni nema það	3
+f	inni til þess	60
+f	kakan hvort	0
+f	kakan hvort mamma	0
+f	kakan nema	0
+f	kakan nema mamma	0
+f	kakan sem	74
+f	kakan sem mamma	0
+f	kakan þegar	0
+f	kakan þegar mamma	0
+f	kalda tillögu með	0
+f	kaldari ef júlí	0
+f	kaldari ef sumarið	0
+f	kaldari en júlí	0
+f	kaldari en sumarið	0
+f	kaldari eða júlí	0
+f	kaldari eða sumarið	0
+f	kaldari hvort sem	0
+f	kaldari né sumarið	0
+f	kalt af því	8
+f	kalt hvort ég	0
+f	kalt svo að	3
+f	kalt til þess	12
+f	kasta hana	0
+f	kasta hennar	80
+f	kasta henni	289
+f	kasta honum	336
+f	kasta mig	5
+f	kasta mér	133
+f	kasta mín	0
+f	kasta þig	0
+f	kasta þér	30
+f	kasta þín	0
+f	kastar hana	0
+f	kastar hennar	0
+f	kastar henni	23
+f	kastar honum	54
+f	kastar mig	0
+f	kastar mér	8
+f	kastar mín	0
+f	kastar þig	0
+f	kastar þér	6
+f	kastar þín	0
+f	kastaði hana	0
+f	kastaði hennar	0
+f	kastaði henni	196
+f	kastaði honum	238
+f	kastaði mig	0
+f	kastaði mér	87
+f	kastaði mín	0
+f	kastaði þig	0
+f	kastaði þér	0
+f	kastaði þín	0
+f	kastaðir hana	0
+f	kastaðir hennar	0
+f	kastaðir henni	0
+f	kastaðir honum	0
+f	kastaðir mig	0
+f	kastaðir mér	0
+f	kastaðir mín	0
+f	kastaðir þig	0
+f	kastaðir þér	2
+f	kastaðir þín	0
+f	kastið hana	0
+f	kastið hennar	4
+f	kastið henni	0
+f	kastið honum	0
+f	kastið mig	0
+f	kastið mér	0
+f	kastið mín	0
+f	kastið þig	0
+f	kastið þér	0
+f	kastið þín	0
+f	kauptu mjólk	0
+f	kennarann ef við	0
+f	kennarann hvort við	0
+f	kennarinn en skólastjórinn	0
+f	kennarinn eða skólastjórinn	0
+f	kennarinn né skólastjórinn	0
+f	kennarinn og skólastjórinn	4
+f	kennarinn sagði að	7
+f	kennarinn sagði en	0
+f	kennarinn sagði hvort	0
+f	kennarinn sagði nema	0
+f	kennarinn sem skólastjórinn	0
+f	keypti blóm í	0
+f	keypti brauð í	0
+f	keypti bíl í	3
+f	keypti bíla í	0
+f	keypti fiska í	0
+f	keypti hamar í	0
+f	keypti hamra í	0
+f	keypti hest í	0
+f	keypti hjól í	0
+f	keypti kleinu í	0
+f	keypti köku í	0
+f	keypti plöntur í	0
+f	keypti rósir í	0
+f	keypti rúnstykki í	0
+f	keypti skrúfjárn í	0
+f	keypti snúð í	0
+f	keypti sokk í	0
+f	keypti sokka í	0
+f	keypti stól í	3
+f	keypti síma í	0
+f	keypti tvennar buxur	0
+f	keypti tvær buxur	0
+f	keypti túlípana í	0
+f	keypti vínarbrauð í	0
+f	keyptu mjólk	2
+f	keyptum bensín á	0
+f	keyptum gras á	0
+f	keyptum hunang á	0
+f	keyptum ský á	0
+f	klappa hana	5
+f	klappa hennar	0
+f	klappa henni	77
+f	klappa honum	217
+f	klappa mig	0
+f	klappa mér	76
+f	klappa mín	0
+f	klappa þig	5
+f	klappa þér	38
+f	klappa þín	0
+f	klippti skilyrðið með	0
+f	komu einhverjir krakkar	0
+f	komu eitthverjir krakkar	0
+f	komumst af því	0
+f	komumst að því	816
+f	krakkana vantar	9
+f	krakkarnir hlógu af	0
+f	krakkarnir hlógu að	0
+f	krökkunum vantar	0
+f	kvaddi hana	225
+f	kvaddi hennar	0
+f	kvaddi henni	0
+f	kvaddi honum	0
+f	kvaddi mig	235
+f	kvaddi mér	434
+f	kvaddi mín	4
+f	kvaddi þig	330
+f	kvaddi þér	0
+f	kvaddi þín	0
+f	kvaddir hana	0
+f	kvaddir hennar	0
+f	kvaddir henni	0
+f	kvaddir honum	0
+f	kvaddir mig	136
+f	kvaddir mér	0
+f	kvaddir mín	0
+f	kvaddir þig	0
+f	kvaddir þér	0
+f	kvaddir þín	0
+f	kveiktum á eggjunum	0
+f	kveiktum á eplunum	0
+f	kveiktum á kertunum	0
+f	kveiktum á skærunum	0
+f	kveð hana	345
+f	kveð hennar	0
+f	kveð henni	0
+f	kveð honum	0
+f	kveð mig	0
+f	kveð mér	933
+f	kveð mín	0
+f	kveð þig	3715
+f	kveð þér	0
+f	kveð þín	0
+f	kveðja hana	806
+f	kveðja hennar	10
+f	kveðja henni	0
+f	kveðja honum	0
+f	kveðja mig	186
+f	kveðja mér	239
+f	kveðja mín	43
+f	kveðja þig	3960
+f	kveðja þér	0
+f	kveðja þín	0
+f	kveðjið hana	0
+f	kveðjið hennar	0
+f	kveðjið henni	0
+f	kveðjið honum	0
+f	kveðjið mig	0
+f	kveðjið mér	0
+f	kveðjið mín	0
+f	kveðjið þig	0
+f	kveðjið þér	0
+f	kveðjið þín	0
+f	kveðjum hana	337
+f	kveðjum hennar	0
+f	kveðjum henni	0
+f	kveðjum honum	0
+f	kveðjum mig	0
+f	kveðjum mér	0
+f	kveðjum mín	0
+f	kveðjum þig	1884
+f	kveðjum þér	0
+f	kveðjum þín	0
+f	kveður hana	112
+f	kveður hennar	0
+f	kveður henni	2
+f	kveður honum	0
+f	kveður mig	30
+f	kveður mér	12
+f	kveður mín	0
+f	kveður þig	14
+f	kveður þér	0
+f	kveður þín	0
+f	kvöddu hana	22
+f	kvöddu hennar	0
+f	kvöddu henni	0
+f	kvöddu honum	0
+f	kvöddu mig	8
+f	kvöddu mér	0
+f	kvöddu mín	0
+f	kvöddu þig	5
+f	kvöddu þér	0
+f	kvöddu þín	0
+f	kvöddum hana	47
+f	kvöddum hennar	0
+f	kvöddum henni	0
+f	kvöddum honum	0
+f	kvöddum mig	0
+f	kvöddum mér	0
+f	kvöddum mín	0
+f	kvöddum þig	89
+f	kvöddum þér	0
+f	kvöddum þín	0
+f	kvödduð hana	0
+f	kvödduð hennar	0
+f	kvödduð henni	0
+f	kvödduð honum	0
+f	kvödduð mig	0
+f	kvödduð mér	0
+f	kvödduð mín	0
+f	kvödduð þig	0
+f	kvödduð þér	0
+f	kvödduð þín	0
+f	kynnast hana	0
+f	kynnast hennar	27
+f	kynnast henni	1438
+f	kynnast honum	1571
+f	kynnast mig	0
+f	kynnast mér	281
+f	kynnast mín	0
+f	kynnast þig	0
+f	kynnast þér	2618
+f	kynnast þín	0
+f	kökuna eftir að	4
+f	kökuna hvort mamma	0
+f	kökuna nema mamma	0
+f	kökuna nema við	0
+f	kökuna áður en	23
+f	kökuna þótt við	0
+f	köstum hana	0
+f	köstum hennar	0
+f	köstum henni	0
+f	köstum honum	6
+f	köstum mig	0
+f	köstum mér	0
+f	köstum mín	0
+f	köstum þig	0
+f	köstum þér	0
+f	köstum þín	0
+f	köstuðu hana	0
+f	köstuðu hennar	0
+f	köstuðu henni	33
+f	köstuðu honum	45
+f	köstuðu mig	0
+f	köstuðu mér	4
+f	köstuðu mín	0
+f	köstuðu þig	0
+f	köstuðu þér	0
+f	köstuðu þín	0
+f	köstuðum hana	0
+f	köstuðum hennar	0
+f	köstuðum henni	0
+f	köstuðum honum	6
+f	köstuðum mig	0
+f	köstuðum mér	0
+f	köstuðum mín	0
+f	köstuðum þig	0
+f	köstuðum þér	0
+f	köstuðum þín	0
+f	köstuðuð hana	0
+f	köstuðuð hennar	0
+f	köstuðuð henni	0
+f	köstuðuð honum	0
+f	köstuðuð mig	0
+f	köstuðuð mér	0
+f	köstuðuð mín	0
+f	köstuðuð þig	0
+f	köstuðuð þér	0
+f	köstuðuð þín	0
+f	kötturinn elti eldavél	0
+f	kötturinn elti fiðrildi	0
+f	kötturinn elti flugu	0
+f	kötturinn elti fugl	0
+f	kötturinn elti kirkju	0
+f	kötturinn elti klukku	0
+f	kötturinn elti mús	0
+f	kötturinn elti sófa	0
+f	kötturinn elti ísskáp	0
+f	kötturinn elti þvottavél	0
+f	kötturinn veiddi bók	0
+f	kötturinn veiddi klukku	0
+f	kötturinn veiddi mús	0
+f	kötturinn veiddi sófa	0
+f	kúin stóð	0
+f	kýrin stóð	0
+f	lagaði hjólið með	0
+f	lagaði hunangið með	0
+f	lagaði hurðina með	0
+f	lagaði leikfangið með	0
+f	lagaði mjólkina með	0
+f	lagaði rigninguna með	0
+f	lagaði skápinn með	0
+f	lagaði skýið með	0
+f	lagaði snjóinn með	0
+f	lagaði stólinn með	0
+f	lagaði súpuna með	0
+f	lagið að	5922
+f	lagið að hún	0
+f	lagið hvort	12
+f	lagið hvort hún	0
+f	lagið nema	0
+f	lagið nema hún	0
+f	lagið sem	3731
+f	lagið sem hún	94
+f	las bók fyrir	2
+f	las bók áður	0
+f	las eldavél áður	0
+f	las gaffal fyrir	0
+f	las hamar fyrir	0
+f	las ljóð fyrir	3
+f	las mjólk fyrir	0
+f	las mjólk áður	0
+f	las skeið áður	0
+f	las sokk fyrir	0
+f	las stein fyrir	0
+f	las stól fyrir	0
+f	las sögu fyrir	2
+f	las ævintýri fyrir	3
+f	laukinn með blýanti	0
+f	laukinn með bók	0
+f	laukinn með hníf	0
+f	laukinn með sokk	0
+f	leikurinn að	371
+f	leikurinn að við	0
+f	leikurinn birjar	0
+f	leikurinn birjar klukkan	0
+f	leikurinn byrjar	146
+f	leikurinn byrjar klukkan	0
+f	leikurinn nema	0
+f	leikurinn nema við	0
+f	leikurinn sem	1262
+f	leikurinn sem við	99
+f	leikurinn þegar	8
+f	leikurinn þegar við	0
+f	leita hana	75
+f	leita hennar	267
+f	leita henni	0
+f	leita honum	3
+f	leita mig	14
+f	leita mér	1757
+f	leita mín	11
+f	leita þig	3
+f	leita þér	313
+f	leita þín	157
+f	leitar hana	5
+f	leitar hennar	42
+f	leitar henni	0
+f	leitar honum	0
+f	leitar mig	0
+f	leitar mér	0
+f	leitar mín	0
+f	leitar þig	4
+f	leitar þér	23
+f	leitar þín	16
+f	leitaði af símanum	0
+f	leitaði að símanum	0
+f	leitaði hana	5
+f	leitaði hennar	42
+f	leitaði henni	0
+f	leitaði honum	0
+f	leitaði mig	0
+f	leitaði mér	381
+f	leitaði mín	0
+f	leitaði þig	0
+f	leitaði þér	0
+f	leitaði þín	0
+f	leitaðir hana	0
+f	leitaðir hennar	10
+f	leitaðir henni	0
+f	leitaðir honum	0
+f	leitaðir mig	0
+f	leitaðir mér	0
+f	leitaðir mín	0
+f	leitaðir þig	0
+f	leitaðir þér	2
+f	leitaðir þín	0
+f	leitið hana	0
+f	leitið hennar	0
+f	leitið henni	0
+f	leitið honum	0
+f	leitið mig	0
+f	leitið mér	0
+f	leitið mín	0
+f	leitið þig	0
+f	leitið þér	4
+f	leitið þín	0
+f	leitum hana	0
+f	leitum hennar	5
+f	leitum henni	0
+f	leitum honum	0
+f	leitum mig	0
+f	leitum mér	0
+f	leitum mín	0
+f	leitum þig	0
+f	leitum þér	0
+f	leitum þín	0
+f	leituðu hana	4
+f	leituðu hennar	34
+f	leituðu henni	0
+f	leituðu honum	0
+f	leituðu mig	0
+f	leituðu mér	0
+f	leituðu mín	0
+f	leituðu þig	0
+f	leituðu þér	0
+f	leituðu þín	0
+f	leituðum hana	0
+f	leituðum hennar	0
+f	leituðum henni	0
+f	leituðum honum	0
+f	leituðum mig	0
+f	leituðum mér	0
+f	leituðum mín	0
+f	leituðum þig	0
+f	leituðum þér	0
+f	leituðum þín	0
+f	leituðuð hana	0
+f	leituðuð hennar	0
+f	leituðuð henni	0
+f	leituðuð honum	0
+f	leituðuð mig	0
+f	leituðuð mér	0
+f	leituðuð mín	0
+f	leituðuð þig	0
+f	leituðuð þér	0
+f	leituðuð þín	0
+f	lengra en mánuðurinn	0
+f	lengra eða mánuðurinn	0
+f	lengra né mánuðurinn	0
+f	lengra og mánuðurinn	0
+f	lengri ef dagurinn	0
+f	lengri en dagurinn	5
+f	lengri en vikan	0
+f	lengri hvort sem	2
+f	lengri né vikan	0
+f	lengri og dagurinn	0
+f	lengri og vikan	0
+f	lenti á disknum	0
+f	lenti á flugvellinum	148
+f	lenti á sokknum	0
+f	lenti á ísskápnum	0
+f	liðið skoraði í	22
+f	liðið skoruðu í	0
+f	liðið vann þrenn	0
+f	liðið vann þrjú	0
+f	lofa hana	27
+f	lofa hennar	0
+f	lofa henni	70
+f	lofa honum	172
+f	lofa mig	4
+f	lofa mér	396
+f	lofa mín	0
+f	lofa þig	59
+f	lofa þér	507
+f	lofa þín	0
+f	lofar hana	6
+f	lofar hennar	0
+f	lofar henni	3
+f	lofar honum	31
+f	lofar mig	0
+f	lofar mér	45
+f	lofar mín	0
+f	lofar þig	0
+f	lofar þér	8
+f	lofar þín	0
+f	lofaði hana	2
+f	lofaði hennar	0
+f	lofaði henni	130
+f	lofaði honum	183
+f	lofaði mig	0
+f	lofaði mér	229
+f	lofaði mín	0
+f	lofaði þig	0
+f	lofaði þér	98
+f	lofaði þín	0
+f	lofaðir hana	0
+f	lofaðir hennar	0
+f	lofaðir henni	0
+f	lofaðir honum	5
+f	lofaðir mig	0
+f	lofaðir mér	23
+f	lofaðir mín	0
+f	lofaðir þig	0
+f	lofaðir þér	0
+f	lofaðir þín	0
+f	lofið hana	4
+f	lofið hennar	0
+f	lofið henni	0
+f	lofið honum	0
+f	lofið mig	0
+f	lofið mér	2
+f	lofið mín	0
+f	lofið þig	0
+f	lofið þér	0
+f	lofið þín	0
+f	lofum hana	0
+f	lofum hennar	0
+f	lofum henni	0
+f	lofum honum	0
+f	lofum mig	0
+f	lofum mér	0
+f	lofum mín	0
+f	lofum þig	4
+f	lofum þér	38
+f	lofum þín	0
+f	lofuðu hana	0
+f	lofuðu hennar	0
+f	lofuðu henni	0
+f	lofuðu honum	13
+f	lofuðu mig	0
+f	lofuðu mér	12
+f	lofuðu mín	0
+f	lofuðu þig	0
+f	lofuðu þér	0
+f	lofuðu þín	0
+f	lofuðum hana	0
+f	lofuðum hennar	0
+f	lofuðum henni	4
+f	lofuðum honum	0
+f	lofuðum mig	0
+f	lofuðum mér	0
+f	lofuðum mín	0
+f	lofuðum þig	0
+f	lofuðum þér	12
+f	lofuðum þín	0
+f	lofuðuð hana	0
+f	lofuðuð hennar	0
+f	lofuðuð henni	0
+f	lofuðuð honum	0
+f	lofuðuð mig	0
+f	lofuðuð mér	2
+f	lofuðuð mín	0
+f	lofuðuð þig	0
+f	lofuðuð þér	0
+f	lofuðuð þín	0
+f	loka hana	94
+f	loka hennar	56
+f	loka henni	914
+f	loka honum	579
+f	loka mig	384
+f	loka mér	0
+f	loka mín	0
+f	loka þig	51
+f	loka þér	0
+f	loka þín	0
+f	lokar hana	0
+f	lokar hennar	0
+f	lokar henni	38
+f	lokar honum	34
+f	lokar mig	2
+f	lokar mér	0
+f	lokar mín	0
+f	lokar þig	16
+f	lokar þér	0
+f	lokar þín	0
+f	lokað vegna bilun	0
+f	lokað vegna bilunar	13
+f	lokaði hana	22
+f	lokaði hennar	0
+f	lokaði henni	82
+f	lokaði honum	181
+f	lokaði mig	219
+f	lokaði mér	0
+f	lokaði mín	0
+f	lokaði þig	0
+f	lokaði þér	0
+f	lokaði þín	0
+f	lokaðir hana	0
+f	lokaðir hennar	0
+f	lokaðir henni	0
+f	lokaðir honum	0
+f	lokaðir mig	0
+f	lokaðir mér	0
+f	lokaðir mín	0
+f	lokaðir þig	0
+f	lokaðir þér	0
+f	lokaðir þín	0
+f	lokið hana	0
+f	lokið hennar	0
+f	lokið henni	199
+f	lokið honum	13
+f	lokið mig	0
+f	lokið mér	39
+f	lokið mín	0
+f	lokið þig	0
+f	lokið þér	2
+f	lokið þín	0
+f	lokum hana	0
+f	lokum hennar	41
+f	lokum henni	5
+f	lokum honum	2
+f	lokum mig	0
+f	lokum mér	0
+f	lokum mín	0
+f	lokum þig	0
+f	lokum þér	0
+f	lokum þín	0
+f	lokuð . en	0
+f	lokuð . þegar	0
+f	lokuðu hana	5
+f	lokuðu hennar	0
+f	lokuðu henni	25
+f	lokuðu honum	24
+f	lokuðu mig	6
+f	lokuðu mér	0
+f	lokuðu mín	0
+f	lokuðu þig	0
+f	lokuðu þér	0
+f	lokuðu þín	0
+f	lokuðum hana	0
+f	lokuðum hennar	0
+f	lokuðum henni	5
+f	lokuðum honum	5
+f	lokuðum mig	0
+f	lokuðum mér	0
+f	lokuðum mín	0
+f	lokuðum þig	0
+f	lokuðum þér	0
+f	lokuðum þín	0
+f	lokuðuð hana	0
+f	lokuðuð hennar	0
+f	lokuðuð henni	0
+f	lokuðuð honum	0
+f	lokuðuð mig	0
+f	lokuðuð mér	0
+f	lokuðuð mín	0
+f	lokuðuð þig	0
+f	lokuðuð þér	0
+f	lokuðuð þín	0
+f	lyklinum . en	0
+f	lyklinum . þegar	0
+f	lyklinum af því	0
+f	lyklinum hvort ég	0
+f	lyklinum svo að	0
+f	lyklinum til þess	0
+f	léttara ef bíllinn	0
+f	léttara en bíllinn	0
+f	léttara eða bíllinn	0
+f	léttara né bíllinn	0
+f	léttari en steinninn	0
+f	léttari eða steinninn	0
+f	léttari né steinninn	0
+f	léttari og steinninn	0
+f	líkist móðir sinni	0
+f	líkist móður sinni	4
+f	lítill af því	7
+f	lítill en hann	17
+f	lítill þegar hann	11
+f	lítill þess vegna	0
+f	magnið hringdi	0
+f	mamma bakaði penna	0
+f	mamma bakaði smákökur	0
+f	mamma bakaði sokka	0
+f	mamma bakaði steina	0
+f	mamma eldaði blýant	0
+f	mamma eldaði bíl	0
+f	mamma eldaði fisk	0
+f	mamma eldaði glugga	0
+f	mamma eldaði graut	0
+f	mamma eldaði hamar	0
+f	mamma eldaði kjúkling	0
+f	mamma eldaði pasta	0
+f	mamma eldaði skó	0
+f	mamma eldaði sófa	0
+f	mamma eldaði súpu	0
+f	mamma en pabbi	0
+f	mamma eða pabbi	83
+f	mamma leifði	0
+f	mamma leifði mér	0
+f	mamma leyfði	17
+f	mamma leyfði mér	10
+f	mamma né pabbi	2
+f	mamma og pabbi	1865
+f	mamma sem pabbi	0
+f	mamma vökvaði blómin	0
+f	mamma vökvaði bækurnar	0
+f	mamma vökvaði bílana	0
+f	mamma vökvaði klukkurnar	0
+f	mamma vökvaði plönturnar	0
+f	mamma vökvaði rósirnar	0
+f	mamma vökvaði skóna	0
+f	mamma vökvaði stólana	0
+f	mamma vökvaði símana	0
+f	mamma vökvaði trén	0
+f	man ekki ef	0
+f	man ekki hvort	588
+f	man ekki þótt	0
+f	man niðurstöðuna	0
+f	man regluna	0
+f	man reglurnar	0
+f	man ástæðuna	0
+f	man ástæðurnar	0
+f	manst niðurstöðuna	0
+f	manst regluna	0
+f	manst reglurnar	0
+f	manst ástæðuna	0
+f	manst ástæðurnar	0
+f	margir hellar á	2
+f	margir hellirar á	0
+f	matinn með bátum	0
+f	matinn með peningum	0
+f	matinn með sokkum	0
+f	matinn með steinum	0
+f	menntunin beit	0
+f	merkingin hljóp	0
+f	með bleki .	12
+f	með blýanti .	38
+f	með blýantinn til	0
+f	með brauðið í	3
+f	með breytingu .	8
+f	með bátum .	20
+f	með bílinn í	257
+f	með bók .	51
+f	með diski .	2
+f	með eggjum .	40
+f	með eldavél sinni	0
+f	með eplið í	0
+f	með ferjunni yfir	10
+f	með frelsi .	6
+f	með gaffli eftir	0
+f	með hamri .	223
+f	með handklæði eftir	2
+f	með hitamæli .	6
+f	með hjólið í	16
+f	með hníf .	900
+f	með hnífnum .	220
+f	með hugmynd .	31
+f	með hunangi .	18
+f	með hundinn til	32
+f	með kartöflu .	0
+f	með kodda .	30
+f	með koddanum .	0
+f	með krít .	11
+f	með kynslóð .	0
+f	með köku .	6
+f	með kökunni yfir	0
+f	með kústi .	8
+f	með lykli eftir	0
+f	með mjólk .	44
+f	með mjólkina í	8
+f	með myndavél sinni	8
+f	með mér disk	0
+f	með mér eldavél	0
+f	með mér kodda	0
+f	með mér regnhlíf	0
+f	með nýjum hamri	0
+f	með nýjum penna	0
+f	með nýjum stól	0
+f	með nýjum tannbursta	0
+f	með osti .	56
+f	með peningum .	329
+f	með penna .	41
+f	með pennanum .	11
+f	með rjóma hvort	0
+f	með rjóma þótt	0
+f	með samningi .	250
+f	með skeið sinni	0
+f	með skeiðinni yfir	0
+f	með skærum .	57
+f	með skó .	11
+f	með skýið í	0
+f	með skýjum .	0
+f	með snjóinn til	0
+f	með snjóinn í	6
+f	með sokk .	3
+f	með sokknum .	0
+f	með sokkum .	0
+f	með steini eftir	0
+f	með steinum .	14
+f	með svæði .	0
+f	með systir minni	0
+f	með systur minni	121
+f	með sápu .	32
+f	með sápunni yfir	0
+f	með síma .	86
+f	með símann í	220
+f	með sófann til	0
+f	með súpuna í	0
+f	með teppi .	26
+f	með tölvuna í	45
+f	með tússpenna .	22
+f	með áhrifum .	2
+f	með úrið í	4
+f	með þvottavél sinni	0
+f	mig . en	0
+f	mig . síðan	0
+f	mig af þessu	46
+f	mig að þessu	180
+f	mig dreymdi	594
+f	mig eldavél því	0
+f	mig grunar	1736
+f	mig götu því	0
+f	mig hlakkar svo	0
+f	mig húfu því	0
+f	mig klæjar	46
+f	mig köku því	0
+f	mig langar	26915
+f	mig minnir	5926
+f	mig syfjar	2
+f	mig vantar	919
+f	mig vita þegar	42
+f	mikil hálka þótt	0
+f	mikið . en	0
+f	mikið . þegar	0
+f	mikið af því	2962
+f	mikið en hann	150
+f	mikið þegar hann	232
+f	mikið þess vegna	3
+f	minn en frænka	0
+f	minn en systir	0
+f	minn en vinkona	0
+f	minn eða frænka	0
+f	minn eða systir	6
+f	minn eða vinkona	0
+f	minn né frænka	0
+f	minn né systir	0
+f	minn né vinkona	0
+f	minn og frænka	9
+f	minn og systir	29
+f	minn og vinkona	14
+f	minn sem frænka	0
+f	minn sem systir	0
+f	minn sem vinkona	0
+f	minni ef björninn	0
+f	minni ef hvalurinn	0
+f	minni ef kýrin	0
+f	minni en björninn	0
+f	minni en fíllinn	0
+f	minni en hesturinn	0
+f	minni en hvalurinn	0
+f	minni en kýrin	0
+f	minni eða björninn	0
+f	minni eða hesturinn	0
+f	minni eða kýrin	0
+f	minni hvort sem	0
+f	minni né fíllinn	0
+f	minni né hesturinn	0
+f	minni né kýrin	0
+f	minni og fíllinn	0
+f	minni og hesturinn	0
+f	minni og hvalurinn	0
+f	mitt með blýanti	0
+f	mitt með kartöflu	0
+f	mitt með kodda	0
+f	mitt með krít	0
+f	mitt með osti	0
+f	mitt með penna	0
+f	mitt með sokk	0
+f	mitt með teppi	0
+f	mitt með tússpenna	0
+f	miðasölunni eftir að	0
+f	miðasölunni nema við	0
+f	miðasölunni áður en	0
+f	miðasölunni þótt við	0
+f	mjólkaði blómin á	0
+f	mjólkaði bílana á	0
+f	mjólkaði kýrnar á	0
+f	mjólkaði stólana á	0
+f	mjög fyndin .	38
+f	mjög fyndinn .	27
+f	mjög gaman af	2943
+f	mjög gaman að	5024
+f	mjög stolt af	1942
+f	mjög stolt að	66
+f	mjög þreytt eftir	21
+f	mjög þreyttir eftir	11
+f	morgun af því	56
+f	morgun ef það	28
+f	morgun nema það	4
+f	morgun svo að	25
+f	morgun til þess	570
+f	morgun þegar það	80
+f	morgun þótt það	4
+f	morguninn var	398
+f	morgunninn var	0
+f	muna niðurstöðuna	0
+f	muna regluna	0
+f	muna reglurnar	0
+f	muna ástæðuna	0
+f	muna ástæðurnar	0
+f	mundi niðurstöðuna	0
+f	mundi regluna	0
+f	mundi reglurnar	0
+f	mundi ástæðuna	0
+f	mundi ástæðurnar	0
+f	mundir niðurstöðuna	0
+f	mundir regluna	0
+f	mundir reglurnar	0
+f	mundir ástæðuna	0
+f	mundir ástæðurnar	0
+f	mundu niðurstöðuna	0
+f	mundu regluna	0
+f	mundu reglurnar	0
+f	mundu ástæðuna	0
+f	mundu ástæðurnar	0
+f	mundum niðurstöðuna	0
+f	mundum regluna	0
+f	mundum reglurnar	0
+f	mundum ástæðuna	0
+f	mundum ástæðurnar	0
+f	munduð niðurstöðuna	0
+f	munduð regluna	0
+f	munduð reglurnar	0
+f	munduð ástæðuna	0
+f	munduð ástæðurnar	0
+f	munið niðurstöðuna	0
+f	munið regluna	0
+f	munið reglurnar	0
+f	munið ástæðuna	0
+f	munið ástæðurnar	0
+f	munum niðurstöðuna	0
+f	munum regluna	0
+f	munum reglurnar	0
+f	munum ástæðuna	0
+f	munum ástæðurnar	0
+f	myndin að	392
+f	myndin að við	0
+f	myndin hvort	0
+f	myndin hvort við	0
+f	myndin sem	2681
+f	myndin sem við	83
+f	myndin þegar	35
+f	myndin þegar við	0
+f	myndinni vegna æfingarinnar	0
+f	myndinni vegna æfingunnar	0
+f	mæta hana	0
+f	mæta hennar	0
+f	mæta henni	575
+f	mæta honum	811
+f	mæta mig	0
+f	mæta mér	164
+f	mæta mín	4
+f	mæta þig	0
+f	mæta þér	119
+f	mæta þín	0
+f	mæti hana	0
+f	mæti hennar	0
+f	mæti henni	36
+f	mæti honum	60
+f	mæti mig	0
+f	mæti mér	4
+f	mæti mín	0
+f	mæti þig	0
+f	mæti þér	16
+f	mæti þín	0
+f	mætir hana	0
+f	mætir hennar	2
+f	mætir henni	37
+f	mætir honum	79
+f	mætir mig	0
+f	mætir mér	97
+f	mætir mín	0
+f	mætir þig	0
+f	mætir þér	62
+f	mætir þín	0
+f	mætið hana	0
+f	mætið hennar	0
+f	mætið henni	0
+f	mætið honum	2
+f	mætið mig	0
+f	mætið mér	2
+f	mætið mín	0
+f	mætið þig	0
+f	mætið þér	0
+f	mætið þín	0
+f	mætti hana	90
+f	mætti hennar	25
+f	mætti henni	273
+f	mætti honum	420
+f	mætti mig	0
+f	mætti mér	259
+f	mætti mín	17
+f	mætti þig	0
+f	mætti þér	21
+f	mætti þín	0
+f	mættir hana	0
+f	mættir hennar	0
+f	mættir henni	0
+f	mættir honum	8
+f	mættir mig	0
+f	mættir mér	2
+f	mættir mín	0
+f	mættir þig	0
+f	mættir þér	0
+f	mættir þín	0
+f	mættu hana	0
+f	mættu hennar	0
+f	mættu henni	40
+f	mættu honum	96
+f	mættu mig	0
+f	mættu mér	40
+f	mættu mín	3
+f	mættu þig	0
+f	mættu þér	0
+f	mættu þín	0
+f	mættum hana	0
+f	mættum hennar	0
+f	mættum henni	2
+f	mættum honum	10
+f	mættum mig	0
+f	mættum mér	0
+f	mættum mín	0
+f	mættum þig	0
+f	mættum þér	2
+f	mættum þín	0
+f	mættuð hana	0
+f	mættuð hennar	0
+f	mættuð henni	0
+f	mættuð honum	0
+f	mættuð mig	0
+f	mættuð mér	0
+f	mættuð mín	0
+f	mættuð þig	0
+f	mættuð þér	0
+f	mættuð þín	0
+f	mætum hana	0
+f	mætum hennar	0
+f	mætum henni	15
+f	mætum honum	19
+f	mætum mig	0
+f	mætum mér	0
+f	mætum mín	0
+f	mætum þig	0
+f	mætum þér	0
+f	mætum þín	0
+f	mér boðið í	77
+f	mér disk .	2
+f	mér dreymdi	0
+f	mér eldavél .	0
+f	mér epli úr	0
+f	mér glugga úr	0
+f	mér grunar	4
+f	mér hendina ?	0
+f	mér hlakkar til	20
+f	mér hurð úr	0
+f	mér höndina ?	0
+f	mér jógúrt úr	0
+f	mér klukku úr	0
+f	mér klæjar	0
+f	mér kodda .	0
+f	mér langar	209
+f	mér með gaffli	0
+f	mér með handklæði	0
+f	mér með lykli	0
+f	mér með steini	0
+f	mér minnir	4
+f	mér mjólk úr	0
+f	mér ost úr	0
+f	mér regnhlíf .	0
+f	mér rúm úr	0
+f	mér safa úr	0
+f	mér samloku nema	0
+f	mér skyr úr	0
+f	mér syfjar	0
+f	mér sófa úr	0
+f	mér teppi úr	0
+f	mér um fæturna	0
+f	mér um fæturnar	0
+f	mér vantar	12
+f	mér vatn nema	0
+f	mínum í afmæli	0
+f	mínum í egg	0
+f	mínum í gras	0
+f	mínum í ský	0
+f	móðgaðist af ástæðulausu	0
+f	móðgaðist að ástæðulausu	0
+f	mömmu úr gaffli	0
+f	mömmu úr kodda	0
+f	mömmu úr sokk	0
+f	mömmu úr síma	0
+f	nagaði bein úti	0
+f	nagaði himin úti	0
+f	nagaði regnboga úti	0
+f	nagaði rigningu úti	0
+f	nagaði skó úti	0
+f	nagaði ský úti	0
+f	nagaði spýtu úti	0
+f	nagaði tungl úti	0
+f	nagaði vind úti	0
+f	naglann með diski	0
+f	naglann með hamri	0
+f	naglann með penna	0
+f	naglann með sokk	0
+f	naust hana	0
+f	naust hennar	0
+f	naust henni	0
+f	naust honum	0
+f	naust mig	0
+f	naust mér	0
+f	naust mín	0
+f	naust þig	0
+f	naust þér	0
+f	naust þín	200
+f	naut hana	0
+f	naut hennar	57
+f	naut henni	0
+f	naut honum	0
+f	naut mig	0
+f	naut mér	0
+f	naut mín	261
+f	naut þig	0
+f	naut þér	0
+f	naut þín	0
+f	negldi bollana saman	0
+f	negldi eggin saman	0
+f	negldi eplin saman	0
+f	negldi fjalirnar saman	0
+f	negldi kökurnar saman	0
+f	negldi plankana saman	0
+f	negldi skýin saman	0
+f	negldi spýturnar saman	0
+f	negldi súpurnar saman	0
+f	negldi viðhorfið á	0
+f	nenni það ekki	0
+f	nenni því ekki	168
+f	njóta hana	0
+f	njóta hennar	1470
+f	njóta henni	0
+f	njóta honum	0
+f	njóta mig	0
+f	njóta mér	0
+f	njóta mín	369
+f	njóta þig	0
+f	njóta þér	0
+f	njóta þín	183
+f	njótið hana	0
+f	njótið hennar	6
+f	njótið henni	0
+f	njótið honum	0
+f	njótið mig	0
+f	njótið mér	0
+f	njótið mín	0
+f	njótið þig	0
+f	njótið þér	0
+f	njótið þín	0
+f	njótum hana	0
+f	njótum hennar	24
+f	njótum henni	0
+f	njótum honum	0
+f	njótum mig	0
+f	njótum mér	0
+f	njótum mín	0
+f	njótum þig	0
+f	njótum þér	0
+f	njótum þín	0
+f	notkunin mjálmaði	0
+f	nutu hana	0
+f	nutu hennar	24
+f	nutu henni	0
+f	nutu honum	0
+f	nutu mig	0
+f	nutu mér	0
+f	nutu mín	0
+f	nutu þig	0
+f	nutu þér	0
+f	nutu þín	0
+f	nutum hana	0
+f	nutum hennar	2
+f	nutum henni	0
+f	nutum honum	0
+f	nutum mig	0
+f	nutum mér	0
+f	nutum mín	0
+f	nutum þig	0
+f	nutum þér	0
+f	nutum þín	0
+f	nutuð hana	0
+f	nutuð hennar	0
+f	nutuð henni	0
+f	nutuð honum	0
+f	nutuð mig	0
+f	nutuð mér	0
+f	nutuð mín	0
+f	nutuð þig	0
+f	nutuð þér	0
+f	nutuð þín	0
+f	nál og hamri	0
+f	nál og skeið	0
+f	nál og sápu	0
+f	nál og tvinna	66
+f	nóg af mat	111
+f	nóg að mat	0
+f	ný talva í	0
+f	ný tölva í	0
+f	nýjum hamri .	0
+f	nýjum penna .	0
+f	nýjum stól .	3
+f	nýjum tannbursta .	0
+f	nýt hana	0
+f	nýt hennar	11
+f	nýt henni	0
+f	nýt honum	0
+f	nýt mig	0
+f	nýt mér	0
+f	nýt mín	274
+f	nýt þig	0
+f	nýt þér	0
+f	nýt þín	0
+f	nýtur hana	0
+f	nýtur hennar	98
+f	nýtur henni	0
+f	nýtur honum	0
+f	nýtur mig	0
+f	nýtur mér	0
+f	nýtur mín	0
+f	nýtur þig	0
+f	nýtur þér	0
+f	nýtur þín	32
+f	of seint nema	5
+f	of sjaldgæf svo	0
+f	ofninn hvort við	0
+f	ofninn nema við	0
+f	ofninn áður en	9
+f	ofninn þótt við	0
+f	og hamri .	27
+f	og skeið .	81
+f	og sápu .	50
+f	og tvinna .	28
+f	okkur . en	0
+f	okkur . síðan	0
+f	okkur bensín .	0
+f	okkur blek .	0
+f	okkur mjólk .	0
+f	okkur sagt að	539
+f	okkur sápu .	0
+f	okkur á eldavélum	0
+f	okkur á gluggum	0
+f	okkur á klukkum	0
+f	okkur á rúmum	0
+f	okkur á skíðum	11
+f	okkur á sleðum	5
+f	okkur á snjóbrettum	0
+f	okkur á sófum	0
+f	okkur á súpum	0
+f	opna hana	1000
+f	opna hennar	0
+f	opna henni	9
+f	opna honum	16
+f	opna mig	451
+f	opna mér	9
+f	opna mín	10
+f	opna þig	66
+f	opna þér	2
+f	opna þín	0
+f	opnar hana	67
+f	opnar hennar	0
+f	opnar henni	5
+f	opnar honum	18
+f	opnar mig	0
+f	opnar mér	19
+f	opnar mín	0
+f	opnar þig	11
+f	opnar þér	6
+f	opnar þín	0
+f	opnaði hana	169
+f	opnaði hennar	0
+f	opnaði henni	4
+f	opnaði honum	26
+f	opnaði hurðina með	2
+f	opnaði mig	136
+f	opnaði mjólkina með	0
+f	opnaði mér	54
+f	opnaði mín	0
+f	opnaði skýið með	0
+f	opnaði sólina með	0
+f	opnaði þig	0
+f	opnaði þér	0
+f	opnaði þín	0
+f	opnaðir hana	0
+f	opnaðir hennar	0
+f	opnaðir henni	0
+f	opnaðir honum	0
+f	opnaðir mig	0
+f	opnaðir mér	0
+f	opnaðir mín	0
+f	opnaðir þig	6
+f	opnaðir þér	0
+f	opnaðir þín	0
+f	opnið hana	2
+f	opnið hennar	0
+f	opnið henni	0
+f	opnið honum	0
+f	opnið mig	0
+f	opnið mér	0
+f	opnið mín	0
+f	opnið þig	0
+f	opnið þér	0
+f	opnið þín	0
+f	opnum hana	16
+f	opnum hennar	0
+f	opnum henni	0
+f	opnum honum	0
+f	opnum mig	0
+f	opnum mér	0
+f	opnum mín	0
+f	opnum þig	0
+f	opnum þér	0
+f	opnum þín	0
+f	opnuðu hana	41
+f	opnuðu hennar	0
+f	opnuðu henni	0
+f	opnuðu honum	9
+f	opnuðu mig	2
+f	opnuðu mér	4
+f	opnuðu mín	0
+f	opnuðu þig	0
+f	opnuðu þér	0
+f	opnuðu þín	0
+f	opnuðum hana	12
+f	opnuðum hennar	0
+f	opnuðum henni	0
+f	opnuðum honum	0
+f	opnuðum mig	0
+f	opnuðum mér	0
+f	opnuðum mín	0
+f	opnuðum þig	0
+f	opnuðum þér	0
+f	opnuðum þín	0
+f	opnuðuð hana	0
+f	opnuðuð hennar	0
+f	opnuðuð henni	0
+f	opnuðuð honum	0
+f	opnuðuð mig	0
+f	opnuðuð mér	0
+f	opnuðuð mín	0
+f	opnuðuð þig	0
+f	opnuðuð þér	0
+f	opnuðuð þín	0
+f	orsökin mjálmaði	0
+f	pabbi lagaði hjólið	0
+f	pabbi lagaði hunangið	0
+f	pabbi lagaði hurðina	0
+f	pabbi lagaði leikfangið	0
+f	pabbi lagaði mjólkina	0
+f	pabbi lagaði rigninguna	0
+f	pabbi lagaði skápinn	0
+f	pabbi lagaði skýið	0
+f	pabbi lagaði snjóinn	0
+f	pabbi lagaði stólinn	0
+f	pabbi lagaði súpuna	0
+f	pabbi sagði að	36
+f	pabbi sagði hvort	0
+f	pabbi sagði nema	0
+f	pabbi sagði sem	0
+f	peysan að	4
+f	peysan að amma	0
+f	peysan hvort	0
+f	peysan hvort amma	0
+f	peysan sem	20
+f	peysan sem amma	0
+f	peysan þegar	0
+f	peysan þegar amma	0
+f	plásturinn á hafið	0
+f	plásturinn á skýið	0
+f	plásturinn á sárið	0
+f	plásturinn á tunglið	0
+f	prjónaði aðstoð úr	0
+f	prjónaði fyrirmynd úr	0
+f	prjónaði sér vandamál	0
+f	prjónaði tillögu úr	0
+f	pítsu . en	0
+f	pítsu . síðan	0
+f	rak bækurnar af	0
+f	rak bækurnar inn	0
+f	rak diskana af	0
+f	rak geiturnar af	0
+f	rak hestana af	0
+f	rak kindurnar af	0
+f	rak kindurnar inn	0
+f	rak klukkurnar af	0
+f	rak klukkurnar inn	0
+f	rak kýrnar af	0
+f	rak skeiðarnar af	0
+f	rak skeiðarnar inn	0
+f	rak stólana af	0
+f	rak símana af	0
+f	rigndi af því	0
+f	rigndi hvort við	0
+f	rigndi svo að	0
+f	rigndi til þess	0
+f	rjóma eftir að	0
+f	rjóma hvort mamma	0
+f	rjóma áður en	8
+f	rjóma þótt mamma	0
+f	rétta mér hendina	0
+f	rétta mér höndina	0
+f	rútan hvort	0
+f	rútan hvort við	0
+f	rútan nema	0
+f	rútan nema við	0
+f	rútan sem	70
+f	rútan sem við	0
+f	rútan þegar	0
+f	rútan þegar við	0
+f	sagaði upphafið í	0
+f	sagt okkur að	246
+f	sagði að hún	3023
+f	sagði að maturinn	2
+f	sagði að prófið	2
+f	sagði en hún	16
+f	sagði en prófið	0
+f	sagði hana	3745
+f	sagði hennar	3
+f	sagði henni	5517
+f	sagði honum	9493
+f	sagði hvort hún	0
+f	sagði hvort maturinn	0
+f	sagði hvort prófið	0
+f	sagði mig	445
+f	sagði mér	19147
+f	sagði mín	0
+f	sagði nema hún	0
+f	sagði nema maturinn	0
+f	sagði nema prófið	0
+f	sagði sem hún	0
+f	sagði sem maturinn	0
+f	sagði þig	9
+f	sagði þér	1080
+f	sagði þín	0
+f	sagðir hana	6
+f	sagðir hennar	0
+f	sagðir henni	28
+f	sagðir honum	42
+f	sagðir mig	2
+f	sagðir mér	1727
+f	sagðir mín	0
+f	sagðir þig	0
+f	sagðir þér	0
+f	sagðir þín	0
+f	sakna hana	0
+f	sakna hennar	1577
+f	sakna henni	0
+f	sakna honum	0
+f	sakna hvor annarrar	0
+f	sakna hvorrar annarrar	0
+f	sakna mig	0
+f	sakna mér	0
+f	sakna mín	80
+f	sakna þig	0
+f	sakna þig mjög	0
+f	sakna þér	0
+f	sakna þín	8128
+f	sakna þín mjög	118
+f	saknar hana	0
+f	saknar hann á	0
+f	saknar hans á	3
+f	saknar hennar	71
+f	saknar henni	0
+f	saknar honum	0
+f	saknar mig	0
+f	saknar mér	0
+f	saknar mín	18
+f	saknar þig	0
+f	saknar þér	0
+f	saknar þín	133
+f	saknaði hana	0
+f	saknaði hennar	170
+f	saknaði henni	0
+f	saknaði honum	0
+f	saknaði mig	0
+f	saknaði mér	0
+f	saknaði mín	19
+f	saknaði þig	0
+f	saknaði þér	0
+f	saknaði þín	72
+f	saknaðir hana	0
+f	saknaðir hennar	17
+f	saknaðir henni	0
+f	saknaðir honum	0
+f	saknaðir mig	0
+f	saknaðir mér	0
+f	saknaðir mín	2
+f	saknaðir þig	0
+f	saknaðir þér	0
+f	saknaðir þín	0
+f	saknið hana	0
+f	saknið hennar	0
+f	saknið henni	0
+f	saknið honum	0
+f	saknið mig	0
+f	saknið mér	0
+f	saknið mín	0
+f	saknið þig	0
+f	saknið þér	0
+f	saknið þín	0
+f	samhengið vaknaði	0
+f	samloku af því	0
+f	samloku nema ég	0
+f	samloku svo að	0
+f	samloku til þess	0
+f	samningurinn gelti	0
+f	samvinnan mjálmaði	0
+f	segi hana	50
+f	segi hennar	0
+f	segi henni	394
+f	segi honum	856
+f	segi mig	118
+f	segi mér	142
+f	segi mín	0
+f	segi þig	0
+f	segi þér	470
+f	segi þín	0
+f	segir hana	5586
+f	segir hennar	18
+f	segir henni	662
+f	segir honum	1157
+f	segir mig	145
+f	segir mér	6552
+f	segir mín	4
+f	segir þig	31
+f	segir þér	688
+f	segir þín	0
+f	segið hana	0
+f	segið hennar	0
+f	segið henni	6
+f	segið honum	18
+f	segið mig	0
+f	segið mér	121
+f	segið mín	0
+f	segið þig	0
+f	segið þér	31
+f	segið þín	0
+f	segja hana	2658
+f	segja hennar	56
+f	segja henni	3591
+f	segja honum	5874
+f	segja mig	716
+f	segja mér	10907
+f	segja mín	14
+f	segja þig	55
+f	segja þér	5812
+f	segja þín	0
+f	segjum hana	17
+f	segjum hennar	0
+f	segjum henni	12
+f	segjum honum	40
+f	segjum mig	0
+f	segjum mér	0
+f	segjum mín	0
+f	segjum þig	0
+f	segjum þér	27
+f	segjum þín	0
+f	seint af því	27
+f	seint hvort sem	0
+f	seint nema bíllinn	0
+f	seint til þess	66
+f	sem að ég	4587
+f	sendi bréf til	377
+f	sendi bréfið hvort	0
+f	sendi bréfið þótt	0
+f	sendi fjall til	0
+f	sendi hús til	0
+f	sendi kort til	0
+f	sendi mynd til	0
+f	sendi pakka til	5
+f	sendi sjó til	0
+f	sendi ský til	0
+f	sendi tungl til	0
+f	sendi veg til	0
+f	setti brauð í	0
+f	setti bíl í	0
+f	setti fisk í	0
+f	setti fjall í	0
+f	setti hús í	0
+f	setti kjöt í	0
+f	setti rúm í	0
+f	setti sjónvarp í	0
+f	setti sófa í	0
+f	setti ís í	0
+f	settum bensín á	2
+f	settum hunang á	0
+f	settum kakó á	0
+f	settum mjólk á	0
+f	settum olíu á	0
+f	settum sykur á	0
+f	settum súpu á	0
+f	sex ára ef	11
+f	sex ára nema	0
+f	sex ára þegar	229
+f	sex ára þótt	0
+f	sig mikið en	33
+f	sig mikið þegar	21
+f	sjö af því	3
+f	sjö en ég	7
+f	sjö þegar ég	6
+f	sjö þess vegna	0
+f	skammað hana fyrir	16
+f	skar frelsið í	0
+f	skar orsökina í	0
+f	skar samhengið í	0
+f	skein af því	0
+f	skein en það	0
+f	skein hvort við	0
+f	skein svo að	0
+f	skein til þess	0
+f	skein þegar það	0
+f	skein þess vegna	0
+f	skorturinn mjálmaði	0
+f	skrifaði bréfið hvort	0
+f	skrifaði bréfið nema	0
+f	skrifaði bréfið þótt	0
+f	skólann af því	30
+f	skólann nema hún	0
+f	skólann svo að	3
+f	skólann til þess	69
+f	skúffunni eru tvenn	0
+f	skúffunni eru tvö	0
+f	smiðurinn negldi bollana	0
+f	smiðurinn negldi eggin	0
+f	smiðurinn negldi eplin	0
+f	smiðurinn negldi fjalirnar	0
+f	smiðurinn negldi kökurnar	0
+f	smiðurinn negldi plankana	0
+f	smiðurinn negldi skýin	0
+f	smiðurinn negldi spýturnar	0
+f	smiðurinn negldi súpurnar	0
+f	smurði einstaklingi á	0
+f	smurði frásögn á	0
+f	smurði heimild á	0
+f	smurði samhengi á	0
+f	smurði áætlun á	0
+f	snemma af því	17
+f	snemma enda ná	0
+f	snemma svo að	14
+f	snemma til þess	110
+f	snjórinn hvatti	0
+f	snjórinn hvatti í	0
+f	sofa af því	14
+f	sofa svo að	5
+f	sofa til þess	10
+f	sofa þótt ég	0
+f	sokka . en	0
+f	sokka . síðan	0
+f	spil af því	0
+f	spil nema það	0
+f	spil svo að	0
+f	spil til þess	18
+f	spilaði á brauð	0
+f	spilaði á eldavél	0
+f	spilaði á fiðlu	53
+f	spilaði á flautu	13
+f	spilaði á gítar	279
+f	spilaði á kartöflu	0
+f	spilaði á píanó	151
+f	spilaði á selló	27
+f	spilaði á skó	0
+f	spilaði á sófa	0
+f	spilaði á ísskáp	0
+f	spurði að ég	2
+f	spurði ef ég	0
+f	spurði hana	3232
+f	spurði hennar	0
+f	spurði henni	0
+f	spurði honum	0
+f	spurði hvort sem	0
+f	spurði hvort ég	1470
+f	spurði mig	4844
+f	spurði mig af	61
+f	spurði mig að	102
+f	spurði mér	2
+f	spurði mín	0
+f	spurði þig	281
+f	spurði þér	0
+f	spurði þín	0
+f	spurðir hana	0
+f	spurðir hennar	0
+f	spurðir henni	0
+f	spurðir honum	0
+f	spurðir mig	286
+f	spurðir mér	0
+f	spurðir mín	0
+f	spurðir þig	0
+f	spurðir þér	0
+f	spurðir þín	0
+f	spurðu hana	253
+f	spurðu hennar	0
+f	spurðu henni	0
+f	spurðu honum	0
+f	spurðu mig	647
+f	spurðu mér	0
+f	spurðu mín	0
+f	spurðu þig	32
+f	spurðu þér	0
+f	spurðu þín	0
+f	spurðum hana	223
+f	spurðum hennar	0
+f	spurðum henni	0
+f	spurðum honum	0
+f	spurðum mig	0
+f	spurðum mér	0
+f	spurðum mín	0
+f	spurðum þig	12
+f	spurðum þér	0
+f	spurðum þín	0
+f	spurðuð hana	0
+f	spurðuð hennar	0
+f	spurðuð henni	0
+f	spurðuð honum	0
+f	spurðuð mig	9
+f	spurðuð mér	0
+f	spurðuð mín	0
+f	spurðuð þig	0
+f	spurðuð þér	0
+f	spurðuð þín	0
+f	spyr hana	852
+f	spyr hennar	0
+f	spyr henni	0
+f	spyr honum	0
+f	spyr mig	3858
+f	spyr mér	0
+f	spyr mín	0
+f	spyr þig	307
+f	spyr þér	0
+f	spyr þín	0
+f	spyrja hana	2222
+f	spyrja hennar	21
+f	spyrja henni	0
+f	spyrja honum	0
+f	spyrja mig	3829
+f	spyrja mér	3
+f	spyrja mín	0
+f	spyrja þig	1607
+f	spyrja þér	0
+f	spyrja þín	0
+f	spyrjið hana	0
+f	spyrjið hennar	0
+f	spyrjið henni	0
+f	spyrjið honum	0
+f	spyrjið mig	67
+f	spyrjið mér	0
+f	spyrjið mín	0
+f	spyrjið þig	0
+f	spyrjið þér	0
+f	spyrjið þín	0
+f	spyrjum hana	37
+f	spyrjum hennar	0
+f	spyrjum henni	0
+f	spyrjum honum	0
+f	spyrjum mig	0
+f	spyrjum mér	0
+f	spyrjum mín	0
+f	spyrjum þig	16
+f	spyrjum þér	0
+f	spyrjum þín	0
+f	spyrð hana	0
+f	spyrð hennar	0
+f	spyrð henni	0
+f	spyrð honum	0
+f	spyrð mig	504
+f	spyrð mér	0
+f	spyrð mín	0
+f	spyrð þig	19
+f	spyrð þér	0
+f	spyrð þín	0
+f	spyrðu kennarann ef	0
+f	spyrðu kennarann hvort	0
+f	spáð í það	166
+f	spáð í því	78
+f	stakk brauðristinni í	0
+f	stakk eplinu í	0
+f	stakk hestinum í	0
+f	stakk hleðslutækinu í	0
+f	stakk kökunni í	0
+f	stakk lampanum í	0
+f	stakk ostinum í	0
+f	stakk sokknum í	0
+f	stakk steininum í	0
+f	stakk símanum í	6
+f	stakk tölvunni í	0
+f	stal hana	0
+f	stal hennar	0
+f	stal henni	30
+f	stal honum	61
+f	stal mig	0
+f	stal mér	11
+f	stal mín	0
+f	stal þig	0
+f	stal þér	2
+f	stal þín	0
+f	stalst hana	0
+f	stalst hennar	0
+f	stalst henni	0
+f	stalst honum	2
+f	stalst mig	0
+f	stalst mér	0
+f	stalst mín	0
+f	stalst þig	0
+f	stalst þér	0
+f	stalst þín	0
+f	staðreyndin gelti	0
+f	stel hana	0
+f	stel hennar	0
+f	stel henni	0
+f	stel honum	0
+f	stel mig	0
+f	stel mér	0
+f	stel mín	0
+f	stel þig	0
+f	stel þér	0
+f	stel þín	0
+f	stela hana	0
+f	stela hennar	0
+f	stela henni	84
+f	stela honum	135
+f	stela mig	0
+f	stela mér	8
+f	stela mín	0
+f	stela þig	0
+f	stela þér	4
+f	stela þín	0
+f	stelið hana	0
+f	stelið hennar	0
+f	stelið henni	0
+f	stelið honum	0
+f	stelið mig	0
+f	stelið mér	0
+f	stelið mín	0
+f	stelið þig	0
+f	stelið þér	0
+f	stelið þín	0
+f	stelpan voru glaðir	0
+f	stelpan voru glöð	0
+f	stelpuna langaði	0
+f	stelpunni langaði	0
+f	stelum hana	0
+f	stelum hennar	0
+f	stelum henni	0
+f	stelum honum	0
+f	stelum mig	0
+f	stelum mér	0
+f	stelum mín	0
+f	stelum þig	0
+f	stelum þér	0
+f	stelum þín	0
+f	stelur hana	0
+f	stelur hennar	0
+f	stelur henni	0
+f	stelur honum	7
+f	stelur mig	0
+f	stelur mér	0
+f	stelur mín	0
+f	stelur þig	0
+f	stelur þér	0
+f	stelur þín	0
+f	stofur vegna fjölgun	0
+f	stofur vegna fjölgunar	0
+f	stolt af systur	4
+f	stolt að systur	0
+f	strákana langar	4
+f	strákunum langar	0
+f	strákurinn sem að	3
+f	strákurinn sem ég	26
+f	strítt henni í	0
+f	ströndina af því	0
+f	ströndina hvort sem	2
+f	ströndina nema sólin	0
+f	ströndina til þess	3
+f	styttri ef mánuðurinn	0
+f	styttri ef vikan	0
+f	styttri ef árið	0
+f	styttri en mánuðurinn	0
+f	styttri en vikan	0
+f	styttri en árið	2
+f	styttri eða mánuðurinn	0
+f	styttri eða vikan	0
+f	styttri hvort sem	0
+f	styttri né vikan	0
+f	styttri og árið	0
+f	stálu hana	0
+f	stálu hennar	0
+f	stálu henni	4
+f	stálu honum	7
+f	stálu mig	0
+f	stálu mér	0
+f	stálu mín	0
+f	stálu þig	0
+f	stálu þér	0
+f	stálu þín	0
+f	stálum hana	0
+f	stálum hennar	0
+f	stálum henni	0
+f	stálum honum	0
+f	stálum mig	0
+f	stálum mér	0
+f	stálum mín	0
+f	stálum þig	0
+f	stálum þér	0
+f	stálum þín	0
+f	stáluð hana	0
+f	stáluð hennar	0
+f	stáluð henni	0
+f	stáluð honum	0
+f	stáluð mig	0
+f	stáluð mér	0
+f	stáluð mín	0
+f	stáluð þig	0
+f	stáluð þér	0
+f	stáluð þín	0
+f	stærra ef kofinn	0
+f	stærra en kofinn	0
+f	stærra hvort sem	0
+f	stærra og kofinn	0
+f	stærri ef kötturinn	0
+f	stærri ef músin	0
+f	stærri ef refurinn	0
+f	stærri en fiskurinn	4
+f	stærri en hundurinn	0
+f	stærri en kötturinn	0
+f	stærri en músin	0
+f	stærri en refurinn	0
+f	stærri en ég	133
+f	stærri enn ég	0
+f	stærri eða fiskurinn	0
+f	stærri eða kötturinn	0
+f	stærri eða refurinn	0
+f	stærri hvort sem	0
+f	stærri né fiskurinn	0
+f	stærri né hundurinn	0
+f	stærri né kötturinn	0
+f	stærri og fiskurinn	0
+f	stærri og hundurinn	0
+f	stærri og músin	0
+f	stærsta kú sem	0
+f	stærsta kýr sem	0
+f	svangur af því	4
+f	svangur en ég	0
+f	svangur hvort ég	0
+f	svangur nema ég	0
+f	svangur svo að	3
+f	svangur þegar ég	3
+f	svangur þess vegna	0
+f	svara hana	0
+f	svara hennar	40
+f	svara henni	1587
+f	svara honum	727
+f	svara mig	0
+f	svara mér	690
+f	svara mín	0
+f	svara þig	0
+f	svara þér	210
+f	svara þín	0
+f	svarar hana	0
+f	svarar hennar	0
+f	svarar henni	127
+f	svarar honum	196
+f	svarar mig	0
+f	svarar mér	168
+f	svarar mín	0
+f	svarar þig	0
+f	svarar þér	19
+f	svarar þín	0
+f	svaraði hana	0
+f	svaraði hennar	0
+f	svaraði henni	459
+f	svaraði honum	696
+f	svaraði mig	0
+f	svaraði mér	478
+f	svaraði mín	0
+f	svaraði þig	0
+f	svaraði þér	24
+f	svaraði þín	0
+f	svaraðir hana	0
+f	svaraðir hennar	0
+f	svaraðir henni	0
+f	svaraðir honum	0
+f	svaraðir mig	0
+f	svaraðir mér	20
+f	svaraðir mín	0
+f	svaraðir þig	0
+f	svaraðir þér	0
+f	svaraðir þín	0
+f	svarið hana	0
+f	svarið hennar	25
+f	svarið henni	0
+f	svarið honum	2
+f	svarið mig	0
+f	svarið mér	0
+f	svarið mín	0
+f	svarið þig	0
+f	svarið þér	0
+f	svarið þín	0
+f	sveit af því	0
+f	sveit hvort við	0
+f	sveit svo að	4
+f	sveit til þess	18
+f	svo að hafði	0
+f	svo að hún	4051
+f	svo að margir	316
+f	svo að ná	136
+f	svo að við	5443
+f	svo að ég	5828
+f	svo að það	10414
+f	svo daglegur að	0
+f	svo sjaldgæfur að	12
+f	svo þreytt að	47
+f	svo þreytt nema	0
+f	svo þreytt sem	0
+f	svo þreytt þótt	0
+f	svæðið hringdi	0
+f	svöng , enda	6
+f	svörum hana	0
+f	svörum hennar	129
+f	svörum henni	13
+f	svörum honum	2
+f	svörum mig	0
+f	svörum mér	0
+f	svörum mín	0
+f	svörum þig	0
+f	svörum þér	0
+f	svörum þín	0
+f	svöruðu hana	0
+f	svöruðu hennar	0
+f	svöruðu henni	118
+f	svöruðu honum	38
+f	svöruðu mig	0
+f	svöruðu mér	50
+f	svöruðu mín	0
+f	svöruðu þig	0
+f	svöruðu þér	0
+f	svöruðu þín	0
+f	svöruðum hana	0
+f	svöruðum hennar	0
+f	svöruðum henni	9
+f	svöruðum honum	6
+f	svöruðum mig	0
+f	svöruðum mér	0
+f	svöruðum mín	0
+f	svöruðum þig	0
+f	svöruðum þér	0
+f	svöruðum þín	0
+f	svöruðuð hana	0
+f	svöruðuð hennar	0
+f	svöruðuð henni	0
+f	svöruðuð honum	0
+f	svöruðuð mig	0
+f	svöruðuð mér	0
+f	svöruðuð mín	0
+f	svöruðuð þig	0
+f	svöruðuð þér	0
+f	svöruðuð þín	0
+f	synda hvort ég	0
+f	synda nema ég	0
+f	synda áður en	2
+f	synda þótt ég	0
+f	synti í bókahillunni	0
+f	synti í eyðimörkinni	0
+f	synti í sjónum	24
+f	synti í sófanum	0
+f	sá diska á	0
+f	sá einhvern mann	0
+f	sá eitthvern mann	0
+f	sá gaffla á	0
+f	sá kodda á	0
+f	sá norðurljós á	0
+f	sá skó á	0
+f	sá sokka á	0
+f	sá stjörnur á	0
+f	sá stóla á	0
+f	sæki hana	75
+f	sæki hennar	0
+f	sæki henni	0
+f	sæki honum	0
+f	sæki mig	8
+f	sæki mér	52
+f	sæki mín	0
+f	sæki þig	44
+f	sæki þér	0
+f	sæki þín	0
+f	sækir hana	87
+f	sækir hennar	0
+f	sækir henni	0
+f	sækir honum	0
+f	sækir mig	65
+f	sækir mér	0
+f	sækir mín	0
+f	sækir þig	12
+f	sækir þér	12
+f	sækir þín	0
+f	sækið hana	0
+f	sækið hennar	0
+f	sækið henni	0
+f	sækið honum	0
+f	sækið mig	0
+f	sækið mér	0
+f	sækið mín	0
+f	sækið þig	0
+f	sækið þér	0
+f	sækið þín	0
+f	sækja hana	2037
+f	sækja hennar	0
+f	sækja henni	2
+f	sækja honum	3
+f	sækja mig	887
+f	sækja mér	345
+f	sækja mín	0
+f	sækja þig	235
+f	sækja þér	51
+f	sækja þín	0
+f	sækjum hana	31
+f	sækjum hennar	0
+f	sækjum henni	0
+f	sækjum honum	0
+f	sækjum mig	0
+f	sækjum mér	0
+f	sækjum mín	0
+f	sækjum þig	0
+f	sækjum þér	0
+f	sækjum þín	0
+f	sér bíl í	22
+f	sér hreiður í	107
+f	sér kirkju í	0
+f	sér með frelsi	0
+f	sér með samningi	44
+f	sér með svæði	2
+f	sér sundlaug í	0
+f	sér vandamál úr	0
+f	sólin skein en	2
+f	sólin skein hvort	0
+f	sólin skein þegar	2
+f	sótti hana	592
+f	sótti hennar	0
+f	sótti henni	0
+f	sótti honum	0
+f	sótti mig	500
+f	sótti mér	66
+f	sótti mín	0
+f	sótti þig	49
+f	sótti þér	0
+f	sótti þín	0
+f	sóttir hana	2
+f	sóttir hennar	0
+f	sóttir henni	0
+f	sóttir honum	0
+f	sóttir mig	100
+f	sóttir mér	0
+f	sóttir mín	0
+f	sóttir þig	0
+f	sóttir þér	4
+f	sóttir þín	0
+f	sóttu hana	279
+f	sóttu hennar	0
+f	sóttu henni	0
+f	sóttu honum	0
+f	sóttu mig	58
+f	sóttu mér	0
+f	sóttu mín	0
+f	sóttu þig	0
+f	sóttu þér	0
+f	sóttu þín	0
+f	sóttum hana	36
+f	sóttum hennar	0
+f	sóttum henni	0
+f	sóttum honum	0
+f	sóttum mig	0
+f	sóttum mér	0
+f	sóttum mín	0
+f	sóttum þig	8
+f	sóttum þér	0
+f	sóttum þín	0
+f	sóttuð hana	0
+f	sóttuð hennar	0
+f	sóttuð henni	0
+f	sóttuð honum	0
+f	sóttuð mig	0
+f	sóttuð mér	0
+f	sóttuð mín	0
+f	sóttuð þig	0
+f	sóttuð þér	0
+f	sóttuð þín	0
+f	sögðu hana	864
+f	sögðu hennar	0
+f	sögðu henni	417
+f	sögðu honum	627
+f	sögðu mig	47
+f	sögðu mér	2535
+f	sögðu mín	0
+f	sögðu þig	0
+f	sögðu þér	15
+f	sögðu þín	0
+f	sögðum hana	0
+f	sögðum hennar	0
+f	sögðum henni	131
+f	sögðum honum	211
+f	sögðum mig	0
+f	sögðum mér	0
+f	sögðum mín	0
+f	sögðum þig	0
+f	sögðum þér	30
+f	sögðum þín	0
+f	sögðuð hana	0
+f	sögðuð hennar	0
+f	sögðuð henni	0
+f	sögðuð honum	0
+f	sögðuð mig	0
+f	sögðuð mér	16
+f	sögðuð mín	0
+f	sögðuð þig	0
+f	sögðuð þér	5
+f	sögðuð þín	0
+f	söknum hana	0
+f	söknum hennar	253
+f	söknum henni	0
+f	söknum honum	0
+f	söknum mig	0
+f	söknum mér	0
+f	söknum mín	0
+f	söknum þig	0
+f	söknum þér	0
+f	söknum þín	1448
+f	söknuðu hana	0
+f	söknuðu hennar	12
+f	söknuðu henni	0
+f	söknuðu honum	0
+f	söknuðu mig	0
+f	söknuðu mér	0
+f	söknuðu mín	2
+f	söknuðu þig	0
+f	söknuðu þér	0
+f	söknuðu þín	0
+f	söknuðum hana	0
+f	söknuðum hennar	24
+f	söknuðum henni	0
+f	söknuðum honum	0
+f	söknuðum mig	0
+f	söknuðum mér	0
+f	söknuðum mín	0
+f	söknuðum þig	0
+f	söknuðum þér	0
+f	söknuðum þín	2
+f	söknuðuð hana	0
+f	söknuðuð hennar	0
+f	söknuðuð henni	0
+f	söknuðuð honum	0
+f	söknuðuð mig	0
+f	söknuðuð mér	0
+f	söknuðuð mín	0
+f	söknuðuð þig	0
+f	söknuðuð þér	0
+f	söknuðuð þín	0
+f	sýna hana	955
+f	sýna hennar	13
+f	sýna henni	1371
+f	sýna honum	1955
+f	sýna mig	320
+f	sýna mér	2005
+f	sýna mín	4
+f	sýna þig	40
+f	sýna þér	882
+f	sýna þín	0
+f	sýndi hana	219
+f	sýndi hennar	4
+f	sýndi henni	844
+f	sýndi honum	1081
+f	sýndi mig	8
+f	sýndi mér	2712
+f	sýndi mín	0
+f	sýndi þig	0
+f	sýndi þér	73
+f	sýndi þín	0
+f	sýndir hana	0
+f	sýndir hennar	0
+f	sýndir henni	6
+f	sýndir honum	10
+f	sýndir mig	0
+f	sýndir mér	647
+f	sýndir mín	0
+f	sýndir þig	0
+f	sýndir þér	0
+f	sýndir þín	0
+f	sýndu hana	76
+f	sýndu hennar	0
+f	sýndu henni	207
+f	sýndu honum	383
+f	sýndu mig	0
+f	sýndu mér	609
+f	sýndu mín	0
+f	sýndu þig	3
+f	sýndu þér	21
+f	sýndu þín	0
+f	sýndum hana	21
+f	sýndum hennar	0
+f	sýndum henni	16
+f	sýndum honum	33
+f	sýndum mig	0
+f	sýndum mér	4
+f	sýndum mín	0
+f	sýndum þig	0
+f	sýndum þér	8
+f	sýndum þín	0
+f	sýnduð hana	0
+f	sýnduð hennar	0
+f	sýnduð henni	0
+f	sýnduð honum	0
+f	sýnduð mig	0
+f	sýnduð mér	33
+f	sýnduð mín	0
+f	sýnduð þig	0
+f	sýnduð þér	0
+f	sýnduð þín	0
+f	sýni hana	10
+f	sýni hennar	79
+f	sýni henni	88
+f	sýni honum	105
+f	sýni mig	2
+f	sýni mér	56
+f	sýni mín	0
+f	sýni þig	0
+f	sýni þér	55
+f	sýni þín	0
+f	sýnir hana	171
+f	sýnir hennar	8
+f	sýnir henni	102
+f	sýnir honum	154
+f	sýnir mig	16
+f	sýnir mér	917
+f	sýnir mín	0
+f	sýnir þig	12
+f	sýnir þér	178
+f	sýnir þín	0
+f	sýnið hana	0
+f	sýnið hennar	2
+f	sýnið henni	0
+f	sýnið honum	4
+f	sýnið mig	0
+f	sýnið mér	51
+f	sýnið mín	0
+f	sýnið þig	0
+f	sýnið þér	0
+f	sýnið þín	0
+f	sýnum hana	26
+f	sýnum hennar	2
+f	sýnum henni	18
+f	sýnum honum	22
+f	sýnum mig	0
+f	sýnum mér	0
+f	sýnum mín	0
+f	sýnum þig	0
+f	sýnum þér	0
+f	sýnum þín	0
+f	talvan mín	0
+f	tennurnar . en	0
+f	tennurnar . síðan	0
+f	tennurnar eftir að	5
+f	tennurnar hvort ég	0
+f	tennurnar með hugmynd	0
+f	tennurnar nema ég	0
+f	tennurnar áður en	8
+f	til Akureyrar vegna	56
+f	til Akureyri vegna	0
+f	til drottningar Danmerkur	0
+f	til drottningu Danmerkur	0
+f	til dóttir sinnar	0
+f	til dóttur sinnar	321
+f	til læknirs í	0
+f	til læknis í	349
+f	tillagan gelti	0
+f	treysta hana	26
+f	treysta hennar	0
+f	treysta henni	584
+f	treysta honum	1038
+f	treysta hvor öðrum	9
+f	treysta hvorum öðrum	5
+f	treysta mig	0
+f	treysta mér	949
+f	treysta mín	0
+f	treysta þig	0
+f	treysta þér	179
+f	treysta þín	0
+f	treysti hana	0
+f	treysti hennar	4
+f	treysti henni	552
+f	treysti honum	1051
+f	treysti mig	0
+f	treysti mér	4236
+f	treysti mín	0
+f	treysti þig	0
+f	treysti þér	207
+f	treysti þín	0
+f	treystir hana	4
+f	treystir hennar	0
+f	treystir henni	137
+f	treystir honum	170
+f	treystir mig	0
+f	treystir mér	249
+f	treystir mín	0
+f	treystir þig	0
+f	treystir þér	318
+f	treystir þín	0
+f	treystið hana	0
+f	treystið hennar	0
+f	treystið henni	0
+f	treystið honum	5
+f	treystið mig	0
+f	treystið mér	91
+f	treystið mín	0
+f	treystið þig	0
+f	treystið þér	0
+f	treystið þín	0
+f	treystu hana	0
+f	treystu hennar	0
+f	treystu henni	53
+f	treystu honum	165
+f	treystu mig	0
+f	treystu mér	211
+f	treystu mín	0
+f	treystu þig	0
+f	treystu þér	0
+f	treystu þín	0
+f	treystum hana	0
+f	treystum hennar	0
+f	treystum henni	71
+f	treystum honum	169
+f	treystum mig	0
+f	treystum mér	0
+f	treystum mín	0
+f	treystum þig	0
+f	treystum þér	36
+f	treystum þín	0
+f	treystuð hana	0
+f	treystuð hennar	0
+f	treystuð henni	0
+f	treystuð honum	0
+f	treystuð mig	0
+f	treystuð mér	2
+f	treystuð mín	0
+f	treystuð þig	0
+f	treystuð þér	0
+f	treystuð þín	0
+f	tunglið í hamri	0
+f	tunglið í kodda	0
+f	tunglið í sjónauka	3
+f	tunglið í sokk	0
+f	tveir læknar	570
+f	tveir læknar vinna	0
+f	tveir læknirar	0
+f	tveir læknirar vinna	0
+f	tveir treysta hvor	0
+f	tveir treysta hvorum	0
+f	tíma hjá lækninum	23
+f	tíma hjá læknirnum	0
+f	tók blýantinn með	0
+f	tók bókina með	2
+f	tók eldhúsið með	0
+f	tók fjallið með	0
+f	tók húsið með	3
+f	tók kirkjuna með	0
+f	tók nestið með	0
+f	tók reiknivélina með	0
+f	tók sjóinn með	0
+f	tók skýið með	0
+f	tók töskuna með	0
+f	töfluna með krít	0
+f	töfluna með köku	0
+f	töfluna með mjólk	0
+f	töfluna með sápu	0
+f	töluðu hvor við	3
+f	töluðu við hvorn	2
+f	tölvan mín	62
+f	týna hana	0
+f	týna hennar	0
+f	týna henni	36
+f	týna honum	65
+f	týna mig	0
+f	týna mér	40
+f	týna mín	0
+f	týna þig	0
+f	týna þér	13
+f	týna þín	0
+f	týndi hana	0
+f	týndi hennar	0
+f	týndi henni	8
+f	týndi honum	58
+f	týndi mig	0
+f	týndi mér	34
+f	týndi mín	0
+f	týndi þig	0
+f	týndi þér	0
+f	týndi þín	0
+f	týndir hana	0
+f	týndir hennar	0
+f	týndir henni	0
+f	týndir honum	0
+f	týndir mig	0
+f	týndir mér	0
+f	týndir mín	0
+f	týndir þig	0
+f	týndir þér	4
+f	týndir þín	0
+f	týndu hana	0
+f	týndu hennar	0
+f	týndu henni	0
+f	týndu honum	0
+f	týndu mig	0
+f	týndu mér	0
+f	týndu mín	0
+f	týndu þig	0
+f	týndu þér	0
+f	týndu þín	0
+f	týndum hana	0
+f	týndum hennar	0
+f	týndum henni	2
+f	týndum honum	4
+f	týndum mig	0
+f	týndum mér	0
+f	týndum mín	0
+f	týndum þig	0
+f	týndum þér	0
+f	týndum þín	0
+f	týnduð hana	0
+f	týnduð hennar	0
+f	týnduð henni	0
+f	týnduð honum	0
+f	týnduð mig	0
+f	týnduð mér	0
+f	týnduð mín	0
+f	týnduð þig	0
+f	týnduð þér	0
+f	týnduð þín	0
+f	týni hana	0
+f	týni hennar	0
+f	týni henni	0
+f	týni honum	4
+f	týni mig	0
+f	týni mér	4
+f	týni mín	0
+f	týni þig	0
+f	týni þér	0
+f	týni þín	0
+f	týnir hana	0
+f	týnir hennar	0
+f	týnir henni	2
+f	týnir honum	2
+f	týnir mig	0
+f	týnir mér	0
+f	týnir mín	0
+f	týnir þig	0
+f	týnir þér	8
+f	týnir þín	0
+f	týnið hana	0
+f	týnið hennar	0
+f	týnið henni	0
+f	týnið honum	0
+f	týnið mig	0
+f	týnið mér	0
+f	týnið mín	0
+f	týnið þig	0
+f	týnið þér	0
+f	týnið þín	0
+f	týnum hana	0
+f	týnum hennar	0
+f	týnum henni	0
+f	týnum honum	0
+f	týnum mig	0
+f	týnum mér	0
+f	týnum mín	0
+f	týnum þig	0
+f	týnum þér	0
+f	týnum þín	0
+f	um fæturna eftir	0
+f	um fæturnar eftir	0
+f	upp í orsökina	0
+f	upp í samvinnuna	0
+f	upphafið gelti	0
+f	uppi á skilyrðinu	0
+f	urðu vitni af	57
+f	urðu vitni að	1237
+f	vaknaði eftir að	32
+f	vaknaði nema ég	0
+f	vaknaði snemma enda	0
+f	vaknaði áður en	6
+f	vaknaði þegar koddinn	0
+f	vaknaði þegar sófinn	0
+f	vaknaði þegar teppið	0
+f	vaknaði þegar vekjaraklukkan	0
+f	vaknaði þótt ég	0
+f	vakti hana	133
+f	vakti hennar	0
+f	vakti henni	0
+f	vakti honum	6
+f	vakti mig	527
+f	vakti mér	34
+f	vakti mín	0
+f	vakti þig	13
+f	vakti þér	0
+f	vakti þín	0
+f	vaktir hana	0
+f	vaktir hennar	2
+f	vaktir henni	0
+f	vaktir honum	0
+f	vaktir mig	22
+f	vaktir mér	0
+f	vaktir mín	0
+f	vaktir þig	0
+f	vaktir þér	0
+f	vaktir þín	0
+f	vandamálið át	0
+f	vann þrenn verðlaun	37
+f	vann þrjú verðlaun	0
+f	var boðið mér	0
+f	var frestað útaf	2
+f	var henni strítt	5
+f	var honum hrósað	10
+f	var hrósað honum	0
+f	var hálka hvort	0
+f	var hálka nema	0
+f	var hún skömmuð	3
+f	var kalt hvort	0
+f	var mér boðið	373
+f	var of sjaldgæf	0
+f	var okkur sagt	386
+f	var sagt okkur	0
+f	var sjö en	0
+f	var sjö þegar	0
+f	var skammað hana	0
+f	var strítt henni	0
+f	var svangur hvort	0
+f	var svangur nema	0
+f	var svo daglegur	0
+f	var svo sjaldgæfur	0
+f	var veik hvort	0
+f	var veik nema	0
+f	var þyrstur hvort	0
+f	var þyrstur nema	0
+f	varð daglegur af	0
+f	vatn af því	11
+f	vatn nema ég	0
+f	vatn svo að	14
+f	vatn til þess	90
+f	vegna aukningar á	134
+f	vegna aukningu á	4
+f	vegna bilun í	0
+f	vegna bilunar	3718
+f	vegna bilunar í	1102
+f	vegna bilunarinnar	340
+f	vegna fjölgun nemenda	0
+f	vegna fjölgunar nemenda	64
+f	vegna misskilnings	424
+f	vegna misskilningsins	4
+f	vegna rigningar .	60
+f	vegna rigningu .	0
+f	vegna æfingarinnar .	25
+f	vegna æfingunnar .	0
+f	veiddi bók í	0
+f	veiddi klukku í	0
+f	veiddi mús í	0
+f	veiddi sófa í	0
+f	veik af því	23
+f	veik hvort hún	0
+f	veik nema hún	0
+f	veik svo að	2
+f	veikur . en	0
+f	veikur . þegar	0
+f	veit ekki ef	9
+f	veit ekki hvort	9403
+f	veit ekki þegar	8
+f	vek hana	3
+f	vek hennar	0
+f	vek henni	0
+f	vek honum	0
+f	vek mig	0
+f	vek mér	0
+f	vek mín	0
+f	vek þig	0
+f	vek þér	0
+f	vek þín	0
+f	vekið hana	0
+f	vekið hennar	0
+f	vekið henni	0
+f	vekið honum	0
+f	vekið mig	0
+f	vekið mér	0
+f	vekið mín	0
+f	vekið þig	0
+f	vekið þér	0
+f	vekið þín	0
+f	vekja hana	447
+f	vekja hennar	0
+f	vekja henni	21
+f	vekja honum	4
+f	vekja mig	310
+f	vekja mér	16
+f	vekja mín	0
+f	vekja þig	121
+f	vekja þér	0
+f	vekja þín	0
+f	vekjum hana	0
+f	vekjum hennar	0
+f	vekjum henni	0
+f	vekjum honum	0
+f	vekjum mig	0
+f	vekjum mér	0
+f	vekjum mín	0
+f	vekjum þig	0
+f	vekjum þér	0
+f	vekjum þín	0
+f	vekur hana	18
+f	vekur hennar	0
+f	vekur henni	0
+f	vekur honum	2
+f	vekur mig	171
+f	vekur mér	327
+f	vekur mín	0
+f	vekur þig	23
+f	vekur þér	8
+f	vekur þín	0
+f	vetur af því	18
+f	vetur hvort ég	4
+f	vetur svo að	11
+f	vetur til þess	85
+f	veturna fellur brauð	0
+f	veturna fellur gras	0
+f	veturna fellur snjór	0
+f	veturna fellur stóll	0
+f	veturnar á	4
+f	veturnir á	2
+f	veðrið er gott	248
+f	veðrið sé gott	34
+f	viltu sína	0
+f	viltu sína mér	0
+f	viltu sýna	7
+f	viltu sýna mér	0
+f	vinur minn en	22
+f	vinur minn eða	9
+f	vinur minn né	0
+f	vinur minn og	670
+f	vinur minn sem	170
+f	vita þegar að	14
+f	vita þegar þú	33
+f	vitni af atvikinu	21
+f	vitni að atvikinu	445
+f	vitum ekki ef	2
+f	vitum ekki hvort	751
+f	vitum ekki þegar	5
+f	við apanum að	0
+f	við borðuðum blýant	0
+f	við borðuðum fisk	0
+f	við borðuðum glugga	0
+f	við borðuðum hamar	0
+f	við borðuðum hamborgara	0
+f	við borðuðum kjúkling	0
+f	við borðuðum lambakjöt	0
+f	við borðuðum sokk	0
+f	við borðuðum stól	0
+f	við borðuðum sófa	0
+f	við borðuðum súpu	0
+f	við eldavélinni að	0
+f	við fílnum að	0
+f	við gafflinum að	0
+f	við grilluðum blýanta	0
+f	við grilluðum hlutverk	0
+f	við grilluðum pylsur	0
+f	við grilluðum sokka	0
+f	við grilluðum steina	0
+f	við gíraffanum að	0
+f	við hvorn annan	268
+f	við keyptum bensín	0
+f	við keyptum gras	0
+f	við keyptum hunang	0
+f	við keyptum ský	0
+f	við klukkunni að	0
+f	við komumst af	68
+f	við komumst að	783
+f	við ljóninu að	0
+f	við selnum að	0
+f	við settum bensín	0
+f	við settum hunang	0
+f	við settum kakó	0
+f	við settum mjólk	0
+f	við settum olíu	0
+f	við settum sykur	0
+f	við settum súpu	0
+f	við stólnum að	0
+f	við sófanum að	0
+f	við ísskápnum að	0
+f	viðhorfið synti	0
+f	vona að veðrið	35
+f	vona hvort veðrið	0
+f	vona nema veðrið	0
+f	vona sem veðrið	0
+f	vor af því	13
+f	vor hvort sem	0
+f	vor nema ég	0
+f	vor til þess	85
+f	voru glaðir að	17
+f	voru glöð að	7
+f	vorum inni nema	0
+f	vísbendingin synti	0
+f	víst þú	10
+f	vöktu hana	15
+f	vöktu hennar	0
+f	vöktu henni	10
+f	vöktu honum	2
+f	vöktu mig	59
+f	vöktu mér	4
+f	vöktu mín	0
+f	vöktu þig	0
+f	vöktu þér	4
+f	vöktu þín	0
+f	vöktum hana	2
+f	vöktum hennar	0
+f	vöktum henni	0
+f	vöktum honum	0
+f	vöktum mig	0
+f	vöktum mér	0
+f	vöktum mín	0
+f	vöktum þig	0
+f	vöktum þér	0
+f	vöktum þín	0
+f	vöktuð hana	0
+f	vöktuð hennar	0
+f	vöktuð henni	0
+f	vöktuð honum	0
+f	vöktuð mig	0
+f	vöktuð mér	0
+f	vöktuð mín	0
+f	vöktuð þig	0
+f	vöktuð þér	0
+f	vöktuð þín	0
+f	vökvaði blómin í	0
+f	vökvaði bækurnar í	0
+f	vökvaði bílana í	0
+f	vökvaði klukkurnar í	0
+f	vökvaði plönturnar í	0
+f	vökvaði rósirnar í	0
+f	vökvaði skóna í	0
+f	vökvaði stólana í	0
+f	vökvaði símana í	0
+f	vökvaði trén í	0
+f	yfir fljótið á	16
+f	yfir gaffalinn á	0
+f	yfir koddann á	0
+f	yfir lækinn á	7
+f	yfir stólinn á	0
+f	yfir sófann á	0
+f	yfir súpuna á	0
+f	yfir ána hvort	0
+f	yfir ána á	68
+f	yfir ána þótt	0
+f	yfir ísskápinn á	0
+f	yngri ef mamma	0
+f	yngri ef pabbi	0
+f	yngri en afi	2
+f	yngri en amma	6
+f	yngri en mamma	20
+f	yngri en pabbi	9
+f	yngri eða amma	0
+f	yngri eða mamma	0
+f	yngri eða pabbi	0
+f	yngri hvort sem	0
+f	yngri né afi	0
+f	yngri né amma	0
+f	yngri né pabbi	0
+f	yngri og afi	2
+f	yngri og amma	2
+f	Ábyrgðin hljóp	0
+f	Áhrifin syntu	0
+f	Áhættan mjálmaði	0
+f	Árangurinn gelti	0
+f	Áætlunin gelti	0
+f	Ég borðaði aðferð	0
+f	Ég borðaði hafragraut	0
+f	Ég borðaði hamar	0
+f	Ég borðaði notkun	0
+f	Ég borðaði skort	0
+f	Ég borðaði stól	0
+f	Ég borðaði sófa	0
+f	Ég borðaði áhrif	0
+f	Ég braut hraðann	0
+f	Ég datt en	0
+f	Ég datt nema	0
+f	Ég datt síðan	5
+f	Ég drakk brauð	0
+f	Ég drakk breytingu	0
+f	Ég drakk forsendu	0
+f	Ég drakk gos	0
+f	Ég drakk grjót	0
+f	Ég drakk hamar	0
+f	Ég drakk kaffi	10
+f	Ég drakk mjólk	0
+f	Ég drakk safa	0
+f	Ég drakk sand	0
+f	Ég drakk skilyrði	0
+f	Ég drakk sokk	0
+f	Ég drakk stein	0
+f	Ég drakk stól	0
+f	Ég drakk vandamál	0
+f	Ég drakk vatn	0
+f	Ég drakk vísbendingu	0
+f	Ég drakk áhættu	0
+f	Ég drakk áætlun	0
+f	Ég dáist af	25
+f	Ég dáist að	325
+f	Ég flokkaði	5
+f	Ég flokkaði heim	0
+f	Ég fékk bolta	2
+f	Ég fékk bók	2
+f	Ég fékk eldfjall	0
+f	Ég fékk glugga	0
+f	Ég fékk haf	0
+f	Ég fékk himin	0
+f	Ég fékk hjól	3
+f	Ég fékk leikfang	0
+f	Ég fékk peysu	0
+f	Ég fékk rigningu	0
+f	Ég fékk ský	0
+f	Ég fékk síma	3
+f	Ég fékk tungl	0
+f	Ég fékk verk	7
+f	Ég fékk úr	5
+f	Ég hellti einkennum	0
+f	Ég hellti fyrirmynd	0
+f	Ég hellti hlutverki	0
+f	Ég hellti samvinnu	0
+f	Ég hellti ábyrgð	0
+f	Ég hengdi heilsuna	0
+f	Ég hengdi menntunina	0
+f	Ég hengdi árangurinn	0
+f	Ég heyrði eitthvað	18
+f	Ég heyrði eitthvert	3
+f	Ég hlakka svo	182
+f	Ég hlakka til	3483
+f	Ég keypti blóm	0
+f	Ég keypti brauð	0
+f	Ég keypti bíl	4
+f	Ég keypti bíla	0
+f	Ég keypti fiska	0
+f	Ég keypti hamar	0
+f	Ég keypti hamra	0
+f	Ég keypti hest	0
+f	Ég keypti hjól	0
+f	Ég keypti kleinu	0
+f	Ég keypti köku	0
+f	Ég keypti plöntur	0
+f	Ég keypti rósir	0
+f	Ég keypti rúnstykki	0
+f	Ég keypti skrúfjárn	0
+f	Ég keypti snúð	0
+f	Ég keypti sokk	0
+f	Ég keypti sokka	0
+f	Ég keypti stól	0
+f	Ég keypti síma	0
+f	Ég keypti tvennar	0
+f	Ég keypti tvær	6
+f	Ég keypti túlípana	0
+f	Ég keypti vínarbrauð	0
+f	Ég kveið	189
+f	Ég kveið mikið	5
+f	Ég kvíddi	0
+f	Ég kvíddi mikið	0
+f	Ég las bók	17
+f	Ég las gaffal	0
+f	Ég las hamar	0
+f	Ég las ljóð	0
+f	Ég las mjólk	0
+f	Ég las sokk	0
+f	Ég las stein	0
+f	Ég las stól	0
+f	Ég las sögu	2
+f	Ég las ævintýri	2
+f	Ég leitaði af	0
+f	Ég leitaði að	84
+f	Ég negldi viðhorfið	0
+f	Ég nenni það	0
+f	Ég nenni því	49
+f	Ég safnaði	192
+f	Ég safnaði yfir	0
+f	Ég sakna þig	0
+f	Ég sakna þín	727
+f	Ég sendi bréf	18
+f	Ég sendi fjall	0
+f	Ég sendi hús	0
+f	Ég sendi kort	0
+f	Ég sendi mynd	7
+f	Ég sendi pakka	0
+f	Ég sendi sjó	0
+f	Ég sendi ský	0
+f	Ég sendi tungl	0
+f	Ég sendi veg	0
+f	Ég setti brauð	0
+f	Ég setti bíl	0
+f	Ég setti fisk	0
+f	Ég setti fjall	0
+f	Ég setti hús	0
+f	Ég setti kjöt	0
+f	Ég setti rúm	0
+f	Ég setti sjónvarp	0
+f	Ég setti sófa	0
+f	Ég setti ís	0
+f	Ég skar frelsið	0
+f	Ég smurði einstaklingi	0
+f	Ég smurði frásögn	0
+f	Ég smurði samhengi	0
+f	Ég stakk brauðristinni	0
+f	Ég stakk eplinu	0
+f	Ég stakk hestinum	0
+f	Ég stakk hleðslutækinu	0
+f	Ég stakk kökunni	0
+f	Ég stakk lampanum	0
+f	Ég stakk ostinum	0
+f	Ég stakk sokknum	0
+f	Ég stakk steininum	0
+f	Ég stakk símanum	0
+f	Ég stakk tölvunni	0
+f	Ég staðfesti	144
+f	Ég staðfesti yfir	0
+f	Ég sá diska	0
+f	Ég sá einhvern	30
+f	Ég sá eitthvern	0
+f	Ég sá gaffla	0
+f	Ég sá kodda	0
+f	Ég sá norðurljós	0
+f	Ég sá skó	0
+f	Ég sá sokka	0
+f	Ég sá stjörnur	3
+f	Ég sá stóla	0
+f	Ég tíndi	32
+f	Ég tíndi símanum	0
+f	Ég tók blýantinn	0
+f	Ég tók bókina	0
+f	Ég tók eldhúsið	0
+f	Ég tók fjallið	0
+f	Ég tók húsið	0
+f	Ég tók kirkjuna	0
+f	Ég tók nestið	0
+f	Ég tók reiknivélina	0
+f	Ég tók sjóinn	0
+f	Ég tók skýið	0
+f	Ég tók töskuna	3
+f	Ég týndi	101
+f	Ég týndi símanum	3
+f	Ég vaknaði nema	0
+f	Ég vaknaði þótt	0
+f	Ég varð daglegur	0
+f	Ég vil	192752
+f	Ég vil ekki	5964
+f	Ég vil fá	1451
+f	Ég vill	1148
+f	Ég vill ekki	89
+f	Ég vill fá	26
+f	Ég vona að	14706
+f	Ég vona hvort	0
+f	Ég vona nema	0
+f	Ég vona sem	10
+f	Ég útskýrði	337
+f	Ég útskýrði tennurnar	0
+f	Ég þori það	6
+f	Ég þori því	14
+f	Ég þvoði bolina	0
+f	Ég þvoði bollana	0
+f	Ég þvoði buxurnar	0
+f	Ég þvoði bækurnar	0
+f	Ég þvoði diskana	0
+f	Ég þvoði eggin	0
+f	Ég þvoði eplin	0
+f	Ég þvoði gafflana	0
+f	Ég þvoði glösin	0
+f	Ég þvoði handklæðin	0
+f	Ég þvoði kökurnar	0
+f	Ég þvoði peysurnar	0
+f	Ég þvoði pottana	0
+f	Ég þvoði skálarnar	0
+f	Ég þvoði skóna	0
+f	Ég þvoði sokkana	0
+f	Ég þvoði stólana	0
+f	Ég þvoði símana	0
+f	Í bakaríinu	31
+f	Í bakaríinu eru	3
+f	Í bókasafninu	25
+f	Í bókasafninu eru	3
+f	Í fjósinu	106
+f	Í fjósinu eru	5
+f	Í sundlauginni	82
+f	Í sundlauginni eru	0
+f	Íbúinn bráðnaði	0
+f	Óli grætur en	0
+f	Óli grætur þegar	0
+f	Það komu einhverjir	9
+f	Það komu eitthverjir	0
+f	Það rigndi hvort	0
+f	Þetta er af	184
+f	Þetta er að	4879
+f	Þig vantar	33
+f	Þjálfarinn réð	0
+f	Þjálfarinn réð því	0
+f	Þjálfarinn réði	0
+f	Þjálfarinn réði því	0
+f	Þér vantar	0
+f	á aðstoð í	70
+f	á blómi í	0
+f	á brauð á	2
+f	á bréfið og	27
+f	á bókasafnið .	63
+f	á disknum .	109
+f	á eggi í	2
+f	á eggjunum þegar	0
+f	á eldavél á	12
+f	á eldavélina í	0
+f	á eldavélum .	0
+f	á eldhúsið .	22
+f	á eldhúsið í	3
+f	á eplið og	2
+f	á eplunum þegar	0
+f	á fiðlu á	34
+f	á fjallið og	152
+f	á flautu á	0
+f	á flugvellinum .	1564
+f	á fætur hvort	0
+f	á fætur nema	7
+f	á gaffalinn og	4
+f	á gaffalinn í	0
+f	á gluggann í	9
+f	á gluggum .	70
+f	á gítar á	81
+f	á götunum hvort	0
+f	á götunum nema	3
+f	á hafið .	148
+f	á himininn .	40
+f	á himininn í	6
+f	á hjartað í	15
+f	á hnífinn og	17
+f	á hvora aðra	34
+f	á hóteli í	1947
+f	á kartöflu á	0
+f	á kertunum þegar	0
+f	á klukkum .	2
+f	á koddann og	83
+f	á krókinn í	0
+f	á lagið í	199
+f	á leikinn í	808
+f	á mig eldavél	0
+f	á mig götu	0
+f	á mig húfu	14
+f	á mig köku	0
+f	á mjólkina í	0
+f	á morgun ef	391
+f	á morgun nema	43
+f	á morgun þegar	1515
+f	á morgun þótt	28
+f	á myndina í	148
+f	á ofninn og	21
+f	á píanó á	72
+f	á regnbogann í	0
+f	á rúmið .	147
+f	á rúmið og	157
+f	á rúmum .	16
+f	á sandinn .	35
+f	á sandinn í	9
+f	á selló á	9
+f	á skilyrðinu .	2
+f	á skærunum þegar	0
+f	á skíðum .	391
+f	á skó á	3
+f	á skóinn í	0
+f	á skýi í	2
+f	á skýið .	4
+f	á sleðum .	27
+f	á snagann .	5
+f	á snagann í	0
+f	á snjóbrettum .	23
+f	á snjóinn .	22
+f	á snjóinn í	6
+f	á sokknum .	3
+f	á spil nema	0
+f	á staðreynd í	2
+f	á steininn í	4
+f	á ströndina nema	0
+f	á stólinn í	2
+f	á sárið .	47
+f	á sófa á	14
+f	á sófann í	8
+f	á sófum .	0
+f	á súpum .	0
+f	á súpuna í	4
+f	á teppið í	138
+f	á tunglið .	146
+f	á tvenn gleraugu	0
+f	á tvö gleraugu	0
+f	á viðtalið í	1419
+f	á ísskáp á	0
+f	á ísskápinn í	0
+f	á ísskápnum .	27
+f	á þrjú systkini	38
+f	á þrjú systkyni	0
+f	á þáttinn í	1844
+f	ábyrgðin hljóp	0
+f	áhrifin syntu	0
+f	áhættan mjálmaði	0
+f	án hjálp .	0
+f	án hjálpar .	77
+f	ána eftir að	9
+f	ána hvort ég	0
+f	ána áður en	8
+f	ána þótt ég	0
+f	ára ef ég	16
+f	ára nema ég	0
+f	ára þegar ég	1259
+f	ára þótt ég	2
+f	árangurinn gelti	0
+f	áætlunin gelti	0
+f	áður en mamma	69
+f	áður en við	8518
+f	áður en ég	11701
+f	ég borðaði aðferð	0
+f	ég borðaði hafragraut	0
+f	ég borðaði hamar	0
+f	ég borðaði notkun	0
+f	ég borðaði skort	0
+f	ég borðaði stól	0
+f	ég borðaði sófa	0
+f	ég borðaði áhrif	0
+f	ég braut hraðann	0
+f	ég datt en	2
+f	ég datt nema	0
+f	ég datt síðan	0
+f	ég drakk brauð	0
+f	ég drakk breytingu	0
+f	ég drakk forsendu	0
+f	ég drakk gos	0
+f	ég drakk grjót	0
+f	ég drakk hamar	0
+f	ég drakk kaffi	2
+f	ég drakk mjólk	0
+f	ég drakk safa	0
+f	ég drakk sand	0
+f	ég drakk skilyrði	0
+f	ég drakk sokk	0
+f	ég drakk stein	0
+f	ég drakk stól	0
+f	ég drakk vandamál	0
+f	ég drakk vatn	2
+f	ég drakk vísbendingu	0
+f	ég drakk áhættu	0
+f	ég drakk áætlun	0
+f	ég dáist af	14
+f	ég dáist að	248
+f	ég en bróðir	0
+f	ég eða bróðir	0
+f	ég flokkaði	2
+f	ég flokkaði heim	0
+f	ég fékk bolta	0
+f	ég fékk bók	5
+f	ég fékk eldfjall	0
+f	ég fékk glugga	0
+f	ég fékk haf	0
+f	ég fékk himin	0
+f	ég fékk hjól	0
+f	ég fékk leikfang	0
+f	ég fékk peysu	0
+f	ég fékk rigningu	0
+f	ég fékk ský	0
+f	ég fékk síma	0
+f	ég fékk tungl	0
+f	ég fékk verk	6
+f	ég fékk úr	29
+f	ég hafi tíma	41
+f	ég hef tíma	255
+f	ég hellti einkennum	0
+f	ég hellti fyrirmynd	0
+f	ég hellti hlutverki	0
+f	ég hellti samvinnu	0
+f	ég hellti ábyrgð	0
+f	ég hengdi heilsuna	0
+f	ég hengdi menntunina	0
+f	ég hengdi árangurinn	0
+f	ég heyrði eitthvað	18
+f	ég heyrði eitthvert	0
+f	ég hlakka svo	53
+f	ég hlakka til	2443
+f	ég keypti blóm	0
+f	ég keypti brauð	0
+f	ég keypti bíl	3
+f	ég keypti bíla	0
+f	ég keypti fiska	0
+f	ég keypti hamar	0
+f	ég keypti hamra	0
+f	ég keypti hest	0
+f	ég keypti hjól	0
+f	ég keypti kleinu	0
+f	ég keypti köku	0
+f	ég keypti plöntur	0
+f	ég keypti rósir	0
+f	ég keypti rúnstykki	0
+f	ég keypti skrúfjárn	0
+f	ég keypti snúð	0
+f	ég keypti sokk	0
+f	ég keypti sokka	0
+f	ég keypti stól	0
+f	ég keypti síma	0
+f	ég keypti tvennar	0
+f	ég keypti tvær	2
+f	ég keypti túlípana	0
+f	ég keypti vínarbrauð	0
+f	ég kveið	164
+f	ég kveið mikið	0
+f	ég kvíddi	0
+f	ég kvíddi mikið	0
+f	ég las bók	27
+f	ég las gaffal	0
+f	ég las hamar	0
+f	ég las ljóð	0
+f	ég las mjólk	0
+f	ég las sokk	0
+f	ég las stein	0
+f	ég las stól	0
+f	ég las sögu	8
+f	ég las ævintýri	0
+f	ég leitaði af	5
+f	ég leitaði að	91
+f	ég negldi viðhorfið	0
+f	ég nenni það	0
+f	ég nenni því	97
+f	ég né bróðir	2
+f	ég og bróðir	99
+f	ég safnaði	167
+f	ég safnaði yfir	2
+f	ég sakna þig	0
+f	ég sakna þín	719
+f	ég sendi bréf	18
+f	ég sendi fjall	0
+f	ég sendi hús	0
+f	ég sendi kort	0
+f	ég sendi mynd	2
+f	ég sendi pakka	2
+f	ég sendi sjó	0
+f	ég sendi ský	0
+f	ég sendi tungl	0
+f	ég sendi veg	0
+f	ég setti brauð	0
+f	ég setti bíl	0
+f	ég setti fisk	0
+f	ég setti fjall	0
+f	ég setti hús	0
+f	ég setti kjöt	0
+f	ég setti rúm	0
+f	ég setti sjónvarp	0
+f	ég setti sófa	0
+f	ég setti ís	0
+f	ég skar frelsið	0
+f	ég smurði einstaklingi	0
+f	ég smurði frásögn	0
+f	ég smurði samhengi	0
+f	ég stakk brauðristinni	0
+f	ég stakk eplinu	0
+f	ég stakk hestinum	0
+f	ég stakk hleðslutækinu	0
+f	ég stakk kökunni	0
+f	ég stakk lampanum	0
+f	ég stakk ostinum	0
+f	ég stakk sokknum	0
+f	ég stakk steininum	0
+f	ég stakk símanum	0
+f	ég stakk tölvunni	0
+f	ég staðfesti	117
+f	ég staðfesti yfir	0
+f	ég sá diska	0
+f	ég sá einhvern	26
+f	ég sá eitthvern	0
+f	ég sá gaffla	0
+f	ég sá kodda	0
+f	ég sá norðurljós	0
+f	ég sá skó	0
+f	ég sá sokka	0
+f	ég sá stjörnur	3
+f	ég sá stóla	0
+f	ég taki til	17
+f	ég tek til	104
+f	ég tíndi	78
+f	ég tíndi símanum	0
+f	ég tók blýantinn	0
+f	ég tók bókina	4
+f	ég tók eldhúsið	0
+f	ég tók fjallið	0
+f	ég tók húsið	0
+f	ég tók kirkjuna	0
+f	ég tók nestið	0
+f	ég tók reiknivélina	0
+f	ég tók sjóinn	0
+f	ég tók skýið	0
+f	ég tók töskuna	0
+f	ég týndi	135
+f	ég týndi símanum	0
+f	ég vaknaði nema	0
+f	ég vaknaði þótt	0
+f	ég varð daglegur	0
+f	ég vil	74908
+f	ég vil ekki	3739
+f	ég vil frekar	264
+f	ég vil fá	800
+f	ég vill	1290
+f	ég vill ekki	85
+f	ég vill frekar	9
+f	ég vill fá	22
+f	ég vona að	9987
+f	ég vona hvort	0
+f	ég vona nema	0
+f	ég vona sem	5
+f	ég útskýrði	328
+f	ég útskýrði tennurnar	0
+f	ég þori það	7
+f	ég þori því	20
+f	ég þvoði bolina	0
+f	ég þvoði bollana	0
+f	ég þvoði buxurnar	0
+f	ég þvoði bækurnar	0
+f	ég þvoði diskana	0
+f	ég þvoði eggin	0
+f	ég þvoði eplin	0
+f	ég þvoði gafflana	0
+f	ég þvoði glösin	0
+f	ég þvoði handklæðin	0
+f	ég þvoði kökurnar	0
+f	ég þvoði peysurnar	0
+f	ég þvoði pottana	0
+f	ég þvoði skálarnar	0
+f	ég þvoði skóna	0
+f	ég þvoði sokkana	0
+f	ég þvoði stólana	0
+f	ég þvoði símana	0
+f	í afmæli á	14
+f	í bakarí í	34
+f	í bakaríinu	869
+f	í bakaríinu .	124
+f	í bakaríinu eru	5
+f	í bakaríið til	22
+f	í bíó en	130
+f	í bíó eða	227
+f	í bíó né	5
+f	í bíó og	695
+f	í bíósalinn hvort	0
+f	í bíósalinn nema	0
+f	í bókahillunni .	12
+f	í bókasafninu	392
+f	í bókasafninu .	52
+f	í bókasafninu eru	3
+f	í bókasafnið til	2
+f	í búðina til	177
+f	í egg á	2
+f	í eldavél .	6
+f	í eldavélinni .	3
+f	í eldhús í	32
+f	í eyðimörkinni .	246
+f	í fjallið .	158
+f	í fjallið til	21
+f	í fjósinu	1504
+f	í fjósinu .	243
+f	í fjósinu eru	9
+f	í gaffal .	3
+f	í gluggann svo	6
+f	í gras á	22
+f	í gönguferð ef	0
+f	í gönguferð hvort	0
+f	í gönguferð í	131
+f	í gönguferð þótt	0
+f	í göngutúr í	233
+f	í hamri .	0
+f	í hattinn svo	0
+f	í hefð því	0
+f	í heimild því	0
+f	í hellinn með	12
+f	í hellirinn með	0
+f	í hlýja afleiðingu	0
+f	í hlýtt magn	0
+f	í jakka .	24
+f	í kartöflu .	0
+f	í kirkjuna til	53
+f	í kirkjunni .	1647
+f	í klukkunni .	15
+f	í kodda .	6
+f	í kápu .	9
+f	í köku .	36
+f	í matvöruverslunina til	0
+f	í miðasölunni nema	0
+f	í miðasölunni þótt	0
+f	í morgun ef	32
+f	í morgun nema	32
+f	í morgun þegar	3936
+f	í morgun þótt	35
+f	í orsökina .	0
+f	í peysu .	44
+f	í samvinnuna .	0
+f	í sjóinn til	132
+f	í sjónauka .	9
+f	í sjónum .	2407
+f	í skápinn til	7
+f	í skólann nema	32
+f	í ský á	0
+f	í skýið .	42
+f	í sokk .	7
+f	í sundlaug í	113
+f	í sundlaugina til	11
+f	í sundlauginni	2442
+f	í sundlauginni .	256
+f	í sundlauginni eru	0
+f	í sveit hvort	0
+f	í sófa .	259
+f	í sófann svo	2
+f	í sófanum .	441
+f	í súpu .	50
+f	í tunglið .	4
+f	í umslagið .	26
+f	í upphaf því	0
+f	í vatnið til	64
+f	í verslunina til	98
+f	í vor nema	11
+f	í ísskáp í	465
+f	í ísskápinn svo	2
+f	í ísskápinn til	18
+f	í ísskápnum .	332
+f	í úlpu .	25
+f	í úlpu nema	0
+f	í það .	10450
+f	í þvottavél í	50
+f	í þvottavélinni .	18
+f	í því .	19913
+f	íbúinn bráðnaði	0
+f	óli grætur en	0
+f	óli grætur þegar	0
+f	óttast hana	110
+f	óttast hennar	0
+f	óttast henni	0
+f	óttast honum	0
+f	óttast mig	27
+f	óttast mér	0
+f	óttast mín	0
+f	óttast þig	7
+f	óttast þér	0
+f	óttast þín	0
+f	ömmu af því	7
+f	ömmu hvort sem	0
+f	ömmu nema bíllinn	0
+f	ömmu til þess	11
+f	úlpu af því	0
+f	úlpu hvort sem	0
+f	úlpu nema það	0
+f	úlpu til þess	0
+f	úlpuna á himininn	0
+f	úlpuna á krókinn	0
+f	úlpuna á mjólkina	0
+f	úlpuna á regnbogann	0
+f	úlpuna á sandinn	0
+f	úlpuna á snagann	0
+f	úlpuna á snjóinn	0
+f	úlpuna á súpuna	0
+f	úr gaffli mínum	0
+f	úr kodda mínum	0
+f	úr sokk mínum	0
+f	úr síma mínum	3
+f	út af veðrinu	79
+f	út af því	7608
+f	út en það	746
+f	út hvort það	80
+f	út svo að	122
+f	út á bókasafnið	0
+f	út á eldhúsið	0
+f	út á hafið	229
+f	út á rúmið	0
+f	útskýra aðferðina	0
+f	útskýra hugtakið	11
+f	útskýra lausnina	0
+f	útskýra niðurstöðuna	9
+f	útskýra regluna	0
+f	útskýri aðferðina	0
+f	útskýri hugtakið	0
+f	útskýri lausnina	0
+f	útskýri niðurstöðuna	0
+f	útskýri regluna	0
+f	útskýrir aðferðina	10
+f	útskýrir hugtakið	10
+f	útskýrir lausnina	0
+f	útskýrir niðurstöðuna	0
+f	útskýrir regluna	0
+f	útskýrið aðferðina	0
+f	útskýrið hugtakið	0
+f	útskýrið lausnina	0
+f	útskýrið niðurstöðuna	0
+f	útskýrið regluna	0
+f	útskýrum aðferðina	0
+f	útskýrum hugtakið	0
+f	útskýrum lausnina	0
+f	útskýrum niðurstöðuna	0
+f	útskýrum regluna	0
+f	útskýrði aðferðina	0
+f	útskýrði hugtakið	0
+f	útskýrði lausnina	0
+f	útskýrði niðurstöðuna	0
+f	útskýrði regluna	0
+f	útskýrðir aðferðina	0
+f	útskýrðir hugtakið	0
+f	útskýrðir lausnina	0
+f	útskýrðir niðurstöðuna	0
+f	útskýrðir regluna	0
+f	útskýrðu aðferðina	0
+f	útskýrðu hugtakið	0
+f	útskýrðu lausnina	0
+f	útskýrðu niðurstöðuna	0
+f	útskýrðu regluna	0
+f	útskýrðum aðferðina	0
+f	útskýrðum hugtakið	0
+f	útskýrðum lausnina	0
+f	útskýrðum niðurstöðuna	0
+f	útskýrðum regluna	0
+f	útskýrðuð aðferðina	0
+f	útskýrðuð hugtakið	0
+f	útskýrðuð lausnina	0
+f	útskýrðuð niðurstöðuna	0
+f	útskýrðuð regluna	0
+f	ýta hana	0
+f	ýta hennar	0
+f	ýta henni	672
+f	ýta honum	1386
+f	ýta mig	0
+f	ýta mér	381
+f	ýta mín	0
+f	ýta þig	0
+f	ýta þér	61
+f	ýta þín	0
+f	ýti hana	0
+f	ýti hennar	0
+f	ýti henni	14
+f	ýti honum	46
+f	ýti mig	0
+f	ýti mér	0
+f	ýti mín	0
+f	ýti þig	0
+f	ýti þér	2
+f	ýti þín	0
+f	ýtir hana	0
+f	ýtir hennar	0
+f	ýtir henni	60
+f	ýtir honum	96
+f	ýtir mig	0
+f	ýtir mér	120
+f	ýtir mín	0
+f	ýtir þig	0
+f	ýtir þér	23
+f	ýtir þín	0
+f	ýtið hana	0
+f	ýtið hennar	0
+f	ýtið henni	0
+f	ýtið honum	0
+f	ýtið mig	0
+f	ýtið mér	0
+f	ýtið mín	0
+f	ýtið þig	0
+f	ýtið þér	0
+f	ýtið þín	0
+f	ýtti hana	0
+f	ýtti hennar	0
+f	ýtti henni	539
+f	ýtti honum	542
+f	ýtti mig	0
+f	ýtti mér	469
+f	ýtti mín	0
+f	ýtti þig	0
+f	ýtti þér	9
+f	ýtti þín	0
+f	ýttir hana	0
+f	ýttir hennar	0
+f	ýttir henni	0
+f	ýttir honum	0
+f	ýttir mig	0
+f	ýttir mér	11
+f	ýttir mín	0
+f	ýttir þig	0
+f	ýttir þér	0
+f	ýttir þín	0
+f	ýttu hana	0
+f	ýttu hennar	0
+f	ýttu henni	24
+f	ýttu honum	40
+f	ýttu mig	0
+f	ýttu mér	109
+f	ýttu mín	0
+f	ýttu þig	0
+f	ýttu þér	0
+f	ýttu þín	0
+f	ýttum hana	0
+f	ýttum hennar	0
+f	ýttum henni	6
+f	ýttum honum	6
+f	ýttum mig	0
+f	ýttum mér	0
+f	ýttum mín	0
+f	ýttum þig	0
+f	ýttum þér	0
+f	ýttum þín	0
+f	ýttuð hana	0
+f	ýttuð hennar	0
+f	ýttuð henni	0
+f	ýttuð honum	0
+f	ýttuð mig	0
+f	ýttuð mér	0
+f	ýttuð mín	0
+f	ýttuð þig	0
+f	ýttuð þér	0
+f	ýttuð þín	0
+f	ýtum hana	0
+f	ýtum hennar	0
+f	ýtum henni	0
+f	ýtum honum	8
+f	ýtum mig	0
+f	ýtum mér	0
+f	ýtum mín	0
+f	ýtum þig	0
+f	ýtum þér	0
+f	ýtum þín	0
+f	þakka hana	22
+f	þakka hennar	12
+f	þakka henni	1755
+f	þakka honum	3213
+f	þakka mig	0
+f	þakka mér	367
+f	þakka mín	0
+f	þakka þig	0
+f	þakka þér	7866
+f	þakka þín	0
+f	þakkar hana	2
+f	þakkar hennar	0
+f	þakkar henni	140
+f	þakkar honum	317
+f	þakkar mig	0
+f	þakkar mér	80
+f	þakkar mín	0
+f	þakkar þig	0
+f	þakkar þér	22
+f	þakkar þín	0
+f	þakkaði hana	0
+f	þakkaði hennar	0
+f	þakkaði henni	275
+f	þakkaði honum	693
+f	þakkaði mig	0
+f	þakkaði mér	393
+f	þakkaði mín	0
+f	þakkaði þig	0
+f	þakkaði þér	12
+f	þakkaði þín	0
+f	þakkaðir hana	0
+f	þakkaðir hennar	0
+f	þakkaðir henni	0
+f	þakkaðir honum	0
+f	þakkaðir mig	0
+f	þakkaðir mér	26
+f	þakkaðir mín	0
+f	þakkaðir þig	0
+f	þakkaðir þér	0
+f	þakkaðir þín	0
+f	þakkið hana	0
+f	þakkið hennar	0
+f	þakkið henni	0
+f	þakkið honum	0
+f	þakkið mig	0
+f	þakkið mér	0
+f	þakkið mín	0
+f	þakkið þig	0
+f	þakkið þér	0
+f	þakkið þín	0
+f	þarfnast hana	0
+f	þarfnast hennar	62
+f	þarfnast henni	0
+f	þarfnast honum	0
+f	þarfnast mig	0
+f	þarfnast mér	0
+f	þarfnast mín	46
+f	þarfnast þig	0
+f	þarfnast þér	0
+f	þarfnast þín	64
+f	það komu einhverjir	9
+f	það komu eitthverjir	0
+f	það rigndi hvort	0
+f	það var rigning	41
+f	það væri rigning	16
+f	þegar að þú	197
+f	þegar koddinn hringdi	0
+f	þegar sófinn hringdi	0
+f	þegar teppið hringdi	0
+f	þegar vekjaraklukkan hringdi	7
+f	þeirra vildi byrja	0
+f	þeirra vildu byrja	0
+f	þekki hana	546
+f	þekki hennar	7
+f	þekki henni	0
+f	þekki honum	0
+f	þekki mig	269
+f	þekki mér	0
+f	þekki mín	14
+f	þekki þig	245
+f	þekki þér	0
+f	þekki þín	0
+f	þekkir hana	253
+f	þekkir hennar	0
+f	þekkir henni	0
+f	þekkir honum	0
+f	þekkir mig	922
+f	þekkir mér	0
+f	þekkir mín	10
+f	þekkir þig	105
+f	þekkir þér	0
+f	þekkir þín	0
+f	þekkið hana	16
+f	þekkið hennar	0
+f	þekkið henni	0
+f	þekkið honum	0
+f	þekkið mig	106
+f	þekkið mér	0
+f	þekkið mín	0
+f	þekkið þig	0
+f	þekkið þér	14
+f	þekkið þín	0
+f	þekkja hana	1014
+f	þekkja hennar	6
+f	þekkja henni	0
+f	þekkja honum	0
+f	þekkja mig	1624
+f	þekkja mér	0
+f	þekkja mín	22
+f	þekkja þig	394
+f	þekkja þér	0
+f	þekkja þín	0
+f	þekkjum hana	852
+f	þekkjum hennar	0
+f	þekkjum henni	0
+f	þekkjum honum	0
+f	þekkjum mig	0
+f	þekkjum mér	0
+f	þekkjum mín	0
+f	þekkjum þig	39
+f	þekkjum þér	0
+f	þekkjum þín	0
+f	þekkti hana	567
+f	þekkti hennar	0
+f	þekkti henni	0
+f	þekkti honum	0
+f	þekkti mig	599
+f	þekkti mér	0
+f	þekkti mín	0
+f	þekkti þig	174
+f	þekkti þér	0
+f	þekkti þín	0
+f	þekktir hana	2
+f	þekktir hennar	0
+f	þekktir henni	0
+f	þekktir honum	4
+f	þekktir mig	49
+f	þekktir mér	0
+f	þekktir mín	0
+f	þekktir þig	0
+f	þekktir þér	0
+f	þekktir þín	0
+f	þekktu hana	368
+f	þekktu hennar	0
+f	þekktu henni	0
+f	þekktu honum	0
+f	þekktu mig	171
+f	þekktu mér	0
+f	þekktu mín	0
+f	þekktu þig	218
+f	þekktu þér	0
+f	þekktu þín	0
+f	þekktum hana	162
+f	þekktum hennar	0
+f	þekktum henni	0
+f	þekktum honum	0
+f	þekktum mig	0
+f	þekktum mér	0
+f	þekktum mín	0
+f	þekktum þig	93
+f	þekktum þér	0
+f	þekktum þín	0
+f	þekktuð hana	5
+f	þekktuð hennar	0
+f	þekktuð henni	0
+f	þekktuð honum	0
+f	þekktuð mig	2
+f	þekktuð mér	0
+f	þekktuð mín	0
+f	þekktuð þig	0
+f	þekktuð þér	0
+f	þekktuð þín	0
+f	þess að bíllinn	219
+f	þess að hafði	0
+f	þess að hún	21566
+f	þess að margir	1575
+f	þess að ná	14701
+f	þess að sólin	71
+f	þess að við	33570
+f	þess að ég	23556
+f	þess að það	62118
+f	þess vegna borðaði	0
+f	þess vegna fengum	29
+f	þess vegna fer	85
+f	þess vegna fór	209
+f	þess vegna fórum	74
+f	þess vegna förum	33
+f	þess vegna greiddi	6
+f	þess vegna hann	0
+f	þess vegna horfði	2
+f	þess vegna keyptum	4
+f	þess vegna komst	14
+f	þess vegna komum	26
+f	þess vegna ég	8
+f	þess vegna það	38
+f	þetta er af	148
+f	þetta er að	5611
+f	þig vantar	739
+f	þjálfarinn réð	0
+f	þjálfarinn réð því	0
+f	þjálfarinn réði	0
+f	þjálfarinn réði því	0
+f	þori það ekki	11
+f	þori því ekki	51
+f	þreytt af því	9
+f	þreytt að hún	12
+f	þreytt en ég	13
+f	þreytt nema hún	0
+f	þreytt sem hún	0
+f	þreytt þegar ég	8
+f	þreytt þess vegna	0
+f	þreytt þótt hún	0
+f	þrjár hurðar á	0
+f	þrjár hurðir á	0
+f	þrjú systkini .	25
+f	þrjú systkyni .	0
+f	þvoði bolina í	0
+f	þvoði bollana í	0
+f	þvoði buxurnar í	0
+f	þvoði bækurnar í	0
+f	þvoði diskana í	0
+f	þvoði eggin í	0
+f	þvoði eplin í	0
+f	þvoði gafflana í	0
+f	þvoði glösin í	0
+f	þvoði handklæðin í	0
+f	þvoði kökurnar í	0
+f	þvoði peysurnar í	0
+f	þvoði pottana í	0
+f	þvoði skálarnar í	0
+f	þvoði skóna í	0
+f	þvoði sokkana í	0
+f	þvoði stólana í	0
+f	þvoði símana í	0
+f	því að borðaði	0
+f	því að bíllinn	423
+f	því að fengum	0
+f	því að fer	3
+f	því að fór	11
+f	því að fórum	2
+f	því að förum	5
+f	því að greiddi	0
+f	því að hafði	6
+f	því að hann	61728
+f	því að horfði	0
+f	því að hún	33239
+f	því að keyptum	0
+f	því að komst	15
+f	því að komum	21
+f	því að mamma	402
+f	því að margir	1861
+f	því að ná	10144
+f	því að sólin	117
+f	því að við	46395
+f	því að ég	38815
+f	því að það	87337
+f	þyngri ef fjöðrin	0
+f	þyngri ef hjólið	0
+f	þyngri en fjöðrin	0
+f	þyngri en hesturinn	0
+f	þyngri en hjólið	0
+f	þyngri eða fjöðrin	0
+f	þyngri hvort sem	0
+f	þyngri né hesturinn	0
+f	þyngri og hesturinn	0
+f	þyngri og hjólið	0
+f	þyrstur af því	0
+f	þyrstur hvort ég	0
+f	þyrstur nema ég	0
+f	þyrstur svo að	0
+f	þér vantar	0
+f	þótt það var	5
+f	þótt það væri	1126
+f	þökkum hana	2
+f	þökkum hennar	0
+f	þökkum henni	312
+f	þökkum honum	485
+f	þökkum mig	0
+f	þökkum mér	0
+f	þökkum mín	0
+f	þökkum þig	0
+f	þökkum þér	1070
+f	þökkum þín	0
+f	þökkuðu hana	0
+f	þökkuðu hennar	0
+f	þökkuðu henni	42
+f	þökkuðu honum	70
+f	þökkuðu mig	0
+f	þökkuðu mér	109
+f	þökkuðu mín	0
+f	þökkuðu þig	0
+f	þökkuðu þér	0
+f	þökkuðu þín	0
+f	þökkuðum hana	0
+f	þökkuðum hennar	0
+f	þökkuðum henni	0
+f	þökkuðum honum	21
+f	þökkuðum mig	0
+f	þökkuðum mér	0
+f	þökkuðum mín	0
+f	þökkuðum þig	0
+f	þökkuðum þér	0
+f	þökkuðum þín	0
+f	þökkuðuð hana	0
+f	þökkuðuð hennar	0
+f	þökkuðuð henni	0
+f	þökkuðuð honum	0
+f	þökkuðuð mig	0
+f	þökkuðuð mér	0
+f	þökkuðuð mín	0
+f	þökkuðuð þig	0
+f	þökkuðuð þér	0
+f	þökkuðuð þín	0
+f	þú kemur í	147
+f	þú komir í	9
+f	þú viljir get	0
+f	þú vilt get	3

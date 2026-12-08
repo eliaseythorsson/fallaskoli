@@ -22,6 +22,21 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   hægari örgjörva varð ekki hraðari í neinu afbrigðanna. Bygging forritsins er því óbreytt; tölurnar
   og hvernig þær voru mældar eru í `docs/BUILDING.md` („Why the program is not minified“).
 
+### Icegrams sem ókeypis annað álit í yfirlestri (#136)
+- Eitt hjálpartól, `tools/icegrams.mjs` (með `tools/icegrams.py`), spyr Icegrams frá Miðeind hve oft
+  orð, orðapör og þrennur koma fyrir í rituðu máli (Risamálheild). Það er utan smíðinnar og CI þarf
+  ekki Icegrams: prófin lesa skráðar talningar.
+- Yfirlitssíðan (`dist/review.html`) sýnir vélræn flögg, í bláu, við atriðin sem þau eiga við:
+  rangan kost sem ritað mál tekur fram yfir rétta svarið einmitt þar sem hann stæði, „vitlausa“
+  setningu í `or_merking` sem er algeng, sögn sem stendur oftar með fornafni í öðru falli en taflan
+  segir, villu í Villuveiðum sem er algengari en rétta orðið eða „líka rétt“ sem kemur aldrei fyrir,
+  LÍNO-2-par sem kemur aldrei fyrir, og athugasemdir GreynirCorrect á réttum texta sem sían hleypir í
+  gegn (#134). Hakið „Aðeins vélræn flögg“ sýnir þau ein. Flagg er vísbending, aldrei breyting.
+- LÍNO-2-pörin (`check.mjs --icegrams`): hvert par er talið, sögnin í öllum myndum eða forsetningin
+  með nafnorðinu. Par sem kemur aldrei fyrir fer fyrst til eigandans („óstaðfest“), og par sem er
+  vel þekkt fer ekki í 5% úrtakið. Viðbótin (`fillin.mjs --icegrams`) gefur Fable algengasta
+  samhengi orðsins sem hugmyndir.
+
 ### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan

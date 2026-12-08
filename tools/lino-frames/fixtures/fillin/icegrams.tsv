@@ -1,0 +1,110 @@
+# Icegrams counts for the fill-in's seeds (#136).
+# Written by tools/lino-frames/fillin.mjs --icegrams; do not edit. fillin.mjs --icegrams-counts reads it back.
+# icegrams 2.3.0, icegrams-data 2026.11.0
+f	auk	737036
+f	auka	448698
+f	aukandi	6
+f	aukast	102958
+f	auki	193665
+f	aukin	91734
+f	aukinn	63778
+f	aukir	2
+f	aukist	204126
+f	aukið	148350
+f	auktu	4
+f	aukum	2864
+f	aukumst	0
+f	einnig	2414005
+f	eyk	28
+f	eykst	51525
+f	eykur	44064
+f	heldur	1572835
+f	hluta	841447
+f	hlutana	118
+f	hlutann	8304
+f	hlutanna	7689
+f	hlutans	26545
+f	hlutanum	16050
+f	hlutar	21923
+f	hlutarnir	128
+f	hluti	853891
+f	hlutinn	77027
+f	hlutum	95671
+f	hlutunum	27252
+f	juku	4103
+f	jukum	382
+f	jukumst	0
+f	jukust	36158
+f	jukuð	0
+f	jók	9764
+f	jókst	91541
+f	mikilvæg	111900
+f	mikilvæga	57419
+f	mikilvægan	17135
+f	mikilvægar	29714
+f	mikilvægara	18005
+f	mikilvægari	10899
+f	mikilvægast	14342
+f	mikilvægasta	32446
+f	mikilvægastan	33
+f	mikilvægastar	284
+f	mikilvægasti	10547
+f	mikilvægastir	373
+f	mikilvægastra	0
+f	mikilvægastrar	0
+f	mikilvægastri	0
+f	mikilvægasts	0
+f	mikilvægastur	444
+f	mikilvægi	127557
+f	mikilvægir	14083
+f	mikilvægra	8933
+f	mikilvægrar	633
+f	mikilvægri	3290
+f	mikilvægs	638
+f	mikilvægt	659636
+f	mikilvægu	44859
+f	mikilvægum	35053
+f	mikilvægur	70876
+f	mikilvægust	1492
+f	mikilvægustu	13412
+f	mikilvægustum	0
+f	mæl	0
+f	mæla	94788
+f	mælandi	150
+f	mælast	22374
+f	mæld	8147
+f	mældi	2067
+f	mældir	1228
+f	mældist	96814
+f	mældu	839
+f	mældum	504
+f	mældumst	36
+f	mældur	6955
+f	mældust	13924
+f	mælduð	0
+f	mæli	190477
+f	mælir	43560
+f	mælist	74165
+f	mælið	174
+f	mælst	64900
+f	mælt	144129
+f	mælum	10294
+f	mælumst	417
+f	yki	850
+f	ykir	42
+f	ykist	759
+f	ykju	169
+f	ykjum	10
+f	ykjumst	0
+f	ykjust	213
+f	ykjuð	0
+s	auk	þess vaxta annarra þeirra dráttarvaxta [NUMBER] virðisaukaskatts málskostnaðar fjölda hans
+s	auka	við öryggi á skilvirkni enn tekjur aðgengi framboð þekkingu möguleika
+s	einnig	að í : á til verið  fram um er
+s	heldur	en ekki áfram er að einnig betur því líka í
+s	hluta	af til . í , vegna eða [ORDINAL] ársins og
+s	hluti	af sem . í þeirra , og þess á hennar
+s	mikilvægi	þess þeirra þessa hennar hans og þessara . sitt hreyfingar
+s	mikilvægt	að fyrir sé er . , og skref í væri
+s	mæli	fyrir . að en með hér og til í á
+s	mælt	fyrir er með í svo var sé að verði sér

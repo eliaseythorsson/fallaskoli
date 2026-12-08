@@ -274,6 +274,42 @@ The cost is computed from each response's `usage` at `PRICES` in
 $40 output per million tokens, from the pricing page on 27.11.2026; check it
 before a real run.
 
+## Icegrams: a free second opinion (issue #136)
+
+Both passes can ask Icegrams (Miðeind, MIT: word, bigram and trigram counts
+from Risamálheild, offline and deterministic) through the one helper,
+`tools/icegrams.mjs`. It needs Icegrams in the Python named by
+`FALLASKOLI_ICEGRAMS_PYTHON` or `FALLASKOLI_WRITING_PYTHON`
+(`requirements/writing.txt` installs it); without the option nothing changes.
+
+```
+node tools/lino-frames/check.mjs --icegrams …      # attestation per pair
+node tools/lino-frames/fillin.mjs --icegrams …     # seeds for each word
+node tools/icegrams.mjs count "útskýra hugtakið"   # one count by hand
+```
+
+- **Attestation per pair** (`check.mjs --icegrams`). Each filled sentence's
+  noun form is counted with the word before the slot: the verb, in all its
+  forms (*útskýra/útskýrir/útskýrði … hugtakið*), or the preposition (*um
+  þjóð*). Two forms in one cell: the rarer counts. `checked.tsv` and
+  `yfirferd.tsv` get an `Icegrams` column (`0 · útskýra hugtakið (allar myndir
+  sagnarinnar)`), and `batch.json` the totals. A pair both models accepted
+  and the corpus **never** saw becomes `óstaðfest` and goes to the owner,
+  first in `yfirferd.tsv`; a pair the corpus knows well (`WELL`, 20 or more)
+  is not drawn into the 5% sample, which is drawn from the pairs nothing but
+  the two models vouches for. An `óstaðfest` verdict counts like a
+  disagreement: not toward the error rate. The counts used are written to
+  `icegrams.tsv` in the batch folder; `--icegrams-counts FILE` reads such a
+  file instead of asking Icegrams.
+- **Seeds for the fill-in** (`fillin.mjs --icegrams`). Each word's user turn
+  gets one more line: what most often follows its two commonest forms
+  (*hluti af, hluta af, hluti sem …*), as ideas for a natural context, so a
+  sentence can give the word a recall gap. A word without seeds gets the
+  turn it always had. `icegrams.tsv` and `--icegrams-counts FILE` as above.
+
+The review page reads its own recording (`tests/fixtures/icegrams-counts.tsv`)
+for the flags it shows beside the items: `docs/CONTENT.md`, "Machine flags".
+
 ## Tests
 
 `tests/tools/lino-frames.test.js` uses a stand-in lexicon and recorded answers only;
@@ -292,6 +328,11 @@ recording of what Greynir says about their sentences (`parse.json`; one test
 re-runs the parse where the build's Python packages are installed and fails if
 the recording is stale), and `second/`: nine answers **written by hand, not by
 Claude** (each says so in `_fake`).
+
+`fixtures/check/icegrams.tsv` and `fixtures/fillin/icegrams.tsv` are **real**
+Icegrams counts (icegrams 2.3.0, data 2026.11.0) for those fixtures, so the
+`--icegrams-counts` tests need no Icegrams; `tests/tools/icegrams.test.js`
+holds the helper.
 
 `tests/tools/lino-fillin.test.js` holds the fill-in the same way. `fixtures/fillin/`
 has `answers/`, eleven sentences for six words **written by hand by the agent

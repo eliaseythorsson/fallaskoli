@@ -35,7 +35,17 @@
                                  LÍNO-2 self-check; usually there are none
      review/lino-setningar/*\/yfirferd.tsv
                                  new sentences for the LÍNO-2 words waiting for
-                                 the owner's verdict (issue #23), the same way  */
+                                 the owner's verdict (issue #23), the same way
+     tests/fixtures/icegrams-counts.tsv
+                                 Icegrams' counts (issue #136, tools/icegrams.mjs):
+                                 wrong options well attested where they would
+                                 stand, verbs whose case the corpus prefers
+                                 otherwise, and the like, become notes
+     tests/fixtures/greynir-corpus.txt
+                                 GreynirCorrect's remarks on correct text that
+                                 pass its veto (#134) become notes too
+   Those last two are machine flags: evidence for a reader, never a change,
+   and the page can show only the items they flag, to be read first.  */
 
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -43,6 +53,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { STORY_PARTS } from "../src/js/tasks/texts.js";
 import { esc } from "../src/js/core/html.js";
+import { builtInputs, reviewChecks, reviewFlags, reviewPairs, loadRecording, RECORDING } from "./icegrams.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const p = (...x) => path.join(root, ...x);
@@ -495,21 +506,107 @@ export function attachNotes(items, notes) {
   return notes;
 }
 
+/* ---------- machine flags: Icegrams and GreynirCorrect (issue #136) ------ */
+
+export const GREYNIR_REPORT = "tests/fixtures/greynir-corpus.txt";
+
+/** The remarks GreynirCorrect makes on text Fallaskóli knows to be correct
+    and that its veto lets through to a pupil: [{ src, text, remark }], from
+    the corpus report tools/greynir-corpus.mjs writes. */
+export function greynirShown(report) {
+  const out = [];
+  let on = false, cur = null;
+  for (const line of String(report).split("\n")) {
+    if (/^## /.test(line)) { on = /^## Remarks on correct text/.test(line); continue; }
+    if (!on || !line.trim()) continue;
+    const h = /^(\w[\w-]*) \| (.*)$/.exec(line);
+    if (h) { cur = { src: h[1], text: h[2] }; continue; }
+    if (cur && /\sSHOWN$/.test(line)) out.push({ ...cur, remark: line.trim().replace(/\s+SHOWN$/, "") });
+  }
+  return out;
+}
+
+/* Texts compared without [brackets] (Villuveiðar marks its word so), the
+   *emphasis* marks and with spaces folded. */
+const plain = (t) => norm(String(t).replace(/[[\]]/g, ""));
+
+/** Where a flag's `where` points: the items it is about. A sentence the
+    build put together from the cells of one line (samtengingar-orsok.tsv:
+    cause and effect) is no item's text; it is that line's, the line whose
+    every cell stands in the sentence. */
+function flagMatch(where, items) {
+  if (where.field) {
+    const [h, v] = where.field;
+    return (it) => where.files.includes(it.file) && it.fields.some(([k, x]) => k === h && x === v);
+  }
+  const t = plain(where.text);
+  const inFile = (it) => !where.file || it.file.startsWith(where.file);
+  const exact = (it) => inFile(it) && plain(it.text) === t;
+  if (!items || items.some(exact)) return exact;
+  const cells = (it) => [it.text, ...it.fields.map(([, v]) => v)].filter(Boolean).map(plain);
+  const covers = (it) => (inFile(it) && it.file.endsWith(".tsv") && cells(it).every((c) => t.includes(c))
+    ? cells(it).join("").length : 0);
+  /* the line that covers most of the sentence: "það rigndi" also stands in
+     "það rigndi mikið allan daginn" */
+  const best = Math.max(0, ...items.map(covers));
+  return (it) => best > 0 && covers(it) === best;
+}
+
+/**
+ * The machine flags as notes of the page: one note a flag, marked `machine`
+ * ("icegrams" / "greynir"). Their items are marked "þarf að athuga" like any
+ * other note's, and the page can show them alone.
+ *   flags    reviewFlags(...).flags (tools/icegrams.mjs)
+ *   greynir  greynirShown(...)
+ *   items    the page's items, for a flag about a sentence no item has as
+ *            its text (flagMatch)
+ */
+export function machineNotes(flags, greynir = [], items = null) {
+  const notes = flags.map((f) => ({
+    title: f.title, body: f.body, find: [], files: [], outside: false, machine: "icegrams",
+    from: "Icegrams, tíðni í rituðu máli (Risamálheild; mál #136). Vísbending, ekki dómur.",
+    match: flagMatch(f.where, items),
+  }));
+  for (const g of greynir) {
+    const t = plain(g.text);
+    notes.push({
+      title: "GreynirCorrect gerir athugasemd sem nemandi sæi", find: [], files: [], outside: false, machine: "greynir",
+      from: "GreynirCorrect á réttum texta, eftir síuna (mál #134). Vísbending, ekki dómur.",
+      body: `Málrýnirinn gerir athugasemd við þessa setningu, og sían hleypir henni til nemandans: \`${g.remark}\`. `
+        + "Setningin á að vera rétt; ef hún er það, sér nemandi sem skrifar hana athugasemd sem á ekki við.",
+      match: (it) => plain(it.text) === t || (it.kind === "textar" && plain(it.text).includes(t)),
+    });
+  }
+  return notes;
+}
+
+/** The machine notes for the items as they are, from the recorded counts
+    and the corpus report in the repository (or those given). -> { notes,
+    unknown (checks the recording has no counts for) } */
+export async function machineFlags(items, { counts = loadRecording(RECORDING), greynirReport } = {}) {
+  const inp = await builtInputs();
+  let flags = [], unknown = 0;
+  if (inp && counts.f.size) ({ flags, unknown } = reviewFlags(reviewChecks(inp.EX, inp.lex, reviewPairs(items)), counts));
+  const report = greynirReport ?? (existsSync(p(GREYNIR_REPORT)) ? await readFile(p(GREYNIR_REPORT), "utf8") : "");
+  return { notes: machineNotes(flags, greynirShown(report), items), unknown };
+}
+
 /* ---------- the page ---------------------------------------------------- */
 
 /* The page's own escape is given its table by esc() itself, so the two cannot
    disagree about a character. */
 const PAGE_ESC = Object.fromEntries([..."&<>\"'"].map((c) => [c, esc(c)]));
 
-export function renderHtml({ items }, notes, when = new Date()) {
+export function renderHtml({ items }, notes, when = new Date(), { unknown = 0 } = {}) {
   const flagged = items.filter((it) => it.notes.length).length;
+  const machine = items.filter((it) => it.notes.some((k) => notes[k].machine)).length;
   const data = {
     items: items.map((it) => ({
       id: it.id, k: it.kind, li: it.list, f: it.file, n: it.line, lv: it.level, ln: it.levelName,
       t: it.text, a: it.answer, al: it.answerLabel || "Svar", x: it.explain, fl: it.fields, ab: it.above, b: it.body || null,
       no: it.notes,
     })),
-    notes: notes.map((n) => ({ t: n.title, b: n.body, fr: n.from, o: n.outside, c: n.items.length })),
+    notes: notes.map((n) => ({ t: n.title, b: n.body, fr: n.from, o: n.outside, c: n.items.length, m: n.machine || "" })),
     kinds: KINDS,
   };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
@@ -564,6 +661,7 @@ export function renderHtml({ items }, notes, when = new Date()) {
   .loc textarea { flex:1 1 100%; font:14px system-ui, sans-serif; min-height:2.2rem; border:1px solid var(--line); border-radius:5px; padding:.3rem; }
   .note { margin:.45rem 0 0 3.8rem; background:var(--flag); border:1px solid var(--flagline); border-radius:6px; padding:.35rem .6rem; font-size:.92rem; }
   .note .nt { font-weight:600; }
+  .note.mach { background:#eef3fb; border-color:#9db4d8; }
   .note .fr { color:var(--mute); font-size:.8rem; }
   .note p { margin:.2rem 0; }
   #outside .note { margin-left:0; }
@@ -577,6 +675,7 @@ export function renderHtml({ items }, notes, when = new Date()) {
   <label>Efni <select id="kind"><option value="">Allt</option></select></label>
   <label>Þyngd <select id="lvl"><option value="">Öll</option></select></label>
   <label><input type="checkbox" id="flag"> Aðeins það sem þarf að athuga</label>
+  <label><input type="checkbox" id="mach"> Aðeins vélræn flögg</label>
   <label>Merkt <select id="mark"><option value="">Allt</option><option value="none">Ómerkt</option><option value="ok">Í lagi</option><option value="bad">Athuga</option></select></label>
   <input type="search" id="q" placeholder="Leita í texta …">
   <button id="dl" type="button">Sækja athugasemdir</button>
@@ -589,6 +688,10 @@ export function renderHtml({ items }, notes, when = new Date()) {
   athugasemd ef þarf; merkingarnar geymast í þessum vafra og <b>Sækja athugasemdir</b> býr til textaskrá
   til að senda til baka. Síðan var búin til ${esc(stamp)} úr <code>content/</code> og
   <code>src/js/content/</code> (<code>node tools/review.mjs</code>).</p>
+  <p class="intro"><b>${machine}</b> atriði hafa <b>vélræn flögg</b>: Icegrams (tíðni orða í rituðu máli) eða
+  GreynirCorrect (málrýnir) bendir á eitthvað sem gæti verið rangt. Hakaðu við <b>Aðeins vélræn flögg</b> til að
+  lesa þau fyrst. Flagg er vísbending, ekki dómur.${unknown ? ` ${unknown} atriði voru ekki borin saman við Icegrams
+  af því að talningin er eldri en efnið (<code>node tools/icegrams.mjs</code>).` : ""}</p>
   <div id="list"></div>
   <div id="outside"></div>
 </main>
@@ -633,7 +736,7 @@ export function renderHtml({ items }, notes, when = new Date()) {
   });
 
   function noteHtml(n) {
-    return '<div class="note"><div class="nt">' + esc(n.t) + '</div>'
+    return '<div class="note' + (n.m ? " mach" : "") + '"><div class="nt">' + esc(n.t) + '</div>'
       + (n.fr ? '<div class="fr">' + esc(n.fr) + '</div>' : '')
       + n.b.split(/\\n\\s*\\n/).map(function (p) { return "<p>" + md(p) + "</p>"; }).join("") + '</div>';
   }
@@ -707,6 +810,7 @@ export function renderHtml({ items }, notes, when = new Date()) {
   });
 
   var q = document.getElementById("q"), flag = document.getElementById("flag"), mark = document.getElementById("mark");
+  var mach = document.getElementById("mach");
   var count = document.getElementById("count");
   function hay(it) {
     return [it.t, it.a, it.x, it.f].concat(it.fl.map(function (f) { return f[1]; }))
@@ -714,11 +818,12 @@ export function renderHtml({ items }, notes, when = new Date()) {
   }
   var HAY = D.items.map(hay);
   function filter() {
-    var k = kindSel.value, l = lvlSel.value, f = flag.checked, s = q.value.trim().toLowerCase(), mk = mark.value;
+    var k = kindSel.value, l = lvlSel.value, f = flag.checked, s = q.value.trim().toLowerCase(), mk = mark.value, mf = mach.checked;
     var shown = 0, seen = {};
     cards.forEach(function (card) {
       var it = D.items[+card.dataset.id], m = (marks[keyOf(it)] || {}).m || "";
       var ok = (!k || it.k === k) && (!l || (it.ln === "þyngd" && it.lv === l)) && (!f || it.no.length)
+        && (!mf || it.no.some(function (n) { return D.notes[n].m; }))
         && (!s || HAY[it.id].indexOf(s) >= 0)
         && (!mk || (mk === "none" ? !m : m === mk));
       card.classList.toggle("hide", !ok);
@@ -729,7 +834,7 @@ export function renderHtml({ items }, notes, when = new Date()) {
     Object.keys(marks).forEach(function (x) { if (marks[x].m === "ok") nOk++; if (marks[x].m === "bad") nBad++; });
     count.textContent = shown + " af " + D.items.length + " sýnd · " + nOk + " í lagi · " + nBad + " athuga";
   }
-  [kindSel, lvlSel, flag, mark].forEach(function (el) { el.addEventListener("change", filter); });
+  [kindSel, lvlSel, flag, mark, mach].forEach(function (el) { el.addEventListener("change", filter); });
   q.addEventListener("input", filter);
   filter();
 
@@ -761,18 +866,23 @@ export async function build(out = p("dist", "review.html"), opts = {}) {
   const col = await collect(opts);
   const written = parseNotes(await readFile(p("content", "REVIEW-NOTES.md"), "utf8"));
   const queued = [queueNote(col.items), fillinNote(col.items)].filter(Boolean);
-  const notes = attachNotes(col.items, [...queued, ...written]);
+  const machine = await machineFlags(col.items, opts);
+  const notes = attachNotes(col.items, [...queued, ...written, ...machine.notes]);
   await mkdir(path.dirname(out), { recursive: true });
-  await writeFile(out, renderHtml(col, notes), "utf8");
-  return { out, col, notes };
+  await writeFile(out, renderHtml(col, notes, new Date(), { unknown: machine.unknown }), "utf8");
+  return { out, col, notes, unknown: machine.unknown };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const { out, col, notes } = await build(process.argv[2] ? path.resolve(process.argv[2]) : undefined);
+  const { out, col, notes, unknown } = await build(process.argv[2] ? path.resolve(process.argv[2]) : undefined);
   const flagged = col.items.filter((it) => it.notes.length).length;
+  const machine = col.items.filter((it) => it.notes.some((k) => notes[k].machine)).length;
   console.log(`${path.relative(process.cwd(), out)}: ${col.items.length} items from ${col.lists.length} lists, `
-    + `${flagged} with a note`);
-  const lost = notes.filter((n) => !n.outside && !n.items.length);
+    + `${flagged} with a note, ${machine} of them with a machine flag (Icegrams, GreynirCorrect)`);
+  if (unknown) console.log(`${unknown} Icegrams checks have no recorded counts: run node tools/icegrams.mjs`);
+  const astray = notes.filter((n) => n.machine && !n.items.length);
+  if (astray.length) console.warn("machine flags that find no item (the content moved since the report):\n  " + astray.map((n) => n.title).join("\n  "));
+  const lost = notes.filter((n) => !n.outside && !n.machine && !n.items.length);
   const misses = notes.flatMap((n) => Object.entries(n.hits).filter(([, c]) => !c).map(([f]) => `${n.title}: ${f}`));
   if (lost.length || misses.length) {
     console.error("REVIEW-NOTES.md: notes or phrases that find no item:\n  " + [...lost.map((n) => n.title), ...misses].join("\n  "));
