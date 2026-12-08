@@ -129,8 +129,9 @@ function digest(S, offers, rescues) {
    pupil: weak words 1 1 2 2 2 1 1 1 on main's data, 0 2 3 2 1 4 0 0 on
    LÍNO's; 13 is the next seed and reads every path (2 weak, 2 rescued). With
    main's data and this branch's code both tests passed unchanged, so the
-   move is the data. */
-const runs = [[0.4, 12], [0.55, 13]].map(([a, s]) => pupil(a, s));
+   move is the data. Pupil 1 is seed 14 since #250 (Greynir 4.4): seed 12
+   was left with no weak word (see PINNED). */
+const runs = [[0.4, 14], [0.55, 13]].map(([a, s]) => pupil(a, s));
 const got = runs.map((r) => digest(r.S, r.offers, r.rescues));
 
 /* Taken on 3ba33d0 (before #66) and identical on d016ffe (#66 without #27)
@@ -160,10 +161,15 @@ const got = runs.map((r) => digest(r.S, r.offers, r.rescues));
    (was 6), both rescued; pupil 2 has 1 (was 3), rescued.
    Re-pinned by #247: the sentence bank grew by the sentences in the compound
    tenses and Sagnorð, Óbeygjanleg orð, Orðaforði and Málbeiting by new
-   question types, so the same seeds draw other questions. */
+   question types, so the same seeds draw other questions.
+   Re-pinned by #250: the data is built with Greynir 4.4, which moved the
+   analysis of 114 sentences, so the same seeds draw other questions. Pupil 1
+   (seed 12) was left with no weak word, so the pin stopped reading the drill
+   paths; pupil 1 is seed 14 (2 weak, both rescued; of seeds 12-21, 14 is the
+   first that reads every path). Pupil 2 is still seed 13 (1 weak, rescued). */
 const PINNED = [
-  {"vocab":{"score":109,"found":108,"weak":1,"shaky":19,"strong":1,"judged":29,"rescued":1,"kept":0,"health":31},"rescueCount":1,"summary":{"weak":1,"strong":1,"judged":29,"health":31,"score":109,"rescued":1,"kept":0,"letters":23,"lettersTotal":30,"total":108,"rare":0,"mastered":1,"byClass":{"kk":22,"kvk":15,"hk":10,"lo":15,"so":39,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":1,"fs":6,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.014322916666666666,"kvk":0.00985545335085414,"hk":0.00909090909090909,"lo":0.011990407673860911,"so":0.0351985559566787,"ao":0.0013568521031207597},"classesTouched":7,"fl":5,"corpus":7405,"everyWord":false},"card":{"vocab":109,"words":108},"offers":["vinsæll|lo"],"rescues":[{"key":"vinsæll|lo","passed":true,"endured":false,"n":10,"c":7,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":85,"rescuesToday":1}],"weak":[["vinsæll|lo",10,0,true,true]],"hash":"e390ca852a2949fe"},
-  {"vocab":{"score":126,"found":125,"weak":1,"shaky":11,"strong":0,"judged":23,"rescued":1,"kept":0,"health":48},"rescueCount":1,"summary":{"weak":1,"strong":0,"judged":23,"health":48,"score":126,"rescued":1,"kept":0,"letters":21,"lettersTotal":30,"total":125,"rare":2,"mastered":0,"byClass":{"kk":29,"kvk":13,"hk":15,"lo":27,"so":36,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":0,"fs":5,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.018880208333333332,"kvk":0.008541392904073587,"hk":0.013636363636363636,"lo":0.02158273381294964,"so":0.032490974729241874,"ao":0},"classesTouched":6,"fl":4,"corpus":7405,"everyWord":false},"card":{"vocab":126,"words":125},"offers":["svara|so"],"rescues":[{"key":"svara|so","passed":true,"endured":false,"n":10,"c":6,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":80,"rescuesToday":1}],"weak":[["svara|so",6,166667,true,true]],"hash":"0a529fb9f50a4896"},
+  {"vocab":{"score":103,"found":103,"weak":2,"shaky":14,"strong":1,"judged":20,"rescued":2,"kept":0,"health":20},"rescueCount":2,"summary":{"weak":2,"strong":1,"judged":20,"health":20,"score":103,"rescued":2,"kept":0,"letters":25,"lettersTotal":30,"total":103,"rare":0,"mastered":1,"byClass":{"kk":22,"kvk":15,"hk":15,"lo":18,"so":31,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":0,"fs":2,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.014322916666666666,"kvk":0.00985545335085414,"hk":0.013636363636363636,"lo":0.014388489208633094,"so":0.027978339350180504,"ao":0},"classesTouched":6,"fl":4,"corpus":7405,"everyWord":false},"card":{"vocab":103,"words":103},"offers":["vernda|so","mikilvægur|lo"],"rescues":[{"key":"vernda|so","passed":true,"endured":false,"n":10,"c":8,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":90,"rescuesToday":1},{"key":"mikilvægur|lo","passed":true,"endured":false,"n":10,"c":6,"perfect":false,"turnaround":false,"oldGhost":true,"firstForWord":true,"xp":80,"rescuesToday":2}],"weak":[["mikilvægur|lo",17,100000,true,true],["vernda|so",6,166667,true,true]],"hash":"eef7f95a3d8abb5a"},
+  {"vocab":{"score":127,"found":123,"weak":1,"shaky":12,"strong":2,"judged":24,"rescued":1,"kept":0,"health":46},"rescueCount":1,"summary":{"weak":1,"strong":2,"judged":24,"health":46,"score":127,"rescued":1,"kept":0,"letters":22,"lettersTotal":30,"total":123,"rare":1,"mastered":2,"byClass":{"kk":20,"kvk":18,"hk":20,"lo":21,"so":35,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":0,"fs":9,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.013020833333333334,"kvk":0.011826544021024968,"hk":0.01818181818181818,"lo":0.016786570743405275,"so":0.0315884476534296,"ao":0},"classesTouched":6,"fl":4,"corpus":7405,"everyWord":false},"card":{"vocab":127,"words":123},"offers":["um|fs"],"rescues":[{"key":"um|fs","passed":true,"endured":false,"n":10,"c":6,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":80,"rescuesToday":1}],"weak":[["um|fs",7,142857,true,true]],"hash":"d22eaab1c26d647f"},
 ];
 
 test("a seeded pupil's word health, drill offers and vocab score are as before the move (#42)", () => {

@@ -172,9 +172,15 @@ test("25: a conjunction of several words is never half marked", () => {
 });
 
 test("25: a subject the parse calls a predicative is not marked as one", () => {
-  /* *að prófið væri á föstudaginn*: the data has *prófið* as sagnfylling. */
-  const s = byText("Kennarinn sagði að prófið væri á föstudaginn.");
-  const j = s.tok.findIndex((t) => t.w === "prófið");
+  /* *að prófið væri á föstudaginn*: Greynir 3.8 gave *prófið* as
+     sagnfylling. Greynir 4.4 (#250) reads it as the subject, so the data no
+     longer has the case; the 3.8 reading is put back by hand to keep the
+     rule tested. */
+  const real = byText("Kennarinn sagði að prófið væri á föstudaginn.");
+  const j = real.tok.findIndex((t) => t.w === "prófið");
+  assert.equal(sentenceStructure(real).roleAt[j], "frumlag");
+  const s = structuredClone(real);
+  s.tok[j].r = "sagnfylling";
   assert.equal(sentenceStructure(s).roleAt[j], null);
   /* made up: the predicative first, the subject after the verb — kept */
   const t = { tok: [

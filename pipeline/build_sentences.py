@@ -707,6 +707,19 @@ def _only_adverb(b, word):
     return bool(entries) and all(e.ofl == 'ao' for e in entries)
 
 
+def _never_agrees(b, tk):
+    """A withdrawn verb whose form BÍN knows only as finite or infinitive
+    forms (*hef*: 1st person of *hafa* and of *hefja*) carries no gender,
+    whatever its lemma, so it cannot agree with the blank (#250). Only a
+    verb, and only when no reading of the form under any lemma is a
+    participle or another word class."""
+    if tk.get('x') != 'so':
+        return False
+    entries = b.lookup(tk['w'].lower())[1]
+    return bool(entries) and all(e.ofl == 'so' and not str(e.mark).startswith('LH')
+                                 for e in entries)
+
+
 def annotate(lvl, text, slot, need, opts=None):
     """One sentence, parsed, guarded and annotated — or None if it will not parse.
 
@@ -921,7 +934,8 @@ def annotate(lvl, text, slot, need, opts=None):
                     if j == si:
                         continue
                     if str(tk.get('m') or '').startswith('LH') or \
-                            (tk.get('rj') and tk['x'] in ('so', 'lo', 'fn', 'no', 'to', 'raðnr')):
+                            (tk.get('rj') and tk['x'] in ('so', 'lo', 'fn', 'no', 'to', 'raðnr')
+                             and not _never_agrees(b, tk)):
                         req_kyn = slot_gender
                         break
     # ---- 6. the slot's preposition, when it is one chosen by convention ----
