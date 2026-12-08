@@ -29,6 +29,7 @@ import { fileURLToPath } from "node:url";
 import { readTsv } from "../../tools/lino-frames/lib.mjs";
 import * as C from "../../tools/lino-frames/check-lib.mjs";
 import { Counts } from "../../tools/icegrams.mjs";
+import { slow } from "../slow.js";
 import { collect, queueNote, attachNotes, build } from "../../tools/review.mjs";
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";
@@ -662,7 +663,7 @@ test("withAttestation: the noun with the verb (all its forms) or preposition bef
   assert.equal(C.withAttestation(rows.slice(0, 1), (t) => sent.get(t), lex, new Counts())[0].attest, null);
 });
 
-test("check.mjs --icegrams-counts: the recorded counts of the fixture batch, per pair, and the queue in order", () => {
+test("check.mjs --icegrams-counts: the recorded counts of the fixture batch, per pair, and the queue in order", slow(), () => {
   const out = path.join(tmp(), BATCH);
   const r = cli("check.mjs", "--candidates", path.join(FX, "candidates.tsv"), "--parsed", path.join(FX, "parse.json"),
     "--fake", path.join(FX, "second"), "--out", out, "--icegrams-counts", path.join(FX, "icegrams.tsv"));
