@@ -110,13 +110,16 @@ What the build does, in order:
 0. `python3 -m unittest discover -s pipeline/tests` — the Python unit tests (see
    *The Python unit tests* below), before anything is parsed.
 1. `pipeline/build_freq.py` — the committed frequency list (`sources/freq_raw.txt`, OpenSubtitles)
-   → `data/freq_lemmas.json`, ranked towards school reading: words the hand-written
+   and the Icegrams counts of the same lemmas' forms in written Icelandic
+   (`sources/igc_forms.tsv`, made by `tools/igc-forms.py`, issue #137), each scored by
+   the same rule for forms several lemmas share, blended by the geometric mean of the
+   two ranks → `data/freq_lemmas.json`, ranked towards school reading: words the hand-written
    sentences, exercises and definitions use ×3, words on LÍNO-2, the academic word
    list (`sources/lino2.csv`, read by `pipeline/lino.py`), ×3 (not both), film register
    (pipeline/vocab_filter.py `SUBTITLE_REGISTER`, and ÍNO's *niðrandi*/*gróft*) ×0.1.
    It lists the LÍNO-2 lemmas BÍN does not have. Until `sources/lino2.csv` is added the
    build warns and goes on as if the list were empty (the data is then what it was before).
-   Before any of it is read, every file in `sources/` — the frequency list, ÍNO
+   Before any of it is read, every file in `sources/` — the frequency list, the Icegrams counts, ÍNO
    (`sources/islensk_nutimamalsordabok_2026-02.xml`, whose register labels this step reads)
    and LÍNO-2 — is checked against the checksum beside it (`<name>.sha256`).
 2. `pipeline/build_lexicon.py` — every attested lemma's paradigm out of BÍN → `data/lexicon.json`

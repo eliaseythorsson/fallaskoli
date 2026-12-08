@@ -6,6 +6,22 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Tíðniröðun orða: ritað mál bætist við skjátextana (#137)
+- Röð orðaforðans (hvaða orð nemandinn sér fyrst) byggði eingöngu á tíðni í skjátextum kvikmynda
+  (OpenSubtitles). Nú er hún blönduð tíðni í rituðu máli: talningu Icegrams (Miðeind, MIT), sem er
+  byggð á Risamálheild og fréttum. Röðin er margfeldismeðaltal (geometric mean) sætanna tveggja; orð
+  sem er 100. í kvikmyndum og 400. í rituðu máli verður 200. Leiðréttingarnar halda sér og vega jafn
+  mikið og áður: ×3 fyrir orð skólaefnisins og LÍNO-2, ×0,1 fyrir kvikmyndamál.
+- Orð úr skóla og samfélagi færast framar í sínum orðflokki (*rannsókn* úr 158. sæti í 77., *nemandi* úr
+  129. í 59., *samfélag* úr 259. í 112.) og kvikmyndaorð aftar (*herra* úr 120. í 480., *byssa* úr 138.
+  í 448.). Orð úr fréttum og dómsmálum færast líka framar (*reglugerð*, *hluthafi*) og nokkur
+  hversdagsleg barnaorð aftar (*risaeðla*, *mörgæs*).
+  Sömu orð og áður eru í orðaforðanum, aðeins í annarri röð; tíðnieinkunnin (`q`, sjaldgæfnin) er
+  óbreytt.
+- Talningin er í `sources/igc_forms.tsv` með sha256, gerð einu sinni með `tools/igc-forms.py`; smíðin
+  þarf ekki 215 MB líkanið. Orðmynd sem fleiri en eitt orð á (*við*, *hafa*, *varð*) er deilt á orðin
+  eftir sömu reglu og í skjátextunum (`pipeline/build_freq.py`).
+
 ### IceBERT-PoS sem annað álit á breytingum í greiningu (#140)
 - Nýtt valfrjálst tól, `tools/icebert-pos.mjs` (með `tools/icebert-tag.py`), utan smíðarinnar og CI:
   markar hverja setningu bankans og textanna með IceBERT-PoS (Miðeind) og ber orðflokk, fall, tölu og

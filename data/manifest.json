@@ -22,8 +22,8 @@
   "pipeline/government.py": "c06b6ac8967f7b3078cce508488387b82f00b7ceb093b42e8a737986772c2c55",
   "pipeline/parse_guard.py": "526c7b16ab5742f64c8aee1541ce783b5174d2b3af20899ba202fa810840158e",
   "pipeline/parse_overrides.py": "e147a8dc71bd67678be7edd1440d7ce0d7642cf251e9821582d82899e5fa055a",
-  "pipeline/build_freq.py": "2bc544930f52a4be9dd0108b2a92d9671edf8cc2cda9a7fc8f48d2b6ced973af",
-  "pipeline/build_lexicon.py": "80b781609919b061cd114e6434ef44c04ec9004e18dd1978356bc0c53e21da8e",
+  "pipeline/build_freq.py": "60c3ff9a8d199a139f311033ae409899ed8e234a32593614654bb61cf8059390",
+  "pipeline/build_lexicon.py": "31d1f5fac19b4bccac510fbf0fc141673b0eef6c073d5b7569e21a991c6c26c8",
   "pipeline/build_sentences.py": "a519d5745324e99db36a195e1afb569d017611fe8f77d9a9ce4e4c5228e2c5d6",
   "pipeline/build_bundle.py": "785557bb6858b905e9cb5f1ce219a39e9873c0647a225a855e8778b4fc9b9362",
   "pipeline/irregularity.py": "064030a8205b87604f10a61b069e141735eb866e5ea771b850a14627c5905381",
@@ -37,6 +37,7 @@
   "pipeline/clause_shape.py": "c621aff33c85e96bf2a85df4adb288a74d2d07b640f7afeefeb6055b210104f0",
   "sources/lino2.csv": "4e9450d6bd1f6230f9377d61e33b0b49e479dbb24fc94a697d13ed9dbf8378fc",
   "pipeline/lino.py": "d2e791a151c9e1d86dfca4ecbc1b864ba9959300740b3b0453d649540ecdc70e",
+  "sources/igc_forms.tsv": "5b19780cf535a9c612a1a66da3a25d5a4c4ec99e9f2c2aaf9b856d45cf13be06",
   "sources/islensk_nutimamalsordabok_2026-02.xml": "30b4f7ca486c4b580358261ce7c42593a49ac5ed38c295582a6e5ebb628ae0a9",
   "data/ino.json": "4b579cff12e351d964e4930637b6affeb1275ad357aa91366ef5b539732fa47d",
   "pipeline/phrases.py": "c3fe07cc0596fd4151fc3942d92561b38890aedae3cc954c5afad73107c97520",
@@ -125,11 +126,11 @@
   "content/villuveidar/villur.tsv": "7dea8e3a8f016d70e43aaa1792f20f832294036496d475be62a4e611d461f2df"
  },
  "artifacts": {
-  "data/freq_lemmas.json": "f7638bc187d3a4355b42f29970c08a6eec0c93e1cdf63de88dbdfd54cd82d8d9",
-  "data/lexicon.json": "9b94b627dc2c323f4126ffeb8a6396ead9769719261d0cb1c1fd7bb0cdf3f3a8",
+  "data/freq_lemmas.json": "834d069906004eb05c21af9d330aa8269ab55dd93fdc2cb54ffb909303adeaec",
+  "data/lexicon.json": "fef358aca71895afa684297ee5586953139614769f2426328321f8e2c1ad463b",
   "data/sentences.json": "ce9a4e227d4ca4e71e77cec56c7267cdff9702597ac03897201452d3529d0289",
-  "data/data_bundle.js": "1fd95eacabf07ba803cfb66956d9ec929e6124539720cb23aba20653ee38591f",
-  "data/exercises.js": "7ba5a2f17bbf29ebe6979e1d070fbfc6e5ccfcd02806c01017d782210f553912"
+  "data/data_bundle.js": "4c8983658fff0081a2f2e1ccc43deb9302e36bde90632630645e4990952b7b57",
+  "data/exercises.js": "a5c601751b44eed5053e0d4f05aff4c42784d1493e66a9a978f1889fc6a004e3"
  },
  "counts": {
   "words": 7405,
@@ -137,7 +138,7 @@
   "uncertain_tokens": 1724,
   "rejected_tokens": 228,
   "clause_unsure": 0,
-  "definitions": 6509,
+  "definitions": 6508,
   "rare_words": 468,
   "lino_words": 2177,
   "guard": {

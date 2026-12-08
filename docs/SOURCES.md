@@ -9,6 +9,7 @@ it reads its source.
 |---|---|---|---|
 | `sources/islensk_nutimamalsordabok_2026-02.xml` | Íslensk nútímamálsorðabók (ÍNO), <https://islenskordabok.arnastofnun.is/> | CC BY-SA 4.0 | Stofnun Árna Magnússonar í íslenskum fræðum (Þórdís Úlfarsdóttir, Halldóra Jónsdóttir et al.) |
 | `sources/lino2.csv` | LÍNO-2, Listi yfir íslenskan námsorðaforða í lagi 2, v. 1.0, CLARIN-IS <http://hdl.handle.net/20.500.12537/307> | CC BY 4.0 | Sigríður Ólafsdóttir & Auður Pálsdóttir (2023) |
+| `sources/igc_forms.tsv` | Unigram counts from Icegrams (`icegrams` 2.3.0, model `icegrams-data` 2026.11.0), <https://github.com/mideind/Icegrams>, built from the Icelandic Gigaword Corpus (Risamálheild) and news; made by `tools/igc-forms.py` | MIT | Miðeind ehf.; Risamálheild: Stofnun Árna Magnússonar í íslenskum fræðum |
 | `sources/freq_raw.txt` | FrequencyWords, Icelandic list built from OpenSubtitles, <https://github.com/hermitdave/FrequencyWords> | MIT (code) / CC BY-SA 4.0 (content) | Hermit Dave; OpenSubtitles |
 
 Not stored in `sources/`, but in the built program:

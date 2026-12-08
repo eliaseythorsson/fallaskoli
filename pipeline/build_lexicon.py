@@ -361,7 +361,7 @@ slokkna flæða gilda nægja
     for n in range(1,6):
         print('  irr %d:'%n,' '.join(x['o'] for x in W if x.get('irr')==n)[:110])
 
-    data={'v':5,'src':'BÍN via BinPackage; tíðni úr OpenSubtitles-lista','orders':ORDERS,
+    data={'v':5,'src':'BÍN via BinPackage; tíðni úr OpenSubtitles-lista og Icegrams','orders':ORDERS,
           'cellh':irregularity.cell_table(ORDERS),'w':W}
     with open(DATA/'lexicon.json','w',encoding='utf-8') as f:
         json.dump(data,f,ensure_ascii=False,separators=(',',':'))
