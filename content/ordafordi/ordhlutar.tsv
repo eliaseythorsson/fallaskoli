@@ -1,0 +1,236 @@
+# Orðaforði: orðhlutar (forskeyti, rót, viðskeyti, beygingarending)
+#
+# Nemandinn sér orð þar sem einn hluti er merktur og velur hvaða orðhluti hann er:
+# „Hvaða orðhluti er *ó-* í orðinu *óheppinn*?“ Kostirnir eru alltaf þeir sömu fjórir:
+# forskeyti, rót, viðskeyti, beygingarending. Í hverri línu er EITT rétt svar.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Heitin eru úr Málvísi (bls. 40–41). Aldrei er spurt um „stofn“, því að
+#     kennslubækur afmarka hann ekki allar eins (*skól-* eða *skóla-*).
+#   * FORSKEYTI: aðeins ó-, mis-, van-, tor-, for-, and-, al-, ör-, sí-, fjöl- og sam-,
+#     og aðeins þar sem það sem eftir stendur er orð (*ó-heppinn*). Áhersluforliðir
+#     (*snar-*, *sár-*) eru ekki forskeyti og eru ekki hér.
+#   * VIÐSKEYTI: aðeins -ari, -andi, -ing, -un, -sla, -ingur, -lingur, -ni, -ð, -ska,
+#     -skapur, -leiki, -legur, -ugur, -óttur, -samur og -lega, og aðeins þar sem
+#     grunnorðið sést óbreytt (*kenn-ari* af *kenna*). Viðskeytið er skrifað eins og það
+#     stendur aftast í uppflettimynd orðsins (*-ari*, *-legur*), eins og í ÍNO.
+#     Sleppt er orðum með hljóðbreytingu (*lengd*, *dýpt*), orðum þar sem ekki er ljóst
+#     hvar skilin eru (*sýn-ing* eða *sý-ning*) og viðskeytinu -inn, sem lítur út eins
+#     og greinir.
+#   * BEYGINGARENDING: ending þeirrar myndar sem sýnd er, aðeins í sterkum nafnorðum
+#     og lýsingarorðum þar sem allar bækur skipta eins (*hest-ur*, *stór-an*), og
+#     *kon-ur*, *stelp-ur* í fleirtölu. Greinir er ekki ending og er ekki hér.
+#     Sagnorð eru ekki hér. Ekki er spurt um endingu í orði með viðskeyti (*-i* í
+#     *kennari*, *-ur* í *daglegur*).
+#   * RÓT: aðeins í orðum sem eru ekkert nema rót og beygingarending (*hest-ur*,
+#     *stór-an*) og þar sem rótin er eins í allri eintölunni.
+#   * Orðmynd sem gæti líka verið alþekkt mynd af öðru orði er ekki notuð (*borðum*,
+#     *ríkir*, *þykkt*).
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5: 1 = orð sem öll tíu ára börn nota, 3 = venjulegt skólamál, 5 = bókmál
+#   orð       orðið eins og nemandinn sér það (oftast uppflettimynd; beygingarmynd þar
+#             sem spurt er um beygingarendingu eða rót)
+#   hluti     orðhlutinn sem spurt er um, með bandstriki þeim megin sem afgangurinn af
+#             orðinu er: ó- (fremst), -ari (aftast), hest- (fremst)
+#   tegund    forskeyti, rót, viðskeyti eða beygingarending
+#   skýring   skýringin sem nemandinn les: aðferðin til að finna svarið
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Items for or_ordhluti (node or-ordhlutar, brief T5). One line per part asked
+# about; a word may have several lines (hestur: -ur and hest-). `orð` is a BÍN
+# word form; orð = hluti + rest (prefix, root) or rest + hluti (suffix, ending),
+# which a build check can assert. Checked by script: every prefixed word and its
+# remainder are in BÍN and ÍNO splits the word prefix-remainder; every suffixed
+# word is a BÍN lemma (ÍNO splits those in -ari, -andi, -ing, -legur, -lega,
+# -ugur, -óttur, -samur, -skapur, -leiki, -ingur, -lingur the same way;
+# it gives no split for -un, -sla, -ni, -ð, -ska); the case forms quoted in
+# the explanations of endings and roots are read from BÍN, not typed.
+# The level is hand-set (the item is a word, not a sentence).
+#
+þyngd	orð	hluti	tegund	skýring
+# ---- forskeyti: ó-
+1	óheppinn	ó-	forskeyti	Prófaðu að taka *ó-* framan af: þá stendur orðið *heppinn* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *óheppinn* er ekki heppinn.
+1	óhreinn	ó-	forskeyti	Prófaðu að taka *ó-* framan af: þá stendur orðið *hreinn* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem er *óhreint* er ekki hreint.
+2	óhollur	ó-	forskeyti	Prófaðu að taka *ó-* framan af: þá stendur orðið *hollur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: matur sem er *óhollur* er ekki hollur.
+2	ókurteis	ó-	forskeyti	Prófaðu að taka *ó-* framan af: þá stendur orðið *kurteis* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *ókurteis* er ekki kurteis.
+1	óvinur	ó-	forskeyti	Prófaðu að taka *ó-* framan af: þá stendur orðið *vinur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *óvinur* er andstæðan við vin.
+2	óveður	ó-	forskeyti	Prófaðu að taka *ó-* framan af: þá stendur orðið *veður* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *óveður* er mjög vont veður.
+# ---- forskeyti: mis-
+2	misskilja	mis-	forskeyti	Prófaðu að taka *mis-* framan af: þá stendur orðið *skilja* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: að *misskilja* er að skilja eitthvað rangt.
+3	misnota	mis-	forskeyti	Prófaðu að taka *mis-* framan af: þá stendur orðið *nota* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: að *misnota* er að nota eitthvað á rangan hátt.
+3	misheppnast	mis-	forskeyti	Prófaðu að taka *mis-* framan af: þá stendur orðið *heppnast* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem *misheppnast* tekst ekki.
+3	mislesa	mis-	forskeyti	Prófaðu að taka *mis-* framan af: þá stendur orðið *lesa* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: að *mislesa* er að lesa eitthvað rangt.
+# ---- forskeyti: van-
+3	vanlíðan	van-	forskeyti	Prófaðu að taka *van-* framan af: þá stendur orðið *líðan* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *vanlíðan* er slæm líðan.
+4	vanmeta	van-	forskeyti	Prófaðu að taka *van-* framan af: þá stendur orðið *meta* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: að *vanmeta* er að meta eitthvað of lítils.
+3	vanþakklátur	van-	forskeyti	Prófaðu að taka *van-* framan af: þá stendur orðið *þakklátur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *vanþakklátur* er ekki þakklátur.
+4	vanhæfur	van-	forskeyti	Prófaðu að taka *van-* framan af: þá stendur orðið *hæfur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *vanhæfur* er ekki hæfur.
+# ---- forskeyti: tor-
+4	torskilinn	tor-	forskeyti	Prófaðu að taka *tor-* framan af: þá stendur orðið *skilinn* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem er *torskilið* er erfitt að skilja.
+4	torfær	tor-	forskeyti	Prófaðu að taka *tor-* framan af: þá stendur orðið *fær* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *torfær* vegur er vegur sem erfitt er að fara.
+# ---- forskeyti: for-
+2	forstofa	for-	forskeyti	Prófaðu að taka *for-* framan af: þá stendur orðið *stofa* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *forstofa* er herbergið fremst í húsinu.
+2	forréttur	for-	forskeyti	Prófaðu að taka *for-* framan af: þá stendur orðið *réttur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *forréttur* er borðaður á undan aðalréttinum.
+3	forsaga	for-	forskeyti	Prófaðu að taka *for-* framan af: þá stendur orðið *saga* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *forsaga* er það sem gerðist á undan.
+2	formaður	for-	forskeyti	Prófaðu að taka *for-* framan af: þá stendur orðið *maður* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *formaður* er fremstur í félagi og stjórnar því.
+3	forfaðir	for-	forskeyti	Prófaðu að taka *for-* framan af: þá stendur orðið *faðir* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *forfaðir* er maður sem lifði löngu á undan okkur og við erum komin af.
+# ---- forskeyti: and-
+3	andheiti	and-	forskeyti	Prófaðu að taka *and-* framan af: þá stendur orðið *heiti* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *andheiti* er orð með gagnstæða merkingu.
+4	andmæla	and-	forskeyti	Prófaðu að taka *and-* framan af: þá stendur orðið *mæla* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: að *andmæla* er að tala á móti einhverju.
+4	andsvar	and-	forskeyti	Prófaðu að taka *and-* framan af: þá stendur orðið *svar* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *andsvar* er svar á móti því sem annar sagði.
+# ---- forskeyti: al-
+2	alheimur	al-	forskeyti	Prófaðu að taka *al-* framan af: þá stendur orðið *heimur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *alheimurinn* er allur heimurinn.
+2	aleinn	al-	forskeyti	Prófaðu að taka *al-* framan af: þá stendur orðið *einn* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *aleinn* er alveg einn.
+3	alhvítur	al-	forskeyti	Prófaðu að taka *al-* framan af: þá stendur orðið *hvítur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem er *alhvítt* er alveg hvítt.
+3	alsæll	al-	forskeyti	Prófaðu að taka *al-* framan af: þá stendur orðið *sæll* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *alsæll* er alveg sæll.
+# ---- forskeyti: ör-
+2	örstuttur	ör-	forskeyti	Prófaðu að taka *ör-* framan af: þá stendur orðið *stuttur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem er *örstutt* er mjög stutt.
+2	örlítill	ör-	forskeyti	Prófaðu að taka *ör-* framan af: þá stendur orðið *lítill* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem er *örlítið* er mjög lítið.
+3	örsmár	ör-	forskeyti	Prófaðu að taka *ör-* framan af: þá stendur orðið *smár* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: það sem er *örsmátt* er mjög smátt.
+# ---- forskeyti: sí-
+3	sígrænn	sí-	forskeyti	Prófaðu að taka *sí-* framan af: þá stendur orðið *grænn* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *sígrænt* tré er grænt allt árið.
+4	síungur	sí-	forskeyti	Prófaðu að taka *sí-* framan af: þá stendur orðið *ungur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *síungur* er alltaf ungur í anda.
+4	sígildur	sí-	forskeyti	Prófaðu að taka *sí-* framan af: þá stendur orðið *gildur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *sígild* saga heldur alltaf gildi sínu.
+# ---- forskeyti: fjöl-
+3	fjölmenning	fjöl-	forskeyti	Prófaðu að taka *fjöl-* framan af: þá stendur orðið *menning* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *fjölmenning* er þegar margs konar menning er á sama stað.
+3	fjölmiðill	fjöl-	forskeyti	Prófaðu að taka *fjöl-* framan af: þá stendur orðið *miðill* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *fjölmiðill* er miðill sem nær til margra.
+3	fjöltengi	fjöl-	forskeyti	Prófaðu að taka *fjöl-* framan af: þá stendur orðið *tengi* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *fjöltengi* er tengi fyrir margar klær.
+4	fjölhæfur	fjöl-	forskeyti	Prófaðu að taka *fjöl-* framan af: þá stendur orðið *hæfur* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: sá sem er *fjölhæfur* getur margt.
+# ---- forskeyti: sam-
+2	samvinna	sam-	forskeyti	Prófaðu að taka *sam-* framan af: þá stendur orðið *vinna* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *samvinna* er þegar fólk vinnur saman.
+2	samtal	sam-	forskeyti	Prófaðu að taka *sam-* framan af: þá stendur orðið *tal* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *samtal* er þegar fólk talar saman.
+3	samheiti	sam-	forskeyti	Prófaðu að taka *sam-* framan af: þá stendur orðið *heiti* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *samheiti* eru orð sem merkja það sama.
+3	samstarf	sam-	forskeyti	Prófaðu að taka *sam-* framan af: þá stendur orðið *starf* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *samstarf* er þegar fólk starfar saman.
+3	samnemandi	sam-	forskeyti	Prófaðu að taka *sam-* framan af: þá stendur orðið *nemandi* eftir. Orðhluti sem stendur fremst og breytir merkingunni er **forskeyti**: *samnemendur* eru saman í skóla eða bekk.
+# ---- viðskeyti: -ari
+1	kennari	-ari	viðskeyti	Orðið er myndað af sögninni *kenna*: *-ari* er bætt aftan við og þá verður til nafnorð um þann sem kennir. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+1	bakari	-ari	viðskeyti	Orðið er myndað af sögninni *baka*: *-ari* er bætt aftan við og þá verður til nafnorð um þann sem bakar. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	leikari	-ari	viðskeyti	Orðið er myndað af sögninni *leika*: *-ari* er bætt aftan við og þá verður til nafnorð um þann sem leikur. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	hlaupari	-ari	viðskeyti	Orðið er myndað af sögninni *hlaupa*: *-ari* er bætt aftan við og þá verður til nafnorð um þann sem hleypur. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -andi
+1	nemandi	-andi	viðskeyti	Orðið er myndað af sögninni *nema*: *-andi* er bætt aftan við og þá verður til nafnorð um þann sem nemur, það er lærir. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	lesandi	-andi	viðskeyti	Orðið er myndað af sögninni *lesa*: *-andi* er bætt aftan við og þá verður til nafnorð um þann sem les. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	kaupandi	-andi	viðskeyti	Orðið er myndað af sögninni *kaupa*: *-andi* er bætt aftan við og þá verður til nafnorð um þann sem kaupir. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	byrjandi	-andi	viðskeyti	Orðið er myndað af sögninni *byrja*: *-andi* er bætt aftan við og þá verður til nafnorð um þann sem er að byrja. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -ing
+1	æfing	-ing	viðskeyti	Orðið er myndað af sögninni *æfa*: *-ing* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	bygging	-ing	viðskeyti	Orðið er myndað af sögninni *byggja*: *-ing* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	breyting	-ing	viðskeyti	Orðið er myndað af sögninni *breyta*: *-ing* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	hreyfing	-ing	viðskeyti	Orðið er myndað af sögninni *hreyfa*: *-ing* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -un
+2	skoðun	-un	viðskeyti	Orðið er myndað af sögninni *skoða*: *-un* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	hugsun	-un	viðskeyti	Orðið er myndað af sögninni *hugsa*: *-un* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	byrjun	-un	viðskeyti	Orðið er myndað af sögninni *byrja*: *-un* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	skemmtun	-un	viðskeyti	Orðið er myndað af sögninni *skemmta*: *-un* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -sla
+2	kennsla	-sla	viðskeyti	Orðið er myndað af sögninni *kenna*: *-sla* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	reynsla	-sla	viðskeyti	Orðið er myndað af sögninni *reyna*: *-sla* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	geymsla	-sla	viðskeyti	Orðið er myndað af sögninni *geyma*: *-sla* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	keyrsla	-sla	viðskeyti	Orðið er myndað af sögninni *keyra*: *-sla* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -ingur
+3	reikningur	-ingur	viðskeyti	Orðið er myndað af sögninni *reikna*: *-ingur* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -lingur
+2	unglingur	-lingur	viðskeyti	Orðið er myndað af lýsingarorðinu *ungur*: *-lingur* er bætt aftan við og þá verður til nafnorð um þann sem er ungur. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -ni
+2	keppni	-ni	viðskeyti	Orðið er myndað af sögninni *keppa*: *-ni* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	færni	-ni	viðskeyti	Orðið er myndað af lýsingarorðinu *fær*: *-ni* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	hæfni	-ni	viðskeyti	Orðið er myndað af lýsingarorðinu *hæfur*: *-ni* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -ð
+3	frægð	-ð	viðskeyti	Orðið er myndað af lýsingarorðinu *frægur*: *-ð* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -ska
+4	illska	-ska	viðskeyti	Orðið er myndað af lýsingarorðinu *illur*: *-ska* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -skapur
+4	vinskapur	-skapur	viðskeyti	Orðið er myndað af nafnorðinu *vinur*: *-skapur* er bætt aftan við og þá verður til nýtt nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -leiki
+5	skyldleiki	-leiki	viðskeyti	Orðið er myndað af lýsingarorðinu *skyldur*: *-leiki* er bætt aftan við og þá verður til nafnorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -legur
+2	daglegur	-legur	viðskeyti	Orðið er myndað af nafnorðinu *dagur*: *-legur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	sorglegur	-legur	viðskeyti	Orðið er myndað af nafnorðinu *sorg*: *-legur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	árlegur	-legur	viðskeyti	Orðið er myndað af nafnorðinu *ár*: *-legur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	líklegur	-legur	viðskeyti	Orðið er myndað af lýsingarorðinu *líkur*: *-legur* er bætt aftan við og þá verður til nýtt lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -ugur
+3	blóðugur	-ugur	viðskeyti	Orðið er myndað af nafnorðinu *blóð*: *-ugur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	rykugur	-ugur	viðskeyti	Orðið er myndað af nafnorðinu *ryk*: *-ugur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	skítugur	-ugur	viðskeyti	Orðið er myndað af nafnorðinu *skítur*: *-ugur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -óttur
+3	röndóttur	-óttur	viðskeyti	Orðið er myndað af nafnorðinu *rönd*: *-óttur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	blettóttur	-óttur	viðskeyti	Orðið er myndað af nafnorðinu *blettur*: *-óttur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	doppóttur	-óttur	viðskeyti	Orðið er myndað af nafnorðinu *doppa*: *-óttur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -samur
+3	hjálpsamur	-samur	viðskeyti	Orðið er myndað af nafnorðinu *hjálp*: *-samur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	friðsamur	-samur	viðskeyti	Orðið er myndað af nafnorðinu *friður*: *-samur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+4	sparsamur	-samur	viðskeyti	Orðið er myndað af sögninni *spara*: *-samur* er bætt aftan við og þá verður til lýsingarorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- viðskeyti: -lega
+2	daglega	-lega	viðskeyti	Orðið er myndað af nafnorðinu *dagur*: *-lega* er bætt aftan við og þá verður til atviksorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+2	rólega	-lega	viðskeyti	Orðið er myndað af nafnorðinu *ró*: *-lega* er bætt aftan við og þá verður til atviksorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+3	örugglega	-lega	viðskeyti	Orðið er myndað af lýsingarorðinu *öruggur*: *-lega* er bætt aftan við og þá verður til atviksorð. Orðhluti sem er bætt aftan við og býr til nýtt orð er **viðskeyti**.
+# ---- beygingarending: nafnorð
+1	hestur	-ur	beygingarending	Beygðu orðið: *hestur, hest, hesti, hests*. Aftasti hlutinn, *-ur*, breytist eftir falli. Hann er **beygingarending** og sýnir hér nefnifall eintölu.
+2	hesti	-i	beygingarending	Beygðu orðið: *hestur, hest, hesti, hests*. Aftasti hlutinn, *-i*, breytist eftir falli. Hann er **beygingarending** og sýnir hér þágufall eintölu.
+2	hests	-s	beygingarending	Beygðu orðið: *hestur, hest, hesti, hests*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+1	hestar	-ar	beygingarending	Berðu saman: *hestur* – *hestar*. Aftasti hlutinn, *-ar*, er **beygingarending** og sýnir hér nefnifall fleirtölu.
+2	hestum	-um	beygingarending	Berðu saman: *hestur* – *hestum*. Aftasti hlutinn, *-um*, er **beygingarending** og sýnir hér þágufall fleirtölu.
+1	bátur	-ur	beygingarending	Beygðu orðið: *bátur, bát, báti, báts*. Aftasti hlutinn, *-ur*, breytist eftir falli. Hann er **beygingarending** og sýnir hér nefnifall eintölu.
+2	báts	-s	beygingarending	Beygðu orðið: *bátur, bát, báti, báts*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+1	bátar	-ar	beygingarending	Berðu saman: *bátur* – *bátar*. Aftasti hlutinn, *-ar*, er **beygingarending** og sýnir hér nefnifall fleirtölu.
+3	bátum	-um	beygingarending	Berðu saman: *bátur* – *bátum*. Aftasti hlutinn, *-um*, er **beygingarending** og sýnir hér þágufall fleirtölu.
+2	hundi	-i	beygingarending	Beygðu orðið: *hundur, hund, hundi, hunds*. Aftasti hlutinn, *-i*, breytist eftir falli. Hann er **beygingarending** og sýnir hér þágufall eintölu.
+2	hunds	-s	beygingarending	Beygðu orðið: *hundur, hund, hundi, hunds*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+1	hundar	-ar	beygingarending	Berðu saman: *hundur* – *hundar*. Aftasti hlutinn, *-ar*, er **beygingarending** og sýnir hér nefnifall fleirtölu.
+1	fuglar	-ar	beygingarending	Berðu saman: *fugl* – *fuglar*. Aftasti hlutinn, *-ar*, er **beygingarending** og sýnir hér nefnifall fleirtölu.
+2	fugls	-s	beygingarending	Beygðu orðið: *fugl, fugl, fugli, fugls*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+2	drengir	-ir	beygingarending	Berðu saman: *drengur* – *drengir*. Aftasti hlutinn, *-ir*, er **beygingarending** og sýnir hér nefnifall fleirtölu.
+2	þaki	-i	beygingarending	Beygðu orðið: *þak, þak, þaki, þaks*. Aftasti hlutinn, *-i*, breytist eftir falli. Hann er **beygingarending** og sýnir hér þágufall eintölu.
+2	þaks	-s	beygingarending	Beygðu orðið: *þak, þak, þaki, þaks*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+2	barns	-s	beygingarending	Beygðu orðið: *barn, barn, barni, barns*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+2	lands	-s	beygingarending	Beygðu orðið: *land, land, landi, lands*. Aftasti hlutinn, *-s*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+2	rósir	-ir	beygingarending	Berðu saman: *rós* – *rósir*. Aftasti hlutinn, *-ir*, er **beygingarending** og sýnir hér fleirtölu.
+3	rósar	-ar	beygingarending	Beygðu orðið: *rós, rós, rós, rósar*. Aftasti hlutinn, *-ar*, breytist eftir falli. Hann er **beygingarending** og sýnir hér eignarfall eintölu.
+2	ferðir	-ir	beygingarending	Berðu saman: *ferð* – *ferðir*. Aftasti hlutinn, *-ir*, er **beygingarending** og sýnir hér fleirtölu.
+3	ferðum	-um	beygingarending	Berðu saman: *ferð* – *ferðum*. Aftasti hlutinn, *-um*, er **beygingarending** og sýnir hér þágufall fleirtölu.
+2	konur	-ur	beygingarending	Berðu saman: *kona* – *konur*. Aftasti hlutinn, *-ur*, er **beygingarending** og sýnir hér fleirtölu.
+2	stelpur	-ur	beygingarending	Berðu saman: *stelpa* – *stelpur*. Aftasti hlutinn, *-ur*, er **beygingarending** og sýnir hér fleirtölu.
+# ---- beygingarending: lýsingarorð
+3	stóran	-an	beygingarending	Beygðu orðið: *stór, stóran, stórum, stórs*. Aftasti hlutinn, *-an*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+2	stórir	-ir	beygingarending	Berðu saman: *stór* strákur – *stórir* strákar. Aftasti hlutinn, *-ir*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	stórar	-ar	beygingarending	Berðu saman: *stór* stelpa – *stórar* stelpur. Aftasti hlutinn, *-ar*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+2	gulur	-ur	beygingarending	Beygðu orðið: *gulur, gulan, gulum, guls*. Aftasti hlutinn, *-ur*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	gult	-t	beygingarending	Berðu saman: *gulur* bíll – *gult* hús. Aftasti hlutinn, *-t*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	ríkan	-an	beygingarending	Beygðu orðið: *ríkur, ríkan, ríkum, ríks*. Aftasti hlutinn, *-an*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	ríkum	-um	beygingarending	Beygðu orðið: *ríkur, ríkan, ríkum, ríks*. Aftasti hlutinn, *-um*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+2	sterkur	-ur	beygingarending	Beygðu orðið: *sterkur, sterkan, sterkum, sterks*. Aftasti hlutinn, *-ur*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+2	sterkir	-ir	beygingarending	Berðu saman: *sterkur* strákur – *sterkir* strákar. Aftasti hlutinn, *-ir*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	sterkum	-um	beygingarending	Beygðu orðið: *sterkur, sterkan, sterkum, sterks*. Aftasti hlutinn, *-um*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	ungan	-an	beygingarending	Beygðu orðið: *ungur, ungan, ungum, ungs*. Aftasti hlutinn, *-an*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+3	ungt	-t	beygingarending	Berðu saman: *ungur* maður – *ungt* barn. Aftasti hlutinn, *-t*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+2	góðir	-ir	beygingarending	Berðu saman: *góður* vinur – *góðir* vinir. Aftasti hlutinn, *-ir*, breytist eftir kyni, tölu og falli. Hann er **beygingarending**.
+# ---- rót: orð þar sem ekkert er nema rót og beygingarending
+1	hestur	hest-	rót	Beygðu orðið í eintölu: *hestur, hest, hesti, hests*. Hlutinn *hest-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	hestar	hest-	rót	Beygðu orðið í eintölu: *hestur, hest, hesti, hests*. Hlutinn *hest-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	bátur	bát-	rót	Beygðu orðið í eintölu: *bátur, bát, báti, báts*. Hlutinn *bát-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	bátum	bát-	rót	Beygðu orðið í eintölu: *bátur, bát, báti, báts*. Hlutinn *bát-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	hundur	hund-	rót	Beygðu orðið í eintölu: *hundur, hund, hundi, hunds*. Hlutinn *hund-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	hundar	hund-	rót	Beygðu orðið í eintölu: *hundur, hund, hundi, hunds*. Hlutinn *hund-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	fiskur	fisk-	rót	Beygðu orðið í eintölu: *fiskur, fisk, fiski, fisks*. Hlutinn *fisk-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	fugls	fugl-	rót	Beygðu orðið í eintölu: *fugl, fugl, fugli, fugls*. Hlutinn *fugl-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	drengir	dreng-	rót	Beygðu orðið í eintölu: *drengur, dreng, dreng, drengs*. Hlutinn *dreng-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	þaki	þak-	rót	Beygðu orðið í eintölu: *þak, þak, þaki, þaks*. Hlutinn *þak-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	barns	barn-	rót	Beygðu orðið í eintölu: *barn, barn, barni, barns*. Hlutinn *barn-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	lands	land-	rót	Beygðu orðið í eintölu: *land, land, landi, lands*. Hlutinn *land-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	húss	hús-	rót	Beygðu orðið í eintölu: *hús, hús, húsi, húss*. Hlutinn *hús-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	rósir	rós-	rót	Beygðu orðið í eintölu: *rós, rós, rós, rósar*. Hlutinn *rós-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	ferðum	ferð-	rót	Beygðu orðið í eintölu: *ferð, ferð, ferð, ferðar*. Hlutinn *ferð-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	stóran	stór-	rót	Beygðu orðið í karlkyni: *stór, stóran, stórum, stórs*. Hlutinn *stór-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	stórir	stór-	rót	Beygðu orðið í karlkyni: *stór, stóran, stórum, stórs*. Hlutinn *stór-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	gulur	gul-	rót	Beygðu orðið í karlkyni: *gulur, gulan, gulum, guls*. Hlutinn *gul-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	ríkum	rík-	rót	Beygðu orðið í karlkyni: *ríkur, ríkan, ríkum, ríks*. Hlutinn *rík-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+2	sterkur	sterk-	rót	Beygðu orðið í karlkyni: *sterkur, sterkan, sterkum, sterks*. Hlutinn *sterk-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	ungan	ung-	rót	Beygðu orðið í karlkyni: *ungur, ungan, ungum, ungs*. Hlutinn *ung-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.
+3	góðir	góð-	rót	Beygðu orðið í karlkyni: *góður, góðan, góðum, góðs*. Hlutinn *góð-* er eins í öllum myndunum og ber merkinguna. Hann er **rót** orðsins.

@@ -1,0 +1,33 @@
+# Stafsetning: reglurnar á bak við atriðin um „y, ý og ey“
+#
+# Hvert atriði í skránni við hliðina (y.tsv og systurskrár hennar) nefnir regluna sem það æfir.
+# Hér stendur hver regla einu sinni: heiti hennar og ein setning sem nemandinn á að muna.
+# Nemandinn les heitið og minnisregluna undir svarinu.
+#
+# Reglurnar eru úr ritreglum Íslenskrar málnefndar. Það sem ritreglurnar leyfa á tvo vegu er ekki æft.
+#
+# Dálkar:
+#   regla        lykill reglunnar, eins og hann stendur í dálkinum „regla“ í atriðaskránni
+#   nafn         heiti reglunnar eins og nemandinn les það
+#   minnisregla  ein setning til að muna, með dæmi. Orð og stafir sem talað er UM standa milli *stjarna*
+#   heimild      greinin í ritreglunum sem reglan hvílir á
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Read by pipeline/exercises.py (SPELL_RULES). The build stops on an item whose rule is not a line
+# here and on a line here that no item practises (pipeline/exercises_more.py).
+regla	nafn	minnisregla	heimild
+u-y	*u* verður *y*	Ef skylt orð hefur *u* er skrifað *y*: *fullur* – *fylla*, *ungur* – *yngri*, *sund* – *synda*.	Ritreglur Íslenskrar málnefndar, grein 6.2.1
+o-y	*o* verður *y*	Ef skylt orð hefur *o* er skrifað *y*: *sonur* – *synir*, *koss* – *kyssa*, *horn* – *þríhyrningur*.	Ritreglur Íslenskrar málnefndar, grein 6.2.1
+ú-ý	*ú* verður *ý*	Ef skylt orð hefur *ú* er skrifað *ý*: *mús* – *mýs*, *búa* – *býr*, *súr* – *sýrður*.	Ritreglur Íslenskrar málnefndar, grein 6.2.2
+jú-ý	*jú* verður *ý*	Ef skylt orð hefur *jú* er skrifað *ý*: *fljúga* – *flýgur*, *djúpur* – *dýpri*, *mjúkur* – *mýkri*.	Ritreglur Íslenskrar málnefndar, grein 6.2.2
+jó-ý	*jó* verður *ý*	Ef skylt orð hefur *jó* er skrifað *ý*: *ljós* – *lýsa*, *brjóta* – *brýtur*, *fljótur* – *flýta*.	Ritreglur Íslenskrar málnefndar, grein 6.2.2
+au-ey	*au* verður *ey*	Ef skylt orð hefur *au* er skrifað *ey*: *draumur* – *dreyma*, *hlaupa* – *hleypur*, *kaupa* – *keypti*.	Ritreglur Íslenskrar málnefndar, grein 6.2.3
+vth	*y* í viðtengingarhætti þátíðar	Ef sterk sögn hefur *u* í þátíð fleirtölu er *y* í viðtengingarhætti þátíðar: *við urðum* – *þótt ég yrði*, *við fundum* – *þótt ég fyndi*.	Ritreglur Íslenskrar málnefndar, grein 6.3
+i	*i*, *í* og *ei*	Ef ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au* er skrifað *i*, *í* eða *ei*: *fimm*, *tími*, *leita*.	Ritreglur Íslenskrar málnefndar, grein 6.2
+samhljóma	Orð sem hljóma eins	Sum orð hljóma eins en merkja ekki það sama, og þá ræður setningin: *að mörgu leyti* en *á næsta leiti*, *týna lyklum* en *tína ber*.	Ritreglur Íslenskrar málnefndar, grein 6.5
+utanbókar	Orð sem þarf að muna	Nokkur algeng orð með *y* eiga ekkert skylt orð sem hjálpar, og þau þarf að muna: *fyrir*, *yfir*, *mynd*, *systir*, *dyr*, *skyr*.	Ritreglur Íslenskrar málnefndar, grein 6.4

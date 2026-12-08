@@ -1,0 +1,234 @@
+# Stafsetning: y, ý og ey
+#
+# Nemandinn sér setningu með eyðu og tvo rithætti á sama orðinu, til dæmis
+# fyllti og fillti. Hann velur þann sem er rétt skrifaður. Tvær setningar eru á
+# hverju spjaldi og báðar þurfa að vera réttar. Í annarri er rétt að skrifa
+# y, ý eða ey og í hinni i, í eða ei.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Farið er eftir ritreglum Íslenskrar málnefndar, 6. kafla (y, ý, ey):
+#     y er skrifað þar sem skylt orð eða önnur mynd orðsins hefur u eða o,
+#     ý þar sem það hefur ú, jú eða jó, og ey þar sem það hefur au (gr. 6.2).
+#     Í viðtengingarhætti þátíðar sterkra sagna er y ef u er í þátíð
+#     fleirtölu (gr. 6.3).
+#   * Ranga orðið er sama orðið með i í stað y, í í stað ý eða ei í stað ey
+#     (eða öfugt) og engu öðru er breytt.
+#   * Ranga orðið er annaðhvort ekkert orð eða (samhljóma) orð sem getur
+#     ALLS EKKI staðið í setningunni. Þá segir skýringin hvað hvort orðið merkir.
+#   * Skylda orðið er algengt orð sem nemandinn þekkir og skyldleikinn sést.
+#     Þar sem skyldleikinn er langsóttur er orðið annaðhvort ekki með eða það
+#     er talið með orðum sem þarf að muna (utanbókar).
+#   * Orð sem má skrifa á tvo vegu (til dæmis skrítinn og skrýtinn) eru ekki í eyðunni.
+#   * Setningarnar eru stuttar og úr daglegu lífi.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd       1–5: lengd setningarinnar, +1 fyrir sjaldgæft orð, +1 fyrir
+#               samhljóma orð, viðtengingarhátt þátíðar eða aðra gildru
+#   setning     setningin; ___ er orðið sem spurt er um
+#   rétt        orðið rétt skrifað
+#   rangt       sama orð rangt skrifað
+#   regla       hvaða reglu atriðið æfir (sjá reglur.tsv): u-y, o-y, ú-ý, jú-ý,
+#               jó-ý, au-ey, vth, i, samhljóma eða utanbókar
+#   skylt orð   skylda orðið með u, o, ú, jú, jó eða au (þátíð fleirtölu við
+#               vth); autt við i, samhljóma og utanbókar
+#   skýring     skýringin sem nemandinn les: aðferðin í einni eða tveimur setningum
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Spelling of y, ý, ey (brief T9, node st-y, question type st_y). Authority:
+# Ritreglur Íslenskrar málnefndar (2016), chapter 6. Every `rétt` is a BÍN form;
+# every `rangt` differs from it only by i/y, í/ý or ei/ey. A `rangt` that is a
+# form of a lemma in data/lexicon.json makes the item `samhljóma`; otherwise the
+# item carries the rule that explains the spelling. That is why some sound-alike
+# pairs are split: *leyti* is `samhljóma` (leiti is a lexicon form) but *leiti*
+# is `i` (leyti is not in the lexicon); likewise bil, þíða, híðinu (`i`), þýða,
+# skýra, ýsa (`utanbókar`) and hýðinu (`ú-ý`). Their explanations still name both words.
+# The `samhljóma` lines whose right answer is the i-word have no y in `rétt`.
+# For `vth` the `skylt orð` is the past plural (1st person) with u.
+# Every completed sentence parses in Greynir; every word outside *stars* is in BÍN.
+#
+þyngd	setning	rétt	rangt	regla	skylt orð	skýring
+# ---- u verður y: fullur – fylla
+1	Pabbi ___ glasið af mjólk.	fyllti	fillti	u-y	fullur	Skylt orð er *fullur*, með *u*. Þá er skrifað *y*: *fyllti*.
+2	Sara er tveimur árum ___ en ég.	yngri	ingri	u-y	ungur	Skylt orð er *ungur*, með *u*. Þá er skrifað *y*: *yngri*.
+2	Við lærðum að ___ í sundlauginni.	synda	sinda	u-y	sund	Skylt orð er *sund*, með *u*. Þá er skrifað *y*: *synda*.
+2	Taskan mín er ___ en þín.	þyngri	þingri	u-y	þungur	Skylt orð er *þungur*, með *u*. Þá er skrifað *y*: *þyngri*.
+2	Ísinn á tjörninni er ___ við bakkann.	þynnri	þinnri	u-y	þunnur	Skylt orð er *þunnur*, með *u*. Þá er skrifað *y*: *þynnri*.
+2	Þessi leið er ___ en hin.	styttri	stittri	u-y	stuttur	Skylt orð er *stuttur*, með *u*. Þá er skrifað *y*: *styttri*.
+1	Hver er ___ í bekknum?	yngstur	ingstur	u-y	ungur	Skylt orð er *ungur*, með *u*. Þá er skrifað *y*: *yngstur*.
+1	Hver er ___ pokans?	þyngd	þingd	u-y	þungur	Skylt orð er *þungur*, með *u*. Þá er skrifað *y*: *þyngd*.
+2	Ég hef ___ af prófinu á morgun.	áhyggjur	áhiggjur	u-y	hugur	Skylt orð er *hugur*, með *u*: sá sem hefur áhyggjur er með eitthvað í huga. Þá er skrifað *y*: *áhyggjur*.
+2	Má ég ___ þig að einu?	spyrja	spirja	u-y	spurði	Þátíðin er *spurði*, með *u*, og skylt orð er *spurning*. Þá er skrifað *y*: *spyrja*.
+3	Við ætlum að ___ til Akureyrar í sumar.	flytja	flitja	u-y	flutti	Þátíðin er *flutti*, með *u*. Þá er skrifað *y*: *flytja*.
+2	Ég ætla að ___ brauð handa þér.	smyrja	smirja	u-y	smurði	Þátíðin er *smurði*, með *u*. Þá er skrifað *y*: *smyrja*.
+2	Allir í bekknum ___ liðið sitt.	styðja	stiðja	u-y	studdi	Þátíðin er *studdi*, með *u*. Þá er skrifað *y*: *styðja*.
+1	Bikarinn er ___ og glansandi.	gylltur	gilltur	u-y	gull	Skylt orð er *gull*, með *u*. Þá er skrifað *y*: *gylltur*.
+2	Ég ___ koma ef ég hefði tíma.	myndi	mindi	u-y	mundi	Sögnin er *munu* og þátíðin er *mundi*, með *u*. Þá er skrifað *y*: *myndi*.
+4	Ég vildi að ég ___ ekki að vakna svona snemma.	þyrfti	þirfti	u-y	þurfti	Þátíðin er *þurfti*, með *u*. Þá er skrifað *y*: *þyrfti*.
+2	Mjólk er góður ___ með kökunni.	drykkur	drikkur	u-y	drukkum	Sögnin er *drekka* og þátíðin í fleirtölu er *við drukkum*, með *u*. Þá er skrifað *y*: *drykkur*.
+2	Þjálfarinn vill ___ æfinguna um tíu mínútur.	stytta	stitta	u-y	stuttur	Skylt orð er *stuttur*, með *u*. Þá er skrifað *y*: *stytta*.
+1	Vatnið er ___ hérna megin.	grynnra	grinnra	u-y	grunnur	Skylt orð er *grunnur*, með *u*. Þá er skrifað *y*: *grynnra*.
+2	Dökk ský ___ sólina.	hylja	hilja	u-y	huldi	Þátíðin er *huldi*, með *u*. Þá er skrifað *y*: *hylja*.
+3	Það þarf að ___ veginn eftir snjókomuna.	ryðja	riðja	u-y	ruddi	Þátíðin er *ruddi*, með *u*. Þá er skrifað *y*: *ryðja*.
+1	Suðurpóllinn er ___ staður jarðar.	syðsti	siðsti	u-y	suður	Skylt orð er *suður*, með *u*. Þá er skrifað *y*: *syðsti*.
+# ---- o verður y: sonur – synir
+2	Hjónin eiga tvo ___ og eina dóttur.	syni	sini	o-y	sonur	Skylt orð er *sonur*, með *o*. Þá er skrifað *y*: *syni*.
+2	Amma vill alltaf ___ mig á kinnina.	kyssa	kissa	o-y	koss	Skylt orð er *koss*, með *o*. Þá er skrifað *y*: *kyssa*.
+2	Jón ___ kassanum upp á borð.	lyfti	lifti	o-y	loft	Skylt orð er *loft*, með *o*: sá sem lyftir færir eitthvað upp í loftið. Þá er skrifað *y*: *lyfti*.
+2	Ég er alltaf ___ eftir æfingu.	þyrstur	þirstur	o-y	þorsti	Skylt orð er *þorsti*, með *o*. Þá er skrifað *y*: *þyrstur*.
+1	Grímsey er ___ byggð landsins.	nyrsta	nirsta	o-y	norður	Skylt orð er *norður*, með *o*. Þá er skrifað *y*: *nyrsta*.
+1	Við teiknuðum ___ í stærðfræði.	þríhyrning	þríhirning	o-y	horn	Skylt orð er *horn*, með *o*: þríhyrningur hefur þrjú horn. Þá er skrifað *y*: *þríhyrning*.
+2	Besta ___ liðsins skoraði átta mörk.	skytta	skitta	o-y	skot	Skylt orð er *skot*, með *o*. Þá er skrifað *y*: *skytta*.
+3	Á bænum er brún ___ með folald.	hryssa	hrissa	o-y	hross	Skylt orð er *hross*, með *o*. Þá er skrifað *y*: *hryssa*.
+3	Ég myndi stökkva ef ég ___.	þyrði	þirði	o-y	þorði	Þátíðin er *þorði*, með *o*. Þá er skrifað *y*: *þyrði*.
+2	Ég finn ekki ___ að hjólinu.	lykilinn	likilinn	o-y	loka	Skylt orð er *loka*, með *o*. Þá er skrifað *y*: *lykilinn*.
+# ---- ú verður ý: mús – mýs
+2	Kötturinn veiddi tvær ___ í hlöðunni.	mýs	mís	ú-ý	mús	Skylt orð er *mús*, með *ú*. Þá er skrifað *ý*: *mýs*.
+1	Yfir ána liggja tvær ___.	brýr	brír	ú-ý	brú	Skylt orð er *brú*, með *ú*. Þá er skrifað *ý*: *brýr*.
+3	Á bænum er ein ___ og tveir kálfar.	kýr	kír	ú-ý	kú	Í þolfalli er orðið *kú*, með *ú*. Þá er skrifað *ý*: *kýr*.
+1	Amma mín ___ á Ísafirði.	býr	bír	ú-ý	búa	Skylt orð er *búa*, með *ú*. Þá er skrifað *ý*: *býr*.
+2	Hann ___ sér við og brosir.	snýr	snír	ú-ý	snúa	Skylt orð er *snúa*, með *ú*. Þá er skrifað *ý*: *snýr*.
+1	Jörðin ___ um sólina.	snýst	sníst	ú-ý	snúa	Skylt orð er *snúa*, með *ú*. Þá er skrifað *ý*: *snýst*.
+1	Fuglarnir ___ þegar kötturinn kemur.	flýja	flíja	ú-ý	flúði	Þátíðin er *flúði*, með *ú*. Þá er skrifað *ý*: *flýja*.
+1	Með súpunni er ___ rjómi.	sýrður	sírður	ú-ý	súr	Skylt orð er *súr*, með *ú*. Þá er skrifað *ý*: *sýrður*.
+2	Afi ___ á heitu kaffinu.	sýpur	sípur	ú-ý	súpa	Skylt orð er *súpa*, með *ú*. Þá er skrifað *ý*: *sýpur*.
+4	Hentu ___ af banananum í ruslið.	hýðinu	híðinu	ú-ý	húð	*Hýði* er það sem er utan á ávexti og er skylt *húð*. *Híði* er staðurinn þar sem björn sefur á veturna.
+# ---- jú verður ý: fljúga – flýgur
+1	Flugvélin ___ yfir bæinn.	flýgur	flígur	jú-ý	fljúga	Skylt orð er *fljúga*, með *jú*. Þá er skrifað *ý*: *flýgur*.
+2	Sá sem ___ segir ekki satt.	lýgur	lígur	jú-ý	ljúga	Skylt orð er *ljúga*, með *jú*. Þá er skrifað *ý*: *lýgur*.
+2	Snjórinn er ___ en í fyrra.	dýpri	dípri	jú-ý	djúpur	Skylt orð er *djúpur*, með *jú*. Þá er skrifað *ý*: *dýpri*.
+2	Koddinn minn er ___ en þinn.	mýkri	míkri	jú-ý	mjúkur	Skylt orð er *mjúkur*, með *jú*. Þá er skrifað *ý*: *mýkri*.
+1	Elísa ___ kettinum um bakið.	strýkur	stríkur	jú-ý	strjúka	Skylt orð er *strjúka*, með *jú*. Þá er skrifað *ý*: *strýkur*.
+2	Snjórinn ___ í skafla við húsið.	fýkur	fíkur	jú-ý	fjúka	Skylt orð er *fjúka*, með *jú*. Þá er skrifað *ý*: *fýkur*.
+4	Læknirinn sagði að þetta væri ___ í eyranu.	sýking	síking	jú-ý	sjúkur	Skylt orð er *sjúkur*, með *jú*. Þá er skrifað *ý*: *sýking*.
+# ---- jó verður ý: ljós – lýsa
+1	Tunglið ___ á snjóinn.	lýsir	lísir	jó-ý	ljós	Skylt orð er *ljós*, með *jó*. Þá er skrifað *ý*: *lýsir*.
+2	Í safninu er ný ___ um eldgos.	sýning	síning	jó-ý	sjón	Skylt orð er *sjón*, með *jó*: á sýningu er eitthvað að sjá. Þá er skrifað *ý*: *sýning*.
+1	Hver ___ alltaf blýantana mína?	brýtur	brítur	jó-ý	brjóta	Skylt orð er *brjóta*, með *jó*. Þá er skrifað *ý*: *brýtur*.
+2	Amma ___ þess að sitja í sólinni.	nýtur	nítur	jó-ý	njóta	Skylt orð er *njóta*, með *jó*. Þá er skrifað *ý*: *nýtur*.
+1	Korkur ___ á vatni.	flýtur	flítur	jó-ý	fljóta	Skylt orð er *fljóta*, með *jó*. Þá er skrifað *ý*: *flýtur*.
+2	Haltu fast um ___ á hjólinu.	stýrið	stírið	jó-ý	stjórn	Skylt orð er *stjórn*, með *jó*: með stýrinu stjórnar þú hjólinu. Þá er skrifað *ý*: *stýrið*.
+2	Við biðum í ___ í rigningunni.	strætóskýlinu	strætóskílinu	jó-ý	skjól	Skylt orð er *skjól*, með *jó*: í skýli er skjól. Þá er skrifað *ý*: *strætóskýlinu*.
+2	Við verðum að ___ okkur í skólann.	flýta	flíta	jó-ý	fljótur	Skylt orð er *fljótur*, með *jó*. Þá er skrifað *ý*: *flýta*.
+2	Bíllinn ___ fram hjá okkur.	þýtur	þítur	jó-ý	þjóta	Skylt orð er *þjóta*, með *jó*. Þá er skrifað *ý*: *þýtur*.
+# ---- au verður ey: draumur – dreyma
+2	Mig ___ skrýtinn draum í nótt.	dreymdi	dreimdi	au-ey	draumur	Skylt orð er *draumur*, með *au*. Þá er skrifað *ey*: *dreymdi*.
+1	Hundurinn ___ á eftir boltanum.	hleypur	hleipur	au-ey	hlaupa	Skylt orð er *hlaupa*, með *au*. Þá er skrifað *ey*: *hleypur*.
+2	Ég ___ nýja skó í gær.	keypti	keipti	au-ey	kaupa	Skylt orð er *kaupa*, með *au*. Þá er skrifað *ey*: *keypti*.
+3	Þú átt að ___ dæmin á blaðsíðu tíu.	leysa	leisa	au-ey	laus	Skyld orð eru *laus* og *lausn*, með *au*. Þá er skrifað *ey*: *leysa*.
+2	Hraðinn ___ þegar hjólað er niður brekku.	eykst	eikst	au-ey	auka	Skylt orð er *auka*, með *au*. Þá er skrifað *ey*: *eykst*.
+2	Fólk ___ á tónleikana í kvöld.	streymir	streimir	au-ey	straumur	Skylt orð er *straumur*, með *au*. Þá er skrifað *ey*: *streymir*.
+3	Ég ___ að hringja í þig í gær.	reyndi	reindi	au-ey	raun	Skyld orð eru *raun* og *tilraun*, með *au*. Þá er skrifað *ey*: *reyndi*.
+2	Ég er alltaf ___ á mánudögum.	þreyttur	þreittur	au-ey	þraut	Skylt orð er *þraut*, með *au*. Þá er skrifað *ey*: *þreyttur*.
+3	Í ___ á að hringja í einn einn tvo.	neyð	neið	au-ey	nauð	Skyld orð eru *nauð* og *nauðsyn*, með *au*. Þá er skrifað *ey*: *neyð*.
+2	Blómin ___ ef þau fá ekki vatn.	deyja	deija	au-ey	dauður	Skylt orð er *dauður*, með *au*. Þá er skrifað *ey*: *deyja*.
+2	Þú mátt ekki ___ nýju skóna þína.	bleyta	bleita	au-ey	blautur	Skylt orð er *blautur*, með *au*. Þá er skrifað *ey*: *bleyta*.
+3	Í íþróttum reynir á þol og ___.	hreysti	hreisti	au-ey	hraustur	Skylt orð er *hraustur*, með *au*. Þá er skrifað *ey*: *hreysti*.
+2	Mundu að ___ vel eftir hlaupið.	teygja	teigja	au-ey	taug	Skylt orð er *taug*, með *au*. Þá er skrifað *ey*: *teygja*.
+3	Hún ___ hestinn heim að bænum.	teymir	teimir	au-ey	taumur	Skylt orð er *taumur*, með *au*: hestur er teymdur í taumi. Þá er skrifað *ey*: *teymir*.
+2	Tannlæknirinn ___ tönnina fyrst.	deyfir	deifir	au-ey	daufur	Skylt orð er *daufur*, með *au*. Þá er skrifað *ey*: *deyfir*.
+# ---- viðtengingarháttur þátíðar: urðum – yrði
+4	Ég vissi ekki að prófið ___ svona erfitt.	yrði	irði	vth	urðum	Þátíðin í fleirtölu er *við urðum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *yrði*.
+4	Ef ég ___ veskið þitt myndi ég skila því.	fyndi	findi	vth	fundum	Þátíðin í fleirtölu er *við fundum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *fyndi*.
+5	Hvað myndir þú gera ef þú ___ eins og fugl?	flygir	fligir	vth	flugum	Þátíðin í fleirtölu er *við flugum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *flygir*.
+3	Mamma hélt að hundurinn ___ burt.	hlypi	hlipi	vth	hlupum	Þátíðin í fleirtölu er *við hlupum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *hlypi*.
+4	Læknirinn sagði að ég ___ of lítið vatn.	drykki	drikki	vth	drukkum	Þátíðin í fleirtölu er *við drukkum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *drykki*.
+4	Kennarinn bað um að kórinn ___ lagið aftur.	syngi	singi	vth	sungum	Þátíðin í fleirtölu er *við sungum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *syngi*.
+3	Ég vonaði að amma ___ ferðarinnar.	nyti	niti	vth	nutum	Þátíðin í fleirtölu er *við nutum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *nyti*.
+4	Ég var hrædd um að glasið ___ í gólfið.	dytti	ditti	vth	duttum	Þátíðin í fleirtölu er *við duttum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *dytti*.
+3	Við biðum eftir því að leiknum ___.	lyki	liki	vth	lukum	Þátíðin í fleirtölu er *við lukum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *lyki*.
+3	Stundum óskaði ég þess að snjórinn ___.	hyrfi	hirfi	vth	hurfum	Þátíðin í fleirtölu er *við hurfum*, með *u*. Þá er *y* í viðtengingarhætti þátíðar: *hyrfi*.
+# ---- orð með y, ý eða ey sem þarf að muna
+1	Takk ___ hjálpina.	fyrir	firir	utanbókar		Orðið *fyrir* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+1	Ég tók ___ af hundinum.	mynd	mind	utanbókar		Orðið *mynd* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Litla ___ mín er sex ára.	systir	sistir	utanbókar		Orðið *systir* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Einhver bankaði á ___ í gærkvöldi.	dyrnar	dirnar	utanbókar		Orðið *dyr* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Sittu ___ á meðan ég greiði þér.	kyrr	kirr	utanbókar		Orðið *kyrr* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Ég borða ___ með bláberjum á morgnana.	skyr	skir	utanbókar		Orðið *skyr* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+1	Hvenær ___ sumarfríið?	byrjar	birjar	utanbókar		Orðið *byrja* er alltaf skrifað með *y*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+1	Ég ___ ekkert í þér.	heyri	heiri	utanbókar		Orðið *heyra* er alltaf skrifað með *ey*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Mamma ætlar að ___ okkur á æfingu.	keyra	keira	utanbókar		Orðið *keyra* er alltaf skrifað með *ey*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Viðey er lítil ___ við Reykjavík.	eyja	eija	utanbókar		Orðið *eyja* er alltaf skrifað með *ey*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+2	Þú mátt ekki ___ nestinu þínu.	gleyma	gleima	utanbókar		Orðið *gleyma* er alltaf skrifað með *ey*. Ekkert algengt skylt orð hjálpar hér, svo þú þarft að muna það.
+3	Hver vill ___ þessa setningu á ensku?	þýða	þíða	utanbókar		Sögnin *þýða* merkir að færa texta yfir á annað mál. Sögnin *þíða* merkir að láta það sem er frosið hlýna.
+3	Hver vill ___ dæmið fyrir bekknum?	skýra	skíra	utanbókar		Sögnin *skýra* merkir að útskýra, svo að málið verði skýrt. Sögnin *skíra* er notuð þegar barn er skírt og fær nafn.
+3	Í kvöldmatinn var soðin ___ með kartöflum.	ýsa	ísa	utanbókar		*Ýsa* er fiskur. *Ísa* er mynd af orðinu *ís*.
+# ---- orð sem hljóma eins: setningin ræður
+4	Að mörgu ___ var ferðin vel heppnuð.	leyti	leiti	samhljóma		*Leyti* merkir hluti eða tillit: *að mörgu leyti*, *um þetta leyti*. *Leiti* er hæð í landslagi og er notað í orðtakinu *á næsta leiti*.
+3	Sara vill ___ okkur nýja hjólið.	sýna	sína	samhljóma		Sögnin *sýna* merkir að láta einhvern sjá og er skyld *sjón*. *Sína* er mynd af fornafninu *sinn* og segir hver á hlutinn.
+2	Sara fann loksins húfuna ___.	sína	sýna	samhljóma		*Sína* er mynd af fornafninu *sinn*: Sara á húfuna. Sögnin *sýna* merkir að láta einhvern sjá.
+4	Ég hef enga ___ á fiski í dag.	lyst	list	samhljóma		*Lyst* er löngun í mat, eins og í orðinu *matarlyst*. *List* er til dæmis málverk og tónlist.
+4	Mér finnst gaman að skoða ___ á söfnum.	list	lyst	samhljóma		*List* er til dæmis málverk, tónlist og dans. *Lyst* er löngun í mat.
+5	Hún gaf í ___ að hún væri þreytt.	skyn	skin	samhljóma		*Skyn* er skilningur eða vit. Sá sem *gefur eitthvað í skyn* segir það ekki beint. *Skin* er birta, eins og í *sólskin*.
+4	Í lífinu skiptast á ___ og skúrir.	skin	skyn	samhljóma		*Skin* er birta frá sólinni, eins og í *sólskin*, og er skylt *skína*. *Skyn* er skilningur eða vit.
+3	Við villtumst í miklum ___ á heiðinni.	byl	bil	samhljóma		*Bylur* er mikil snjókoma í hvössum vindi. *Bil* er autt svæði á milli tveggja hluta.
+3	Mamma vill ekki ___ mér að fara.	leyfa	leifa	samhljóma		Sögnin *leyfa* merkir að gefa leyfi. Sögnin *leifa* merkir að skilja eftir mat á diskinum.
+3	Þú mátt ekki ___ neinu af matnum.	leifa	leyfa	samhljóma		Sögnin *leifa* merkir að skilja eftir mat á diskinum, og það sem eftir verður heitir *leifar*. Sögnin *leyfa* merkir að gefa leyfi.
+3	Reyndu að ___ ekki lyklunum aftur.	týna	tína	samhljóma		Sögnin *týna* merkir að missa eitthvað og finna það ekki aftur. Sögnin *tína* merkir að safna saman, til dæmis berjum.
+3	Á haustin förum við að ___ ber.	tína	týna	samhljóma		Sögnin *tína* merkir að safna saman, einu og einu í senn. Sögnin *týna* merkir að missa eitthvað og finna það ekki aftur.
+2	Slökkviliðið lét ___ skólann.	rýma	ríma	samhljóma		Sögnin *rýma* merkir að tæma hús og er skyld *rúm*. Sögnin *ríma* er notuð um orð sem enda eins.
+2	Orðin hús og mús ___.	ríma	rýma	samhljóma		Sögnin *ríma* er notuð um orð sem enda eins, og *rím* er í mörgum ljóðum. Sögnin *rýma* merkir að tæma hús.
+3	Sara ___ mér í afmælið sitt.	býður	bíður	samhljóma		*Býður* er nútíð af *bjóða*, með *jó*. *Bíður* er nútíð af *bíða*, með *í*.
+2	Jón ___ eftir strætó.	bíður	býður	samhljóma		*Bíður* er nútíð af *bíða*, með *í*. *Býður* er nútíð af *bjóða*.
+2	Skólanum ___ í byrjun júní.	lýkur	líkur	samhljóma		*Lýkur* er nútíð af *ljúka*, með *jú*: skólinn er búinn. *Líkur* merkir svipaður.
+3	Aron er mjög ___ pabba sínum.	líkur	lýkur	samhljóma		*Líkur* merkir svipaður, og skylt orð er *líkjast*. *Lýkur* er nútíð af *ljúka*.
+2	Það ___ úr heitri súpunni.	rýkur	ríkur	samhljóma		*Rýkur* er nútíð af *rjúka*, með *jú*: gufa stígur upp. *Ríkur* er sá sem á mikla peninga.
+4	Frændi minn er ___ og á þrjá bíla.	ríkur	rýkur	samhljóma		*Ríkur* er sá sem á mikla peninga. *Rýkur* er nútíð af *rjúka*.
+4	Mamma sagði að ég ___ fara snemma að sofa.	skyldi	skildi	samhljóma		*Skyldi* er mynd af sögninni *skulu*, með *u*. *Skildi* er þátíð af *skilja*.
+2	Ég ___ ekki síðustu spurninguna.	skildi	skyldi	samhljóma		*Skildi* er þátíð af *skilja*, og þar er *i* í öllum myndum. *Skyldi* er mynd af sögninni *skulu*.
+2	Vatnið ___ í pottinum.	sýður	síður	samhljóma		*Sýður* er nútíð af *sjóða*, með *jó*. *Síður* merkir minna: *ekki síður* er jafn mikið eða meira.
+3	Ég er ekki ___ spennt en þú.	síður	sýður	samhljóma		*Síður* merkir minna: *ekki síður* er jafn mikið eða meira. *Sýður* er nútíð af *sjóða*.
+3	Hvaða ___ er þetta í ísskápnum?	fýla	fíla	samhljóma		*Fýla* er vond lykt og er skyld *fúll*. *Fíla* er mynd af orðinu *fíll*, sem er stórt dýr.
+4	Í dýragarðinum sáum við tvo ___ með langa rana.	fíla	fýla	samhljóma		*Fíla* er mynd af orðinu *fíll*, sem er stórt dýr með rana. *Fýla* er vond lykt.
+4	Hér má ekki ___ matar eða drykkjar.	neyta	neita	samhljóma		Sögnin *neyta* merkir að borða eða drekka. Sögnin *neita* merkir að segja nei.
+5	Það er erfitt að ___ þegar amma býður köku.	neita	neyta	samhljóma		Sögnin *neita* merkir að segja nei. Sögnin *neyta* merkir að borða eða drekka.
+# ---- i, í og ei: ekkert skylt orð kallar á y
+3	Jólin eru á næsta ___.	leiti	leyti	i		*Leiti* er hæð í landslagi. Það sem er *á næsta leiti* er rétt ókomið. *Leyti* merkir hluti eða tillit: *að mörgu leyti*.
+3	Hafðu gott ___ á milli orðanna.	bil	byl	i		*Bil* er autt svæði á milli tveggja hluta. *Bylur* er mikil snjókoma í hvössum vindi.
+3	Mundu að ___ kjötið fyrir kvöldmat.	þíða	þýða	i		Sögnin *þíða* merkir að láta það sem er frosið hlýna. Sögnin *þýða* merkir að færa texta yfir á annað mál.
+4	Björninn sefur í ___ allan veturinn.	híðinu	hýðinu	i		*Híði* er staðurinn þar sem björn sefur á veturna. *Hýði* er það sem er utan á ávexti.
+1	Ég á ___ systkini.	fimm	fymm	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *fimm*.
+2	Það var ___ fjör á ballinu.	mikið	mykið	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *mikið*.
+1	Jón er besti ___ minn.	vinur	vynur	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *vinur*.
+2	Stórt ___ sigldi inn í höfnina.	skip	skyp	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *skip*.
+2	Í næstu ___ förum við í skíðaferð.	viku	vyku	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *viku*.
+1	Í matinn er steiktur ___.	fiskur	fyskur	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *fiskur*.
+1	Kaldur ___ blés af hafinu.	vindur	vyndur	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *vindur*.
+2	Það er orðið ___ úti á kvöldin.	dimmt	dymmt	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *dimmt*.
+1	Hundurinn ___ undir borðinu.	liggur	lyggur	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *liggur*.
+2	Má ég ___ við hliðina á þér?	sitja	sytja	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *sitja*.
+1	Hvað ___ þú í afmælisgjöf?	vilt	vylt	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *vilt*.
+2	Stjörnurnar sjást vel á ___ í kvöld.	himninum	hymninum	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *himninum*.
+2	Það byrjaði að ___ um hádegið.	rigna	rygna	i		Skylt orð er *regn*. Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *rigna*.
+2	Ég fékk ___ frá þér í gær.	skilaboð	skylaboð	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *skilaboð*.
+1	Peysan ___ í þvottavélinni.	minnkaði	mynnkaði	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *minnkaði*.
+2	Allt í einu ___ refur á veginum.	birtist	byrtist	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *birtist*.
+1	Fyrsti ___ byrjar klukkan átta.	tíminn	týminn	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *tíminn*.
+1	Ég gleymdi ___ heima.	símanum	sýmanum	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *símanum*.
+2	Við erum í ___ eftir hádegi.	íþróttum	ýþróttum	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *íþróttum*.
+1	Bróðir minn er ___ ára.	nítján	nýtján	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *nítján*.
+2	Má ég ___ á þetta hjá þér?	kíkja	kýkja	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *kíkja*.
+2	Ég fer í sund ___ í viku.	tvisvar	tvysvar	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *tvisvar*.
+1	Prófið er á ___.	miðvikudaginn	myðvikudaginn	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *i*: *miðvikudaginn*.
+2	Það eru ___ nemendur í hópnum.	tíu	týu	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *tíu*.
+3	Ég hef ekki séð hana ___ í gær.	síðan	sýðan	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *síðan*.
+2	Þetta er besti dagur ___ míns.	lífs	lýfs	i		Skylt orð er *lifa*. Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *í*: *lífs*.
+2	Kakóið er of ___ til að drekka.	heitt	heytt	i		Skylt orð er *hiti*. Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *heitt*.
+2	Ég þarf að ___ að símanum mínum.	leita	leyta	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *leita*.
+2	Hver vill ___ blöðunum til allra?	dreifa	dreyfa	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *dreifa*.
+2	Við lærum að ___ með brotum.	reikna	reykna	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *reikna*.
+2	Má ég ___ mynd í bókina þína?	teikna	teykna	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *teikna*.
+3	Óli er ___ og fer ekki í skólann.	veikur	veykur	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *veikur*.
+2	Ég fékk góða ___ í stærðfræði.	einkunn	eynkunn	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *einkunn*.
+3	Það komu ___ en við áttum von á.	fleiri	fleyri	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *fleiri*.
+1	Við komum ___ en hinir.	seinna	seynna	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *seinna*.
+2	Vatnið í læknum er ___ og kalt.	hreint	hreynt	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *hreint*.
+2	Okkur er boðið í ___ á laugardaginn.	veislu	veyslu	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *veislu*.
+1	Næsti ___ er á laugardaginn.	leikur	leykur	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *leikur*.
+2	Hvaða ___ er styst í skólann?	leið	leyð	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *leið*.
+1	Vilt þú ___ að drekka?	eitthvað	eytthvað	i		Ekkert skylt orð hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*. Þá er skrifað *ei*: *eitthvað*.

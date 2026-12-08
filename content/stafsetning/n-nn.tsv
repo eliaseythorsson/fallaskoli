@@ -1,0 +1,225 @@
+# Stafsetning: n eða nn
+#
+# Nemandinn sér setningu með eyðu og tvo rithætti sama orðsins, annan með einu n
+# og hinn með tveimur (fyndin · fyndinn). Hann velur þann sem á heima í setningunni.
+# Tvær setningar eru á hverju spjaldi og báðar þurfa að vera réttar.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Hvert atriði æfir eina reglu úr 12. kafla ritreglna Íslenskrar málnefndar
+#     (n og nn). Lykillinn í dálkinum „regla“ vísar í reglur.tsv, þar sem reglan
+#     og greinin í ritreglunum standa. Atriði sem ritreglurnar nefna ekki (einn,
+#     þann, hann/hana, inn, þannig) eru ekki í skránni.
+#   * Rétta og ranga orðið eru eins að öllu leyti nema einu: n eða nn.
+#   * Ranga orðið er rangt Í SETNINGUNNI, án vafa. Annaðhvort er það ekki til
+#     (stórann, einkun) eða það er önnur beygingarmynd sem setningin útilokar
+#     (Stelpan er fyndinn: karlkynsmynd). Skýringin segir hvort er.
+#   * Kynið þarf að sjást í setningunni. Frumlagið er því aldrei ég eða þú þar
+#     sem kynið ræður (Ég er búinn/búin er ekki spurt um).
+#   * Skýringin segir aðferðina: prófaðu minn eða mín, beygðu eins og steinn,
+#     settu „enn þá“ í staðinn.
+#   * Lyklar með sama fyrri hluta (lo-, lh-, no-, nafn-, fn-, smáorð-) mynda
+#     fjölskyldu. Í hverri fjölskyldu eru nokkurn veginn jafnmörg atriði þar
+#     sem nn er rétt og þar sem n er rétt, og flest eiga sér andstæðu
+#     (Jón er farinn heim – Sara er farin heim).
+#   * Orð með viðskeyttum greini (hestinn, bókin) býr forritið til sjálft úr
+#     setningabankanum. Hér eru aðeins fjögur slík: himinninn og morgunninn,
+#     þar sem n-in í orðinu sjálfu breytast líka.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5, eftir lengd setningarinnar (+1 fyrir sjaldgæft orð eða gildru)
+#   setning   setningin; ___ er eyðan
+#   rétt      orðið eins og á að skrifa það í eyðuna
+#   rangt     sama orð með n í stað nn eða nn í stað n
+#   regla     lykill reglunnar (sjá reglur.tsv)
+#   skýring   skýringin sem nemandinn les
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Hand-written items of question type st_nn (node st-n-nn, skill stafsetning).
+# rétt/rangt differ in n<->nn only; rétt is a BÍN form; rangt is either not in
+# BÍN or another form of the same lemma that the sentence rules out (said in
+# skýring). A blank that opens a sentence has its options in lower case unless
+# the word is a name. Family = the key up to the first hyphen; every family has
+# nn-right and n-right items. The level follows the length rule of GENERAL.md.
+# Every completed sentence parses in Greynir. The authority for every key is
+# Ritreglur Íslenskrar málnefndar (2016), chapter 12; see reglur.tsv.
+#
+
+þyngd	setning	rétt	rangt	regla	skýring
+# ---- Lýsingarorð sem enda á -inn: karlkyn, nefnifall (tvö n) ----
+1	Jón er mjög ___.	fyndinn	fyndin	lo-kk-nf	*Jón* er karlkyn. Prófaðu *minn*: *Jón minn* hefur tvö *n* og þá líka *fyndinn*. *Fyndin* er kvenkynsmyndin.
+2	Litli bróðir hennar er ___ við ókunnuga.	feiminn	feimin	lo-kk-nf	*Bróðir* er karlkyn. Prófaðu *minn*: *bróðir minn* hefur tvö *n* og þá líka *feiminn*. *Feimin* er kvenkynsmyndin.
+3	Aron var ___ og vann ferð til Akureyrar.	heppinn	heppin	lo-kk-nf	*Aron* er karlkyn. Prófaðu *minn*: *Aron minn* hefur tvö *n* og þá líka *heppinn*. *Heppin* er kvenkynsmyndin.
+3	Kötturinn er ___ og skoðar allt í húsinu.	forvitinn	forvitin	lo-kk-nf	*Kötturinn* er karlkyn. Prófaðu *minn*: *kötturinn minn* hefur tvö *n* og þá líka *forvitinn*. *Forvitin* er kvenkynsmyndin.
+4	Hundurinn okkar er ___ og kemur alltaf þegar við köllum.	hlýðinn	hlýðin	lo-kk-nf	*Hundurinn* er karlkyn. Prófaðu *minn*: *hundurinn minn* hefur tvö *n* og þá líka *hlýðinn*. *Hlýðin* er kvenkynsmyndin.
+4	Afi er orðinn ___ og man ekki hvar gleraugun eru.	gleyminn	gleymin	lo-kk-nf	*Afi* er karlkyn. Prófaðu *minn*: *afi minn* hefur tvö *n* og þá líka *gleyminn*. *Gleymin* er kvenkynsmyndin.
+1	Glugginn er ___.	opinn	opin	lo-kk-nf	*Glugginn* er karlkyn. Prófaðu *minn*: *glugginn minn* hefur tvö *n* og þá líka *opinn*. *Opin* er kvenkynsmyndin.
+4	Bjarki er ___ í dag og fer ekki í skólann.	lasinn	lasin	lo-kk-nf	*Bjarki* er karlkyn. Prófaðu *minn*: *Bjarki minn* hefur tvö *n* og þá líka *lasinn*. *Lasin* er kvenkynsmyndin.
+# ---- Lýsingarorð sem enda á -inn: karlkyn, þolfall (líka tvö n) ----
+2	Ég á ___ bróður.	fyndinn	fyndin	lo-kk-thf	*Bróður* er karlkynsorð í þolfalli. Prófaðu *minn*: *bróður minn* hefur tvö *n* og þá líka *fyndinn*. *Fyndin* er kvenkynsmyndin.
+2	Við eigum ___ kött.	forvitinn	forvitin	lo-kk-thf	*Kött* er karlkynsorð í þolfalli. Prófaðu *minn*: *kött minn* hefur tvö *n* og þá líka *forvitinn*. *Forvitin* er kvenkynsmyndin.
+2	Sara á ___ hund.	hlýðinn	hlýðin	lo-kk-thf	*Hund* er karlkynsorð í þolfalli. Prófaðu *minn*: *hund minn* hefur tvö *n* og þá líka *hlýðinn*. *Hlýðin* er kvenkynsmyndin.
+3	Ég sá ___ glugga á húsinu.	opinn	opin	lo-kk-thf	*Glugga* er karlkynsorð í þolfalli. Prófaðu *minn*: *glugga minn* hefur tvö *n* og þá líka *opinn*. *Opin* er kvenkynsmyndin.
+3	Anna hitti ___ strák í nýja bekknum.	feiminn	feimin	lo-kk-thf	*Strák* er karlkynsorð í þolfalli. Prófaðu *minn*: *strák minn* hefur tvö *n* og þá líka *feiminn*. *Feimin* er kvenkynsmyndin.
+# ---- Lýsingarorð sem enda á -inn: kvenkyn, þágufall og eignarfall (tvö n, eins og minni og minnar) ----
+3	Ég sat hjá ___ stelpu í strætó.	feiminni	feimini	lo-kvk-inni	*Stelpu* er kvenkynsorð í þágufalli. Prófaðu *mín*: hjá stelpu *minni*. Þar eru tvö *n* og þá líka í *feiminni*. Orðið *feimini* er ekki til.
+4	Við hlógum að ___ sögu sem kennarinn sagði.	fyndinni	fyndini	lo-kvk-inni	*Sögu* er kvenkynsorð í þágufalli. Prófaðu *mín*: að sögu *minni*. Þar eru tvö *n* og þá líka í *fyndinni*. Orðið *fyndini* er ekki til.
+# ---- Lýsingarorð sem enda á -inn: kvenkyn, nefnifall (eitt n) ----
+1	Sara er mjög ___.	fyndin	fyndinn	lo-kvk	*Sara* er kvenkyn. Prófaðu *mín*: *Sara mín* hefur eitt *n* og þá líka *fyndin*. *Fyndinn* er karlkynsmyndin.
+2	Litla systir hans er ___ við ókunnuga.	feimin	feiminn	lo-kvk	*Systir* er kvenkyn. Prófaðu *mín*: *systir mín* hefur eitt *n* og þá líka *feimin*. *Feiminn* er karlkynsmyndin.
+2	Embla var ___ og vann nýjan síma.	heppin	heppinn	lo-kvk	*Embla* er kvenkyn. Prófaðu *mín*: *Embla mín* hefur eitt *n* og þá líka *heppin*. *Heppinn* er karlkynsmyndin.
+3	Kisan er ___ og skoðar allt í húsinu.	forvitin	forvitinn	lo-kvk	*Kisan* er kvenkyn. Prófaðu *mín*: *kisan mín* hefur eitt *n* og þá líka *forvitin*. *Forvitinn* er karlkynsmyndin.
+1	Hurðin er ___.	opin	opinn	lo-kvk	*Hurðin* er kvenkyn. Prófaðu *mín*: *hurðin mín* hefur eitt *n* og þá líka *opin*. *Opinn* er karlkynsmyndin.
+3	Amma er orðin ___ og finnur ekki lyklana.	gleymin	gleyminn	lo-kvk	*Amma* er kvenkyn. Prófaðu *mín*: *amma mín* hefur eitt *n* og þá líka *gleymin*. *Gleyminn* er karlkynsmyndin.
+3	Katrín er ___ í dag og liggur í rúminu.	lasin	lasinn	lo-kvk	*Katrín* er kvenkyn. Prófaðu *mín*: *Katrín mín* hefur eitt *n* og þá líka *lasin*. *Lasinn* er karlkynsmyndin.
+# ---- Lýsingarorð sem enda á -inn: hvorugkyn í fleirtölu (eitt n) ----
+3	Börnin eru ___ og spyrja margra spurninga.	forvitin	forvitinn	lo-hk-ft	*Börnin* er hvorugkyn í fleirtölu. Prófaðu *mín*: *börnin mín* hefur eitt *n* og þá líka *forvitin*. *Forvitinn* er karlkynsmyndin í eintölu.
+2	Systkinin eru bæði mjög ___.	fyndin	fyndinn	lo-hk-ft	*Systkinin* er hvorugkyn í fleirtölu. Prófaðu *mín*: *systkinin mín* hefur eitt *n* og þá líka *fyndin*. *Fyndinn* er karlkynsmyndin í eintölu.
+# ---- Lýsingarorð í þolfalli karlkyns sem enda á -an (alltaf eitt n) ----
+1	Ég á ___ hund.	stóran	stórann	lo-an	Lýsingarorð sem endar á *-an* í þolfalli í karlkyni hefur alltaf eitt *n*: *stóran hund*. Orðið *stórann* er ekki til.
+2	Daníel keypti ___ síma í gær.	nýjan	nýjann	lo-an	Lýsingarorð sem endar á *-an* í þolfalli í karlkyni hefur alltaf eitt *n*: *nýjan síma*. Orðið *nýjann* er ekki til.
+1	Katrín á ___ kött.	svartan	svartann	lo-an	Lýsingarorð sem endar á *-an* í þolfalli í karlkyni hefur alltaf eitt *n*: *svartan kött*. Orðið *svartann* er ekki til.
+1	Embla sagði okkur ___ brandara.	skemmtilegan	skemmtilegann	lo-an	Lýsingarorð sem endar á *-an* í þolfalli í karlkyni hefur alltaf eitt *n*: *skemmtilegan brandara*. Orðið *skemmtilegann* er ekki til.
+3	Við fengum ___ mat í skólanum í dag.	heitan	heitann	lo-an	Lýsingarorð sem endar á *-an* í þolfalli í karlkyni hefur alltaf eitt *n*: *heitan mat*. Orðið *heitann* er ekki til.
+2	Amma prjónaði ___ trefil handa mér.	fallegan	fallegann	lo-an	Lýsingarorð sem endar á *-an* í þolfalli í karlkyni hefur alltaf eitt *n*: *fallegan trefil*. Orðið *fallegann* er ekki til.
+# ---- Lýsingarháttur þátíðar sem endar á -inn: karlkyn (tvö n) ----
+1	Jón er ___ heim.	farinn	farin	lh-kk	*Jón* er karlkyn. Prófaðu *minn*: *Jón minn* hefur tvö *n* og þá líka *farinn*. *Farin* er kvenkynsmyndin.
+2	Pabbi er ___ heim úr vinnunni.	kominn	komin	lh-kk	*Pabbi* er karlkyn. Prófaðu *minn*: *pabbi minn* hefur tvö *n* og þá líka *kominn*. *Komin* er kvenkynsmyndin.
+1	Síminn hans er ___.	brotinn	brotin	lh-kk	*Síminn* er karlkyn. Prófaðu *minn*: *síminn minn* hefur tvö *n* og þá líka *brotinn*. *Brotin* er kvenkynsmyndin.
+1	Snjórinn er ___ úr garðinum.	horfinn	horfin	lh-kk	*Snjórinn* er karlkyn. Prófaðu *minn*: *snjórinn minn* hefur tvö *n* og þá líka *horfinn*. *Horfin* er kvenkynsmyndin.
+1	Daníel er ___ að borða.	búinn	búin	lh-kk	*Daníel* er karlkyn. Prófaðu *minn*: *Daníel minn* hefur tvö *n* og þá líka *búinn*. *Búin* er kvenkynsmyndin.
+1	Lykillinn er loksins ___.	fundinn	fundin	lh-kk	*Lykillinn* er karlkyn. Prófaðu *minn*: *lykillinn minn* hefur tvö *n* og þá líka *fundinn*. *Fundin* er kvenkynsmyndin.
+1	Fiskurinn í frystinum er ___.	frosinn	frosin	lh-kk	*Fiskurinn* er karlkyn. Prófaðu *minn*: *fiskurinn minn* hefur tvö *n* og þá líka *frosinn*. *Frosin* er kvenkynsmyndin.
+1	Óli er ___ af hjólinu.	dottinn	dottin	lh-kk	*Óli* er karlkyn. Prófaðu *minn*: *Óli minn* hefur tvö *n* og þá líka *dottinn*. *Dottin* er kvenkynsmyndin.
+2	Bíllinn var ___ burt í gær.	dreginn	dregin	lh-kk	*Bíllinn* er karlkyn. Prófaðu *minn*: *bíllinn minn* hefur tvö *n* og þá líka *dreginn*. *Dregin* er kvenkynsmyndin.
+# ---- Lýsingarháttur þátíðar sem endar á -inn: kvenkyn (eitt n) ----
+1	Sara er ___ heim.	farin	farinn	lh-kvk	*Sara* er kvenkyn. Prófaðu *mín*: *Sara mín* hefur eitt *n* og þá líka *farin*. *Farinn* er karlkynsmyndin.
+2	Mamma er ___ heim úr vinnunni.	komin	kominn	lh-kvk	*Mamma* er kvenkyn. Prófaðu *mín*: *mamma mín* hefur eitt *n* og þá líka *komin*. *Kominn* er karlkynsmyndin.
+1	Rúðan er ___.	brotin	brotinn	lh-kvk	*Rúðan* er kvenkyn. Prófaðu *mín*: *rúðan mín* hefur eitt *n* og þá líka *brotin*. *Brotinn* er karlkynsmyndin.
+2	Sólin er ___ á bak við ský.	horfin	horfinn	lh-kvk	*Sólin* er kvenkyn. Prófaðu *mín*: *sólin mín* hefur eitt *n* og þá líka *horfin*. *Horfinn* er karlkynsmyndin.
+1	Elísa er ___ að borða.	búin	búinn	lh-kvk	*Elísa* er kvenkyn. Prófaðu *mín*: *Elísa mín* hefur eitt *n* og þá líka *búin*. *Búinn* er karlkynsmyndin.
+1	Taskan er loksins ___.	fundin	fundinn	lh-kvk	*Taskan* er kvenkyn. Prófaðu *mín*: *taskan mín* hefur eitt *n* og þá líka *fundin*. *Fundinn* er karlkynsmyndin.
+1	Tjörnin er ___.	frosin	frosinn	lh-kvk	*Tjörnin* er kvenkyn. Prófaðu *mín*: *tjörnin mín* hefur eitt *n* og þá líka *frosin*. *Frosinn* er karlkynsmyndin.
+1	Embla er ___ af hjólinu.	dottin	dottinn	lh-kvk	*Embla* er kvenkyn. Prófaðu *mín*: *Embla mín* hefur eitt *n* og þá líka *dottin*. *Dottinn* er karlkynsmyndin.
+# ---- Lýsingarháttur þátíðar sem endar á -inn: hvorugkyn í fleirtölu (eitt n) ----
+2	Börnin eru ___ heim.	farin	farinn	lh-hk-ft	*Börnin* er hvorugkyn í fleirtölu. Prófaðu *mín*: *börnin mín* hefur eitt *n* og þá líka *farin*. *Farinn* er karlkynsmyndin í eintölu.
+2	Blöðin eru ___ af trjánum.	fallin	fallinn	lh-hk-ft	*Blöðin* er hvorugkyn í fleirtölu. Prófaðu *mín*: *blöðin mín* hefur eitt *n* og þá líka *fallin*. *Fallinn* er karlkynsmyndin í eintölu.
+# ---- Karlkynsnafnorð sem enda á -inn og -unn: nefnifall (tvö n) ----
+1	Yfir okkur var heiður ___.	himinn	himin	no-inn-nf	Hér er orðið frumlag og stendur í nefnifalli. Karlkynsorð eins og *himinn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Himin* er þolfallið.
+1	Þetta var kaldur ___.	morgunn	morgun	no-inn-nf	Á eftir *þetta var* stendur orðið í nefnifalli. Karlkynsorð eins og *morgunn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Morgun* er þolfallið.
+1	Nú er kominn ___.	morgunn	morgun	no-inn-nf	Hér er orðið frumlag og stendur í nefnifalli. Karlkynsorð eins og *morgunn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Morgun* er þolfallið.
+4	Hver ___ byrjar á hafragraut heima hjá mér.	morgunn	morgun	no-inn-nf	*Hver morgunn* er frumlag og stendur í nefnifalli: *hver*, ekki *hvern*. Karlkynsorð eins og *morgunn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Morgun* er þolfallið.
+3	Í stofunni hjá ömmu er stór ___.	arinn	arin	no-inn-nf	Hér er orðið frumlag og stendur í nefnifalli. Karlkynsorð eins og *arinn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Arin* er þolfallið.
+3	Í sögunni býr ___ uppi í fjallinu.	jötunn	jötun	no-inn-nf	Hér er orðið frumlag og stendur í nefnifalli. Karlkynsorð eins og *jötunn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Jötun* er þolfallið.
+2	Yfir tjaldinu var fallegur ___.	stjörnuhiminn	stjörnuhimin	no-inn-nf	Hér er orðið frumlag og stendur í nefnifalli. Karlkynsorð eins og *himinn* beygjast eins og *steinn*: tvö *n* í nefnifalli, annars eitt. *Stjörnuhimin* er þolfallið.
+# ---- Karlkynsnafnorð sem enda á -inn og -unn: þolfall (eitt n) ----
+2	Ég fór í sund í ___.	morgun	morgunn	no-inn-thf	*Í morgun* er þolfall. Karlkynsorð eins og *morgunn* beygjast eins og *steinn*: hér er *steinn* en um *stein*. Þess vegna *morgun* með einu *n*. *Morgunn* er nefnifallið.
+1	Við sjáumst á ___.	morgun	morgunn	no-inn-thf	*Á morgun* er þolfall. Karlkynsorð eins og *morgunn* beygjast eins og *steinn*: hér er *steinn* en um *stein*. Þess vegna *morgun* með einu *n*. *Morgunn* er nefnifallið.
+3	Hún æfir sig á píanó hvern ___.	morgun	morgunn	no-inn-thf	*Hvern morgun* er þolfall: *hvern*, ekki *hver*. Karlkynsorð eins og *morgunn* beygjast eins og *steinn*: hér er *steinn* en um *stein*. Þess vegna *morgun* með einu *n*. *Morgunn* er nefnifallið.
+2	Við horfðum upp í bláan ___.	himin	himinn	no-inn-thf	*Upp í bláan himin* er þolfall, eins og *bláan* sýnir. Karlkynsorð eins og *himinn* beygjast eins og *steinn*: hér er *steinn* en um *stein*. Þess vegna *himin* með einu *n*. *Himinn* er nefnifallið.
+3	Mamma vill fá ___ í nýja húsið.	arin	arinn	no-inn-thf	Sögnin *fá* stýrir þolfalli. Karlkynsorð eins og *arinn* beygjast eins og *steinn*: hér er *steinn* en um *stein*. Þess vegna *arin* með einu *n*. *Arinn* er nefnifallið.
+4	Sagan er um ___ sem býr í helli.	jötun	jötunn	no-inn-thf	*Um* stýrir þolfalli. Karlkynsorð eins og *jötunn* beygjast eins og *steinn*: hér er *steinn* en um *stein*. Þess vegna *jötun* með einu *n*. *Jötunn* er nefnifallið.
+# ---- Karlkynsnafnorð sem enda á -inn og -unn, með greini ----
+3	Í dag er ___ alveg blár.	himinninn	himininn	no-inn-gr	Orðið er frumlag í nefnifalli: *himinn* með tveimur *n*. Svo bætist greinirinn við: *himinn* + *inn*. *Himininn* er þolfallið.
+3	Í gær var ___ kaldur og bjartur.	morgunninn	morguninn	no-inn-gr	Orðið er frumlag í nefnifalli: *morgunn* með tveimur *n*. Svo bætist greinirinn við: *morgunn* + *inn*. *Morguninn* er þolfallið.
+4	Ég lá í grasinu og horfði upp í ___.	himininn	himinninn	no-inn-gr	*Upp í* stýrir hér þolfalli: um *himin* með einu *n*. Svo bætist greinirinn við: *himin* + *inn*. *Himinninn* er nefnifallið.
+2	Ég svaf allan ___.	morguninn	morgunninn	no-inn-gr	*Allan morguninn* er þolfall: um *morgun* með einu *n*. Svo bætist greinirinn við: *morgun* + *inn*. *Morgunninn* er nefnifallið.
+# ---- Kvenkynsnafnorð sem enda á -un og -an (alltaf eitt n) ----
+1	Þetta er bara mín ___.	skoðun	skoðunn	no-un	Kvenkynsnafnorð sem enda á *-un* hafa alltaf eitt *n*: *skoðun*. Orðið *skoðunn* er ekki til.
+1	Mamma vinnur í ___.	verslun	verslunn	no-un	Kvenkynsnafnorð sem enda á *-un* hafa alltaf eitt *n*: *verslun*. Orðið *verslunn* er ekki til.
+1	Góð ___ skiptir miklu máli.	menntun	menntunn	no-un	Kvenkynsnafnorð sem enda á *-un* hafa alltaf eitt *n*: *menntun*. Orðið *menntunn* er ekki til.
+2	Í stórum borgum er oft mikil ___.	mengun	mengunn	no-un	Kvenkynsnafnorð sem enda á *-un* hafa alltaf eitt *n*: *mengun*. Orðið *mengunn* er ekki til.
+2	Læknirinn spurði um ___ hennar.	líðan	líðann	no-un	Kvenkynsnafnorð sem enda á *-an* hafa alltaf eitt *n*: *líðan*. Orðið *líðann* er ekki til.
+# ---- Hvorugkynsnafnorð sem enda á -an og -in (alltaf eitt n) ----
+2	Það var ___ í sundi í gær.	gaman	gamann	no-hk	Hvorugkynsorð sem enda á *-an* hafa alltaf eitt *n*: *gaman*. Orðið *gamann* er ekki til.
+3	Skólinn er hinum ___ við götuna.	megin	meginn	no-hk	Orðið *megin* hefur alltaf eitt *n*: *hinum megin*, *báðum megin*. Orðið *meginn* er ekki til.
+# ---- Kvenkynsnafnorð sem enda á -kunn (alltaf tvö n) ----
+2	Ég fékk góða ___ á prófinu.	einkunn	einkun	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *einkun* er ekki til.
+2	Hvaða ___ fékk Jón í stærðfræði?	einkunn	einkun	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *einkun* er ekki til.
+2	Kennarinn skráði allar ___ í tölvuna.	einkunnir	einkunir	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *einkunir* er ekki til.
+3	Sara fékk hæstu ___ í bekknum.	meðaleinkunn	meðaleinkun	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *meðaleinkun* er ekki til.
+3	Þjálfarinn sýndi okkur enga ___ á æfingunni.	miskunn	miskun	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *miskun* er ekki til.
+# ---- Karlmannsnöfn sem enda á -inn: nefnifall (tvö n) ----
+1	___ er góður í fótbolta.	Þórarinn	Þórarin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Þórarinn* með tveimur *n*, en um *Þórarin*. *Þórarin* er þolfallið.
+3	___ kom of seint í skólann í morgun.	Héðinn	Héðin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Héðinn* með tveimur *n*, en um *Héðin*. *Héðin* er þolfallið.
+2	Í gær bakaði ___ köku handa okkur.	Óðinn	Óðin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Óðinn* með tveimur *n*, en um *Óðin*. *Óðin* er þolfallið.
+1	Besti vinur minn heitir ___.	Skarphéðinn	Skarphéðin	nafn-kk-nf	Á eftir *heitir* stendur nafnið í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Skarphéðinn* með tveimur *n*, en um *Skarphéðin*. *Skarphéðin* er þolfallið.
+2	___ á tvo hunda og einn kött.	Huginn	Hugin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Huginn* með tveimur *n*, en um *Hugin*. *Hugin* er þolfallið.
+# ---- Karlmannsnöfn sem enda á -inn: þolfall og eignarfall (eitt n) ----
+1	Ég hitti ___ í sundi.	Þórarin	Þórarinn	nafn-kk-thf	Ég hitti *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Þórarinn*, en um *Þórarin* með einu *n*. *Þórarinn* er nefnifallið.
+1	Við heimsóttum ___ um helgina.	Kristin	Kristinn	nafn-kk-thf	Við heimsóttum *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Kristinn*, en um *Kristin* með einu *n*. *Kristinn* er nefnifallið.
+1	Sara þekkir ___ vel.	Héðin	Héðinn	nafn-kk-thf	Sara þekkir *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Héðinn*, en um *Héðin* með einu *n*. *Héðinn* er nefnifallið.
+1	Kennarinn spurði ___ um bókina.	Óðin	Óðinn	nafn-kk-thf	Kennarinn spurði *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Óðinn*, en um *Óðin* með einu *n*. *Óðinn* er nefnifallið.
+2	Ég sá ___ í búðinni í gær.	Skarphéðin	Skarphéðinn	nafn-kk-thf	Ég sá *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Skarphéðinn*, en um *Skarphéðin* með einu *n*. *Skarphéðinn* er nefnifallið.
+1	Embla sótti ___ á æfingu.	Hugin	Huginn	nafn-kk-thf	Embla sótti *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Huginn*, en um *Hugin* með einu *n*. *Huginn* er nefnifallið.
+2	Þetta er hjólið hans ___.	Þórarins	Þórarinns	nafn-kk-thf	Hér er nafnið í eignarfalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: til *steins*, til *Þórarins*, með einu *n*. Orðið *Þórarinns* er ekki til.
+# ---- Kvenmannsnöfn sem enda á -unn (alltaf tvö n) ----
+1	___ býr á Akureyri.	Þórunn	Þórun	nafn-kvk	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Þórunn, Þórunni, Þórunnar*. Orðið *Þórun* er ekki til.
+1	Ég hitti ___ í gær.	Jórunni	Jóruni	nafn-kvk	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Jórunn, Jórunni, Jórunnar*. Orðið *Jóruni* er ekki til.
+1	Þetta er taskan hennar ___.	Iðunnar	Iðunar	nafn-kvk	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Iðunn, Iðunni, Iðunnar*. Orðið *Iðunar* er ekki til.
+2	Við fórum með ___ í bíó.	Ingunni	Inguni	nafn-kvk	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Ingunn, Ingunni, Ingunnar*. Orðið *Inguni* er ekki til.
+2	___ er best í sundi í bekknum.	Sæunn	Sæun	nafn-kvk	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Sæunn, Sæunni, Sæunnar*. Orðið *Sæun* er ekki til.
+# ---- Nöfn sem enda á -an (alltaf eitt n) ----
+1	___ á nýtt hjól.	Kjartan	Kjartann	nafn-an	Nöfn sem enda á *-an* hafa alltaf eitt *n*: *Kjartan*. Orðið *Kjartann* er ekki til.
+1	Ég hitti ___ í skólanum.	Kjartan	Kjartann	nafn-an	Nöfn sem enda á *-an* hafa alltaf eitt *n*: *Kjartan*. Orðið *Kjartann* er ekki til.
+1	___ spilar á gítar.	Jónatan	Jónatann	nafn-an	Nöfn sem enda á *-an* hafa alltaf eitt *n*: *Jónatan*. Orðið *Jónatann* er ekki til.
+1	Við buðum ___ í mat.	Jónatan	Jónatann	nafn-an	Nöfn sem enda á *-an* hafa alltaf eitt *n*: *Jónatan*. Orðið *Jónatann* er ekki til.
+# ---- Fornöfn: karlkyn, nefnifall og þolfall (tvö n) ----
+1	Þetta er hundurinn ___.	minn	min	fn-kk	*Hundurinn* er karlkyn: hann. Eignarfornafnið er þá *minn* með tveimur *n*, alveg eins og greinirinn í *hundurinn*. Orðið *min* er ekki til.
+2	Ég fann lykilinn ___ undir rúminu.	minn	min	fn-kk	*Lykilinn* er karlkynsorð í þolfalli. Eignarfornafnið er þá *minn* með tveimur *n*, alveg eins og greinirinn í *lykilinn*. Orðið *min* er ekki til.
+1	___ strákurinn kom ekki.	hinn	hin	fn-kk	*Strákurinn* er karlkyn. Þá er skrifað *hinn* með tveimur *n*, eins og *minn*. *Hin* er kvenkynsmyndin.
+1	Ég valdi ___ bolinn.	hinn	hin	fn-kk	*Bolinn* er karlkynsorð í þolfalli. Þá er skrifað *hinn* með tveimur *n*, eins og *minn* í *bolinn minn*. *Hin* er kvenkynsmyndin.
+1	___ nemandi gleymdi bókinni heima.	enginn	engin	fn-kk	*Nemandi* er karlkyn. Þá er skrifað *enginn* með tveimur *n*, eins og *minn*. *Engin* er kvenkynsmyndin.
+1	___ maður veit svarið.	enginn	engin	fn-kk	*Maður* er karlkyn. Þá er skrifað *enginn* með tveimur *n*, eins og *minn*. *Engin* er kvenkynsmyndin.
+# ---- Fornöfn: kvenkyn, þágufall og eignarfall (tvö n: minni, minnar) ----
+2	Ég gaf systur ___ bók.	minni	mini	fn-kvk-inni	*Systur* er hér í þágufalli: ég gaf *hverri*? Þágufall í kvenkyni er *minni* með tveimur *n*. Orðið *mini* er ekki til.
+2	Þetta er hjól systur ___.	minnar	minar	fn-kvk-inni	*Systur* er hér í eignarfalli: hjól *hverrar*? Eignarfall í kvenkyni er *minnar* með tveimur *n*. Orðið *minar* er ekki til.
+3	Ég sat hjá ömmu ___ allan daginn.	minni	mini	fn-kvk-inni	*Hjá* stýrir þágufalli. Þágufall í kvenkyni er *minni* með tveimur *n*. Orðið *mini* er ekki til.
+3	Við fórum til ömmu ___ um jólin.	minnar	minar	fn-kvk-inni	*Til* stýrir eignarfalli. Eignarfall í kvenkyni er *minnar* með tveimur *n*. Orðið *minar* er ekki til.
+# ---- Fornöfn: kvenkyn, nefnifall og þolfall, og hvorugkyn í fleirtölu (eitt n) ----
+1	Þetta er kisan ___.	mín	mínn	fn-kvk	*Kisan* er kvenkyn: hún. Eignarfornafnið er þá *mín* með einu *n*, alveg eins og greinirinn í *kisan*. Orðið *mínn* er ekki til.
+1	Hvar er taskan ___?	þín	þínn	fn-kvk	*Taskan* er kvenkyn: hún. Eignarfornafnið er þá *þín* með einu *n*, eins og *mín*. Orðið *þínn* er ekki til.
+2	Ég fann húfuna ___ undir rúminu.	mína	mínna	fn-kvk	*Húfuna* er kvenkynsorð í þolfalli. Þá er skrifað *mína* með einu *n*, alveg eins og greinirinn í *húfuna*. Orðið *mínna* er ekki til.
+1	___ stelpan kom ekki.	hin	hinn	fn-kvk	*Stelpan* er kvenkyn. Þá er skrifað *hin* með einu *n*, eins og *mín*. *Hinn* er karlkynsmyndin.
+1	___ stelpa gleymdi bókinni heima.	engin	enginn	fn-kvk	*Stelpa* er kvenkyn. Þá er skrifað *engin* með einu *n*, eins og *mín*. *Enginn* er karlkynsmyndin.
+3	___ börn voru úti í rigningunni.	engin	enginn	fn-kvk	*Börn* er hvorugkyn í fleirtölu. Þá er skrifað *engin* með einu *n*, eins og *mín* í *börnin mín*. *Enginn* er karlkynsmyndin í eintölu.
+2	Fötin ___ eru blaut.	mín	mínn	fn-kvk	*Fötin* er hvorugkyn í fleirtölu. Þá er skrifað *mín* með einu *n*, alveg eins og greinirinn í *fötin*. Orðið *mínn* er ekki til.
+# ---- Fornöfn í þolfalli karlkyns sem enda á -an (alltaf eitt n) ----
+1	Ég á ___ pening.	engan	engann	fn-an	Fornöfn sem enda á *-an* í þolfalli í karlkyni hafa alltaf eitt *n*: *engan pening*. Orðið *engann* er ekki til.
+1	Hver á ___ bolta?	þennan	þennann	fn-an	Fornöfn sem enda á *-an* í þolfalli í karlkyni hafa alltaf eitt *n*: *þennan bolta*. Orðið *þennann* er ekki til.
+1	Má ég fá ___ kökubita?	annan	annann	fn-an	Fornöfn sem enda á *-an* í þolfalli í karlkyni hafa alltaf eitt *n*: *annan kökubita*. Orðið *annann* er ekki til.
+# ---- enn: „enn þá“ (tvö n) ----
+1	Er Jón ___ sofandi?	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+2	Mamma er ekki komin heim ___.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+1	Það rignir ___.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+1	Ég er ___ svangur.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+2	Við eigum ___ eftir að taka til.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+1	Býr Anna ___ á Selfossi?	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+2	Bjarki er ___ að læra fyrir prófið.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+2	Ég man ___ eftir fyrsta skóladeginum.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+1	Snjórinn er ___ á fjallinu.	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+2	Er Óli ___ reiður út í mig?	enn	en	smáorð-enn	Hér er hægt að segja *enn þá* í staðinn. Þá er skrifað *enn* með tveimur *n*. *En* tengir setningar eða ber saman.
+2	Seinni myndin er ___ betri.	enn	en	smáorð-enn	Með miðstigi merkir *enn* „enn þá meira“: *enn betri*. Það er skrifað með tveimur *n*. *En* kemur á eftir miðstiginu þegar tvennt er borið saman: *betri en*.
+4	Í dag er ___ kaldara en í gær.	enn	en	smáorð-enn	Með miðstigi merkir *enn* „enn þá meira“: *enn kaldara*. Það er skrifað með tveimur *n*. *En* kemur á eftir miðstiginu þegar tvennt er borið saman: *kaldara en*.
+4	Aron er stór en bróðir hans er ___ stærri.	enn	en	smáorð-enn	Með miðstigi merkir *enn* „enn þá meira“: *enn stærri*. Það er skrifað með tveimur *n*. *En* kemur á eftir miðstiginu þegar tvennt er borið saman: *stærri en*.
+3	Sara hljóp ___ hraðar í seinni umferðinni.	enn	en	smáorð-enn	Með miðstigi merkir *enn* „enn þá meira“: *enn hraðar*. Það er skrifað með tveimur *n*. *En* kemur á eftir miðstiginu þegar tvennt er borið saman: *hraðar en*.
+# ---- en: tengir setningar og ber saman (eitt n) ----
+3	Ég er þreyttur ___ ég ætla samt á æfingu.	en	enn	smáorð-en	Hér tengir orðið tvær setningar. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+4	Mér finnst pítsa góð ___ systir mín vill frekar fisk.	en	enn	smáorð-en	Hér tengir orðið tvær setningar. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+4	Ég kallaði á hann ___ hann heyrði ekki í mér.	en	enn	smáorð-en	Hér tengir orðið tvær setningar. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+3	Við ætluðum í sund ___ laugin var lokuð.	en	enn	smáorð-en	Hér tengir orðið tvær setningar. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+1	Anna er eldri ___ Jón.	en	enn	smáorð-en	Hér er tvennt borið saman: *eldri en*. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+1	Hundurinn er stærri ___ kötturinn.	en	enn	smáorð-en	Hér er tvennt borið saman: *stærri en*. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+3	Það er kaldara í dag ___ í gær.	en	enn	smáorð-en	Hér er tvennt borið saman: *kaldara en*. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+3	Sara hleypur enn hraðar ___ í fyrra.	en	enn	smáorð-en	Hér er tvennt borið saman: *hraðar en*. Þá er skrifað *en* með einu *n*. *Enn* merkir „enn þá“ og það passar ekki hér.
+# ---- Atviksorð sem enda á -an (alltaf eitt n) ----
+1	___ kemur þessi lykt?	hvaðan	hvaðann	smáorð-an	Atviksorð sem enda á *-an* hafa alltaf eitt *n* í endanum: *hvaðan*. Orðið *hvaðann* er ekki til.
+2	Það er stutt ___ í skólann.	héðan	héðann	smáorð-an	Atviksorð sem enda á *-an* hafa alltaf eitt *n* í endanum: *héðan*. Orðið *héðann* er ekki til.
+3	Vindurinn blæs að ___ í dag.	sunnan	sunnann	smáorð-an	Atviksorð sem enda á *-an* hafa alltaf eitt *n* í endanum: *sunnan*. Orðið *sunnann* er ekki til.
+2	Hurðin var læst að ___.	innan	innann	smáorð-an	Atviksorð sem enda á *-an* hafa alltaf eitt *n* í endanum: *innan*. Orðið *innann* er ekki til.
+1	Húsið er rautt að ___.	utan	utann	smáorð-an	Atviksorð sem enda á *-an* hafa alltaf eitt *n* í endanum: *utan*. Orðið *utann* er ekki til.

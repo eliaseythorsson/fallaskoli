@@ -1,0 +1,116 @@
+# Óbeygjanleg orð: stigbreyting atviksorða
+#
+# Nemandinn skrifar miðstig eða efsta stig atviksorðsins í eyðuna:
+# „Ég fer oft í sund en Embla fer enn ___. (oft · miðstig)“ → oftar.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Svarið er ekki skrifað í skrána. Það er myndin sem BÍN gefur af
+#     atviksorðinu í því stigi sem beðið er um.
+#   * Setningin sjálf kallar á stigið. Miðstig: *enn ___* eða *___ en …*.
+#     Efsta stig: *___ af öllum*, *af öllum … ___* eða *allra ___*.
+#   * Þar sem því verður við komið stendur frumstigið fyrr í setningunni
+#     (Mér gekk illa í gær en enn ___ í dag), svo að nemandinn sér samanburðinn.
+#   * Óreglulegu atviksorðin koma oft fyrir: vel – betur – best, illa – verr –
+#     verst, mikið – meira – mest, lítið – minna – minnst, lengi – lengur –
+#     lengst, oft – oftar – oftast, snemma – fyrr – fyrst, gjarna – heldur – helst.
+#   * Eyðan stendur þar sem aðeins atviksorð gengur: með sagnorði sem tekur ekki
+#     andlag þar (ekki „borðaði ___“, þar sem *mest* gæti verið lýsingarorð).
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   setning     setningin; ___ er atviksorðið í réttu stigi
+#   atviksorð   atviksorðið í frumstigi, uppflettimynd eins og í BÍN
+#   stig        miðstig eða efsta stig
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Comparison of adverbs (node ob-atviksord, question type ob_ao_stig).
+# (sentence with one ___, adverb lemma in BÍN class ao, "miðstig" | "efsta stig")
+# The answer is BÍN's MST or EST form of the lemma. Every lemma here has exactly
+# one MST and one EST form in BÍN except *hratt* and *mikið*, which also have
+# MST2 (hraðara, meir): accept those too. *lengst* is EST of both lengi and
+# langt, and *fyrst* and *heldur* are also words of their own; the lemma column
+# says which is meant. Greynir reads the completed sentence with the form as an
+# adverb in all but the lines noted in NOTES.md. The level is the sentence's length.
+#
+
+setning	atviksorð	stig
+# ---- vel – betur – best
+Mér gekk vel í stærðfræði en enn ___ í ensku.	vel	miðstig
+Elísa spilar ___ á gítar en bróðir hennar.	vel	miðstig
+Ég sé ___ með gleraugunum en án þeirra.	vel	miðstig
+Af öllum í kórnum syngur Embla ___.	vel	efsta stig
+Ég sef allra ___ í mínu eigin rúmi.	vel	efsta stig
+# ---- illa – verr – verst
+Mér gekk illa í gær en enn ___ í dag.	illa	miðstig
+Gamla hjólið bremsar ___ en það nýja.	illa	miðstig
+Pabbi syngur ___ af öllum í fjölskyldunni.	illa	efsta stig
+Ég svaf allra ___ nóttina fyrir prófið.	illa	efsta stig
+# ---- mikið – meira – mest
+Það snjóaði mikið í gær en enn ___ í nótt.	mikið	miðstig
+Bjarki æfir ___ en hinir strákarnir í liðinu.	mikið	miðstig
+Af öllum strákunum hló Aron ___.	mikið	efsta stig
+Af öllum fögum hlakka ég ___ til íþrótta.	mikið	efsta stig
+# ---- lítið – minna – minnst
+Ég svaf lítið í nótt en Óli svaf enn ___.	lítið	miðstig
+Í dag blæs ___ en í gær.	lítið	miðstig
+Daníel talar ___ af öllum í bekknum.	lítið	efsta stig
+Af öllum í bekknum kvartar Jón ___.	lítið	efsta stig
+# ---- lengi – lengur – lengst
+Við biðum lengi eftir strætó en þau biðu enn ___.	lengi	miðstig
+Katrín getur haldið niðri í sér andanum ___ en ég.	lengi	miðstig
+Af systkinunum svaf Aron ___.	lengi	efsta stig
+Amma hefur búið allra ___ í götunni.	lengi	efsta stig
+# ---- oft – oftar – oftast
+Ég fer oft í sund en Embla fer enn ___.	oft	miðstig
+Jón hringir ___ í ömmu en ég.	oft	miðstig
+Hvaða lið hefur unnið bikarinn ___ af öllum?	oft	efsta stig
+Anna fer allra ___ á bókasafnið.	oft	efsta stig
+# ---- snemma – fyrr – fyrst
+Ég vaknaði snemma en mamma vaknaði enn ___.	snemma	miðstig
+Í dag kom rútan ___ en í gær.	snemma	miðstig
+Aron mætti ___ af öllum á æfinguna.	snemma	efsta stig
+Af öllum á heimilinu vaknar pabbi ___.	snemma	efsta stig
+# ---- gjarna – heldur – helst
+Hún vildi ___ vera heima en fara út.	gjarna	miðstig
+Við viljum ___ ganga en taka strætó.	gjarna	miðstig
+Elísu langar allra ___ að eignast hund.	gjarna	efsta stig
+Af öllu vil ég ___ fara í sund.	gjarna	efsta stig
+# ---- sjaldan – sjaldnar – sjaldnast
+Við förum sjaldan í bíó en enn ___ í leikhús.	sjaldan	miðstig
+Af öllum í liðinu missir Katrín ___ af æfingu.	sjaldan	efsta stig
+# ---- seint – seinna – seinast
+# ---- hratt, hægt, hátt, lágt, langt, fljótt
+Hundurinn hleypur hratt en kötturinn hleypur enn ___.	hratt	miðstig
+Tíminn líður ___ í fríinu en í skólanum.	hratt	miðstig
+Bjarki synti ___ af öllum í keppninni.	hratt	efsta stig
+Amma gengur hægt en afi gengur enn ___.	hægt	miðstig
+Af öllum dýrunum fór skjaldbakan ___.	hægt	efsta stig
+Óli stökk hátt en Bjarki stökk enn ___.	hátt	miðstig
+Örninn flýgur ___ en hrafninn.	hátt	miðstig
+Aron hoppaði ___ af öllum í bekknum.	hátt	efsta stig
+Við töluðum lágt en þær töluðu enn ___.	lágt	miðstig
+Sara kastaði boltanum langt en Jón kastaði honum enn ___.	langt	miðstig
+Af öllum í bekknum stökk Embla ___.	langt	efsta stig
+Ég lærði ljóðið fljótt en Anna lærði það enn ___.	fljótt	miðstig
+Snjórinn bráðnar ___ í sól en í skugga.	fljótt	miðstig
+# ---- regluleg stigbreyting: -ar, -ast
+Embla skrifar fallega en amma hennar skrifar enn ___.	fallega	miðstig
+Hver syngur ___ af öllum í kórnum?	fallega	efsta stig
+Pabbi keyrir varlega en afi keyrir enn ___.	varlega	miðstig
+Þú þarft að lesa spurninguna ___ en þú gerðir áðan.	vandlega	miðstig
+Við gengum rólega upp brekkuna en enn ___ niður.	rólega	miðstig
+Kennarinn talar skýrt en skólastjórinn talar enn ___.	skýrt	miðstig
+Haltu ___ í reipið en þú gerðir áðan.	fast	miðstig
+Fuglinn sést víða á Íslandi en enn ___ í Noregi.	víða	miðstig
+# ---- staðaratviksorð: uppi – ofar – efst, niðri – neðar – neðst, inni – innar – innst
+Bókin er uppi í hillu en orðabókin er enn ___.	uppi	miðstig
+Stjarnan er allra ___ á jólatrénu.	uppi	efsta stig
+Skálinn er niðri í dalnum en vatnið er enn ___.	niðri	miðstig
+Þyngstu bækurnar eru allra ___ í hillunni.	niðri	efsta stig
+Við sátum inni í salnum en þau sátu enn ___.	inni	miðstig
+Herbergið mitt er allra ___ á ganginum.	inni	efsta stig

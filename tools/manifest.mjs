@@ -45,6 +45,8 @@ const INPUTS = [
   "pipeline/irregularity.py",
   /* The hand-written exercise items and the build that resolves them in BÍN */
   "pipeline/exercises.py", "pipeline/build_exercises.py",
+  /* #247: the checks of the newer lists, and what they ask ÍNO (its idioms, its compound splits) */
+  "pipeline/exercises_more.py", "pipeline/ino_phrases.py",
   /* What an adjective is shown with, and which adjectives are not compared */
   "pipeline/adj_classes.py",
   /* The hand-written content left Python for content/*.tsv;

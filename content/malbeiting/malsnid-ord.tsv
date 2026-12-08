@@ -1,0 +1,132 @@
+# Málsnið: hvaða orð hæfir betur í formlegum texta?
+#
+# Spurt er: „Þú skrifar ritgerð. Hvaða orð hæfir betur í staðinn fyrir *geðveikt*?“
+# Nemandinn sér setningu þar sem EITT orð úr talmáli er merkt og velur á milli
+# fjögurra orða það sem segir það sama á hlutlausu eða formlegu máli.
+#
+# Ekkert málsnið er rangt í sjálfu sér. Orðin sem hér eru merkt eru rétt mál
+# í spjalli við vini. Spurningin er aðeins hvað hæfir í ritgerð eða formlegu bréfi.
+#
+# Reglurnar sem atriðin eru skrifuð eftir:
+#   * Setningin er hlutlaus og rétt að öllu leyti nema merkta orðinu. Það stendur
+#     á milli undirstrika: _geðveikt_. Merkt eru eitt orð eða tvö orð sem eiga
+#     saman (_beilaði á_).
+#   * Merkta orðið er merkt „óformlegt“ í Íslenskri nútímamálsorðabók (ÍNO), eða
+#     það er talmálseinkenni sem kennsluefnið nefnir (dáldið, beila).
+#   * Rétta svarið er hlutlaust orð sem segir það sama á sama stað í setningunni,
+#     í réttri beygingarmynd.
+#   * Röngu kostirnir þrír eru hlutlaus orð af sama orðflokki og í sömu mynd. Þeir
+#     passa inn í setninguna en BREYTA MERKINGUNNI (mjög → sjaldan, varla, ekki).
+#   * Annað orð sem gæti líka gengið er ALDREI boðið: *afar* og *ákaflega* standa
+#     ekki við hliðina á *mjög*, *drengurinn* ekki við hliðina á *maðurinn*.
+#   * Skýringin segir hvers konar orð þetta er (áhersluorð, sletta, stytting,
+#     óformlegt orð) og hvað hæfir betur. Hún kallar talmálið aldrei rangt.
+#   * Ef vafi leikur á atriði á það ekki heima hér.
+#
+# Dálkar:
+#   þyngd     1–5, eftir lengd setningarinnar (merkta orðið telst eitt orð);
+#             +1 ef svarið er ekki hversdagsorð 13 ára nemanda, +1 fyrir gildru
+#   setning   setningin; óformlega orðið stendur á milli undirstrika
+#   svar      hlutlausa orðið sem hæfir í formlegum texta
+#   rangt 1, rangt 2, rangt 3    orð sem passa í setninguna en breyta merkingunni
+#   skýring   skýringin sem nemandinn les
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Register (node mb-malsnid, skill Málbeiting, year 9), question type mb_snid_ord.
+# The marked word is between underscores; the app shows it emphasised and offers
+# svar + rangt 1–3. The sentence with `svar` in place of the marked word is the
+# one to check: every one of them parses with Greynir and every word is in BÍN.
+# With the INFORMAL word in place, a few sentences do not parse (testa, parkera,
+# splitta, kópíera …); see NOTES.md for the list. The build should parse the
+# completed (formal) sentence, not the informal one.
+# What the build cannot check is that the three wrong options change the
+# meaning and that no second option would also do: that is the reader's part.
+#
+
+þyngd	setning	svar	rangt 1	rangt 2	rangt 3	skýring
+# ---- Áhersluorð: geðveikt, ógeðslega, sjúklega, svaka, þvílíkt
+1	Tónleikarnir voru _geðveikt_ skemmtilegir.	mjög	sjaldan	varla	ekki	*Geðveikt* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+2	Það var _geðveikt_ gaman í skíðaferðinni.	mjög	sjaldan	lítið	ekki	*Geðveikt* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+2	Prófið í stærðfræði var _ógeðslega_ erfitt.	mjög	ekki	varla	sjaldan	*Ógeðslega* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+1	Hvolpurinn er _ógeðslega_ fallegur.	mjög	ekki	varla	stundum	*Ógeðslega* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+2	Það var _sjúklega_ kalt í morgun.	mjög	ekki	varla	lítið	*Sjúklega* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+2	Við vorum _svaka_ heppin með veðrið.	mjög	ekki	sjaldan	stundum	*Svaka* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+2	Hún var _þvílíkt_ ánægð með gjöfina.	mjög	ekki	sjaldan	varla	*Þvílíkt* er áhersluorð úr talmáli. Í formlegum texta hæfir *mjög* betur.
+# ---- Svolítið og um það bil: pínu, soldið, dáldið, nett, sirkabát
+2	Ég er _pínu_ þreyttur eftir æfinguna.	svolítið	mjög	ekki	aldrei	*Pínu* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *svolítið* betur.
+1	Buxurnar eru _pínu_ of stuttar.	svolítið	allt	ekki	aldrei	*Pínu* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *svolítið* betur.
+1	Súpan var _soldið_ sölt.	svolítið	mjög	ekki	sjaldan	*Soldið* er framburðarmynd af *svolítið*. Þannig er sagt í tali, en í formlegum texta er skrifað *svolítið*.
+1	Mér fannst bókin _soldið_ langdregin.	svolítið	mjög	ekki	sjaldan	*Soldið* er framburðarmynd af *svolítið*. Þannig er sagt í tali, en í formlegum texta er skrifað *svolítið*.
+1	Verkefnið var _dáldið_ flókið.	dálítið	mjög	ekki	sjaldan	*Dáldið* er framburðarmynd af *dálítið*. Þannig er sagt í tali, en í formlegum texta er skrifað *dálítið*.
+3	Kennarinn var _nett_ hissa á svarinu.	nokkuð	mjög	ekki	sjaldan	*Nett* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *nokkuð* betur.
+4	Það tekur _sirkabát_ tíu mínútur að ganga í skólann.	um	rúmlega	tæplega	nákvæmlega	*Sirkabát* er óformlegt orð úr talmáli og merkir *um það bil*. Í formlegum texta hæfir *um* betur: *um tíu mínútur*. *Rúmlega* er aðeins meira og *tæplega* aðeins minna.
+# ---- Lýsingarorð
+1	Þetta var _geðveik_ ferð.	frábær	leiðinleg	stutt	hættuleg	Í talmáli merkir *geðveikur* oft *frábær*. Í formlegum texta hæfir *frábær* betur.
+1	Útsýnið af fjallinu var _geðveikt_.	stórkostlegt	lítið	venjulegt	slæmt	Í talmáli merkir *geðveikur* oft *stórkostlegur*. Í formlegum texta hæfir *stórkostlegt* betur.
+1	Veðrið var _glatað_ alla helgina.	slæmt	gott	hlýtt	bjart	Í talmáli merkir *glataður* að eitthvað sé alls ekki gott. Í formlegum texta hæfir *slæmt* betur.
+1	Nýi kennarinn er mjög _næs_.	vingjarnlegur	strangur	hávaxinn	ungur	*Næs* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *vingjarnlegur* betur.
+1	Afgreiðslukonan var _næs_ við okkur.	vingjarnleg	ströng	reið	ókurteis	*Næs* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *vingjarnlegur* betur.
+1	Bjarki á mjög _kúl_ hjól.	flott	gamalt	lítið	ódýrt	*Kúl* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *flottur* betur.
+1	Embla keypti _töff_ jakka.	flottan	gamlan	ódýran	þykkan	*Töff* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *flottur* betur.
+3	Það var _kósí_ að sitja inni í rigningunni.	notalegt	leiðinlegt	kalt	erfitt	*Kósí* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *notalegur* betur.
+1	Nýja lagið er svolítið _spes_.	sérstakt	langt	hægt	gamalt	*Spes* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *sérstakur* betur.
+2	Það er alveg _normal_ að gera mistök.	eðlilegt	óvenjulegt	hættulegt	bannað	*Normal* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *eðlilegur* betur.
+3	Elísa var _sjokkeruð_ þegar hún heyrði fréttirnar.	slegin	glöð	róleg	forvitin	*Sjokkeraður* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *sleginn* betur.
+3	Þetta er _orginal_ útgáfan af laginu.	upprunalega	nýjasta	stysta	vinsælasta	*Orginal* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *upprunalegur* betur.
+# ---- Sagnorð
+1	Ég _fattaði_ ekki dæmið.	skildi	reiknaði	skrifaði	las	Sögnin *fatta* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *skilja* betur.
+2	Loksins _fattaði_ Jón hvað kennarinn átti við.	skildi	sagði	spurði	gleymdi	Sögnin *fatta* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *skilja* betur.
+2	Þjálfarinn _reddaði_ málinu á síðustu stundu.	bjargaði	gleymdi	tapaði	breytti	Sögnin *redda* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *bjarga* betur.
+3	Getur þú _reddað_ okkur bolta fyrir æfinguna?	útvegað	bannað	sýnt	selt	Sögnin *redda* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *útvega* betur.
+1	Þetta _reddast_ allt að lokum.	bjargast	breytist	versnar	gleymist	Sögnin *reddast* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *bjargast* betur.
+2	Getur þú _tékkað_ hvort hurðin sé læst?	athugað	ákveðið	spurt	munað	Sögnin *tékka* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *athuga* betur.
+2	Ég ætla að _tékka_ hvenær leikurinn byrjar.	athuga	ákveða	segja	gleyma	Sögnin *tékka* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *athuga* betur.
+2	Ekki _bögga_ systur þína meðan hún lærir.	trufla	vekja	sækja	elta	Sögnin *bögga* er slangur og á heima í talmáli. Í formlegum texta hæfir *trufla* betur.
+1	Bjarki sagðist vera að _djóka_.	grínast	læra	lesa	æfa	Sögnin *djóka* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *grínast* betur.
+2	Við þurfum að _testa_ hljóðkerfið fyrir tónleikana.	prófa	fela	selja	lána	Sögnin *testa* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *prófa* betur.
+3	Stelpurnar _burstuðu_ hitt liðið í úrslitaleiknum.	gersigruðu	hittu	kvöddu	studdu	Í talmáli merkir *bursta* að vinna stóran sigur. Í formlegum texta hæfir *gersigra* betur.
+1	Kennarinn _parkeraði_ bílnum við íþróttahúsið.	lagði	gleymdi	týndi	læsti	Sögnin *parkera* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *leggja* betur.
+1	Þjálfarinn _peppaði_ okkur fyrir leikinn.	hvatti	skammaði	vakti	sótti	Sögnin *peppa* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *hvetja* betur.
+1	Við _slaufuðum_ æfingunni vegna veðurs.	slepptum	lukum	flýttum	seinkuðum	Sögnin *slaufa* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *sleppa* betur.
+1	Við _splittuðum_ reikningnum á veitingastaðnum.	skiptum	gleymdum	týndum	mótmæltum	Sögnin *splitta* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *skipta* betur.
+2	Sara _beilaði á_ æfingunni í gær.	sleppti	lauk	seinkaði	stjórnaði	*Beila á* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *sleppa* betur: *Sara sleppti æfingunni*.
+1	Tölvan _krassaði_ í miðju verkefni.	bilaði	hitnaði	hvarf	fannst	Sögnin *krassa* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *bila* betur.
+2	Þú getur alltaf _stólað_ á mig.	treyst	horft	hlustað	bent	*Stóla á* er óformlegt orðalag úr talmáli. Í formlegum texta hæfir *treysta á* betur.
+# ---- Nafnorð um fólk og störf
+2	_Gaurinn_ í búðinni var mjög hjálpsamur.	Maðurinn	Kennarinn	Læknirinn	Hundurinn	*Gaur* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *maður* betur.
+1	_Löggan_ stöðvaði bílinn.	Lögreglan	Slökkviliðið	Björgunarsveitin	Bóndinn	*Löggan* er stytting sem er notuð í talmáli. Í formlegum texta er orðið skrifað fullum stöfum: *lögreglan*.
+2	_Löggubíllinn_ ók hratt fram hjá skólanum.	Lögreglubíllinn	Sjúkrabíllinn	Slökkvibíllinn	Leigubíllinn	*Löggubíll* er stytting sem er notuð í talmáli. Í formlegum texta er orðið skrifað fullum stöfum: *lögreglubíll*.
+3	Fyrsti _kúnninn_ kom í búðina klukkan níu.	viðskiptavinurinn	starfsmaðurinn	eigandinn	sendillinn	*Kúnni* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *viðskiptavinur* betur.
+2	_Busarnir_ fengu kynningu á skólanum.	Nýnemarnir	Kennararnir	Foreldrarnir	Gestirnir	*Busi* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *nýnemi* betur.
+2	_Hjúkkan_ mældi hitann í mér.	Hjúkrunarfræðingurinn	Læknirinn	Tannlæknirinn	Kennarinn	*Hjúkka* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *hjúkrunarfræðingur* betur.
+# ---- Nafnorð um hluti, staði og annað
+2	Systir mín fékk nýtt _djobb_ í sumar.	starf	hjól	herbergi	gæludýr	*Djobb* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *starf* betur.
+3	Félögin gerðu nýjan _díl_ um leikmanninn.	samning	þátt	söng	brandara	*Díll* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *samningur* betur.
+1	Þetta átti að vera _djók_.	grín	gjöf	próf	leyndarmál	*Djók* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *grín* betur.
+1	Ég kann ekki á _græjuna_.	tækið	klukkuna	hljóðfærið	kortið	*Græja* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *tæki* betur.
+2	Það var _hellingur_ af fólki í sundi.	mikið	lítið	ekkert	minna	*Hellingur* er óformlegt orð úr talmáli og merkir *mikið af einhverju*. Í formlegum texta hæfir *mikið* betur.
+1	Hestar eru helsta _hobbíið_ hennar.	áhugamálið	vandamálið	verkefnið	leyndarmálið	*Hobbí* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *áhugamál* betur.
+3	Ég á aðeins _klink_ í vasanum.	smámynt	lykla	bréf	sand	*Klink* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *smámynt* betur.
+1	Barnið meiddi sig á _puttanum_.	fingrinum	fætinum	enninu	hnénu	*Putti* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *fingur* betur.
+2	Við tókum _taxa_ heim af flugvellinum.	leigubíl	strætisvagn	sjúkrabíl	vörubíl	*Taxi* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *leigubíll* betur.
+2	Bróðir minn byrjar í _menntó_ í haust.	menntaskóla	leikskóla	grunnskóla	tónlistarskóla	*Menntó* er stytting sem er notuð í talmáli. Í formlegum texta er orðið skrifað fullum stöfum: *menntaskóli*.
+1	Börnin léku sér á _róló_.	leikvellinum	ströndinni	fótboltavellinum	skautasvellinu	*Róló* er stytting úr talmáli á orðinu *róluvöllur*. Í formlegum texta hæfir *leikvöllur* betur.
+2	Þetta er _leyndó_ á milli okkar.	leyndarmál	keppni	misskilningur	samningur	*Leyndó* er stytting sem er notuð í talmáli. Í formlegum texta er orðið skrifað fullum stöfum: *leyndarmál*.
+1	Töframaðurinn sýndi nýtt _trikk_.	töfrabragð	spil	myndband	leikrit	*Trikk* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *töfrabragð* betur.
+2	Það var mikið _stuð_ á skemmtuninni.	fjör	myrkur	ryk	pláss	*Stuð* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *fjör* betur.
+2	Fréttin var mikið _sjokk_ fyrir alla.	áfall	gleðiefni	leyndarmál	hrós	*Sjokk* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *áfall* betur.
+4	Það var algjört _kaos_ í búningsklefanum.	öngþveiti	myrkur	næði	hljóð	*Kaos* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *öngþveiti* betur.
+1	Kennarinn skrifaði _komment_ við ritgerðina.	athugasemd	einkunn	spurningu	dagsetningu	*Komment* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *athugasemd* betur.
+1	Amma bakaði _pönnsur_ handa okkur.	pönnukökur	piparkökur	vöfflur	bollur	*Pönnsa* er stytting sem er notuð í talmáli. Í formlegum texta er orðið skrifað fullum stöfum: *pönnukaka*.
+1	_Beljurnar_ voru úti á túni.	Kýrnar	Kindurnar	Hænurnar	Geiturnar	*Belja* er óformlegt orð sem á heima í talmáli. Í formlegum texta hæfir *kýr* betur.
+4	Ég hlusta oft á _podkast_ á leiðinni í skólann.	hlaðvarp	útvarp	tónlist	fuglasöng	*Podkast* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *hlaðvarp* betur.
+2	Hljómsveitin er með _gigg_ á laugardaginn.	tónleika	æfingu	fund	kaffisölu	*Gigg* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *tónleikar* betur.
+3	Við fórum til _Köben_ í sumar.	Kaupmannahafnar	Stokkhólms	Óslóar	Lundúna	*Köben* er stytting sem er notuð í talmáli. Í formlegum texta er orðið skrifað fullum stöfum: *Kaupmannahöfn*.
+3	Við tökum stutt _test_ í ensku á morgun.	próf	hlé	myndband	viðtal	*Test* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *próf* betur.
+# ---- Upphrópun
+1	_Sorrí_, ég gleymdi bókinni þinni.	Fyrirgefðu	Takk	Bless	Velkomin	*Sorrí* er sletta úr ensku og á heima í talmáli. Í formlegum texta hæfir *fyrirgefðu* betur.

@@ -1254,3 +1254,199 @@
 2	Kakan sem amma bakaði var mjög góð.
 2	Ég þekki stelpuna sem situr við gluggann.
 2	Bíllinn sem pabbi keypti er rauður.
+# #247:start
+# =============================================================================
+# ==== SAMSETTAR TÍÐIR (so-samsettar-tidir, 9. bekkur) =========================
+# =============================================================================
+# Setningar þar sem umsögnin er samsett tíð í germynd. Tíðin er ekki skrifuð hér:
+# hún er lesin úr greiningu Greynis á hjálparsögninni (hafa, munu) og aðalsögninni
+# (sagnbót eða nafnháttur). Í hverri setningu er EIN samsett tíð.
+#
+# Reglurnar sem setningarnar eru skrifaðar eftir:
+#   * Aðeins germynd. Engin miðmynd eða þolmynd í sagnasambandinu, ekkert „vera búinn að“,
+#     „hafa“ er aldrei aðalsögn og aldrei í viðtengingarhætti (hefði).
+#   * Núliðin tíð segir frá reynslu eða því sem hefur gerst fram að þessu (aldrei með „í gær“).
+#     Þáliðin tíð segir frá því sem var búið þegar annað gerðist. „Mun“ er spá eða formleg
+#     framtíð. Skildagatíð stendur oftast með stuttri ef-setningu í viðtengingarhætti þátíðar.
+#   * Undir „hlið við hlið“ standa hjálparsögn og aðalsögn saman (hefur lesið). Undir
+#     „orð á milli“ stendur atviksorð eða frumlagið á milli þeirra (hef aldrei séð, hafði mamma bakað).
+#   * Þyngd 1–4 eftir lengd, eins og annars staðar í bankanum. Dálkarnir „orð“ og „þörf“ eru
+#     auðir: engu nafnorði er skipt út í þessum setningum.
+#
+# Notes for developers: every line was run through build_sentences.annotate (tools/try-sentences.py):
+# the auxiliary comes out as hafa GM-FH-NT / GM-FH-ÞT or munu GM-FH-NT / GM-VH-ÞT and the main verb
+# as GM-SAGNB or GM-NH (þáframtíð, þáskildagatíð: hafa GM-NH + GM-SAGNB); no token is withdrawn (rj)
+# and no sentence is `ku`. *höfum, hafið, munum* carry `u: háttur` (FH = VH in form), as do most
+# infinitives (NH = FH 3P FT in form) — so_tid must not require an unambiguous mood on those tokens.
+# *mundi/myndi* come out as GM-VH-ÞT (BÍN has no FH-ÞT of munu).
+# ---- núliðin tíð: hafa (fh. nt.) + sagnbót — hlið við hlið ----------
+1	Hún hefur lokið verkefninu.
+1	Hann hefur týnt símanum.
+1	Þau hafa búið hér lengi.
+1	Þið hafið staðið ykkur vel.
+1	Kennarinn hefur skoðað öll verkefnin.
+1	Katrín hefur skrifað þrjár sögur.
+1	Ég hef gleymt nestinu heima.
+1	Allur snjórinn hefur bráðnað.
+1	Aron hefur brotið gleraugun sín.
+1	Hundurinn hefur étið allan matinn.
+1	Þú hefur stækkað í sumar.
+1	Pabbi hefur eldað kvöldmatinn.
+2	Ég hef lesið þessa bók tvisvar.
+2	Við höfum æft vel í vetur.
+2	Strákarnir hafa unnið alla leikina í vetur.
+2	Það hefur rignt í allan dag.
+2	Amma hefur bakað pönnukökur handa okkur.
+2	Veðrið hefur batnað síðan í morgun.
+2	Þær hafa spilað saman í þrjú ár.
+2	Ég hef hugsað mikið um þetta.
+2	Við höfum þekkt hana síðan í leikskóla.
+2	Daníel hefur skorað fimm mörk í vetur.
+3	Jón hefur lært á gítar í tvö ár.
+2	Krakkarnir hafa byggt snjóhús á skólalóðinni.
+2	Bróðir minn hefur lesið allar bækurnar.
+2	Það hefur snjóað í alla nótt.
+4	Systir mín hefur æft sund síðan hún var sex ára.
+3	Við höfum búið í þessu húsi síðan ég fæddist.
+# ---- núliðin tíð: hafa (fh. nt.) + sagnbót — orð á milli ----------
+2	Ég hef aldrei komið til Akureyrar.
+1	Hún hefur oft hjálpað mér.
+2	Hefur þú séð símann minn?
+2	Hún hefur alltaf verið góð í stærðfræði.
+1	Við höfum ekki borðað kvöldmat.
+1	Hafið þið heyrt fréttirnar?
+2	Þau hafa oft flogið til Egilsstaða.
+1	Ég hef aldrei smakkað hákarl.
+2	Liðið okkar hefur aldrei tapað á heimavelli.
+2	Hefur einhver tekið pennann minn?
+1	Ég hef þegar klárað heimavinnuna.
+3	Kötturinn hefur ekki komið heim í tvo daga.
+3	Afi hefur oft sagt okkur sögur úr sveitinni.
+# ---- þáliðin tíð: hafa (fh. þt.) + sagnbót — hlið við hlið ----------
+1	Ég hafði gleymt sundfötunum.
+1	Strákurinn hafði týnt húfunni sinni.
+1	Það hafði rignt um nóttina.
+2	Þau höfðu borðað þegar ég kom.
+2	Þú hafðir lofað að hjálpa mér.
+2	Þið höfðuð farið heim þegar ég kom.
+2	Leikurinn hafði byrjað þegar við mættum.
+2	Kennarinn hafði skrifað verkefnið á töfluna.
+2	Við höfðum æft lagið oft fyrir tónleikana.
+2	Hún hafði sofið illa um nóttina.
+2	Daníel hafði sagt mér frá þessu áður.
+2	Elísa hafði keypt miðana löngu fyrir tónleikana.
+2	Kötturinn hafði falið sig undir rúminu.
+2	Aron hafði brotið símann sinn daginn áður.
+2	Amma hafði prjónað peysu handa mér.
+2	Krakkarnir höfðu skreytt stofuna fyrir veisluna.
+2	Enginn hafði sagt mér frá prófinu.
+2	Mamma hafði vakið mig snemma um morguninn.
+2	Jón hafði hlaupið alla leið í skólann.
+2	Embla hafði skilið símann eftir heima.
+2	Hann hafði sofnað þegar myndin byrjaði.
+3	Hann hafði lokið prófinu áður en bjallan hringdi.
+3	Pabbi hafði eldað fisk þegar ég kom heim.
+3	Við höfðum gengið lengi þegar við sáum skálann.
+3	Katrín hafði lesið bókina áður en hún sá myndina.
+3	Bjarki hafði fundið veskið áður en hann fór heim.
+4	Ég hafði búið á Akureyri áður en ég flutti hingað.
+# ---- þáliðin tíð: hafa (fh. þt.) + sagnbót — orð á milli ----------
+1	Hann hafði aldrei flogið áður.
+2	Hún hafði aldrei séð snjó áður.
+2	Daginn áður hafði hann týnt úlpunni.
+2	Þegar ég vaknaði hafði mamma bakað brauð.
+2	Hann hafði ekki borðað neitt allan daginn.
+2	Þau höfðu aldrei komið til Vestmannaeyja áður.
+2	Við höfðum aldrei spilað á þessum velli.
+2	Þegar bjallan hringdi höfðum við klárað verkefnið.
+2	Þegar gestirnir komu hafði hundurinn étið kökuna.
+4	Áður en mótið hófst höfðu stelpurnar æft á hverjum degi.
+# ---- framtíð: munu (nt.) + nafnháttur — hlið við hlið ----------
+1	Það mun rigna á morgun.
+1	Ég mun sakna þín.
+1	Þeir munu vinna leikinn.
+1	Þetta mun taka tíma.
+1	Allt mun ganga vel.
+1	Þú munt ná prófinu.
+1	Hún mun verða læknir.
+1	Það mun snjóa í nótt.
+1	Katrín mun stýra fundinum.
+1	Þið munuð sjá eftir þessu.
+1	Veðrið mun batna um helgina.
+1	Enginn mun taka eftir þessu.
+1	Þú munt þakka mér seinna.
+1	Leikurinn mun byrja klukkan átta.
+2	Hún mun koma aftur í haust.
+2	Skólinn mun byrja fyrr í haust.
+2	Ég mun hjálpa þér með verkefnið.
+2	Þið munuð læra mikið í vetur.
+2	Þessi bók mun breyta lífi þínu.
+2	Jón mun keppa fyrir hönd skólans.
+2	Tíminn mun leiða það í ljós.
+2	Þið munuð fá einkunnirnar á föstudaginn.
+2	Hitinn mun hækka þegar líður á daginn.
+3	Kennarinn mun fara yfir prófin í næstu viku.
+# ---- framtíð: munu (nt.) + nafnháttur — orð á milli ----------
+2	Hann mun ekki koma í kvöld.
+1	Þú munt aldrei trúa þessu.
+1	Bráðum munu fuglarnir koma aftur.
+1	Hún mun örugglega vinna keppnina.
+2	Ég mun alltaf muna eftir þér.
+2	Við munum aldrei gleyma þessum degi.
+2	Daníel mun eflaust standa sig vel.
+2	Ég mun ekki segja neinum frá þessu.
+3	Á morgun mun hún halda ræðu í skólanum.
+3	Í framtíðinni munu allir bílar ganga fyrir rafmagni.
+3	Í sumar munum við fara hringinn í kringum landið.
+# ---- þáframtíð: munu (nt.) + hafa + sagnbót — hlið við hlið ----------
+1	Hann mun hafa farið heim.
+2	Húsið mun hafa staðið hér lengi.
+2	Ég mun hafa lokið verkefninu fyrir föstudag.
+2	Við munum hafa klárað þetta fyrir jól.
+2	Snjórinn mun hafa bráðnað fyrir helgi.
+2	Þau munu hafa borðað þegar þú kemur.
+2	Þið munuð hafa gleymt þessu eftir viku.
+2	Einhver mun hafa tekið bókina í misgripum.
+3	Ég mun hafa sofnað þegar þú kemur heim.
+3	Þú munt hafa lesið alla bókina fyrir helgi.
+3	Kennarinn mun hafa farið yfir prófin fyrir mánudag.
+3	Strákarnir munu hafa spilað tuttugu leiki þegar tímabilinu lýkur.
+4	Hún mun hafa búið hér í tíu ár í vor.
+# ---- þáframtíð: munu (nt.) + hafa + sagnbót — orð á milli ----------
+2	Bráðum mun hún hafa lesið allar bækurnar.
+3	Eftir viku munum við hafa lært allt lagið.
+# ---- skildagatíð: myndi/mundi + nafnháttur — hlið við hlið ----------
+2	Ég myndi koma ef ég kæmist.
+2	Katrín myndi syngja ef hún þyrði.
+2	Elísa myndi hlæja ef hún sæi þetta.
+2	Þeir myndu koma ef við byðum þeim.
+2	Amma myndi hringja ef eitthvað væri að.
+3	Hún myndi hjálpa þér ef þú bæðir hana.
+3	Hann myndi kaupa hjól ef hann ætti pening.
+2	Þið mynduð vinna ef þið æfðuð meira.
+3	Við myndum grilla úti ef veðrið væri betra.
+3	Þú myndir sjá betur ef þú kæmir nær.
+3	Við myndum baka köku ef mamma ætti egg.
+3	Hann mundi hjálpa þér ef hann væri hér.
+3	Ég myndi sofa lengur ef það væri laugardagur.
+3	Þau myndu flytja ef þau fengju vinnu fyrir norðan.
+3	Þú myndir skilja þetta ef þú hlustaðir betur.
+4	Krakkarnir myndu leika úti ef það væri ekki svona kalt.
+# ---- skildagatíð: myndi/mundi + nafnháttur — orð á milli ----------
+1	Ég myndi aldrei gera þetta.
+1	Mamma myndi aldrei leyfa þetta.
+2	Ég mundi aldrei segja frá þessu.
+3	Ef það væri hlýrra myndum við synda í sjónum.
+# ---- þáskildagatíð: myndi/mundi + hafa + sagnbót — hlið við hlið ----------
+2	Ég myndi hafa gert það líka.
+2	Ég myndi hafa sagt þér frá því.
+2	Þú myndir hafa hlegið að þessu.
+3	Flestir myndu hafa hætt við í þessu veðri.
+3	Hún myndi hafa hringt ef eitthvað væri að.
+3	Þeir myndu hafa komið fyrr ef þeir ættu bíl.
+3	Hann myndi hafa sent skilaboð ef hann væri veikur.
+3	Við myndum hafa séð ljósin ef einhver væri heima.
+# ---- þáskildagatíð: myndi/mundi + hafa + sagnbót — orð á milli ----------
+2	Annars myndi hún hafa sagt eitthvað.
+2	Án þín myndum við hafa tapað leiknum.
+# #247:end

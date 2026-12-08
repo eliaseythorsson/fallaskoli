@@ -1,0 +1,254 @@
+# Óbeygjanleg orð: flokkar atviksorða
+#
+# Nemandinn sér setningu úr setningabankanum þar sem EITT atviksorð er merkt og
+# segir hvers konar atviksorð það er: „Hvers konar atviksorð er *hratt*?“
+# Þessi skrá er taflan sem svarið er lesið úr: eitt atviksorð í línu og flokkur þess.
+#
+# Reglurnar sem taflan er skrifuð eftir:
+#   * Flokkarnir eru fimm og heita eins og í Málvísi (bls. 25) og kennslubókinni
+#     Neistum (2. kafla): háttaratviksorð, staðaratviksorð, tíðaratviksorð,
+#     spurnaratviksorð og áhersluatviksorð. Enginn flokkur er búinn til hér.
+#   * Spurningin sem finnur flokkinn:
+#       háttaratviksorð    hvernig?
+#       staðaratviksorð    hvar? hvert? hvaðan?
+#       tíðaratviksorð     hvenær? hve oft? hve lengi?
+#       áhersluatviksorð   hversu? (orðið herðir á lýsingarorði eða atviksorði)
+#       spurnaratviksorð   orðið spyr sjálft
+#   * Hér eru AÐEINS atviksorð sem eru í sama flokki í hverri venjulegri setningu.
+#     Orð sem er stundum eitt og stundum annað er ekki í töflunni.
+#   * Hvert orð er uppflettimynd (frumstig) í BÍN, orðflokkur ao, og merkingin
+#     er sú sem Íslensk nútímamálsorðabók gefur. Áhersluatviksorðin eru þau sem
+#     orðabókin skýrir með orðunum „til áherslu: mjög“ (og *sérlega*: „sérstaklega, mjög“).
+#   * Orðið *ekki* er ekki í töflunni. Í Neistum segir að það eigi „hvergi heima“
+#     og Málvísir nefnir það ekki í neinum flokki.
+#   * Ef vafi leikur á orði á það ekki heima hér.
+#
+# Dálkar:
+#   atviksorð   atviksorðið, uppflettimynd eins og í BÍN
+#   flokkur     heiti flokksins með litlum staf: háttaratviksorð, staðaratviksorð,
+#               tíðaratviksorð, spurnaratviksorð eða áhersluatviksorð
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Kinds of adverbs (node ob-atviksord, question type ob_ao_flokkur). The build
+# finds, in the sentence bank, the sentences in which a word of this table is an
+# adverb, marks it and asks for its kind. (adverb lemma as in BÍN class ao, kind)
+# The five kinds and their names are those of Málvísir p. 25 and Neistar ch. 2.
+# Within each group the adverbs the sentence bank has come first.
+#
+# TWO THINGS THE BUILD SHOULD DO (see NOTES.md):
+#   1. Skip an adverb token that is the first word of a conjunction: the bank
+#      tags *þangað* in „þangað til“, *áður* in „áður en“, *fyrr* (lemma snemma)
+#      in „fyrr en“ and *þar* in „þar sem“ as adverbs. Until it does, those
+#      lemmas are held back (block B below).
+#   2. Never offer „háttaratviksorð“ as a wrong option when the answer is
+#      „áhersluatviksorð“: Málvísir lists *mjög* under both.
+#
+# A. LEFT OUT, with the reason. Do not add these.
+#   ekki        no class in the books (Neistar: „á hvergi heima“)
+#   þá          time („þá kom hann“) or „in that case“
+#   svo         manner (Málvísir), degree („svo mikill“), sequence („og svo“), part of „svo að“
+#   nú          time, or a discourse word („nú, jæja“)
+#   fyrst       time or order; also efsta stig of snemma; a conjunction in „fyrst þú …“
+#   síðan       time adverb, or a conjunction/preposition („síðan í gær“)
+#   síðar       its own lemma in BÍN beside seint – seinna
+#   þegar       adverb („already“) only twice in the bank, otherwise a conjunction: confusing to ask
+#   enn         time („enn að tala“) or emphasis („enn fallegra“)
+#   aftur       time („hringir aftur“) or direction („setti bækurnar aftur upp“)
+#   áfram       direction or time („hélt áfram“)
+#   saman       not clearly manner or place; the books do not place it
+#   svona, þannig   manner in Málvísir, but *svona* before an adjective is degree and *þannig* is half of „þannig að“
+#   mikið, lítið, ekkert, aðeins, næstum, varla, bara, samt, eins
+#               degree or sentence adverbs; the books give no class that fits them all
+#   gjarna      no class fits (will); asked only in stigbreyting
+#   frekar, fremur, heldur   emphasis („frekar kalt“) or preference („vil frekar te“)
+#   virkilega, verulega, ótrúlega, algjörlega, gjörsamlega   ÍNO gives more than the emphasis sense, or no definition
+#   ansi        ÍNO: „vægt blótsyrði“
+#   beint       direction („beint út“) or manner („útvarpað beint“)
+#   rétt        manner („flokka rétt“), time („rétt áðan“) or place („rétt hjá“)
+#   langt       place or degree („langt í burtu“, „komst langt“)
+#   fljótt      manner („bráðnar fljótt“) or time (ÍNO: „innan skamms tíma“)
+#   almennilega ÍNO: „af vandvirkni“ or „alveg, vel“
+#   óvart       in the bank only in „koma á óvart“
+#   skýrt, rangt, öðruvísi   also adjectives in the same position („það er rangt“)
+#   nákvæmlega, greinilega, örugglega, eðlilega, venjulega, sérstaklega
+#               manner, but also sentence adverbs („greinilega er hann veikur“)
+#   fram, eftir, til, á, af, við, með, yfir, fyrir
+#               adverbs in the bank only as part of a verb („taka til“, „halda fram“): see fs-ao.tsv
+#   innan, utan, ofan, neðan   also prepositions; asked in atviksord-stadur.tsv
+#   norður, suður, austur, vestur   BÍN has *vestur* only as noun and preposition, so none of the four is here
+#   nálægt, fjarri, nærri   prepositions as well; ÍNO gives *nálægt* only as a preposition
+#
+# B. HELD BACK: right kind, but one use in the bank would make a bad question.
+#    Each is a line ready to use: take away „#+ “ when the reason no longer holds.
+#+ mjög	áhersluatviksorð	(Málvísir lists it under áhersluatviksorð AND háttaratviksorð; 6 bank sentences)
+#+ alveg	áhersluatviksorð	(ÍNO: also „nærri því“ and a discourse word; 3 bank sentences)
+#+ of	áhersluatviksorð	(ÍNO: „meira en hæfilegt“, not „til áherslu“; the books do not name it; 5 bank sentences)
+#+ snemma	tíðaratviksorð	(20 of 27 bank tokens are *fyrr* in „ekki … fyrr en“)
+#+ áður	tíðaratviksorð	(35 of 39 bank tokens are „áður en“)
+#+ þangað	staðaratviksorð	(13 of 15 bank tokens are „þangað til“)
+#+ hingað	staðaratviksorð	(„hingað til“ is time)
+#+ héðan	staðaratviksorð	(„héðan í frá“ is time)
+#+ þar	staðaratviksorð	(„þar sem“: 5 of 8 bank tokens)
+#+ upp	staðaratviksorð	(8 of 21 bank tokens belong to a verb: alast upp, taka upp, bjóða upp á)
+#+ niður	staðaratviksorð	(4 of 7 bank tokens: falla niður, skrifa niður)
+#+ hægt	háttaratviksorð	(the bank tags *hægt* in „hægt væri að læra“ as an adverb; it is the adjective)
+#+ hátt	háttaratviksorð	(ÍNO: „með háværu hljóði“ but also „langt uppi“: fljúga hátt)
+#+ lágt	háttaratviksorð	(as hátt)
+#
+
+atviksorð	flokkur
+# ---- háttaratviksorð: svara spurningunni „hvernig?“
+vel	háttaratviksorð
+illa	háttaratviksorð
+hratt	háttaratviksorð
+upphátt	háttaratviksorð
+vandlega	háttaratviksorð
+varlega	háttaratviksorð
+hljóðlega	háttaratviksorð
+villulaust	háttaratviksorð
+utanbókar	háttaratviksorð
+fallega	háttaratviksorð
+rólega	háttaratviksorð
+kurteislega	háttaratviksorð
+glaðlega	háttaratviksorð
+vingjarnlega	háttaratviksorð
+auðveldlega	háttaratviksorð
+snyrtilega	háttaratviksorð
+samviskusamlega	háttaratviksorð
+heiðarlega	háttaratviksorð
+skynsamlega	háttaratviksorð
+reiðilega	háttaratviksorð
+blíðlega	háttaratviksorð
+klaufalega	háttaratviksorð
+kæruleysislega	háttaratviksorð
+varfærnislega	háttaratviksorð
+laumulega	háttaratviksorð
+léttilega	háttaratviksorð
+fimlega	háttaratviksorð
+hátíðlega	háttaratviksorð
+hiklaust	háttaratviksorð
+áreynslulaust	háttaratviksorð
+fyrirhafnarlaust	háttaratviksorð
+viljandi	háttaratviksorð
+sjálfkrafa	háttaratviksorð
+ósjálfrátt	háttaratviksorð
+ágætlega	háttaratviksorð
+harkalega	háttaratviksorð
+óvarlega	háttaratviksorð
+dónalega	háttaratviksorð
+feimnislega	háttaratviksorð
+hlýlega	háttaratviksorð
+glæsilega	háttaratviksorð
+snilldarlega	háttaratviksorð
+munnlega	háttaratviksorð
+skriflega	háttaratviksorð
+hástöfum	háttaratviksorð
+# ---- staðaratviksorð: svara spurningunum „hvar?“, „hvert?“ eða „hvaðan?“
+úti	staðaratviksorð
+heim	staðaratviksorð
+heiman	staðaratviksorð
+inni	staðaratviksorð
+inn	staðaratviksorð
+uppi	staðaratviksorð
+niðri	staðaratviksorð
+frammi	staðaratviksorð
+hér	staðaratviksorð
+hérna	staðaratviksorð
+þarna	staðaratviksorð
+þaðan	staðaratviksorð
+burt	staðaratviksorð
+burtu	staðaratviksorð
+víða	staðaratviksorð
+hvergi	staðaratviksorð
+hvarvetna	staðaratviksorð
+erlendis	staðaratviksorð
+utanlands	staðaratviksorð
+innanlands	staðaratviksorð
+hérlendis	staðaratviksorð
+innandyra	staðaratviksorð
+utandyra	staðaratviksorð
+innanhúss	staðaratviksorð
+utanhúss	staðaratviksorð
+neðanjarðar	staðaratviksorð
+ofarlega	staðaratviksorð
+neðarlega	staðaratviksorð
+innarlega	staðaratviksorð
+utarlega	staðaratviksorð
+framarlega	staðaratviksorð
+aftarlega	staðaratviksorð
+heimleiðis	staðaratviksorð
+afsíðis	staðaratviksorð
+miðsvæðis	staðaratviksorð
+# ---- tíðaratviksorð: svara spurningunum „hvenær?“, „hve oft?“ eða „hve lengi?“
+alltaf	tíðaratviksorð
+aldrei	tíðaratviksorð
+lengi	tíðaratviksorð
+núna	tíðaratviksorð
+strax	tíðaratviksorð
+seint	tíðaratviksorð
+oft	tíðaratviksorð
+sjaldan	tíðaratviksorð
+stundum	tíðaratviksorð
+loksins	tíðaratviksorð
+loks	tíðaratviksorð
+tvisvar	tíðaratviksorð
+þrisvar	tíðaratviksorð
+tvívegis	tíðaratviksorð
+þrívegis	tíðaratviksorð
+margoft	tíðaratviksorð
+daglega	tíðaratviksorð
+vikulega	tíðaratviksorð
+mánaðarlega	tíðaratviksorð
+árlega	tíðaratviksorð
+bráðum	tíðaratviksorð
+brátt	tíðaratviksorð
+bráðlega	tíðaratviksorð
+fljótlega	tíðaratviksorð
+áðan	tíðaratviksorð
+nýlega	tíðaratviksorð
+nýverið	tíðaratviksorð
+undanfarið	tíðaratviksorð
+núorðið	tíðaratviksorð
+samstundis	tíðaratviksorð
+jafnóðum	tíðaratviksorð
+samtímis	tíðaratviksorð
+tímanlega	tíðaratviksorð
+framvegis	tíðaratviksorð
+iðulega	tíðaratviksorð
+ávallt	tíðaratviksorð
+ætíð	tíðaratviksorð
+# ---- spurnaratviksorð: orðið spyr sjálft
+hvar	spurnaratviksorð
+hvert	spurnaratviksorð
+hvaðan	spurnaratviksorð
+hvenær	spurnaratviksorð
+hvernig	spurnaratviksorð
+hversu	spurnaratviksorð
+hve	spurnaratviksorð
+hví	spurnaratviksorð
+# ---- áhersluatviksorð: herða á orðinu sem þau standa með („hversu?“)
+afar	áhersluatviksorð
+ákaflega	áhersluatviksorð
+afskaplega	áhersluatviksorð
+rosalega	áhersluatviksorð
+ofsalega	áhersluatviksorð
+svakalega	áhersluatviksorð
+ofboðslega	áhersluatviksorð
+óskaplega	áhersluatviksorð
+gríðarlega	áhersluatviksorð
+gífurlega	áhersluatviksorð
+geysilega	áhersluatviksorð
+feikilega	áhersluatviksorð
+einstaklega	áhersluatviksorð
+sérlega	áhersluatviksorð
+ægilega	áhersluatviksorð
+voðalega	áhersluatviksorð
+hrikalega	áhersluatviksorð
+býsna	áhersluatviksorð
+harla	áhersluatviksorð
+einkar	áhersluatviksorð

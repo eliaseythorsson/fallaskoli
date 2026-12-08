@@ -1,0 +1,49 @@
+# Stafsetning: reglurnar á bak við atriðin um „n eða nn“
+#
+# Hvert atriði í skránni við hliðina (n-nn.tsv og systurskrár hennar) nefnir regluna sem það æfir.
+# Hér stendur hver regla einu sinni: heiti hennar og ein setning sem nemandinn á að muna.
+# Nemandinn les heitið og minnisregluna undir svarinu.
+#
+# Reglurnar eru úr ritreglum Íslenskrar málnefndar. Það sem ritreglurnar leyfa á tvo vegu er ekki æft.
+#
+# Dálkar:
+#   regla        lykill reglunnar, eins og hann stendur í dálkinum „regla“ í atriðaskránni
+#   nafn         heiti reglunnar eins og nemandinn les það
+#   minnisregla  ein setning til að muna, með dæmi. Orð og stafir sem talað er UM standa milli *stjarna*
+#   heimild      greinin í ritreglunum sem reglan hvílir á
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Read by pipeline/exercises.py (SPELL_RULES). The build stops on an item whose rule is not a line
+# here and on a line here that no item practises (pipeline/exercises_more.py).
+regla	nafn	minnisregla	heimild
+lo-kk-nf	Lýsingarorð sem enda á *-inn* í karlkyni	Lýsingarorð sem endar á *-inn* hefur jafnmörg *n* og *minn* eða *mín*: *fyndinn strákur* eins og *strákur minn*.	gr. 12.3.1
+lo-kk-thf	Lýsingarorð sem enda á *-inn* í þolfalli karlkyns	Í þolfalli karlkyns er *minn* líka með tveimur *n* og lýsingarorðið þá líka: ég á *fyndinn* bróður eins og bróður *minn*.	gr. 12.3.1
+lo-kvk-inni	Lýsingarorð sem enda á *-inn* í þágufalli og eignarfalli kvenkyns	Í kvenkyni eru tvö *n* í þágufalli og eignarfalli, eins og í *minni* og *minnar*: hjá *feiminni* stelpu eins og hjá stelpu *minni*.	gr. 12.3.1
+lo-kvk	Lýsingarorð sem enda á *-in* í kvenkyni	Í nefnifalli kvenkyns er eitt *n*, eins og í *mín*: *fyndin stelpa* eins og *stelpa mín*.	gr. 12.3.1
+lo-hk-ft	Lýsingarorð sem enda á *-in* í hvorugkyni fleirtölu	Í hvorugkyni fleirtölu er eitt *n*, eins og í *mín*: börnin eru *forvitin* eins og *börnin mín*.	gr. 12.3.1
+lo-an	Lýsingarorð sem enda á *-an*	Lýsingarorð sem endar á *-an* í þolfalli karlkyns hefur alltaf eitt *n*: *stóran hund*, *nýjan síma*.	gr. 12.6.1
+lh-kk	Lýsingarháttur sem endar á *-inn* í karlkyni	Lýsingarháttur sem endar á *-inn* hefur jafnmörg *n* og *minn* eða *mín*: Jón er *farinn* eins og *Jón minn*.	gr. 12.3.1
+lh-kvk	Lýsingarháttur sem endar á *-in* í kvenkyni	Í nefnifalli kvenkyns er eitt *n*, eins og í *mín*: Sara er *farin* eins og *Sara mín*.	gr. 12.3.1
+lh-hk-ft	Lýsingarháttur sem endar á *-in* í hvorugkyni fleirtölu	Í hvorugkyni fleirtölu er eitt *n*, eins og í *mín*: börnin eru *farin* eins og *börnin mín*.	gr. 12.3.1
+no-inn-nf	Karlkynsorð eins og *himinn* og *morgunn* í nefnifalli	Karlkynsorð sem enda á *-inn* og *-unn* beygjast eins og *steinn*: tvö *n* eru aðeins í nefnifalli eintölu, hér er *morgunn*.	gr. 12.4.1
+no-inn-thf	Karlkynsorð eins og *himinn* og *morgunn* í þolfalli	Karlkynsorð sem enda á *-inn* og *-unn* beygjast eins og *steinn*: í þolfalli er eitt *n*, um *stein* og um *morgun*, til dæmis *í morgun* og *á morgun*.	gr. 12.4.1
+no-inn-gr	*Himinninn* og *himininn*	Fyrst er orðið beygt eins og *steinn* og svo bætist greinirinn *-inn* við: *himinn* verður *himinninn* og *himin* verður *himininn*.	gr. 12.5
+no-un	Kvenkynsorð sem enda á *-un* og *-an*	Kvenkynsnafnorð sem enda á *-un* eða *-an* hafa alltaf eitt *n*: *skoðun*, *verslun*, *líðan*.	gr. 12.6.1
+no-hk	Hvorugkynsorð sem enda á *-an* og *-in*	Hvorugkynsnafnorð sem enda á *-an* eða *-in* hafa alltaf eitt *n*: *gaman*, *hinum megin*.	gr. 12.6.1
+no-kunn	Orð sem enda á *-kunn*	Orðin *einkunn*, *miskunn* og *vorkunn* hafa alltaf tvö *n*: góð *einkunn*, margar *einkunnir*.	gr. 12.6.2
+nafn-kk-nf	Karlmannsnöfn sem enda á *-inn* í nefnifalli	Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: tvö *n* eru aðeins í nefnifalli, hér er *Þórarinn*.	gr. 12.4.2
+nafn-kk-thf	Karlmannsnöfn sem enda á *-inn* í öðrum föllum	Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: eitt *n* í þolfalli og eignarfalli, um *Þórarin*, til *Þórarins*.	gr. 12.4.2
+nafn-kvk	Kvenmannsnöfn sem enda á *-unn*	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Þórunn*, um *Þórunni*, til *Þórunnar*.	gr. 12.6.2
+nafn-an	Nöfn sem enda á *-an*	Karlmannsnöfn eins og *Kjartan* og *Jónatan* enda á *-an* með einu *n*. (*Jóhann* endar ekki á *-an* heldur á *-ann* og er annað mál.)	gr. 12.6.1
+fn-kk	Fornöfn í karlkyni: *minn*, *hinn*, *enginn*	Fornöfnin *hinn* og *enginn* hafa jafnmörg *n* og *minn*: *hinn strákurinn*, *enginn strákur*, eins og *strákurinn minn*.	gr. 12.2 og 12.3.2
+fn-kvk-inni	*Minni* og *minnar*	Í kvenkyni eru tvö *n* í þágufalli og eignarfalli: hjá ömmu *minni*, til ömmu *minnar*.	gr. 12.2
+fn-kvk	Fornöfn í kvenkyni og hvorugkyni fleirtölu: *mín*, *hin*, *engin*	Fornöfnin *hin* og *engin* hafa eitt *n* eins og *mín*: *hin stelpan*, *engin stelpa*, *engin börn*, eins og *stelpan mín* og *börnin mín*.	gr. 12.2 og 12.3.2
+fn-an	Fornöfn sem enda á *-an*	Fornöfn sem enda á *-an* í þolfalli karlkyns hafa alltaf eitt *n*: *þennan*, *annan*, *engan*.	gr. 12.6.1 og 12.3.2
+smáorð-enn	*Enn* í merkingunni „enn þá“	Ef hægt er að segja *enn þá* í staðinn er skrifað *enn* með tveimur *n*: hann er *enn* sofandi, þessi er *enn* betri.	gr. 12.7
+smáorð-en	*En* sem tengir og ber saman	Orðið *en* tengir setningar og ber saman og hefur eitt *n*: ég kom *en* hún fór, Anna er eldri *en* Jón.	gr. 12.7
+smáorð-an	Atviksorð sem enda á *-an*	Atviksorð sem enda á *-an* hafa alltaf eitt *n* í endanum: *héðan*, *hvaðan*, *innan*, *utan*, *sunnan*.	gr. 12.6.1
