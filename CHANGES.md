@@ -17,7 +17,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   í 448.). Orð úr fréttum og dómsmálum færast líka framar (*reglugerð*, *hluthafi*) og nokkur
   hversdagsleg barnaorð aftar (*risaeðla*, *mörgæs*).
   Sömu orð og áður eru í orðaforðanum, aðeins í annarri röð; tíðnieinkunnin (`q`, sjaldgæfnin) er
-  óbreytt.
+  óbreytt. Ein undantekning: BÍN á sögnina *skella* tvisvar (*skellti* og *skall*), og nú er það
+  sterka sögnin sem kemst í orðasafnið. Hún hefur enga orðskýringu úr ÍNO, svo *skella* missir sína.
 - Talningin er í `sources/igc_forms.tsv` með sha256, gerð einu sinni með `tools/igc-forms.py`; smíðin
   þarf ekki 215 MB líkanið. Orðmynd sem fleiri en eitt orð á (*við*, *hafa*, *varð*) er deilt á orðin
   eftir sömu reglu og í skjátextunum (`pipeline/build_freq.py`).
