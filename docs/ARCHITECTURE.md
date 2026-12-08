@@ -283,7 +283,8 @@ Dockerfile, fly.toml  the server as a container, and where it runs (Fly.io
 scripts/              build.sh (the full build), build-in-container.sh (the
                       same in the pinned container, docs/BUILDING.md),
                       test-together.sh (four test pupils on your own computer,
-                      or the server for several testers)
+                      or the server for several testers), restore-drill.sh
+                      (a backup restored into a temporary folder, to look at)
 docker/               build.Dockerfile and its .dockerignore: the pinned
                       build container
 requirements/         the Python packages: build.txt (what the data is built
@@ -291,7 +292,8 @@ requirements/         the Python packages: build.txt (what the data is built
                       whole set of its own on a newer Greynir), each with
                       its hash-pinned .lock.txt
 mac/                  the owner's double-click files: Start test server,
-                      Update website (sync this folder with GitHub)
+                      Update website (sync this folder with GitHub),
+                      Restore drill (rehearse a restore from a backup file)
 .github/workflows/    ci.yml (tests, types, bundle, manifest — on pull requests),
                       reproducible.yml (the data rebuilt in the container),
                       deploy.yml (main → the website), release.yml (a tag → a release)

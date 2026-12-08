@@ -177,14 +177,121 @@ green, with a note saying which secret is missing.
    decide whether to move `PRIVACY_VERSION` in `server/privacy.mjs` and send
    them a message (`docs/PRIVACY.md` §3, "If you change the notice").
 
-To restore from one: download the file from the bucket (click it → *Download*)
-and follow "Your own encrypted copy" under *Backups* in `docs/HOSTING.md`, with
-this passphrase. If you ever change `FALLASKOLI_BACKUP_DAYS`, set a repository
+To restore from one, see "Restoring" below. If you ever change `FALLASKOLI_BACKUP_DAYS`, set a repository
 variable of the same name (*Settings → Secrets and variables → Actions →
 Variables*) to the same number. A bucket made **without** the EU jurisdiction
 needs the variable `R2_ENDPOINT` = `https://<account ID>.r2.cloudflarestorage.com`.
 GitHub pauses a weekly workflow in a repository nobody has changed for 60 days
 and sends you an email; press *Enable workflow* on the page above.
+
+---
+
+## Restoring
+
+A backup nobody has restored is a hope, not a backup. There are two cases, and
+each should be rehearsed once before a real pupil's work depends on it.
+
+"Disk" below is what Fly calls a *volume*: the one place the accounts and the
+progress are kept. A *snapshot* is Fly's copy of that disk: one a day, and one
+just before every deploy, each kept 30 days.
+
+### Rehearse it on your Mac (changes nothing online)
+
+This proves that a backup file opens with the passphrase you wrote down, and
+that the accounts and progress in it are real.
+
+1. Get a backup file: **Umsjón → Öryggisafrit** on the website, or, in the
+   Cloudflare dashboard, *R2 → your bucket → afrit/* → the newest file →
+   *Download*.
+2. Double-click **mac/Restore drill.command** in the project folder. Drag the
+   file into the window when it asks, press Enter, and type the passphrase
+   (it is not shown).
+3. It says how many accounts the backup holds, then prints an address,
+   `http://localhost:8099`. Open it, log in as a test pupil with the password
+   that pupil had when the backup was made, and see that the progress is
+   there.
+4. Press Ctrl + C in the window. The restored copy is deleted from the Mac at
+   once: it is real accounts and real progress, unencrypted, and must not lie
+   around.
+
+If it says *Röng lykilsetning*, the passphrase is not the one the backup was
+made with. For a file from the bucket that is the Fly secret
+`FALLASKOLI_BACKUP_KEY` ("Backup outside Fly", step 6); find the right one
+now, while nothing is lost.
+
+`./scripts/restore-drill.sh --check <file>` does steps 2 and 3 without
+starting anything: it only says whether the file opens and who is in it.
+
+### Case 1: the disk is wrong (a bad deploy, a mistake)
+
+Fly is fine, but the data is not what it was this morning. Go back to a
+snapshot. In Terminal, with the Fly tool:
+
+```
+fly volumes list -a fallaskoli-elias
+```
+
+One line, one disk, named `fallaskoli_data`. Copy its ID (`vol_…`), then:
+
+```
+fly volumes snapshots list vol_…
+```
+
+Choose the snapshot from before the trouble by its time (the times are UTC,
+the same as Icelandic time) and copy its ID (`vs_…`). Make a new disk from it:
+
+```
+fly volumes create fallaskoli_data --snapshot-id vs_… -s 1 -r ams --snapshot-retention 30 -a fallaskoli-elias
+```
+
+Now there are two disks, and the server is still on the old one. Take the
+server off it, and remove the old disk (Fly keeps a deleted disk's snapshots
+for their 30 days, and lists the disk under `fly volumes list --all` for a
+day):
+
+```
+fly machine list -a fallaskoli-elias
+fly machine destroy <the machine's ID> --force -a fallaskoli-elias
+fly volumes destroy <the OLD disk's ID> -a fallaskoli-elias
+```
+
+Then start the server again on the disk that is left: GitHub → *Actions →
+Deploy website → Run workflow*. (It refuses to deploy while there are two
+disks named `fallaskoli_data`, which is why the old one goes first.) When it
+is green, open `/health` and log in. Everything written after the snapshot's
+time is gone; that is what going back means.
+
+**These five commands are written from Fly's documentation and have not been
+run against the live website.** Run them once while only test accounts exist
+(#164), and correct this section if a step differs.
+
+### Case 2: Fly is gone (the account, the app or the region)
+
+The newest file in the R2 bucket is the website's data, at most a week old.
+
+1. Rehearse it as above first: that shows which file and which passphrase
+   work.
+2. Make the website again: "Setting it up" at the top of this page, steps 1
+   to 4, with a new app if the old name is not available.
+3. Put the backup on it. In Terminal, in the folder where the file is:
+
+   ```
+   fly ssh sftp shell -a fallaskoli-elias
+   put fallaskoli-afrit-2026-12-01.json /data/afrit.json
+   ```
+
+   (Ctrl + D to leave; use the file's real name), then
+
+   ```
+   fly ssh console -a fallaskoli-elias -C "sh -c 'FALLASKOLI_BACKUP_KEY=\"your passphrase\" node server/backup.mjs lesa /data/afrit.json && rm /data/afrit.json'"
+   fly apps restart fallaskoli-elias
+   ```
+
+   The restart is not optional: the running server holds everybody's progress
+   in memory and would write the old picture back over the restored one.
+4. Everybody has to log in again; their passwords are the ones in the backup.
+   Set `FALLASKOLI_BACKUP_KEY` and the GitHub secrets again ("Backup outside
+   Fly"), so that next Monday's backup works.
 
 ---
 
