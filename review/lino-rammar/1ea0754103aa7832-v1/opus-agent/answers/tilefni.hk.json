@@ -1,0 +1,26 @@
+{
+ "_fake": "Written by Claude Opus 5.5 in a Claude Code agent session for issue #24 (2026-12-08), NOT an answer from the Messages API: no ANTHROPIC_API_KEY was available, so the agent read the same prompt (prefix.txt + the user turn below) and answered it itself. usage is zero because no call was made. Read with: node tools/lino-frames/run.mjs --fake <this folder>.",
+ "user": "Noun: tilefni (neuter)\nDefinition: atburður, ástæða\nFrames its grammar allows (162): 1-4, 6-7, 9-14, 16, 20, 23, 25, 27, 32-34, 37, 65-69, 71-72, 74-81, 83, 87, 97, 102-105, 109-112, 123-124, 126-128, 135, 137, 141, 143, 146, 152-153, 162, 164, 172-173, 175, 177-178, 181-183, 185-188, 190-191, 193-197, 199-200, 203, 208-209, 212, 214, 221, 224, 226-229, 235-237, 242-243, 251-253, 266-268, 276, 279-280, 283, 285, 288-291, 298-303, 309, 313-315, 325-326, 328-329, 331, 334-336, 340, 343-344, 346-351, 353-354, 356, 359, 361, 364-365, 367-368, 370-371, 381-383, 395-396, 399-400, 402, 411-412, 419",
+ "id": "agent_083",
+ "type": "message",
+ "role": "assistant",
+ "model": "claude-opus-5-5",
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"frames\":[]}"
+  }
+ ],
+ "stop_reason": "end_turn",
+ "stop_sequence": null,
+ "usage": {
+  "input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 0
+ }
+}

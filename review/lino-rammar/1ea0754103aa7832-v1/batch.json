@@ -1,0 +1,17 @@
+{
+ "id": "1ea0754103aa7832-v1",
+ "status": "parsed",
+ "second": null,
+ "sampleRate": 0.05,
+ "minSample": 20,
+ "sampleSeed": "fallaskoli-lino-22",
+ "redoThreshold": 0.05,
+ "pairs": 139,
+ "counts": {
+  "rejected": 1,
+  "unchecked": 138,
+  "disagree": 0,
+  "sample": 0,
+  "agreed": 0
+ }
+}
