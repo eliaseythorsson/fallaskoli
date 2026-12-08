@@ -32,6 +32,9 @@ import { num, obj, keys, later, counters, n, dayStr, isObj, short, pairs } from 
 /** @typedef {import("../types").Task} Task */
 /** @typedef {import("../types").Finding} Finding */
 /** @typedef {import("../types").DiagRecord} DiagRecord */
+/** An error pattern (PATTERNS below, where each field is explained).
+    @typedef {{id: string, ok: string, nm: string, rule: string, lesson: ?string, tags: string[],
+               types: string[], hunt?: string, meta?: boolean}} Pattern */
 
 /* ---------- the patterns ------------------------------------------------- */
 
@@ -51,6 +54,7 @@ const CASE_TYPES = ["fill", "govern", "parse", "revform", "tbl_no", "villur", "s
 const FORM_TYPES = ["fill", "verb", "verbslot", "tbl_no", "tbl_lo", "tbl_so", "tbl_fn", "smidja",
   "fn_eyda", "to_samr", "to_dags", "fs_sogn", "lo_beyging", "lo_stig", "lo_samr"];
 
+/** @type {Pattern[]} */
 export const PATTERNS = [
   { id: "thf_thgf", ok: "þolfall og þágufall", nm: "Þolfall og þágufall ruglast",
     rule: "Spyrðu þig: *um hvern?* → **þolfall**, *frá hverjum?* → **þágufall**. *Um, gegnum, kringum* stýra þolfalli; *frá, af, hjá, úr, að* stýra þágufalli.",
@@ -344,7 +348,7 @@ export const BANK_PATTERNS = ["opersonuleg", "sogn_frumlag", "ef", "fallstjorn_f
   "ending", "hljodvarp", "sterk_veik_sogn", "ad_af", "samtengingar", "y_i", "n_nn"];
 export const bankTag = (id) => "bank:" + id;
 for (const id of BANK_PATTERNS) {
-  const p = BY_ID.get(id);
+  const p = /** @type {Pattern} */ (BY_ID.get(id));   // tests/core hold BANK_PATTERNS to PATTERNS
   p.tags = [...p.tags, bankTag(id)];
   if (!p.types.includes("villur")) p.types = [...p.types, "villur"];
   if (!p.hunt) p.hunt = bankTag(id);
@@ -577,7 +581,7 @@ export function patternsForForm(typed, accepted, target, conj = null) {
   if (!right) return [];
   const w = nearest(typed, right);
   if (!w) return [];
-  const r = right.split(" ").pop();
+  const r = /** @type {string} */ (right.split(" ").pop());   // `right` is not empty
   if (w === r) return [];
   if (strongMadeWeak(w, r, target, conj)) return ["sterk_veik_sogn"];
   /* The spelling patterns come before the vowel test,
@@ -730,6 +734,7 @@ export function diagnose(task, resp) {
       const left = (resp.extra || []).slice();
       (resp.cards || []).forEach((c, k) => {
         if (c.fixed || !resp.per[k] || resp.per[k].ok || !c.e) return;
+        /** @type {?{w: string, others: string[]}} */
         let best = null;
         /* gradeWorkshop already paired a wrongly inflected word with its card. */
         const cands = resp.per[k].typed ? [resp.per[k].typed, ...left] : left;
@@ -870,7 +875,7 @@ export function noteDiagnosis(S, task, findings, verdict, today) {
       r.last = today || r.last;
       const f = findings.find((x) => x.p === id);
       if (f && task.word && f.m) {
-        r.ex = [{ w: task.word, m: f.m, o: f.other || null },
+        r.ex = [{ w: task.word, m: f.m, o: /** @type {any} */ (f.other || null) },
           ...(r.ex || []).filter((x) => !(x.w === task.word && x.m === f.m))].slice(0, EXAMPLES);
       }
     }
@@ -914,6 +919,7 @@ export function standingOf(rec) {
   const h = (rec && rec.h) || "";
   const misses = [...h].filter((c) => c === "0").length;
   const rate = h.length ? misses / h.length : 0;
+  /** @type {?("betra"|"verra"|"jafnt")} */
   let trend = null;
   if (h.length >= 8) {
     const half = Math.floor(h.length / 2);
@@ -938,7 +944,8 @@ export function standings(S) {
   return Object.entries((S && S.diag) || {})
     .filter(([id]) => BY_ID.has(id))
     .map(([id, rec]) => {
-      const p = { id, ...BY_ID.get(id), ...standingOf(rec), ex: rec.ex || [] };
+      /* The pattern's own `id` is its first field, and is this id. */
+      const p = { .../** @type {Pattern} */ (BY_ID.get(id)), ...standingOf(rec), ex: rec.ex || [] };
       if (p.meta) p.active = false;
       return p;
     })
@@ -954,7 +961,7 @@ export function activePatterns(S, limit = 3, only = null) {
 /** The Villuveiðar error kinds that exercise these patterns.
     @param {?string[]} ids @returns {string[]} */
 export function huntPreferFor(ids) {
-  return [...new Set((ids || []).map((id) => (BY_ID.get(id) || {}).hunt).filter(Boolean))];
+  return [...new Set(/** @type {string[]} */ ((ids || []).map((id) => (BY_ID.get(id) || /** @type {Partial<Pattern>} */ ({})).hunt).filter(Boolean)))];
 }
 
 /** The question types a session aimed at these patterns is drawn from.
@@ -978,6 +985,7 @@ export function focusTypes(ids) {
  */
 export function pickTargeted(next, ids, { p = 0.4, tries = 5, rnd = Math.random } = {}) {
   if (!ids || !ids.length || rnd() >= p) return next();
+  /** @type {?Task} */
   let first = null;
   for (let k = 0; k < tries; k++) {
     const t = next();

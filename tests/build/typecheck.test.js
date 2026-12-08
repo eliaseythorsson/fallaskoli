@@ -73,6 +73,12 @@ test("two projects: the app sees no Node types, the server sees them and its sha
   assert.deepEqual(serverConfig.compilerOptions.types, ["node"]);
   assert.ok(!(serverConfig.compilerOptions.lib || ["dom"]).includes("dom"), "the server runs in Node, not a browser");
   assert.ok(serverConfig.files.includes("types.d.ts"));
+  /* strictNullChecks (#242): on for the app, whose modules are clean. The
+     server project inherits the app's options and switches it off again
+     until its own modules are clean (docs/TYPES.md, "Stricter, later");
+     step 5 of that plan deletes the server's line and this one. */
+  assert.equal(config.compilerOptions.strictNullChecks, true, "the app is checked with strictNullChecks");
+  assert.equal(serverConfig.compilerOptions.strictNullChecks, false);
   assert.match(JSON.parse(read("package.json")).scripts.typecheck, /tsc -p tsconfig\.json && tsc -p server\/tsconfig\.json/);
 });
 

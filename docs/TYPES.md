@@ -236,11 +236,8 @@ Each of these flags, run once over the checked modules, gives:
 | `--noImplicitReturns`, `--noFallthroughCasesInSwitch` | 0 | **on** in tsconfig.json |
 | `--noUnusedLocals` | 0 | could be switched on; left off so that work in progress on these files is not failed for a leftover variable |
 | `--noUnusedParameters` | 4 | unused callback and API parameters, kept on purpose |
-| `--strictNullChecks` | about 110 | nearly all `let x = null` read as type `null`, and values already guarded before use |
+| `--strictNullChecks` | 0 | **on** in tsconfig.json since #242 (the app). The server project switches it off again until its own modules are clean: see below |
 | `--noImplicitAny` | about 700 | the untyped inner helpers |
-
-`strictNullChecks` is the useful next step. Do it one module at a time, by
-typing the `let x = null` variables and the `|| {}` fallbacks.
 
 **The server project and `strictNullChecks` (#235).** The flag is one
 setting for a whole program, and a program includes every checked module it
@@ -257,24 +254,31 @@ undefined used without a guard tsc can follow (`TS18047`/`TS18048`/`TS2531`,
 about 125); a variable, default or array written `= null` or `= []` and so
 typed `null` or `never[]` (`TS2322`/`TS2345`, about 120); and what follows
 from those (`TS2339` "does not exist on type 'never'", about 70).
-It is left off: the fix would touch more than a hundred lines of
-`server/server.mjs`, the file most branches edit, and the app modules' share
-belongs with the app's own step above.
+The app modules' share is done (step 1 below, 8 December 2026): the flag is
+on in `tsconfig.json`, and `server/tsconfig.json`, which inherits it, sets it
+to `false` until the server's own 223 are cleared. Those wait: the fix would
+touch more than a hundred lines of `server/server.mjs`, the file most
+branches edit.
 
 The plan, in order (#242). Measure each step with
 `npx tsc -p server/tsconfig.json --strictNullChecks | grep -c "error TS"`, and
 per file by piping the output through
 `grep -o '^[a-z/]*[a-z-]*\.m\?js' | sort | uniq -c`:
 
-1. **The app's step** clears the 131 errors in `core/*`. Done when no
-   `src/js/` file is listed.
+1. **The app's step** clears the 131 errors in `core/*`. **Done**: no
+   `src/js/` file is listed, and the flag is on for the app. How they were
+   cleared, for the steps below: a `let x = null` or `[]` gets its type where
+   it is made; `isObj` is a type guard (`@returns {x is Record<string, any>}`);
+   a value the code has already guarded is cast in place with a comment
+   saying why it is there; no statement changed what it does.
 2. **One PR for the small server modules**: `store`, `reader*`, `rubric-*`,
    `static`, `live`, `privs`, `guard`, `admin` (about 45). Done when none of
    them is listed.
 3. **`calibrate.mjs` and `teamduel.mjs`** (about 45). Done when neither is listed.
 4. **`server.mjs` last** (about 134), in a quiet window with few branches open
    on it. Done when the count is 0.
-5. **Turn the flag on** in `server/tsconfig.json`, with a test that keeps it on. Two places in the
+5. **Turn the flag on** for the server: delete `"strictNullChecks": false` from
+   `server/tsconfig.json` and the line of `tests/build/typecheck.test.js` that expects it. Two places in the
 server are written so that tsc narrows without it: `out.ok === false` on
 `putState`'s answer, and `writing.mjs` casting the reader's answer to
 `PlugAnswer` after its fault check.

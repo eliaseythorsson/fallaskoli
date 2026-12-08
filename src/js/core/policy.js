@@ -286,6 +286,8 @@ export function createPolicy(allowed, chosen,
 /**
  * A policy narrowed for one practice session: only `skills` (if
  * given) and only `types` (if given), inside what `P` already allows.
+ * @param {any} P
+ * @param {{ skills?: string[]|null, types?: string[]|null, attrs?: any }} [o]
  */
 export function narrowPolicy(P, { skills = null, types = null, attrs = null } = {}) {
   const S = skills ? new Set(skills) : null;
@@ -326,6 +328,8 @@ export function narrowPolicy(P, { skills = null, types = null, attrs = null } = 
  * than a box left unticked in the settings. Only the child's layer: the
  * administrator's ceiling still applies (`createPolicy(allowed, …)`). Levels
  * and attributes stay as the child set them. Pure; returns a new policy.
+ * @param {any} chosen
+ * @param {{ skills?: string[], types?: string[] }} [o]
  */
 export function openFor(chosen, { skills = [], types = [] } = {}) {
   const C = chosen || blankPolicy();

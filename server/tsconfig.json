@@ -1,6 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
+    "strictNullChecks": false,
     "lib": [
       "es2022"
     ],

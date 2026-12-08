@@ -99,6 +99,7 @@ import { lessonById } from "./lessons.js";
  *   waiting: number, active: string[], needsWork: boolean}} Standing
  */
 
+/** @param {any} x @returns {x is Record<string, any>} */
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
 /* ---------- patterns on nodes ----------------------------------------------- */
@@ -226,7 +227,7 @@ export function partsOf(task, j) {
   if (task.type === "table")
     return (j.effects || []).filter(/** @returns {e is import("../types").RecordEffect} */
       (e) => e.do === "record" && e.counts !== false && !!e.cell)
-      .map((e) => ({ cell: e.cell, ok: !!e.ok }));
+      .map((e) => ({ cell: /** @type {string} */ (e.cell), ok: !!e.ok }));
   return task.cell && typeof j.ok === "boolean" ? [{ cell: task.cell, ok: j.ok }] : [];
 }
 
@@ -434,7 +435,8 @@ export function needsText(st) {
     @returns {string} */
 export function nodeSentence(node, st, { teacher = false } = {}) {
   if (st.locked) return `${node.nm}. Læst: engar spurningar eru um þetta enn.`;
-  const bits = [`${node.nm}${st.mastery.band ? `, þyngd ${st.mastery.band}` : ""}. Vald: ${st.mastery.label}.`];
+  const mastery = /** @type {NonNullable<typeof st.mastery>} */ (st.mastery);   // set unless locked
+  const bits = [`${node.nm}${mastery.band ? `, þyngd ${mastery.band}` : ""}. Vald: ${mastery.label}.`];
   if (!teacher) bits.push(st.last == null ? "Ekki æft enn." : `Síðast æft ${lastText(st.lastDays)}.`);
   const needs = needsText(st);
   if (needs) bits.push(`${teacher ? "Bíður nemandans" : "Bíður þín"}: ${needs}.`);
@@ -478,7 +480,7 @@ export function cellLabel(cell) {
 export const NOUN_GRID_NODE = "no-foll";
 
 const figuresOf = (id, rec) => {
-  const p = patternById(id), s = standingOf(rec);
+  const p = /** @type {NonNullable<ReturnType<typeof patternById>>} */ (patternById(id)), s = standingOf(rec);
   return { id, nm: p.nm, rule: p.rule, lesson: p.lesson || null,
     n: s.n, w: s.w, seen: s.seen, misses: s.misses,
     rate: Math.round(s.rate * 1000) / 1000, trend: s.trend, active: !p.meta && s.active };
@@ -510,7 +512,8 @@ export function nodeDetail(node, S, now = Date.now()) {
   const page = lesson ? lessonById(lesson) : null;
   const rule = first ? { text: first.rule, from: first.id }
     : page && page.lead ? { text: page.lead, from: "lesson" } : null;
-  const out = { ...st, lesson, rule, patterns: [], cells: [], words: [], grid: null };
+  const out = { ...st, lesson, rule, patterns: /** @type {any[]} */ ([]), cells: /** @type {any[]} */ ([]),
+    words: /** @type {any[]} */ ([]), grid: /** @type {?Record<string, {c: number, w: number}>} */ (null) };
   if (st.locked) return out;
 
   const diag = (S && S.diag) || {};
@@ -587,7 +590,7 @@ export function mapOf(S, now = Date.now(), policy = null) {
     const groups = YEARS.map((year) => ({
       year,
       nodes: NODES.filter((n) => n.cat === lane.id && n.year === year).map((n) => {
-        const st = standingOfNode(n, S, now);
+        const st = /** @type {Standing} */ (standingOfNode(n, S, now));   // n is a node
         const was = before && !st.locked ? standingOfNode(n, S, now, { bandOf: before }) : null;
         const on = !st.locked && (policy
           ? policy.skill(n.cat) && n.types.some((t) => policy.type(t))
@@ -596,13 +599,14 @@ export function mapOf(S, now = Date.now(), policy = null) {
         if (st.locked) totals.locked++;
         else {
           totals.open++;
-          if (st.mastery.level >= 3) totals.secure++;
-          else if (st.mastery.level >= 1) totals.learning++;
+          const level = /** @type {NonNullable<typeof st.mastery>} */ (st.mastery).level;   // set unless locked
+          if (level >= 3) totals.secure++;
+          else if (level >= 1) totals.learning++;
           else totals.unknown++;
           if (st.needsWork) { totals.needs++; flagged.push({ id: n.id, due: st.due, active: st.active.length, on }); }
         }
         return { ...st, nm: n.nm, year: n.year, cat: n.cat, lesson: n.lesson || null, on,
-          ...(was ? { before: was.mastery.level } : {}) };
+          ...(was ? { before: /** @type {NonNullable<typeof was.mastery>} */ (was.mastery).level } : {}) };
       }),
     })).filter((g) => g.nodes.length);
     return {
@@ -626,7 +630,7 @@ export function mapOf(S, now = Date.now(), policy = null) {
 
   const diag = (S && S.diag) || {};
   const loose = LOOSE_PATTERNS.filter((id) => patternById(id) && diag[id] && diag[id].n > 0 && diag[id].w > 0)
-    .map((id) => ({ ...figuresOf(id, diag[id]), meta: !!patternById(id).meta }));
+    .map((id) => ({ ...figuresOf(id, diag[id]), meta: !!/** @type {NonNullable<ReturnType<typeof patternById>>} */ (patternById(id)).meta }));
 
   return { at: now, cats, totals, loose, next };
 }
@@ -668,7 +672,7 @@ export function teacherMap(S, now = Date.now(), policy = null) {
       overdue: c.mastery.overdue } : null,
     groups: c.groups.map((g) => ({ year: g.year, nodes: g.nodes.map((n) => {
       if (!n.locked) {
-        const d = nodeDetail(nodeById(n.id), S, now);
+        const d = /** @type {NonNullable<ReturnType<typeof nodeDetail>>} */ (nodeDetail(nodeById(/** @type {string} */ (n.id)), S, now));
         details[n.id] = { patterns: d.patterns.map(({ rule, lesson, ...f }) => f),
           cells: d.cells, grid: d.grid };
       }

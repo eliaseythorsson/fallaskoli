@@ -411,7 +411,8 @@ function sameOrder(cards, got) {
  * false alarm (`viaAlt` lists the errors mended that way).
  */
 export function gradeHunt(task, edits) {
-  const res = { fixed: [], missed: [], wrongFix: [], falseAlarm: [], slips: [], viaAlt: [] };
+  /** @type {Record<"fixed"|"missed"|"wrongFix"|"falseAlarm"|"slips"|"viaAlt", string[]> & {ok: boolean}} */
+  const res = { fixed: [], missed: [], wrongFix: [], falseAlarm: [], slips: [], viaAlt: [], ok: false };
   const altUsed = new Set();
   task.lines.forEach((ln, li) => ln.toks.forEach((tk, ti) => {
     const a = tk.err && tk.err.alt;
@@ -574,6 +575,7 @@ export function tailLeftOut(input, task) {
   const orig = task.s && task.s.t ? normalise(task.s.t).split(" ") : null;
   const got = normalise(input).split(" ").filter(Boolean);
   if (!orig || got.length < 2) return null;
+  /** @type {?("short"|"shortslip")} */
   let found = null;
   for (const a of task.answers || []) {
     const ans = normalise(a).split(" ");
@@ -966,7 +968,11 @@ JUDGES.hver = (t, r, h) => {
  * lesson says it. */
 JUDGES.kenni = (t, response, hist) => {
   const picked = response.picked;
-  let g = null, v = null, text = "";
+  /** @type {?ReturnType<typeof gradeForm>} */
+  let g = null;
+  /** @type {?ReturnType<typeof verdictOf>} */
+  let v = null;
+  let text = "";
   if (t.askGen) {
     text = String(response.text ?? "").trim().replace(/^til\s+/i, "");
     g = gradeForm(text, { accepted: t.gen, paradigm: t.paradigm, allowHelpers: false });
@@ -1189,7 +1195,8 @@ JUDGES.umritun = (t, response, hist) => {
   if (grade === "unlisted")
     return result(t, {
       ok: null, verdict: "unjudged",
-      effects: [rec({ skill: null, cell: null, word: null, ok: false, xp: 0, counts: false, timed: true })],
+      /* Not judged: the record names nothing, and counts for nothing. */
+      effects: [rec(/** @type {any} */ ({ skill: null, cell: null, word: null, ok: false, xp: 0, counts: false, timed: true }))],
       detail: { grade, slip: false, short: false, note },
     });
   const ok = ["correct", "slip", "short", "shortslip"].includes(grade);
@@ -1289,7 +1296,7 @@ function judgeServer(t, response, hist) {
     ok, verdict: VERDICT(ok),
     effects: [
       rec({ skill, word, ok, xp: x.finish + x.revise, timed: true }),
-      bump(skill, ok),
+      bump(/** @type {string} */ (skill), ok),
     ],
     detail: { server: true, checklist, revised, xpFinish: x.finish, xpRevise: x.revise },
   });
@@ -1491,7 +1498,7 @@ export function judgeRetry(task, response = {}, firstResponse = null, pupil = nu
   const xp = ok && j.xp > 0 ? Math.max(1, Math.round(j.xp * RETRY_XP)) : 0;
   /** @type {Effect[]} */
   const effects = [count("retries")];
-  if (ok) effects.push({ do: "grant", skill: task.skill, xp }, count("retryFixed"));
+  if (ok) effects.push({ do: "grant", skill: /** @type {string} */ (task.skill), xp }, count("retryFixed"));
   return {
     ok, verdict: j.verdict, pending: false, retry: true,
     findings: j.findings, xp, xpFull: j.xp, effects,
@@ -1562,10 +1569,11 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      mastery mark reads (core/mastery.js). A duel is asked at the duel's
      level, not the pupil's, and does not count. */
   if (!task.duel && band != null) {
-    noteTypeAnswer(S, task.typeId, band, j.ok);
+    const typeId = /** @type {string} */ (task.typeId);   // set when the question was shown
+    noteTypeAnswer(S, typeId, band, j.ok);
     /* And to the curriculum nodes that are told apart by the
        feature asked, not by the type (core/skillmap.js). */
-    noteNodeAnswer(S, task.typeId, partsOf(task, j), band);
+    noteNodeAnswer(S, typeId, partsOf(task, j), band);
   }
   /* The review queue (core/review.js): a miss goes in, due tomorrow; a right
      answer on an entry that is due moves it out. Here, on the one path every
