@@ -113,6 +113,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   `admin`): 45 villur leystar á sama hátt. Í `store.mjs` eru ríkin tvö (framvinda og endurstillingar) nú
   lesin saman (`loadAll`), og listaskrárnar fá tegund (`Record<string, any>[]`) í stað `never[]`, sem
   fækkar líka villum í `server.mjs` og `teamduel.mjs`. Villur á þjóninum með flagginu: 223 → 127.
+- 5. skref: eftir 2.–4. skref eru villurnar 0, og flaggið er nú líka á fyrir þjóninn: `server/tsconfig.json`
+  erfir það og má ekki slökkva á því (`tests/build/typecheck.test.js`). `docs/TYPES.md` segir hvernig.
 
 ### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
 - Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem
