@@ -4,7 +4,7 @@
 
 ## Summary
 correct texts: 1363 (bank 1131, reading texts 84, Villuveiðar 134, Ritun prompts 14)
-remarks on correct text: 24 from GreynirCorrect, 1 shown after the veto
+remarks on correct text: 24 from the worker, 1 shown after the veto
     C002: 1 → 1
     P_DIR_LOC: 1 → 0
     P_MOOD_PURP: 18 → 0
@@ -313,11 +313,13 @@ at the word | Við vorum út í garðinum.
     P_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
 at the word | Krakkarnir eru út á skólalóðinni.
     P_DIR_LOC «út á skólalóðinni» → úti á skólalóðinni  SHOWN
+at the word | Krakkarnir hlupu út í snjónum allan daginn.
+    F_DIR_LOC «út í snjónum» → úti í snjónum  SHOWN
+at the word | Hann hljóp út á túninu.
+    F_DIR_LOC «út á túninu» → úti á túninu  SHOWN
+at the word | Við fórum út í garðinum.
+    F_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
+at the word | Hann var að hlaupa út í garðinum.
+    F_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
 at the word | Ég horfði á fuglana út í garðinum.
     P_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
-
-## Errors GreynirCorrect no longer flags (tools/greynir-corpus.mjs NOT_FLAGGED)
-missed | Krakkarnir hlupu út í snjónum allan daginn.
-missed | Hann hljóp út á túninu.
-missed | Við fórum út í garðinum.
-missed | Hann var að hlaupa út í garðinum.

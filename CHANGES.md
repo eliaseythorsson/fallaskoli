@@ -18,11 +18,18 @@
   `FALLASKOLI_WRITING_PYTHON` bendir á Python yfirlestrarins, og nú lesa `tools/greynir-corpus.mjs`,
   `tools/server-test.mjs` og prófin sem ræsa raunverulega vinnsluferlið þá breytu líka (`python3` ef
   hún er ekki sett). `docs/SERVER.md` segir hvernig umhverfið er sett upp.
-- Fjórar villur sem 4.2.0 merkti eru ekki lengur merktar: *út* á undan stað í þágufalli á eftir
-  hreyfisögn (*Krakkarnir hlupu út í snjónum allan daginn*, *Hann hljóp út á túninu*, *Við fórum út í
-  garðinum*, *Hann var að hlaupa út í garðinum*). Þær fara úr `MUST_FLAG` í nýjan lista, `NOT_FLAGGED`,
-  í `tools/greynir-corpus.mjs`, og skýrslan sýnir hvað verður um þær. Engin eigin athugun bætist við;
-  eigandi ákveður í #249 hvort hennar er þörf.
+- GreynirCorrect 4.4.0 merkir ekki lengur *út* á undan stað í þágufalli á eftir hreyfisögn (*Við fórum
+  út í garðinum*, *Krakkarnir hlupu út í snjónum allan daginn*), því að liðurinn á eftir getur sagt
+  hvenær eða hvernig (*fóru út í frímínútunum*, *hljóp út í rigningunni*, *fór út á náttfötunum*).
+  Eigandi ákvað (#249) að þær setningar séu rangar, svo að Fallaskóli gerir nú eigin athugasemd,
+  `F_DIR_LOC`: „Hér á líklega að vera 'út í garðinn' eða 'úti í garðinum'“. Vinnsluferlið
+  (`own_remarks` í `server/greynir_worker.py`) stingur upp á henni þar sem *út í* eða *út á* stendur á
+  undan nafnorði sem er þágufall með greini og ekkert annað, og neitunarreglan
+  (`server/greynir-veto.mjs`) heldur henni aðeins ef hreyfisögn af lista (`MOTION_VERBS`; ekki *koma*,
+  ekki *gefa út*) stendur á undan og nafnorðið er útistaður af lista (`PLACES`: garður, tún, lóð,
+  völlur, snjór …, og samsetningar af þeim). Staður sem er ekki á listanum fær enga athugasemd. Á
+  eigin efni Fallaskóla, að #248 meðtöldu, kemur athugasemdin hvergi fram nema á setningunum fjórum í
+  `MUST_FLAG`.
 - Vinnsluferlið heldur um 300 MB eftir ræsingu og um 410 MB eftir 500 texta (áður 420 og 540), og texti
   tekur nokkra hundraðshluta úr sekúndu. Vélin á Fly er áfram 1 GB.
 

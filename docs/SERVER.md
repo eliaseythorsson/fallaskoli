@@ -786,12 +786,16 @@ How it runs, so you know what to expect from the machine:
   hestana*), so `server/greynir-veto.mjs` drops a
   remark when BÍN, a plain Greynir parse of the pupil's own sentence or the
   n-gram model shows the pupil's word is right; it never adds or changes one.
+  One remark is Fallaskóli's own: since 4.4.0 GreynirCorrect leaves *út*
+  alone after a verb of motion, so *Við fórum út í garðinum* got no remark.
+  The worker proposes one (`F_DIR_LOC`: „út í garðinn“ eða „úti í garðinum“)
+  and the veto keeps it only after a listed verb of motion and before a
+  listed outdoor place in the dative (`MOTION_VERBS` and `PLACES` in
+  `server/greynir-veto.mjs`); a place that is not listed gets no remark.
   `node tools/greynir-corpus.mjs` runs GreynirCorrect over all of
   Fallaskóli's own text and writes `tests/fixtures/greynir-corpus.txt`: every
   remark on correct text and the rule that drops it, and how many Villuveiðar
-  errors are caught at the word, and what happens to the errors it once
-  flagged and no longer does (*Við fórum út í garðinum*: since 4.4.0 *út*
-  is left alone after a verb of motion). Run it after moving `reynir-correct`, and
+  errors are caught at the word. Run it after moving `reynir-correct`, and
   read the change like the build's parse-diff (`tests/tools/greynir-corpus.test.js`
   fails until it is accepted). On a small VPS give the machine 1 GB.
 - Every text has a strict limit: 600 characters, 8 seconds. A text that takes
