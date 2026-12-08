@@ -88,6 +88,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   setning gerir annað en áður; `test:all` og vafraprófin eru óbreytt.
 - Flaggið er nú á í `tsconfig.json` (forritið). `server/tsconfig.json` erfir það og slekkur aftur á því
   þar til 223 villur þjónsins sjálfs eru leystar (skref 2–5 í `docs/TYPES.md`).
+- 2. skref, litlu einingar þjónsins (`store`, `reader*`, `rubric-*`, `static`, `live`, `privs`, `guard`,
+  `admin`): 45 villur leystar á sama hátt. Í `store.mjs` eru ríkin tvö (framvinda og endurstillingar) nú
+  lesin saman (`loadAll`), og listaskrárnar fá tegund (`Record<string, any>[]`) í stað `never[]`, sem
+  fækkar líka villum í `server.mjs` og `teamduel.mjs`. Villur á þjóninum með flagginu: 223 → 127.
 
 ### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
 - Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem

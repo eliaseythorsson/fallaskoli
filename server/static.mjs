@@ -21,6 +21,7 @@ import zlib from "node:zlib";
 /** Does the request's Accept-Encoding allow `enc`? `enc;q=0` refuses it;
     `*` stands for every encoding the header does not name (RFC 9110 12.5.3). */
 export function accepts(req, enc) {
+  /** @type {boolean|null} */
   let star = null;
   for (const part of String(req?.headers["accept-encoding"] || "").split(",")) {
     const [name, ...params] = part.split(";").map((x) => x.trim().toLowerCase());
@@ -77,7 +78,9 @@ export async function sendStatic(req, res, entry, headers) {
     res.writeHead(304, common);
     return res.end();
   }
-  let body = entry.raw, enc = null;
+  let body = entry.raw;
+  /** @type {string|null} */
+  let enc = null;
   if (accepts(req, "br") && entry.br) [body, enc] = [entry.br, "br"];
   else if (accepts(req, "gzip")) {
     if (!entry.gzip) await entry.gzipReady;

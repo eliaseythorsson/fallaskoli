@@ -63,7 +63,8 @@ export function greynirPlug({
   command = WRITING_PYTHON, args = [path.join(HERE, "greynir_worker.py")],
   startMs = START_MS, off = false, log = () => {}, veto = true,
 } = {}) {
-  /** @type {import("node:child_process").ChildProcess|null} */
+  /** @type {import("node:child_process").ChildProcessByStdio<import("node:stream").Writable, import("node:stream").Readable, null>|null}
+      spawned with stdin and stdout piped, so neither is null */
   let child = null;
   /** @type {Promise<void>|null} */
   let ready = null;
@@ -169,7 +170,8 @@ export function greynirPlug({
    */
   async function read(text, { signal } = {}) {
     await start();
-    if (!child) throw fault("unavailable");
+    const c = child;
+    if (!c) throw fault("unavailable");
     const id = ++seq;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
@@ -181,7 +183,7 @@ export function greynirPlug({
         log("greynir", { event: "killed", why: "timeout", upMs: Date.now() - readyAt });
         kill("idle");
       }, { once: true });
-      try { child.stdin.write(JSON.stringify({ id, text }) + "\n"); }
+      try { c.stdin.write(JSON.stringify({ id, text }) + "\n"); }
       catch { pending.delete(id); kill("idle"); reject(fault("failed")); }
     });
   }

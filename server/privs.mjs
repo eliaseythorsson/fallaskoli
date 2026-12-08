@@ -16,7 +16,8 @@ import path from "node:path";
  * then becomes that user, before a single request is read. (It has to start as
  * root to do the first half: a freshly mounted volume belongs to root.) */
 export async function dropPrivileges(dataDir, env = process.env) {
-  if (typeof process.getuid !== "function" || process.getuid() !== 0) return null;
+  /* getuid, setgid and setuid are POSIX-only: all three are there, or none. */
+  if (typeof process.getuid !== "function" || !process.setgid || !process.setuid || process.getuid() !== 0) return null;
   const uid = Number(env.FALLASKOLI_UID), gid = Number(env.FALLASKOLI_GID || env.FALLASKOLI_UID);
   if (!Number.isInteger(uid) || uid <= 0) return null;
   const own = async (p) => {

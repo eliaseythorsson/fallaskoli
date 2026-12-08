@@ -122,7 +122,8 @@ export function hlutiRubric(ex = EX) {
     /** The prompt for one answer, or null for a story or gap the server does not have. */
     prompt(text, context) {
       const tx = storyFor(texts, context);
-      const k = tx ? gapOf(tx, context) : -1;
+      if (!tx) return null;
+      const k = gapOf(tx, context);
       if (k < 0) return null;
       const part = tx.s[k].p;
       const user = `The story, one sentence per line, each marked with its part of the story map. One sentence was taken out; the pupil was asked to write it:

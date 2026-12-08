@@ -145,7 +145,7 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
       if (why) return { fault: why };
       try { return await readOne(plug, text, context); }
       finally { done(); }
-    } finally { inflight.set(kind, inflight.get(kind) - 1); }
+    } finally { inflight.set(kind, (inflight.get(kind) || 0) - 1); }
   }
 
   /** @param {Plug} plug @param {string} text @param {unknown} context @returns {Promise<ReadResult>} */
@@ -154,7 +154,7 @@ export function createReader({ plugs, maxChars, maxQueue = 4, timeoutMs }) {
       try { await plug.start(); } catch (e) { return { fault: codeOf(e, "unavailable") }; }
     }
     const ac = new AbortController();
-    /** @type {ReturnType<typeof setTimeout>} */
+    /** @type {ReturnType<typeof setTimeout>|undefined} set at once: a Promise's executor runs before `new Promise` returns */
     let timer;
     /** @type {Promise<null>} */
     const late = new Promise((resolve) => {

@@ -76,10 +76,12 @@ const EFFORTS = ["low", "medium", "high"];
  * @returns {{ apiKey: string, model: ModelName, effort: string }|null}
  */
 export function claudeConfig(env) {
-  const apiKey = env && typeof env.ANTHROPIC_API_KEY === "string" ? env.ANTHROPIC_API_KEY.trim() : "";
+  if (!env) return null;
+  const apiKey = typeof env.ANTHROPIC_API_KEY === "string" ? env.ANTHROPIC_API_KEY.trim() : "";
   if (!apiKey) return null;
-  const model = /** @type {ModelName} */ (Object.hasOwn(MODELS, env.FALLASKOLI_CLAUDE_MODEL) ? env.FALLASKOLI_CLAUDE_MODEL : "opus");
-  const effort = EFFORTS.includes(env.FALLASKOLI_CLAUDE_EFFORT) ? env.FALLASKOLI_CLAUDE_EFFORT : "low";
+  const wantModel = env.FALLASKOLI_CLAUDE_MODEL, wantEffort = env.FALLASKOLI_CLAUDE_EFFORT;
+  const model = /** @type {ModelName} */ (wantModel !== undefined && Object.hasOwn(MODELS, wantModel) ? wantModel : "opus");
+  const effort = wantEffort !== undefined && EFFORTS.includes(wantEffort) ? wantEffort : "low";
   return { apiKey, model, effort };
 }
 

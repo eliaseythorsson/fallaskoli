@@ -50,6 +50,7 @@ const WORDS = /[\p{L}\p{N}]+/gu;
 export function copiedPart(answer, sentences) {
   const a = [...String(answer).matchAll(WORDS)];
   const aw = a.map((m) => m[0].toLowerCase());
+  /** @type {{ n: number, end: number }|null} */
   let best = null;
   for (const s of sentences) {
     const sw = (String(s).match(WORDS) || []).map((w) => w.toLowerCase());
