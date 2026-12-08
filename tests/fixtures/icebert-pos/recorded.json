@@ -1,0 +1,80 @@
+{
+ "_note": "HAND-BUILT, NOT MODEL OUTPUT. IFD tags (MIM-GOLD tag set, as IceBERT-PoS's predict_ifd_labels_from_text writes them) chosen by hand for tests/tools/icebert-pos.test.js, some of them wrong on purpose. The one exception is 'Ég veit að þú kemur í kvöld til mín .', whose tags are the model card's own example output. huggingface.co was not reachable where this was written, so no real model run is recorded here.",
+ "tags": {
+  "Kennarinn útskýrði fyrir okkur í gær hvernig maður á að skrifa góða ritgerð .": [
+   "nkeng",
+   "sfg3eþ",
+   "aa",
+   "fp1fþ",
+   "af",
+   "aa",
+   "aa",
+   "nken",
+   "sfg3en",
+   "cn",
+   "sng",
+   "lveosf",
+   "nveo",
+   "pl"
+  ],
+  "Bækur þeirra lágu eftir á borðinu .": [
+   "nvfn",
+   "fphfe",
+   "sfg3fþ",
+   "aa",
+   "af",
+   "nheþg",
+   "pl"
+  ],
+  "Ég veit að þú kemur í kvöld til mín .": [
+   "fp1en",
+   "sfg1en",
+   "c",
+   "fp2en",
+   "sfg2en",
+   "af",
+   "nheo",
+   "af",
+   "fp1ee",
+   "pl"
+  ],
+  "Þetta eru bækurnar þeirra .": [
+   "fahen",
+   "sfg3fn",
+   "nvfng",
+   "fphfe",
+   "pl"
+  ],
+  "Á túninu stendur hestur .": [
+   "af",
+   "nheþg",
+   "sfg3en",
+   "nken",
+   "pl"
+  ],
+  "Kennarinn sagði okkur að skila ritgerðinni fyrir lok vikunnar .": [
+   "nkeng",
+   "sfg3eþ",
+   "fp1fþ",
+   "cn",
+   "sng",
+   "nveþg",
+   "af",
+   "nhfo",
+   "nveeg",
+   "pl"
+  ],
+  "Hann gaf henni bókina .": [
+   "fpken",
+   "sfg3eþ",
+   "fpveþ",
+   "nveog",
+   "pl"
+  ],
+  "Hún hló .": [
+   "fpven",
+   "sfg3eþ",
+   "pl"
+  ]
+ }
+}

@@ -6,6 +6,16 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### IceBERT-PoS sem annað álit á breytingum í greiningu (#140)
+- Nýtt valfrjálst tól, `tools/icebert-pos.mjs` (með `tools/icebert-tag.py`), utan smíðarinnar og CI:
+  markar hverja setningu bankans og textanna með IceBERT-PoS (Miðeind) og ber orðflokk, fall, tölu og
+  kyn saman við greiningu Greynis. Skýrslan (dist/icebert-pos/report.txt) segir við hvert orð sem
+  breyttist frá `--base` hvort IceBERT er sammála nýja lestrinum, þeim gamla eða hvorugum, og telur
+  upp orðin þar sem þau tvö eru alltaf ósammála (kandídatar í `pipeline/parse_overrides.py`). Tólið
+  ákveður ekkert og samþykkir aldrei handfestuna. Þarf PyTorch og líkanið (um 1 GB);
+  `requirements/icebert.txt` segir hvernig á Mac og Linux. Líkanið hefur ekki enn verið keyrt: prófin
+  (`tests/tools/icebert-pos.test.js`) nota handsmíðuð mörk.
+
 ### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan
