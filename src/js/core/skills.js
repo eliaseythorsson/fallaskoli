@@ -95,6 +95,14 @@ export const SKILLS = [
      back too often. */
   { id: "frasogn",      nm: "Frásögn",          cur: "8.b", ico: "🧩", placement: 15, newShare: true, newMax: 1,
     ds: "Að byggja upp sögu: röð atburða og hlutar sögukortsins" },
+  /* Issue #247: spelling and punctuation. The aðalnámskrá has a criterion of
+     its own for it (Ritun: stafsetning og greinarmerkjasetning) and every
+     school plan read teaches it from year 8; it was "a category the nodes
+     need that is not a skill yet" (core/curriculum.js PLANNED_CATEGORIES)
+     until the owner asked for it. Last in the placement round but one kind
+     of question in it follows the level, so it is asked there. */
+  { id: "stafsetning",  nm: "Stafsetning",      cur: "8.b", ico: "🔤", placement: 16,
+    ds: "n eða nn, y eða i, stór og lítill stafur, greinarmerki" },
 ];
 
 export const SKILL_IDS = SKILLS.map((s) => s.id);

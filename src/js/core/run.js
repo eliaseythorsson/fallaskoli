@@ -392,6 +392,9 @@ export function lastStory(d) {
 export function questionSig(t) {
   if (!t) return "";
   const word = t.word || (t.w && t.w.o) || (t.n && t.n.o) || "";
-  const sent = t.s && Array.isArray(t.s.tok) ? t.s.tok.map((x) => x.w).join(" ") : (t.title || "");
+  /* A question without a sentence is told apart by the hand-written item it
+     asks (`item`, #247: four words, a proverb, a compound) — its title alone
+     would make every proverb the same question. */
+  const sent = t.s && Array.isArray(t.s.tok) ? t.s.tok.map((x) => x.w).join(" ") : (t.item || t.title || "");
   return [t.typeId || t.type || "", word, t.cell || t.m || "", sent].join("|");
 }

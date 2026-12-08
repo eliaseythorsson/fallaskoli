@@ -7,13 +7,15 @@
                   Lesefni teaches them
      so_mynd      germynd, miðmynd or þolmynd: a verb phrase of a bank
                   sentence, only where the analysis is certain
-     so_bodhattur the boðháttur written, singular and plural */
+     so_bodhattur the boðháttur written, singular and plural
+     so_tid, so_samsett   the compound tenses, named and written (tasks/tidir.js) */
 
 import { readMark } from "../core/marks.js";
 import { diffOf } from "../core/difficulty.js";
 import { skillLevel } from "../core/progress.js";
 import { wordKey } from "../core/state.js";
 import { explainVerbForm, conjugationNote } from "./explain.js";
+import { soTense, soCompound } from "./tidir.js";
 import { built, FX } from "./effects.js";
 import { pick, wpick, shuffle, askable, bandFor, forcedCell, topByRank,
          shareForLevel, cellWeight, cellEase, fresh, textSentence } from "./shared.js";
@@ -869,4 +871,7 @@ export const BUILDERS = {
   so_beyging: { build: soBeyging },
   so_mynd: { build: soMynd },
   so_bodhattur: { build: soBodhattur },
+  /* #247: samsettar tíðir (tasks/tidir.js) */
+  so_tid: { build: soTense },
+  so_samsett: { build: soCompound },
 };

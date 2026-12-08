@@ -48,6 +48,9 @@ const first = (...ids) => ids.find((id) => BY_ID.has(id)) || null;
 export function lessonFor(task) {
   if (!task) return null;
   const m = marksOf(task);
+  /* A question about one thing a page teaches says which page (#247: the
+     types of the ten newest pages all do). */
+  if (task.lesson && BY_ID.has(task.lesson)) return task.lesson;
   switch (task.skill) {
     case "nafnord":
       if (task.type === "table" || task.type === "kenni") return first("nafnord-beyging", "foll");
@@ -94,6 +97,7 @@ export function lessonFor(task) {
       return task.kind === "indirect" ? first("raeda", "malbeiting") : first("malbeiting");
     case "lesskilningur": return first("lesskilningur");
     case "frasogn": return first("frasogn", "lesskilningur");
+    case "stafsetning": return first("n-nn", "y-reglur", "stor-stafur", "greinarmerki");
     default: return null;
   }
 }

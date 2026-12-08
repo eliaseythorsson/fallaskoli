@@ -1348,7 +1348,7 @@ const skillCount = await page.evaluate(
 /* A skill's card is the head of its trail on the skill map. */
 const skillCards = await page.$$eval("#skillmap .smlane:not(.planned)", (e) => e.length);
 ok(skillCards === skillCount, `${skillCards} skill cards but ${skillCount} skills`);
-ok(skillCount === 15, `${skillCount} skills — 12 before Námsorð (#19), Lesskilningur (#30) and Frásögn (#35)`);
+ok(skillCount === 16, `${skillCount} skills — 12 before Námsorð (#19), Lesskilningur (#30), Frásögn (#35) and Stafsetning (#247)`);
 
 /* v5.8: the same editor also carries the question types, the difficulty levels
    and the inflectional features. Counted from the catalogue rather than written
@@ -3496,7 +3496,7 @@ await page.setViewport({ width: 1100, height: 900 });
     mark: c.querySelector(".smmark .mastery b")?.innerText || "", line: c.querySelector(".mline")?.innerText || "",
     pips: c.querySelectorAll(".mastery .mpips i").length, stig: c.querySelector(".smstig")?.innerText || "",
   })));
-  ok(marks.length === 15 && marks.every((m) => m.mark && m.line && m.pips === 4 && m.level >= 0 && m.level <= 4 && /^Stig \d+$/.test(m.stig)),
+  ok(marks.length === 16 && marks.every((m) => m.mark && m.line && m.pips === 4 && m.level >= 0 && m.level <= 4 && /^Stig \d+$/.test(m.stig)),
     `every category should carry a mastery mark beside its stig: ${JSON.stringify(marks.slice(0, 3))}`);
   const no = marks.find((m) => m.skill === "nafnord");
   ok(no && /rétt á þyngd|svör á þyngd|vantar/.test(no.line), `Nafnorð's mark does not say what it rests on: ${JSON.stringify(no)}`);

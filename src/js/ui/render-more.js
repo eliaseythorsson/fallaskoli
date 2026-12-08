@@ -174,7 +174,7 @@ function drawGap(app, t, j, val) {
 /* A whole text above the question (Lesskilningur, issue #30): the sentences
    of a short story or subject text as one paragraph. */
 const textBlock = (h) => (Array.isArray(h.text) && h.text.length
-  ? `<p class="sentence readtext">${h.text.map(esc).join(" ")}</p>` : "");
+  ? `<p class="sentence readtext">${h.text.map(esc).join(" ").replace("___", '<span class="blank">?</span>')}</p>` : "");
 
 /* `part`: the question is about one part of the story map (issue #31), and
    its icon stands before it. `sentOpts`: the options are whole sentences, one
@@ -265,7 +265,7 @@ function submitChoice(app) {
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     ${t.second ? pairBody()
       : `${!t.mark && t.s && t.i >= 0 ? solvedSentence(t, t.answer)
-        : `<p>Rétt svar: <span class="forms">${t.iconOpts ? storyPartHTML(t.answer) : esc(t.answer)}</span>.</p>`}
+        : `<p>Rétt svar: <span class="forms">${t.iconOpts ? storyPartHTML(t.answer) : esc(t.answer)}</span>${/[.?!]$/.test(String(t.answer)) ? "" : "."}</p>`}
     ${whyNotBox(t, ok)}${whyBox(t.why)}`}
     ${Array.isArray(t.story) ? wholeStoryHTML(t.story) : ""}
     ${defs ? `<div class="why"><b>í orðabók</b><ul class="deflist">${defs}</ul></div>` : ""}
@@ -543,7 +543,9 @@ function submitTap(app) {
     if (want.has(j)) el.classList.add(t.sel.has(j) ? "right" : "missed");
     else if (t.sel.has(j)) el.classList.add("wrongpick");
   });
-  const words = (js) => js.map((j) => `<span class="forms">${esc(t.s.tok[j].w)}</span>`).join(", ");
+  /* `fix` on a token: the word as it is really written, where the sentence
+     showed it otherwise (Stór og lítill stafur shows it in small letters). */
+  const words = (js) => js.map((j) => `<span class="forms">${esc(t.s.tok[j].fix || t.s.tok[j].w)}</span>`).join(", ");
   /* `what`: the heading over the right words, where the name of the class
      does not take the article *-in* (*forsetningarliðurinn*). */
   const what = t.what || (t.whole ? `${t.cls}in` : `${t.cls}${t.targets.length > 1 ? "" : ""}`);

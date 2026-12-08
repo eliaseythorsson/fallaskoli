@@ -1,4 +1,4 @@
-/* Lesefni — one-page lessons for Fallaskóli (24 pages).
+/* Lesefni — one-page lessons for Fallaskóli (37 pages).
    Paradigms are never typed by hand: `table` blocks name a word and the app
    fills in the forms from BÍN. */
 
@@ -1425,4 +1425,706 @@ export const LESSONS = [
     ],
     related: ["lesskilningur"],
   },
+  /* ==== #247: the pages of the ten nodes that had none ==== */
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "samsettar-tidir",
+    skill: "sagnord",
+    nm: "Samsettar tíðir",
+    lead: "Í samsettri tíð vinna tvær eða þrjár sagnir saman: hjálparsögn og aðalsögn. Þegar þú finnur hjálparsögnina veistu fljótt hvaða tíð þetta er.",
+    blocks: [
+      { h: "Ósamsett og samsett tíð" },
+      { p: "Í **ósamsettri tíð** er sögnin eitt orð: „Ég **les**“ er nútíð og „Ég **las**“ er þátíð. Í **samsettri tíð** standa tvær eða þrjár sagnir saman: „Ég **hef lesið**.“" },
+      { p: "Fyrsta sögnin er **hjálparsögn**. Hún er *hafa* eða *munu* og beygist í persónu, tölu og tíð. Síðasta sögnin er **aðalsögn**. Hún segir hvað gerist og er eins í öllum persónum: *ég hef lesið*, *við höfum lesið*." },
+      { table: "verb", w: "hafa", tenses: ["GM-FH-NT", "GM-FH-ÞT"], cap: "Hjálparsögnin hafa í nútíð og þátíð" },
+      { h: "Tíðirnar sex" },
+      { p: "Í mörgum málfræðibókum eru taldar sex samsettar tíðir. Hér er sama setningin í þeim öllum:" },
+      {
+        ex: [
+          "Hún **hefur lesið** bókina. (núliðin tíð)",
+          "Hún **hafði lesið** bókina. (þáliðin tíð)",
+          "Hún **mun lesa** bókina. (framtíð)",
+          "Hún **mun hafa lesið** bókina. (þáframtíð)",
+          "Hún **myndi lesa** bókina. (skildagatíð)",
+          "Hún **myndi hafa lesið** bókina. (þáskildagatíð)",
+        ],
+      },
+      { p: "Tíðin þekkist á tvennu: hver hjálparsögnin er og í hvaða mynd aðalsögnin er. Aðalsögnin er annaðhvort í **sagnbót** (*lesið*, *komið*, *borðað*) eða í **nafnhætti** (*lesa*, *koma*, *borða*)." },
+      {
+        list: [
+          "**Núliðin tíð**: *hafa* í nútíð og sagnbót: *hefur lesið*",
+          "**Þáliðin tíð**: *hafa* í þátíð og sagnbót: *hafði lesið*",
+          "**Framtíð**: *munu* í nútíð og nafnháttur: *mun lesa*",
+          "**Þáframtíð**: *munu* í nútíð, *hafa* og sagnbót: *mun hafa lesið*",
+          "**Skildagatíð**: *myndi* eða *mundi* og nafnháttur: *myndi lesa*",
+          "**Þáskildagatíð**: *myndi* eða *mundi*, *hafa* og sagnbót: *myndi hafa lesið*",
+        ],
+      },
+      { p: "*Myndi* og *mundi* eru sama myndin af *munu*: viðtengingarháttur þátíðar. Báðar eru réttar." },
+      { table: "verb", w: "munu", tenses: ["GM-FH-NT", "GM-VH-ÞT"], cap: "Hjálparsögnin munu: mun og myndi" },
+      { h: "Hvernig finn ég tíðina?" },
+      { tip: "Finndu hjálparsögnina. Er hún *hafa* eða *munu*? Er hún í nútíð eða þátíð? Líttu svo á sögnina sem kemur á eftir." },
+      {
+        list: [
+          "*hef, hefur, höfum, hafið, hafa* og sagnbót → núliðin tíð",
+          "*hafði, hafðir, höfðum, höfðuð, höfðu* og sagnbót → þáliðin tíð",
+          "*mun, munt, munum, munuð, munu* og nafnháttur → framtíð",
+          "*myndi* eða *mundi* og nafnháttur → skildagatíð",
+          "Koma *hafa* og sagnbót á eftir *mun* eða *myndi*? Þá bætist *þá-* framan við nafnið: þáframtíð, þáskildagatíð.",
+        ],
+      },
+      { h: "Hvenær eru þær notaðar?" },
+      { p: "Núliðin tíð segir frá því sem hefur gerst fram að þessu. Þáliðin tíð segir frá því sem var búið þegar annað gerðist. Skildagatíð segir hvað myndi gerast ef eitthvað annað væri satt. Þess vegna fylgir henni oft setning með *ef*." },
+      {
+        ex: [
+          "Ég **hef** oft **farið** til Grímseyjar.",
+          "Við **höfðum borðað** þegar pabbi kom heim.",
+          "Ég **myndi hjálpa** þér ef ég væri heima.",
+        ],
+      },
+      { h: "Gildrurnar" },
+      { warn: "Orð geta staðið á milli hjálparsagnar og aðalsagnar: „Ég **hef** aldrei **séð** hval.“ „Daginn áður **hafði** hún **týnt** símanum.“ Sagnirnar tvær mynda samt eina tíð." },
+      { warn: "*Hafa* er ekki alltaf hjálparsögn. Í „Ég **hef** tíma“ er engin sagnbót á eftir. Þar er *hafa* aðalsögn í nútíð. Í „Það er gott að **hafa** hund“ er *hafa* bara nafnháttur á eftir *að*." },
+      { warn: "Sagnbótin lítur eins út og lýsingarháttur þátíðar í hvorugkyni. Í „Ég hef **lesið** bréfið“ stendur *lesið* með *hafa* og er sagnbót. Í „Bréfið var **lesið**“ stendur *lesið* með *vera*. Það er þolmynd." },
+      { tip: "Um framtíðina notum við oftast nútíð: „Á morgun **förum** við í sund.“ *Mun* er helst notað í spám og í formlegu máli: „Það **mun snjóa** fyrir norðan á morgun.“" },
+    ],
+    check: [
+      { q: "Hvaða tvær sagnir eru hjálparsagnir í samsettum tíðum?", a: "Hafa og munu." },
+      { q: "Í hvaða tíð er sögnin í „Stelpurnar höfðu sungið lagið“?", a: "Í þáliðinni tíð: hafa í þátíð (höfðu) og sagnbót (sungið)." },
+      { q: "Í hvaða tíð er sögnin í „Þú munt hafa gleymt þessu á morgun“?", a: "Í þáframtíð: munu í nútíð (munt), hafa og sagnbót (gleymt)." },
+      { q: "Er samsett tíð í „Ég hef áhuga á tónlist“?", a: "Nei. Þar er hafa aðalsögn í nútíð og engin sagnbót á eftir." },
+    ],
+    related: ["tid", "hattur", "sterkar-veikar"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "atviksord",
+    skill: "obeygjanleg",
+    nm: "Atviksorð: flokkar og stigbreyting",
+    lead: "Atviksorð segja hvernig, hvar, hvenær eða hversu. Hér lærir þú að þekkja flokka þeirra, að velja á milli orða eins og inn, inni og innan og að stigbreyta atviksorðum.",
+    blocks: [
+      { h: "Hvað er atviksorð?" },
+      { p: "**Atviksorð** beygjast hvorki í föllum né tíðum. Þau standa með sagnorði, lýsingarorði eða öðru atviksorði og segja nánar frá því. Á síðunni um óbeygjanleg orð sérðu hvernig atviksorð þekkjast frá forsetningum og samtengingum. Hér skoðum við atviksorðin sjálf." },
+      { h: "Flokkar atviksorða" },
+      { p: "Atviksorðum er skipt í flokka eftir merkingu. Spurðu um setninguna. Spurningin sem atviksorðið svarar segir þér flokkinn." },
+      {
+        list: [
+          "**Háttaratviksorð** svara spurningunni *hvernig?*: *vel*, *illa*, *hratt*, *varlega*.",
+          "**Staðaratviksorð** svara spurningunum *hvar?*, *hvert?* eða *hvaðan?*: *hér*, *úti*, *heim*, *þaðan*.",
+          "**Tíðaratviksorð** svara spurningunum *hvenær?*, *hve oft?* eða *hve lengi?*: *núna*, *strax*, *oft*, *aldrei*, *lengi*.",
+          "**Áhersluatviksorð** herða á orðinu sem þau standa með og svara spurningunni *hversu?*: *mjög*, *afar*, *rosalega*.",
+          "**Spurnaratviksorð** spyrja sjálf: *hvar*, *hvert*, *hvaðan*, *hvenær*, *hvernig*.",
+        ],
+      },
+      {
+        ex: [
+          "Systir mín teiknar **vel**. (hvernig teiknar hún? — háttaratviksorð)",
+          "Hundurinn bíður **úti**. (hvar bíður hann? — staðaratviksorð)",
+          "Við förum **bráðum** í mat. (hvenær förum við? — tíðaratviksorð)",
+          "Prófið var **afar** erfitt. (hversu erfitt? — áhersluatviksorð)",
+          "**Hvenær** kemur rútan? (orðið spyr sjálft — spurnaratviksorð)",
+        ],
+      },
+      { tip: "Áhersluatviksorð stendur oftast beint fyrir framan lýsingarorð eða annað atviksorð: *afar erfitt*, *rosalega vel*." },
+      { p: "Orðið *ekki* er atviksorð en á ekki heima í neinum þessara flokka." },
+      { h: "Inn, inni eða innan?" },
+      { p: "Mörg staðaratviksorð eru til í þremur myndum. Ein segir **hvert** er farið, önnur **hvar** eitthvað er og sú þriðja **hvaðan** eitthvað kemur." },
+      {
+        list: [
+          "**hvert?** *inn*, *út*, *upp*, *niður*, *heim*, *hingað*, *þangað*",
+          "**hvar?** *inni*, *úti*, *uppi*, *niðri*, *heima*, *hér*, *þar*",
+          "**hvaðan?** *innan*, *utan*, *ofan*, *neðan*, *heiman*, *héðan*, *þaðan*",
+        ],
+      },
+      {
+        ex: [
+          "Kötturinn fer **inn**. (hvert fer hann?)",
+          "Kötturinn er **inni**. (hvar er hann?)",
+          "Það heyrist mjálm **innan** úr stofunni. (hvaðan heyrist það?)",
+        ],
+      },
+      { tip: "Skoðaðu sagnorðið. Sagnir um hreyfingu, eins og *fara*, *koma* og *hlaupa*, taka oftast orðið sem svarar *hvert*: „Ég fer **heim**“. Sagnir um dvöl, eins og *vera*, *sitja*, *bíða* og *búa*, taka orðið sem svarar *hvar*: „Ég er **heima**“." },
+      { p: "Orðið sem svarar *hvaðan* stendur oft með öðru smáorði: *innan úr*, *utan frá*, *ofan af*, *neðan úr*, *að heiman*." },
+      { h: "Stigbreyting atviksorða" },
+      { p: "Mörg atviksorð **stigbreytast** eins og lýsingarorð þótt þau beygist ekki að öðru leyti. Stigin heita **frumstig**, **miðstig** og **efsta stig**. Regluleg atviksorð fá *-ar* í miðstigi og *-ast* í efsta stigi." },
+      {
+        list: [
+          "*oft – oftar – oftast*",
+          "*hratt – hraðar – hraðast*",
+          "*fallega – fallegar – fallegast*",
+          "*sjaldan – sjaldnar – sjaldnast*",
+        ],
+      },
+      { p: "Nokkur algeng atviksorð stigbreytast óreglulega. Þau þarftu að læra utan að." },
+      {
+        list: [
+          "*vel – betur – best*",
+          "*illa – verr – verst*",
+          "*mikið – meira – mest*",
+          "*lítið – minna – minnst*",
+          "*lengi – lengur – lengst*",
+          "*snemma – fyrr – fyrst*",
+          "*gjarna – heldur – helst*",
+        ],
+      },
+      { p: "Sum atviksorð stigbreytast eins og lýsingarorðið sem þau eru skyld: *hátt – hærra – hæst*, *lágt – lægra – lægst*, *langt – lengra – lengst*, *seint – seinna – seinast*. Staðaratviksorð stigbreytast líka: *uppi – ofar – efst*, *niðri – neðar – neðst*, *inni – innar – innst*." },
+      {
+        ex: [
+          "Anna syngur vel en Sara syngur enn **betur**.",
+          "Aron hleypur **hraðast** af öllum í bekknum.",
+        ],
+      },
+      { tip: "Orðin í kring segja þér hvaða stig á að nota. *Enn* og *en* kalla á miðstig: *enn betur*, *betur en ég*. *Af öllum* og *allra* kalla á efsta stig: *best af öllum*, *allra best*." },
+      { h: "Atviksorð eða lýsingarorð?" },
+      { warn: "Orð eins og *hratt*, *hátt* og *seint* líta út eins og lýsingarorð í hvorugkyni. Skoðaðu með hvaða orði þau standa. Í „Stelpan hleypur **hratt**“ stendur *hratt* með sagnorði og segir hvernig hún hleypur: atviksorð. Í „Þetta er **hratt** lag“ stendur það með nafnorði og lýsir því: lýsingarorð." },
+      { warn: "Orð eins og *inn*, *upp* og *niður* eru stundum forsetningar. Um muninn á forsetningu og atviksorði er fjallað á síðunni um óbeygjanleg orð." },
+    ],
+    check: [
+      { q: "Hvers konar atviksorð er aldrei?", a: "Tíðaratviksorð. Það svarar spurningunni hvenær." },
+      { q: "Hvort er rétt: „Við sitjum inn“ eða „Við sitjum inni“?", a: "Við sitjum inni. Sögnin sitja segir frá dvöl (hvar?)." },
+      { q: "Stigbreyttu atviksorðið vel.", a: "Vel – betur – best." },
+      { q: "Er hátt atviksorð eða lýsingarorð í „Hundurinn geltir hátt“?", a: "Atviksorð. Það stendur með sagnorði og segir hvernig hundurinn geltir." },
+    ],
+    related: ["obeygjanleg", "stigbreyting", "ordflokkar"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "ordtok",
+    skill: "ordaford",
+    nm: "Orðtök, málshættir og föst orðasambönd",
+    lead: "Sum orð standa alltaf saman. Stundum merkja þau annað en orðin segja hvert um sig. Hér lærir þú að þekkja orðtök, málshætti og föst orðasambönd í sundur og að skilja þau.",
+    blocks: [
+      { h: "Þrenns konar orðasambönd" },
+      { p: "**Orðasamband** er tvö eða fleiri orð sem standa saman og mynda eina heild. Þrjár gerðir er gott að þekkja:" },
+      {
+        list: [
+          "**Orðtak** merkir annað en orðin í því segja: *leggja árar í bát* þýðir að gefast upp.",
+          "**Málsháttur** er heil setning sem geymir speki eða ráð um lífið: *Margt smátt gerir eitt stórt.*",
+          "**Fast orðasamband** er orð sem standa saman af vana og merkja það sem þau segja: *taka þátt í leiknum*.",
+        ],
+      },
+      { h: "Hvernig þekki ég þau í sundur?" },
+      { p: "Spyrðu tveggja spurninga:" },
+      {
+        list: [
+          "**1. Er þetta heil setning sem getur staðið ein og segir eitthvað almennt um lífið?** Þá er það málsháttur.",
+          "**2. Merkja orðin það sem þau segja?** Ef svarið er nei er það orðtak. Ef svarið er já er það fast orðasamband.",
+        ],
+      },
+      { p: "Prófaðu: *Liðið lagði ekki árar í bát.* Þetta er ekki speki um lífið. Og hér er enginn bátur og engar árar, svo að þetta er orðtak. *Anna tók þátt í hlaupinu.* Hér merkja orðin það sem þau segja. Þetta er fast orðasamband." },
+      { h: "Orðtök: sjáðu myndina" },
+      { p: "Orðtak má ekki lesa orð fyrir orð. Það dregur upp mynd, og myndin sýnir hvað átt er við. Sá sem hættir að róa leggur árarnar í bátinn. Þess vegna merkir orðtakið að gefast upp." },
+      {
+        ex: [
+          "**leggja árar í bát**: gefast upp",
+          "**gera úlfalda úr mýflugu**: gera allt of mikið úr litlu máli",
+          "**hafa bein í nefinu**: vera ákveðinn og standa á sínu",
+          "**koma af fjöllum**: vita ekkert um það sem talað er um",
+          "**slá tvær flugur í einu höggi**: ná tvennu með einu verki",
+        ],
+      },
+      { tip: "Þekkir þú ekki orðtakið? Gerðu þrennt. Sjáðu myndina fyrir þér. Lestu setninguna í kring og spyrðu: hvað er að gerast hér? Ertu enn ekki viss? Flettu þá aðalorðinu upp í orðabók, því að þar stendur orðtakið. 📖 hnappurinn er við hverja spurningu." },
+      { h: "Málshættir: myndin og lærdómurinn" },
+      { p: "Málsháttur er heil setning sem margir kunna utan að. Oft lýsir hann einhverju af sjó eða úr sveit, en lærdómurinn á við um lífið allt. Spyrðu: hvað sést á myndinni, og hvað segir hún um fólk?" },
+      {
+        ex: [
+          "**Sjaldan er ein báran stök.** Þegar eitt óhapp verður fylgir oft annað á eftir.",
+          "**Brennt barn forðast eldinn.** Sá sem hefur einu sinni meitt sig á einhverju varar sig á því eftir það.",
+          "**Morgunstund gefur gull í mund.** Sá sem fer snemma á fætur kemur miklu í verk.",
+          "**Margt smátt gerir eitt stórt.** Margir litlir hlutir verða að miklu þegar þeir koma saman.",
+        ],
+      },
+      { p: "Í málsháttum eru oft gömul orð: *bára* er alda og *mund* er hönd. Margir málshættir ríma líka, og þá er auðveldara að muna þá: *Sá á kvölina sem á völina.*" },
+      { h: "Föst orðasambönd: lærðu þau í heilu lagi" },
+      { p: "Í föstu orðasambandi merkja orðin það sem þau segja. Vandinn er annar: þú getur ekki valið orðin eftir eigin höfði. Málið hefur þegar valið þau. Við *tökum* ákvörðun en *gerum* hana ekki, þótt það sé sagt þannig á ensku." },
+      {
+        ex: [
+          "**taka þátt í** einhverju: Allur bekkurinn tók þátt í hlaupinu.",
+          "**taka ákvörðun**: Við þurfum að taka ákvörðun fyrir föstudag.",
+          "**bera virðingu fyrir** einhverjum: Ég ber mikla virðingu fyrir ömmu minni.",
+          "**gera grein fyrir** einhverju: Sara gerði grein fyrir skoðun sinni.",
+        ],
+      },
+      { tip: "Lærðu orðasambandið eins og eitt langt orð, með sögninni og forsetningunni: ekki bara *virðing* heldur *bera virðingu fyrir*. Búðu svo til setningu um eitthvað úr þínu eigin lífi." },
+      { warn: "Ekki þýða orð fyrir orð úr ensku. *Gera ákvörðun*, *bíða fyrir strætó* og *tala með kennarann* er ekki íslenska. Rétt er *taka ákvörðun*, *bíða eftir strætó* og *tala við kennarann*." },
+      { warn: "Ekki rugla saman orðtaki og málshætti. Orðtak er oftast hluti af setningu og segir enga speki: *Hún lagði ekki árar í bát.* Málsháttur stendur einn og segir eitthvað sem á alltaf við: *Brennt barn forðast eldinn.*" },
+    ],
+    check: [
+      { q: "Hver er munurinn á orðtaki og málshætti?", a: "Málsháttur er heil setning sem stendur ein og geymir speki um lífið. Orðtak er oftast hluti af setningu og merkir annað en orðin segja." },
+      { q: "Er „taka þátt í“ orðtak eða fast orðasamband? Hvernig sérðu það?", a: "Fast orðasamband. Orðin merkja það sem þau segja, þau standa bara alltaf saman." },
+      { q: "Hvað merkir málshátturinn „Brennt barn forðast eldinn“?", a: "Sá sem hefur einu sinni meitt sig á einhverju varar sig á því eftir það." },
+      { q: "Hvort er rétt: „gera ákvörðun“ eða „taka ákvörðun“?", a: "Taka ákvörðun. Föst orðasambönd þarf að læra í heilu lagi." },
+    ],
+    related: ["ordafordi"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "ordhlutar",
+    skill: "ordaford",
+    nm: "Orðhlutar og samsett orð",
+    lead: "Flest orð eru búin til úr minni hlutum. Þegar þú þekkir hlutana skilur þú ný orð betur og sérð hvernig þau eru sett saman.",
+    blocks: [
+      { h: "Fjórir orðhlutar" },
+      {
+        list: [
+          "**Rót** er kjarni orðsins og ber merkinguna: *hest-* í *hestur*.",
+          "**Beygingarending** stendur aftast og breytist þegar orðið beygist: *hest-ur*, *hest-i*, *hest-ar*.",
+          "**Forskeyti** stendur fremst og breytir merkingunni: *ó-* í *óvinur*, *mis-* í *misskilja*.",
+          "**Viðskeyti** er bætt aftan við og býr til nýtt orð: *-ari* í *kennari*, *-ing* í *æfing*, *-legur* í *daglegur*.",
+        ],
+      },
+      { h: "Hvernig finn ég hlutana?" },
+      { p: "Beygðu orðið: *hestur, hest, hesti, hests*. Það sem breytist aftast er beygingarendingin. Það sem er alltaf eins er rótin." },
+      { p: "Leitaðu svo að orði sem þú þekkir inni í orðinu. Í orðinu *óvinur* sérðu orðið *vinur*. Þá er *ó-* forskeyti. Í orðinu *kennari* sérðu sögnina *kenna*. Þá er *-ari* viðskeyti." },
+      { p: "Í orðinu *samtengingar* eru allir fjórir hlutarnir:" },
+      {
+        list: [
+          "*sam-* er forskeyti",
+          "*teng-* er rót (eins og í *tengja*)",
+          "*-ing* er viðskeyti",
+          "*-ar* er beygingarending",
+        ],
+      },
+      { tip: "Forskeyti og viðskeyti geta ekki staðið ein. *Mis-* og *-ari* eru ekki orð." },
+      { h: "Ósamsett, afleidd og samsett orð" },
+      {
+        list: [
+          "**Ósamsett orð** hefur eina rót og ekkert skeyti: *hestur*, *bók*, *stór*.",
+          "**Afleitt orð** er myndað með forskeyti eða viðskeyti: *óvinur*, *kennari*.",
+          "**Samsett orð** er búið til úr tveimur orðum: *skóli* + *taska* verður *skólataska*. Fyrra orðið heitir **fyrri liður** og það seinna **seinni liður**.",
+        ],
+      },
+      { h: "Þrjár gerðir samsetninga" },
+      { p: "Skoðaðu fyrri liðinn og spyrðu: Er hann í eignarfalli?" },
+      {
+        list: [
+          "**Eignarfallssamsetning**: fyrri liðurinn er í eignarfalli. *lands-lið* (til *lands*), *sólar-lag* (til *sólar*), *tölvu-leikur* (til *tölvu*).",
+          "**Stofnsamsetning**: fyrri liðurinn er stofn orðsins, án nokkurrar endingar. *snjó-bolti*, *hús-dýr*, *fót-bolti*.",
+          "**Tengihljóðssamsetning**: á milli liðanna er aukahljóð sem er ekki fallending, *a*, *i*, *u* eða *s*. *rusl-a-fata*, *eld-i-viður*, *keppni-s-grein*.",
+        ],
+      },
+      { tip: "Segðu *til* og fyrra orðið. Til *lands*: *landslið* er eignarfallssamsetning. Til *húss*: en orðið er *húsdýr*, ekki *hússdýr*, svo að það er stofnsamsetning. Til *rusls*: *rusla* er engin beygingarmynd af *rusl*, svo að *a* í *ruslafata* er tengihljóð." },
+      { h: "Eintala eða fleirtala?" },
+      { p: "Í eignarfallssamsetningu er fyrri liðurinn annaðhvort í eintölu eða fleirtölu. Beygðu hann í báðum tölum og sjáðu hvor myndin stendur í orðinu." },
+      {
+        ex: [
+          "til *barns* (eintala), til *barna* (fleirtala): **barna**bók",
+          "til *bókar* (eintala), til *bóka* (fleirtala): **bóka**búð",
+          "til *dags* (eintala), til *daga* (fleirtala): **dags**ferð en **daga**tal",
+        ],
+      },
+      { p: "Í orðabók stendur liðurinn í nefnifalli eintölu. Fyrri liðurinn í *barnabók* er því orðið *barn*." },
+      { h: "Gildrurnar" },
+      { warn: "Seinni liðurinn ræður. Hann segir í hvaða orðflokki orðið er, hvaða kyn það hefur og hvernig það beygist. *Skólataska* er kvenkynsorð og beygist eins og *taska*: um *skólatösku*, margar *skólatöskur*. Fyrri liðurinn breytist ekki." },
+      { warn: "Ekki rugla saman afleiddu orði og samsettu. *Ó-* er ekki orð, svo að *óvinur* er afleitt orð. Í orðinu *vinkona* eru tvö orð, *vinur* og *kona*, svo að það er samsett." },
+    ],
+    check: [
+      { q: "Hvaða orðhluti er ó- í orðinu óvinur?", a: "Forskeyti. Það stendur fremst og breytir merkingunni." },
+      { q: "Hvaða orðhluti breytist þegar orðið hestur beygist?", a: "Beygingarendingin: hest-ur, hest-i, hest-s. Rótin hest- er alltaf eins." },
+      { q: "Hvers konar samsetning er bókabúð?", a: "Eignarfallssamsetning. Fyrri liðurinn, bóka, er eignarfall fleirtölu af bók." },
+      { q: "Hvernig beygist orðið snjóbolti?", a: "Eins og bolti, því að seinni liðurinn ræður beygingunni." },
+    ],
+    related: ["ordafordi", "foll", "nafnord-beyging"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "hljodbreytingar",
+    skill: "ordaford",
+    nm: "Hljóðbreytingar og skyldleiki orða",
+    lead: "Mörg orð eru skyld þó að sérhljóðið í þeim sé ekki það sama. Þegar þú þekkir hljóðbreytingarnar fjórar finnur þú skyldu orðin. Þá veistu líka oft hvort á að skrifa i eða y.",
+    blocks: [
+      { h: "Skyld orð" },
+      { p: "**Skyld orð** eru orð af sömu rót. Þau líkjast hvort öðru og merking þeirra tengist: *fullur* og *fylla*, *dómur* og *dæma*. Sérhljóðið er samt oft ekki það sama. Það hefur breyst eftir fastri reglu. Slík regla kallast **hljóðbreyting**. Hér lærir þú fjórar." },
+      { h: "I-hljóðvarp" },
+      { p: "Í **i-hljóðvarpi** breyttist sérhljóð af því að *i* eða *j* kom á eftir því. Oft er þetta *i* löngu horfið en breytingin stendur eftir." },
+      {
+        list: [
+          "*a* verður *e*: *land – lenda*, *maður – menn*",
+          "*á* og *ó* verða *æ*: *lás – læsa*, *bók – bækur*",
+          "*o* verður *e* eða *y*: *koma – kemur*, *sonur – synir*",
+          "*u* verður *y*: *fullur – fylla*, *ungur – yngri*",
+          "*ú*, *jú* og *jó* verða *ý*: *hús – hýsa*, *mjúkur – mýkja*, *ljós – lýsa*",
+          "*au* verður *ey*: *draumur – dreyma*",
+          "*e* verður *i*: *segl – sigla*",
+        ],
+      },
+      { p: "I-hljóðvarp er mjög víða: í fleirtölu (*fótur – fætur*), í miðstigi (*stór – stærri*), í nútíð sterkra sagna (*fara – fer*) og í skyldum orðum (*dómur – dæma*)." },
+      { h: "U-hljóðvarp" },
+      { p: "Í **u-hljóðvarpi** verður *a* að *ö* af því að *u* kemur á eftir því. Stundum er þetta *u* horfið en *ö* stendur eftir." },
+      {
+        list: [
+          "*a* verður *ö* og *u* sést: *saga – sögur*, *kalla – köllum*, *dagur – dögum*",
+          "*a* verður *ö* og *u* er horfið: *barn – börn*, *glaður – glöð*",
+        ],
+      },
+      { p: "U-hljóðvarp er enn lifandi í málinu. Þess vegna fá ný orð það líka: *app – öpp*." },
+      { h: "Klofning" },
+      { p: "Í **klofningu** klofnaði gamalt *e* í tvennt og varð *ja* eða *jö*. Hún er sjaldgæfari en hljóðvörpin." },
+      { list: ["*e* verður *ja*: *fell – fjall*, *berg – bjarg*", "*e* verður *jö*: *gefa – gjöf*"] },
+      { h: "Hljóðskipti" },
+      { p: "**Hljóðskipti** eru skipti á sérhljóðum eftir föstu mynstri. Þau sjást best í kennimyndum sterkra sagna: *bíta – beit – bitum – bitið*. Nafnorð sem er myndað af sterkri sögn fær oft sérhljóð úr einni kennimyndinni." },
+      {
+        list: [
+          "*bíta – biti*, eins og *bitið*",
+          "*brjóta – brot*, eins og *brotið*",
+          "*fljúga – flug*, eins og *flugum*",
+        ],
+      },
+      { h: "Hvernig finn ég breytinguna?" },
+      {
+        list: [
+          "**1.** Finndu skylt orð eða aðra mynd af orðinu.",
+          "**2.** Hvaða sérhljóð er í því? Berðu sérhljóðin tvö saman.",
+          "**3.** Leitaðu að parinu í listunum hér að ofan: *a – ö* er u-hljóðvarp, *e – ja* er klofning, *u – y* er i-hljóðvarp.",
+        ],
+      },
+      { tip: "Er annað orðið sterk sögn? Farðu þá með kennimyndirnar. Ef sérhljóð hins orðsins er í einni þeirra eru þetta hljóðskipti: *brot* eins og *brotið*. Ef ekki skaltu skoða listana: *fara – ferð* er i-hljóðvarp." },
+      { h: "Hjálp við stafsetningu" },
+      { p: "Stafirnir *i* og *y* hljóma eins. Það gera líka *í* og *ý* og *ei* og *ey*. I-hljóðvarpið segir þér hvað á að skrifa. Finndu skylt orð. Ef í því er *o*, *u*, *ú*, *jú*, *jó* eða *au* skrifar þú *y*, *ý* eða *ey*." },
+      {
+        ex: [
+          "**fylla** er skrifað með *y* af því að skylda orðið er *fullur*.",
+          "**hýsa** er skrifað með *ý* af því að skylda orðið er *hús*.",
+          "**dreyma** er skrifað með *ey* af því að skylda orðið er *draumur*.",
+        ],
+      },
+      { p: "Meira um þetta er á síðunni *y, ý og ey*." },
+      { warn: "Nútíð sterkra sagna er i-hljóðvarp en ekki hljóðskipti: *fara – fer*, *bjóða – býður*. Hljóðskiptin eru á milli kennimyndanna: *fara – fór*, *bjóða – bauð*. Kennimyndirnar eru á síðunni *Sterkar og veikar sagnir*." },
+      { warn: "Orð sem líkjast eru ekki alltaf skyld. *Fúll* og *fullur* eru ekki skyld og ekki heldur *fat* og *fótur*. Merkingin þarf líka að tengjast." },
+      { warn: "Ekki eiga öll orð með *y* skylt orð sem þú þekkir. Orð eins og *fyrir*, *yfir* og *systir* þarf einfaldlega að læra." },
+    ],
+    check: [
+      { q: "Hvaða hljóðbreyting tengir orðin ungur og yngri?", a: "I-hljóðvarp: u verður y. Þess vegna er yngri skrifað með y." },
+      { q: "Hvaða hljóðbreyting er í barn – börn og í saga – sögur?", a: "U-hljóðvarp: a verður ö." },
+      { q: "Hvaða hljóðbreyting er í fell – fjall og hver í brjóta – brot?", a: "Klofning í fell – fjall (e verður ja). Hljóðskipti í brjóta – brot, eins og í kennimyndinni brotið." },
+      { q: "Af hverju er sögnin dreyma skrifuð með ey?", a: "Af því að skylda orðið draumur er með au. Í i-hljóðvarpi verður au að ey." },
+    ],
+    related: ["sterkar-veikar", "ordafordi", "y-reglur"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "malsnid",
+    skill: "malbeiting",
+    nm: "Málsnið: talmál og ritmál",
+    lead: "Þú talar ekki eins við besta vin þinn og við skólastjórann. Þú skrifar heldur ekki eins í skilaboðum og í ritgerð. Það kallast málsnið. Hér lærir þú að velja það málsnið sem hæfir.",
+    blocks: [
+      { h: "Hvað er málsnið?" },
+      { p: "**Málsnið** er búningurinn sem málið fær eftir efni, aðstæðum og tilefni. Það sama má segja á fleiri en einn veg:" },
+      { ex: ["Við vin: Myndin var **geðveikt** góð.", "Í ritgerð: Myndin var **mjög** góð."] },
+      { p: "Báðar setningarnar eru rétt íslenska. Sú fyrri er **óformleg** og sú seinni **formleg**. Allir kunna fleiri en eitt málsnið og skipta á milli þeirra oft á dag." },
+      { h: "Talmál og ritmál" },
+      { p: "**Talmál** er málið sem við tölum, til dæmis heima og við vini. **Ritmál** er málið sem við skrifum í ritgerð, bréfi eða frétt. Skilaboð til vina eru skrifuð en líkjast samt talmáli. Ræða á skólaslitum er töluð en líkist samt ritmáli. Það er því tilefnið sem ræður, ekki bara hvort þú talar eða skrifar." },
+      { h: "Hvernig þekki ég talmál?" },
+      {
+        list: [
+          "**Hikorð**: *sko, hérna*. Þau fylla þögnina meðan við hugsum en merkja ekkert.",
+          "**Slettur**: erlend orð sem eru ekki orðin hluti af málinu, til dæmis *ókei, sorrí, næs, kúl*.",
+          "**Slangur**: orð sem ákveðnir hópar nota, til dæmis *bögga* og *gaur*.",
+          "**Áhersluorð**: *geðveikt, ógeðslega, sjúklega* þegar þau merkja *mjög*.",
+          "**Styttingar og framburðarmyndir**: *menntó, löggan, soldið, dáldið*.",
+          "**Stuttar eða ófullgerðar setningar**: *Kemst ekki á morgun.*",
+        ],
+      },
+      { tip: "Prófaðu að sleppa orðinu eða setja *mjög* í staðinn. Ef setningin segir enn það sama var orðið hikorð eða áhersluorð úr talmáli: *Þetta var sko ógeðslega erfitt* verður *Þetta var mjög erfitt*." },
+      { h: "Hvernig er formlegur texti?" },
+      {
+        list: [
+          "**Heilar setningar** með frumlagi og sögn: *Ég kemst ekki á morgun.*",
+          "**Nákvæm og hlutlaus orð**: *mjög, skilja, lögreglan, menntaskóli*.",
+          "**Kurteisi**: *Gæti ég fengið að skila verkefninu á mánudaginn?*",
+        ],
+      },
+      { p: "Áður fyrr **þéraði** fólk ókunnuga og sagði *þér* og *yður* í stað *þú* og *þig*. Þéranir eru horfnar úr daglegu máli en kurteisin ekki. Nú sýnum við hana með orðavali: *Góðan daginn*, *Gæti ég …?*, *Ég þakka fyrir*." },
+      { h: "Hvernig vel ég málsnið?" },
+      { p: "Spyrðu tveggja spurninga áður en þú talar eða skrifar: **Hver les eða hlustar?** og **Hvert er tilefnið?**" },
+      {
+        list: [
+          "Vinir og fjölskylda, spjall og skilaboð: **talmál** á vel við.",
+          "Kennari, skólastjóri, fyrirtæki eða ókunnugt fólk; ritgerð, umsókn, bréf eða frétt: **formlegt mál** á við.",
+        ],
+      },
+      {
+        ex: [
+          "Við vin: **Sorrí**, ég kem of seint. → Við kennara: **Fyrirgefðu**, ég kem of seint.",
+          "Við vin: Bókin var **ógeðslega** löng. → Í ritgerð: Bókin var **mjög** löng.",
+          "Við vin: Ég **fattaði** ekki söguna. → Í ritgerð: Ég **skildi** ekki söguna.",
+        ],
+      },
+      { h: "Gildrurnar" },
+      { warn: "Ekkert málsnið er rangt í sjálfu sér. Talmál er rétt mál meðal vina og slangur er ekki vond íslenska. Það á bara ekki heima alls staðar." },
+      { p: "Formlegt mál er ekki það sama og hátíðlegt mál. *Ég óska hér með eftir fundi með þér* í skilaboðum til vinar hæfir jafn illa og *sko* í umsókn. Of stíft mál getur verið jafn óviðeigandi og of óformlegt." },
+      { p: "Sum orð eru bæði venjuleg orð og hikorð. Í *Ég bý hérna* segir *hérna* hvar ég bý. Í *Ég ætlaði hérna að spyrja* er það hikorð, því að það má sleppa því." },
+    ],
+    check: [
+      { q: "Hvað er málsnið?", a: "Búningurinn sem málið fær eftir efni, aðstæðum og tilefni, til dæmis formlegt eða óformlegt mál." },
+      { q: "Nefndu þrennt sem einkennir talmál.", a: "Til dæmis hikorð (sko), slettur (ókei), slangur (gaur), áhersluorð (geðveikt) og ófullgerðar setningar." },
+      { q: "Hvaða orð hæfir í ritgerð í staðinn fyrir „geðveikt“ í „Ferðin var geðveikt skemmtileg“?", a: "Mjög: Ferðin var mjög skemmtileg." },
+      { q: "Hvaða tveggja spurninga spyrðu áður en þú velur málsnið?", a: "Hver les eða hlustar? Hvert er tilefnið?" },
+    ],
+    related: ["malbeiting", "raeda"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "n-nn",
+    skill: "stafsetning",
+    nm: "n eða nn",
+    lead: "Í enda orðs heyrist ekki alltaf hvort skrifa á eitt *n* eða tvö. Þú þarft ekki að giska. Þrjú lítil orð hjálpa þér: *minn*, *mín* og *steinn*.",
+    blocks: [
+      { h: "Greinirinn og minn-reglan" },
+      { p: "Berðu saman *hesturinn* og *bókin*. Bæði orðin eru með greini, en annað fær tvö *n* og hitt eitt. Reglan er einföld: **greinirinn hefur jafnmörg *n* og *minn* eða *mín***. Þetta kallast **minn-reglan**." },
+      { tip: "Settu *minn* eða *mín* á eftir orðinu, í sama falli, og teldu hvað *n* eru mörg: *hesturinn minn* (tvö), *bókin mín* (eitt)." },
+      {
+        list: [
+          "hesturi**nn** mi**nn** — um hesti**nn** mi**nn**",
+          "bóki**n** mí**n** — um bóki**n**a mí**n**a",
+          "frá bóki**nn**i mi**nn**i — til bókari**nn**ar mi**nn**ar",
+          "börni**n** mí**n** (hvorugkyn í fleirtölu)",
+          "hesta**n**a mí**n**a — bækur**n**ar mí**n**ar",
+          "til hesta**nn**a mi**nn**a, til bóka**nn**a mi**nn**a, til barna**nn**a mi**nn**a",
+        ],
+      },
+      { h: "Lýsingarorð og lýsingarhættir sem enda á -inn" },
+      { p: "Minn-reglan gildir líka um lýsingarorð eins og *fyndinn* og *heppinn* og um lýsingarhætti eins og *farinn* og *kominn*. Finndu orðið sem lýst er og prófaðu *minn* eða *mín* með því." },
+      {
+        ex: [
+          "Jón er **fyndinn**. (*Jón minn*)",
+          "Sara er **fyndin**. (*Sara mín*)",
+          "Ég á **fyndinn** bróður. (*bróður minn*)",
+          "Pabbi er **farinn** en mamma er **komin**.",
+          "Börnin eru **farin** heim. (*börnin mín*)",
+        ],
+      },
+      { p: "Fornöfnin *hinn* og *enginn* fara eins að: *hinn strákurinn* og *enginn strákur*, en *hin stelpan* og *engin stelpa*." },
+      { h: "Orð sem enda á -an hafa eitt n" },
+      { p: "Lýsingarorð og fornöfn sem enda á *-an* í þolfalli í karlkyni hafa **alltaf eitt *n***: *stóran hund*, *nýjan síma*, *þennan*, *annan*, *engan*. Atviksorð sem enda á *-an* líka: *héðan*, *hvaðan*, *innan*, *utan*, *sunnan*, *norðan*. Og nöfn: *Kjartan*." },
+      { h: "Nafnorð: steins-reglan" },
+      { p: "Karlkynsorð sem enda á *-inn* eða *-unn*, eins og *himinn* og *morgunn*, beygjast eins og *steinn*. Þau hafa tvö *n* **aðeins í nefnifalli eintölu**. Þetta kallast **steins-reglan**." },
+      {
+        ex: [
+          "Þetta var kaldur **morgunn**. (hér er *steinn*)",
+          "Ég fór í sund í **morgun**. (um *stein*)",
+          "**Þórarinn** er góður í fótbolta. Ég hitti **Þórarin** í sundi.",
+        ],
+      },
+      { tip: "Settu *steinn* í staðinn. Segir þú *steinn* eru tvö *n*. Segir þú *stein* eða *steins* er eitt *n*." },
+      { p: "Sum nafnorð eru alltaf eins. Kvenkynsorð sem enda á *-un* eða *-an* hafa eitt *n*: *skoðun*, *verslun*, *líðan*. Hvorugkynsorðin *gaman* og *megin* líka. En orðin *einkunn*, *miskunn* og *vorkunn* og kvenmannsnöfn sem enda á *-unn* hafa alltaf tvö: *Þórunn*, til *Þórunnar*." },
+      { h: "En eða enn?" },
+      { p: "*En* tengir setningar og ber saman. *Enn* merkir „enn þá“." },
+      {
+        ex: [
+          "Ég er þreyttur **en** ég ætla samt á æfingu.",
+          "Anna er eldri **en** Jón.",
+          "Er Jón **enn** sofandi?",
+          "Seinni myndin er **enn** betri.",
+        ],
+      },
+      { tip: "Prófaðu að segja *enn þá* í staðinn. Gengur það? Þá skrifar þú *enn*. Annars *en*." },
+      { h: "Gildrurnar" },
+      { warn: "Þolfall í karlkyni er ekki alltaf eins. Lýsingarorð sem endar á *-inn* heldur báðum: ég á *fyndinn* bróður. Lýsingarorð sem endar á *-an* hefur eitt: ég á *stóran* bróður. Og fornafnið *enginn* verður *engan*." },
+      { warn: "Þegar greinir bætist við *himinn* og *morgunn* gilda báðar reglurnar í einu. Fyrst steins-reglan um orðið, svo minn-reglan um greininn: *himinninn* er blár, en ég horfi upp í *himininn*." },
+      { warn: "Í kvenkyni er ekki alltaf eitt *n*. Þágufall og eignarfall hafa tvö, eins og *minni* og *minnar*: hjá *feiminni* stelpu, hjá ömmu *minni*, til ömmu *minnar*." },
+    ],
+    check: [
+      { q: "Hvort er rétt: „Sara er farin“ eða „Sara er farinn“? Hvernig sérðu það?", a: "Sara er farin. Sara er kvenkyn: Sara mín, með einu n." },
+      { q: "Hvað eru mörg n í enda orðsins í „Ég sá hestinn“? Hvaða orð hjálpar þér?", a: "Tvö. Orðið minn: hestinn minn." },
+      { q: "Hvort er rétt: „Ég vakna snemma á morgun“ eða „á morgunn“?", a: "Á morgun. Þetta er þolfall, eins og stein, og þá er eitt n." },
+      { q: "Hvort á að skrifa en eða enn í „Hún er ___ að læra“?", a: "Enn. Það er hægt að segja „enn þá“ í staðinn." },
+    ],
+    related: ["greinir", "kyn-tala", "lo-beyging"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "y-reglur",
+    skill: "stafsetning",
+    nm: "y, ý og ey",
+    lead: "Stafirnir i og y hljóma alveg eins. Sama gildir um í og ý og um ei og ey. Eyrað getur því ekki hjálpað þér. En til er aðferð sem dugar oftast: að finna skylt orð.",
+    blocks: [
+      { h: "Hvers vegna er þetta erfitt?" },
+      { p: "Segðu orðin *fimm* og *fylla* upphátt. Sérhljóðið er það sama í báðum. Samt er annað skrifað með *i* og hitt með *y*. Fyrir löngu var munur á þessum hljóðum. Hann er horfinn úr talinu en stafsetningin geymir hann enn." },
+      { h: "Aðferðin: finndu skylt orð" },
+      { p: "Leitaðu að **skyldu orði** eða annarri mynd af sama orðinu. Ef þar er *u*, *o*, *ú*, *jú*, *jó* eða *au* skrifar þú *y*, *ý* eða *ey*. Þetta er aðalreglan:" },
+      {
+        list: [
+          "**u → y**: *fullur* – *fylla*, *ungur* – *yngri*, *sund* – *synda*",
+          "**o → y**: *sonur* – *synir*, *koss* – *kyssa*, *horn* – *þríhyrningur*",
+          "**ú → ý**: *mús* – *mýs*, *búa* – *býr*, *súr* – *sýrður*",
+          "**jú → ý**: *fljúga* – *flýgur*, *djúpur* – *dýpri*",
+          "**jó → ý**: *ljós* – *lýsa*, *brjóta* – *brýtur*",
+          "**au → ey**: *draumur* – *dreyma*, *hlaupa* – *hleypur*, *kaupa* – *keypti*",
+        ],
+      },
+      { tip: "Prófaðu aðrar myndir af orðinu: þátíð sagnar (*spyrja* – *spurði*, *flytja* – *flutti*), eintölu nafnorðs (*synir* – *sonur*) eða frumstig lýsingarorðs (*þyngri* – *þungur*)." },
+      { p: "Finnur þú ekkert skylt orð með þessum sérhljóðum? Þá skrifar þú *i*, *í* eða *ei*:" },
+      {
+        ex: [
+          "Við erum **fimm** í hópnum.",
+          "Næsti **tími** er stærðfræði.",
+          "Hundurinn fór að **leita** að boltanum.",
+        ],
+      },
+      { h: "Viðtengingarháttur þátíðar" },
+      { p: "Sterkar sagnir fá *y* í viðtengingarhætti þátíðar ef *u* er í þátíð fleirtölu: *við urðum* – *þótt ég yrði*, *við fundum* – *ef ég fyndi*, *við flugum* – *ef ég flygi*." },
+      { warn: "Í nafnhætti og nútíð þessara sagna er *i*: *finna*, *hann finnur*, *binda*, *hún bindur*, *vinna*, *hann vinnur*. Aðeins viðtengingarháttur þátíðar fær *y*." },
+      { h: "Orð sem hljóma eins" },
+      { p: "Sum orð hljóma eins en eru skrifuð á tvo vegu og merkja ekki það sama. Þá þarftu að lesa setninguna og spyrja: Hvað merkir orðið hér?" },
+      {
+        ex: [
+          "Þú mátt ekki **týna** húfunni. — Amma fór að **tína** ber.",
+          "Anna **býður** okkur í mat. — Óli **bíður** eftir mér.",
+          "Að þessu **leyti** eru þau lík. — Sumarið er á næsta **leiti**.",
+        ],
+      },
+      { h: "Orð sem þarf að muna" },
+      { p: "Nokkur algeng orð eru skrifuð með *y*, *ý* eða *ey* þótt ekkert algengt skylt orð hjálpi. Þau þarftu að muna: *fyrir*, *yfir*, *mynd*, *systir*, *dyr*, *kyrr*, *skyr*, *byrja*, *heyra*, *keyra*, *eyja* og *gleyma*." },
+      { tip: "Dettur þér ekkert skylt orð í hug og ertu ekki viss? Flettu orðinu upp í orðabók. Það gera allir sem skrifa mikið." },
+    ],
+    check: [
+      { q: "Hvers vegna er orðið yngri skrifað með y?", a: "Skylt orð er ungur, með u. Þá er skrifað y." },
+      { q: "Hvaða sérhljóð í skyldu orði kalla á ey?", a: "Sérhljóðið au: draumur – dreyma, kaupa – keypti." },
+      { q: "Hvort er rétt: „ef ég findi“ eða „ef ég fyndi“? Hvers vegna?", a: "Ef ég fyndi. Þátíðin í fleirtölu er við fundum, með u, og þá er y í viðtengingarhætti þátíðar." },
+      { q: "Hvort á að skrifa: „Amma fór að týna ber“ eða „Amma fór að tína ber“?", a: "Tína ber. Að tína er að safna saman. Að týna er að missa eitthvað og finna það ekki aftur." },
+    ],
+    related: ["hljodbreytingar", "sterkar-veikar"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "stor-stafur",
+    skill: "stafsetning",
+    nm: "Stór og lítill stafur",
+    lead: "Flest orð í íslensku byrja á litlum staf. Stór stafur er aðeins notaður á tveimur stöðum: í upphafi málsgreinar og í sérnöfnum. Þegar þú veist hvað er sérnafn veistu hvar stóri stafurinn á heima.",
+    blocks: [
+      { h: "Hvenær er stór stafur?" },
+      { p: "Meginreglan er einföld: **lítill stafur nema ástæða sé til annars**. Ástæðurnar eru tvær. Fyrsta orð í málsgrein byrjar á stórum staf, líka á eftir punkti. Og **sérnöfn** byrja á stórum staf hvar sem þau standa." },
+      { ex: ["**Í** gær kom **Sara** heim frá **Akureyri**. **Hún** var þreytt."] },
+      { h: "Hvað er sérnafn?" },
+      { p: "**Sérnafn** er nafn á einum tilteknum manni, dýri, stað eða hlut. **Samnafn** er orð um tegund og á við um marga. *Sara* er ein tiltekin stelpa, en *stelpa* getur verið hver sem er. *Esja* er eitt tiltekið fjall, en *fjall* getur verið hvaða fjall sem er." },
+      {
+        list: [
+          "nöfn manna, dýra og vætta: *Katrín*, *Jónsdóttir*, *Sámur*, *Freyja*",
+          "örnefni: *Ísland*, *Reykjavík*, *Esja*, *Laugavegur*",
+          "nöfn reikistjarna og stjörnumerkja: *Venus*, *Júpíter*, *Karlsvagninn*",
+          "nöfn á húsum, bókum og öðrum verkum: *Hallgrímskirkja*, *Völuspá*",
+          "nöfn stofnana, félaga og fyrirtækja: *Alþingi*, *Landsbjörg*",
+          "heiti þjóða og íbúa: *Íslendingur*, *Dani*, *Reykvíkingur*, *Norðlendingur*",
+        ],
+      },
+      { h: "Hvernig veit ég hvort á að vera?" },
+      { tip: "Spyrðu: Er þetta nafn á **einum tilteknum** manni, stað, þjóð eða stofnun? Þá er stór stafur. Er þetta orð um **tegund**, tungumál eða tíma? Þá er lítill stafur. Prófaðu líka að setja *hvers konar* fyrir framan: „Hvers konar brauð?“ – *vínarbrauð*. Ef það gengur er orðið heiti á tegund og fær lítinn staf." },
+      { h: "Lítill stafur þar sem enskan hefur stóran" },
+      { p: "Í ensku eru vikudagar, mánuðir og heiti tungumála með stórum staf. Í íslensku eru þau með litlum staf. Láttu enskuna ekki rugla þig." },
+      {
+        list: [
+          "vikudagar og mánuðir: *mánudagur*, *föstudagur*, *janúar*, *desember*",
+          "tungumál: *íslenska*, *danska*, *enska*",
+          "lýsingarorð, líka þau sem eru dregin af sérnafni: *íslenskur*, *danskur*, *reykvískur*",
+          "hátíðir, tyllidagar og tímabil: *jól*, *páskar*, *öskudagur*, *miðaldir*",
+          "trúarbrögð og þeir sem aðhyllast þau: *kristni*, *íslam*, *búddisti*",
+          "starfsheiti og titlar: *forseti*, *ráðherra*, *biskup*, *kennari*",
+          "árstíðir, námsgreinar og gjaldmiðlar: *haust*, *stærðfræði*, *króna*",
+        ],
+      },
+      {
+        ex: [
+          "Á *mánudaginn* fer **Jón** til **Danmerkur** að læra *dönsku*.",
+          "Um *páskana* fórum við til **Ísafjarðar**.",
+        ],
+      },
+      { h: "Þjóðin, tungumálið og lýsingarorðið" },
+      { p: "Þrjú skyld orð fá ekki öll sama staf. Þjóðin er með stórum staf en tungumálið og lýsingarorðið með litlum: *Dani* – *danska* – *danskur*. Eins er með íbúa staðar: *Reykvíkingur* er með stórum staf en *reykvískur* með litlum." },
+      {
+        ex: [
+          "Flestir **Danir** tala *dönsku*.",
+          "Afi er **Norðlendingur** og vill bara *norðlenskt* lambakjöt.",
+        ],
+      },
+      { h: "Gildrurnar" },
+      { warn: "Samsett orð fær oft stóran staf ef fyrri hlutinn er sérnafn: *Þorláksmessa*, *Jónsmessa*, *Nóbelsverðlaun*. Orðin *jól* og *páskar* eru ekki dregin af nafni og eru með litlum staf." },
+      { warn: "Heiti á tegund er með litlum staf þótt það sé dregið af sérnafni: *hamborgari*, *vínarbrauð*, *síamsköttur*, *röntgenmynd*. Þetta eru ekki nöfn á einum tilteknum hlut." },
+      { warn: "Starfsheiti er með litlum staf þótt átt sé við einn mann: *forseti Íslands*. Áttir eru ekki örnefni: við keyrum *norður* en búum á *Norðurlandi*. Og orðin *sól* og *tungl* eru með litlum staf þótt nöfn reikistjarna séu með stórum." },
+      { tip: "Sum orð má skrifa á báða vegu og ekki eru öll orð nefnd hér. Ef þú ert í vafa skaltu fletta orðinu upp, til dæmis á málið.is." },
+    ],
+    check: [
+      { q: "Hvaða orð eiga að byrja á stórum staf í „á föstudaginn fór anna til ísafjarðar“?", a: "Á (fyrsta orðið), Anna og Ísafjarðar. Vikudagurinn föstudaginn er með litlum staf." },
+      { q: "Hvort er rétt: „Hún talar Dönsku“ eða „Hún talar dönsku“?", a: "Hún talar dönsku. Heiti tungumála eru með litlum staf." },
+      { q: "Hvort orðið er með stórum staf: Íslendingur eða íslenskur?", a: "Íslendingur. Það er heiti þjóðar. Lýsingarorðið íslenskur er með litlum staf." },
+      { q: "Af hverju er Þorláksmessa með stórum staf en jól með litlum?", a: "Fyrri hluti orðsins Þorláksmessa er mannsnafn. Orðið jól er ekki dregið af sérnafni." },
+    ],
+    related: ["greinarmerki", "ordflokkar"],
+  },
+
+  /* ------------------------------------------------------------------ #247 */
+  {
+    id: "greinarmerki",
+    skill: "stafsetning",
+    nm: "Greinarmerki",
+    lead: "Greinarmerki sýna lesandanum hvar málsgrein endar, hvort verið er að spyrja og hvaða orð heyra saman. Um flest þeirra gilda skýrar reglur sem þú getur lært.",
+    blocks: [
+      { h: "Hvað eru greinarmerki?" },
+      { p: "**Greinarmerki** eru litlu merkin milli orðanna: punktur, spurningarmerki, upphrópunarmerki, komma, tvípunktur og gæsalappir. Þegar þú talar heyrist á röddinni hvar þú stoppar og hvort þú spyrð. Í rituðu máli sjá merkin um það." },
+      { tip: "Lestu setninguna upphátt og spyrðu þig: Er málsgreinin búin? Er þetta spurning? Er einhver ávarpaður? Er þetta upptalning? Er eitthvað haft orðrétt eftir?" },
+      { h: "Punktur" },
+      { p: "**Punktur** kemur á eftir málsgrein sem segir frá. Hann kemur líka á eftir **óbeinni spurningu**. Þá er sagt frá spurningu en enginn er spurður beint." },
+      { ex: ["Hundurinn hleypur út í garð**.**", "Jón spurði hvort Anna kæmi með**.**"] },
+      { p: "Punktur kemur líka á eftir **raðtölustaf** og í **skammstöfunum**, einn á eftir hverju orði sem er stytt. Mælieiningar eins og *kg* og *km* eru skrifaðar án punkts." },
+      {
+        ex: [
+          "Sara er í 8**.** bekk og á afmæli 2**.** júní.",
+          "Búðin opnar kl**.** 10. Þar fást ávextir, t**.**d**.** epli og perur.",
+          "Pokinn er 3 kg og kostar 400 kr**.**",
+        ],
+      },
+      { warn: "Ef málsgrein endar á skammstöfun eða raðtölu er ekki bætt við öðrum punkti. Einn punktur dugar: *Bókin kostar 900 kr.*" },
+      { h: "Spurningarmerki" },
+      { p: "**Spurningarmerki** kemur á eftir **beinni spurningu**, þegar einhver er spurður beint. Bein spurning byrjar oft á spurnarorði (*hver, hvað, hvar, hvenær*) eða á sögninni." },
+      { ex: ["Hvar er úlpan mín**?**", "Kemur þú með**?**"] },
+      { h: "Upphrópunarmerki" },
+      { p: "**Upphrópunarmerki** má setja á eftir upphrópun, skipun eða kveðju: *Passaðu þig!* Það er aldrei skylda, því punktur er líka réttur. Notaðu það sparlega." },
+      { h: "Komma: þar sem hún á að vera" },
+      {
+        list: [
+          "Í **upptalningu**, milli liðanna, en ekki þar sem *og* eða *eða* tengir: *Ég á hund, kött og hamstur.*",
+          "Milli **setninga sem ekkert tengiorð tengir**: *Sumir lásu, aðrir teiknuðu.*",
+          "Við **ávarp**, þegar talað er beint við einhvern: *Anna, komdu inn!*",
+          "Á eftir *já*, *nei*, *jæja* og upphrópunum fremst í málsgrein: *Nei, ég kem ekki.*",
+          "Báðum megin við **innskot** sem bætir við upplýsingum: *Daníel, sem er í mínum bekk, vann mótið.*",
+        ],
+      },
+      { tip: "Prófaðu að taka innskotið burt. Ef setningin stendur samt (*Daníel vann mótið*) eru þetta aukaupplýsingar. Þá eru kommurnar tvær, ein á undan og ein á eftir." },
+      { h: "Komma: þar sem hún á ekki að vera" },
+      { p: "Algengasta villan er komma á undan *að* og *sem*. Þegar *að*, *hvort* eða *sem* tengir setningar kemur **engin komma** á undan því." },
+      { ex: ["Ég veit að þú kemur.", "Stelpan sem vann heitir Sara."] },
+      { warn: "*Sem*-setning sem segir hver eða hvað er átt við má ekki missa sig og fær enga kommu: *Bíllinn sem pabbi keypti er rauður.* Aðeins innskot sem má taka burt er afmarkað með kommum." },
+      { p: "Í löngum málsgreinum má stundum setja kommu til að textinn verði skýrari. Það er smekksatriði og um það er ekki spurt í æfingunum." },
+      { h: "Tvípunktur" },
+      { p: "**Tvípunktur** kemur á undan **beinni ræðu**. Hann kemur líka á undan **upptalningu** þegar fyrst er sagt hvað á að telja upp." },
+      { ex: ["Mamma sagði**:** „Nú borðum við.“", "Ég fékk tvær gjafir**:** bók og peysu."] },
+      { h: "Gæsalappir og bein ræða" },
+      { p: "Orð sem eru höfð orðrétt eftir kallast **bein ræða** og standa innan **gæsalappa**. Íslenskar gæsalappir opnast niðri og lokast uppi: „ … “. Merkið sem lýkur beinu ræðunni stendur á undan seinni gæsalöppunum." },
+      {
+        ex: [
+          "Óli sagði: „Ég er svangur.“",
+          "„Ég er svangur,“ sagði Óli.",
+          "„Ertu svangur?“ spurði Anna.",
+        ],
+      },
+      { warn: "Þegar bein ræða kemur fyrst endar hún á kommu í stað punkts, innan gæsalappanna. Ef hún endar á spurningarmerki eða upphrópunarmerki er kommunni sleppt." },
+    ],
+    check: [
+      { q: "Hvaða merki kemur á eftir málsgreininni „Pabbi spurði hvenær ég kæmi heim“?", a: "Punktur. Þetta er óbein spurning: sagt er frá spurningunni en enginn er spurður beint." },
+      { q: "Hvar á komman að vera? Við sáum hunda ketti og hesta.", a: "Við sáum hunda, ketti og hesta. Komma er milli liða í upptalningu en ekki á undan og." },
+      { q: "Á að vera komma á undan að í setningunni „Ég held að hann sofi“?", a: "Nei. Orðið að tengir setningarnar og á undan tengiorði kemur engin komma." },
+      { q: "Settu greinarmerki í: Sara sagði Ég kem á morgun", a: "Sara sagði: „Ég kem á morgun.“ Tvípunktur á undan beinni ræðu, gæsalappir utan um hana og punkturinn innan þeirra." },
+    ],
+    related: ["raeda", "stor-stafur"],
+  },
+
+  /* ==== #247: end ==== */
 ];

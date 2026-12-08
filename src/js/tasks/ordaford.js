@@ -36,6 +36,8 @@ import { built, FX } from "./effects.js";
 import { pick, wpick, shuffle, bandFor, levelFor, cap1, textSentence, pickVocab, pickAskable, nearBand, RANK_CAP,
          classRankLevel } from "./shared.js";
 import { recallGap, recallReady } from "./recall.js";
+import { ordIdiom, ordProverb, ordPhraseGap } from "./ordtok.js";
+import { ordCompound, ordCompoundParts, ordWordPart, ordSoundChange, ordRelated } from "./ordhlutar.js";
 import { eiginTask, setningTask, tengslTask } from "./wordcard.js";
 
 /* ================= Word meaning ========================================== */
@@ -601,4 +603,14 @@ export const BUILDERS = {
   or_skyring: { build: ordMeaningRead },
   or_setning: { build: ordOwnSentence },
   or_tengsl: { build: ordLinks },
+  /* #247: idioms, proverbs and fixed phrases (tasks/ordtok.js) */
+  or_ordtak: { build: ordIdiom },
+  or_malshattur: { build: ordProverb },
+  or_samband: { build: ordPhraseGap },
+  /* #247: compounds, word parts and sound changes (tasks/ordhlutar.js) */
+  or_samsetning: { build: ordCompound },
+  or_lidir: { build: ordCompoundParts },
+  or_ordhluti: { build: ordWordPart },
+  or_hljodbreyting: { build: ordSoundChange },
+  or_skylt: { build: ordRelated },
 };

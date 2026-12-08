@@ -116,6 +116,7 @@ export const NODE_PATTERNS = {
   "to-fleirtolu": ["fleirtoluord"],
   "so-persona-tala": ["sogn_frumlag", "sogn_obeygd"],
   "so-tid": ["tid"],
+  "so-samsettar-tidir": ["samsett_tid"],
   "so-vidtengingarhattur": ["hattur"],
   "so-bodhattur": ["bodhattur", "bodh_styfdur", "bodh_nh"],
   "so-midmynd": ["mynd"],
@@ -124,6 +125,7 @@ export const NODE_PATTERNS = {
   "ob-fs-ao": ["ao_fs"],
   "ob-samtengingar": ["samtengingar"],
   "ob-tengiord": ["tengiord"],
+  "ob-atviksord": ["ao_flokkar", "ao_stadur", "ao_stig"],
   "gr-ordflokkar": ["ordflokkur"],
   "fs-forsetningar": ["fallstjorn_fs"],
   "fs-hreyfing": ["hreyfing"],
@@ -131,6 +133,10 @@ export const NODE_PATTERNS = {
   "fs-operson": ["opersonuleg"],
   "or-merking": ["merking"],
   "or-myndun": ["ordmyndun"],
+  "or-ordtok": ["ordtok", "ordasambond"],
+  "or-ordhlutar": ["samsetning", "ordhlutar"],
+  "or-hljodbreytingar": ["hljodbreyting"],
+  "mb-malsnid": ["malsnid"],
   "mb-villur": ["ofleidretting", "hvor", "ad_af"],
   "mb-raeda": ["obein_raeda"],
   "setn-hlutar": ["setningalidir"],
@@ -143,11 +149,17 @@ export const NODE_PATTERNS = {
   "les-visun": ["visun"],
   "fras-bygging": ["sogubygging"],
   "fras-tengsl": ["sogumal"],
+  /* #247: y_i and n_nn were loose (read from every typed form); they still
+     are read there, and now they have a node whose button practises them */
+  "st-n-nn": ["n_nn"],
+  "st-y": ["y_i"],
+  "st-stor-stafur": ["stor_stafur"],
+  "st-greinarmerki": ["greinarmerki"],
 };
 
 /** Patterns of no single node: read from every written form. "Ógreint" (a
     count of what the diagnosis could not read) rides last, as it always has. */
-export const LOOSE_PATTERNS = ["hljodvarp", "ending", "broddar", "stafsetning", "y_i", "n_nn", "dh_d",
+export const LOOSE_PATTERNS = ["hljodvarp", "ending", "broddar", "stafsetning", "dh_d",
   "ogreint"];
 
 /** @type {(node: ?Node) => string[]} */

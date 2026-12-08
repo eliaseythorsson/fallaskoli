@@ -10,12 +10,15 @@
 
    The hand-written items carry a level each and are chosen near the pupil's
    band, as the sentences of the bank are.
-     ob_flokka  sort the indeclinable words of one sentence */
+     ob_flokka  sort the indeclinable words of one sentence
+     ob_ao_flokkur, ob_ao_stadur, ob_ao_stig   kinds of adverb, inn/inni/innan
+                and the comparison of adverbs (tasks/atviksord.js, #247) */
 
 import { EX } from "../../../data/exercises.js";
 import { wordKey } from "../core/state.js";
 import { built, FX } from "./effects.js";
 import { tapTask } from "./tap.js";
+import { obAdverbKind, obAdverbPlace, obAdverbDegree } from "./atviksord.js";
 import { pairOf, pick, shuffle, bandFor, levelFor, sentPool, nearBand, itemsForBand, tokenKey, tokensOf, cap1, textSentence, lexWord,
          clean, forcedItem, fresh, cellWanted } from "./shared.js";
 
@@ -308,4 +311,8 @@ export const BUILDERS = {
   ob_flokka: { build: obSort },
   ob_tengiord: { build: obConnective },
   ob_skilja: { build: obSense },
+  /* #247: kinds of adverb, inn/inni/innan, comparison (tasks/atviksord.js) */
+  ob_ao_flokkur: { build: obAdverbKind },
+  ob_ao_stadur: { build: obAdverbPlace },
+  ob_ao_stig: { build: obAdverbDegree },
 };

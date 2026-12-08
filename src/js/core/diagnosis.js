@@ -125,12 +125,15 @@ export const PATTERNS = [
      from "Stafsetning" (any one-letter slip) and, above all, from the vowel
      and ending patterns it used to be filed under: *firir* is not a vowel
      change, *kalladi* is not a wrong ending. */
+  /* #247: these two are also what the spelling questions of Stafsetning
+     test (tags sp:y, sp:nn), so each sits on its node of the skill map and
+     its button practises it. */
   { id: "y_i", ok: "y, ý og ey", nm: "y, ý og ey",
     rule: "*y, ý* og *ey* hljóma eins og *i, í* og *ei*. Leitaðu að skyldu orði: ef þar er *u, o, ú, jú, jó* eða *au* er skrifað **y, ý** eða **ey**: *fullur – fylla, hús – hýsa, ljós – lýsa, hlaupa – hleypur*. Sum orð þarf bara að læra: *fyrir, yfir*.",
-    lesson: null, tags: ["form"], types: FORM_TYPES },
+    lesson: "y-reglur", tags: ["form", "sp:y"], types: [...FORM_TYPES, "st_y"] },
   { id: "n_nn", ok: "n og nn", nm: "n eða nn",
     rule: "Greinirinn hefur **tvö n** í nefnifalli og þolfalli eintölu í karlkyni (*hesturinn, hestinn*) en **eitt n** í nefnifalli eintölu í kvenkyni (*bókin, konan*). Hvorugkynið hefur *-ið* (*barnið*).",
-    lesson: "greinir", tags: ["form"], types: FORM_TYPES },
+    lesson: "n-nn", tags: ["form", "sp:nn"], types: [...FORM_TYPES, "st_nn_greinir", "st_nn"] },
   { id: "dh_d", ok: "ð og d", nm: "ð eða d",
     rule: "Í þátíð veikra sagna: **-ði** á eftir sérhljóði og *r, f, g* (*náði, heyrði, hafði, sagði*), **-di** oftast á eftir *l, m, n* (*taldi, dæmdi, kenndi*), **-ti** á eftir *p, t, k, s* (*keypti, mætti, vakti, kyssti*). *-aði* er alltaf með ð (*kallaði*). Segðu orðið upphátt: **ð** er mjúkt, **d** er hart.",
     lesson: "sterkar-veikar", tags: ["form"], types: FORM_TYPES },
@@ -198,6 +201,43 @@ export const PATTERNS = [
   { id: "sogumal", ok: "tengiorð og hugsanir í sögu", nm: "Tengiorð og hugsanir í sögu",
     rule: "**Tengiorð** sýna hvernig atburðir sögunnar tengjast: *af því að* segir hvers vegna, *þess vegna* hvað leiddi af því, *þegar* hvenær, *síðan* hvað gerðist næst og *en* tengir andstæður. **Orð um hugsanir og tilfinningar** segja hvað persóna vill, heldur eða finnur: *vildi, hélt, ákvað, varð hrædd, var fegin*. Lestu það sem kemur á undan og á eftir: hvað passar við söguna?",
     lesson: "frasogn", tags: ["sogumal"], types: ["fr_tengiord", "fr_innra"] },
+  /* ---- #247: one pattern per thing a new Lesefni page teaches ---- */
+  { id: "samsett_tid", ok: "samsettar tíðir", nm: "Samsettar tíðir",
+    rule: "Finndu **hjálparsögnina**. *Hafa* í nútíð og sagnbót er **núliðin tíð** (*hefur lesið*), *hafa* í þátíð **þáliðin tíð** (*hafði lesið*). *Munu* og nafnháttur er **framtíð** (*mun lesa*). Ein sögn án hjálparsagnar er ósamsett tíð: nútíð eða þátíð.",
+    lesson: "samsettar-tidir", tags: ["sotid"], types: ["so_tid", "so_samsett"] },
+  { id: "ao_flokkar", ok: "flokka atviksorða", nm: "Flokkar atviksorða",
+    rule: "Spurðu hverju atviksorðið svarar: **hvernig?** → háttaratviksorð (*hratt*), **hvar, hvert, hvaðan?** → staðaratviksorð (*heima*), **hvenær, hve oft?** → tíðaratviksorð (*aldrei*). *Mjög* og *afar* herða á öðru orði: áhersluatviksorð.",
+    lesson: "atviksord", tags: ["aokind"], types: ["ob_ao_flokkur"] },
+  { id: "ao_stadur", ok: "inn, inni og innan", nm: "Hvert, hvar eða hvaðan",
+    rule: "*Inn, út, upp, niður, heim* segja **hvert** (hreyfing). *Inni, úti, uppi, niðri, heima* segja **hvar** (kyrrstaða). *Innan, utan, ofan, neðan, heiman* segja **hvaðan**.",
+    lesson: "atviksord", tags: ["aostadur"], types: ["ob_ao_stadur"] },
+  { id: "ao_stig", ok: "stigbreytingu atviksorða", nm: "Stigbreyting atviksorða",
+    rule: "Atviksorð stigbreytast eins og lýsingarorð: *oft – oftar – oftast*. Nokkur eru óregluleg og þau þarf að læra: *vel – betur – best, illa – verr – verst, mikið – meira – mest, lítið – minna – minnst, lengi – lengur – lengst*.",
+    lesson: "atviksord", tags: ["aostig"], types: ["ob_ao_stig"] },
+  { id: "ordtok", ok: "orðtök og málshætti", nm: "Orðtök og málshættir",
+    rule: "**Orðtak** er ekki hægt að lesa orð fyrir orð: *að leggja árar í bát* snýst ekki um bát. Sjáðu myndina fyrir þér og lestu setninguna í kring: hvað er verið að segja? **Málsháttur** er heil setning sem geymir speki.",
+    lesson: "ordtok", tags: ["ordtak"], types: ["or_ordtak", "or_malshattur"] },
+  { id: "ordasambond", ok: "föst orðasambönd", nm: "Föst orðasambönd",
+    rule: "Sum orð eiga saman og þá þarf að læra allt sambandið: við *tökum* ákvörðun, *tökum þátt í* leik, *berum virðingu fyrir* fólki og *komum í veg fyrir* slys.",
+    lesson: "ordtok", tags: ["samband"], types: ["or_samband"] },
+  { id: "samsetning", ok: "samsett orð", nm: "Samsett orð",
+    rule: "Skiptu orðinu í liði og **beygðu fyrri liðinn**. Ef hann er í eignarfalli (*skóla-taska, bóka-búð*) er það **eignarfallssamsetning**. Ef hann er bara stofninn (*snjó-bolti*) er það **stofnsamsetning**. Seinni liðurinn ræður beygingunni.",
+    lesson: "ordhlutar", tags: ["samsetning"], types: ["or_samsetning", "or_lidir"] },
+  { id: "ordhlutar", ok: "orðhluta", nm: "Orðhlutar",
+    rule: "**Rótin** ber merkinguna. **Forskeyti** stendur fyrir framan hana (*ó-heppinn*), **viðskeyti** fyrir aftan (*kenn-ari*) og **beygingarending** aftast; hún breytist þegar orðið beygist (*hest-ur, hest-ar*).",
+    lesson: "ordhlutar", tags: ["ordhluti"], types: ["or_ordhluti"] },
+  { id: "hljodbreyting", ok: "hljóðbreytingar", nm: "Hljóðbreytingar og skyld orð",
+    rule: "Skyld orð hafa oft ólík sérhljóð. **i-hljóðvarp**: *fullur – fylla, hús – hýsa, bók – bækur*. **u-hljóðvarp**: *barn – börn*. **Klofning**: *fell – fjall*. **Hljóðskipti**: *bíta – beit*. Finndu skylda orðið og berðu sérhljóðin saman.",
+    lesson: "hljodbreytingar", tags: ["hljodbr"], types: ["or_hljodbreyting", "or_skylt"] },
+  { id: "malsnid", ok: "málsnið", nm: "Málsnið",
+    rule: "Spurðu: **hver les og hvert er tilefnið?** Í ritgerð, umsókn og frétt er notað formlegt mál: heilar setningar og nákvæm orð. *Sko, geðveikt, soldið* og slettur eiga heima í spjalli við vini. Hvorugt er rangt, en hvort á sinn stað.",
+    lesson: "malsnid", tags: ["malsnid"], types: ["mb_snid_ord", "mb_snid_finna", "mb_snid"] },
+  { id: "stor_stafur", ok: "stóran og lítinn staf", nm: "Stór og lítill stafur",
+    rule: "**Stór stafur** er í sérnöfnum: nöfnum fólks, staða og þjóða (*Jón, Akureyri, Íslendingur*). **Lítill stafur** er í heitum daga, mánaða, hátíða og tungumála og í lýsingarorðum af sérnöfnum: *mánudagur, janúar, jól, íslenska, íslenskur*.",
+    lesson: "stor-stafur", tags: ["sp:stafur"], types: ["st_stafur_ord", "st_stafur"] },
+  { id: "greinarmerki", ok: "greinarmerki", nm: "Greinarmerki",
+    rule: "Lestu setninguna upphátt. Er þetta **spurning**? Þá spurningarmerki, en punktur ef spurningin er óbein (*Hún spurði hvort ég kæmi.*). Er einhver **ávarpaður** eða eitthvað **talið upp**? Þá komma. Á undan *að* og *sem* er engin komma.",
+    lesson: "greinarmerki", tags: ["sp:merki"], types: ["st_merki", "st_setning"] },
   { id: "merking", ok: "merkingu orða", nm: "Merking orða",
     rule: "Lestu alla setninguna og spyrðu: hvað passar við merkinguna? Ef þú ert ekki viss, flettu orðinu upp — 📖 hnappurinn er við hverja spurningu.",
     lesson: "ordafordi", tags: ["vocab"], types: ["or_heiti", "or_samhengi", "or_utundan", "or_merking"] },
@@ -1028,7 +1068,9 @@ export const diagSlice = {
      examples made of a word key and two BÍN marks. */
   clean(value) {
     const diag = {};
-    for (const [k, v] of pairs(value, 60, 40)) {
+    /* 120: there are 76 patterns since #247 (there were 64, and the cap was 60:
+       a pupil who had met every pattern lost the last four on the server) */
+    for (const [k, v] of pairs(value, 120, 40)) {
       if (!isObj(v)) continue;
       diag[k] = { n: n(v.n), w: n(v.w),
         h: typeof v.h === "string" ? v.h.replace(/[^01]/g, "").slice(-16) : "",

@@ -44,6 +44,7 @@ import { BUILDERS as setningagerd } from "./setningagerd.js";
 import { BUILDERS as namsord } from "./namsord.js";
 import { BUILDERS as lesskilningur } from "./lesskilningur.js";
 import { BUILDERS as frasogn } from "./frasogn.js";
+import { BUILDERS as stafsetning } from "./stafsetning.js";
 
 /** @typedef {import("../types").TaskType} TaskType */
 /** @typedef {import("../types").Builder} Builder */
@@ -54,7 +55,7 @@ import { BUILDERS as frasogn } from "./frasogn.js";
 const BUILDERS = {
   nafnord, lysingarord, sagnord, fornofn, toluord, obeygjanleg, greining,
   fallstjorn, ordaford, setningafraedi, malbeiting, setningagerd, namsord,
-  lesskilningur, frasogn,
+  lesskilningur, frasogn, stafsetning,
 };
 
 /** What is wrong with the catalogue and the builders together, as sentences;
