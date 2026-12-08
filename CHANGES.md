@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+### Yfirlestur Ritunar vikunnar: GreynirCorrect 4.4.0 í eigin pakkasafni (#249)
+- Yfirlesturinn á þjóninum fer úr reynir-correct 4.2.0 í 4.4.0. Sú útgáfa lagar rangar athugasemdir sem
+  sendar voru Miðeind úr #141 (*Ég sá hestana*, *yrði leyft*, *svo að grasið sprytti*, *Mamma vill að ég
+  taki til*, *fóru út í frímínútum*) og þáttar nú *hvor öðrum*, *viltu* og *máttu*. Mælt á eigin efni
+  Fallaskóla (`tests/fixtures/greynir-corpus.txt`): athugasemdir við réttan texta fyrir neitunarregluna
+  41 → 24, „tókst ekki að lesa“ við réttan texta 7 → 0, Villuveiðavillur merktar á rétta orðinu 64 → 75
+  af 134. Nú finnast *vegna rigningu*, *ég vona að þú kemur*, *ég held að hann er* og *hvorum öðrum*.
+- reynir-correct 4.4.0 krefst reynir 4.4.x en gögnin eru smíðuð með reynir 3.8.0. Yfirlesturinn fær því
+  eigið, heilt pakkasafn (`requirements/writing.txt` og `requirements/writing.lock.txt`: reynir 4.4.0,
+  islenska 2.3.0, islenska-data 5.0.1, tokenizer 3.7.0) og `greynir`-markið í `Dockerfile` setur aðeins
+  það upp. Reglan um að yfirlesturinn noti sama þáttara og gögnin fellur þar með niður; smíðin sjálf og
+  `data/` eru óbreytt (#250 geymir uppfærslu smíðinnar til síðari tíma).
+- Á tölvu forritara geta smíðin og yfirlesturinn ekki lengur deilt einu Python-umhverfi.
+  `FALLASKOLI_WRITING_PYTHON` bendir á Python yfirlestrarins, og nú lesa `tools/greynir-corpus.mjs`,
+  `tools/server-test.mjs` og prófin sem ræsa raunverulega vinnsluferlið þá breytu líka (`python3` ef
+  hún er ekki sett). `docs/SERVER.md` segir hvernig umhverfið er sett upp.
+- GreynirCorrect 4.4.0 merkir ekki lengur *út* á undan stað í þágufalli á eftir hreyfisögn (*Við fórum
+  út í garðinum*, *Krakkarnir hlupu út í snjónum allan daginn*), því að liðurinn á eftir getur sagt
+  hvenær eða hvernig (*fóru út í frímínútunum*, *hljóp út í rigningunni*, *fór út á náttfötunum*).
+  Eigandi ákvað (#249) að þær setningar séu rangar, svo að Fallaskóli gerir nú eigin athugasemd,
+  `F_DIR_LOC`: „Hér á líklega að vera 'út í garðinn' eða 'úti í garðinum'“. Vinnsluferlið
+  (`own_remarks` í `server/greynir_worker.py`) stingur upp á henni þar sem *út í* eða *út á* stendur á
+  undan nafnorði sem er þágufall með greini og ekkert annað, og neitunarreglan
+  (`server/greynir-veto.mjs`) heldur henni aðeins ef hreyfisögn af lista (`MOTION_VERBS`; ekki *koma*,
+  ekki *gefa út*) stendur á undan og nafnorðið er útistaður af lista (`PLACES`: garður, tún, lóð,
+  völlur, snjór …, og samsetningar af þeim). Staður sem er ekki á listanum fær enga athugasemd. Á
+  eigin efni Fallaskóla, að #248 meðtöldu, kemur athugasemdin hvergi fram nema á setningunum fjórum í
+  `MUST_FLAG`.
+- Vinnsluferlið heldur um 300 MB eftir ræsingu og um 410 MB eftir 500 texta (áður 420 og 540), og texti
+  tekur nokkra hundraðshluta úr sekúndu. Vélin á Fly er áfram 1 GB.
+
 ### Skjölin segja ástæðuna, ekki söguna (#233)
 - `docs/*.md` og `CLAUDE.md` vísa ekki lengur í „critique item N“, „item N“ eða ákvarðanir „with the
   owner“, heldur segja hvað hluturinn er eða hvers vegna. `docs/CURRICULUM.md` heldur númerunum 27 og 28:

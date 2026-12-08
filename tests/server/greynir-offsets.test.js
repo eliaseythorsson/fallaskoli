@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { greynirPlug } from "../../server/reader-greynir.mjs";
+import { greynirPlug, WRITING_PYTHON } from "../../server/reader-greynir.mjs";
 import { createChecker } from "../../server/writing.mjs";
 import { slow } from "../slow.js";
 
@@ -30,7 +30,7 @@ before(() => { alive = setInterval(() => {}, 1000); });
 after(() => clearInterval(alive));
 
 const has = (code) => {
-  try { execFileSync("python3", ["-I", "-c", code], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", code], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 };
 const HAVE_PY = has("import sys");
@@ -71,7 +71,7 @@ const CASES = [
 
 test("worker: start and end are UTF-16 offsets, so text.slice(start, end) is the quote", { skip: !HAVE_PY && "python3 is not installed" }, () => {
   const input = JSON.stringify(CASES.map(([text, tokens, marks]) => ({ text, tokens, marks })));
-  const out = JSON.parse(execFileSync("python3", ["-I", "-c", STUB, SERVER], { input, encoding: "utf8", timeout: 60000 }));
+  const out = JSON.parse(execFileSync(WRITING_PYTHON, ["-I", "-c", STUB, SERVER], { input, encoding: "utf8", timeout: 60000 }));
   CASES.forEach(([text, , , words], i) => {
     assert.equal(out[i].length, words.length, text);
     out[i].forEach((n, k) => {

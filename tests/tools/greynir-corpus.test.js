@@ -11,10 +11,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { corpus, readAll, report, caughtAtWord, mustFlagMissed, REPORT } from "../../tools/greynir-corpus.mjs";
+import { WRITING_PYTHON } from "../../server/reader-greynir.mjs";
 import { slow } from "../slow.js";
 
 const HAVE_GC = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 

@@ -23,8 +23,10 @@ pupils' own texts. Its worker holds about 380 MB once started and the server
 about 230 MB — measured for #155 — which is more than 512 MB together. Since
 #134 the worker also parses the pupil's sentence without corrections, to veto
 remarks on correct Icelandic: about 420 MB once started and about 540 MB after
-500 texts (470 MB before #134). With the server at its peak that is about
-910 MB, so `fly.toml` gives the machine 512 MB of swap (`swap_size_mb`). Without
+500 texts (470 MB before #134). With GreynirCorrect 4.4.0 (#249) the worker
+holds about 300 MB once started and about 410 MB after 500 texts. With the
+server at its peak that is about 785 MB, still more than 512 MB, and `fly.toml`
+gives the machine 512 MB of swap (`swap_size_mb`). Without
 the writing check (delete the `target` line under `[build]`), 512 MB
 (≈ 3.70 USD always on) is enough for a family or a couple of classes.
 

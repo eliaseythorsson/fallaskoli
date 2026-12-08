@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { createApp } from "../../server/server.mjs";
 import { hashPassword, newId } from "../../server/auth.mjs";
 import { createChecker, switchesOf, pruneKept } from "../../server/writing.mjs";
+import { WRITING_PYTHON } from "../../server/reader-greynir.mjs";
 import { cleanState } from "../../server/guard.mjs";
 import { blankState } from "../../src/js/core/state.js";
 import { weekKey } from "../../src/js/core/social.js";
@@ -592,7 +593,7 @@ test("server: without a working checker the check is unavailable (503) and the a
 /* ---------- the real thing, when it is installed ------------------------------------------------- */
 
 const HAVE_GC = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 
@@ -620,9 +621,11 @@ test("the image: the default stays the plain one; the `greynir` target carries t
   assert.match(froms[0], /^FROM \$\{NODE_IMAGE\} AS plain$/);
   const g = df.slice(df.indexOf("AS greynir"));
   assert.match(g, /COPY server\/greynir_worker\.py/);
-  /* Installed by hash, wheels only, the build's lock with the writing check's
-     (as reproducible as the build): GreynirCorrect cannot move the grammar libraries. */
-  assert.match(g, /--require-hashes --only-binary=:all:[\s\\]*-r \/tmp\/req\/requirements-build\.txt -r \/tmp\/req\/requirements-writing-build\.txt/);
+  /* Installed by hash, wheels only, from the writing check's own lock and
+     nothing else (#249): the check runs on a newer Greynir than the build,
+     so the build's lock must not be installed beside it. */
+  assert.match(g, /--require-hashes --only-binary=:all:[\s\\]*-r \/tmp\/req\/requirements-writing\.txt/);
+  assert.doesNotMatch(g, /build\.lock\.txt/, "the build's lock is not part of the greynir target");
   const ignore = (await fs.readFile(path.join(root, ".dockerignore"), "utf8")).split("\n").map((l) => l.trim());
   assert.ok(ignore.includes("!server/greynir_worker.py"), "*.py is ignored; the worker is let back in");
   const req = await fs.readFile(path.join(root, "requirements/writing.txt"), "utf8");
@@ -644,18 +647,29 @@ test("the image: the `greynir` target is pinned like the build container, and it
   assert.ok(df.indexOf("ARG PYTHON_IMAGE") < df.indexOf("\nFROM "), "an ARG used in FROM must come before the first FROM");
   for (const f of df.split("\n").filter((l) => /^FROM .*greynir/.test(l)))
     assert.match(f, /--platform=linux\/amd64/, f);
-  /* The human list and the lock agree; every lock entry has a hash; nothing in
-     the writing lock overlaps (and so could contradict) the build's lock. */
+  /* The human list and the lock agree; every lock entry has a hash. The
+     writing lock is the whole set (#249): it is installed alone, so
+     everything the check's packages require is in it. */
   const want = pins(await read("requirements/writing.txt"));
   const lockText = await read("requirements/writing.lock.txt");
   const lock = pins(lockText), build = pins(await read("requirements/build.lock.txt"));
   assert.deepEqual(lock, want);
   const entries = lockText.split(/\n(?=[A-Za-z])/).filter((e) => /^[A-Za-z]/.test(e));
   for (const e of entries) assert.match(e, /--hash=sha256:[0-9a-f]{64}/, "no hash: " + e.split("\n")[0]);
-  for (const name of Object.keys(lock)) assert.ok(!(name in build), `${name} is in both locks`);
-  /* What the check's packages require is in one lock or the other. */
-  for (const dep of ["reynir", "typing-extensions", "cffi", "certifi", "icegrams-data"])
-    assert.ok(lock[dep] || build[dep], "missing from the locks: " + dep);
+  for (const dep of ["reynir-correct", "reynir", "islenska", "islenska-data", "tokenizer", "icegrams", "icegrams-data",
+    "certifi", "cffi", "pycparser", "filelock", "typing-extensions"])
+    assert.ok(lock[dep], "missing from the writing lock: " + dep);
+  /* GreynirCorrect works with one minor version of Greynir. */
+  assert.equal(lock.reynir.split(".").slice(0, 2).join("."), lock["reynir-correct"].split(".").slice(0, 2).join("."),
+    "reynir-correct X.Y requires reynir X.Y");
+  /* A package that only carries the grammar libraries is the same file in
+     both locks, by its hash. */
+  const hashOf = (text, name) => new RegExp(`^${name}==[^\\n]*\\n\\s+--hash=sha256:([0-9a-f]{64})`, "mi").exec(text)?.[1];
+  for (const name of ["cffi", "pycparser", "filelock", "typing_extensions"]) {
+    assert.ok(hashOf(lockText, name), name);
+    assert.equal(hashOf(lockText, name), hashOf(await read("requirements/build.lock.txt"), name), `${name}: the two locks name different files`);
+  }
+  assert.ok(build.reynir && build.reynir !== lock.reynir, "when the build is on the check's Greynir, the two can share a lock again (#250)");
   /* The worker's own comment and the server guide name the files that exist. */
   assert.match(await read("server/greynir_worker.py"), /requirements\/writing\.txt/);
 });

@@ -1568,8 +1568,9 @@ async function closeWindows(page) {
  * reynir-correct is not installed. */
 {
   const { execFileSync } = await import("node:child_process");
+  const { WRITING_PYTHON } = await import("../server/reader-greynir.mjs");
   let haveGC = true;
-  try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); }
   catch { haveGC = false; }
   await app.store.updateGroups((g) => ({ ...g, h10w: { name: "10. W" } }));
   const inW = async (u) => {

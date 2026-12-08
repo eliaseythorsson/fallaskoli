@@ -2,7 +2,7 @@
 /* The text reader's GreynirCorrect plug (server/reader.mjs; moved here from
  * server/writing.mjs in #47, unchanged in what it does).
  *
- * GreynirCorrect is Python and needs ~400 MB and a few seconds to load, so it
+ * GreynirCorrect is Python and needs ~300 MB and a few seconds to load, so it
  * runs as ONE long-lived child process (server/greynir_worker.py) started on
  * the first need and kept, speaking one JSON line per text over stdin/stdout:
  *   → { id, text }      ← { id, sentences, annotations } | { id, error }
@@ -35,6 +35,12 @@ import { veto as vetoed } from "./greynir-veto.mjs";
 /** @typedef {"off"|"idle"|"starting"|"ready"|"failed"} WorkerState */
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+/** The Python that has GreynirCorrect: FALLASKOLI_WRITING_PYTHON, or python3.
+    The check runs on a package set of its own (requirements/writing.txt), not
+    on the build's, so on a computer that has both this names the check's. The
+    server, tools/greynir-corpus.mjs, tools/server-test.mjs and the tests that
+    start the real worker all take it from here. */
+export const WRITING_PYTHON = process.env.FALLASKOLI_WRITING_PYTHON || "python3";
 const START_MS = 90_000;          // loading GreynirCorrect the first time
 const RETRY_MS = 5 * 60_000;      // after a failed start, before trying again
 const LINE_MAX = 1 << 20;         // a line longer than this from the worker is a fault
@@ -54,7 +60,7 @@ const LINE_MAX = 1 << 20;         // a line longer than this from the worker is 
  * @param {boolean} [opts.veto]
  */
 export function greynirPlug({
-  command = "python3", args = [path.join(HERE, "greynir_worker.py")],
+  command = WRITING_PYTHON, args = [path.join(HERE, "greynir_worker.py")],
   startMs = START_MS, off = false, log = () => {}, veto = true,
 } = {}) {
   /** @type {import("node:child_process").ChildProcess|null} */
@@ -195,7 +201,7 @@ export function greynirPlug({
     available() { return state === "ready" ? true : state === "off" || state === "failed" ? false : null; },
     stop() { if (state !== "off") kill("idle"); },
     /** For the start-up line: can this Python find GreynirCorrect at all?
-        Looks the package up without loading it (seconds, not 400 MB).
+        Looks the package up without loading it (seconds, not 300 MB).
         @returns {Promise<boolean>} */
     probe() {
       if (state === "off") return Promise.resolve(false);

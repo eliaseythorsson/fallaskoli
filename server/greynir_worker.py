@@ -10,7 +10,7 @@ stdin/stdout, one JSON object per line:
                             "suggest": "Mig"}]}
 
 The first line it writes is {"ready": true} once GreynirCorrect is loaded
-and warmed up (loading takes a few seconds and ~400 MB; that is why it is one
+and warmed up (loading takes a few seconds and ~300 MB; that is why it is one
 process kept running rather than one per text), or {"ready": false} and an
 exit if the package is not installed.
 
@@ -27,6 +27,13 @@ Greynir parse of the pupil's own sentence and the n-gram model say about the
 flagged word and the suggestion. The worker decides nothing with them; the
 veto on the Node side (server/greynir-veto.mjs) does, and drops them before
 anything leaves the server.
+
+One kind of remark is Fallaskóli's own and not GreynirCorrect's (`own_remarks`
+below, code F_DIR_LOC): *út í garðinum*, *út* before a place in the dative,
+which GreynirCorrect 4.4.0 no longer marks after a verb of motion (#249). The
+worker proposes it wherever the words stand so and sends what BÍN says of
+them; the veto decides here too, and drops every one that is not a verb of
+motion before a place.
 
 Nothing is written anywhere: no file, no log, and nothing on stderr about a
 text (the Node side discards stderr in any case). The Node side enforces the
@@ -225,6 +232,85 @@ def word_facts(facts, sent, a):
     return out
 
 
+# ---- Fallaskóli's own remark: *út* before a place in the dative (#249) --------
+OWN_DIR_LOC = "F_DIR_LOC"
+NOUN_MARK = ("NF", "ÞF", "ÞGF", "EF")
+
+
+def noun_readings(facts, word):
+    """The BÍN noun readings of a word form: [(lemma, gender, mark)]."""
+    if not word or " " in word:
+        return []
+    _, ms = facts.bin.lookup(word, at_sentence_start=True)
+    return sorted({(m.ord, m.ofl, m.mark) for m in ms
+                   if m.ofl in ("kk", "kvk", "hk") and m.mark.startswith(NOUN_MARK)})
+
+
+def accusative(facts, word, readings):
+    """The accusative of a dative noun form, same number and article
+    (*garðinum* -> *garðinn*), or None when BÍN does not give exactly one."""
+    found = set()
+    for _lemma, gender, mark in readings:
+        if not mark.startswith("ÞGF"):
+            continue
+        want = "ÞF" + mark[3:]
+        try:
+            found |= {m.bmynd for m in facts.bin.lookup_variants(word, gender, ("ÞF",)) if m.mark == want}
+        except Exception:  # a form BÍN cannot cast is left without one
+            pass
+    return found.pop() if len(found) == 1 else None
+
+
+def own_remarks(facts, text, sent, row, taken):
+    """*út* + *í*/*á* + a noun that can be a dative with the article
+    (*garðinum*; not *búð*, *sjó*, whose form says nothing): one proposed remark
+    each, with the facts the veto decides by. `taken` is the token ranges
+    GreynirCorrect has already marked for the same thing (P_DIR_LOC): it
+    is not said twice.
+
+    facts:  verbs   lemmas of the verb readings of the two words before *út*
+            forms   the noun's BÍN noun readings, ["lemma|mark", …]
+    """
+    out = []
+    n = len(row)
+    for i in range(n - 2):
+        if (sent.word(i) or "").lower() != "út" or (sent.word(i + 1) or "").lower() not in ("í", "á"):
+            continue
+        noun = sent.word(i + 2)
+        readings = noun_readings(facts, noun)
+        if not any(mark.startswith("ÞGF") and mark.endswith("gr") for _l, _g, mark in readings):
+            continue
+        if any(a <= i + 2 and i <= b for a, b in taken):
+            continue
+        verbs = set()
+        for k in range(max(0, i - 2), i):
+            w = sent.word(k)
+            if w and " " not in w:
+                _, ms = facts.bin.lookup(w, at_sentence_start=True)
+                verbs |= {m.ord for m in ms if m.ofl == "so"}
+        start, end = row[i][0], row[i + 2][1]
+        quote = text[start:end]
+        prep = sent.word(i + 1)
+        there = "úti %s %s" % (prep, noun)
+        acc = accusative(facts, noun, readings)
+        if acc:
+            to = "út %s %s" % (prep, acc)
+            msg = "Hér á líklega að vera '%s' eða '%s'" % (to, there)
+            detail = ("Atviksorðið 'út' sýnir hreyfingu og þá stendur þolfall á eftir forsetningunni: '%s'. "
+                      "Ef átt er við hvar eitthvað gerist á að nota 'úti': '%s'." % (to, there))
+        else:
+            msg = "Hér á líklega að vera 'úti' í stað 'út'"
+            detail = "Í samhenginu '%s' er rétt að nota atviksorðið 'úti' í stað 'út'." % quote
+        out.append({
+            "start": utf16(text, start), "end": utf16(text, end),
+            "code": OWN_DIR_LOC, "msg": short(msg, 300), "detail": short(detail, 400),
+            "suggest": short(there, 120), "quote": quote,
+            "facts": {"word": noun, "forms": ["%s|%s" % (l, m) for l, _g, m in readings][:40],
+                      "verbs": sorted(verbs)[:40]},
+        })
+    return out
+
+
 def check(check_with_stats, text, facts=None):
     result = check_with_stats(text)
     sentences = result["sentences"]
@@ -251,6 +337,9 @@ def check(check_with_stats, text, facts=None):
             if sent is not None:
                 note["facts"] = word_facts(facts, sent, a)
             notes.append(note)
+        if sent is not None and getattr(facts, "bin", None) is not None:
+            taken = [(a.start, a.end) for a in s.annotations if a.code == "P_DIR_LOC"]
+            notes.extend(own_remarks(facts, text, sent, row, taken))
     return {"sentences": len(sentences), "annotations": notes}
 
 

@@ -10,6 +10,12 @@
  * veto can only DROP a remark, never add or change one: where it is unsure,
  * the remark stays as GreynirCorrect made it.
  *
+ * One remark is Fallaskóli's own (F_DIR_LOC, #249): *út* before a place in
+ * the dative after a verb of motion (*Við fórum út í garðinum*), which
+ * GreynirCorrect 4.4.0 leaves alone. The worker proposes it wherever *út í*
+ * or *út á* stands before a noun that can be a dative with the article, and here the rule is
+ * the other way round: it is dropped unless everything below speaks FOR it.
+ *
  * What it knows about a remark comes from the worker (server/greynir_worker.py,
  * `word_facts`), for a remark on one word: the word as written, its BÍN
  * readings, the words before it, the lemmas of a one-word suggestion,
@@ -57,6 +63,50 @@ export const TIME_NOUNS = Object.freeze([
 const EVERYWHERE = /^út um allt(?!\p{L})/iu;
 const AT_A_TIME = new RegExp(`^út [íá] (?:${TIME_NOUNS.join("|")})(?!\\p{L})`, "iu");
 
+/* Fallaskóli's own *út* remark (F_DIR_LOC, proposed by the worker's
+   `own_remarks`). GreynirCorrect 4.4.0 leaves *út* alone after a verb of
+   motion, because the phrase after it may say when, how or in what and not
+   where: *fóru út í frímínútunum*, *hljóp út í rigningunni*, *fór út á
+   náttfötunum*, *fór út á endanum*. The owner's ear (#249): before a place
+   it is still wrong, *Við fórum út í garðinum* for *út í garðinn* or *úti í
+   garðinum*. What may follow *út* rightly is an open class (times, weather,
+   clothes, events, *í alvörunni*), so the rule lists the places and not the
+   exceptions. The remark is shown only when all of this holds, and dropped
+   at the first that does not:
+     - one of the two words before *út* is a verb of motion on the list
+       (not *koma*: *bókin kom út á árinu*; not a particle verb: *gefa út*);
+     - the noun is a dative with the article and can be nothing else
+       (*garðinum*; not *skóla*, which is also an accusative);
+     - the noun is an outdoor place on the list (PLACES), or a compound that
+       ends in one (*skólalóð*, *fótboltavöllur*).
+   A place not on the list gets no remark: the rule misses rather than
+   scolds. tests/fixtures/greynir-corpus.txt shows every remark it proposes
+   on Fallaskóli's own text. */
+export const OWN_DIRECTION = "F_DIR_LOC";
+export const MOTION_VERBS = Object.freeze(["fara", "hlaupa", "ganga", "labba", "rölta", "skokka", "hjóla",
+  "skríða", "stökkva", "hoppa", "þjóta", "læðast", "arka", "skjótast"]);
+export const PLACES = Object.freeze(["garður", "tún", "lóð", "völlur", "snjór", "gata", "stétt", "pallur",
+  "svalir", "hlað", "stæði", "plan", "port", "leiksvæði", "sandkassi", "brekka", "fjara", "skógur", "torg",
+  "stígur", "tröppur", "verönd", "engi", "mói", "hagi", "ís"]);
+/** A listed place, or a compound that ends in one of four letters or more
+    (*skólalóð* no: *lóð* is short, so it is listed by its compounds below). */
+const COMPOUND_OF = PLACES.filter((n) => n.length >= 4);
+const SHORT_COMPOUNDS = Object.freeze(["skólalóð", "baklóð", "leikskólalóð"]);
+const isPlace = (lemma) => PLACES.includes(lemma) || SHORT_COMPOUNDS.includes(lemma)
+  || COMPOUND_OF.some((n) => lemma.length > n.length + 1 && lemma.endsWith(n));
+const DEFINITE_DATIVE = /\|ÞGF(?:ET|FT)gr$/;
+
+/** Why Fallaskóli's own *út* remark is not shown, or null when it is. */
+function ownDirectionReason(f) {
+  const x = f.facts && typeof f.facts === "object" ? f.facts : {};
+  const verbs = Array.isArray(x.verbs) ? x.verbs.map(String) : [];
+  if (!verbs.some((v) => MOTION_VERBS.includes(v))) return "not-motion";
+  const forms = Array.isArray(x.forms) ? x.forms.map(String) : [];
+  if (!forms.length || !forms.every((m) => DEFINITE_DATIVE.test(m))) return "not-dative";
+  if (!forms.every((m) => isPlace(lemmaOf(m)))) return "not-a-place";
+  return null;
+}
+
 /** Codes whose remark is about number agreement of a finite verb. */
 const NUMBER_AGREEMENT = new Set(["P_NT_ÍTölu"]);
 
@@ -75,6 +125,11 @@ const lemmaOf = (form) => String(form).split("|")[0];
  *   "no-parse" | "style"  — the code (NOT_SHOWN)
  *   "time"          *út í* / *út á* before a time (*út í frímínútum*)
  *   "idiom"         *út um allt*
+ *   "not-motion" | "not-dative" | "not-a-place"
+ *                   Fallaskóli's own *út* remark (F_DIR_LOC) where it does
+ *                   not hold: no verb of motion before *út*; the noun is not
+ *                   a dative with the article and nothing else; the noun is
+ *                   not one of the listed outdoor places
  *   "no-change"     the suggestion is what the pupil wrote
  *   "not-a-word"    the suggestion is not a BÍN form (*leift* would be one)
  *   "infinitive"    number agreement asked of a word that can be an
@@ -94,6 +149,7 @@ const lemmaOf = (form) => String(form).split("|")[0];
 export function vetoReason(f) {
   const code = typeof f?.code === "string" ? f.code : "";
   if (Object.hasOwn(NOT_SHOWN, code)) return NOT_SHOWN[code];
+  if (code === OWN_DIRECTION) return ownDirectionReason(f);
   if (code === DIRECTION) {
     const q = typeof f.quote === "string" ? f.quote : "";
     return AT_A_TIME.test(q) ? "time" : EVERYWHERE.test(q) ? "idiom" : null;

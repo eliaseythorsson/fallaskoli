@@ -54,7 +54,7 @@ import crypto from "node:crypto";
 import { WRITING, cleanText, cleanAnnotations, isUnread, topicFor } from "../src/js/core/writing.js";
 import { weekKey } from "../src/js/core/social.js";
 import { createReader, fault } from "./reader.mjs";
-import { greynirPlug } from "./reader-greynir.mjs";
+import { greynirPlug, WRITING_PYTHON } from "./reader-greynir.mjs";
 import { createLog } from "./log.mjs";
 
 /**
@@ -103,7 +103,7 @@ export function checkerFromEnv(env = process.env, log = undefined) {
   const t = Number(env.FALLASKOLI_WRITING_TIMEOUT_MS);
   return createChecker({
     off, log,
-    command: env.FALLASKOLI_WRITING_PYTHON || "python3",
+    command: env.FALLASKOLI_WRITING_PYTHON || WRITING_PYTHON,
     ...(env.FALLASKOLI_WRITING_WORKER ? { args: [env.FALLASKOLI_WRITING_WORKER] } : {}),
     timeoutMs: t > 0 ? Math.min(t, 60_000) : WRITING.timeoutMs,
   });

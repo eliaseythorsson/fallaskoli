@@ -1,8 +1,11 @@
 /* #134 — the veto on GreynirCorrect's remarks (server/greynir-veto.mjs).
  *
  * The findings below are what the real worker (server/greynir_worker.py)
- * answers for these sentences with reynir-correct 4.2.0, facts and all, so
- * the rules are held without Python. At the end, when reynir-correct is
+ * answered for these sentences with reynir-correct 4.2.0, facts and all, so
+ * the rules are held without Python. reynir-correct 4.4.0 no longer makes
+ * most of the false remarks (mideind/GreynirCorrect 73 to 78 fixed them);
+ * the rules stay, for the day a version makes one again, and the corpus
+ * report says which rule still fires. At the end, when reynir-correct is
  * installed, the same sentences go through the real thing. The whole corpus
  * is tests/tools/greynir-corpus.test.js. */
 
@@ -12,8 +15,9 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { veto, vetoReason, NOT_SHOWN, UNREAD } from "../../server/greynir-veto.mjs";
+import { veto, vetoReason, NOT_SHOWN, UNREAD, OWN_DIRECTION, MOTION_VERBS, PLACES } from "../../server/greynir-veto.mjs";
 import { createChecker } from "../../server/writing.mjs";
+import { WRITING_PYTHON } from "../../server/reader-greynir.mjs";
 import { cleanAnnotations, WRITING } from "../../src/js/core/writing.js";
 import { slow } from "../slow.js";
 
@@ -112,6 +116,56 @@ test("veto: real errors keep their remarks, in order, and the worker's facts nev
   assert.deepEqual(veto([null, 7, { code: "P_VeraAð" }]), []);
 });
 
+/* Fallaskóli's own remark (#249): *út* before a place in the dative after a
+   verb of motion, which GreynirCorrect 4.4.0 leaves alone. Proposed by the
+   worker with these facts; shown only when every condition holds. */
+const own = (quote, verbs, forms) => ({ code: OWN_DIRECTION, quote, suggest: "úti" + quote.slice(2),
+  msg: "Hér á líklega að vera …", facts: { word: quote.split(" ").at(-1), forms, verbs } });
+
+test("veto: Fallaskóli's own út remark stands after a verb of motion before a place, and nowhere else", () => {
+  for (const [what, f] of [
+    ["Við fórum út í garðinum.", own("út í garðinum", ["fara"], ["garður|ÞGFETgr"])],
+    ["Krakkarnir hlupu út í snjónum allan daginn.", own("út í snjónum", ["hlaupa"], ["snjór|ÞGFETgr"])],
+    ["Hann hljóp út á túninu.", own("út á túninu", ["hlaupa"], ["tún|ÞGFETgr"])],
+    /* *að hlaupa*: the infinitive mark and the verb, two words back */
+    ["Hann var að hlaupa út í garðinum.", own("út í garðinum", ["að", "hlaupa"], ["garður|ÞGFETgr"])],
+    ["Þau gengu út á skólalóðinni.", own("út á skólalóðinni", ["ganga"], ["skólalóð|ÞGFETgr"])],
+    /* a compound of a listed place */
+    ["Strákarnir hlupu út á fótboltavellinum.", own("út á fótboltavellinum", ["hlaupa"], ["fótboltavöllur|ÞGFETgr"])],
+  ]) assert.equal(vetoReason(f), null, what);
+  for (const [what, why, f] of [
+    /* when, in what weather, in what clothes, how: not a listed place */
+    ["Krakkarnir fóru út í frímínútunum.", "not-a-place", own("út í frímínútunum", ["fara"], ["frímínútur|ÞGFFTgr"])],
+    ["Hann fór út á náttfötunum.", "not-a-place", own("út á náttfötunum", ["fara"], ["náttföt|ÞGFFTgr"])],
+    ["Hún fór út á endanum.", "not-a-place", own("út á endanum", ["fara"], ["endi|ÞGFETgr"])],
+    ["Hann hljóp út í alvörunni.", "not-a-place", own("út í alvörunni", ["hlaupa"], ["alvara|ÞGFETgr"])],
+    /* a place, but not one on the list: missed, not scolded */
+    ["Þau fóru út í skólanum.", "not-a-place", own("út í skólanum", ["fara"], ["skóli|ÞGFETgr"])],
+    /* a word that only ends like a short listed one is no compound of it */
+    ["(paradís is no ís)", "not-a-place", own("út í paradísinni", ["fara"], ["paradís|ÞGFETgr"])],
+    ["Þau gengu út í sumarfríinu.", "not-a-place", own("út í sumarfríinu", ["ganga"], ["sumarfrí|ÞGFETgr"])],
+    ["Við fórum út í vikunni.", "not-a-place", own("út í vikunni", ["fara"], ["vika|ÞGFETgr"])],
+    ["Hann hljóp út í rigningunni.", "not-a-place", own("út í rigningunni", ["hlaupa"], ["rigning|ÞGFETgr"])],
+    ["Hún hljóp út í látunum.", "not-a-place", own("út í látunum", ["hlaupa"], ["læti|ÞGFFTgr"])],
+    /* not a verb of motion on the list: *koma út* is also "be published" */
+    ["Bókin kom út á árinu.", "not-motion", own("út á árinu", ["koma"], ["ár|ÞGFETgr"])],
+    ["Hún gaf bókina út á netinu.", "not-motion", own("út á netinu", ["bók", "gefa"], ["net|ÞGFETgr"])],
+    ["(no verb before it)", "not-motion", own("út í garðinum", [], ["garður|ÞGFETgr"])],
+    /* a form that is also an accusative, or has no article, says nothing */
+    ["Við fórum út í skóla.", "not-dative", own("út í skóla", ["fara"], ["skóli|ÞFET", "skóli|ÞGFET"])],
+    ["Hann hljóp út í flýti.", "not-dative", own("út í flýti", ["hlaupa"], ["flýti|ÞFET", "flýti|ÞGFET"])],
+    ["Þau fóru út í búð.", "not-dative", own("út í búð", ["fara"], ["búð|ÞFET", "búð|ÞGFET"])],
+    ["(no facts)", "not-motion", { code: OWN_DIRECTION, quote: "út í garðinum", suggest: "úti í garðinum" }],
+  ]) assert.equal(vetoReason(f), why, what);
+  /* A shown one leaves without its facts, like every remark. */
+  const kept = veto([own("út í garðinum", ["fara"], ["garður|ÞGFETgr"])]);
+  assert.equal(kept.length, 1);
+  assert.ok(!("facts" in kept[0]));
+  /* The lists are lemmas, and *koma* is not a verb of motion here. */
+  assert.ok(MOTION_VERBS.includes("fara") && !MOTION_VERBS.includes("koma") && !MOTION_VERBS.includes("gefa"));
+  assert.ok(PLACES.includes("garður") && PLACES.includes("snjór") && !PLACES.includes("rigning") && !PLACES.includes("skóli"));
+});
+
 test("veto: the corpus rule needs the pupil's word to be far more common in its place", () => {
   const leyft = FALSE[1][2];
   const at = (ngram) => vetoReason({ ...leyft, facts: { ...leyft.facts, ngram } });
@@ -175,7 +229,7 @@ print(json.dumps(out))
 `;
 
 const HAVE_PY = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import sys"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import sys"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 
@@ -194,7 +248,7 @@ test("worker: at most one plain parse per sentence, and none for a pattern code 
      s(["Ég", "er", "hér", "."], [[0, "P_X"]])],
   ];
   const SERVER = path.join(HERE, "..", "server");
-  const out = JSON.parse(execFileSync("python3", ["-I", "-c", PARSES, SERVER],
+  const out = JSON.parse(execFileSync(WRITING_PYTHON, ["-I", "-c", PARSES, SERVER],
     { input: JSON.stringify(cases), encoding: "utf8", timeout: 60000 }));
   assert.deepEqual(out.map((p) => p.length), [1, 14, 0, 1]);
   assert.deepEqual(out[3], ["Hún lesa bókina ."], "the parse is of the sentence with the spelling remark");
@@ -215,7 +269,7 @@ test("veto: the Greynir plug applies it to what the worker answers", async () =>
 /* ---------- the real thing, when it is installed ------------------------------------------------ */
 
 const HAVE_GC = (() => {
-  try { execFileSync("python3", ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
+  try { execFileSync(WRITING_PYTHON, ["-I", "-c", "import reynir_correct"], { stdio: "ignore", timeout: 60000 }); return true; }
   catch { return false; }
 })();
 
@@ -234,12 +288,29 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       "Ég gleymdi lyklunum svo að ég komst ekki inn.",
       "Ekki gera grín að litla bróður þínum.",
       "Bækurnar voru út um allt.",
+      /* *út* is right: where to (accusative), when, in what weather, how. */
+      "Við fórum út í garðinn.",
+      "Krakkarnir fóru út í frímínútunum.",
+      "Hann hljóp út í rigningunni.",
+      "Hann hljóp út í flýti.",
+      "Elísa hljóp út í búð og keypti hveiti.",
+      "Bókin kom út á árinu.",
+      "Hann fór út á náttfötunum.",
+      "Hún fór út á endanum.",
     ]) assert.deepEqual((await check(text)).filter((n) => n.kind !== "unread"), [], text);
-    /* The sentence it cannot read gets the neutral note, over the sentence (#195). */
-    const hvor = "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið. Ég fór heim.";
-    const unread = await check(hvor);
-    assert.deepEqual(unread.map((n) => [n.kind, hvor.slice(n.start, n.end), n.suggest]),
-      [["unread", "Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.", null]]);
+    /* A sentence it cannot read gets the neutral note, over the sentence
+       (#195). reynir-correct 4.4.0 reads *hvor öðrum*; it does not read
+       this one, which has an error in it (*Mig minnir*). */
+    /* The own remark names both ways to mend it, and is said once: where
+       GreynirCorrect marks *út* itself (after *vera*), it is not proposed. */
+    const own1 = await check("Við fórum út í garðinum.");
+    assert.equal(own1.length, 1);
+    assert.match(own1[0].msg, /'út í garðinn' eða 'úti í garðinum'/);
+    assert.equal((await check("Við vorum út í garðinum.")).length, 1);
+    const minnir = "Mér minnir að prófið sé á föstudaginn. Ég fór heim.";
+    const unread = await check(minnir);
+    assert.deepEqual(unread.map((n) => [n.kind, minnir.slice(n.start, n.end), n.suggest]),
+      [["unread", "Mér minnir að prófið sé á föstudaginn.", null]]);
     for (const [text, at] of [
       ["Mér langar að fara í sund.", "Mér"],
       ["Ég vill fá að vita svarið.", "vill"],
@@ -253,11 +324,16 @@ test("GreynirCorrect: the issue's false positives reach no pupil, and real error
       ["Hundurinn hlaupa hratt.", "hlaupa"],
       ["Við vorum út í garðinum.", "út"],
       ["Krakkarnir eru út á skólalóðinni.", "út"],
+      ["Ég horfði á fuglana út í garðinum.", "út"],
+      /* After a verb of motion: Fallaskóli's own remark (#249). */
       ["Krakkarnir hlupu út í snjónum allan daginn.", "út"],
       ["Hann hljóp út á túninu.", "út"],
       ["Við fórum út í garðinum.", "út"],
       ["Hann var að hlaupa út í garðinum.", "út"],
-      ["Ég horfði á fuglana út í garðinum.", "út"],
+      /* Caught since reynir-correct 4.4.0, and taught in Villuveiðar. */
+      ["Leiknum var frestað vegna rigningu.", "rigningu"],
+      ["Ég vona að þú kemur í afmælið mitt.", "kemur"],
+      ["Jón og Gunnar hjálpuðu hvorum öðrum með verkefnið.", "hvorum"],
     ]) {
       const notes = await check(text);
       assert.ok(notes.some((n) => n.start !== null && text.slice(n.start, n.end).includes(at)), `${text}: ${at}`);

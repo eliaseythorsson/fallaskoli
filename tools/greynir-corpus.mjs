@@ -37,10 +37,13 @@ import { TOPICS, WRITING } from "../src/js/core/writing.js";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const REPORT = path.join(ROOT, "tests", "fixtures", "greynir-corpus.txt");
 
-/** Errors GreynirCorrect catches that a veto rule must never drop, with the
-    wrong word: the 3rd person plural reads like an infinitive (the
-    "infinitive" rule), and *út* before a place, after any verb (the "time"
-    rule may only drop *út í* before a time). */
+/** Errors that must be flagged at the wrong word, whatever the veto's rules
+    drop: the 3rd person plural reads like an infinitive (the "infinitive"
+    rule), and *út* before a place, after any verb (the "time" rule may only
+    drop *út í* before a time). After a verb of motion GreynirCorrect 4.4.0
+    no longer flags *út* (*hlupu út í snjónum*, *fórum út í garðinum*);
+    those four are caught by Fallaskóli's own remark, F_DIR_LOC
+    (server/greynir-veto.mjs, #249). */
 export const MUST_FLAG = [
   ["Hún lesa bókina.", "lesa"],
   ["Strákurinn tala mikið.", "tala"],
@@ -167,7 +170,7 @@ export function report({ versions, read }) {
     `correct texts: ${right.length} (bank ${right.filter((x) => x.src === "bank").length}, ` +
       `reading texts ${right.filter((x) => x.src === "text").length}, Villuveiðar ${right.filter((x) => x.src === "hunt").length}, ` +
       `Ritun prompts ${right.filter((x) => x.src === "topic").length})`,
-    `remarks on correct text: ${raw} from GreynirCorrect, ${shown} shown after the veto`,
+    `remarks on correct text: ${raw} from the worker, ${shown} shown after the veto`,
     ...[...byCode].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([code, c]) => `    ${code}: ${c.raw} → ${c.shown}`),
     `Villuveiðar with the error in (${wrong.length}): remark at the wrong word ${n(tally.before, "at the word")} → ${n(tally.after, "at the word")}, ` +

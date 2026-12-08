@@ -76,22 +76,22 @@ CMD ["node", "server/server.mjs"]
 #   docker build --target greynir -t fallaskoli:greynir .
 #
 # fly.toml builds this target (`target = "greynir"` under [build]) on a 1 GB
-# machine: the checker alone holds ~400 MB.
+# machine: the checker alone holds 300 to 400 MB.
 #
 # This target adds Python, GreynirCorrect (`reynir-correct`) and the grammar
 # libraries under it: the image is several hundred MB larger, and the checker
-# holds ~400 MB of memory while it runs. That is why it is a separate target
+# holds 300 to 400 MB of memory while it runs. That is why it is a separate target
 # and not the default: a server whose teachers never switch the check on does
 # not need it, and without it the app offers the weekly task unchecked. server/writing.mjs starts server/greynir_worker.py
 # the first time a group with the check on needs it (docs/SERVER.md).
 #
 # Pinned like the build container (docker/build.Dockerfile), and on the very
 # same images: Python 3.13.18 and Node 22.23.4, exact, on x86_64. The Python
-# packages are installed by hash, wheels only — the build's own lock
-# (requirements/build.lock.txt: reynir, islenska, tokenizer and what they pull in)
-# together with the writing check's (requirements/writing.lock.txt) —
-# so GreynirCorrect cannot move the grammar libraries, and the checker reads
-# a text with exactly the parser the data was built with.
+# packages are installed by hash, wheels only, from the writing check's own
+# lock (requirements/writing.lock.txt), which is the whole set. The build's
+# lock is not installed here: reynir-correct 4.4.0 requires reynir 4.4.x and
+# the data is built with reynir 3.8.0, so the checker reads a pupil's text
+# with a newer parser than the one the data was built with (#249, #250).
 # (PYTHON_IMAGE and NODE_IMAGE are declared at the top of this file: Docker
 # reads an ARG in a FROM line only from before the first FROM.)
 # hadolint ignore=DL3029
@@ -99,11 +99,10 @@ FROM --platform=linux/amd64 ${NODE_IMAGE} AS greynir-node
 # hadolint ignore=DL3029
 FROM --platform=linux/amd64 ${PYTHON_IMAGE} AS greynir
 COPY --from=greynir-node /usr/local/bin/node /usr/local/bin/node
-COPY requirements/build.lock.txt /tmp/req/requirements-build.txt
-COPY requirements/writing.lock.txt /tmp/req/requirements-writing-build.txt
+COPY requirements/writing.lock.txt /tmp/req/requirements-writing.txt
 RUN pip install --no-cache-dir --disable-pip-version-check \
       --require-hashes --only-binary=:all: \
-      -r /tmp/req/requirements-build.txt -r /tmp/req/requirements-writing-build.txt \
+      -r /tmp/req/requirements-writing.txt \
  && rm -rf /tmp/req /root/.cache
 # The server drops root for uid/gid 1000 (`node` in the plain image); Debian's
 # python image has no such user, so it is made here with the same numbers.

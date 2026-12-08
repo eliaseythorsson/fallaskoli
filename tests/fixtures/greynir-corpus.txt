@@ -1,53 +1,30 @@
 # GreynirCorrect over Fallaskóli's own text (#134).
 # Written by tools/greynir-corpus.mjs; do not edit. tests/tools/greynir-corpus.test.js holds it.
-# reynir-correct 4.2.0, reynir 3.8.0, islenska 1.3.2, tokenizer 3.6.4, icegrams 2.3.0
+# reynir-correct 4.4.0, reynir 4.4.0, islenska 2.3.0, tokenizer 3.7.0, icegrams 2.3.0
 
 ## Summary
 correct texts: 1363 (bank 1131, reading texts 84, Villuveiðar 134, Ritun prompts 14)
-remarks on correct text: 41 from GreynirCorrect, 1 shown after the veto
-    BEYGVILLA: 2 → 0
+remarks on correct text: 24 from the worker, 1 shown after the veto
     C002: 1 → 1
-    E001: 7 → 0
-    EY4EI: 1 → 0
-    N4NN-END: 5 → 0
-    P_DIR_LOC: 2 → 0
+    P_DIR_LOC: 1 → 0
     P_MOOD_PURP: 18 → 0
     P_NT_ÍTölu: 1 → 0
     P_VeraAð: 2 → 0
     S005: 1 → 0
-    W001/w: 1 → 0
-Villuveiðar with the error in (134): remark at the wrong word 64 → 64, only elsewhere 19 → 2, none 51 → 68
-the neutral "could not read" note (#195): 7 on correct text; on 16 Villuveiðar items with the error in and no remark
+Villuveiðar with the error in (134): remark at the wrong word 75 → 75, only elsewhere 16 → 2, none 43 → 57
+the neutral "could not read" note (#195): 0 on correct text; on 14 Villuveiðar items with the error in and no remark
 
 ## Remarks on correct text
-bank | Ég sá hestana í gær.
-    N4NN-END «hestana» → hestanna  dropped: same-word
 bank | Ég er að leita að lykli.
     P_VeraAð «er að leita» → leita  dropped: style
 bank | Ég er að leita að lyklum.
     P_VeraAð «er að leita» → leita  dropped: style
 bank | Bækurnar voru út um allt.
-    P_DIR_LOC «út um allt» → úti  dropped: idiom
-bank | Ég veit ekkert um hestana.
-    N4NN-END «hestana» → hestanna  dropped: same-word
-bank | Mamma spurði mig um hestana.
-    N4NN-END «hestana» → hestanna  dropped: same-word
-bank | Við fórum að skoða hestana.
-    N4NN-END «hestana» → hestanna  dropped: same-word
+    P_DIR_LOC «út um allt» → úti um allt  dropped: idiom
 bank | Við gengum framhjá kirkjunni.
     C002 (whole sentence) → fram hjá  SHOWN
-bank | Allir krakkarnir fóru út í frímínútum.
-    P_DIR_LOC «út í frímínútum» → úti  dropped: time
-bank | Mamma vill að ég taki til í herberginu mínu.
-    BEYGVILLA «vill» → vil  dropped: same-word
-bank | Þegar ég var lítill fannst mér alltaf skemmtilegast að horfa á hestana á sumrin.
-    N4NN-END «hestana» → hestanna  dropped: same-word
 bank | Afi sagði okkur að bærinn þar sem hann ólst upp hefði verið yfirgefinn þegar vegurinn var lagður hinum megin við fjörðinn.
     S005 «hinum megin» → hinum megin  dropped: no-change
-bank | Kennarinn sagði að þeim sem skiluðu verkefninu á réttum tíma yrði leyft að velja sér efni í næstu ritgerð.
-    EY4EI «leyft» → leift  dropped: corpus
-bank | Bóndinn sagði að ef sumarið yrði þurrt þyrfti hann að vökva túnin á hverjum degi svo að grasið sprytti.
-    W001/w «sprytti» → spretti  dropped: same-word
 bank | Ég gleymdi lyklunum svo að ég komst ekki inn.
     P_MOOD_PURP «komst» → kæmist  dropped: style
 bank | Snjórinn var djúpur svo að bíllinn sat fastur.
@@ -84,24 +61,8 @@ bank | Brúin var lokuð svo að við fórum aðra leið.
     P_MOOD_PURP «fórum» → færum  dropped: style
 bank | Taskan var þung svo að ég gat varla borið hana.
     P_MOOD_PURP «gat» → gæti  dropped: style
-hunt | Mamma vill að ég taki til í herberginu.
-    BEYGVILLA «vill» → vil  dropped: same-word
-hunt | Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.
-    E001 «Jón og Gunnar hjálpuðu hvor öðrum með verkefnið.»  NOTE (not a remark: no-parse)
-hunt | Anna og Sigga sakna hvor annarrar.
-    E001 «Anna og Sigga sakna hvor annarrar.»  NOTE (not a remark: no-parse)
-hunt | Vinirnir tveir treysta hvor öðrum.
-    E001 «Vinirnir tveir treysta hvor öðrum.»  NOTE (not a remark: no-parse)
-hunt | Viltu rétta mér höndina?
-    E001 «Viltu rétta mér höndina?»  NOTE (not a remark: no-parse)
 hunt | Ekki gera grín að litla bróður þínum.
     P_NT_ÍTölu «gera» → gerir  dropped: infinitive
-hunt | Að sjálfsögðu máttu koma með.
-    E001 «Að sjálfsögðu máttu koma með.»  NOTE (not a remark: no-parse)
-hunt | Fyrst þú ert búinn að læra máttu fara út.
-    E001 «Fyrst þú ert búinn að læra máttu fara út.»  NOTE (not a remark: no-parse)
-hunt | Viltu sýna mér myndirnar?
-    E001 «Viltu sýna mér myndirnar?»  NOTE (not a remark: no-parse)
 
 ## Villuveiðar with the error in (before → after the veto)
 at the word | Mér langar í nýjan síma.
@@ -151,13 +112,16 @@ at the word | Mamma veit að ég vill frekar vera heima.
     S005 «vill» → vil  dropped: same-word
 at the word | Kóngurinn sendi bréf til drottningu Danmerkur.
     P_NT_FsMeðFallstjórn «drottningu Danmerkur» → drottningar Danmerkur  SHOWN
-missed | Gatan var breikkuð vegna aukningu á umferð.
-missed | Leiknum var frestað vegna rigningu.
+at the word | Gatan var breikkuð vegna aukningu á umferð.
+    P_NT_FsMeðFallstjórn «aukningu á umferð» → aukningar á umferð  SHOWN
+at the word | Leiknum var frestað vegna rigningu.
+    P_NT_FsMeðFallstjórn «rigningu» → rigningar  SHOWN
 at the word | Ég missti af myndinni vegna æfingunnar.
     EFINGU «æfingunnar» → æfingarinnar  SHOWN
 at the word | Skólinn þarf fleiri stofur vegna fjölgun nemenda.
     P_NT_FsMeðFallstjórn «fjölgun nemenda» → fjölgunar nemenda  SHOWN
-missed | Skólanum var lokað vegna bilun í hitakerfinu.
+at the word | Skólanum var lokað vegna bilun í hitakerfinu.
+    P_NT_FsMeðFallstjórn «bilun í hitakerfinu» → bilunar í hitakerfinu  SHOWN
 at the word | Við komumst ekki til Akureyri vegna veðurs.
     P_NT_FsMeðFallstjórn «Akureyri vegna veðurs» → Akureyrar vegna veðurs  SHOWN
 at the word | Hún gerði þetta allt án hjálp.
@@ -180,15 +144,22 @@ at the word | Hann fór út að hjóla þótt það var rigning.
     P_MOOD_ACK «var» → væri  SHOWN
 at the word | Hún mætti í skólann þó að hún var lasin.
     P_MOOD_ACK «var» → væri  SHOWN
-missed | Ég vona að þú kemur í afmælið mitt.
-missed | Ég held að hann er heima.
-elsewhere → missed | Mamma vill að ég tek til í herberginu.
-    BEYGVILLA «vill» → vil  dropped: same-word
-missed | Jón og Gunnar hjálpuðu hvorum öðrum með verkefnið.
-missed | Anna og Sigga sakna hvorrar annarrar.
-missed | Vinirnir tveir treysta hvorum öðrum.
-missed | Tvíburarnir töluðu við hvorn annan allt kvöldið.
-missed | Systurnar tvær horfðu á hvora aðra og hlógu.
+at the word | Ég vona að þú kemur í afmælið mitt.
+    P_MOOD_THT «kemur» → komir  SHOWN
+at the word | Ég held að hann er heima.
+    P_MOOD_THT «er» → sé  SHOWN
+at the word | Mamma vill að ég tek til í herberginu.
+    P_MOOD_THT «tek» → taki  SHOWN
+at the word | Jón og Gunnar hjálpuðu hvorum öðrum með verkefnið.
+    P_NT_Gagnkvæmt/w «hvorum öðrum» → hvor öðrum  SHOWN
+at the word | Anna og Sigga sakna hvorrar annarrar.
+    P_NT_Gagnkvæmt/w «hvorrar annarrar» → hvor annarrar  SHOWN
+at the word | Vinirnir tveir treysta hvorum öðrum.
+    P_NT_Gagnkvæmt/w «hvorum öðrum» → hvor öðrum  SHOWN
+at the word | Tvíburarnir töluðu við hvorn annan allt kvöldið.
+    P_NT_GagnkvæmtFs/w «við hvorn annan» → hvor við annan  SHOWN
+at the word | Systurnar tvær horfðu á hvora aðra og hlógu.
+    P_NT_GagnkvæmtFs/w «á hvora aðra» → hvor á aðra  SHOWN
 missed | Hver ykkar tveggja á þessa úlpu?
 elsewhere → missed | Hvorugt strákanna mundi eftir lyklunum.
     E001 «Hvorugt strákanna mundi eftir lyklunum.»  NOTE (not a remark: no-parse)
@@ -199,8 +170,7 @@ at the word | Hvorugt liðið skoruðu í fyrri hálfleik.
 missed | Í gær var strítt henni í skólanum.
 missed | Um kvöldið var boðið mér í mat hjá ömmu.
 missed | Svo var sagt okkur að bíða fyrir utan.
-elsewhere → missed | Eftir leikinn var hrósað honum fyrir markið.
-    E001 «Eftir leikinn var hrósað honum fyrir markið.»  NOTE (not a remark: no-parse)
+missed | Eftir leikinn var hrósað honum fyrir markið.
 missed | Í morgun var skammað hana fyrir að koma of seint.
 missed | Ég keypti tvær buxur á útsölunni.
 missed | Á ganginum eru þrjár dyr.
@@ -225,7 +195,6 @@ at the word | Ég þvoði mér um fæturnar eftir leikinn.
 at the word | Fingurnar voru alveg frosnir eftir snjókastið.
     E001 «Fingurnar voru alveg frosnir eftir snjókastið.»  NOTE (not a remark: no-parse)
     S002 «Fingurnar» → Fingurna  SHOWN
-    W001/w «snjókastið» → snjókasti  dropped: same-word
 at the word | Veturnar á Íslandi eru langir og dimmir.
     E001 «Veturnar á Íslandi eru langir og dimmir.»  NOTE (not a remark: no-parse)
     BEYGVILLA «Veturnar» → Veturna  SHOWN
@@ -237,7 +206,6 @@ at the word | Talvan mín er orðin mjög hæg.
 at the word | Það er ný talva í stofunni okkar.
     W001/w «talva» → tala  SHOWN
 at the word | Viltu rétta mér hendina?
-    E001 «Viltu rétta mér hendina?»  NOTE (not a remark: no-parse)
     U001 «hendina»  SHOWN
 at the word | Hendin á mér er bólgin.
     S004 «Hendin» → Hendi  SHOWN
@@ -277,8 +245,7 @@ missed | Kennarinn spurði mig af þessu í gær.
 at the word | Þetta er af mörgu leyti góð hugmynd.
     P_afað «af mörgu leyti» → að mörgu leyti  SHOWN
 missed | Margir urðu vitni af atvikinu.
-elsewhere → missed | Af sjálfsögðu máttu koma með.
-    E001 «Af sjálfsögðu máttu koma með.»  NOTE (not a remark: no-parse)
+missed | Af sjálfsögðu máttu koma með.
 at the word | Ég dáist af henni fyrir þetta.
     P_WRONG_PREP_AF «af» → að  SHOWN
 missed | Ég veit ekki ef hún kemur í kvöld.
@@ -343,16 +310,16 @@ at the word | Kennarinn segja okkur sögu.
 at the word | Hundurinn hlaupa hratt.
     P_NT_ÍTölu «hlaupa» → hleypur  SHOWN
 at the word | Við vorum út í garðinum.
-    P_DIR_LOC «út í garðinum» → úti  SHOWN
+    P_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
 at the word | Krakkarnir eru út á skólalóðinni.
-    P_DIR_LOC «út á skólalóðinni» → úti  SHOWN
+    P_DIR_LOC «út á skólalóðinni» → úti á skólalóðinni  SHOWN
 at the word | Krakkarnir hlupu út í snjónum allan daginn.
-    P_DIR_LOC «út í snjónum» → úti  SHOWN
+    F_DIR_LOC «út í snjónum» → úti í snjónum  SHOWN
 at the word | Hann hljóp út á túninu.
-    P_DIR_LOC «út á túninu» → úti  SHOWN
+    F_DIR_LOC «út á túninu» → úti á túninu  SHOWN
 at the word | Við fórum út í garðinum.
-    P_DIR_LOC «út í garðinum» → úti  SHOWN
+    F_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
 at the word | Hann var að hlaupa út í garðinum.
-    P_DIR_LOC «út í garðinum» → úti  SHOWN
+    F_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
 at the word | Ég horfði á fuglana út í garðinum.
-    P_DIR_LOC «á fuglana út» → úti  SHOWN
+    P_DIR_LOC «út í garðinum» → úti í garðinum  SHOWN
