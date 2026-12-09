@@ -13,6 +13,12 @@
     <div class="stat"><b id="s-run">0</b><span>Rétt í röð</span></div>
     <div class="stat flame" id="s-weeks"><b id="s-days">0</b><span>Vikur í röð</span></div>
   </div>
+  <!-- Who is logged in, and the way out (#272). Only on a server, filled by
+       app.js once the login is known; without one there is nobody to log out. -->
+  <div class="who" id="who" hidden>
+    <span class="who-name" id="who-name"></span>
+    <button type="button" class="ghost who-out" id="who-out">Skrá út</button>
+  </div>
 </header>
 <div class="levelbar"><i id="lvlbar" style="width:0%"></i></div>
 <div class="levelmeta">

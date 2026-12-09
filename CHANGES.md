@@ -6,6 +6,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### „Skrá út“ efst til hægri (#272)
+- Nafnið og hnappurinn „Skrá út“ eru nú efst í hægra horninu á hverjum skjá þegar notandi er
+  innskráður á þjón. Hnappurinn í Stillingum er áfram; báðir gera það sama.
+
 ### Persónuverndartilkynningin nefnir Cloudflare (#162)
 - Vikulega afritið er komið í gang (dulkóðað, í Cloudflare R2 innan ESB, 28 daga eyðingarregla).
   `FALLASKOLI_HOSTING` í `fly.toml` segir nú frá því í tilkynningunni. Enginn hefur samþykkt
