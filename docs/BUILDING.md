@@ -137,7 +137,11 @@ What the build does, in order:
    give the gerandi and the þolandi the file gives. The texts of
    `content/textar/*.txt` are read by the one reader for texts
    (`pipeline/content_io.py` `texts`, where every check on the format is) and
-   every sentence of them is parsed and guarded here in the same way
+   every sentence of them is parsed and guarded here in the same way;
+   `pipeline/build_word_parts.py` — the two parts of each LÍNO-2 compound
+   (*umhverfis-vernd*), written only where ÍNO and islenska's compound splitter
+   split it the same way and both parts are BÍN lemmas of the lexicon (the rules
+   are in its header) → `data/word_parts.js`, which step 5 of the Orðakort reads
 5. `tools/manifest.mjs` — a fingerprint of all of the above. If anything
    changed since the last accepted build the build stops and lists the change;
    `--accept` records it. This is what stops a parser upgrade from quietly
@@ -151,8 +155,8 @@ What the build does, in order:
    drive it in a real Chromium.
 
 **Why `data/` holds both the bundle and what it is made of.** The app imports
-one generated file, `data/data_bundle.js` (with `data/exercises.js` and
-`data/licenses.js`). It is committed so that everything after stage 4 —
+one generated file, `data/data_bundle.js` (with `data/exercises.js`,
+`data/word_parts.js` and `data/licenses.js`). It is committed so that everything after stage 4 —
 `npm test`, `npm run typecheck`, `node tools/build.mjs`, CI's unit tests, a
 release — needs Node and nothing else: no Python, no BÍN, no Greynir, whose
 wheels exist only for x86_64 Linux and macOS. The stages it is built from,

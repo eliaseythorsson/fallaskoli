@@ -43,6 +43,7 @@
   "pipeline/frame_allow.py": "bcffd1d7de8ab255f2c8add0b70906a60b78ba99ba597b0a9409cc2a344d55dc",
   "pipeline/story_gaps.py": "215e257355aa1cacbb44e066f11f20b2319d7cfa9f113da38991a19d2b033b2c",
   "pipeline/pronoun_options.py": "00f354d97fb70e6b07886274bea6b4f10bea31b0cda0076521f3b396bcaeff8f",
+  "pipeline/build_word_parts.py": "9adb5ebaf2dfc7226aafdbd9de0bd9a3380d036d811072ef0fb9c2b2dbfe0961",
   "content/fallstjorn/hreyfing-sett.tsv": "8aa6de5f09181ca90099a38ae3bf333aa3ba4c6ac2cf252764ce0b0479516b88",
   "content/fallstjorn/hreyfing.tsv": "23b38d45e97a25eb3cb845bd28f87c45b13a97a32d50307f408c08eddd265bac",
   "content/fallstjorn/opersonulegar-frumlog.tsv": "902efb7b382c3cc921e796b66c9961e948cb30b5e548a062be409e54d9e5f4a3",
@@ -129,7 +130,8 @@
   "data/lexicon.json": "9b94b627dc2c323f4126ffeb8a6396ead9769719261d0cb1c1fd7bb0cdf3f3a8",
   "data/sentences.json": "ce9a4e227d4ca4e71e77cec56c7267cdff9702597ac03897201452d3529d0289",
   "data/data_bundle.js": "1fd95eacabf07ba803cfb66956d9ec929e6124539720cb23aba20653ee38591f",
-  "data/exercises.js": "7ba5a2f17bbf29ebe6979e1d070fbfc6e5ccfcd02806c01017d782210f553912"
+  "data/exercises.js": "7ba5a2f17bbf29ebe6979e1d070fbfc6e5ccfcd02806c01017d782210f553912",
+  "data/word_parts.js": "90860e6fc3a371d63e45c8d1bb12b4e2ea5ec17872a6a7ae6e2e79879edc8932"
  },
  "counts": {
   "words": 7405,

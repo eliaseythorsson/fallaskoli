@@ -38,7 +38,7 @@ COPY src/js/content/lessons.js ./src/js/content/lessons.js
 # explanation is graded against with the card's own function
 # (tasks/wordcard.js), which reads these two lists.
 COPY src/js/content/wordcards.js src/js/content/syllables.js ./src/js/content/
-COPY data/data_bundle.js data/exercises.js ./data/
+COPY data/data_bundle.js data/exercises.js data/word_parts.js ./data/
 # lib/: run-time code the server shares with the build — the version (which
 # HTML file to serve) and, for installing the program, the manifest,
 # the icons and the service worker made from the HTML it serves. src/sw.js is

@@ -37,6 +37,15 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   vel þekkt fer ekki í 5% úrtakið. Viðbótin (`fillin.mjs --icegrams`) gefur Fable algengasta
   samhengi orðsins sem hugmyndir.
 
+### Orðakort: orð af sama stofni úr samsettum orðum (#139)
+- Nýtt skref í Orðakorti, „af sama stofni“: fyrir samsett LÍNO-2-orð velur nemandinn liðina tvo
+  sem orðið er sett saman úr (*hugmynd*: *hugur* og *mynd*) úr fimm orðum. Það er hluti af skrefi 5
+  eins og samheitaskrefið, og frjálsi textinn (`tengsl`) kemur í stað beggja.
+- Skiptingin er reiknuð í smíðinni (`pipeline/build_word_parts.py` → `data/word_parts.js`): orð er
+  aðeins tekið ef ÍNO og orðhlutagreinir islenska skipta því eins, hvorugur liðurinn er forskeyti
+  eða viðskeyti og báðir eru BÍN-uppflettiorð í orðaforðanum. 121 orð af 2.177; skráin er 6,5 KB (1,7 KB með Brotli).
+- Beyging heilla orðasambanda (reynir.NounPhrase) bíður: LÍNO-2 hefur engin orðasambönd.
+
 ### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan

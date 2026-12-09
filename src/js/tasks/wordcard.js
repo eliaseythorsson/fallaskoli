@@ -14,6 +14,7 @@
  *             a time, and only `lesa` holds the definition)
  *   setning   choose the sentence that uses the word correctly
  *   skyld     choose the words that mean nearly the same, from a list
+ *   stofn     (#139) choose the words of the same stem: a compound's parts
  *   flokkur   the word class
  *   kyn       a noun's gender
  *   eigin     (#37) only for a pupil with server grading on: the word
@@ -22,7 +23,8 @@
  *   min       (#38) the same pupils: a sentence of their own, about their own
  *             life, that uses the word (`setningTask`); it replaces `setning`
  *   tengsl    (#38) the same pupils: three words related to the word, and
- *             how each one connects (`tengslTask`); it replaces `skyld`.
+ *             how each one connects (`tengslTask`); it replaces `skyld`
+ *             and `stofn`.
  *             STEP 5 IS NEVER SKIPPED (DLD-PLAN §1): the structured `skyld`
  *             is dropped for a word in no synonym group, but `tengsl` needs no
  *             material and is on every card of such a pupil
@@ -80,6 +82,16 @@
  *            nor antonyms of the word or of its synonyms (the rule of
  *            `ordSynAnt`), and not `near` it. Dropped for a word that is in no
  *            synonym group.
+ *   stofn    (#139) words "af sama stofni": for a LÍNO-2 compound, its two
+ *            parts as data/word_parts.js gives them (pipeline/build_word_parts.py:
+ *            ÍNO and islenska's splitter split it the same way, and both
+ *            parts are BÍN lemmas of the lexicon). Right: the parts this
+ *            pupil's lexicon has. Wrong: three parts of OTHER compounds in
+ *            that file that begin with another letter than the word and
+ *            its parts (so no sound change hides a shared stem: *för*,
+ *            *ferð*, *fara*), contain none of them and are not `near` any
+ *            of them. Dropped for a word that is no such compound. Like
+ *            `skyld`, it is step 5 of the plan, and `tengsl` replaces it.
  *   flokkur  the class BÍN files the word under, among the four open classes.
  *            Dropped for a lemma that is also a word of another class
  *            (*stefna* the noun and the verb): the question would have two
@@ -110,6 +122,7 @@
  */
 
 import { EX } from "../../../data/exercises.js";
+import { WORD_PARTS } from "../../../data/word_parts.js";
 import { isGrammarGloss } from "../core/definitions.js";
 import { syllablesOf } from "../core/syllables.js";
 import { EXPLAIN_LIST } from "../content/wordcards.js";
@@ -576,6 +589,56 @@ function stepRelated({ lex, w, ex, rng }) {
   };
 }
 
+/* ---------- stofn: words of the same stem (#139) -------------------------- */
+
+/** "lemma|class" → lexicon entry, or null. */
+const entryOf = (lex, k) => { const at = k.lastIndexOf("|"); return lex.lookup(k.slice(0, at), k.slice(at + 1)); };
+
+/** The parts of a compound as data/word_parts.js gives them, or null:
+    `{ form, parts }`, the first part as it stands in the word and the two
+    parts' word keys. */
+export function partsOf(w, parts = WORD_PARTS) {
+  const p = w ? parts[`${w.o}|${w.c}`] : null;
+  return p ? { form: p[0], parts: [p[1], p[2]] } : null;
+}
+
+function stepStem({ lex, w, rng, parts }) {
+  const split = partsOf(w, parts);
+  if (!split) return null;
+  /* Every option is a word of this pupil's lexicon (the vocabulary filter). */
+  const right = split.parts.map((k) => entryOf(lex, k)).filter(Boolean);
+  if (!right.length) return null;
+  const mine = [w, ...right];
+  const texts = new Set(mine.map((x) => x.o));
+  const shares = (x) => mine.some((m) => m.o[0] === x.o[0] || m.o.includes(x.o) || x.o.includes(m.o)
+    || near(lex, m, x)) || x.o.includes(split.form);
+  const seen = new Set();
+  const pool = [];
+  for (const key of Object.keys(parts).sort()) {
+    if (key === `${w.o}|${w.c}`) continue;
+    for (const k of parts[key].slice(1)) {
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const x = entryOf(lex, k);
+      if (x && !texts.has(x.o) && !shares(x)) pool.push(x);
+    }
+  }
+  const wrong = [];
+  for (const x of shuffle(pool, rng)) {
+    if (wrong.length === 3) break;
+    if (wrong.every((y) => y.o !== x.o)) wrong.push(x);
+  }
+  if (wrong.length < 3) return null;
+  const [a, b] = split.parts.map((k) => k.slice(0, k.lastIndexOf("|")));
+  return {
+    id: "stofn", kind: "choice", multi: true,
+    question: `Hvaða orð eru af sama stofni og *${w.o}*? Veldu öll sem passa.`,
+    options: shuffle([...right, ...wrong], rng).map((y) => ({ id: `${y.o}|${y.c}`, text: y.o })),
+    answer: right.map((y) => `${y.o}|${y.c}`),
+    why: `*${cap1(w.o)}* er sett saman úr *${a}* og *${b}* (${split.form}-${b}).`,
+  };
+}
+
 /* ---------- flokkur, kyn: what BÍN says ----------------------------------- */
 
 const CLASS_OPTIONS = [["no", "nafnorð"], ["so", "sagnorð"], ["lo", "lýsingarorð"], ["ao", "atviksorð"]];
@@ -618,34 +681,38 @@ export const STEPS = [
   { id: "setning", build: stepSentence },
   { id: "tengsl", build: stepLinks },
   { id: "skyld", build: stepRelated },
+  { id: "stofn", build: stepStem },
   { id: "flokkur", build: stepClass },
   { id: "kyn", build: stepGender },
 ];
 
-/** Each free-text step and the structured step it takes the place of. */
-export const REPLACES = Object.freeze({ eigin: "skyring", min: "setning", tengsl: "skyld" });
+/** Each free-text step and the structured steps it takes the place of:
+    step 5 of the plan is two structured steps, the words that mean nearly
+    the same and the words of the same stem. */
+export const REPLACES = Object.freeze({ eigin: ["skyring"], min: ["setning"], tengsl: ["skyld", "stofn"] });
 
 /**
  * The card of one word, or null for a word the lexicon does not have.
  * @param {any} lex  the pupil's lexicon (core/lexicon.js)
  * @param {string} word  a `wordKey`, "breyting|kvk"
- * @param {{ex?: any, free?: boolean, eigin?: boolean}} [o]  `ex`: the exercise lists
- *   (data/exercises.js), for a test. `free`: server grading is on for this
+ * @param {{ex?: any, free?: boolean, eigin?: boolean, parts?: any}} [o]  `ex`: the exercise lists
+ *   (data/exercises.js), for a test; `parts`: the compounds' parts
+ *   (data/word_parts.js), for a test. `free`: server grading is on for this
  *   pupil (core/policy.js), so steps 3–5 are free text read by the server
  *   (`eigin` is the name #37 gave it, still understood).
  * @returns {{word: string, lemma: string, cls: string, steps: any[]} | null}
  */
-export function buildCard(lex, word, { ex = EX, free = false, eigin = false } = {}) {
+export function buildCard(lex, word, { ex = EX, free = false, eigin = false, parts = WORD_PARTS } = {}) {
   const at = String(word || "").lastIndexOf("|");
   const w = at > 0 ? lex.lookup(word.slice(0, at), word.slice(at + 1)) : null;
   if (!w || `${w.o}|${w.c}` !== word) return null;
-  const ctx = { lex, w, key: word, ex, free: free || eigin, sense: senseOf(w, ex) };
+  const ctx = { lex, w, key: word, ex, parts, free: free || eigin, sense: senseOf(w, ex) };
   /* Each step draws from its own stream, so adding a step later does not
      change the options of the others. */
   let steps = STEPS.map((s) => s.build({ ...ctx, rng: rngFor(`${word}/${s.id}`) })).filter(Boolean);
   /* A free-text step replaces the structured one after it (#37, #38). */
   for (const [free, structured] of Object.entries(REPLACES))
-    if (steps.some((s) => s.id === free)) steps = steps.filter((s) => s.id !== structured);
+    if (steps.some((s) => s.id === free)) steps = steps.filter((s) => !structured.includes(s.id));
   return { word, lemma: w.o, cls: w.c, steps };
 }
 

@@ -23,7 +23,8 @@ import { isGrammarGloss } from "../../src/js/core/definitions.js";
 import { CLASSNAME } from "../../src/js/core/marks.js";
 import { LEARNING_SIZE, fillLearning, learningCandidates, nextToLearn, wordsInLearning } from "../../src/js/core/wordknowledge.js";
 import { RATINGS, cardDone, cardOf, saveCard, sanitiseCards, mergeCards, wordCardsSlice } from "../../src/js/core/wordcard.js";
-import { STEPS, buildCard, judgeStep, near, explainPairs, formIn, shortTable, senseOf } from "../../src/js/tasks/wordcard.js";
+import { STEPS, buildCard, judgeStep, near, explainPairs, formIn, shortTable, senseOf, partsOf } from "../../src/js/tasks/wordcard.js";
+import { WORD_PARTS } from "../../data/word_parts.js";
 import { synonymsOf, antonymsOf } from "../../src/js/tasks/ordaford.js";
 import { syllablesOf } from "../../src/js/core/syllables.js";
 
@@ -94,7 +95,7 @@ test("every LÍNO-2 word has a card: read and rate first, then only steps that a
       assert.equal(new Set(texts).size, texts.length, `${k}/${s.id}: two options read the same`);
       assert.ok(s.answer.length >= 1 && s.answer.every((a) => optIds.includes(a)), `${k}/${s.id}: the answer is not an option`);
       assert.ok(s.answer.length < s.options.length, `${k}/${s.id}: every option is right`);
-      assert.equal(s.multi, s.answer.length > 1 || s.id === "skyld", `${k}/${s.id}: multi`);
+      assert.equal(s.multi, s.answer.length > 1 || s.id === "skyld" || s.id === "stofn", `${k}/${s.id}: multi`);
       assert.ok(s.question.includes(`*${card.lemma}*`) && s.why, `${k}/${s.id}: question and feedback`);
     }
   }
@@ -233,6 +234,58 @@ test("skyld: the right options are the word's synonyms in the hand-written list,
   const m = step(CARDS.get("mikilvægur|lo"), "skyld");
   assert.deepEqual(m.answer, ["þýðingarmikill"]);
   assert.equal(m.why, "*Mikilvægur* og *þýðingarmikill* merkja nánast það sama.");
+});
+
+test("stofn (#139): the right options are the compound's two parts, the wrong ones share nothing with it", () => {
+  let n = 0;
+  for (const [k, card] of CARDS) {
+    const s = step(card, "stofn"), split = partsOf(entry(k));
+    assert.equal(!!s, !!split, `${k}: a stofn step exactly for a split compound`);
+    if (!s || !split) continue;
+    n++;
+    const w = entry(k), parts = split.parts.map(entry);
+    /* The split is the word: the first part as it stands, then the head. */
+    assert.equal(split.form + parts[1].o, w.o, k);
+    assert.ok(parts.every(Boolean), `${k}: a part is not a word of the lexicon`);
+    assert.deepEqual([...s.answer].sort(), split.parts.slice().sort(), k);
+    assert.equal(s.options.length, s.answer.length + 3);
+    for (const o of s.options) {
+      const x = entry(o.id);
+      assert.ok(x && x.o === o.text, `${k}: ${o.id} is not a word of the lexicon`);
+      if (s.answer.includes(o.id)) continue;
+      for (const m of [w, ...parts]) {
+        assert.notEqual(x.o[0], m.o[0], `${k}: the wrong option ${x.o} begins as ${m.o} does`);
+        assert.ok(!m.o.includes(x.o) && !x.o.includes(m.o), `${k}: the wrong option ${x.o} and ${m.o}`);
+        assert.equal(near(lex, m, x), false, `${k}: the wrong option ${x.o} is near ${m.o}`);
+      }
+    }
+  }
+  assert.ok(n >= 100, `${n} words have the step`);
+  /* The issue's example of a compound, and a derivation that is none. */
+  const h = step(CARDS.get("hugmynd|kvk"), "stofn");
+  assert.deepEqual(h.answer.slice().sort(), ["hugur|kk", "mynd|kvk"]);
+  assert.equal(h.why, "*Hugmynd* er sett saman úr *hugur* og *mynd* (hug-mynd).");
+  assert.equal(step(CARDS.get("breyting|kvk"), "stofn"), null, "breyt-ing is a derivation, not a compound");
+});
+
+test("stofn: a part the pupil's lexicon hides is no option", () => {
+  /* A part the pupil's lexicon hides is not an option, and without both a
+     part and three wrong ones there is no step. */
+  const hidden = buildLexicon(DATA, { hide: new Set(["hugur"]) });
+  assert.deepEqual(step(buildCard(hidden, "hugmynd|kvk"), "stofn").answer, ["mynd|kvk"]);
+  assert.equal(step(buildCard(lex, "hugmynd|kvk", { parts: {} }), "stofn"), null);
+});
+
+test("data/word_parts.js: every split word is a LÍNO-2 word, and every part a word of the lexicon", () => {
+  const keys = Object.keys(WORD_PARTS);
+  assert.ok(keys.length >= 100, `${keys.length} compounds`);
+  for (const k of keys) {
+    const w = entry(k), [form, a, b] = WORD_PARTS[k];
+    assert.ok(w && typeof w.lino === "number", `${k} is no LÍNO-2 word of the lexicon`);
+    assert.ok(entry(a) && entry(b), `${k}: ${a} or ${b} is not in the lexicon`);
+    assert.equal(b.slice(b.lastIndexOf("|") + 1), w.c, `${k}: the head gives the compound its class`);
+    assert.equal(form + b.slice(0, b.lastIndexOf("|")), w.o, k);
+  }
 });
 
 test("flokkur and kyn: what BÍN says; dropped for a lemma that is two words", () => {
