@@ -176,6 +176,35 @@ They are generated all the same: never edit one, and never resolve a merge
 conflict in one by hand — take main's version and run `./scripts/build.sh`
 again (`CONTRIBUTING.md`).
 
+**Why the program is not minified.** `tools/build.mjs` leaves esbuild's
+output readable: stack traces, the browser's debugger and the browser tests
+see the source as written. Minifying was measured (#189, 8 December 2026) and
+does not pay. On the wire, Brotli (quality 11) of the script is 1.18 MB as
+built, 1.12 MB with whitespace removed (`minifyWhitespace`, −5 %) and 1.09 MB
+fully minified (−7 %); emitting `data/data_bundle.js` and `data/exercises.js`
+as `JSON.parse('…')` instead of object literals gives 1.17 MB. Parse time was
+measured in headless Chrome with the CPU throttled 4× (CDP
+`Emulation.setCPUThrottlingRate`), a fresh browser for each load so that no
+compiled code was reused, the five variants interleaved, 11 loads each, on two
+cores shared with other work; the main thread's CPU time (trace `tdur`) of
+compiling and of running the script, median (quartiles):
+
+| variant | script | compile, ms | compile + run, ms |
+|---|---|---|---|
+| as built | 8.94 MB | 481 (358–575) | 1533 (1441–1745) |
+| whitespace removed | 7.91 MB | 531 (456–636) | 1549 (1521–1752) |
+| fully minified | 7.21 MB | 491 (443–613) | 1563 (1483–1854) |
+| data as `JSON.parse` | 8.36 MB | 597 (480–720) | 1596 (1500–1778) |
+| `JSON.parse` + whitespace | 7.91 MB | 543 (477–628) | 1585 (1478–1732) |
+
+No variant is faster than the build as it is; the differences are inside the
+noise. The data alone, compiled and run in Node's V8 (CPU time, median of 25),
+takes 76 ms as esbuild prints it, 78 ms without the spaces and 51 ms as
+`JSON.parse`: the 25 ms that `JSON.parse` saves there do not show in the
+whole page, where the app's own start-up dominates. `FALLASKOLI_MINIFY=1 node
+tools/build.mjs` still builds a fully minified file for anyone who wants one.
+Measure again if the data grows several times over.
+
 `node tools/pack.mjs` writes `dist/fallaskoli-v<version>-src.zip` with everything
 the build needs. CI (`.github/workflows/ci.yml`) also runs the unit tests, the
 type check, the bundle and the data manifest on every pull request into main,

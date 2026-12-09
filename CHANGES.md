@@ -16,6 +16,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   `requirements/icebert.txt` segir hvernig á Mac og Linux. Líkanið hefur ekki enn verið keyrt: prófin
   (`tests/tools/icebert-pos.test.js`) nota handsmíðuð mörk.
 
+### Smækkun forritsins mæld og hafnað (#189)
+- Mælt var hvort borgaði sig að fjarlægja bil úr forritinu, smækka það alveg eða senda gögnin sem
+  `JSON.parse('…')`. Á netinu sparast mest 7 % (Brotli), en þáttun og keyrsla í Chrome á fjórfalt
+  hægari örgjörva varð ekki hraðari í neinu afbrigðanna. Bygging forritsins er því óbreytt; tölurnar
+  og hvernig þær voru mældar eru í `docs/BUILDING.md` („Why the program is not minified“).
+
 ### Endurheimtaræfing og leiðbeiningar um endurheimt (#164)
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan
