@@ -62,6 +62,7 @@ export function pupilStandings(S) {
  * `only`: restrict to these pattern ids (an assignment's material).
  *
  * @param {Array<{diag: object}>} pupils
+ * @param {string[]|null} [only]
  * @returns {Array<{ id, nm, active, misses, seen, rate, w }>}
  */
 export function classColumns(pupils, only = null) {
