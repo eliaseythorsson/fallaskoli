@@ -3,9 +3,11 @@
 # take it along.
 server/data
 node_modules
-# dist/ holds the built HTML the image needs; keep the zips and staging out.
-dist/*.zip
-dist/*/
+# dist/ holds the built HTML the image needs; keep everything else there out
+# (zips, dist/web/, staging). Not `dist/*/`: Docker drops a trailing slash
+# before matching, so that line meant `dist/*` and kept the page out too (#156).
+dist/*
+!dist/fallaskoli-v*.html
 tests
 docs
 *.py
