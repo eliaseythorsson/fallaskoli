@@ -6,6 +6,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Vefsíðan: smíðaða síðan komst ekki í myndina (#156)
+- Fyrsta uppsetningin á Fly.io stöðvaðist á `COPY dist/fallaskoli-v*.html`: línan `dist/*/` í
+  `.dockerignore` átti að halda undirmöppum `dist/` utan myndarinnar, en Docker fjarlægir skástrik
+  aftast áður en borið er saman, svo hún hélt öllu í `dist/` utan, síðunni líka. Nú er allt í `dist/`
+  útilokað nema `dist/fallaskoli-v*.html`. Nýtt próf í `tests/build/packaging.test.js` les
+  `.dockerignore` eins og Docker gerir og hefði fundið villuna.
+
 ### Tegundaprófun: `strictNullChecks` fyrir `server.mjs` (#242, 4. skref)
 - 132 villur leystar í `server/server.mjs`. Breytur sem uppfærsla á skrá setur (`clash`, `created`, `problem`,
   `made`, `duel` …) fá tegund sína við gerð, og það sem uppfærslan á alltaf að setja er sótt með

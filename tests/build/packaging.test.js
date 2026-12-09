@@ -85,6 +85,29 @@ test("nothing the server imports is kept out of the image by .dockerignore", () 
   assert.deepEqual(lost, []);
 });
 
+test("the built page reaches the image: .dockerignore read the way Docker reads it (#156)", () => {
+  // Docker cleans each line with Go's filepath.Clean before matching, so a
+  // trailing slash is dropped: "dist/*/" means "dist/*", every file in dist/.
+  // The last line that matches decides, "!" lines included. The first deploy
+  // failed on exactly this: "dist/*/" kept dist/fallaskoli-v….html out.
+  const rules = (text) => text.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
+    .map((l) => {
+      const keep = l.startsWith("!");
+      const p = (keep ? l.slice(1) : l).replace(/\/+$/, "");
+      const re = new RegExp("^" + p.split("*").map((x) => x.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*") + "(/.*)?$");
+      return { keep, re };
+    });
+  const ignored = (list, f) => list.reduce((out, r) => (r.re.test(f) ? !r.keep : out), false);
+  const list = rules(fs.readFileSync(path.join(ROOT, ".dockerignore"), "utf8"));
+  const df = fs.readFileSync(path.join(ROOT, "Dockerfile"), "utf8");
+  assert.match(df, /^COPY dist\/fallaskoli-v\*\.html \.\/dist\/$/m, "the image takes the built page from dist/");
+  assert.equal(ignored(list, "dist/fallaskoli-v6.16.html"), false, "the built page is kept out of the image");
+  for (const f of ["dist/web/index.html", "dist/fallaskoli-v6.16.zip", "dist/review.html"])
+    assert.equal(ignored(list, f), true, `${f} should stay out of the image`);
+  /* The reading above is Docker's, not the old test's: the broken line is caught. */
+  assert.equal(ignored(rules("dist/*.zip\ndist/*/"), "dist/fallaskoli-v6.16.html"), true);
+});
+
 test("the server does not reach into the screen code", () => {
   /* core/ and tasks/ have no DOM; ui/ does, and would not load in Node. */
   const ui = reachable("server/server.mjs").filter((f) => f.startsWith("src/js/ui/") || f === "src/js/app.js");
