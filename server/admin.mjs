@@ -39,6 +39,10 @@
  * and is not printed. It is refused for a learner, and from a terminal, where
  * the typing would be on the screen.
  *
+ * A printed password is handed over, so the account is marked to choose its
+ * own at the first login (#273). `--prufa` leaves that mark off, for the test
+ * accounts that scripts/test-together.sh makes and keeps in a list.
+ *
  * `fjoldi` prints how many accounts there are and nothing else: the same
  * workflow asks it whether an administrator still has to be made, without a
  * single username in its log.
@@ -123,6 +127,9 @@ if (cmd === "nyr") {
       how: "admin", notice: PRIVACY_VERSION } }),
   };
   const pw = await setPassword(user, chosen ?? undefined);
+  /* A password this prints is handed over: the user chooses their own at the
+     first login (#273). One they typed in themselves (--lesa-lykilord) is theirs. */
+  if (!chosen && !flags.includes("--prufa")) user.mustChange = true;
   users.push(user);
   await store.saveUsers(users);
   console.log(`Búinn til: ${user.username}  (${user.role})`);
@@ -131,11 +138,13 @@ if (cmd === "nyr") {
   } else {
     console.log(`Lykilorð:  ${pw}`);
     console.log("Skrifaðu það niður — það birtist ekki aftur.");
+    if (user.mustChange) console.log("Við fyrstu innskráningu velur notandinn sér nýtt.");
   }
 } else if (cmd === "lykilord") {
   const u = find(name);
   if (!u) { console.error("notandi fannst ekki"); process.exit(1); }
   const pw = await setPassword(u);
+  u.mustChange = true;   // chosen by the user at the next login (#273)
   await store.saveUsers(users);
   /* Whoever was logged in with the old one is logged out. */
   await store.updateSessions((s) => {
@@ -143,6 +152,7 @@ if (cmd === "nyr") {
     return s;
   });
   console.log(`Nýtt lykilorð fyrir ${u.username}: ${pw}`);
+  console.log("Við næstu innskráningu velur notandinn sér sitt eigið.");
 } else if (cmd === "opna" || cmd === "loka") {
   const u = find(name);
   if (!u) { console.error("notandi fannst ekki"); process.exit(1); }
@@ -166,6 +176,7 @@ if (cmd === "nyr") {
                                                        sama, með lykilorði sem er lesið úr stdin
   node server/admin.mjs nyr <notandanafn> --16         nýr notandi, 16 ára eða eldri
   node server/admin.mjs nyr <notandanafn> --forsja="Nafn"   nýr notandi, samþykkt af forsjáraðila
+                                     … --prufa         prófunaraðgangur: heldur lykilorðinu sem prentast
   node server/admin.mjs listi                          allir notendur
   node server/admin.mjs fjoldi                         fjöldi notenda, ekkert annað
   node server/admin.mjs opna <notandanafn>             hleypa inn

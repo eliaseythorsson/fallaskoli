@@ -80,7 +80,7 @@ if [ "${1:-}" = "tester" ]; then
   [ -n "${2:-}" ] || fail "Give a username:  ./scripts/test-together.sh tester anna"
   # Testers are adults answering for themselves (--16). For a child, use:
   #   ./scripts/test-together.sh admin nyr <name> --forsja="Parent's name"
-  node server/admin.mjs nyr "$2" --16
+  node server/admin.mjs nyr "$2" --16 --prufa
   exit $?
 fi
 if [ "${1:-}" = "demo" ]; then
@@ -94,7 +94,7 @@ if [ "${1:-}" = "demo" ]; then
     if grep -q "\"username\":\"$NAME\"" "$DATA_DIR/users.json" 2>/dev/null; then
       :   # already there; its password is in the list from last time
     else
-      OUT="$(node server/admin.mjs nyr "$NAME" --16)" || fail "Could not create $NAME."
+      OUT="$(node server/admin.mjs nyr "$NAME" --16 --prufa)" || fail "Could not create $NAME."
       PW="$(printf '%s\n' "$OUT" | awk '/Lykilor/ {print $NF; exit}')"
       grep -v "^$NAME " "$LIST" > "$LIST.tmp" 2>/dev/null; mv "$LIST.tmp" "$LIST"
       printf '%-8s %s\n' "$NAME" "$PW" >> "$LIST"

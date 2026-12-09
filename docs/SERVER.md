@@ -161,7 +161,9 @@ the login screen they choose *Ég er með boðskóða*; a child under sixteen ge
 further until the parent has typed their own name and ticked the box.
 
 **You make it, on the admin page.** *Notendur → Nýr notandi*. You enter the
-guardian's name (or tick "16 or older") and get a password to hand over.
+guardian's name (or tick "16 or older") and get a password to hand over. It
+works once: at the first login the child chooses their own, and nothing else
+opens until they have (#273). A reset on the admin page works the same way.
 
 **You make it, from the command window.**
 

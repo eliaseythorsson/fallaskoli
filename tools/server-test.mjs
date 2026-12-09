@@ -202,6 +202,35 @@ async function closeWindows(page) {
   await ctx.close();
 }
 
+/* ---------- 2b. A handed-over password: choose your own first (#273) ---------- */
+{
+  const handed = await mkUser("nylidi", "learner");
+  await app.store.updateUsers((users) => { users.find((u) => u.id === handed.id).mustChange = true; return users; });
+  const { ctx, page } = await fresh();
+  await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#lg-user", { timeout: 15000 });
+  await page.type("#lg-user", "nylidi");
+  await page.type("#lg-pass", "lykilordid-mitt");
+  await page.click("#lg-in");
+  await page.waitForSelector("#cp-new", { timeout: 15000 });
+  ok(await page.evaluate(() => !window.FALLASKOLI.cur), "a task opened before the user chose a password");
+
+  /* Two different ones are refused, on the page. */
+  await page.type("#cp-new", "mitt-eigid-lykilord");
+  await page.type("#cp-again", "eitthvad-annad-ord");
+  await page.click("#cp-save");
+  await page.waitForSelector("#cp-note .verdict", { timeout: 5000 });
+  ok(await page.$("#cp-new") !== null, "two different passwords were accepted");
+
+  await page.$eval("#cp-again", (el) => { el.value = ""; });
+  await page.type("#cp-again", "mitt-eigid-lykilord");
+  await page.click("#cp-save");
+  await startPractice(page, 20000);
+  const after = (await app.store.users()).find((u) => u.id === handed.id);
+  ok(after && !after.mustChange, "the mark stayed after the user chose a password");
+  await ctx.close();
+}
+
 /* ---------- 3. Old local progress is not lost ---------- */
 {
   const lifted = await mkUser("flutt", "learner");
