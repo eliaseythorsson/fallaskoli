@@ -24,6 +24,35 @@ function saveFile(name, obj) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
+/**
+ * Log out: save first, then end the session and start again at the login.
+ * The header's button and the one in Stillingar both come here (#272).
+ * @param {any} app
+ */
+export async function logOut(app) {
+  await app.save(true);
+  const out = await app.server.logout().then(() => true, () => false);
+  /* #157: the unsaved copy on this device goes with the login — unless the
+     server has not got it all, when it waits for this account's next visit. */
+  if (out && app.forgetUnsaved) app.forgetUnsaved();
+  location.reload();
+}
+
+/**
+ * The header's corner (#272): who is logged in, and "Skrá út". Only called on
+ * a server with somebody logged in; otherwise the corner stays hidden.
+ * @param {any} app
+ */
+export function showWho(app) {
+  const box = document.getElementById("who");
+  const name = document.getElementById("who-name");
+  const out = document.getElementById("who-out");
+  if (!box || !name || !out || !app.profile) return;
+  name.textContent = app.profile.name || app.profile.username || "";
+  out.onclick = () => logOut(app);
+  box.hidden = false;
+}
+
 /* ---------- the gate ---------------------------------------------------- */
 
 /**
@@ -360,14 +389,7 @@ export async function renderAccount(app) {
     };
   }
 
-  $("ac-logout").onclick = async () => {
-    await app.save(true);
-    const out = await app.server.logout().then(() => true, () => false);
-    /* #157: the unsaved copy on this device goes with the login — unless the
-       server has not got it all, when it waits for this account's next visit. */
-    if (out && app.forgetUnsaved) app.forgetUnsaved();
-    location.reload();
-  };
+  $("ac-logout").onclick = () => logOut(app);
 
   /* No `confirm()` (it is ignored in a frame); the button asks twice. */
   const del = $("ac-del");

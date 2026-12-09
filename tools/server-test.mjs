@@ -182,6 +182,26 @@ async function closeWindows(page) {
   await ctx.close();
 }
 
+/* ---------- 2a. "Skrá út" in the header's corner (#272) ---------- */
+{
+  const { ctx, page } = await fresh();
+  await login(page, "barn");
+  await openTab(page, "practice");
+  const corner = await page.evaluate(() => {
+    const box = document.getElementById("who");
+    const r = box && box.getBoundingClientRect();
+    return box && !box.hidden && r.width > 0
+      ? { name: document.getElementById("who-name").textContent, top: r.top } : null;
+  });
+  ok(corner !== null, "the header shows no 'Skrá út' while somebody is logged in");
+  ok(corner && corner.name === "barn", "the header's corner names the wrong user");
+  ok(corner && corner.top < 120, "'Skrá út' is not at the top of the page");
+  await page.click("#who-out");
+  await page.waitForSelector("#lg-user", { timeout: 15000 });
+  ok(await page.evaluate(() => !window.FALLASKOLI.cur), "logging out from the header left a task on the screen");
+  await ctx.close();
+}
+
 /* ---------- 3. Old local progress is not lost ---------- */
 {
   const lifted = await mkUser("flutt", "learner");

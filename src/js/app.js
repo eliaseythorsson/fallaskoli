@@ -44,7 +44,7 @@ import "./ui/hver.js";
 import { wireReports, captureCard, renderReportsPanel } from "./ui/reports.js";
 import { renderHeader, renderStats } from "./ui/progress.js";
 import { renderBadges, renderClass, renderSettings, renderData } from "./ui/panels.js";
-import { renderLogin, renderAdmin, renderAccount, renderShareCard } from "./ui/account.js";
+import { renderLogin, renderAdmin, renderAccount, renderShareCard, showWho } from "./ui/account.js";
 import { renderTeacher } from "./ui/teacher.js";
 import { renderSkillMap } from "./ui/skillmap.js";
 import { createTour } from "./ui/tour.js";
@@ -581,6 +581,8 @@ async function connectServer() {
   }
   app.profile = found.me.profile;
   app.rights = found.me.rights;
+  /* The corner of the header: who is logged in, and "Skrá út" (#272). */
+  showWho(app);
   /* From here on storage writes to the server. */
   /* #157: a write that fails is tried again, and kept on the device until
      the server confirms it; a page older than the stored state never writes
