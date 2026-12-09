@@ -49,12 +49,13 @@ npm ci --no-audit --no-fund --silent 2>/dev/null || npm install --no-audit --no-
 
 echo "── 2. frequency list, ÍNO and LÍNO-2 (committed, not fetched) ──────"
 # Every file in sources/ has its checksum beside it, checked here before any of
-# it is read: the frequency list, ÍNO (the dictionary pipeline/build_freq.py
-# reads its register labels from) and LÍNO-2.
+# it is read: the frequency list, the Icegrams counts of written Icelandic
+# (igc_forms.tsv, made by tools/igc-forms.py, issue #137), ÍNO (the dictionary
+# pipeline/build_freq.py reads its register labels from) and LÍNO-2.
 # LÍNO-2 (issue #9) is not in the repository until the owner adds it once.
 # Without it the build warns and goes on as if the list were empty (the data
 # is what it was before LÍNO-2); with it, its checksum is required.
-SUMS="freq_raw.sha256 islensk_nutimamalsordabok_2026-02.sha256"
+SUMS="freq_raw.sha256 igc_forms.sha256 islensk_nutimamalsordabok_2026-02.sha256"
 if [ -f sources/lino2.csv ]; then
   [ -f sources/lino2.sha256 ] || {
     echo "  sources/lino2.csv is there but sources/lino2.sha256 is not:" >&2
@@ -79,7 +80,7 @@ echo "── 3. data ───────────────────�
 "$PY" -m unittest discover -s pipeline/tests -q
 # The Python modules are in pipeline/; each finds data/, content/ and
 # sources/ from its own place, so the working folder does not matter (#181).
-"$PY" pipeline/build_freq.py        # repair encoding, rank lemmas   -> data/freq_lemmas.json
+"$PY" pipeline/build_freq.py        # repair encoding, blend two sources, rank lemmas -> data/freq_lemmas.json
 "$PY" pipeline/build_lexicon.py     # paradigms out of BÍN           -> data/lexicon.json
 "$PY" pipeline/build_sentences.py   # parse + guard every token      -> data/sentences.json
 "$PY" pipeline/build_bundle.py      # lexicon + sentences + classes + definitions -> data/data_bundle.js

@@ -72,6 +72,13 @@ const DATA_SOURCES = [
     who: "Hermit Dave, byggt á OpenSubtitles", lic: "MIT / CC BY-SA 4.0",
     url: "https://github.com/hermitdave/FrequencyWords",
     what: "Tíðniröðun orða — hvaða orð barnið sér fyrst. Afritið er í zip-inu með sha256." },
+  /* Issue #137: the second frequency source. The counts are in
+     sources/igc_forms.tsv, made once by tools/igc-forms.py; the model itself
+     is not in the build. */
+  { nm: "Icegrams (tíðni í rituðu máli)",
+    who: "Miðeind ehf., byggt á Risamálheild (Stofnun Árna Magnússonar í íslenskum fræðum)",
+    lic: "MIT", url: "https://github.com/mideind/Icegrams",
+    what: "Tíðni orða í rituðu máli, blandað við tíðni úr skjátextum í röðun orðanna. Talningin er í sources/ með sha256." },
   /* Title, authors and version as the README in LÍNO_1_0.zip gives them; the
      licence as the CLARIN-IS page does (the README names none). */
   { nm: "Listi yfir íslenskan námsorðaforða í lagi 2 (LÍNO-2), v. 1.0",

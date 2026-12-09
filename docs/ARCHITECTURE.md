@@ -67,7 +67,9 @@ pipeline/             the Python half of the build, run from the
                       build_freq.py ranks down as film-subtitle register
 
 sources/              what the build starts from and cannot make: the frequency list
-                      (freq_raw.txt, with its checksum), LÍNO-2 (lino2.csv, with its
+                      (freq_raw.txt, with its checksum), the Icegrams counts of written
+                      Icelandic (igc_forms.tsv, with its checksum; tools/igc-forms.py
+                      makes it), LÍNO-2 (lino2.csv, with its
                       checksum; `python3 pipeline/lino.py` says how to add it) and the
                       ÍNO dictionary XML
 data/                 GENERATED, committed, never edited by hand: lexicon.json,

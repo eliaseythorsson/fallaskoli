@@ -66,7 +66,8 @@ fails on any difference. Every stage is described in `docs/BUILDING.md`.
 | [GreynirCorrect](https://github.com/mideind/GreynirCorrect) (`reynir-correct`), Miðeind | the server's writing check (optional) | MIT |
 | [Íslensk nútímamálsorðabók](https://islenskordabok.arnastofnun.is/) (Stofnun Árna Magnússonar) | definitions; the idioms and compound splits the build checks against | CC BY-SA 4.0 |
 | LÍNO-2, the Icelandic academic word list, v. 1.0 (Sigríður Ólafsdóttir & Auður Pálsdóttir 2023, [CLARIN-IS](http://hdl.handle.net/20.500.12537/307), CC BY 4.0) | the academic vocabulary track | CC BY 4.0 |
-| [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles) | word frequency | MIT / CC BY-SA 4.0 |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles) | word frequency in film dialogue | MIT / CC BY-SA 4.0 |
+| [Icegrams](https://github.com/mideind/Icegrams), Miðeind, built from Risamálheild (Stofnun Árna Magnússonar) | word frequency in written Icelandic, blended with the subtitles | MIT |
 | Claude (Anthropic) | reading pupils' free text, only where an administrator switches it on | service |
 | Node.js, [esbuild](https://github.com/evanw/esbuild), TypeScript, puppeteer-core | build, type check, browser tests | MIT / Apache-2.0 |
 | Bricolage Grotesque, Public Sans, IBM Plex Mono | the typefaces, bundled | SIL OFL 1.1 |

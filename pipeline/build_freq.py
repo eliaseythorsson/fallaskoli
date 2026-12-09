@@ -1,8 +1,11 @@
 from islenska import Bin
 from pathlib import Path
-import collections, functools, json
+import collections, functools, json, math
 ROOT=Path(__file__).resolve().parent.parent   # the repository root, wherever this is run from
 FREQ_RAW=ROOT/'sources'/'freq_raw.txt'
+# Written Icelandic (issue #137): Icegrams counts of the same forms, made by
+# tools/igc-forms.py so that the build needs no 215 MB model.
+IGC_FORMS=ROOT/'sources'/'igc_forms.tsv'
 
 
 @functools.lru_cache(None)
@@ -41,9 +44,15 @@ def form_counts(path=FREQ_RAW):
 # The corpus is OpenSubtitles: dubbed films. Its order is the order of film
 # dialogue — *herra* the 3rd commonest noun, *byssa* the 38th, *hátign*,
 # *ofursti* and *liðþjálfi* in the top 300 — and the app served words in that
-# order. No better frequency list is available offline, so the rank is the
-# subtitle score corrected by two signals that are, both deterministic and
-# both in the repository:
+# order. Since issue #137 it is blended with written Icelandic: Icegrams's
+# counts of the same lemmas' forms (sources/igc_forms.tsv, see blend() below),
+# where *rannsókn* is the 117th lemma and *herra* the 1257th. The blend alone
+# takes most of the film register down: without SUBTITLE_FACTOR, 22 of its
+# words were in the subtitles' first 2000 and 5 are in the blend's (#137).
+# Those few are why the factor stays: *herra* is common in writing too
+# (*herra forseti* in parliament), *byssa*, *stjóri* and *gaur* in the
+# blend's first 1000. The blended rank is corrected by signals that are, all
+# deterministic and all in the repository:
 #
 #   SCHOOL_FACTOR    × 3 for a word the hand-written school material uses: the
 #                    sentence bank (sentences.py), the exercises (exercises.py)
@@ -61,7 +70,7 @@ def form_counts(path=FREQ_RAW):
 #                    mild oaths …), and any word that Íslensk nútímamálsorðabók
 #                    labels *niðrandi* or *gróft* in every sense it has.
 #
-# The key is score × factors, for content words and adverbs only (closed
+# The key is the blended score × factors, for content words and adverbs only (closed
 # classes are taken whole, and their order is BÍN's inventory). Nothing is
 # added or removed here: the same words, in a different order.
 SCHOOL_FACTOR=3
@@ -128,8 +137,12 @@ def ino_coarse():
         e.clear()
     return {k for k,v in seen.items() if all(v)}
 
-def rank_key(score, meta):
-    """bin_id -> the score the vocabulary is ordered by. See above."""
+def rank_key(score, meta, base=None):
+    """bin_id -> the score the vocabulary is ordered by. See above.
+    `score`: the subtitle score, which reads an ambiguous form of the school
+    material; `base`: what the factors multiply (the blend of the two
+    sources, issue #137), the subtitle score when not given."""
+    base=score if base is None else base
     import vocab_filter as vf
     best={}
     for bid,(o,c) in meta.items(): best[(o,c)]=max(best.get((o,c),0),score[bid])
@@ -141,7 +154,7 @@ def rank_key(score, meta):
     academic=lino.boost(lex, words, school)     # (o,c) -> LINO_FACTOR (lino.FACTOR)
     key={}
     for bid,(o,c) in meta.items():
-        k=score[bid]
+        k=base.get(bid,0)
         if c in RERANK:
             if (o,c) in school: k*=SCHOOL_FACTOR
             elif (o,c) in academic: k*=academic[(o,c)]
@@ -160,43 +173,128 @@ def rank_key(score, meta):
     for r,o,c in gone: print('    %4d  %s (%s)' % (r,o,c))
     return key
 
-def main():
+def lemma_scores(pairs):
+    """(form, count) pairs -> (score, forms, meta, uniq) by bin_id.
+
+    A lemma's score is what only it can account for, plus a part of what it
+    shares with other words. The shared part is capped at three times the
+    unique part: without the cap *viður* was the fourth commonest
+    noun in the language (every *við*), *bar* the 23rd (*bara*), *hani* the
+    42nd (*hana*), and the drills asked for them accordingly.
+    Content words only: a preposition or a conjunction shares nearly every
+    form it has (*á*, *að*, *er*) and is not ranked by this at all.
+    The same rule for both sources (issue #137): Icegrams counts forms too,
+    and summed naively it put *viður*, *haf* (*hafa*) and *vörður* (*varð*)
+    in the top ten."""
     uniq=collections.Counter(); share=collections.Counter()
     forms=collections.defaultdict(set); meta={}
+    for w,c in pairs:
+        _,ms=_bin().lookup_ksnid(w)
+        ms=[m for m in ms if m.hluti=='alm' and m.birting=='K' and m.bin_id]
+        ids={(m.bin_id,m.ord,m.ofl) for m in ms}
+        if not ids: continue
+        for bid,ord_,ofl in ids:
+            meta[bid]=(ord_,ofl); forms[bid].add(w); share[bid]+=c/len(ids)
+            if len(ids)==1: uniq[bid]+=c          # this form can only be this lemma
+    score={bid: uniq[bid] + (min(0.3*share[bid], 3*uniq[bid]) if meta[bid][1] in CAPPED
+                             else 0.3*share[bid]) for bid in meta}
+    return score, forms, meta, uniq
+
+CAPPED={'kk','kvk','hk','lo','so'}
+
+def subtitle_pairs():
     with open(FREQ_RAW,encoding='utf-8') as f:
         for line in f:
             p=line.split()
             if len(p)!=2: continue
             w,c=repair(p[0]),int(p[1])
-            if not w.isalpha(): continue
-            _,ms=_bin().lookup_ksnid(w)
-            ms=[m for m in ms if m.hluti=='alm' and m.birting=='K' and m.bin_id]
-            ids={(m.bin_id,m.ord,m.ofl) for m in ms}
-            if not ids: continue
-            for bid,ord_,ofl in ids:
-                meta[bid]=(ord_,ofl); forms[bid].add(w); share[bid]+=c/len(ids)
-                if len(ids)==1: uniq[bid]+=c          # this form can only be this lemma
-    # A lemma's score is what only it can account for, plus a part of what it
-    # shares with other words. The shared part is capped at three times the
-    # unique part: without the cap *viður* was the fourth commonest
-    # noun in the language (every *við*), *bar* the 23rd (*bara*), *hani* the
-    # 42nd (*hana*), and the drills asked for them accordingly.
-    # Content words only: a preposition or a conjunction shares nearly every
-    # form it has (*á*, *að*, *er*) and is not ranked by this at all.
-    CAPPED={'kk','kvk','hk','lo','so'}
-    score={bid: uniq[bid] + (min(0.3*share[bid], 3*uniq[bid]) if meta[bid][1] in CAPPED
-                             else 0.3*share[bid]) for bid in meta}
+            if w.isalpha(): yield w,c
+
+def igc_pairs(path=IGC_FORMS):
+    """(form, count) from sources/igc_forms.tsv (tools/igc-forms.py). Warns,
+    and goes on, when the file was made from another subtitle list or
+    another BÍN than this build reads: forms of a lemma new to the list are
+    then missing, and that lemma reads as rarer in writing than it is."""
+    import hashlib
+    from importlib.metadata import version
+    if not path.exists():
+        raise SystemExit(f'build_freq.py: {path.relative_to(ROOT)} is missing; the rank depends on it (tools/igc-forms.py)')
+    head={}; out=[]
+    with open(path,encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('#'):
+                p=line[1:].split()
+                if len(p)==2 or p[:2]==['freq_raw.txt','sha256']: head[p[0]]=p[-1]
+                continue
+            w,c=line.rstrip('\n').split('\t')
+            out.append((w,int(c)))
+    want={'islenska':version('islenska'),
+          'freq_raw.txt':hashlib.sha256(FREQ_RAW.read_bytes()).hexdigest()}
+    for k,v in want.items():
+        if head.get(k)!=v:
+            print(f'WARNING: {path.name} was made with {k} {head.get(k)}, this build has {v}:'
+                  ' run tools/igc-forms.py again (issue #137)')
+    return out
+
+def ranks(ids, score):
+    """bin_id -> 1-based rank by score, ties sharing their best rank (so
+    every lemma Icegrams never saw is equally last, not ordered by id)."""
+    out={}; prev=None
+    for i,bid in enumerate(sorted(ids, key=lambda x:(-score.get(x,0), x))):
+        s=score.get(bid,0)
+        if s!=prev: r=i+1; prev=s
+        out[bid]=r
+    return out
+
+# The two sources are blended by the geometric mean of their ranks: a lemma
+# 100th in films and 400th in writing is 200th. Ranks, not counts, because the
+# corpora differ a thousandfold in size and in the shape of their tails; the
+# geometric mean, not the arithmetic, because a word common in one register
+# and rare in the other (*byssa*, *ríkisstjórn*) should land between the two
+# on a scale of orders of magnitude, as a learner meets words. The numbers
+# behind the choice are in the pull request of issue #137.
+#
+# The blended rank is then given back the subtitle score of that rank: the
+# score the n-th lemma of the subtitle list has (between two ranks, the
+# straight line between their scores). So the key is on the scale it always was,
+# and the factors of rank_key (× 3, × 0.1) move a word exactly as far as they
+# did before: only the order underneath them is new.
+def blend(keep, score, igc):
+    """bin_id -> (base score for rank_key, r_sub × r_igc).
+    Only sqrt, + and × on floats (each correctly rounded by IEEE 754 on every
+    machine, unlike pow), and ties broken on the integer product, so the
+    container and a Mac order the words alike."""
+    r_sub, r_igc = ranks(keep, score), ranks(keep, igc)
+    at=sorted((score[b] for b in keep), reverse=True)
+    out={}
+    for bid in keep:
+        prod=r_sub[bid]*r_igc[bid]
+        g=math.sqrt(prod)
+        lo=int(g); f=g-lo
+        s0=at[lo-1]; s1=at[min(lo, len(at)-1)]
+        out[bid]=(s0*(1-f) + s1*f, prod)
+    return out
+
+def main():
+    score, forms, meta, uniq = lemma_scores(subtitle_pairs())
     CONTENT=CAPPED
     keep=[bid for bid in meta if (meta[bid][1] not in CONTENT)
           or (uniq[bid] > 0 and len(forms[bid]) >= 2)]
-    key=rank_key(score, meta)
-    # fixed ordering: ties break on bin_id so the build is reproducible
-    rank=sorted(keep, key=lambda x:(-key[x], x))
+    # The second source ranks the same lemmas; it adds and removes none.
+    igc,_,_,_ = lemma_scores(igc_pairs())
+    both=blend(keep, score, igc)
+    print('rank: %d lemmas, %d of them never seen by Icegrams (ranked last there)'
+          % (len(keep), sum(1 for b in keep if not igc.get(b))))
+    key=rank_key(score, meta, {b: v[0] for b, v in both.items()})
+    # fixed ordering: ties (lemmas the subtitle list scores alike) break on
+    # the blended rank (r_sub × r_igc), then on bin_id, so the build is reproducible
+    rank=sorted(keep, key=lambda x:(-key[x], both[x][1], x))
     # [lemma, class, corpus score, rank key]. The corpus score is what it
-    # always was: the parse guard (build_sentences.py) weighs readings by it
-    # and core/rarity.js turns it into a rarity tier, and neither should move
-    # because a word was ranked down for teaching. The ORDER of the file, and
-    # so the rank `r` every word gets in build_lexicon.py, follows the key.
+    # always was, the subtitles' alone: the parse guard (build_sentences.py)
+    # weighs readings by it and core/rarity.js turns it into a rarity tier,
+    # and neither should move because a word was ranked down for teaching or
+    # up for being common in writing. The ORDER of the file, and so the rank
+    # `r` every word gets in build_lexicon.py, follows the key.
     with open(ROOT/'data'/'freq_lemmas.json','w',encoding='utf-8') as f:
         json.dump({str(k):[meta[k][0],meta[k][1],round(score[k]),round(key[k],1)] for k in rank},
                   f, ensure_ascii=False)

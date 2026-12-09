@@ -59,6 +59,8 @@ const INPUTS = [
   "pipeline/clause_shape.py",
   /* Issue #9: LÍNO-2, the academic word list, and its reader */
   "sources/lino2.csv", "pipeline/lino.py",
+  /* Issue #137: written Icelandic, Icegrams counts of the same forms (tools/igc-forms.py) */
+  "sources/igc_forms.tsv",
   /* Issue #240: ÍNO. pipeline/build_freq.py reads the XML's register labels;
      pipeline/build_bundle.py and pipeline/build_exercises.py read the definitions in
      data/ino.json. That file is committed, written by tools/ino.mjs by hand and

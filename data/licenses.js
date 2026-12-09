@@ -1,5 +1,5 @@
 export const LICENSES={
- "built": "2026-12-03",
+ "built": "2026-12-08",
  "app": {
   "nm": "Fallaskóli",
   "lic": "engin markaðssetning, engin gjaldtaka"
@@ -144,6 +144,13 @@ export const LICENSES={
    "lic": "MIT / CC BY-SA 4.0",
    "url": "https://github.com/hermitdave/FrequencyWords",
    "what": "Tíðniröðun orða — hvaða orð barnið sér fyrst. Afritið er í zip-inu með sha256."
+  },
+  {
+   "nm": "Icegrams (tíðni í rituðu máli)",
+   "who": "Miðeind ehf., byggt á Risamálheild (Stofnun Árna Magnússonar í íslenskum fræðum)",
+   "lic": "MIT",
+   "url": "https://github.com/mideind/Icegrams",
+   "what": "Tíðni orða í rituðu máli, blandað við tíðni úr skjátextum í röðun orðanna. Talningin er í sources/ með sha256."
   },
   {
    "nm": "Listi yfir íslenskan námsorðaforða í lagi 2 (LÍNO-2), v. 1.0",
