@@ -324,7 +324,7 @@ browser*. After that it never asks again.
 |---|---|
 | A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Click the ✗, then the red step: its log names the check or test that failed. The same checks run on your Mac with `npm test` and `npm run lint` (`CONTRIBUTING.md`, "Checks before every PR"). |
 | The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, and read the log (below). |
-| You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. It prints one line, *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again (`docs/HOSTING.md` step 5). |
+| You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. It prints *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again (`docs/HOSTING.md` step 5). Log in with it, and the website asks you to choose your own straight away (#273). |
 | You want your own address (e.g. fallaskoli.is) | Possible at any time: `docs/HOSTING.md`, "Your own domain". |
 | Someone says "it said there was an error" | Read the log (below). Every answer from the server carries a short code, its *request id*; the error line has the same one. |
 

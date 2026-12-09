@@ -58,6 +58,10 @@ export interface Account {
   stats?: boolean;
   /** Icelandic as a second language, switched on by the teacher (server/secondlang.mjs) */
   l2?: boolean;
+  /** The password was handed over by somebody else (made or reset in Umsjón,
+      or by `server/admin.mjs`): the user chooses their own at the next login,
+      and this is cleared then (#273). */
+  mustChange?: boolean;
 }
 
 /** One session, stored under the SHA-256 of its token (server/auth.mjs

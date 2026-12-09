@@ -76,6 +76,17 @@ test("setup's administrator: a chosen password read from stdin, never printed, m
     assert.equal(gen.status, 0, gen.stderr);
     assert.match(gen.stdout, /Lykilorð: {2}\S+-\S+-\S+-\S+-\S+-\d{4}/);
     assert.equal(count(), "2");
+
+    /* #273: a printed password is handed over, so the user chooses their own
+       at the first login; one typed in on stdin, or a test account, is not. */
+    const marks = () => Object.fromEntries(JSON.parse(fs.readFileSync(path.join(dir, "users.json"), "utf8"))
+      .map((u) => [u.username, u.mustChange === true]));
+    assert.equal(marks().barn, true, "a printed password is not marked to be replaced");
+    assert.equal(marks().elias, false, "the administrator's own chosen password is marked to be replaced");
+    assert.equal(admin(dir, ["nyr", "prufa", "--16", "--prufa"]).status, 0);
+    assert.equal(marks().prufa, false, "--prufa still marks the test account");
+    assert.equal(admin(dir, ["lykilord", "prufa"]).status, 0);
+    assert.equal(marks().prufa, true, "a reset does not ask the user to choose their own");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

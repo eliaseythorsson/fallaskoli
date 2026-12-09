@@ -163,6 +163,38 @@ test("the administrator makes an account from the page; a learner needs consent 
   assert.equal((await client().login("kari", ok.data.password)).status, 200);
 });
 
+test("a handed-over password is replaced by the user's own at the first login (#273)", async () => {
+  const a = await admin();
+  const made = await a("POST", "/admin/users", { username: "fyrsta", name: "Fyrsta", over16: true });
+  assert.equal(made.status, 200);
+  const given = made.data.password;
+  assert.equal((await app.store.users()).find((u) => u.username === "fyrsta").mustChange, true,
+    "an account made in Umsjón is not marked to choose its own password");
+
+  const kid = client();
+  assert.equal((await kid.login("fyrsta", given)).status, 200);
+  assert.equal((await kid("GET", "/auth/me")).data.profile.mustChange, true, "/auth/me does not say so");
+
+  /* The given password was typed a moment ago: it is not asked for again. */
+  const same = await kid("POST", "/account/password", { password: given });
+  assert.equal(same.status, 400, "the handed-over password was accepted as the user's own");
+  assert.equal((await kid("POST", "/account/password", { password: "stutt" })).status, 400);
+  assert.equal((await kid("POST", "/account/password", { password: "mitt-eigid-lykilord" })).status, 200);
+  assert.equal((await kid("GET", "/auth/me")).data.profile.mustChange, false, "the mark stayed after choosing");
+  assert.equal((await client().login("fyrsta", given)).status, 401, "the handed-over password still works");
+  assert.equal((await client().login("fyrsta", "mitt-eigid-lykilord")).status, 200);
+
+  /* Without the mark the current password is needed, as before. */
+  assert.equal((await kid("POST", "/account/password", { password: "annad-lykilord-1" })).status, 403);
+
+  /* A reset hands over a new one, and the mark comes back. */
+  const id = made.data.user.id;
+  const reset = await a("POST", `/admin/users/${id}/password`);
+  assert.equal(reset.status, 200);
+  assert.equal((await app.store.users()).find((u) => u.id === id).mustChange, true,
+    "a reset does not ask the user to choose their own");
+});
+
 test("nobody under the consent age is admitted on the administrator's say-so alone", async () => {
   const a = await admin();
   const u = await makeUser("bidur-samthykkis", { status: "pending", consent: undefined });

@@ -53,6 +53,56 @@ export function showWho(app) {
   box.hidden = false;
 }
 
+/**
+ * The first login with a password somebody else handed over (#273): made or
+ * reset in Umsjón, or printed by server/admin.mjs. Nothing else opens until
+ * the user has chosen their own. The one they were given was typed a moment
+ * ago, so it is not asked for again; the new one is typed twice.
+ * @param {any} app
+ * @param {{ onDone?: () => void }} [opts]
+ */
+export function renderChoosePassword(app, { onDone } = {}) {
+  const who = (app.profile && (app.profile.name || app.profile.username)) || "";
+  $("task").innerHTML = `
+  <div class="card">
+    <p class="eyebrow"><span>Veldu þitt eigið lykilorð</span></p>
+    <div class="loginbox">
+      <p class="gloss">Velkomin(n)${esc(who ? ", " + who : "")}! Lykilorðið sem þú fékkst var bara til að
+        komast inn í fyrsta sinn. Veldu nú þitt eigið, sem aðeins þú veist.</p>
+      <label class="lbl" for="cp-new">Nýtt lykilorð — að minnsta kosti tíu stafir</label>
+      <input type="password" id="cp-new" autocomplete="new-password">
+      <label class="lbl" for="cp-again">Sama lykilorð aftur</label>
+      <input type="password" id="cp-again" autocomplete="new-password">
+      <div class="answer" style="margin-top:12px">
+        <button class="go" id="cp-save">Vista og halda áfram</button>
+        <button class="ghost" id="cp-out">Skrá út</button>
+      </div>
+      <p class="helpnote">Ráð: nokkur orð saman eru bæði löng og auðmunuð, t.d. „blár-hestur-borðar-ís“.</p>
+      <div id="cp-note"></div>
+    </div>
+  </div>`;
+  const note = (text) => { $("cp-note").innerHTML = `<div class="verdict bad"><p>${esc(text)}</p></div>`; };
+  $("cp-save").onclick = async () => {
+    const pw = $("cp-new").value;
+    const weak = passwordProblem(pw);
+    if (weak) return note(weak);
+    if (pw !== $("cp-again").value) return note("Lykilorðin eru ekki eins. Skrifaðu það sama í báða reitina.");
+    $("cp-save").disabled = true;
+    try {
+      await app.server.setPassword("", pw);
+      onDone?.();
+    } catch (e) {
+      $("cp-save").disabled = false;
+      note(/** @type {Error} */ (e).message);
+    }
+  };
+  $("cp-out").onclick = async () => {
+    await app.server.logout().catch(() => {});
+    location.reload();
+  };
+  $("cp-new").focus();
+}
+
 /* ---------- the gate ---------------------------------------------------- */
 
 /**
@@ -700,7 +750,8 @@ async function usersPanel(app) {
             <input type="text" id="nu-guardian" maxlength="80" autocomplete="off">
           </div>
           <div class="answer" style="margin-top:12px"><button class="go" id="nu-go">Búa til aðgang</button></div>
-          <p class="helpnote">Lykilorðið er búið til sjálfkrafa og birtist einu sinni.</p>
+          <p class="helpnote">Lykilorðið er búið til sjálfkrafa og birtist einu sinni. Notandinn
+            velur sér sitt eigið við fyrstu innskráningu.</p>
           <div id="nu-note"></div>
         </div></details>`;
     flash = "";
@@ -744,7 +795,8 @@ async function usersPanel(app) {
           } else if (act === "password") {
             const r = await app.server.resetPassword(id);
             flash = `<div class="verdict good"><p>Nýtt lykilorð: <code class="secret">${esc(r.password)}</code>
-              — skrifaðu það niður, það birtist ekki aftur. Notandinn var skráður út alls staðar.</p></div>`;
+              — skrifaðu það niður, það birtist ekki aftur. Notandinn var skráður út alls staðar og
+              velur sér nýtt lykilorð þegar hann skráir sig inn með þessu.</p></div>`;
           } else if (act === "erase") {
             clearTimeout(armed);
             await app.server.removeUser(id);
@@ -771,7 +823,7 @@ async function usersPanel(app) {
         });
         flash = `<div class="verdict good"><p>Aðgangur til: <b>${esc(r.user.username)}</b>.
           Lykilorð: <code class="secret">${esc(r.password)}</code> — skrifaðu það niður, það birtist
-          ekki aftur.</p></div>`;
+          ekki aftur. Við fyrstu innskráningu velur notandinn sér sitt eigið.</p></div>`;
         await reload();
       } catch (e) { $("nu-note").innerHTML = verdict(e.message); }
     };

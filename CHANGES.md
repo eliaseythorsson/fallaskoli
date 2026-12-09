@@ -6,6 +6,15 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Nemandinn velur sér eigið lykilorð við fyrstu innskráningu (#273)
+- Aðgangur sem er búinn til í Umsjón (eða með `server/admin.mjs nyr`) og lykilorð sem er endurstillt
+  þar eru merkt: við næstu innskráningu birtist „Veldu þitt eigið lykilorð“ og ekkert annað opnast
+  fyrr en nýtt lykilorð er valið (minnst tíu stafir, skrifað tvisvar, ekki það sama og það sem barst).
+  Lykilorðið sem barst er ekki spurt um aftur. Enginn annar sér nýja lykilorðið.
+- Aðgangur sem kemur inn með boðskóða velur lykilorðið sjálfur og er ekki merktur. Umsjónarlykilorð
+  sem er lesið úr stdin (`--lesa-lykilord`) ekki heldur, né prófunaraðgangar (`--prufa`,
+  `scripts/test-together.sh`).
+
 ### „Skrá út“ efst til hægri (#272)
 - Nafnið og hnappurinn „Skrá út“ eru nú efst í hægra horninu á hverjum skjá þegar notandi er
   innskráður á þjón. Hnappurinn í Stillingum er áfram; báðir gera það sama.

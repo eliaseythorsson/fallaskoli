@@ -266,6 +266,8 @@ export function createApp({
     review: !!u.review,
     /* The teacher switched the second-language mode on (secondlang.mjs). */
     secondLanguage: u.l2 === true,
+    /* A password somebody else handed over: choose your own first (#273). */
+    mustChange: u.mustChange === true,
   });
 
   /** ...and what the administrator sees in the list. */
@@ -711,16 +713,22 @@ export function createApp({
     if (!me.hash) return json(res, 400, { error: "Þessi aðgangur skráir sig inn með Google." });
     const key = "pw|" + me.id;
     if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-    if (!(await verifyPassword(String(body?.current || ""), me.salt, me.hash))) {
+    /* Right after logging in with a password somebody else handed over (#273)
+       the user has just typed it: they are not asked for it a second time.
+       Otherwise the current password proves it is them. */
+    if (!me.mustChange && !(await verifyPassword(String(body?.current || ""), me.salt, me.hash))) {
       throttle.fail(key);
       return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
     }
     const problem = passwordProblem(String(body?.password || ""));
     if (problem) return json(res, 400, { error: problem });
+    if (me.mustChange && await verifyPassword(String(body.password), me.salt, me.hash))
+      return json(res, 400, { error: "Veldu annað lykilorð en það sem þú fékkst." });
     const { salt, hash } = await hashPassword(String(body.password));
     await store.updateUsers((users) => {
       const u = users.find((x) => x.id === me.id);
       u.salt = salt; u.hash = hash;
+      delete u.mustChange;
       return users;
     });
     /* Every OTHER device is logged out: whoever knew the old password is gone. */
@@ -1813,6 +1821,8 @@ export function createApp({
       if (clash) return null;
       created = {
         id: newId(), username, name, role, status: "active", group, salt, hash,
+        /* The administrator hands this password over: the user chooses their own (#273). */
+        mustChange: true,
         ...(consent ? { consent } : {}),
         created: new Date().toISOString(), lastSeen: dayOf(),
       };
@@ -1918,6 +1928,8 @@ export function createApp({
       const u = users.find((x) => x.id === id);
       if (!u || u.google) return null;
       u.salt = salt; u.hash = hash; found = true;
+      /* The family is read the new one: they choose their own at the next login (#273). */
+      u.mustChange = true;
       return users;
     });
     if (!found) return json(res, 400, { error: "Notandi fannst ekki, eða hann skráir sig inn með Google." });
