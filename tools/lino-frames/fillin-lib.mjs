@@ -240,6 +240,9 @@ export function userText(w) {
     `Sentences in the bank with this word now (${bank.length}):`,
     ...(bank.length ? bank.slice(0, SHOW_BANK).map((t) => `- ${t}`) : ["(none)"]),
     ...(bank.length > SHOW_BANK ? [`- … and ${bank.length - SHOW_BANK} more`] : []),
+    /* #136: only with fillin.mjs --icegrams; a turn without seeds is as before */
+    ...(w.seeds?.length ? [`Where this word most often stands in written Icelandic (Icegrams counts from the Icelandic Gigaword Corpus), `
+      + `as ideas for a natural context, not a requirement: ${w.seeds.join(", ")}`] : []),
     `Write ${w.want} new sentences.`,
   ].join("\n");
 }

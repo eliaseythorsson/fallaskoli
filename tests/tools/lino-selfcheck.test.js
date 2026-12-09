@@ -28,6 +28,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readTsv } from "../../tools/lino-frames/lib.mjs";
 import * as C from "../../tools/lino-frames/check-lib.mjs";
+import { Counts } from "../../tools/icegrams.mjs";
+import { slow } from "../slow.js";
 import { collect, queueNote, attachNotes, build } from "../../tools/review.mjs";
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";
@@ -260,7 +262,7 @@ test("the constants the issue names: 5% sample, never under 20 pairs, redo over 
 test("classify: every disagreement and a seeded sample of the rest go to the owner", () => {
   const rows = fakeRows(1000, { no: [3, 4, 5], bad: [0, 1], err: [2] });
   const a = C.classify(rows, "b-v1");
-  assert.deepEqual(statuses(a), { "vél hafnar": 2, "óathugað": 1, "ósammála": 3, "úrtak": 50, "samþykkt": 944 });
+  assert.deepEqual(statuses(a), { "vél hafnar": 2, "óathugað": 1, "ósammála": 3, "óstaðfest": 0, "úrtak": 50, "samþykkt": 944 });
   assert.deepEqual(a.filter((r) => r.status === "ósammála").map((r) => r.key), ["orð3", "orð4", "orð5"]);
   /* the same batch, the same sample, whatever order the rows come in */
   const again = C.classify([...rows].reverse(), "b-v1");
@@ -275,7 +277,7 @@ test("classify: every disagreement and a seeded sample of the rest go to the own
 
 test("classify: a small batch is read whole, and a verdict already given keeps its pair in the sample", () => {
   assert.deepEqual(statuses(C.classify(fakeRows(14, { no: [1] }), "b-v1")),
-    { "vél hafnar": 0, "óathugað": 0, "ósammála": 1, "úrtak": 13, "samþykkt": 0 });
+    { "vél hafnar": 0, "óathugað": 0, "ósammála": 1, "óstaðfest": 0, "úrtak": 13, "samþykkt": 0 });
   /* the batch grows from 30 to 600 pairs: the pairs judged in the first sample stay in it */
   const first = C.classify(fakeRows(30), "b-v1");
   const queue = C.readQueue(C.queueTsv(first, "b-v1").replace(/^\t(Setning \d+\.)/gm, "já\t$1"));
@@ -293,7 +295,7 @@ test("yfirferd.tsv: the owner's file round-trips, verdicts and comments survive 
   const rows = C.classify(fakeRows(25, { no: [2] }), "b-v1");
   const text = C.queueTsv(rows, "b-v1");
   assert.match(text, /^# Dálkar: dómur/m);
-  assert.match(text, /^dómur\tsetning\torð\trammi\tástæða\tOpus\tFable\tathugasemd$/m);
+  assert.match(text, /^dómur\tsetning\torð\trammi\tástæða\tOpus\tFable\tIcegrams\tathugasemd$/m);
   const q = C.readQueue(text);
   assert.equal(q.size, 21);                                    // 1 disagreement + 20 sampled
   assert.ok([...q.values()].every((x) => x.verdict === ""));
@@ -429,7 +431,8 @@ test("check.mjs --fake --parsed: the batch folder, the queue, and no call", () =
   assert.equal(batch.id, BATCH);
   assert.equal(batch.status, "review");
   assert.deepEqual([batch.second.mode, batch.second.model, batch.second.nouns, batch.second.errors], ["fake", "claude-fable-5-2", 9, 0]);
-  assert.deepEqual(batch.counts, { rejected: 0, unchecked: 0, disagree: 3, sample: 11, agreed: 0 });
+  assert.deepEqual(batch.counts, { rejected: 0, unchecked: 0, disagree: 3, unattested: 0, sample: 11, agreed: 0 });
+  assert.equal(batch.icegrams, undefined, "no Icegrams unless asked");
   assert.ok(batch.second.usage.input > 0 && batch.second.usage.output > 0);
   const checked = C.readRows(readFileSync(path.join(out, "checked.tsv"), "utf8"));
   assert.equal(checked.length, 14);
@@ -603,4 +606,77 @@ test("review page: no batch is waiting in the repository (a real one arrives wit
   const waiting = col.items.filter((it) => it.kind === "yfirferd" && it.pending);
   /* a committed queue is allowed; a committed fake one is not */
   for (const it of waiting) assert.doesNotMatch(it.file, new RegExp(BATCH));
+});
+
+/* ---------- Icegrams (#136): attestation per pair --------------------------------------- */
+
+
+test("classify with Icegrams: a pair the corpus never saw goes to the owner first; a well-attested one skips the sample", () => {
+  const rows = fakeRows(100, { no: [5] }).map((r, i) => ({ ...r,
+    attest: i < 3 || i === 5 ? { n: 0, text: `x${i}` } : i < 60 ? { n: 500, text: "y" } : i < 70 ? null : { n: 4, text: "z" } }));
+  const a = C.classify(rows, "b-v1");
+  const st = statuses(a);
+  assert.equal(st["óstaðfest"], 3, "both models said yes, the corpus never saw them");
+  assert.equal(st["ósammála"], 1, "Fable's no stays a disagreement, whatever the count");
+  /* the sample is drawn from the 40 pairs nothing but the two models vouches for (10 uncounted, 30 rare) */
+  assert.equal(st["úrtak"], 20);
+  assert.ok(a.filter((r) => r.status === "úrtak").every((r) => !r.attest || r.attest.n < 20));
+  assert.equal(st["samþykkt"], 100 - 3 - 1 - 20);
+  /* the queue: never seen first (the disagreement with 0 too), then disagreements, then the sample */
+  const q = [...C.readQueue(C.queueTsv(a, "b-v1")).values()];
+  assert.ok(q.slice(0, 4).every((x) => ["orð0", "orð1", "orð2", "orð5"].includes(x.word)));
+  assert.ok(q.slice(4).every((x) => x.reason === "úrtak"));
+  assert.match(C.queueTsv(a, "b-v1"), /\tóstaðfest\twhy\tjá: fine\t0 · x0\t/);
+  assert.match(C.checkedTsv(a, "b-v1"), /\tsamþykkt\twhy\tb-v1\t500 · y$/m);
+  /* without counts nothing changes */
+  assert.deepEqual(statuses(C.classify(fakeRows(100, { no: [5] }), "b-v1")),
+    { "vél hafnar": 0, "óathugað": 0, "ósammála": 1, "óstaðfest": 0, "úrtak": 20, "samþykkt": 79 });
+});
+
+test("decide: the unattested pairs are read like the disagreements, and do not count toward the error rate", () => {
+  const rows = C.classify(fakeRows(60).map((r, i) => ({ ...r, attest: i < 5 ? { n: 0, text: "x" } : null })), "b-v1");
+  const text = C.queueTsv(rows, "b-v1").split("\n").map((l) => (!l.startsWith("\t") ? l
+    : (l.includes("\tóstaðfest\t") ? "nei" : "já") + l)).join("\n");
+  const d = C.decide(C.readRows(C.checkedTsv(rows, "b-v1")), C.readQueue(text));
+  assert.deepEqual(d.problems, []);
+  assert.deepEqual(d.unattested, { n: 5, yes: 0 });
+  assert.deepEqual(d.sample, { n: 20, wrong: 0, rate: 0 });
+  assert.equal(d.redo, false);
+  assert.match(C.verdictSummary(d).join("\n"), /óstaðfest í Icegrams: 5 pör lesin, já: 0/);
+});
+
+test("withAttestation: the noun with the verb (all its forms) or preposition before it; the rarer of two forms counts", () => {
+  const lex = { w: [{ o: "útskýra", c: "so", f: "útskýri;útskýrir" }], orders: { so: ["GM-FH-NT-1P-ET", "GM-FH-NT-3P-ET"] } };
+  const sent = new Map([["Kennarinn útskýrði dæmið.", { slot: 2, tok: [{ w: "Kennarinn" }, { w: "útskýrði", l: "útskýra", x: "so" }, { w: "dæmið" }, { w: "." }] }],
+    ["Ég sat á ___.", { slot: 3, tok: [{ w: "Ég" }, { w: "sat" }, { w: "á", x: "fs" }, { w: "stólnum" }, { w: "." }] }]]);
+  const rows = [
+    { frame: "Kennarinn útskýrði dæmið.", machine: { ok: true }, sentences: [{ form: "regluna" }] },
+    { frame: "Ég sat á ___.", machine: { ok: true }, sentences: [{ form: "hendi" }, { form: "hönd" }] },
+    { frame: "Ég sat á ___.", machine: { ok: false }, sentences: [{ form: "x" }] },
+  ];
+  const c = new Counts({ freq: new Map([["útskýra regluna", 0], ["útskýri regluna", 2], ["útskýrir regluna", 7],
+    ["á hendi", 900], ["á hönd", 12]]) });
+  const out = C.withAttestation(rows, (t) => sent.get(t), lex, c);
+  assert.deepEqual(out.map((r) => r.attest), [{ n: 9, text: "útskýra regluna (allar myndir sagnarinnar)" }, { n: 12, text: "á hönd" }, null]);
+  assert.equal(C.attestText(out[1].attest), "12 · á hönd");
+  /* a count not in the recording: not counted */
+  assert.equal(C.withAttestation(rows.slice(0, 1), (t) => sent.get(t), lex, new Counts())[0].attest, null);
+});
+
+test("check.mjs --icegrams-counts: the recorded counts of the fixture batch, per pair, and the queue in order", slow(), () => {
+  const out = path.join(tmp(), BATCH);
+  const r = cli("check.mjs", "--candidates", path.join(FX, "candidates.tsv"), "--parsed", path.join(FX, "parse.json"),
+    "--fake", path.join(FX, "second"), "--out", out, "--icegrams-counts", path.join(FX, "icegrams.tsv"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Icegrams: 14 pairs counted, 6 never seen/);
+  const batch = JSON.parse(readFileSync(path.join(out, "batch.json"), "utf8"));
+  assert.deepEqual(batch.counts, { rejected: 0, unchecked: 0, disagree: 3, unattested: 6, sample: 1, agreed: 4 });
+  assert.deepEqual([batch.icegrams.counted, batch.icegrams.never, batch.icegrams.recorded], [14, 6, true]);
+  const checked = C.readRows(readFileSync(path.join(out, "checked.tsv"), "utf8"));
+  assert.ok(checked.every((x) => /^\d+ · /.test(x.Icegrams)), "every pair that passed the parse is counted");
+  assert.equal(checked.find((x) => x["orð"] === "heimild").Icegrams, "2880 · eftir heimild");
+  const queue = [...C.readQueue(readFileSync(path.join(out, "yfirferd.tsv"), "utf8")).values()];
+  assert.deepEqual(queue.map((q) => q.reason), [...Array(6).fill("óstaðfest"), "ósammála", "ósammála", "ósammála", "úrtak"]);
+  /* the counts it used are written beside it, and read back to the same result */
+  assert.equal(readFileSync(path.join(out, "icegrams.tsv"), "utf8"), readFileSync(path.join(FX, "icegrams.tsv"), "utf8"));
 });

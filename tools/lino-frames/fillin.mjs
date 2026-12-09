@@ -26,6 +26,12 @@
  *   --dry-run          no answers: the word list, the prompt, the requests and the estimate
  *   --count-tokens     ask POST /v1/messages/count_tokens (free) for the prefix and the
  *                      first word's request, then stop
+ *   --icegrams         give each word its commonest contexts in written Icelandic as
+ *                      seeds (Icegrams, #136: what most often follows its two commonest
+ *                      forms). Needs Icegrams (requirements/writing.txt; the Python is
+ *                      FALLASKOLI_ICEGRAMS_PYTHON or FALLASKOLI_WRITING_PYTHON). The counts
+ *                      are written to OUT/icegrams.tsv.
+ *   --icegrams-counts FILE  the same from recorded counts (an icegrams.tsv this tool wrote)
  *
  * Run it again with the same --out at any time: answers in OUT/responses/ for
  * the same prefix, prompt version and word are reused (a stopped run resumes),
@@ -38,13 +44,15 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as F from "./fillin-lib.mjs";
 import { sleep } from "../lib.mjs";
+import { seedsFor, formsOf, readRecording, recordingText } from "../icegrams.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const API = "https://api.anthropic.com/v1";
 
 function args(argv) {
-  const o = { out: null, limit: null, words: null, concurrency: 4, fake: null, parsed: null, dryRun: false, countTokens: false };
+  const o = { out: null, limit: null, words: null, concurrency: 4, fake: null, parsed: null, dryRun: false, countTokens: false,
+    icegrams: false, icegramsCounts: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === "--out") o.out = path.resolve(next());
@@ -55,6 +63,8 @@ function args(argv) {
     else if (a === "--parsed") o.parsed = path.resolve(next());
     else if (a === "--dry-run") o.dryRun = true;
     else if (a === "--count-tokens") o.countTokens = true;
+    else if (a === "--icegrams") o.icegrams = true;
+    else if (a === "--icegrams-counts") { o.icegrams = true; o.icegramsCounts = path.resolve(next()); }
     else if (a === "-h" || a === "--help") { console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0]); process.exit(0); }
     else throw new Error(`unknown option ${a} (--help lists them)`);
   }
@@ -129,9 +139,23 @@ async function main() {
   }
   if (o.limit != null) words = words.slice(0, o.limit);
 
+  /* #136: each word's commonest contexts in written Icelandic, as seeds */
+  let icegrams = null;
+  if (o.icegrams) {
+    const forms = words.map((w) => ({ forms: formsOf(lex.lemma(w.o).find((x) => x.c === w.c) || w) }));
+    const { seeds, counts } = seedsFor(forms, { counts: o.icegramsCounts ? readRecording(fs.readFileSync(o.icegramsCounts, "utf8")) : null });
+    words = words.map((w, i) => ({ ...w, seeds: seeds[i] }));
+    icegrams = { counts, recorded: !!o.icegramsCounts, seeded: seeds.filter((x) => x.length).length };
+    console.log(`Icegrams: seeds for ${icegrams.seeded} of ${words.length} words`);
+  }
+
   const out = o.out || path.join(ROOT, mode === "dry-run" ? "dist/lino-fillin" : `review/lino-setningar/${id}`);
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "prefix.txt"), prefix);
+  if (icegrams) {
+    fs.writeFileSync(path.join(out, "icegrams.tsv"), recordingText(icegrams.counts, ["the fill-in's seeds (#136)",
+      "tools/lino-frames/fillin.mjs --icegrams", "fillin.mjs --icegrams-counts reads it back."]));
+  }
   console.log(`prefix ${hash} (${prefix.length} characters; rules from ${rules.map((r) => r.file).join(", ")})`);
   console.log(`${all.length} LÍNO-2 words have fewer than ${F.TARGET} sentences (${full.length} have ${F.TARGET} or more, `
     + `${missing.length} are not in the vocabulary); this selection: ${words.length}`);
@@ -147,7 +171,8 @@ async function main() {
   }
 
   const run = { id, mode, model: F.MODEL, effort: F.EFFORT, promptVersion: F.PROMPT_VERSION, prefixHash: hash,
-    prefixChars: prefix.length, reused: 0 };
+    prefixChars: prefix.length, reused: 0, ...(icegrams ? { icegrams: { versions: icegrams.counts.versions,
+      recorded: icegrams.recorded, seeded: icegrams.seeded } } : {}) };
   const est = (label, list) => ({ label, count: list.length, ...F.estimate(prefix, list), batch: F.estimate(prefix, list, { batch: true }) });
   const estimates = [est("this selection", words), est(`every word with fewer than ${F.TARGET} sentences`, all)];
 
@@ -238,6 +263,7 @@ async function main() {
   fs.writeFileSync(path.join(out, "batch.json"), JSON.stringify({
     ...run, status: errors.length ? "incomplete" : "review", prices: F.PRICES, total, summary: sum,
     words: results.map(({ w, a, cost }) => ({ key: F.wordId(w), lino: w.lino, before: w.before, want: w.want,
+      ...(w.seeds ? { seeds: w.seeds } : {}),
       written: a.sentences.length, dropped: a.dropped, note: a.note, error: a.error, cost })),
   }, null, 1) + "\n");
 

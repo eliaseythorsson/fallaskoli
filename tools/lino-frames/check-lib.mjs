@@ -16,9 +16,13 @@
  *   2. secondRequest()/secondAnswer()
  *                    Fable 5.2 reads every sentence that parsed, one call a
  *                    noun, and says yes or no to each as written.
- *   3. classify()    where the two models disagree, and a seeded sample of
- *                    where they agree, go to the owner (yfirferd.tsv, shown
- *                    on dist/review.html).
+ *   2b. withAttestation()
+ *                    (optional, check.mjs --icegrams) how often written
+ *                    Icelandic has the noun with the verb or preposition it
+ *                    stands under: Icegrams, tools/icegrams.mjs (#136).
+ *   3. classify()    where the two models disagree, a pair the corpus never
+ *                    saw, and a seeded sample of where they agree, go to the
+ *                    owner (yfirferd.tsv, shown on dist/review.html).
  *   4. decide()      the owner's verdicts: the sample's error rate, and
  *                    whether the batch is to be redone. allowlistLines() is
  *                    what goes into lino-rammar.tsv.
@@ -28,6 +32,7 @@ import { createHash } from "node:crypto";
 import { substitutable, slotFrame, acceptsNoun, repeatsNoun, fillFrame } from "../../src/js/tasks/frames.js";
 import { markGloss, API_VERSION } from "./lib.mjs";
 import { pctIs } from "../lib.mjs";
+import { governorWindow, WELL } from "../icegrams.mjs";
 
 export { API_VERSION };
 export const SECOND_MODEL = "claude-fable-5-2";
@@ -274,14 +279,48 @@ export function addUsage(list) {
   return t;
 }
 
+/* ---------- 2b. the corpus: Icegrams (issue #136) ---------------------------- */
+
+/** The window each sentence of a row is counted in (tools/icegrams.mjs
+    governorWindow): the noun's form with the verb or preposition before the
+    slot. `sentOf(frame text)` gives the built frame, `lex` the bundle's
+    { w, orders }. -> [window | null], one per sentence. */
+export function attestationWindows(row, sentOf, lex) {
+  const s = sentOf(row.frame);
+  return row.sentences.map((x) => governorWindow(s, x.form, lex));
+}
+
+/**
+ * Each row's attestation: `attest` { n, text } | null. `n` is the smallest
+ * count among its sentences (BÍN's two forms of one cell must both be seen),
+ * `text` says what was counted. null: not counted (no Icegrams, a refused
+ * pair, or a slot with no word before it to count with).
+ *   counts  tools/icegrams.mjs Counts holding every window's n-grams
+ */
+export function withAttestation(rows, sentOf, lex, counts) {
+  return rows.map((r) => {
+    if (!r.machine?.ok || !r.sentences.length) return { ...r, attest: null };
+    const ws = attestationWindows(r, sentOf, lex);
+    if (ws.some((w) => !w)) return { ...r, attest: null };
+    const sc = ws.map((w) => counts.score([w]));
+    if (sc.some((x) => x.n === undefined)) return { ...r, attest: null };
+    const low = sc.reduce((m, x) => (x.n < m.n ? x : m), sc[0]);
+    return { ...r, attest: { n: low.n, text: low.grams[0].text } };
+  });
+}
+
+/** The attestation as the files write it: "0 · útskýra hugtakið (allar myndir sagnarinnar)". */
+export const attestText = (a) => (a ? `${a.n} · ${a.text}` : "");
+
 /* ---------- 3. the review queue --------------------------------------------- */
 
 export const STATUS = {
   rejected: "vél hafnar",      // cannot be filled, or the parse refuses the sentence
   unchecked: "óathugað",       // the second model's answer for this noun was an error
   disagree: "ósammála",        // Opus yes, Fable no -> the owner
+  unattested: "óstaðfest",     // both yes, but Icegrams never saw the noun with its verb or preposition -> the owner, first
   sample: "úrtak",             // both yes, drawn into the sample -> the owner
-  agreed: "samþykkt",          // both yes, not drawn: nobody reads it
+  agreed: "samþykkt",          // both yes, not drawn (or well attested, #136): nobody reads it
 };
 
 const sampleHash = (batch, r) =>
@@ -295,15 +334,24 @@ export const sampleSize = (n) => Math.min(n, Math.max(Math.ceil(n * SAMPLE_RATE)
  * (readQueue) when the check is run again on a batch that has grown: a pair
  * the owner has already judged as part of the sample stays in the sample, so
  * no verdict is thrown away and none changes what it counted toward.
+ *
+ * With Icegrams' counts (`attest`, withAttestation; #136): a pair both
+ * models accepted that written Icelandic never has (the noun never once
+ * with its verb or preposition) goes to the owner, first; one that is well
+ * attested (WELL or more) is not drawn into the sample: the sample is drawn
+ * from the pairs nothing but the two models vouches for. Without counts
+ * everything is as before.
  */
 export function classify(rows, batch, kept = new Map()) {
-  const out = rows.map((r) => ({ ...r, status:
-    !r.machine?.ok ? STATUS.rejected : !r.second ? STATUS.unchecked : !r.second.ok ? STATUS.disagree : null }));
-  const agreed = out.filter((r) => r.status === null);
   const judged = (r) => {
     const q = kept.get(keyOf(r.key, r.frame));
     return !!q && q.reason === STATUS.sample && !!q.verdict;
   };
+  /* a pair already judged in the sample stays there, counts or not */
+  const out = rows.map((r) => ({ ...r, status:
+    !r.machine?.ok ? STATUS.rejected : !r.second ? STATUS.unchecked : !r.second.ok ? STATUS.disagree
+      : judged(r) ? null : r.attest?.n === 0 ? STATUS.unattested : r.attest && r.attest.n >= WELL ? STATUS.agreed : null }));
+  const agreed = out.filter((r) => r.status === null);
   const order = agreed.map((r) => ({ r, first: judged(r) ? 0 : 1, h: sampleHash(batch, r) }))
     .sort((a, b) => a.first - b.first || (a.h < b.h ? -1 : a.h > b.h ? 1 : 0));
   const k = Math.max(sampleSize(agreed.length), order.filter((x) => !x.first).length);
@@ -315,7 +363,7 @@ const sentenceOf = (r) => r.sentences.map((x) => x.text).join(" / ");
 const yesNo = (v) => (v == null ? "" : v.ok ? "já" : "nei");
 
 export const CHECKED_COLUMNS = ["orð", "kyn", "rammi", "mynd", "setning", "vél", "vél: rök", "Fable", "Fable: rök",
-  "staða", "Opus: rök", "keyrsla"];
+  "staða", "Opus: rök", "keyrsla", "Icegrams"];
 
 /** checked.tsv: every candidate of the batch and what became of it. */
 export function checkedTsv(rows, batch) {
@@ -326,22 +374,25 @@ export function checkedTsv(rows, batch) {
 #
 # Dálkar: orð, kyn, rammi, mynd (BÍN-mark eyðunnar), setning (útfyllt), vél (já / nei:
 # þáttar Greynir setninguna eins og rammann, án athugasemda frá parse_guard?), vél: rök,
-# Fable (já / nei; autt = ekki spurt), Fable: rök (á ensku), staða, Opus: rök (á ensku), keyrsla
+# Fable (já / nei; autt = ekki spurt), Fable: rök (á ensku), staða, Opus: rök (á ensku), keyrsla,
+# Icegrams (hve oft orðið stendur með sögninni eða forsetningunni á undan því í rituðu máli,
+# og hvað var talið; autt = ekki talið)
 #
-# staða:  ${STATUS.agreed} = bæði líkönin sögðu já og enginn les parið
+# staða:  ${STATUS.agreed} = bæði líkönin sögðu já og enginn les parið (eða Icegrams þekkir það vel, ${WELL} sinnum eða oftar)
 #         ${STATUS.sample} = bæði sögðu já; parið er í úrtakinu sem eigandinn les
 #         ${STATUS.disagree} = Opus sagði já en Fable nei; eigandinn sker úr
+#         ${STATUS.unattested} = bæði sögðu já en Icegrams hefur aldrei séð orðið á þessum stað; eigandinn les það fyrst
 #         ${STATUS.rejected} = setningin stenst ekki þáttunina; parið fer ekki lengra
 #         ${STATUS.unchecked} = svar Fable vantar eða er gallað; keyrðu check.mjs aftur
 #
 `;
   const lines = rows.map((r) => [r.key, r.c, r.frame, r.mark, sentenceOf(r), yesNo(r.machine), r.machine?.why,
-    yesNo(r.second), r.second?.why, r.status, r.opus, r.run].map(clean).join("\t"));
+    yesNo(r.second), r.second?.why, r.status, r.opus, r.run, attestText(r.attest)].map(clean).join("\t"));
   return head + CHECKED_COLUMNS.join("\t") + "\n" + lines.join("\n") + (lines.length ? "\n" : "");
 }
 
 export const QUEUE_FILE = "yfirferd.tsv";
-export const QUEUE_COLUMNS = ["dómur", "setning", "orð", "rammi", "ástæða", "Opus", "Fable", "athugasemd"];
+export const QUEUE_COLUMNS = ["dómur", "setning", "orð", "rammi", "ástæða", "Opus", "Fable", "Icegrams", "athugasemd"];
 export const YES = "já", NO = "nei";
 
 /** yfirferd.tsv: the pairs the owner judges. `kept` (readQueue of the file
@@ -351,8 +402,10 @@ export function queueTsv(rows, batch, kept = new Map()) {
 #
 # Hver lína er setning sem forritið bjó til: LÍNO-2-nafnorð sett í ramma úr
 # setningabankanum, í þeirri mynd sem BÍN gefur. Opus 5.5 taldi að merkingin gengi
-# upp og Greynir þáttar setninguna eins og rammann. Línan er hér af annarri af
-# tveimur ástæðum:
+# upp og Greynir þáttar setninguna eins og rammann. Línan er hér af einni af
+# þremur ástæðum:
+#   ${STATUS.unattested} Icegrams (tíðni í rituðu máli) hefur aldrei séð orðið með sögninni eða
+#             forsetningunni á undan því. Þessar línur eru efstar.
 #   ${STATUS.disagree}  Fable 5.2 las setninguna og hafnaði henni (rökin eru í dálkinum „Fable“)
 #   ${STATUS.sample}     bæði líkönin samþykktu setninguna og hún lenti í slembiúrtaki
 #             (${Math.round(SAMPLE_RATE * 100)}% af samþykktu pörunum, þó aldrei færri en ${MIN_SAMPLE}). Úrtakið sýnir hve mikið
@@ -370,12 +423,16 @@ export function queueTsv(rows, batch, kept = new Map()) {
 # enginn las fara ekki inn í content/setningar/lino-rammar.tsv.
 #
 # Dálkar: dómur (já / nei; autt = ekki búið að dæma), setning (eins og nemandinn sæi
-# hana), orð, rammi (setningin úr setningar.tsv), ástæða (${STATUS.disagree} / ${STATUS.sample}), Opus (rök
-# líkansins, á ensku), Fable (já eða nei og rök, á ensku), athugasemd
+# hana), orð, rammi (setningin úr setningar.tsv), ástæða (${STATUS.unattested} / ${STATUS.disagree} / ${STATUS.sample}), Opus (rök
+# líkansins, á ensku), Fable (já eða nei og rök, á ensku), Icegrams (hve oft orðið stendur á
+# þessum stað í rituðu máli, og hvað var talið; autt = ekki talið), athugasemd
 #
 `;
-  const queue = rows.filter((r) => r.status === STATUS.disagree || r.status === STATUS.sample)
-    .sort((a, b) => (a.status === b.status ? 0 : a.status === STATUS.disagree ? -1 : 1));
+  /* the riskiest first: what the corpus never saw (whatever Fable said),
+     then the disagreements, then the sample */
+  const rank = (r) => (r.attest?.n === 0 ? 0 : r.status === STATUS.disagree ? 1 : 2);
+  const queue = rows.filter((r) => r.status === STATUS.disagree || r.status === STATUS.unattested || r.status === STATUS.sample)
+    .sort((a, b) => rank(a) - rank(b));
   const lines = queue.map((r) => {
     const old = kept.get(keyOf(r.key, r.frame)) || {};
     /* a verdict given for another reason (the pair was in the sample, and is
@@ -383,7 +440,7 @@ export function queueTsv(rows, batch, kept = new Map()) {
        the sentence, as long as the sentence is the same */
     const same = old.sentence === sentenceOf(r);
     return [same ? old.verdict : "", sentenceOf(r), r.key, r.frame, r.status, r.opus,
-      `${yesNo(r.second)}: ${r.second.why}`, same ? old.comment : ""].map(clean).join("\t");
+      `${yesNo(r.second)}: ${r.second.why}`, attestText(r.attest), same ? old.comment : ""].map(clean).join("\t");
   });
   return head + QUEUE_COLUMNS.join("\t") + "\n" + lines.join("\n") + (lines.length ? "\n" : "");
 }
@@ -433,8 +490,9 @@ export function readQueue(text) {
  *
  * Only the sample counts toward the error rate: it was drawn at random from
  * the pairs both models accepted, so it says how often the two are wrong
- * together. The disagreements were chosen BECAUSE one model objected, and say
- * nothing about the rest.
+ * together. The disagreements were chosen BECAUSE one model objected, and the
+ * unattested pairs because the corpus never saw them; neither says anything
+ * about the rest.
  *
  * A pair the owner read and said yes to is kept even when the batch is redone:
  * a person has read that sentence, which is all any line of lino-rammar.tsv
@@ -442,7 +500,7 @@ export function readQueue(text) {
  */
 export function decide(checked, queue) {
   const problems = [];
-  const sample = { n: 0, wrong: 0, rate: 0 }, disagreements = { n: 0, yes: 0 };
+  const sample = { n: 0, wrong: 0, rate: 0 }, disagreements = { n: 0, yes: 0 }, unattested = { n: 0, yes: 0 };
   const read = [], unread = [];
   const unchecked = checked.filter((r) => r["staða"] === STATUS.unchecked).length;
   if (unchecked) problems.push(`${unchecked} pör eru „${STATUS.unchecked}“ (svar Fable vantar): keyrðu check.mjs aftur áður en dæmt er`);
@@ -450,7 +508,7 @@ export function decide(checked, queue) {
   for (const r of checked) {
     const st = r["staða"], k = keyOf(r["orð"], r["rammi"]);
     if (st === STATUS.agreed) { unread.push({ word: r["orð"], frame: r["rammi"] }); continue; }
-    if (st !== STATUS.sample && st !== STATUS.disagree) continue;
+    if (st !== STATUS.sample && st !== STATUS.disagree && st !== STATUS.unattested) continue;
     expected.add(k);
     const q = queue.get(k);
     if (!q) { problems.push(`vantar í ${QUEUE_FILE}: ${r["orð"]} — ${r["rammi"]}`); continue; }
@@ -460,16 +518,17 @@ export function decide(checked, queue) {
     }
     const yes = q.verdict === YES;
     if (st === STATUS.sample) { sample.n++; if (!yes) sample.wrong++; }
+    else if (st === STATUS.unattested) { unattested.n++; if (yes) unattested.yes++; }
     else { disagreements.n++; if (yes) disagreements.yes++; }
     if (yes) read.push({ word: r["orð"], frame: r["rammi"] });
   }
   for (const [k, q] of queue) {
     if (!expected.has(k)) problems.push(`${QUEUE_FILE}:${q.line}: parið er ekki í röðinni samkvæmt checked.tsv (${q.word})`);
   }
-  if (problems.length) return { problems, sample, redo: false, disagreements, read: [], unread: [] };
+  if (problems.length) return { problems, sample, redo: false, disagreements, unattested, read: [], unread: [] };
   sample.rate = sample.n ? sample.wrong / sample.n : 0;
   const redo = sample.rate > REDO_THRESHOLD;
-  return { problems, sample, redo, disagreements, read, unread: redo ? [] : unread };
+  return { problems, sample, redo, disagreements, unattested, read, unread: redo ? [] : unread };
 }
 
 
@@ -477,6 +536,7 @@ export function decide(checked, queue) {
 export function verdictSummary(d) {
   const L = [`úrtak: ${d.sample.n} pör lesin, nei: ${d.sample.wrong} (${pctIs(d.sample.rate)}; mörkin eru ${pctIs(REDO_THRESHOLD)})`,
     `ósammála: ${d.disagreements.n} pör lesin, já: ${d.disagreements.yes}`];
+  if (d.unattested?.n) L.push(`óstaðfest í Icegrams: ${d.unattested.n} pör lesin, já: ${d.unattested.yes}`);
   L.push(d.redo
     ? "KEYRSLAN ER MERKT TIL ENDURGERÐAR: of margar villur í úrtakinu. Pörin sem enginn las fara ekki inn."
     : `keyrslan stenst: ${d.unread.length} pör sem enginn las fara inn ásamt þeim sem fengu já`);

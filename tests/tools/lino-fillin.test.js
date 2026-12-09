@@ -259,6 +259,25 @@ test("fillin.mjs: no key and no --fake stops before any call; --dry-run writes t
   assert.match(md, /Batch API/);
 });
 
+test("userText: Icegrams' seeds only when there are some (#136); a turn without them is as before", () => {
+  const w = { o: "aðferð", c: "kvk", d: "leið", bank: [], want: 5 };
+  assert.doesNotMatch(F.userText(w), /Icegrams/);
+  assert.equal(F.userText({ ...w, seeds: [] }), F.userText(w));
+  assert.match(F.userText({ ...w, seeds: ["aðferð við", "aðferðir til"] }),
+    /\nWhere this word most often stands in written Icelandic \(Icegrams[^\n]*: aðferð við, aðferðir til\nWrite 5 new sentences\.$/);
+});
+
+test("fillin.mjs --icegrams-counts: each word's request carries its seeds, from the recorded counts", slow(), () => {
+  const out = path.join(tmp(), "b");
+  const d = cli("fillin.mjs", "--dry-run", "--words", WORDS, "--icegrams-counts", path.join(FX, "icegrams.tsv"), "--out", out);
+  assert.equal(d.status, 0, d.stderr);
+  assert.match(d.stdout, /Icegrams: seeds for 6 of 6 words/);
+  const user = (f) => JSON.parse(readFileSync(path.join(out, "requests", f), "utf8")).messages[0].content;
+  assert.match(user("hluti.kk.json"), /: hluti af, hluta af, hluti sem, hluta til, hluti í, hluta í\n/);
+  assert.match(user("einnig.ao.json"), /: einnig að, einnig í, einnig á, einnig til, einnig verið, einnig fram\n/);
+  assert.equal(readFileSync(path.join(out, "icegrams.tsv"), "utf8"), readFileSync(path.join(FX, "icegrams.tsv"), "utf8"));
+});
+
 /* ---------- 4. the owner's verdicts ---------------------------------------------------------- */
 
 function judgedBatch(verdict) {

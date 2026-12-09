@@ -14,7 +14,9 @@
 #
 # The server, tools/greynir-corpus.mjs, tools/server-test.mjs and the tests
 # that start the real worker all read FALLASKOLI_WRITING_PYTHON (python3
-# when it is not set).
+# when it is not set). tools/icegrams.mjs (#136: Icegrams as a second opinion
+# on content, outside the build) uses this Python's icegrams too, through
+# FALLASKOLI_ICEGRAMS_PYTHON or else FALLASKOLI_WRITING_PYTHON.
 #
 # The container (Dockerfile, target `greynir`) installs the same versions by
 # hash from requirements/writing.lock.txt; tests/server/writing.test.js holds

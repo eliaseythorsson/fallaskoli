@@ -258,6 +258,25 @@ phrase stops finding one). LÍNO-2 pairs waiting for the owner's verdict
 (above) are on the page too, marked *þarf að athuga* until their file has a
 *já* or *nei* for them.
 
+**Machine flags (#136).** Two free second opinions put notes of their own on
+the page, in blue, and *Aðeins vélræn flögg* shows only the items they flag, so
+the riskiest are read first. A flag is evidence, never a change.
+- *Icegrams* (Miðeind's word, bigram and trigram counts from Risamálheild):
+  a wrong option of a choice item (*samhengi*, connectives) that written
+  Icelandic prefers to the right answer exactly where it would stand; a
+  "nonsense" sentence of `or_merking` whose word stands in a common context; a
+  verb in `fallstjorn/sagnir*.tsv` that stands more often with a pronoun in
+  another case than the table's; a Villuveiðar error the corpus prefers to the
+  right word, or a *líka rétt* it never saw there; a pair in
+  `lino-rammar.tsv` whose noun never stands with its verb or preposition. The
+  page reads recorded counts, `tests/fixtures/icegrams-counts.tsv`, so it
+  needs no Icegrams; after a content change, `node tools/icegrams.mjs`
+  records them again where Icegrams is installed (`requirements/writing.txt`),
+  and the page says how many items it could not judge until then. The
+  helper's comments say exactly what is counted and the thresholds.
+- *GreynirCorrect*: a remark on correct text that its veto lets through to a
+  pupil, from the corpus report `tests/fixtures/greynir-corpus.txt` (#134).
+
 **What is still in code.** The Lesefni pages and the worked examples
 (`src/js/content/lessons.js`, `examples.js`) are plain data in JavaScript that
 the app imports as it is; they are on the review page, and are edited where
