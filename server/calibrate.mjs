@@ -156,64 +156,73 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
         .map((s) => cleanSample(lex, s, typeIds)).filter(Boolean)
       : [];
     const day = dayOf(now);
-    let grant = null;
+    /** What today's allowance lets this post count, or "limit".
+        @typedef {{ types: [string, boolean][], cells: [string, boolean][],
+          distinct: Record<string, number>, samples: object[] }} Grant */
+    /* Set inside the update below: the brackets make the type the variable's
+       own, so tsc does not take it for null after the call. */
+    let grant = /** @type {Grant|"limit"|null} */ (null);
 
     await store.updateCalibrationQuota((q0) => {
       const q = q0 && q0.day === day ? q0 : { day, by: {}, distinct: {} };
       const me = (q.by[u.id] ||= { posts: 0, q: 0, recs: 0, s: 0, u: {} });
       if (me.posts >= CAL.postsPerDay) { grant = "limit"; return q0 && q0.day === day ? null : q; }
       me.posts += 1;
-      grant = { types: [], cells: [], distinct: {}, samples: [] };
+      /** @type {Grant} */
+      const g = { types: [], cells: [], distinct: {}, samples: [] };
+      grant = g;
       /* One more towards `unit`, if today's allowance for it has room. */
       const room = (unit, cap) => (me.u[unit] || 0) < cap;
       const take = (unit) => {
         if (!me.u[unit]) q.distinct[unit] = (q.distinct[unit] || 0) + 1;
         me.u[unit] = (me.u[unit] || 0) + 1;
-        grant.distinct[unit] = q.distinct[unit];
+        g.distinct[unit] = q.distinct[unit];
       };
       for (const e of events) {
         if (me.q >= CAL.perDay) break;
         me.q += 1;
         const tKey = e.t + "|" + e.l;
-        if (room("T:" + tKey, CAL.unitType)) { take("T:" + tKey); grant.types.push([tKey, e.ok]); }
+        if (room("T:" + tKey, CAL.unitType)) { take("T:" + tKey); g.types.push([tKey, e.ok]); }
         for (const [c, i, ok] of e.recs) {
           if (me.recs >= CAL.recsPerDay) break;
           if ((c && !room("C:" + c, CAL.unitCell)) || (i && !room("I:" + i, CAL.unitIrr))) continue;
           if (c) take("C:" + c);
           if (i) take("I:" + i);
           me.recs += 1;
-          grant.cells.push([`${tKey}|${c}|${i}`, !!ok]);
+          g.cells.push([`${tKey}|${c}|${i}`, !!ok]);
         }
       }
       for (const s of wantSamples) {
         if (me.s >= SAMPLE.perDay) break;
         me.s += 1;
-        grant.samples.push(s);
+        g.samples.push(s);
       }
       return q;
     });
     if (grant === "limit") return { limit: true };
+    if (!grant) throw new Error("calibration: the quota update did not run");   // it always does (store.mjs smallFile)
+    const got = grant;   // a const, which the callback below can see narrowed
 
     let records = 0;
-    if (grant.types.length || grant.cells.length) {
+    if (got.types.length || got.cells.length) {
       await store.updateCalibration((c0) => {
         const c = shape(c0);
-        for (const [key, ok] of grant.types) add(c.counts.types, key, ok);
+        for (const [key, ok] of got.types) add(c.counts.types, key, ok);
         let keys = Object.keys(c.counts.cells).length;
-        for (const [key, ok] of grant.cells) {
+        for (const [key, ok] of got.cells) {
           if (!(key in c.counts.cells)) { if (keys >= CAL.maxKeys) continue; keys += 1; }
           add(c.counts.cells, key, ok);
           records += 1;
         }
-        for (const [unit, n] of Object.entries(grant.distinct))
+        for (const [unit, n] of Object.entries(got.distinct))
           c.counts.distinct[unit] = Math.max(c.counts.distinct[unit] || 0, n);
-        c.since.questions += grant.types.length;
+        c.since.questions += got.types.length;
         c.since.records += records;
         return c;
       });
     }
-    if (grant.samples.length) await keepSamples(grant.samples, now);
-    return { counted: grant.types.length, records, samples: grant.samples.length, collect: true };
+    if (got.samples.length) await keepSamples(got.samples, now);
+    return { counted: got.types.length, records, samples: got.samples.length, collect: true };
   }
 
   /* The sample is a reservoir: once it is full, each new answer replaces a
@@ -256,27 +265,33 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
     const since = dayOf(now - 2 * period);
     const pupils = (await store.users()).filter((u) => counted(u) && (u.lastSeen || "") >= since).length;
 
-    let entry = null;
+    /** One line of the calibration log.
+        @typedef {{ at: string, run: number, pupils: number, questions: number, records: number,
+          changes: object[], slope?: number, note?: string }} LogEntry */
+    /* Set inside the update below (the brackets: as `grant` above). */
+    let entry = /** @type {LogEntry|null} */ (null);
     await store.updateCalibration((c0) => {
       const c = shape(c0);
       if (!force && c.lastRun && now - Date.parse(c.lastRun) < period) return null;   // another request got there
       const at = new Date(now).toISOString();
-      entry = { at, run: c.runs + 1, pupils, questions: c.since.questions, records: c.since.records, changes: [] };
+      /** @type {LogEntry} */
+      const e = { at, run: c.runs + 1, pupils, questions: c.since.questions, records: c.since.records, changes: [] };
+      entry = e;
       if (pupils >= CAL.minPupils) {
         const est = estimate(c.counts, { prev: c.table, cellHard: lex.cellHardness, typeIds, now });
         c.table = est.table;
-        entry.changes = est.changes.slice(0, LOG_CHANGES);
-        entry.slope = est.slope;
+        e.changes = est.changes.slice(0, LOG_CHANGES);
+        e.slope = est.slope;
         /* A type whose place moved is measured afresh: what is built for it
            from now on is not what these answers were given to. */
         for (const key of est.reset) { delete c.counts.types[key]; delete c.counts.distinct["T:" + key]; }
-      } else entry.note = "of fáir nemendur";
+      } else e.note = "of fáir nemendur";
       c.counts.types = decayCounts(c.counts.types);
       c.counts.cells = decayCounts(c.counts.cells);
       c.lastRun = at;
       c.runs += 1;
       c.since = { questions: 0, records: 0 };
-      c.log = [...c.log, entry].slice(-LOG_KEEP);
+      c.log = [...c.log, e].slice(-LOG_KEEP);
       return c;
     });
     if (entry && entry.changes.length)
@@ -316,12 +331,13 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
 
   /** The sample in the format of tests/fixtures/wrong-answers.json. */
   async function fixture() {
+    /** @type {{ list?: Record<string, any>[] }|null} */
     const s = await store.samples();
     return {
       v: 1,
       about: "Röng svör úr Fallaskóla, nafnlaus. Snið: src/js/core/classifiercheck.js. "
         + "Vistaðu sem tests/fixtures/wrong-answers.json til að prófa villugreininguna á þeim.",
-      samples: (Array.isArray(s && s.list) ? s.list : []).map(({ mo, ...x }) => x),
+      samples: (s && Array.isArray(s.list) ? s.list : []).map(({ mo, ...x }) => x),
     };
   }
 

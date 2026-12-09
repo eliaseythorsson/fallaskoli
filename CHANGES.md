@@ -80,6 +80,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - Hinir hlutar #138 voru þegar til frá #33: smíðin stöðvast á vísun sem getur ekki átt við
   (`hún{Jón}`: kyn eða tala stemmir ekki, með skrá og línu), og kostirnir eru í gögnunum.
 
+### Tegundaprófun: `strictNullChecks` fyrir `calibrate.mjs` og `teamduel.mjs` (#242, 3. skref)
+- 45 villur leystar í kvörðuninni og bekkjareinvígjunum. Breytur sem eru settar inni í uppfærslu á skrá
+  (`grant`, `entry`, `problem`, `view`, `duel`) fá tegund sína við gerð, svo tsc telji þær ekki `null` eftir
+  kallið; tvö skilyrði bætast við sem geta ekki átt við (efni sem `cleanTarget` hefur þegar samþykkt,
+  einvígi sem uppfærslan fann). Engin hegðun breytist. Villur á þjóninum með flagginu: 223 → 176.
+
 ### Tegundaprófun: `strictNullChecks` á fyrir forritið (#242, 1. skref)
 - 131 villa sem `--strictNullChecks` fann í `src/js/core/` (answer, review, skillmap, diagnosis, run,
   mastery, wordcard, today, difficulty) er leyst með tegundum í athugasemdum: breytur sem byrja sem
