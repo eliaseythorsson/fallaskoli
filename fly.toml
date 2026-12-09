@@ -38,7 +38,7 @@ kill_timeout = 10
   # notice says in red that they are missing.
   FALLASKOLI_CONTROLLER = "Elías Sæbjörn Eyþórsson"
   FALLASKOLI_CONTACT = "elias.eythorsson@gmail.com"
-  FALLASKOLI_HOSTING = "Fly.io, Inc. hýsir þjóninn í gagnaveri í Amsterdam í Hollandi. Fly.io er bandarískt fyrirtæki, bundið af vinnslusamningi og vottað samkvæmt EU–US Data Privacy Framework."
+  FALLASKOLI_HOSTING = "Fly.io, Inc. hýsir þjóninn í gagnaveri í Amsterdam í Hollandi. Fly.io er bandarískt fyrirtæki, bundið af vinnslusamningi og vottað samkvæmt EU–US Data Privacy Framework. Vikulegt öryggisafrit, dulkóðað áður en það fer af þjóninum, er geymt hjá Cloudflare, Inc. innan Evrópusambandsins og eytt innan 30 daga."
 
 [http_service]
   internal_port = 8080
