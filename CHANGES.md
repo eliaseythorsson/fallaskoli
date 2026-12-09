@@ -6,6 +6,11 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Persónuverndartilkynningin nefnir Cloudflare (#162)
+- Vikulega afritið er komið í gang (dulkóðað, í Cloudflare R2 innan ESB, 28 daga eyðingarregla).
+  `FALLASKOLI_HOSTING` í `fly.toml` segir nú frá því í tilkynningunni. Enginn hefur samþykkt
+  tilkynninguna enn, svo `PRIVACY_VERSION` er óbreytt.
+
 ### Vefsíðan: smíðaða síðan komst ekki í myndina (#156)
 - Fyrsta uppsetningin á Fly.io stöðvaðist á `COPY dist/fallaskoli-v*.html`: línan `dist/*/` í
   `.dockerignore` átti að halda undirmöppum `dist/` utan myndarinnar, en Docker fjarlægir skástrik
