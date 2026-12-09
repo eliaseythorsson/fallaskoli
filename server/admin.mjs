@@ -100,6 +100,7 @@ if (cmd === "nyr") {
   --forsja="Nafn"          foreldri eða forsjáraðili sem samþykkti`);
     process.exit(1);
   }
+  /** @type {string|null} */
   let chosen = null;
   if (flags.includes("--lesa-lykilord")) {
     if (!admin) { console.error("--lesa-lykilord er aðeins fyrir umsjónarreikning (--umsjon)."); process.exit(1); }

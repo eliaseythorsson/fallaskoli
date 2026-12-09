@@ -127,7 +127,7 @@ export function suspicion(next, prev, { today = new Date() } = {}) {
   for (const [k, d] of Object.entries(next.days || {})) {
     if (d.xp > LIMITS.dayXp) return `${d.xp} XP á einum degi (${k})`;
     if (d.a > LIMITS.dayAnswers) return `${d.a} svör á einum degi (${k})`;
-    if (d.ms > LIMITS.dayMs) return `meira en 16 klst. á einum degi (${k})`;
+    if ((d.ms || 0) > LIMITS.dayMs) return `meira en 16 klst. á einum degi (${k})`;
   }
   if (!prev) return null;
 

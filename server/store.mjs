@@ -87,6 +87,7 @@ export async function writeAtomic(file, text, tmpDir, io = fs) {
     await io.rm(tmp, { force: true }).catch(() => {});
     throw e;
   }
+  /** @type {import("node:fs/promises").FileHandle|null} */
   let dh = null;
   try {
     dh = await io.open(path.dirname(file), "r");
@@ -181,8 +182,9 @@ export function createStore(root) {
   function cached(p, fallback) {
     /** @type {string|null} */
     let stamp = null;
-    /** @type {T} */
-    let value = null;
+    /** @type {T} never read before the first `read` or `write` sets it:
+        `stamp` starts as null, which no stat matches */
+    let value = fallback;
     const stat = async () => {
       try { const s = await fs.stat(p); return s.mtimeMs + ":" + s.size; }
       catch { return "none"; }
@@ -221,18 +223,22 @@ export function createStore(root) {
       return next;
     }),
   });
+  /* A file that holds a list starts as [], which tsc would type never[]
+     (strictNullChecks): each list is of plain JSON records. */
+  /** @type {Record<string, any>[]} */
+  const LIST = [];
   const policiesFile = smallFile(file.policies, {});
-  const invitesFile = smallFile(file.invites, []);
+  const invitesFile = smallFile(file.invites, LIST);
   const groupsFile = smallFile(file.groups, {});
-  const auditFile = smallFile(file.audit, []);
-  const duelsFile = smallFile(file.duels, []);
-  const reportsFile = smallFile(file.reports, []);
-  const assignmentsFile = smallFile(file.assignments, []);
-  const teamDuelsFile = smallFile(file.teamDuels, []);
+  const auditFile = smallFile(file.audit, LIST);
+  const duelsFile = smallFile(file.duels, LIST);
+  const reportsFile = smallFile(file.reports, LIST);
+  const assignmentsFile = smallFile(file.assignments, LIST);
+  const teamDuelsFile = smallFile(file.teamDuels, LIST);
   const calibrationFile = smallFile(file.calibration, {});
   const quotaFile = smallFile(file.calibrationQuota, {});
   const samplesFile = smallFile(file.samples, { list: [], seen: 0 });
-  const writingFile = smallFile(file.writing, []);
+  const writingFile = smallFile(file.writing, LIST);
 
   /* How many writes are remembered with a state (`putState`, #157): enough
      a page can ask about its own write for as long as its unsaved copy lives
@@ -258,8 +264,8 @@ export function createStore(root) {
   const unwrap = (raw) => {
     if (!raw || typeof raw !== "object") return null;
     const reset = typeof raw.reset === "number" ? { reset: raw.reset } : {};
-    if (typeof raw.rev === "number" && raw.state === null && reset.reset != null)
-      return { rev: raw.rev, at: raw.at || null, state: null, w: writesOf(raw), ...reset };
+    if (typeof raw.rev === "number" && raw.state === null && typeof raw.reset === "number")
+      return { rev: raw.rev, at: raw.at || null, state: null, w: writesOf(raw), reset: raw.reset };
     if (typeof raw.rev === "number" && raw.state && typeof raw.state === "object")
       return { rev: raw.rev, at: raw.at || null, state: raw.state, w: writesOf(raw), ...reset };
     return { rev: 0, at: null, state: raw };
@@ -269,11 +275,12 @@ export function createStore(root) {
   let states = null;
   /** @type {Map<string, ResetRecord>|null} id -> a reset progress, no state */
   let resets = null;
-  /** @type {Promise<Map<string, StateRecord>>|null} */
+  /** @typedef {{ m: Map<string, StateRecord>, r: Map<string, ResetRecord> }} Loaded */
+  /** @type {Promise<Loaded>|null} */
   let loading = null;
-  /** @returns {Promise<Map<string, StateRecord>>} */
-  async function loadStates() {
-    if (states) return states;
+  /** Both maps, loaded together. @returns {Promise<Loaded>} */
+  async function loadAll() {
+    if (states && resets) return { m: states, r: resets };
     loading ||= (async () => {
       /** @type {Map<string, StateRecord>} */
       const m = new Map();
@@ -289,10 +296,12 @@ export function createStore(root) {
       }
       resets = r;
       states = m;
-      return m;
+      return { m, r };
     })();
     return loading;
   }
+  /** @returns {Promise<Map<string, StateRecord>>} */
+  async function loadStates() { return (await loadAll()).m; }
 
   const store = {
     dir, file,
@@ -335,8 +344,8 @@ export function createStore(root) {
         @param {string} id @returns {Promise<number|null>} */
     async resetOf(id) {
       if (!safeId(id)) return null;
-      await loadStates();
-      const rec = states.get(String(id)) || resets.get(String(id));
+      const { m, r } = await loadAll();
+      const rec = m.get(String(id)) || r.get(String(id));
       return rec && typeof rec.reset === "number" ? rec.reset : null;
     },
     /** The ids of the writes that became these revisions: `{ [rev]: id }`,
@@ -344,9 +353,9 @@ export function createStore(root) {
         @param {string} id @param {number[]} revs @returns {Promise<Record<number, string>>} */
     async writeAt(id, revs) {
       if (!safeId(id)) return {};
-      await loadStates();
+      const { m, r } = await loadAll();
       /** @type {StoredRecord|undefined} */
-      const rec = states.get(String(id)) || resets.get(String(id));
+      const rec = m.get(String(id)) || r.get(String(id));
       /** @type {Record<number, string>} */
       const out = {};
       for (const r of revs) {
@@ -380,9 +389,9 @@ export function createStore(root) {
     async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
       return serial(async () => {
-        const m = await loadStates();
+        const { m, r } = await loadAll();
         const cur = m.get(String(id)) || null;
-        const tomb = cur ? null : resets.get(String(id)) || null;
+        const tomb = cur ? null : r.get(String(id)) || null;
         /** @type {StoredRecord|null} */
         const was = cur || tomb;
         const curRev = was ? was.rev : 0;
@@ -400,7 +409,7 @@ export function createStore(root) {
           w: keepWrites([...(was ? was.w || [] : []), { id: writeId ? String(writeId) : "-", rev: curRev + 1, t: now }], now) };
         await writeJSON(statePath(id), rec);
         m.set(String(id), deepFreeze(clone(rec)));
-        resets.delete(String(id));
+        r.delete(String(id));
         return { ok: true, rev: rec.rev };
       });
     },
@@ -415,16 +424,16 @@ export function createStore(root) {
     async deleteState(id, { reset = false } = {}) {
       if (!safeId(id)) return;
       await serial(async () => {
-        const m = await loadStates();
-        const cur = m.get(String(id)) || resets.get(String(id)) || null;
-        m.delete(String(id)); resets.delete(String(id));
+        const { m, r } = await loadAll();
+        const cur = m.get(String(id)) || r.get(String(id)) || null;
+        m.delete(String(id)); r.delete(String(id));
         if (reset && cur) {
           /* No write list: the times of a child's writes are activity
              history, and a reset leaves nothing about the pupil. */
           /** @type {ResetRecord} */
           const rec = { rev: cur.rev + 1, at: new Date().toISOString(), state: null, reset: cur.rev + 1, w: [] };
           await writeJSON(statePath(id), rec);
-          resets.set(String(id), deepFreeze(clone(rec)));
+          r.set(String(id), deepFreeze(clone(rec)));
         } else await fs.rm(statePath(id), { force: true });
       });
     },

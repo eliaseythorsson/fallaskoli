@@ -233,6 +233,7 @@ export function createLive(o) {
          mean of every pupil of the group — and within the server's default
          ceiling. Everybody gets the same questions (core/live.js). */
       const scope = roundScope(target);
+      if (!scope) return json(res, 400, { error: "Veldu efni umferðarinnar." });
       const learners = (await store.users()).filter((u) =>
         u.role === "learner" && u.status === "active" && groupOf(u) === t.group);
       const states = [];
