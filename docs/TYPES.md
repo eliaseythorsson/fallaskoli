@@ -55,11 +55,15 @@ server project). Neither is in the built file or in the server image.
   Dockerfile. It skips `/** */` blocks, so `import("../types")` in a type
   comment is not taken for a file the image needs.
 
-The check is not strict (`strict` is off; `noImplicitReturns` and
-`noFallthroughCasesInSwitch` are on). A parameter without a type is
-`any`, and `null` fits any type. That is deliberate for a first step: it
-catches wrong field names, wrong argument shapes and wrong JSDoc. It does not
-make every caller prove a value is not null. See "Stricter, later" below.
+The check is not `strict`, but `strictNullChecks`, `noImplicitReturns` and
+`noFallthroughCasesInSwitch` are on in both projects (since #242 for
+`strictNullChecks`). A parameter without a type is still `any`. With
+`strictNullChecks` a value that may be null must be guarded before it is
+used, and a variable written `= null` or `= []` needs its type where it is
+made (`/** @type {Foo|null} */ let x = null;`). One trap: a variable set
+inside a callback, such as a store update's, stays narrowed to `null` after
+the call unless its type is in the initialiser's cast:
+`let problem = /** @type {string|null} */ (null);`. See "Stricter, later" below.
 
 ## What is checked
 
@@ -236,7 +240,7 @@ Each of these flags, run once over the checked modules, gives:
 | `--noImplicitReturns`, `--noFallthroughCasesInSwitch` | 0 | **on** in tsconfig.json |
 | `--noUnusedLocals` | 0 | could be switched on; left off so that work in progress on these files is not failed for a leftover variable |
 | `--noUnusedParameters` | 4 | unused callback and API parameters, kept on purpose |
-| `--strictNullChecks` | 0 | **on** in tsconfig.json since #242 (the app). The server project switches it off again until its own modules are clean: see below |
+| `--strictNullChecks` | 0 | **on** in tsconfig.json since #242, for the app and (inherited) the server: see below |
 | `--noImplicitAny` | about 700 | the untyped inner helpers |
 
 **The server project and `strictNullChecks` (#235).** The flag is one
@@ -254,13 +258,10 @@ undefined used without a guard tsc can follow (`TS18047`/`TS18048`/`TS2531`,
 about 125); a variable, default or array written `= null` or `= []` and so
 typed `null` or `never[]` (`TS2322`/`TS2345`, about 120); and what follows
 from those (`TS2339` "does not exist on type 'never'", about 70).
-The app modules' share is done (step 1 below, 8 December 2026): the flag is
-on in `tsconfig.json`, and `server/tsconfig.json`, which inherits it, sets it
-to `false` until the server's own 223 are cleared. Those wait: the fix would
-touch more than a hundred lines of `server/server.mjs`, the file most
-branches edit.
-
-The plan, in order (#242). Measure each step with
+All of them are cleared (#242, December 2026): the flag is on in
+`tsconfig.json`, and `server/tsconfig.json` inherits it and must not set it
+(`tests/build/typecheck.test.js`). The steps, in order, as they were
+measured with
 `npx tsc -p server/tsconfig.json --strictNullChecks | grep -c "error TS"`, and
 per file by piping the output through
 `grep -o '^[a-z/]*[a-z-]*\.m\?js' | sort | uniq -c`:
@@ -271,16 +272,18 @@ per file by piping the output through
    it is made; `isObj` is a type guard (`@returns {x is Record<string, any>}`);
    a value the code has already guarded is cast in place with a comment
    saying why it is there; no statement changed what it does.
-2. **One PR for the small server modules**: `store`, `reader*`, `rubric-*`,
-   `static`, `live`, `privs`, `guard`, `admin` (about 45). Done when none of
-   them is listed.
-3. **`calibrate.mjs` and `teamduel.mjs`** (about 45). Done when neither is listed.
-4. **`server.mjs` last** (about 134), in a quiet window with few branches open
-   on it. Done when the count is 0.
-5. **Turn the flag on** for the server: delete `"strictNullChecks": false` from
-   `server/tsconfig.json` and the line of `tests/build/typecheck.test.js` that expects it. Two places in the
-server are written so that tsc narrows without it: `out.ok === false` on
-`putState`'s answer, and `writing.mjs` casting the reader's answer to
-`PlugAnswer` after its fault check.
+2. **The small server modules**: `store`, `reader*`, `rubric-*`, `static`,
+   `live`, `privs`, `guard`, `admin` (45). **Done.** `store.mjs` loads its two
+   maps together (`loadAll`), and its list files are typed
+   `Record<string, any>[]` instead of `never[]`.
+3. **`calibrate.mjs` and `teamduel.mjs`** (45). **Done.** Variables set in a
+   store update's callback get their type in the initialiser's cast.
+4. **`server.mjs`** (134). **Done.** As step 3, and what an update always
+   sets when it reports no problem is read through `setInUpdate`, which
+   throws a named error if it is missing.
+5. **The flag is on** for the server. **Done.** Two places in the server were
+   written so that tsc narrows without it and still read that way:
+   `out.ok === false` on `putState`'s answer, and `writing.mjs` casting the
+   reader's answer to `PlugAnswer` after its fault check.
 
 Linting is a separate check: `npm run lint` (ESLint, `eslint.config.mjs`).
