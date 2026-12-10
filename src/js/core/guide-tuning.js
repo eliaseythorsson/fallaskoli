@@ -37,6 +37,15 @@ export const LIMITS = Object.freeze({
   /** After this many days with no practice of any kind, the next guided
       sitting has nothing new and does not count as a step. */
   daysAway: 14,
+  /** How often a sitting asks its new question type when it has one … */
+  askNewAlone: 4,
+  /** … and how often each of them when it has several. The first of each
+      opens with the worked example; all of them come before anything else. */
+  askNewEach: 3,
+  /** Ný tegund í dag: a session carries the day's new types only when it is
+      played this far, and a day counts as practised (for `daysAway`) only
+      when a session in it was. */
+  answersToCount: 5,
 });
 
 /* ---------- the order of skills and question types -------------------------

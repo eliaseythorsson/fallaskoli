@@ -144,6 +144,10 @@ export function nextTask(lex, view, rng) {
      is or_merking (#11), an ordinary type with an ordinary weight. */
   const meaningW = shares.length ? 1.3 * shares.reduce((a, b) => a + b, 0) / shares.length : 4;
 
+  /* Námsleiðin (tasks/view.js `admit`): a built question that would be one
+     new thing too many for this session is passed over like one that could
+     not be built. Null for everybody else. */
+  const admit = view.admit;
   const tried = new Set();
   for (let k = 0; k < 40; k++) {
     const choice = wpick(avail, (t) => {
@@ -156,15 +160,16 @@ export function nextTask(lex, view, rng) {
     if (tried.has(choice.id) && tried.size < avail.length) continue;
     tried.add(choice.id);
     const b = shown(choice, buildSpaced(lex, view, rng, choice));
-    if (b) { markForCount(view, b.task); return b; }
+    if (b && (!admit || admit(b.task))) { markForCount(view, b.task); return b; }
   }
 
   /* The last resort walks only the builders that ARE available and returns
      null if nothing is possible. No material beats material switched off. */
   for (const t of [...avail, ...all.filter((x) => !avail.includes(x))]) {
     const b = buildSpaced(lex, view, rng, t);
-    if (b) {
-      b.task.typeId = t.id; markForCount(view, b.task);
+    if (b) b.task.typeId = t.id;
+    if (b && (!admit || admit(b.task))) {
+      markForCount(view, b.task);
       return built(b.task, [...b.effects, FX.last(b.task)]);
     }
   }

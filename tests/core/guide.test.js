@@ -142,7 +142,9 @@ test("every feature is declared once, with a beat, a target and its words", () =
   assert.equal(featureById("ekki-til"), null);
   /* The limits the owner decided. */
   assert.deepEqual(LIMITS, { newTypesFirstSitting: 1, newTypesPerSitting: 2, newLayoutsPerSitting: 1,
-    newKindsPerSession: 1, scheduledPerSitting: 1, momentsPerSitting: 2, questionsPerSitting: 10, daysAway: 14 });
+    newKindsPerSession: 1, scheduledPerSitting: 1, momentsPerSitting: 2, questionsPerSitting: 10, daysAway: 14,
+    /* #280: how a sitting asks its new types, and what counts as a practice. */
+    askNewAlone: 4, askNewEach: 3, answersToCount: 5 });
   assert.equal(fillText(TEXTS.labels.sitting, { n: 3, m: PATHS["year 8"].m }), `Lota 3 af ${PATHS["year 8"].m}`);
   assert.equal(fillText("{x} {y}", { x: 1 }), "1 {y}");
 });

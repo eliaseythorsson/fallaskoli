@@ -45,6 +45,9 @@ The limits:
 | `momentsPerSitting` | 2 |
 | `questionsPerSitting` | 10 |
 | `daysAway` | 14 |
+| `askNewAlone` | 4 |
+| `askNewEach` | 3 |
+| `answersToCount` | 5 |
 <!-- guide:limits:end -->
 
 ## The path, by year

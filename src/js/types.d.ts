@@ -152,7 +152,7 @@ export interface State {
   counters: Record<string, number>;
   enabled: Record<SkillId, boolean>;
   policy: PolicyChoice;
-  allowed: PolicyChoice | null;
+  allowed: (PolicyChoice & { guide?: { back?: DayKey; front?: string[] } }) | null;
   settings: { decay: boolean; settingsRev: number; glossary: boolean; badgeView: string; [more: string]: any };
   lastActive: DayKey | null;
   periods: Record<string, any>;
@@ -178,6 +178,8 @@ export interface State {
   mend: any;
   /** The guided first run (core/placement.js `cleanTour`). */
   tour: TourRecord | null;
+  /** Námsleiðin: what the pupil has done of it (core/guide-record.js). null: no guide, nothing held back. */
+  guide: GuideRecord | null;
   /** One history per word (issue #8, core/wordknowledge.js). */
   wordKnowledge: WordKnowledge;
   /** The six words in learning and the words learned (issue #12, core/wordknowledge.js). */
@@ -247,6 +249,30 @@ export interface CleanContext {
   limit: DayKey;
 }
 
+/** A pupil's record of Námsleiðin (core/guide-record.js, which explains every field). */
+export interface GuideRecord {
+  on: boolean;                    // the guide is on
+  from: DayKey | null;            // the day it began
+  /** The question types met, by step id ("type:fill"): the day, and how. */
+  done: Record<string, { d: DayKey; by: "sitting" | "today" | "assignment" }>;
+  /** The teaching moments explained, by moment id ("feature:xp"): the day. */
+  told: Record<string, DayKey>;
+  last: DayKey | null;            // the day of the last finished practice
+  open: DayKey | null;            // the day the pupil opened everything
+}
+
+/** What a session carries for Námsleiðin (core/guide-record.js). */
+export interface GuideRun {
+  kind: "sitting" | "today";      // a guided sitting, or a session carrying Ný tegund í dag
+  types: string[];                // the question types new in it
+  first: string[];                // the questions it opens with: type ids, taken one by one
+  away?: boolean;                 // a sitting after a long break: nothing new, not a step
+  id?: string;                    // the sitting's id, n and m, for the screen
+  n?: number;
+  m?: number;
+  skill?: string | null;
+}
+
 /** Where a pupil is in the guided first run (core/placement.js). */
 export interface TourRecord {
   st: "open" | "done" | "skipped";
@@ -309,6 +335,9 @@ export interface Run {
   placement: any;                 // the first run's placement round
   endless?: boolean;              // #147: Endalaus lota — `n` is Infinity
   rescue?: string[];              // #150: words hard in it, offered a rescue drill after quit
+  guide?: GuideRun | null;        // Námsleiðin: a sitting, or the day's new types (core/guide-record.js)
+  introduced?: string[];          // …its new types already shown
+  newKinds?: number;              // …new kinds of met types shown (`freshRule`)
 }
 
 /* ---------- questions -------------------------------------------------------- */

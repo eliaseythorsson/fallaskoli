@@ -127,6 +127,7 @@ import { byNodeSlice, mapBandSlice } from "./skillmap.js";
 import { seenTypesSlice } from "./examples.js";
 import { mendSlice } from "./mending.js";
 import { tourSlice } from "./placement.js";
+import { guideSlice } from "./guide-record.js";
 import { enabledSlice, policySlice, allowedSlice } from "./policy.js";
 import { settingsSlice } from "./settings.js";
 import { daysSlice, goalSlice, weekGoalSlice, lastActiveSlice } from "./days.js";
@@ -205,6 +206,7 @@ export const SLICES = [
   mapBandSlice,
   mendSlice,
   tourSlice,
+  guideSlice,
   wordKnowledgeSlice,
   learningSlice,
   wordCardsSlice,

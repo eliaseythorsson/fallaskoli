@@ -473,6 +473,17 @@ export function sanitisePolicy(raw) {
   /* Kept only as a boolean, and only when present: missing means off
      (`serverGradingOn`), so there is nothing to fill in. */
   if (typeof raw.serverGrading === "boolean") out.serverGrading = raw.serverGrading;
+  /* Námsleiðin (core/guide-record.js): what a teacher or guardian decided
+     for this pupil — `back` on the guide since that day, `front` the skills
+     moved to the front. Set only by the server, from the pupil's account;
+     kept only when there is something in it. */
+  if (raw.guide && typeof raw.guide === "object") {
+    const g = {};
+    if (typeof raw.guide.back === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.guide.back)) g.back = raw.guide.back;
+    const front = (Array.isArray(raw.guide.front) ? raw.guide.front : []).filter((x) => KNOWN.skills.has(x));
+    if (front.length) g.front = [...new Set(front)].slice(0, 16);
+    if (Object.keys(g).length) out.guide = g;
+  }
   return out;
 }
 

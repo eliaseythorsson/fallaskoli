@@ -14,6 +14,26 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   Leiðarvísir). „Flokkur“ er eina orðið sem nemandi sér um færniflokk; „stofa“ er ekki notað.
   Engin breyting á forritinu sjálfu.
 
+### Námsleiðin 2: skráin og hliðið (#280, hluti af #278)
+- Ekkert breytist enn hjá nemendum: enginn fær skrá fyrr en næsta skref (#282) kveikir á leiðinni.
+  Nemandi án skrár er án leiðar og ekkert er haldið aftur af honum, alveg eins og áður.
+- Skráin (`S.guide`, `core/guide-record.js`) geymir hvaða tegundir nemandinn hefur kynnst og hvaða
+  útskýringar hann hefur fengið, eftir auðkenni en ekki fjölda, og síðasta æfingadag. Tvö tæki sameinast
+  sem sammengi: sama lotan á tveimur tækjum telst einu sinni.
+- Staðan er reiknuð út frá auðkennunum og leiðinni eins og hún er í dag. Ef bekkur, rofar, tegundaskrá eða
+  röð breytist í miðri leið er ekkert kennt aftur; tegund sem hefði nú komið fyrr bætist við Ný tegund í dag.
+- Hliðið er eitt lag í stefnunni (`effectivePolicy`): á leiðinni kemur frjáls æfing (valið á Æfa, Lota
+  dagsins, Blandað, „Æfa þetta“ í Lesefni, Færnikort, upprifjun) aðeins úr tegundum sem nemandinn hefur
+  kynnst. Verkefni frá kennara og lifandi umferðir eru ekki á bak við hliðið, og tegund sem verkefni spyr
+  um telst kynnt. Einvígi eru óbreytt (#283).
+- Ný tegund kemur aðeins í lotu á leiðinni, sem Ný tegund í dag (eftir leiðina, mest tvær á dag) eða
+  í verkefni. Nýju tegundirnar koma fyrst í lotunni, á undan upprifjun. Ný gerð af tegund sem nemandinn
+  þekkir (t.d. gerðirnar í Orðmyndun): mest ein í lotu og engin í lotu með nýrri tegund.
+- Fjórtán daga reglan telur frá hvaða æfingu sem er, ekki bara síðustu lotu á leiðinni.
+- „Opna allt“ í skránni opnar allt í einu, tegundir líka, og þá gilda engin mörk. Þak kennara
+  (`S.allowed.guide`) getur sett nemanda aftur á leiðina og fært flokk fremst; leiðir á þjóni koma í #285.
+- `planSitting` (`core/today.js`) skipuleggur lotu á leiðinni; #282 tengir hana við skjáinn.
+
 ### Námsleiðin 1: yfirlýsingar, reiknuð leið og skjalið um hana (#279, hluti af #278)
 - Ekkert breytist enn hjá nemendum: þetta er grunnurinn sem næstu skref byggja á.
 - Leiðin er nú reiknuð en ekki skrifuð í töflu. `core/guide.js` reiknar hana út frá spurningategundunum

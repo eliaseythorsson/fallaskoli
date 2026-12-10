@@ -272,7 +272,8 @@ export function guideFaults(d = DECLARATIONS) {
 
   /* The limits. */
   for (const k of ["newTypesFirstSitting", "newTypesPerSitting", "newLayoutsPerSitting", "newKindsPerSession",
-    "scheduledPerSitting", "momentsPerSitting", "questionsPerSitting", "daysAway"])
+    "scheduledPerSitting", "momentsPerSitting", "questionsPerSitting", "daysAway",
+    "askNewAlone", "askNewEach", "answersToCount"])
     if (!(Number.isInteger(d.limits[k]) && d.limits[k] >= 1)) faults.push(`${T} LIMITS.${k} must be a whole number, 1 or more`);
   if (d.limits.scheduledPerSitting > d.limits.momentsPerSitting)
     faults.push(`${T} LIMITS: scheduledPerSitting is more than momentsPerSitting`);

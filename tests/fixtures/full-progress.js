@@ -132,6 +132,11 @@ export function fullProgress() {
       rv: { "2026-11-19": 3, "2026-11-18": 4 },
     },
     tour: { st: "done", at: 1795300000000, d: "2026-11-16", placed: 1, year: 9 },
+    guide: { on: true, from: "2026-11-16",
+      done: { "type:fill": { d: "2026-11-16", by: "sitting" }, "type:no_val": { d: "2026-11-17", by: "sitting" },
+        "type:st_y": { d: "2026-11-18", by: "assignment" } },
+      told: { "feature:namsleidin": "2026-11-16", "feature:faernikort": "2026-11-16" },
+      last: "2026-11-19", open: null },
     wordKnowledge: {
       "hugsa|so": { c: 1, w: 4, e: [
         ["2026-11-17", "verbslot", "w"], ["2026-11-17", "verbslot", "w"], ["2026-11-18", "tbl_so", "w"],

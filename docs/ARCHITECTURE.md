@@ -112,8 +112,18 @@ src/js/core/guide.js  Námsleiðin, computed (#278, #279): the path a new pupil
                       one tuning file (core/guide-tuning.js: order, limits,
                       words) for the pupil's policy. docs/GUIDE.md is the
                       result for years 8–10 (tools/guide-doc.mjs; a test
-                      fails while it is stale). Nothing in the app uses it
-                      yet: the gate, the record and the screens come next
+                      fails while it is stale)
+src/js/core/guide-record.js  Námsleiðin for one pupil (#280): the record
+                      (`S.guide`: types met and moments explained, by id;
+                      merges as a union), where it puts the pupil on the
+                      path as computed today (`standing`), and the two
+                      questions the rest of the program asks — `guideGate`,
+                      a layer of `effectivePolicy` that lets free practice
+                      draw only from met types, and `featureOpen`. No
+                      record, no guide. core/today.js `planSitting` plans a
+                      guided sitting; tasks/session.js asks a session's new
+                      types first and limits new kinds. No pupil gets a
+                      record yet: the screens (#282) switch it on
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
                       patterns, then new material spread over several skills

@@ -11,6 +11,7 @@
    before. */
 
 import { todayKey, effectivePolicy, newSession, serverGradingNow } from "../core/state.js";
+import { noteSession } from "../core/guide-record.js";
 import { applyEffects, planOpening, scheduleReask, nextQuestion, typeById, enabled, TASKS } from "../tasks/index.js";
 import { planToday } from "../core/today.js";
 import { visitLevels } from "../core/difficulty.js";
@@ -244,7 +245,10 @@ export function sessionControl() {
       this.fillLearning();
       /* Today's session is planned slot by slot: its reviews are the
          opening, and `plan` is what each question after them is about. */
-      const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : null;
+      const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : opts.plan || null;
+      /* Námsleiðin: past its guided part, the day's new question types come
+         with a session that can carry them (core/run.js `withGuide`). */
+      opts = RUN.withGuide(this.S, topic, n, opts, todayKey());
       this.run = RUN.newRun(this.S, topic, n, focus, opts, today,
         (run) => planOpening(this.S, todayKey(), RUN.blockSize(run), RUN.reviewPolicy(this.S, run), run.focus),
         Date.now());
@@ -375,6 +379,10 @@ export function sessionControl() {
       }
       const report = RUN.reportOf(r, this.S, TASKS);
       const xp = RUN.writeRun(this.S, r, report, todayKey(), Date.now());
+      /* Námsleiðin (core/guide-record.js): the question types this session
+         made met — a sitting's, the day's, an assignment's. Null for a pupil
+         with no guide. */
+      const guide = noteSession(this.S, r, todayKey(), { early: !!(early || empty) });
       this.save();
       /* #147: Endalaus lota has no summary. One line says how it went, and
          the board goes back to the picker, where the session is now the
@@ -396,6 +404,7 @@ export function sessionControl() {
         ? this.sendAssignment({ id: r.assignment.id, i: r.i, j: r.j, c: r.c }) : null;
       this.runDone = RUN.summaryOf(r, report, xp, early || empty, Date.now());
       const done = this.runDone;
+      done.guide = guide;
       /* Owner feedback 6.14: badges won outside the session (a duel, a live
          round, a rescue drill) and held for a right answer open their windows
          over this summary. They are named apart, so a pupil does not take
