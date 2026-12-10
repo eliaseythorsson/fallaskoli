@@ -46,7 +46,7 @@ export const SELF_ONLY = "Hér er enginn yfirlestur. Þú lest textann sjálf(ur
 /** The offer in the picker. `selfOnly`: there is no server (app.server null). */
 export function writingOfferHTML(S, week = thisWeek(), { selfOnly = false } = {}) {
   const done = writingDone(S, week);
-  return `<div class="writebox${done ? " done" : ""}">
+  return `<div class="writebox${done ? " done" : ""}" data-guide="practice.writing">
     <p class="eyebrow"><span>✍️ Ritun vikunnar</span><b>${done ? "lokið í þessari viku" : "þrjár setningar"}</b></p>
     <div class="assignrow">
       <div class="assignwhat"><b>${esc(promptFor(week))}</b>${selfOnly

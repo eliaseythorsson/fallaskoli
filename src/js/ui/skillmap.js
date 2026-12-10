@@ -146,7 +146,7 @@ function laneHTML(c, opts) {
       <h3 id="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}"><span class="skico" aria-hidden="true">${c.ico}</span>
         <span class="smname">${esc(c.nm)}</span>
         ${s ? `<span class="smstig" title="${esc(toNext)}">Stig ${s.level}</span>` : ""}
-        ${c.band ? `<span class="smband" title="Þyngdin sem hringirnir mæla">þyngd <b>${rise ? rise.from : c.band}</b></span>` : ""}
+        ${c.band ? `<span class="smband" data-guide="map.thyngd" title="Þyngdin sem hringirnir mæla">þyngd <b>${rise ? rise.from : c.band}</b></span>` : ""}
         ${c.on || c.planned ? "" : `<span class="smoff">slökkt</span>`}</h3>
       ${head}
     </header>

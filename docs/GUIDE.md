@@ -259,8 +259,8 @@ the event first happens, if that is before its place on the path.
 | XP og stig | `xp` | 4 | after | `feature:faernikort` |  | `summary.xp` |
 | Þyngd | `thyngd` | 5 | after | `feature:xp` |  | `map.thyngd` |
 | Annað tækifæri | `annad_taekifaeri` | 6 | before |  | `retry.first` | `question.retry` |
-| Upprifjun | `upprifjun` | with Annað tækifæri | before |  |  | `summary.review` |
-| Dagsmarkmið og dagar í röð | `dagsmarkmid` | 7 | after | `feature:xp` |  | `header.goal` |
+| Upprifjun | `upprifjun` | with Annað tækifæri | before |  |  | `header.due` |
+| Dagsmarkmið og dagar í röð | `dagsmarkmid` | 7 | after | `feature:xp` |  | `practice.goal` |
 | Villurnar mínar | `villurnar_minar` | 8 | after |  | `pattern.first` | `practice.mine` |
 | Þrjár í röð | `thrjar_i_rod` | 9 | before | `feature:villurnar_minar` | `threeinrow.offered` | `question.three` |
 | Að velja lotu | `lotuval` | 10 | before | `feature:lota_dagsins` |  | `practice.picker` |
@@ -269,10 +269,10 @@ the event first happens, if that is before its place on the path.
 | Ritun vikunnar | `ritun_vikunnar` | 13 | after | `feature:flipar` |  | `practice.writing` |
 | Stillingar | `stillingar` | 14 | after | `feature:flipar` |  | `tab.settings` |
 | Orðin mín | `ordin_min` | 15 | before | `skill:ordaford` |  | `progress.words` |
-| Orðakort | `ordakort` | 16 | before | `feature:ordin_min` |  | `wordcard` |
-| Björgunaræfing | `bjorgun` | 17 | after | `feature:ordin_min` | `rescue.offered` | `progress.rescue` |
+| Orðakort | `ordakort` | 16 | before | `feature:ordin_min` |  | `progress.wordcard` |
+| Björgunaræfing | `bjorgun` | 17 | after | `feature:ordin_min` | `rescue.offered` | `practice.rescue` |
 | Erfið orð | `erfid_ord` | 18 | after | `feature:ordin_min` | `hardword.first` | `question.hardword` |
 | Endalaus lota | `endalaus_lota` | 19 | after | `feature:lotuval` |  | `practice.endless` |
-| Liðaeinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `class.teamduel` |
-| Lifandi umferð | `lifandi_umferd` | on its event only | before |  | `live.started` | `class.live` |
+| Liðaeinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
+| Lifandi umferð | `lifandi_umferd` | on its event only | before |  | `live.started` | `practice.live` |
 <!-- guide:features:end -->

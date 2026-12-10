@@ -141,7 +141,7 @@ export function renderDuelBar(app) {
   const waiting = (app.duelList || []).filter((v) =>
     v.status === "open" && !v.mine && !(app.duelSkipped && app.duelSkipped.has(v.id)));
   waiting.slice(0, 2).forEach((v) => {
-    parts.push(`<div class="drillstrip duel offer" role="status"><span class="drillico">⚔️</span>
+    parts.push(`<div class="drillstrip duel offer"${v.team ? ` data-guide="practice.teamduel"` : ""} role="status"><span class="drillico">⚔️</span>
       <div class="drilltext">${v.team ? `<b>${teamTitle(v)}</b>` : v.challenger
         ? `<b>Einvígið þitt bíður · <em>${esc(v.opponent.name)}</em></b>`
         : `<b><em>${esc(v.opponent.name)}</em> skorar á þig!</b>`}

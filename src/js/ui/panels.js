@@ -687,7 +687,7 @@ function renderMyWords(app) {
   el.innerHTML = `<div class="collgroup">
       <div class="collhead"><b>Ég er að læra</b></div>
       ${now.length ? `<div class="chips">${now.map(chip).join("")}</div>` : `<p class="collnone">Engin orð enn.</p>`}
-      ${due ? `<div class="answer"><button type="button" class="ghost" id="mywordnew">Kynnast nýju orði</button></div>` : ""}
+      ${due ? `<div class="answer"><button type="button" class="ghost" id="mywordnew" data-guide="progress.wordcard">Kynnast nýju orði</button></div>` : ""}
     </div>
     <div class="collgroup">
       <div class="collhead"><b>Ég kann</b>${known.length ? ` <span class="collcount">${known.length}</span>` : ""}</div>

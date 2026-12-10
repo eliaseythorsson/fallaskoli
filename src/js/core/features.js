@@ -30,9 +30,12 @@
               A count the pupil's material can never reach (a ceiling that
               leaves two skills) is met when there is nothing more to wait
               for. Conditions, never sitting numbers.
-     target   the key of what its spotlight aims at. The player (ui/) maps
-              keys to elements; a test there holds every key to the built
-              page.
+     target   the key of what its spotlight aims at: an element of the
+              real screen that carries `data-guide="<key>"`. Every key is
+              listed once in ui/guide-targets.js, with the tab it is on and
+              when it is on the screen; tests/ui/guide-targets.test.js holds
+              the two files and the source to each other, and
+              tools/guide-test.mjs finds every one in the built page.
      event    (optional) the name of what triggers the explanation earlier
               than its place on the path: the first time it happens, the
               feature is explained then.
@@ -86,12 +89,12 @@ const LIST = [
   /* What an answer earns and moves. */
   { id: "xp", beat: "after", needs: ["feature:faernikort"], target: "summary.xp" },
   { id: "thyngd", beat: "after", needs: ["feature:xp"], target: "map.thyngd" },
-  { id: "dagsmarkmid", beat: "after", needs: ["feature:xp"], target: "header.goal" },
+  { id: "dagsmarkmid", beat: "after", needs: ["feature:xp"], target: "practice.goal" },
   { id: "merki", beat: "after", needs: ["feature:flipar"], target: "tab.progress", event: "badge.won" },
 
   /* What a wrong answer leads to. */
   { id: "annad_taekifaeri", beat: "before", needs: [], target: "question.retry", event: "retry.first" },
-  { id: "upprifjun", beat: "before", needs: [], target: "summary.review", with: "annad_taekifaeri" },
+  { id: "upprifjun", beat: "before", needs: [], target: "header.due", with: "annad_taekifaeri" },
   { id: "villurnar_minar", beat: "after", needs: [], target: "practice.mine", event: "pattern.first" },
   { id: "thrjar_i_rod", beat: "before", needs: ["feature:villurnar_minar"], target: "question.three",
     event: "threeinrow.offered" },
@@ -108,16 +111,16 @@ const LIST = [
      starts one, so they have no place on the path. */
   { id: "einvigi", beat: "after", needs: ["feature:flipar", "typesMet:3"], target: "class.duel",
     event: "challenge.incoming" },
-  { id: "lidaeinvigi", beat: "before", needs: [], target: "class.teamduel",
+  { id: "lidaeinvigi", beat: "before", needs: [], target: "practice.teamduel",
     event: "teamduel.started", eventOnly: true },
-  { id: "lifandi_umferd", beat: "before", needs: [], target: "class.live",
+  { id: "lifandi_umferd", beat: "before", needs: [], target: "practice.live",
     event: "live.started", eventOnly: true },
   { id: "ritun_vikunnar", beat: "after", needs: ["feature:flipar"], target: "practice.writing" },
 
   /* The word track. */
   { id: "ordin_min", beat: "before", needs: ["skill:ordaford"], target: "progress.words", gives: ["words"] },
-  { id: "ordakort", beat: "before", needs: ["feature:ordin_min"], target: "wordcard" },
-  { id: "bjorgun", beat: "after", needs: ["feature:ordin_min"], target: "progress.rescue",
+  { id: "ordakort", beat: "before", needs: ["feature:ordin_min"], target: "progress.wordcard" },
+  { id: "bjorgun", beat: "after", needs: ["feature:ordin_min"], target: "practice.rescue",
     event: "rescue.offered" },
   { id: "erfid_ord", beat: "after", needs: ["feature:ordin_min"], target: "question.hardword",
     event: "hardword.first" },

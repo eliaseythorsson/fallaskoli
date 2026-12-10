@@ -97,6 +97,7 @@ The pure modules, where the shared shapes matter most:
 | `core/html.js` | `esc` and `pct`, shared by the app and the server (#180) |
 | `core/features.js`, `core/guide-tuning.js`, `core/guide.js` | Námsleiðin computed (#279): `Feature`, `Declarations`, `Sitting`, `Moment`, `Path` (JSDoc only) |
 | `core/guide-record.js` | Námsleiðin's record, standing and gate (#280): `GuideRecord`, `GuideRun` (types.d.ts), `Standing` (JSDoc) |
+| `core/guide-map.js` | the map of the journey, worked out (#281): `Standing`, `MapStop`, `MapGroup`, `MapModel` (JSDoc only) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
 | `core/catalogue.js` | every question type, declared once (`CatalogueEntry`), in duel order |

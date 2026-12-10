@@ -74,9 +74,68 @@ function showExample(app) {
   const ex = examples.get(t);
   const card = document.querySelector("#task .card");
   if (!ex || !card || card.querySelector(".workedex")) return;
+  insertExample(card, ex);
+}
+
+/** The worked example, put where a card has it: under the card's first line. */
+function insertExample(card, ex) {
   const eb = card.querySelector(":scope > .eyebrow");
   if (eb) eb.insertAdjacentHTML("afterend", exampleHTML(ex));
   else card.insertAdjacentHTML("afterbegin", exampleHTML(ex));
+}
+
+/**
+ * A question drawn to be LOOKED AT, not answered: the card the type's own
+ * renderer draws for `task`, returned as an element that is in no document.
+ * Námsleiðin shows it in a card of its own (ui/guide.js), so that what a
+ * pupil is shown of a question type is that type's question and never a
+ * drawing of one.
+ *
+ * The renderers write into the element with the id "task" and find their own
+ * parts by id (`ans`, `check`, `verdict` …). So the card is drawn in a hidden
+ * stand-in with that id, put FIRST in the page — where `getElementById` finds
+ * it and its parts before the board's — and taken out again at once. The
+ * board, the question on it and the pupil's state are not touched: the app
+ * handed to the renderer is a stand-in whose `cur` is this task and which
+ * saves, refreshes and finishes nothing; the focus goes back to where it was.
+ * What comes out has no ids and every control switched off.
+ *
+ * @param {object} app   the app (its lexicon and state are read)
+ * @param {object} task  a built task (tasks/next.js `buildTask`)
+ * @param {{ example?: ?object }} [opts]  `example`: the worked example to put
+ *   on the card (core/examples.js `exampleFor`), as a first meeting has it
+ * @returns {?HTMLElement} the card, or null when the type has no renderer
+ */
+export function renderPreview(app, task, { example = null } = {}) {
+  const fn = task && RENDER[task.type];
+  if (!fn || typeof document === "undefined") return null;
+  const held = document.activeElement;
+  const host = document.createElement("div");
+  host.id = "task";
+  host.hidden = true;
+  const standIn = Object.create(app);
+  Object.assign(standIn, { cur: task, refresh() {}, finish() {}, save() {}, armNext() {} });
+  const gloss = glossFor;
+  glossFor = null;
+  document.body.insertBefore(host, document.body.firstChild);
+  try {
+    setGlossContext(task.skill);
+    fn(standIn);
+  } finally {
+    host.remove();
+    glossFor = gloss;
+    setGlossContext(app.cur ? app.cur.skill : null);
+    if (held && held !== document.activeElement && held.isConnected && held.focus) held.focus({ preventScroll: true });
+  }
+  const card = host.querySelector(".card");
+  if (!card) return null;
+  if (example) insertExample(card, example);
+  for (const el of card.querySelectorAll("*")) {
+    for (const a of ["id", "for", "aria-describedby", "aria-labelledby", "aria-controls", "autofocus"]) el.removeAttribute(a);
+    if (el.matches("button, input, select, textarea")) el.disabled = true;
+    else if (el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  }
+  return card;
 }
 
 export function renderTask(app) {
@@ -303,7 +362,7 @@ function offerRetry(app, t, j, o) {
   const read = o.prompt || (why || o.note ? "Lestu regluna og skrifaðu svarið aftur." : "Skrifaðu svarið aftur.");
   conclude(app, t, j, () => {
     if (o.onMiss) o.onMiss();
-    $("verdict").innerHTML = `<div class="verdict no retry">
+    $("verdict").innerHTML = `<div class="verdict no retry" data-guide="question.retry">
       <h3>Ekki alveg — reyndu aftur</h3>
       <p id="retrynote">${read} Rétt svar í annarri tilraun gefur hálft XP.</p>
       ${o.note || ""}${whyBox(why, o.label || "af hverju")}</div>`;

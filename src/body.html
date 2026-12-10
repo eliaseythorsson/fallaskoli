@@ -25,21 +25,24 @@
   <span id="lvlname">Stig 1</span>
   <span id="crest"></span>
   <span class="diff" id="diffmeter"></span>
-  <span id="duenow" role="status"></span>
+  <span id="duenow" role="status" data-guide="header.due"></span>
   <span id="lvlnext"></span>
 </div>
 <div id="notice"></div>
 
 <!-- The tabs are the dividers of a ring binder: one colour each, and the
      colour is the only decoration they carry. `data-view` names the section
-     underneath; app.js `VIEWS` is the same list. -->
-<nav class="tabs" role="tablist" aria-label="Hlutar forritsins">
-  <button role="tab" aria-selected="false" data-view="map">Færnikort</button>
+     underneath; app.js `VIEWS` is the same list.
+     `data-guide`, here and wherever else it stands: what a spotlight of
+     Námsleiðin aims at (ui/guide-targets.js lists every key). It moves with
+     its element. -->
+<nav class="tabs" role="tablist" aria-label="Hlutar forritsins" data-guide="tabs">
+  <button role="tab" aria-selected="false" data-guide="tab.map" data-view="map">Færnikort</button>
   <button role="tab" aria-selected="true" data-view="practice">Æfa</button>
-  <button role="tab" aria-selected="false" data-view="lessons">Lesefni</button>
-  <button role="tab" aria-selected="false" data-view="progress">Merki<span class="tablong"> og framvinda</span></button>
+  <button role="tab" aria-selected="false" data-guide="tab.lessons" data-view="lessons">Lesefni</button>
+  <button role="tab" aria-selected="false" data-guide="tab.progress" data-view="progress">Merki<span class="tablong"> og framvinda</span></button>
   <button role="tab" aria-selected="false" data-view="class">Skólastofan</button>
-  <button role="tab" aria-selected="false" data-view="settings">Stillingar</button>
+  <button role="tab" aria-selected="false" data-guide="tab.settings" data-view="settings">Stillingar</button>
 </nav>
 
 <!-- ================= 0. Færnikort ==================================== -->
@@ -59,7 +62,7 @@
   <div class="blackboard">
     <div class="boardhead">
       <span id="boarddate"></span>
-      <span class="tally" id="tally"></span>
+      <span class="tally" id="tally" data-guide="practice.goal"></span>
     </div>
     <div id="livebar"></div>
     <div id="duelbar"></div>
@@ -127,7 +130,7 @@
   <div class="pane" id="pane-words" hidden>
     <!-- Issue #12: the words in learning and the words learned (ui/panels.js renderMyWords). -->
     <h2 class="sec first">Orðin mín</h2>
-    <div id="mywords"></div>
+    <div id="mywords" data-guide="progress.words"></div>
     <h2 class="sec">Orðasafnið þitt</h2>
     <p class="sub" id="collsub"></p>
     <div id="collhealth"></div>
@@ -157,7 +160,7 @@
     einvígismerki — en bæði fá XP. Þyngdin er mitt á milli stigs ykkar beggja í efninu, og ef meira en
     eitt stig skilur ykkur að fær það ykkar sem er á lægra stigi nokkur rétt svör í forgjöf. Hvort ykkar sem svarar ekki innan sólarhrings
     frá áskoruninni tapar. Aðeins þeir sem eru á stigatöflunni geta skorað á og fengið áskoranir.</p>
-  <div id="duelroom"></div>
+  <div id="duelroom" data-guide="class.duel"></div>
 
   <h2 class="sec">Bekkjarfélagar</h2>
   <p class="sub">Merki sem aðrir hafa unnið, sjaldgæfustu fremst. Leynimerki sem þú hefur ekki fundið
