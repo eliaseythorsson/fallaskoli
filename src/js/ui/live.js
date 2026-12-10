@@ -325,7 +325,7 @@ export async function pollLive(app) {
 function liveSeen(app) {
   if (app.liveSeen) return;
   app.liveSeen = true;
-  if (app.tour && app.tour.atRest) app.tour.atRest();
+  if (app.sitting) app.sitting.atRest();
 }
 
 /** Join round `id` and listen to it. */

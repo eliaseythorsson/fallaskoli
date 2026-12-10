@@ -40,6 +40,7 @@ import { patternById } from "../core/diagnosis.js";
 import { LABELS, masteryLine } from "../core/mastery.js";
 import { HARD_WRONG, HARD_DAYS } from "../core/wordknowledge.js";
 import { effectivePolicy } from "../core/state.js";
+import { TEXTS } from "../core/guide-tuning.js";
 import { weakWords } from "../core/wordhealth.js";
 import {
   mapOf, nodeDetail, lastText, needsText, nodeSentence, NODE_RUN, noteMapShown,
@@ -54,6 +55,9 @@ const WEDGE = {
   2: "M16 16 L16 5 A11 11 0 0 1 16 27 Z",
   3: "M16 16 L16 5 A11 11 0 1 1 5 16 Z",
 };
+
+/* What the map says of a pupil on Námsleiðin (core/guide-flow.js `skillmapGuide`). */
+const G = TEXTS.skillmap;
 
 /** The ring of one node. `level`: 0–4, or "locked"; `band`: the step it
     measures, written in it, or null. Decorative: the
@@ -114,6 +118,14 @@ function nodeHTML(n, { teacher, rise = null }) {
     : n.last == null ? "ekki æft enn"
     : `${esc(label)} · <span class="smlast">${esc(lastText(n.lastDays))}</span>`);
   const facts = factsOf(n.mastery.label);
+  /* Námsleiðin: a node whose question types are still to come says so, and
+     nothing about answers it cannot have (core/guide-flow.js `skillmapGuide`). */
+  if (n.later) {
+    return `<li><button type="button" class="smnode later" data-node="${esc(n.id)}" data-level="${lvl}"
+        aria-label="${esc(`${n.nm}. ${G.laterSaid}`)}">
+      <span class="smglyph">${ringSVG(0, 32)}</span>
+      <span class="smtext"><b>${esc(n.nm)}</b><small>${esc(G.later)}</small></span></button></li>`;
+  }
   return `<li><button type="button" class="smnode m${was !== null ? was : lvl}${n.needsWork ? " needs" : ""}${n.on ? "" : " off"}"
       data-node="${esc(n.id)}" data-level="${lvl}" aria-label="${esc(sentence + (n.on ? "" : " Slökkt í námsefninu."))}"
       ${was !== null ? `data-before="${was}" data-facts="${esc(facts + (n.on ? "" : " · slökkt"))}"` : ""}>
@@ -139,6 +151,20 @@ function laneHTML(c, opts) {
   const rise = !opts.teacher && c.rise ? c.rise : null;
   const trail = c.groups.map((g) => `<li class="smyear" aria-hidden="true"><span>${g.year}. bekkur</span></li>` +
     g.nodes.map((n) => nodeHTML(n, { ...opts, rise })).join("")).join("");
+  /* Námsleiðin: a flokkur that waits for its sitting is locked, and says
+     which sitting opens it; one that has just opened is marked new. */
+  const wait = c.guide && c.guide.locked ? c.guide : null;
+  const fresh = c.guide && c.guide.fresh ? c.guide : null;
+  if (wait) {
+    return `<section class="smlane waits" data-skill="${esc(c.id)}" data-opens="${wait.n}" aria-labelledby="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}">
+    <header class="smhead">
+      <h3 id="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}"><span class="skico" aria-hidden="true">${c.ico}</span>
+        <span class="smname">${esc(c.nm)}</span>
+        <span class="smwait"><span aria-hidden="true">🔒</span> ${esc(wait.text)}</span></h3>
+    </header>
+    <ol class="smtrail">${trail}</ol>
+  </section>`;
+  }
   return `<section class="smlane${c.on || c.planned ? "" : " off"}${c.planned ? " planned" : ""}${rise ? " rising" : ""}" data-skill="${esc(c.id)}"
       ${rise ? `data-from="${rise.from}" data-to="${rise.to}"` : ""}
       ${m ? `data-mastery="${m.level}"` : ""} aria-labelledby="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}">
@@ -147,6 +173,7 @@ function laneHTML(c, opts) {
         <span class="smname">${esc(c.nm)}</span>
         ${s ? `<span class="smstig" title="${esc(toNext)}">Stig ${s.level}</span>` : ""}
         ${c.band ? `<span class="smband" data-guide="map.thyngd" title="Þyngdin sem hringirnir mæla">þyngd <b>${rise ? rise.from : c.band}</b></span>` : ""}
+        ${fresh ? `<span class="smfresh">${esc(fresh.text)}</span>` : ""}
         ${c.on || c.planned ? "" : `<span class="smoff">slökkt</span>`}</h3>
       ${head}
     </header>
@@ -281,7 +308,7 @@ const svor = (k) => `${num(k)} ${one(k) ? "svar" : "svör"}`;
  *                merged with what the server sent of it
  * @param opts    { teacher, cat: {nm, ico}, canPractise, drillable: Set }
  */
-export function nodePanelHTML(node, d, { teacher = false, cat = null, canPractise = true, drillable = null } = {}) {
+export function nodePanelHTML(node, d, { teacher = false, cat = null, canPractise = true, drillable = null, wait = null } = {}) {
   const page = node.lesson ? lessonById(node.lesson) : null;
   const eyebrow = `<p class="eyebrow smeyebrow"><span>${cat ? `${cat.ico} ${esc(cat.nm)} · ` : ""}${node.year}. bekkur</span></p>`;
   const lessonBtn = page ? `<button type="button" class="ghost" data-lesson="${esc(page.id)}">📖 Lesefni: ${esc(page.nm)}</button>` : "";
@@ -348,6 +375,7 @@ export function nodePanelHTML(node, d, { teacher = false, cat = null, canPractis
     : `<div class="answer smactions">
         ${canPractise
           ? `<button type="button" class="go" data-nodego="${esc(node.id)}">✎ Æfa þetta · ${NODE_RUN} spurningar</button>`
+          : wait ? `<p class="smhint smwaits">${esc(wait)}</p>`
           : `<p class="smhint">Þetta efni er lokað í námsefninu þínu, svo hér er ekki hægt að æfa það.</p>`}
         ${lessonBtn}</div>`;
 
@@ -372,7 +400,7 @@ export function openNode(ctx, id) {
   if (!node) return null;
   const { app = null, view = null } = ctx;
   const teacher = !app;
-  let d, cat, canPractise = false, drill = null;
+  let d, cat, canPractise = false, drill = null, wait = null;
   if (teacher) {
     const st = standingIn(view, id);
     if (!st) return null;
@@ -381,14 +409,18 @@ export function openNode(ctx, id) {
   } else {
     const now = Date.now();
     d = nodeDetail(node, app.S, now);
-    cat = catOf(mapOf(app.S, now), id);
-    canPractise = !!(app.canPractiseNode && app.canPractiseNode(id));
+    const mine = mapOf(app.S, now, effectivePolicy(app.S));
+    cat = catOf(mine, id);
+    /* Námsleiðin: not open yet is not "switched off". */
+    const st = standingIn(mine, id);
+    wait = cat && cat.guide && cat.guide.locked ? `${cat.guide.text}.` : st && st.later ? G.laterSaid : null;
+    canPractise = !wait && !!(app.canPractiseNode && app.canPractiseNode(id));
     drill = new Set(weakWords(app.S, app.lex).filter((w) => w.drillable).map((w) => w.key));
   }
   /* Whoever opened it with the keyboard is put back on the ring they came
      from when it closes — unless the page has moved on (a session started). */
   const from = typeof document !== "undefined" ? document.activeElement : null;
-  const sheet = openSheet(node.nm, nodePanelHTML(node, d, { teacher, cat, canPractise, drillable: drill }), {
+  const sheet = openSheet(node.nm, nodePanelHTML(node, d, { teacher, cat, canPractise, drillable: drill, wait }), {
     onClose: () => { if (from && from.isConnected && from.offsetParent !== null) from.focus(); },
   });
   sheet.el.addEventListener("click", (e) => {

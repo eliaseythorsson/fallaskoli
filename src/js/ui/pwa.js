@@ -175,7 +175,7 @@ export function startPWA({ beforeReload = async () => {}, safeNow = () => false 
  */
 export function momentOf(app) {
   const doc = document;
-  const tourOn = !!(app.tour && app.tour.active && app.tour.active());
+  const tourOn = !!(app.sitting && app.sitting.active && app.sitting.active());
   const writing = !!(app.writing && doc.getElementById("wr-text"));
   const busy = !!(app.run || app.drill || app.streak || app.duelRun || app.liveRun || app.cur) || tourOn || writing;
   const el = doc.activeElement;

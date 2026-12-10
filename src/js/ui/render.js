@@ -16,7 +16,7 @@ import { agreementNote, normalise } from "../core/grading.js";
 import { judge, settle, parseRows, judgeSyntax, judgeRetry, retryAllowed, hideAnswer } from "../core/answer.js";
 import { runMult, dayMult } from "../core/progress.js";
 import { dayStreak, todayKey } from "../core/state.js";
-import { firstMeeting, markTypeSeen, exampleKind } from "../core/examples.js";
+import { firstMeeting, markTypeSeen, exampleKind, exampleFor } from "../core/examples.js";
 import { skillName } from "../core/skills.js";
 import { conjugationNoteFor } from "../tasks/explain.js";
 import { reportButtonHTML } from "./reports.js";
@@ -63,7 +63,17 @@ function exampleHTML(ex) {
 function showExample(app) {
   const t = app.cur;
   if (!examples.has(t)) {
-    const ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
+    let ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
+    /* Námsleiðin: a sitting opens each of its new question types with the
+       worked example, also when the pupil has seen it before — a sitting
+       that was left midway and is played again teaches the type again,
+       because the type is not met until a sitting is played to the end. */
+    const g = app.run && !app.duelRun && !app.liveRun && t.inRun ? app.run.guide : null;
+    if (g && g.kind === "sitting" && !g.away && g.types.includes(t.typeId)) {
+      const had = app.run.exampled || [];
+      if (!ex && !had.includes(t.typeId)) ex = exampleFor(t.typeId, exampleKind(t));
+      if (ex && !had.includes(t.typeId)) app.run.exampled = [...had, t.typeId];
+    }
     examples.set(t, ex);
     if (ex) markTypeSeen(app.S, t.typeId, todayKey(), exampleKind(t));
     /* A card that opens with its worked example is a first meeting,
@@ -75,6 +85,25 @@ function showExample(app) {
   const card = document.querySelector("#task .card");
   if (!ex || !card || card.querySelector(".workedex")) return;
   insertExample(card, ex);
+}
+
+/* What Námsleiðin points at on a question (core/guide-tuning.js
+   QUESTION_PARTS; the keys are in ui/guide-targets.js): each part's element
+   gets its `data-guide` key here, in one place, whichever renderer drew it.
+   Called when a question is drawn and again when its verdict is. */
+const QUESTION_PARTS = {
+  "question.example": "#task .workedex",
+  "question.lesson": "#task .eyebrow .lessonlink",
+  "question.hint": "#task #hint",
+  "question.flag": "#task .eyebrow .reportflag",
+  "question.explain": "#verdict .verdict",
+};
+export function markQuestionParts() {
+  if (typeof document === "undefined") return;
+  for (const [key, sel] of Object.entries(QUESTION_PARTS)) {
+    const el = document.querySelector(sel);
+    if (el && el.getAttribute("data-guide") !== key) el.setAttribute("data-guide", key);
+  }
 }
 
 /** The worked example, put where a card has it: under the card's first line. */
@@ -172,6 +201,8 @@ export function renderTask(app) {
   if (eb && link && !eb.querySelector(".lessonlink")) eb.insertAdjacentHTML("beforeend", link);
   /* Every question can be reported (ui/reports.js). */
   if (eb && !eb.querySelector(".reportflag")) eb.insertAdjacentHTML("beforeend", reportButtonHTML());
+  /* What Námsleiðin points at on a question. */
+  markQuestionParts();
   app.refresh();
 }
 

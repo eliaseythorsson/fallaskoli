@@ -21,9 +21,13 @@
             (ui/guide.js `spotlight`).
      built  the file that writes the attribute, for whoever goes looking
 
+   A key is the target of a feature (core/features.js `target`) or of a
+   part of a question (core/guide-tuning.js QUESTION_PARTS: "question.<id>").
+
    Three checks hold this list:
-     tests/ui/guide-targets.test.js   every `target` of core/features.js is a
-                                      key here and every key here is used;
+     tests/ui/guide-targets.test.js   every `target` of core/features.js and
+                                      every question part is a key here and
+                                      every key here is used;
                                       every key is written as an attribute in
                                       the file `built` names;
      tools/guide-test.mjs             every key resolves to a visible element
@@ -39,6 +43,8 @@ export const WHEN = Object.freeze({
   rest: "at rest: no session, drill, duel or live round is running (the tabs are hidden during a session)",
   guide: "drawn by the player itself: the map of the journey",
   summary: "the summary of a finished session is on the board",
+  question: "a question of a session is on the board, not answered yet (and it has that part)",
+  verdict: "a question of a session has just been answered: its verdict is under it",
   retry: "a wrong answer has just been offered a second try",
   three: "Þrjár í röð has just been offered under a verdict, on an error pattern",
   hardword: "Þrjár í röð has just been offered under a verdict, on a word that became hard",
@@ -96,6 +102,15 @@ export const TARGETS = Object.freeze({
   "question.three": { view: "practice", when: "three", built: "src/js/ui/session.js" },
   "question.hardword": { view: "practice", when: "hardword", built: "src/js/ui/session.js" },
   "summary.xp": { view: "practice", when: "summary", built: "src/js/ui/session.js" },
+
+  /* The parts of a question, pointed at once on the first question of the
+     first sitting (core/guide-tuning.js QUESTION_PARTS). One function
+     writes all five attributes (ui/render.js `markQuestionParts`). */
+  "question.example": { view: "practice", when: "question", built: "src/js/ui/render.js" },
+  "question.lesson": { view: "practice", when: "question", built: "src/js/ui/render.js" },
+  "question.hint": { view: "practice", when: "question", built: "src/js/ui/render.js" },
+  "question.flag": { view: "practice", when: "question", built: "src/js/ui/render.js" },
+  "question.explain": { view: "practice", when: "verdict", built: "src/js/ui/render.js" },
 
   /* Merki og framvinda. */
   "progress.words": { view: "progress", pane: "words", when: "rest", built: "src/body.html" },

@@ -12,7 +12,12 @@
 
 import { SKILLS, skillName, skillById } from "../core/skills.js";
 import { skillLevel } from "../core/progress.js";
-import { effectivePolicy } from "../core/state.js";
+import { effectivePolicy, fullPolicy, todayKey } from "../core/state.js";
+import { TEXTS } from "../core/guide-tuning.js";
+import { fillText } from "../core/guide.js";
+import { featureOpen } from "../core/guide-record.js";
+import { homeModel, mapStanding } from "../core/guide-flow.js";
+import { listText } from "../core/guide-map.js";
 import { QUESTION_TYPES } from "../core/policy.js";
 import { TASKS } from "../tasks/index.js";
 import { lessonById } from "../core/lessons.js";
@@ -52,16 +57,21 @@ export const MINE = { id: TOPIC.MINE, nm: "Villurnar mínar", ico: "🎯",
 export const TODAY = { id: TOPIC.TODAY, nm: "Lota dagsins", ico: "☀️" };
 /* A session that answers an assignment the teacher set. */
 export const ASSIGNED = { id: TOPIC.ASSIGNED, nm: "Verkefni", ico: "📌" };
+/* A guided sitting of Námsleiðin (ui/sitting.js): not a card in the picker
+   but the home screen's main button; named here for the lists of sessions. */
+export const GUIDED = { id: TOPIC.GUIDE, nm: TEXTS.sitting.name, ico: "🧭" };
 
 export function topicName(id) {
   if (id === MIXED.id) return MIXED.nm;
   if (id === MINE.id) return MINE.nm;
   if (id === TODAY.id) return TODAY.nm;
   if (id === ASSIGNED.id) return ASSIGNED.nm;
+  if (id === GUIDED.id) return GUIDED.nm;
   return skillName(id);
 }
 const topicIco = (id) => (id === MIXED.id ? MIXED.ico : id === MINE.id ? MINE.ico
-  : id === TODAY.id ? TODAY.ico : id === ASSIGNED.id ? ASSIGNED.ico : (skillById(id) || {}).ico || "");
+  : id === TODAY.id ? TODAY.ico : id === ASSIGNED.id ? ASSIGNED.ico : id === GUIDED.id ? GUIDED.ico
+  : (skillById(id) || {}).ico || "");
 
 const typeName = (id) => (QUESTION_TYPES.find((q) => q.id === id) || {}).nm || id;
 
@@ -75,7 +85,8 @@ const typesOfSkill = (id) => TASKS.filter((t) => t.skill === id || (t.anyOf || [
 export function topics(app) {
   const P = effectivePolicy(app.S);
   const list = SKILLS.filter((s) => P.skill(s.id) && typesOfSkill(s.id).length).map((s) => ({ ...s, skill: true }));
-  if (list.length > 1) list.push({ ...MIXED });
+  /* Blandað comes with Lota dagsins on Námsleiðin (core/features.js). */
+  if (list.length > 1 && featureOpen(app.S, "blandad")) list.push({ ...MIXED });
   if (activePatterns(app.S, 3, (p) => usable(app, [p.id])).length) list.push({ ...MINE });
   return list;
 }
@@ -157,6 +168,8 @@ export function renderPicker(app) {
   let topic = list.some((t) => t.id === set.runTopic) ? set.runTopic : list[0].id;
   const endless = endlessOpen(app.S);
   let size = RUN_SIZES.includes(set.runSize) || (endless && set.runSize === ENDLESS.id) ? set.runSize : 10;
+  /* Námsleiðin: the choice of length comes with "Að velja lotu". */
+  if (!featureOpen(app.S, "lotuval")) size = 10;
   const act = activePatterns(app.S, 3, (p) => usable(app, [p.id]));
   const flagFor = (s) => {
     if (!s.skill) return "";
@@ -179,7 +192,25 @@ export function renderPicker(app) {
   /* Today's session first, as the one primary button; it
      says what it holds. The categories stay below it for a pupil who wants
      to choose, drawn as the second thing on the board. */
-  const plan = app.todayPlan ? app.todayPlan() : null;
+  /* Námsleiðin: a pupil on the guide has ONE main button, the next
+     sitting, over the map of the journey; free practice is below it, from
+     what is open, and what is not open yet is named with the sitting that
+     opens it (core/guide-flow.js `homeModel`). Lota dagsins is a feature the
+     path opens. */
+  const home = app.sitting ? homeModel(app.S, fullPolicy(app.S), todayKey()) : null;
+  const sc = home && home.script;
+  const H = TEXTS.home;
+  const guideBox = sc ? `<div class="guidehome${sc.away ? " away" : ""}" id="guidehome">
+      <div id="guidemap"></div>
+      <div class="answer"><button type="button" class="go guidego" id="guidestart"><span aria-hidden="true">${sc.ico || GUIDED.ico}</span> ${esc(sc.button)} →</button></div>
+      ${sc.note ? `<p class="guidenote">${esc(sc.note)}</p>` : ""}
+    </div>` : "";
+  const later = sc && home.later.length ? `<div class="laterbox">
+      <p class="eyebrow"><span>${esc(H.later)}</span></p>
+      <ul class="laterlist">${home.later.map((l) =>
+        `<li><span aria-hidden="true">${l.ico}</span> <b>${esc(l.name)}</b> <small>${esc(l.text)}</small></li>`).join("")}</ul>
+    </div>` : "";
+  const plan = app.todayPlan && featureOpen(app.S, "lota_dagsins") ? app.todayPlan() : null;
   const today = plan && plan.n ? `<div class="todaybox" data-guide="practice.today">
       <p class="eyebrow"><span>Æfing dagsins</span><b>${plan.n} spurningar valdar fyrir þig</b></p>
       <div class="answer"><button type="button" class="go todaygo" id="todaystart">${TODAY.ico} ${esc(TODAY.nm)} →</button></div>
@@ -188,19 +219,22 @@ export function renderPicker(app) {
   const assigned = assignmentsHTML(app.assignments, { usable: (a) => assignmentUsable(app, a) });
   el.innerHTML = `<div class="card runpick">
     ${assigned}
+    ${guideBox}
     ${today}
-    ${writingOfferHTML(app.S, undefined, { selfOnly: !app.server })}
-    <div class="ownpick${today ? " second" : ""}" data-guide="practice.picker">
-    <p class="eyebrow">${today ? "<span>Eða veldu efni og fjölda spurninga</span>"
+    ${featureOpen(app.S, "ritun_vikunnar") ? writingOfferHTML(app.S, undefined, { selfOnly: !app.server }) : ""}
+    <div class="ownpick${today || sc ? " second" : ""}" data-guide="practice.picker">
+    <p class="eyebrow">${sc && !today ? `<span>${esc(H.free)}</span>`
+      : today ? "<span>Eða veldu efni og fjölda spurninga</span>"
       : "<span>Ný æfingalota</span><b>veldu efni og fjölda spurninga</b>"}</p>
     <div class="topics" role="group" aria-label="Efni">${list.map(card).join("")}</div>
-    <div class="runsize" role="group" aria-label="Fjöldi spurninga">
+    <div class="runsize" role="group" aria-label="Fjöldi spurninga"${featureOpen(app.S, "lotuval") ? "" : " hidden"}>
       <span>Spurningar:</span>${RUN_SIZES.map((n) =>
         `<button type="button" class="sizeb" data-size="${n}" aria-pressed="${n === size}">${n}</button>`).join("")}${
         endlessChipHTML(endless, size === ENDLESS.id)}
     </div>
-    <div class="answer"><button type="button" class="${today ? "ghost" : "go"}" id="runstart">Byrja lotu →</button></div>
+    <div class="answer"><button type="button" class="${today || sc ? "ghost" : "go"}" id="runstart">Byrja lotu →</button></div>
     </div>
+    ${later}
     ${dueText ? `<p class="runnote">📚 ${esc(dueText)}.</p>` : ""}
     ${act.length ? `<p class="runnote">🔎 Villumynstur sem fylgst er með: ${act.map((p) =>
       `<b>${esc(p.nm)}</b> <span class="faint">(${p.misses} af síðustu ${p.seen})</span>`).join(", ")}.
@@ -238,10 +272,19 @@ export function renderPicker(app) {
     b.onclick = () => app.startAssignment(b.dataset.assign);
   });
   wireWritingOffer(app, () => renderPicker(app));        // ui/writing.js
-  (el.querySelector(".assigngo.go") || go || $("runstart")).focus();
-  /* #153: the picker is the board at rest, where a pointer at a feature may
-     come (ui/tour.js `atRest`). */
-  if (app.tour && app.tour.atRest) app.tour.atRest();
+  /* Námsleiðin's home: the compact map (a button to the whole map) and the
+     next sitting's button. */
+  const gs = $("guidestart");
+  if (gs && sc) {
+    const st = home.standing;
+    const whole = () => app.guide.map({ path: st.path, standing: mapStanding(app.S, st) });
+    $("guidemap").append(app.guide.mapElement(st.path, mapStanding(app.S, st), { compact: true, onOpen: whole }));
+    gs.onclick = () => app.sitting.begin();
+  }
+  (el.querySelector(".assigngo.go") || gs || go || $("runstart")).focus({ preventScroll: !!gs });
+  /* The picker is the board at rest, where a teaching moment that waited
+     may come (ui/sitting.js `atRest`). */
+  if (app.sitting) app.sitting.atRest();
 }
 
 /* ---------- the line above a session --------------------------------------
@@ -315,8 +358,10 @@ export function renderRunBar(app) {
   }
 }
 
-/** The name of the session in its line. */
-const runName = (r) => (r.assignment ? `${ASSIGNED.nm}: ${targetName(r.assignment.target)}`
+/** The name of the session in its line. A guided sitting: "Lota 3 af 19". */
+const runName = (r) => (r.guide && r.guide.kind === "sitting" && r.guide.n
+  ? fillText(TEXTS.labels.sitting, { n: r.guide.n, m: r.guide.m })
+  : r.assignment ? `${ASSIGNED.nm}: ${targetName(r.assignment.target)}`
   : r.label || `${topicName(r.topic)}${r.focus && r.focus.length === 1 ? `: ${patternById(r.focus[0]).nm}` : ""}`);
 
 /* #147: the line of Endalaus lota — answers and right answers, "34 svör ·
@@ -508,6 +553,22 @@ export function renderSummary(app) {
     : `<button type="button" class="${next.length ? "ghost" : "go"}" data-next="again">↻ Önnur lota: ${esc(d.label || topicName(d.topic))} · ${d.n}</button>`;
   if (again) next.push(again);
   next.push(`<button type="button" class="ghost" data-next="pick">Velja annað efni</button>`);
+  /* A guided sitting of Námsleiðin has one way on: "Áfram", to where the
+     result landed and then home (ui/sitting.js `afterSummary`). Played to
+     the end it was a step, whatever the score; left midway it was not. */
+  const g = d.sitting || null;
+  const counted = !!(g && d.guide && d.guide.kind === "sitting");
+  const S_ = TEXTS.sitting;
+  const lota = g ? fillText(TEXTS.labels.sitting, { n: g.n, m: g.m }) : "";
+  const metNames = counted ? (d.guide.met || []).map((id) => `„${typeName(id)}“`) : [];
+  const guideLine = !g ? ""
+    : !counted ? S_.quit
+    : d.guide.away ? S_.refreshed
+    : metNames.length ? fillText(S_.doneNew, { list: listText(metNames) }) : "";
+  if (g) {
+    next.length = 0;
+    next.push(`<button type="button" class="go" data-next="guide">${esc(counted ? S_.onward : S_.back)} →</button>`);
+  }
 
   /* The diagnosis */
   const diag = rep.found.length ? `<table class="diagtable"><thead><tr><th>Villumynstur</th>
@@ -522,7 +583,9 @@ export function renderSummary(app) {
   const story = lastStory(d);
   const mins = Math.max(1, Math.round((d.ms || 0) / 60000));
   el.innerHTML = `<div class="card summary">
-    <p class="eyebrow"><span>${d.early ? "Lotu hætt" : "Lotu lokið"} · ${topicIco(d.topic)} ${esc(d.label || topicName(d.topic))}</span><b>${mins} mín.</b></p>
+    <p class="eyebrow"><span>${g ? `${GUIDED.ico} ${esc(counted ? fillText(S_.done, { n: g.n, m: g.m }) : `Lotu hætt · ${lota}`)}`
+      : `${d.early ? "Lotu hætt" : "Lotu lokið"} · ${topicIco(d.topic)} ${esc(d.label || topicName(d.topic))}`}</span><b>${mins} mín.</b></p>
+    ${guideLine ? `<p class="guideline">${esc(guideLine)}</p>` : ""}
     <div class="sumhead">
       <div class="sumscore"><b>${d.j ? `${d.c}<small>/${d.j}</small>` : d.i}</b><span>${d.j ? `rétt · ${pct(d.c, d.j)}%` : "svör"}</span></div>
       <div class="sumscore xp" data-guide="summary.xp"><b>+${d.xp}</b><span>XP</span></div>
@@ -530,12 +593,13 @@ export function renderSummary(app) {
     </div>
     ${d.assignment ? `<p class="assignsent">${esc(assignmentSummary(d))}</p>` : ""}
     <div class="sumdots" aria-hidden="true">${d.items.map((it) => `<i class="${it.ok === true ? "ok" : it.ok === false ? "no" : "opt"}"></i>`).join("")}</div>
+    ${g ? `<div class="answer nextrow guidenext">${next.join("")}</div>` : ""}
     ${d.badges.length ? `<div class="sumbadges">${d.badges.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join("")}</div>` : ""}
     ${(d.earlier || []).length ? `<p class="sumearlier">Unnið fyrr, utan lotunnar (t.d. í einvígi eða umferð): ${d.earlier.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join(" ")}</p>` : ""}
     <section class="sumsec"><h3>✓ Það sem gekk vel</h3><ul>${good.join("")}</ul></section>
     ${story ? `<section class="sumsec sumstory"><h3>📖 Sagan sem þú vannst með</h3>${wholeStoryHTML(story)}</section>` : ""}
     <section class="sumsec remember"><h3>💡 Eitt atriði til að muna</h3>${remember}</section>
-    <section class="sumsec"><h3>→ Hvað næst?</h3><div class="answer nextrow">${next.join("")}</div></section>
+    ${g ? "" : `<section class="sumsec"><h3>→ Hvað næst?</h3><div class="answer nextrow">${next.join("")}</div></section>`}
     <section class="sumsec"><h3>🔎 Villugreining</h3>${diag}
       <p class="faint small">Fylgst er með villumynstrum í öllum æfingum. Spurningar sem prófa
         þau koma oftar þangað til þau lagast. Yfirlitið er undir <b>Færnikort</b>.</p></section>
@@ -547,7 +611,8 @@ export function renderSummary(app) {
       /* #15: a session the pupil chooses opens with the Orðakort that is due;
          "again" on a narrowed session (a Lesefni page, a node of the skill
          map) repeats that session as it was, without one. */
-      if (what === "focus") app.startChosen(MINE.id, 10, [f.id]);
+      if (what === "guide") app.sitting.afterSummary();
+      else if (what === "focus") app.startChosen(MINE.id, 10, [f.id]);
       else if (what === "again" && d.again) app.startRun(d.topic, d.n, d.focus, d.again);
       else if (what === "again") app.startChosen(d.topic, d.n, d.focus);
       else if (what === "assign") app.startAssignment(d.assignment.id);

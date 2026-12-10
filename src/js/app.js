@@ -47,7 +47,7 @@ import { renderBadges, renderClass, renderSettings, renderData } from "./ui/pane
 import { renderLogin, renderAdmin, renderAccount, renderShareCard, showWho, renderChoosePassword } from "./ui/account.js";
 import { renderTeacher } from "./ui/teacher.js";
 import { renderSkillMap } from "./ui/skillmap.js";
-import { createTour } from "./ui/tour.js";
+import { createSitting } from "./ui/sitting.js";
 import { createGuide } from "./ui/guide.js";
 import { wireGuidePreview } from "./ui/guide-preview.js";
 import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
@@ -318,9 +318,9 @@ const app = {
     /* A wrong written answer may be tried once more (ui/render.js
        `offerRetry`); the box stays open and Áfram waits for the reveal. */
     const rearm = this.cur && this.cur.retrying ? () => {} : armNext(this);
-    /* #151: the first question of the first run's Lota dagsins has ended;
-       its last pointer is at the explanation (ui/tour.js). */
-    if (!(this.cur && this.cur.retrying)) this.tour.questionEnded();
+    /* Námsleiðin: on the first question of the first sitting the last
+       pointer is at the explanation (ui/sitting.js). */
+    if (!(this.cur && this.cur.retrying)) this.sitting.questionEnded();
     /* Every badge above is already in the cabinet, dated. What is bounded here
        is how many of them stop the child on the way to the next question —
        core/rarity.js `badgeWindows`, and the long note above it for why the
@@ -356,7 +356,7 @@ const app = {
  * Each part of the practice board has its own controller
  * (control/*.js), and `app` is where they meet. A controller is a set of
  * fields and methods mixed into `app`, so `this` in each is the app, they
- * reach each other through it, and everything else — the renderers, the tour,
+ * reach each other through it, and everything else — the renderers, the guide,
  * the browser and server tests through `window.FALLASKOLI` — goes on calling
  * `app.startRun(…)` and reading `app.run` as before. `next` and `finish`
  * above stay here: they are the two places where the controllers take turns.
@@ -415,6 +415,8 @@ function openView(view, arg) {
   syncSessionLayout(app);
   hideTip();
   if (DRAW[view]) DRAW[view](arg);
+  /* Námsleiðin: a sitting that waits while its Lesefni page is read (ui/sitting.js). */
+  if (app.sitting) app.sitting.viewOpened(view);
 }
 
 /** Whichever view is on the screen, drawn again — after the server answers. */
@@ -490,7 +492,7 @@ function wireSettings() {
     await app.save(true);
     renderStats(app); renderSettings(app); app.next();
     /* Starting over is starting as a new pupil. */
-    app.tour.maybeStart();
+    app.sitting.maybeStart();
   };
 
   /* Moving progress between devices. A hosted page may not start a download,
@@ -813,12 +815,11 @@ async function init() {
   wireTabs();
   wireLessons(app);
   wireSettings();
-  /* The guided first run, and its button under Stillingar. */
-  app.tour = createTour(app);
-  app.tour.wire();
-  /* Námsleiðin's player (#281). Nothing calls it yet but its own preview,
-     `?guide=preview` (ui/guide-preview.js). */
+  /* Námsleiðin: the player (ui/guide.js) shows any beat; the sitting
+     (ui/sitting.js) plays a new pupil's first run and the three beats of
+     each guided sitting through it. */
   app.guide = createGuide({ app });
+  app.sitting = createSitting(app);
   app.guidePreview = wireGuidePreview(app);
   renderSettings(app);
   applyComfort(app.S.settings);
@@ -858,7 +859,7 @@ async function init() {
   /* A new pupil is welcomed here, before the badges judged below —
      while the first run is on the screen their windows wait (ui/dom.js
      `setBadgeGate`) and open when it ends. */
-  app.tour.maybeStart();
+  app.sitting.maybeStart();
 
   /* ---- badges judged at start-up ----
    * Login-streak badges ("opened it every day this week") are true the moment

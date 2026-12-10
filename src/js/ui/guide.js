@@ -52,7 +52,10 @@
      screen the explanation is shown as a card, without a ring, and the
      result says `found: false`.
    card(…):  `preview: { type, example?, seed? }` shows a question of that
-     type (and its worked example, unless `example: false`).
+     type (and its worked example, unless `example: false`). `extra`: a list
+     of elements put between the text and the buttons (the years of the
+     welcome); `next: false` leaves the main button out, and the card's own
+     controls end it with `close(how)` — `how` is then whatever they pass.
    map(…):   `path` (core/guide.js `computePath`) and `standing`
      (core/guide-map.js: { doneSteps, doneMoments, nextSitting }).
    play(beats): each beat is { kind: "spotlight"|"card"|"map", …the options
@@ -76,8 +79,8 @@
    the map's are TEXTS.map (core/guide-tuning.js). The page is built with
    elements, never from strings: nothing a caller passes is read as HTML.
 
-   Nothing in the program calls this yet but the preview (ui/guide-preview.js):
-   the old first run (ui/tour.js) stays until the sitting replaces it. */
+   ui/sitting.js is what calls it for a pupil (the welcome, the beats of a
+   sitting); ui/guide-preview.js shows any beat to an administrator. */
 
 import { hideTip } from "./dom.js";
 import { TEXTS } from "../core/guide-tuning.js";
@@ -306,7 +309,10 @@ export function createGuide({ app = null } = {}) {
   function dialogParts(o, done) {
     const n = ++serial;
     const hid = `guide-h-${n}`, did = `guide-d-${n}`;
-    const go = h("button", { type: "button", class: "go gnext", text: o.next || P.onward, onclick: () => done("next") });
+    /* `next: false`: no main button — the card's own controls (`extra`) are
+       the way on, and they end it with `close(how)`. */
+    const go = o.next === false ? null
+      : h("button", { type: "button", class: "go gnext", text: o.next || P.onward, onclick: () => done("next") });
     const body = [
       h("p", { class: "geyebrow" }, h("span", { text: o.eyebrow || TEXTS.labels.guide }),
         o.count ? h("b", { text: o.count }) : null),
@@ -341,7 +347,8 @@ export function createGuide({ app = null } = {}) {
       const scrim = h("div", { class: "gscrim" }, cardEl);
       s.root.appendChild(scrim);
       beat = { kind, finish: done, direct: false };
-      d.go.focus({ preventScroll: true });
+      if (d.go) d.go.focus({ preventScroll: true });
+      else { cardEl.setAttribute("tabindex", "-1"); cardEl.focus({ preventScroll: true }); }
     });
   }
 
@@ -488,7 +495,8 @@ export function createGuide({ app = null } = {}) {
     if (kind === "map") return showMap(b);
     if (kind === "card") {
       const pv = b.preview && app ? previewElement(app, b.preview.type, b.preview) : null;
-      return showCard(b, pv ? [pv] : null, { wide: !!pv });
+      const extra = [...(pv ? [pv] : []), ...(Array.isArray(b.extra) ? b.extra.filter(Boolean) : [])];
+      return showCard(b, extra.length ? extra : null, { wide: !!pv || !!b.wide });
     }
     return Promise.reject(new Error(`guide: no such kind of beat: ${kind}`));
   }

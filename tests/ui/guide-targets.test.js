@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FEATURES } from "../../src/js/core/features.js";
+import { QUESTION_PARTS, TEXTS } from "../../src/js/core/guide-tuning.js";
 import { TARGETS, TARGET_KEYS, WHEN, targetOf, targetSelector } from "../../src/js/ui/guide-targets.js";
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
@@ -22,8 +23,17 @@ test("every target a feature declares is in the registry", () => {
   assert.deepEqual(missing, [], "a feature's target has no entry in ui/guide-targets.js");
 });
 
-test("every key of the registry is the target of a feature", () => {
-  const used = new Set(FEATURES.map((f) => f.target));
+test("every part of a question has a key in the registry and words to say", () => {
+  for (const p of QUESTION_PARTS) {
+    assert.ok(targetOf(`question.${p.id}`), `question.${p.id} has no entry in ui/guide-targets.js`);
+    assert.ok(TEXTS.parts[p.id] && TEXTS.parts[p.id].nm && TEXTS.parts[p.id].text, `TEXTS.parts.${p.id}`);
+    assert.ok(p.when === "before" || p.when === "after", p.id);
+  }
+  assert.deepEqual(Object.keys(TEXTS.parts).sort(), QUESTION_PARTS.map((p) => p.id).sort(), "words for a part nobody points at");
+});
+
+test("every key of the registry is the target of a feature or of a part of a question", () => {
+  const used = new Set([...FEATURES.map((f) => f.target), ...QUESTION_PARTS.map((p) => `question.${p.id}`)]);
   assert.deepEqual(TARGET_KEYS.filter((k) => !used.has(k)), [], "a key nobody aims at: remove it, or declare the feature");
 });
 
