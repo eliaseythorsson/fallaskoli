@@ -14,6 +14,18 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   Leiðarvísir). „Flokkur“ er eina orðið sem nemandi sér um færniflokk; „stofa“ er ekki notað.
   Engin breyting á forritinu sjálfu.
 
+### Námsleiðin 1: yfirlýsingar, reiknuð leið og skjalið um hana (#279, hluti af #278)
+- Ekkert breytist enn hjá nemendum: þetta er grunnurinn sem næstu skref byggja á.
+- Leiðin er nú reiknuð en ekki skrifuð í töflu. `core/guide.js` reiknar hana út frá spurningategundunum
+  (`core/catalogue.js`), eiginleikunum (`core/features.js`) og einni stilliskrá, `core/guide-tuning.js`:
+  röð flokka og tegunda, mörkin (ein tegund í fyrstu lotu, mest tvær eftir það, eitt nýtt svarsnið í lotu,
+  einn eiginleiki í lotu, tíu spurningar, fjórtán dagar) og textarnir.
+- Tegund kemur aðeins þar sem hægt er að spyrja hennar: `or_eyda` bíður eftir Orðunum mínum (`needs` í
+  skránni), tegundir á bak við þyngdarþrep (Frásögn, skref 3) og `meaning` koma aldrei í lotu á leiðinni.
+- Reglur eru skilyrði en ekki lotunúmer: Lota dagsins og Blandað opnast þegar fyrstu þrír flokkarnir eru búnir.
+- `docs/GUIDE.md` sýnir leiðina fyrir 8., 9. og 10. bekk (`node tools/guide-doc.mjs`); próf fellur ef skjalið
+  er úrelt, ef tegund eða flokk vantar í röðina, eða ef skref á leiðinni er ekki hægt að smíða.
+
 ### Nemandinn velur sér eigið lykilorð við fyrstu innskráningu (#273)
 - Aðgangur sem er búinn til í Umsjón (eða með `server/admin.mjs nyr`) og lykilorð sem er endurstillt
   þar eru merkt: við næstu innskráningu birtist „Veldu þitt eigið lykilorð“ og ekkert annað opnast

@@ -83,6 +83,10 @@ entry says what the type is — `skill`, `nm`/`ds`, `renderer`, `tags`, `bands`,
 `tasks/registry.js` joins the two and refuses to start if a declaration has no
 builder or a builder has no declaration.
 
+- A new type also gets its rank in the guide: add its id to its skill's list in
+  `core/guide-tuning.js` (`ORDER`, simplest first), declare `needs` in its catalogue entry if it
+  builds nothing for a pupil without words in learning, and run `node tools/guide-doc.mjs`
+  (`docs/GUIDE.md` is the computed path; `tests/core/guide.test.js` names what is missing).
 - New types go at the END of `core/catalogue.js`: its order is the duel order,
   part of what a duel's seed means. `tests/tasks/registry.test.js` pins it.
 - A builder is `build(lex, view, rng)` → `{ task, effects }` or `null`. It does

@@ -105,6 +105,15 @@ src/js/tasks/texts.js  the one reader of the texts and the story map (#128):
                       stories, subject texts, sentences, episodes, the main
                       idea; MAIN's six parts of a story, defined once in
                       content/sogukort/sogukort.tsv; ui/storyicons.js draws their icons
+src/js/core/guide.js  Námsleiðin, computed (#278, #279): the path a new pupil
+                      is led along — sittings of one or two new question
+                      types, the features one at a time — worked out from
+                      the catalogue, the features (core/features.js) and the
+                      one tuning file (core/guide-tuning.js: order, limits,
+                      words) for the pupil's policy. docs/GUIDE.md is the
+                      result for years 8–10 (tools/guide-doc.mjs; a test
+                      fails while it is stale). Nothing in the app uses it
+                      yet: the gate, the record and the screens come next
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
                       patterns, then new material spread over several skills
