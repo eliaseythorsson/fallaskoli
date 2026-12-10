@@ -50,6 +50,7 @@ import { renderSkillMap } from "./ui/skillmap.js";
 import { createSitting } from "./ui/sitting.js";
 import { createGuide } from "./ui/guide.js";
 import { wireGuidePreview } from "./ui/guide-preview.js";
+import { renderGuideControls } from "./ui/guide-controls.js";
 import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
 import { mergeStates } from "./core/merge.js";
 import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
@@ -398,6 +399,9 @@ const DRAW = {
   },
   settings: () => {
     renderSettings(app); renderAccount(app); renderAdmin(app);
+    /* Námsleiðin, at the very bottom: the pupil's "Opna allt efni núna" and
+       the administrator's preview (ui/guide-controls.js). */
+    renderGuideControls(app);
     /* Without a server the error reports are kept in this browser and the adult
        reviews them here; on a server they are under Umsjón. */
     const rp = $("reports");
@@ -817,7 +821,9 @@ async function init() {
   wireSettings();
   /* Námsleiðin: the player (ui/guide.js) shows any beat; the sitting
      (ui/sitting.js) plays a new pupil's first run and the three beats of
-     each guided sitting through it. */
+     each guided sitting through it. The administrator's preview (#285,
+     ui/guide-preview.js): `app.guidePreview.enter(year, n)` puts a throwaway
+     pupil at any point of the path, `.leave()` the real progress back. */
   app.guide = createGuide({ app });
   app.sitting = createSitting(app);
   app.guidePreview = wireGuidePreview(app);

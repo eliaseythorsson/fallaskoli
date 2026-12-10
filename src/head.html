@@ -1930,15 +1930,54 @@ button.gmini:hover{border-color:var(--ink)}
 .gmini-next{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--slate)}
 .gmini-open{flex:none;margin-left:auto;color:var(--lupine);font-weight:700}
 .gmini .gbar{height:4px}
-/* the preview panel (ui/guide-preview.js): only with ?guide=preview */
-.gpv{position:fixed;left:8px;bottom:8px;z-index:91;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:calc(100vw - 16px);
-  padding:8px 10px;background:var(--sheet);border:1px solid var(--ink);border-radius:6px;font-size:13px;box-shadow:0 6px 18px rgba(18,25,34,.2)}
+/* the administrator's preview (ui/guide-preview.js): a panel in the corner */
+.gpv{position:fixed;left:8px;bottom:8px;z-index:91;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;
+  padding:8px 10px 10px;background:var(--sheet);border:1px solid var(--ink);border-radius:6px;font-size:13px;box-shadow:0 6px 18px rgba(18,25,34,.2)}
 .gpv[hidden]{display:none}
-.gpv select,.gpv input{font:inherit;padding:3px 4px;max-width:210px}
-.gpv input{width:58px}
-.gpv button.ghost{padding:5px 9px;font-size:13px}
+.gpv.is-on{border-color:var(--lupine);box-shadow:0 0 0 2px var(--lupine),0 6px 18px rgba(18,25,34,.2)}
+.gpv-head{display:flex;align-items:center;gap:6px}
+.gpv-head b{flex:1 1 auto}
+.gpv-status{margin:4px 0 0;color:var(--slate)}
+.gpv.is-on .gpv-status{color:var(--ink);font-weight:700}
+.gpv-body{display:grid;gap:8px;margin-top:8px}
+.gpv.is-min .gpv-body{display:none}
+.gpv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.gpv-tools{padding-top:8px;border-top:1px solid var(--line)}
+.gpv select{font:inherit;padding:3px 4px;max-width:230px}
+.gpv button.ghost,.gpv button.go{padding:5px 9px;font-size:13px;min-height:34px;flex:0 1 auto}
 .gpv-note{color:var(--slate)}
 .gpv-home{margin:0 0 2px}
+/* Námsleiðin at the bottom of Stillingar (ui/guide-controls.js): a quiet link */
+#guide-controls{margin-top:28px}
+.gbypass{margin:6px 0;font-size:13.5px}
+button.linkish{font:inherit;color:var(--slate);background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+button.linkish:hover{color:var(--ink)}
+button.linkish:focus-visible{outline:2px solid var(--lupine);outline-offset:2px}
+/* Námsleiðin for the teacher (ui/guide-teacher.js): a line and its controls per pupil */
+.tgd-list{list-style:none;margin:8px 0;padding:0;border-top:1px solid var(--line)}
+.tgd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.tgd-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0}
+.tgd-name{flex:0 0 auto;min-width:110px}
+.tgd-line{color:var(--ink)}
+.tgd-row.is-open .tgd-line{color:var(--slate)}
+.tgd-front{font-size:12.5px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper-2);white-space:nowrap}
+.tgd-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tgd-ask{grid-column:1 / -1}
+.tgd-ask:empty{display:none}
+.tgd-ask:not(:empty){padding:10px 12px;background:var(--paper-2);border-left:3px solid var(--lupine);border-radius:0 var(--radius) var(--radius) 0}
+.tgd-q{margin:0 0 8px;font-size:14px;max-width:62ch}
+.tgd-answer{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tgd-pick{font:inherit;font-size:15px;padding:6px 8px;min-height:34px;max-width:100%}
+button.go.small{padding:6px 14px;font-size:13px}
+.tgd-all{margin:10px 0 4px;display:grid;gap:8px;justify-items:start}
+.tgd-all .tgd-ask{justify-self:stretch}
+@media (max-width:560px){
+  .tgd-row{grid-template-columns:minmax(0,1fr)}
+  .tgd-acts{justify-content:flex-start}
+  .tgd-name{min-width:0;flex-basis:100%}
+  .tgd-answer .tgd-pick{flex:1 1 100%}
+  .tgd-answer button,.tgd-all>button{flex:0 1 auto;min-height:44px}
+}
 @media (max-width:560px){
   .gtip{padding:12px 14px 12px}
   .guide h2{font-size:19px}

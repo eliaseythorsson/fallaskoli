@@ -39,11 +39,16 @@
    with the server's ceiling, as `S.allowed.guide` (core/policy.js
    `sanitisePolicy` carries it):
 
-     { back, front }
+     { back, front, open }
      back   the day the pupil was put back on the guide. It overrides an
-            `open` of that day or earlier; done steps stay done.
+            `open` of that day or earlier — the pupil's own or a teacher's;
+            done steps stay done. The pupil's own option stays theirs: an
+            `open` of a LATER day stands, until somebody puts them back again.
      front  skills moved to the front: each becomes the next guided sitting
             (`declarationsFor`).
+     open   the day a teacher opened everything for the pupil (#285). It
+            does what the pupil's own `open` does, and needs a record as
+            that does: without one nothing is held back anyway.
 
    ---- where the pupil stands (`standing`) -----------------------------------------
 
@@ -199,10 +204,13 @@ export const guideSlice = {
  * The record as the program reads it, with what the ceiling carries.
  * @param {?State} S
  * @returns {{ exists: boolean, on: boolean, opened: boolean, rec: ?GuideRecord,
- *             met: Set<string>, told: Set<string>, back: ?string, front: string[] }}
+ *             met: Set<string>, told: Set<string>, back: ?string, front: string[],
+ *             openedBy: ?("pupil"|"teacher") }}
  *   exists  there is a record
  *   on      the guide holds things back now
- *   opened  the pupil opened everything, and nobody has put them back since
+ *   opened  everything was opened — by the pupil or by a teacher — and
+ *           nobody has put the pupil back since
+ *   openedBy  who did (the teacher, when both did); null when not opened
  *   met     the question types met (type ids)
  *   told    the moments explained (moment ids)
  */
@@ -211,13 +219,16 @@ export function guideOf(S) {
   const c = S && isObj(S.allowed) && isObj(/** @type {any} */ (S.allowed).guide) ? /** @type {any} */ (S.allowed).guide : {};
   const back = dayStr(c.back);
   const front = Array.isArray(c.front) ? c.front.filter((/** @type {any} */ x) => typeof x === "string").slice(0, MAX_FRONT) : [];
-  if (!rec) return { exists: false, on: false, opened: false, rec: null, met: new Set(), told: new Set(), back, front };
-  const opened = !!rec.open && !(back && back >= rec.open);
+  if (!rec) return { exists: false, on: false, opened: false, rec: null, met: new Set(), told: new Set(), back, front, openedBy: null };
+  /* An opening stands unless the pupil was put back on its day or later. */
+  const stands = (/** @type {?string} */ d) => !!d && !(back && back >= d);
+  const openedBy = stands(dayStr(c.open)) ? "teacher" : stands(dayStr(rec.open)) ? "pupil" : null;
+  const opened = !!openedBy;
   return {
     exists: true, on: (rec.on === true || !!back) && !opened, opened, rec,
     met: new Set(Object.keys(isObj(rec.done) ? rec.done : {}).map(typeOfStep)),
     told: new Set(Object.keys(isObj(rec.told) ? rec.told : {})),
-    back, front,
+    back, front, openedBy,
   };
 }
 

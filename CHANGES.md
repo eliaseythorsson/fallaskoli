@@ -46,6 +46,38 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   sem leiðir glænýjan nemanda í 8. bekk gegnum fyrstu komu og lotur 1–4 í alvöru vafra, í 390 og 1280 px.
   Rofinn sem aðrar vafraprófanir nota til að sleppa fyrstu komunni heitir nú `FALLASKOLI_NO_GUIDE`.
 
+### Námsleiðin 7: stjórntækin (#285, hluti af #278)
+- Ekkert breytist hjá nemanda sem er ekki með skrá um Námsleiðina (enginn fær skrá fyrr en #282 kveikir á
+  leiðinni): hvorki í Stillingum né hjá kennaranum sést neitt nýtt.
+- **Nemandinn: „Opna allt efni núna“.** Hljóðlátur tengill allra neðst í Stillingum, aðeins hjá nemanda sem
+  er á Námsleiðinni. Á bak við hann eru tvær viðvaranir, hvor á eftir annarri: fyrst að allt efnið í einu sé
+  eins og að drekka úr brunahana og hvað Námsleiðin gefur í staðinn, síðan að þetta sé aðeins fyrir þann sem
+  hefur notað forritið áður og að allir flokkar, tegundir og hlutar forritsins opnist í einu. Aðalhnappurinn
+  á báðum spjöldum heldur nemandanum á Námsleiðinni; Esc og ✕ gera það líka. Textarnir eru í
+  `TEXTS.control` í `core/guide-tuning.js` (drög, bíða yfirlestrar eiganda).
+- **Kennari og forsjáraðili** (`GET` og `POST /teacher/guide`, `server/guidecontrol.mjs`): í Skólastofunni
+  er ein lína á hvern nemanda á Námsleiðinni, „Lota 7 af 19 · Næst: Sagnorð“, og þrjú stjórntæki sem spyrja
+  öll áður en nokkuð gerist: *Færa flokk fremst* (einn flokkur, hjá einum nemanda eða öllum hópnum; nýtt val
+  kemur í stað þess fyrra), *Opna allt* og *Setja aftur á Námsleiðina*. Ákvörðunin er geymd á aðgangi
+  nemandans, aldrei í þaki eða framvindu, og berst með þakinu (`S.allowed.guide`) næst þegar nemandinn opnar
+  forritið. Hún er skráð í atvikaskrá aðeins ef eitthvað breyttist. Þjónninn hefur eitt hlutverk fyrir
+  fullorðinn í hópi, svo kennari bekkjar og forsjáraðili fjölskyldu hafa sömu þrjú stjórntækin.
+- „Kennari opnar allt“ er eigið svið, `S.allowed.guide.open`, sem `guideOf` virðir; framvinda nemandans er
+  ekki snert, svo að „setja aftur“ getur tekið það til baka. Nemandi sem er settur aftur á leiðina heldur
+  öllu sem hann hefur lokið. Hann getur opnað allt sjálfur aftur á seinni degi (eftir sömu tvær viðvaranir),
+  og kennarinn getur þá sett hann aftur á leiðina. Daginn sem hann er settur aftur er tengillinn ekki sýndur.
+- Lotunúmerið í línu kennarans er talið á leiðinni án flokksins sem var færður fremst: annars stæði
+  „Lota 1“ hjá nemanda sem er kominn sex lotur áleiðis.
+- **Umsjónarmaður: forskoðun.** `?guide=preview` er orðið prófunartól: veldu bekk (8, 9, 10) og stað á
+  leiðinni (hvaða lotu sem er, eða dag í Ný tegund í dag) og forritið fær *prufunemanda* sem stendur
+  nákvæmlega þar, svo hægt er að spila þá lotu og sjá kortið, hliðið og merkingarnar eins og sá nemandi.
+  Ekkert vistast og ekkert er sent á þjón á meðan; „Hætta forskoðun“ (eða að hlaða síðuna aftur) skilar eigin
+  framvindu óbreyttri. Umsjónarmaður opnar spjaldið neðst í Stillingum; án þjóns með `?guide=preview`.
+  Fyrir kóða: `app.guidePreview.enter(bekkur, n)` og `.leave()`.
+- `core/guide-control.js` (hreint): reglurnar um ákvarðanir kennara, lína kennarans, hvenær tengill
+  nemandans er sýndur og `throwawayPupil`. Prófað í `tests/core/guide-control.test.js`,
+  `tests/server/guide-control.test.js`, `tools/guide-test.mjs` og `tools/server-test.mjs`.
+
 ### Námsleiðin: ákvörðunin skráð og orðin skilgreind (#286, hluti af #278)
 - `docs/adr/0009`: Námsleiðin er reiknuð út frá því sem spurningategundir, flokkar og eiginleikar
   segja um sig sjálf, ekki handskrifaður listi. Þar stendur líka hverju var hafnað og hvers vegna

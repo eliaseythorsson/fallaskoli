@@ -100,6 +100,7 @@ The pure modules, where the shared shapes matter most:
 | `core/guide-flow.js` | what a sitting shows, worked out (#282): `Beat`, `SittingScript` (JSDoc only) |
 | `core/placement.js` | a skill's first sitting places it; the year offered (#282): `Session.placing`, `GuideRun.place` (types.d.ts) |
 | `core/guide-map.js` | the map of the journey, worked out (#281): `Standing`, `MapStop`, `MapGroup`, `MapModel` (JSDoc only) |
+| `core/guide-control.js` | Námsleiðin's controls (#285): a teacher's decision (`Control`, `Action`), the teacher's line, the throwaway pupil (JSDoc only) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
 | `core/catalogue.js` | every question type, declared once (`CatalogueEntry`), in duel order |
@@ -134,6 +135,7 @@ in the list (the test fails for one that is not):
 | `server/live.mjs` | a live class round: rounds, the clock, the event streams |
 | `server/teamduel.mjs` | team duels |
 | `server/classgoal.mjs` | the class goal |
+| `server/guidecontrol.mjs` | Námsleiðin: a teacher's or guardian's decisions for a pupil (#285) |
 | `server/secondlang.mjs` | the second-language mode, set by the teacher |
 | `server/writing.mjs` | Ritun: the GreynirCorrect checker (`createChecker`) and its routes |
 | `server/grading.mjs` | the server's grader (`createGrading`): reads, limits, faults |

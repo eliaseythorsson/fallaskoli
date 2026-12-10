@@ -51,6 +51,7 @@ import { createTeamDuels } from "./teamduel.mjs";
 import { teamOf } from "../src/js/core/teamduel.js";
 import { utcDay } from "../src/js/core/calendar.js";
 import { createClassGoal } from "./classgoal.mjs";
+import { createGuideControl } from "./guidecontrol.mjs";
 import { createSecondLanguage } from "./secondlang.mjs";
 import { createWriting } from "./writing.mjs";
 import { createGrading } from "./grading.mjs";
@@ -1627,8 +1628,19 @@ export function createApp({
     const out = sanitisePolicy(mine || all["*"] || null);
     /* Server grading comes only from a pupil's own ceiling (#46). */
     if (!mine) delete out.serverGrading;
+    /* Námsleiðin (#285): what a teacher or guardian decided for this pupil
+       lives on the pupil's user record (server/guidecontrol.mjs), never in
+       a ceiling; it only travels with one. */
+    delete out.guide;
+    const decided = userId === "*" ? null
+      : guideControl.controlOf((await store.users()).find((x) => x.id === userId));
+    if (decided) out.guide = decided;
     return out;
   }
+  /* Námsleiðin: the teacher's and guardian's controls, GET and POST
+     /teacher/guide (server/guidecontrol.mjs). */
+  const guideControl = createGuideControl({ store, groupOf, audit, ceilingFor, today: () => dayOf() });
+  guideControl.routes({ on, json, readBody, needTeacher });
 
   /** May `me` set the ceiling of user `id`? Answers the request itself if not. */
   async function needCeilingRight(req, res, id) {

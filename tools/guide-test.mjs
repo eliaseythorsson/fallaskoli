@@ -27,7 +27,15 @@
        4.5:1 or better, compact and full, and nothing scrolls sideways;
      * `play` shows its beats in order, counts a run of spotlights, stops
        when one is closed, and a second play waits for the first;
-     * without `?guide=preview` nothing of the player is on a pupil's page.
+     * without `?guide=preview` nothing of the player is on a pupil's page;
+     * the administrator's preview (#285) puts a throwaway pupil at a point
+       of a year's path and takes it away again, and what is saved in the
+       browser is byte for byte what it was — while it is on, too;
+     * "Opna allt efni núna" (#285) is at the very bottom of Stillingar only
+       for a pupil the guide holds things back for; it asks twice, the
+       button that keeps the guide is the one with the focus on both
+       cards, leaving at either step changes nothing, and only the second
+       confirmation opens everything, saved.
 
    Run with:  node tools/guide-test.mjs [path/to/file.html]
    `BT_TRACE=1` prints every check. `GUIDE_SHOTS=/some/folder` saves pictures
@@ -825,11 +833,11 @@ for (const vp of [DESK, PHONE]) {
 {
   const { ctx, page } = await pupil(DESK);
   await page.evaluate(() => { document.querySelector(".gpv").hidden = false; });
-  const pv = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), buttons: document.querySelectorAll(".gpv button").length,
+  const pv = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), tools: document.querySelectorAll(".gpv-tools button").length,
     home: !!document.querySelector(".gpv-home .gmini"), years: document.querySelectorAll(".gpv select")[0].options.length }));
-  ok(pv.panel && pv.buttons === 3 && pv.home && pv.years === 3, `the preview panel: ${JSON.stringify(pv)}`);
+  ok(pv.panel && pv.tools === 3 && pv.home && pv.years === 3, `the preview panel: ${JSON.stringify(pv)}`);
   /* "a spotlight on each declared target in turn" */
-  await page.evaluate(() => [...document.querySelectorAll(".gpv button")][1].click());
+  await page.evaluate(() => [...document.querySelectorAll(".gpv-tools button")][1].click());
   const titles = [];
   for (let i = 0; i < FEATURES.length; i++) {
     await page.waitForSelector("#guide [role=dialog]");
@@ -840,7 +848,7 @@ for (const vp of [DESK, PHONE]) {
   ok(titles.join("|") === FEATURES.map((f) => TEXTS.features[f.id].nm).join("|"), `the preview does not show a spotlight for every feature, in order: ${titles.length} of ${FEATURES.length}`);
   await sleep(60);
   ok(!(await page.$("#guide")), "the preview's run of spotlights left something on the screen");
-  await page.evaluate(() => [...document.querySelectorAll(".gpv button")][2].click());
+  await page.evaluate(() => [...document.querySelectorAll(".gpv-tools button")][2].click());
   await page.waitForSelector("#guide .gcard .gpreview .card");
   await page.keyboard.press("Escape");
   await ctx.close();
@@ -858,10 +866,225 @@ for (const vp of [DESK, PHONE]) {
   await page.waitForFunction("window.FALLASKOLI && window.FALLASKOLI.guide && document.querySelector('#task .card')", { timeout: 20000 });
   await sleep(200);
   const plain = await page.evaluate(() => ({ guide: !!document.getElementById("guide"), panel: !!document.querySelector(".gpv"),
-    mini: !!document.querySelector(".gmini, .gmap"), preview: window.FALLASKOLI.guidePreview, record: window.FALLASKOLI.S.guide,
-    busy: window.FALLASKOLI.guide.busy() }));
-  ok(!plain.guide && !plain.panel && !plain.mini && plain.preview === null && !plain.busy, `without ?guide=preview something of the player is on a pupil's page: ${JSON.stringify(plain)}`);
+    mini: !!document.querySelector(".gmini, .gmap"), record: window.FALLASKOLI.S.guide,
+    preview: window.FALLASKOLI.guidePreview.shown || !!window.FALLASKOLI.guidePreview.active,
+    busy: window.FALLASKOLI.guide.busy(),
+    /* …and nothing of the controls: no record of the guide, no administrator (#285). */
+    controls: document.getElementById("guide-controls").childElementCount }));
+  ok(!plain.guide && !plain.panel && !plain.mini && !plain.preview && !plain.busy, `without ?guide=preview something of the player is on a pupil's page: ${JSON.stringify(plain)}`);
+  ok(plain.controls === 0, "a pupil with no record of the guide has something of it at the bottom of Stillingar");
   ok(plain.record === null, "with the first run switched off a new pupil was still put on the guide");
+  await ctx.close();
+}
+
+/* ============ 7. the administrator's preview: a throwaway pupil (#285) ============ */
+
+/** Everything the browser has saved, as one string. */
+const savedNow = (page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+
+for (const vp of [DESK, PHONE]) {
+  const { ctx, page } = await pupil(vp);
+  await toRest(page);
+  await page.evaluate(() => { document.querySelector(".gpv").hidden = false; });
+  /* Real progress, saved: this is what must come through untouched. */
+  await page.evaluate(async () => { const A = window.FALLASKOLI; A.S.xp = 77; A.S.goal = 23; await A.save(true); });
+  const before = await savedNow(page);
+  ok(before.includes('\\"xp\\":77'), `[${vp.name}] preview: the real progress was not saved to begin with`);
+
+  const pts = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(8));
+  await page.select(".gpv select[aria-label='Bekkur']", "8");
+  const opts = await page.evaluate(() => [...document.querySelector(".gpv-point").options].map((o) => o.textContent));
+  ok(opts.length === pts.max + 1 && opts[0] === `Lota 1 af ${pts.m}` && opts[pts.m] === `Ný tegund í dag, dagur 1 af ${pts.extra}` && /Allt komið/.test(opts[pts.max]),
+    `[${vp.name}] preview: the points of year 8 are not 0…${pts.max}: ${opts.length}, "${opts[0]}", "${opts[pts.m]}", "${opts[pts.max]}"`);
+  await page.select(".gpv-point", "4");
+  await shot(page, vp, "preview-panel");
+  await page.click(".gpv-enter");
+  await page.waitForFunction("window.FALLASKOLI.guidePreview.active", { timeout: 10000 });
+  const on = await page.evaluate(() => {
+    const A = window.FALLASKOLI, P = A.guidePreview;
+    A.openView("practice");
+    return { active: P.active, xp: A.S.xp, guide: !!A.S.guide, met: Object.keys(A.S.guide.done).length, told: Object.keys(A.S.guide.told).length,
+      open: A.S.guide.open, panelOn: document.querySelector(".gpv").classList.contains("is-on"), status: document.querySelector(".gpv-status").textContent,
+      play: !document.querySelector(".gpv-play").hidden, leave: !document.querySelector(".gpv-leave").hidden,
+      topics: [...document.querySelectorAll("#task [data-topic]")].map((b) => b.dataset.topic),
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  ok(on.active && on.active.year === 8 && on.active.n === 4 && on.active.m === pts.m && on.xp === 0 && on.guide && on.met >= 4 && on.told >= 4 && !on.open,
+    `[${vp.name}] preview: the program does not hold a year-8 pupil four sittings in: ${JSON.stringify(on)}`);
+  ok(on.panelOn && on.status.includes("8. bekkur") && on.status.includes(`Lota 5 af ${pts.m}`) && on.status.includes("Ekkert vistast") && on.play && on.leave,
+    `[${vp.name}] preview: the panel does not say whose progress is on the screen: ${JSON.stringify(on)}`);
+  /* The gate is that pupil's: only the flokkar met so far can be picked. */
+  ok(on.topics.includes("nafnord") && !on.topics.includes("fallstjorn") && !on.topics.includes("stafsetning"),
+    `[${vp.name}] preview: the picker is not the throwaway pupil's: ${on.topics.join(",")}`);
+  ok(on.sideways <= 0, `[${vp.name}] preview: the page scrolls sideways by ${on.sideways}px with the panel up`);
+  await page.evaluate(() => scrollTo(0, 0));
+  await shot(page, vp, "preview-on");
+
+  /* The sitting that is next can be played: its new types first. */
+  await page.click(".gpv-play");
+  await page.waitForFunction("window.FALLASKOLI.run && window.FALLASKOLI.cur", { timeout: 10000 });
+  const run = await page.evaluate(() => { const A = window.FALLASKOLI; return { topic: A.run.topic, n: A.run.guide && A.run.guide.n, kind: A.run.guide && A.run.guide.kind,
+    types: A.run.guide ? A.run.guide.types : [], cur: A.cur.typeId }; });
+  ok(run.topic === "leid" && run.kind === "sitting" && run.n === 5 && run.types.length >= 1 && run.types.includes(run.cur),
+    `[${vp.name}] preview: "Spila lotuna" did not start sitting 5 with its new type first: ${JSON.stringify(run)}`);
+  /* Whatever the program saves meanwhile, nothing reaches the storage. */
+  await page.evaluate(async () => { const A = window.FALLASKOLI; A.S.xp = 5; A.S.lastActive = "2030-01-01"; await A.save(true); await A.save(); });
+  await sleep(700);
+  ok((await savedNow(page)) === before, `[${vp.name}] preview: something was saved while the throwaway pupil was on`);
+
+  /* Moved to another point without leaving: Ný tegund í dag, year 9. */
+  const p9 = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(9));
+  const moved = await page.evaluate(async (n) => { const A = window.FALLASKOLI; const r = await A.guidePreview.enter(9, n);
+    return { r, run: !!A.run, status: document.querySelector(".gpv-status").textContent }; }, p9.m + 1);
+  ok(moved.r.ok && moved.r.year === 9 && moved.r.extra === 1 && !moved.run && moved.status.includes("9. bekkur") && moved.status.includes("Ný tegund í dag, dagur 2"),
+    `[${vp.name}] preview: moving to a day of Ný tegund í dag: ${JSON.stringify(moved)}`);
+  await page.click(".gpv-play");
+  await page.waitForFunction("window.FALLASKOLI.run && window.FALLASKOLI.cur", { timeout: 10000 });
+  const day = await page.evaluate(() => { const A = window.FALLASKOLI; return { topic: A.run.topic, kind: A.run.guide && A.run.guide.kind, types: A.run.guide ? A.run.guide.types.length : 0 }; });
+  ok(day.topic === "blandad" && day.kind === "today" && day.types >= 1, `[${vp.name}] preview: past the guided part "Spila lotuna" should carry Ný tegund í dag: ${JSON.stringify(day)}`);
+  const bad = await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(7, 0));
+  ok(bad.ok === false && bad.why === "year", `[${vp.name}] preview: a year that does not exist: ${JSON.stringify(bad)}`);
+
+  /* Leaving: the real progress is back, exactly, and saving works again. */
+  await page.click(".gpv-leave");
+  const off = await page.evaluate(async () => {
+    const A = window.FALLASKOLI;
+    return { active: A.guidePreview.active, xp: A.S.xp, goal: A.S.goal, guide: A.S.guide, last: A.S.lastActive, run: !!A.run,
+      panelOn: document.querySelector(".gpv").classList.contains("is-on"), leave: document.querySelector(".gpv-leave").hidden,
+      card: !!document.querySelector("#task .card") };
+  });
+  ok(off.active === null && off.xp === 77 && off.goal === 23 && off.guide === null && off.last !== "2030-01-01" && !off.run && !off.panelOn && off.leave && off.card,
+    `[${vp.name}] preview: leaving did not restore the real progress: ${JSON.stringify(off)}`);
+  ok((await savedNow(page)) === before, `[${vp.name}] preview: the saved progress changed across the preview`);
+  ok(await page.evaluate(() => window.FALLASKOLI.guidePreview.leave()) === false, `[${vp.name}] preview: leave() with nothing on should say so`);
+  await page.evaluate(async () => { const A = window.FALLASKOLI; A.S.xp = 78; await A.save(true); });
+  ok((await savedNow(page)).includes('\\"xp\\":78'), `[${vp.name}] preview: after leaving, the real progress is no longer saved`);
+
+  /* A page reloaded in the middle of a preview starts from what is saved. */
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(10, 3));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction("window.FALLASKOLI && window.FALLASKOLI.sess && document.querySelector('#task .card')", { timeout: 20000 });
+  const again = await page.evaluate(() => ({ xp: window.FALLASKOLI.S.xp, guide: window.FALLASKOLI.S.guide, active: window.FALLASKOLI.guidePreview.active }));
+  ok(again.xp === 78 && again.guide === null && again.active === null, `[${vp.name}] preview: a reload did not come back to the real progress: ${JSON.stringify(again)}`);
+  /* Closing the panel leaves a preview that is on. */
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 1));
+  await page.evaluate(() => document.querySelector(".gpv-shut").click());
+  const shut = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), home: !!document.querySelector(".gpv-home"), active: window.FALLASKOLI.guidePreview.active, xp: window.FALLASKOLI.S.xp }));
+  ok(!shut.panel && !shut.home && shut.active === null && shut.xp === 78, `[${vp.name}] preview: closing the panel should end the preview: ${JSON.stringify(shut)}`);
+  await ctx.close();
+}
+
+/* ============ 8. "Opna allt efni núna": the pupil's way out, behind two warnings (#285) ============ */
+
+for (const vp of [DESK, PHONE]) {
+  const { ctx, page } = await pupil(vp, { plain: true });
+  await toRest(page);
+  const B = TEXTS.control.bypass;
+  /* No record: nothing. Then a pupil on the guide, as `startGuide` makes one. */
+  await page.evaluate(() => window.FALLASKOLI.openView("settings"));
+  ok(!(await page.$("#guide-bypass")), `[${vp.name}] bypass: offered to a pupil with no record of the guide`);
+  const today = await page.evaluate(async () => {
+    const A = window.FALLASKOLI;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    A.S.guide = { on: true, from: day, done: {}, told: {}, last: null, open: null };
+    A.reloadPolicy();
+    await A.save(true);
+    A.openView("practice"); A.next();
+    return day;
+  });
+  const topics = () => page.evaluate(() => [...document.querySelectorAll("#task [data-topic]")].map((b) => b.dataset.topic));
+  const held = await topics();
+  ok(held.length <= 1, `[${vp.name}] bypass: a pupil on the guide with nothing met can pick ${held.join(",")}`);
+  await page.evaluate(() => window.FALLASKOLI.openView("settings"));
+  const link = await page.evaluate(() => {
+    const b = document.getElementById("guide-bypass"), view = document.getElementById("view-settings");
+    const r = b.getBoundingClientRect();
+    const below = [...view.querySelectorAll("h2, button, details, input, select")].filter((x) => x !== b && x.checkVisibility() && x.getBoundingClientRect().height > 0 && x.getBoundingClientRect().top > r.top);
+    const cs = getComputedStyle(b);
+    return { text: b.textContent, below: below.length, last: view.lastElementChild.id, quiet: cs.borderTopWidth === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor),
+      h: r.height, admin: !!document.getElementById("guide-preview-open") };
+  });
+  ok(link.text === B.link && link.below === 0 && link.last === "guide-controls" && link.quiet && !link.admin,
+    `[${vp.name}] bypass: not a quiet link at the very bottom of Stillingar: ${JSON.stringify(link)}`);
+  ok(vp.hasTouch ? link.h >= 28 : true, `[${vp.name}] bypass: the link is only ${link.h}px tall for a finger`);
+  const before = await savedNow(page);
+  const card = () => page.evaluate(() => {
+    const d = document.querySelector("#guide [role=dialog]");
+    if (!d) return null;
+    const f = document.activeElement;
+    return { title: d.querySelector("h2").textContent, text: [...d.querySelectorAll("p")].map((x) => x.textContent).join(" "),
+      main: d.querySelector(".gnext").textContent, alt: d.querySelector(".galt").textContent, focus: f ? f.textContent : null,
+      focusMain: f === d.querySelector(".gnext"), count: (d.querySelector(".geyebrow b") || {}).textContent || "",
+      inside: d.getBoundingClientRect().left >= 0 && d.getBoundingClientRect().right <= innerWidth + 0.5 && d.getBoundingClientRect().bottom <= innerHeight + 0.5 };
+  });
+  const unchanged = async (what) => {
+    await sleep(120);
+    const now = await page.evaluate(() => ({ open: window.FALLASKOLI.S.guide.open, dialog: !!document.querySelector("#guide"), link: !!document.getElementById("guide-bypass"),
+      focus: document.activeElement && document.activeElement.id }));
+    ok(now.open === null && !now.dialog && now.link && (await savedNow(page)) === before, `[${vp.name}] bypass: ${what} changed something: ${JSON.stringify(now)}`);
+    ok(now.focus === "guide-bypass", `[${vp.name}] bypass: after ${what} the focus is not back on the link (#${now.focus})`);
+  };
+  const openLink = async () => { await page.focus("#guide-bypass"); await page.keyboard.press("Enter"); await page.waitForSelector("#guide [role=dialog]"); await sleep(250); };
+  const second = async () => { await page.evaluate(() => document.querySelector("#guide .galt").click());
+    await page.waitForFunction((t) => { const h = document.querySelector("#guide [role=dialog] h2"); return h && h.textContent === t; }, {}, B.second.title); await sleep(250); };
+
+  /* step 1: the fire hydrant, and what the guide gives; the main button keeps the guide */
+  await openLink();
+  const c1 = await card();
+  ok(c1.title === B.first.title && c1.text.includes("brunahana") && c1.text.includes("Námsleiðinni") && c1.main === B.keep && c1.alt === B.first.go && c1.count === "1 af 2",
+    `[${vp.name}] bypass: the first warning: ${JSON.stringify(c1)}`);
+  ok(c1.focusMain && c1.inside, `[${vp.name}] bypass: on the first warning the focus is on "${c1.focus}", not on the button that keeps the guide (or the card is off the screen)`);
+  await shot(page, vp, "bypass-step1");
+  await page.keyboard.press("Escape");
+  await unchanged("Escape at the first warning");
+  await openLink();
+  await page.keyboard.press("Enter");                    // the button with the focus
+  await unchanged("Enter at the first warning");
+  await openLink();
+  await page.evaluate(() => document.querySelector("#guide .gclose, #guide [aria-label='Loka']")?.click());
+  await sleep(100);
+  if (await page.$("#guide")) await page.keyboard.press("Escape");
+  await unchanged("closing the first warning");
+
+  /* step 2: only if you have used the app before; everything opens at once */
+  await openLink();
+  await second();
+  const c2 = await card();
+  ok(c2.title === B.second.title && c2.text.includes("notað Fallaskóla áður") && c2.text.includes("allir flokkar, allar tegundir spurninga og allir hlutar forritsins") &&
+    c2.main === B.keep && c2.alt === B.second.go && c2.count === "2 af 2", `[${vp.name}] bypass: the second warning: ${JSON.stringify(c2)}`);
+  ok(c2.focusMain && c2.inside, `[${vp.name}] bypass: on the second warning the focus is on "${c2.focus}", not on the button that keeps the guide (or the card is off the screen)`);
+  ok((await page.evaluate(() => window.FALLASKOLI.S.guide.open)) === null, `[${vp.name}] bypass: everything was opened before the second confirmation`);
+  await shot(page, vp, "bypass-step2");
+  await page.keyboard.press("Enter");
+  await unchanged("Enter at the second warning");
+  await openLink();
+  await second();
+  await page.keyboard.press("Escape");
+  await unchanged("Escape at the second warning");
+
+  /* both confirmed: everything opens, at once, saved */
+  await openLink();
+  await second();
+  await page.evaluate(() => document.querySelector("#guide .galt").click());
+  await page.waitForFunction("window.FALLASKOLI.S.guide.open", { timeout: 5000 });
+  await sleep(300);
+  const done = await page.evaluate(() => ({ open: window.FALLASKOLI.S.guide.open, link: !!document.getElementById("guide-bypass"), dialog: !!document.getElementById("guide"),
+    note: (document.getElementById("guide-bypass-note") || {}).textContent || "", focus: document.activeElement && document.activeElement.id,
+    record: Object.keys(window.FALLASKOLI.S.guide.done).length }));
+  ok(done.open === today && !done.link && !done.dialog && done.note === B.done && done.focus === "guide-bypass-note",
+    `[${vp.name}] bypass: after both confirmations: ${JSON.stringify(done)}`);
+  ok((await savedNow(page)).includes(`\\"open\\":\\"${today}\\"`), `[${vp.name}] bypass: the opening was not saved`);
+  await page.evaluate(() => { window.FALLASKOLI.openView("practice"); });
+  const free = await topics();
+  ok(free.length > 8 && free.includes("fallstjorn") && free.includes("blandad"), `[${vp.name}] bypass: everything is not open in the picker afterwards: ${free.join(",")}`);
+  /* Put back by a teacher today (it arrives with the ceiling): held again,
+     and the link is not offered on that day — an opening would not stand. */
+  const back = await page.evaluate((day) => { const A = window.FALLASKOLI; A.S.allowed = { ...(A.S.allowed || {}), guide: { back: day } }; A.reloadPolicy();
+    A.next(); const n = document.querySelectorAll("#task [data-topic]").length; A.openView("settings"); return { n, link: !!document.getElementById("guide-bypass") }; }, today);
+  ok(back.n <= 1 && !back.link, `[${vp.name}] bypass: put back today: ${JSON.stringify(back)}`);
+  const later = await page.evaluate(() => { const A = window.FALLASKOLI; A.S.allowed.guide.back = "2020-01-01"; A.S.guide.open = "2019-12-31"; A.reloadPolicy(); A.openView("settings");
+    return !!document.getElementById("guide-bypass"); });
+  ok(later, `[${vp.name}] bypass: on a later day than the teacher's "back" the pupil's own option should be theirs again`);
   await ctx.close();
 }
 
