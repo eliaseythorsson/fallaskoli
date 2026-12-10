@@ -6,6 +6,48 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
+- **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
+  degi en yfirborð hans (flipi, teljari í haus, borði, boð, gluggi) er falið þar til útskýringin hefur
+  verið sýnd (`ui/feature-gate.js`: `data-feature="<id>"` á einingunni, eða `featureOn(app, id)` í kóða).
+  Merki vinnst og geymist; glugginn og flipinn koma með útskýringunni. Þetta lokar lekunum sem rýnin á
+  #277 fann: áskoranir og liðaeinvígi sem berast, björgunaræfing úr Orðasafni og af Færnikorti, línan
+  „Villumynstur sem fylgst er með“, yfirlitslína Villnanna minna, Þrjár í röð, Annað tækifæri,
+  dagsmarkmið og vikur í röð, upprifjunarröðin og merkjagluggar. Orð í námi, Orðakort, björgun og erfið
+  orð bíða eftir sínum útskýringum, og Námsorðabrautin á Færnikortinu segir hvenær hún opnast.
+  Flipastikan sjálf birtist ekki fyrr en annar flipi er til.
+- **Ein biðröð** (`core/guide-queue.js`): atburðir eiginleikanna (fyrsta merkið, fyrsta Annað tækifæri,
+  fyrsta villumynstrið, Þrjár í röð í boði, áskorun berst, liðaeinvígi eða lifandi umferð hefst,
+  björgun í boði, fyrsta erfiða orðið) fara allir um einn stað (`app.sitting.event`). Útskýring kemur
+  aldrei í miðri spurningu né ofan í aðra, aðeins þegar forritið er í hvíld (eða undir úrskurði svarsins
+  þegar hún á heima þar), og mest tvær í hverri lotu. Það sem bíður er lesið úr skránni, svo það lifir af
+  endurhleðslu og sameinast milli tækja.
+- **Hver eiginleiki útskýrður á sínum stað** (`ui/guide-shows.js`): kastljós á raunverulegar einingar,
+  mest þrjú skref hver (fliparnir fá eitt á hvern flipa), með tölum nemandans sjálfs þar sem það á við.
+  Textarnir eru í `TEXTS.shows` í `core/guide-tuning.js`.
+- **Einvígi**: kennt með *æfingaeinvígi* á móti tölvunni, greinilega merkt sem æfing, aðeins úr tegundum
+  sem nemandinn hefur kynnst; það fer aldrei á þjóninn, á engan stigalista og í ekkert bekkjarmarkmið.
+  Raunverulegt einvígi dregur aðeins úr tegundum sem báðir hafa kynnst: þjónninn reiknar þær út þegar
+  skorað er á, geymir þær með einvíginu (`types`) og afhendir báðum; einvígi án þeirra er byggt eins og
+  áður. Séu sameiginlegar tegundir færri en þrjár er áskorunin ekki send og forritið segir hvers vegna.
+  Nemandi sem ekki er kominn að einvígjum á leiðinni sést ekki í listanum og þjónninn hafnar áskorun á
+  hann, svo enginn tapar einvígi sem hann sá aldrei. Liðaeinvígi og lifandi umferðir eru útskýrð þegar
+  kennari setur það fyrsta af stað.
+- **Lok leiðarinnar**: lokaspjald á fullgerðu kortinu, eitt merki („Leiðin á enda“), setningin um að nýjar
+  tegundir bætist við ein eða tvær í einu, og litla kortið fer af heimaskjánum (`app.sitting.journey()`
+  afhendir Leiðarvísinum það). Eftir það er „Ný tegund í dag“ tilkynnt rólega á heimaskjánum og efst í
+  lotunni sem ber hana.
+- **Lagað**: „Lota N af M“ byrjar ekki upp á nýtt þegar kennari færir flokk fremst (N er loknar lotur + 1
+  og M minnkar ekki); setningin „aðeins kennari eða forráðamaður getur sett þig aftur á leiðina“ í seinni
+  viðvöruninni birtist aðeins þar sem þjónn er; `FALLASKOLI_NO_TOUR` heitir nú `FALLASKOLI_NO_GUIDE` alls
+  staðar; forskoðunin teiknar ekki lengur sitt eigið litla kort; `mapStandingOf` og `mapStanding` eru orðin
+  eitt fall; „Lotu hætt“ er komið í `TEXTS`; einvígi, björgunaræfingar og lifandi umferðir teljast æfing í
+  14 daga reglunni (`notePractice`); `GET /teacher/skillmap` les þakið eins og þjónninn geymir það núna.
+- **Próf**: `tests/ui/feature-gates.test.js` (hver eiginleiki á hlið og útskýringu),
+  `tests/core/guide-queue.test.js`, `tests/core/duel-common.test.js`, `tests/server/guide-duels.test.js`;
+  `tools/guide-flow-test.mjs` leiðir nýjan nemanda í 8. bekk gegnum allar loturnar í alvöru vafra, spilar
+  æfingaeinvígið til enda og athugar bekkjartillöguna.
+
 ### Námsleiðin 4: lotan í þremur þáttum og staðsetning í fyrstu lotu hvers flokks (#282, hluti af #278)
 - **Nú sér nýr nemandi Námsleiðina.** Fyrsta koman er: velkomin → bekkurinn → kortið yfir leiðina með
   stuttri skýringu → „Byrja á lotu 1“. Engin byrjunarspurningalota lengur: nemandinn byrjar strax að læra.

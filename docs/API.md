@@ -250,6 +250,7 @@ GET  /duels                          -> { duels: [ view, ... ], canChallenge: [ 
                                           sizes: [10,15,20], hours: 24, maxOpen: 10 }
 POST /duels   { opponent, topic, n } -> { ok, duel: view }   400 bad topic/size · 403 not on the board
                                                               404 not challengeable · 409 10 open duels
+                                                              409 { error, reason: "guide" | "common" }
 POST /duels/:id/start                -> { ok, duel: view, seed, key, sig }
                                                               404 not a party · 409 over, or already answered
 POST /duels/:id/result { answers, sig } -> { ok, duel: view } once per player, before the deadline
@@ -257,10 +258,30 @@ POST /duels/:id/result { answers, sig } -> { ok, duel: view } once per player, b
                                                               questions (`sig`) · 413 too big
 ```
 
-A `view` is `{ id, side, challenger, opponent: { id, name }, topic, n, level, data, skills, created,
+A `view` is `{ id, side, challenger, opponent: { id, name }, topic, n, level, data, skills, types?, created,
 deadline, status: open|done, mine: {c,n}|null, theirs: {c,n}|null, theyPlayed,
 handicap: { mine, theirs }, outcome: w|l|t|null }`. `theirs` is withheld until the viewer has
 answered or the duel is over. A view never carries a seed.
+
+**Námsleiðin (#283).** A pupil on the guide has met only some question types, and a duel is not
+where one is first met. When a challenge is made the server reads both players' stored progress
+under the ceiling it holds (`guideView`) and:
+
+- refuses with 409 and `reason: "guide"` when duels have not been explained to the challenger or
+  to the opponent (`featureOpen(…, "einvigi")`); no duel is made, so nobody forfeits one they could
+  not see. Such a pupil is not in `canChallenge` either;
+- works out the types both have met (`core/duel.js` `duelTypes`), and refuses with 409 and
+  `reason: "common"` when they share fewer than `DUEL.minCommon` (3), or none in the topic;
+- otherwise stores them on the duel as `types`, in the catalogue's order, narrows `skills` to the
+  skills that have such a type, and hands both to each browser in the view.
+
+`types` is optional. Two players with no guide record (or with everything opened) get none, and
+their duel, like every duel made before this, is built exactly as it always was. The plan is drawn
+from the seed over `types` when it is there, by the browser and by the server alike, so `sig`
+still agrees. The `error` text is the pupil-facing sentence (`TEXTS.practiceDuel` in
+`core/guide-tuning.js`). The practice duel the explanation of Einvígi offers never reaches the
+server: `control/duel.js` `startPracticeDuel` builds it in the browser against a simulated
+opponent, and it is in no list, on no leaderboard and in no class goal.
 
 **The questions.** They are not stored. The duel holds a `seed` and one `key` per player. The
 seed makes the *plan*: which type of question, at which level, about which inflection cell, in
