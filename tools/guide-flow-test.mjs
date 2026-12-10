@@ -38,7 +38,8 @@ import { htmlPath } from "../lib/version.mjs";
 import { sleep } from "./lib.mjs";
 import { TEXTS, LIMITS } from "../src/js/core/guide-tuning.js";
 import { FEATURES } from "../src/js/core/features.js";
-import { momentId } from "../src/js/core/guide.js";
+import { momentId, computePath } from "../src/js/core/guide.js";
+import { createPolicy, presetPolicy } from "../src/js/core/policy.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const BUILT = process.argv[2] ? path.join(root, process.argv[2]) : htmlPath();
@@ -727,7 +728,7 @@ async function whole(vp) {
       }
       /* The Lesefni page is offered, never forced: straight into the practice.
          The practice duel is offered: take it. */
-      if (b.alt === TEXTS.player.skip) await click(page, "#guide .galt");
+      if (b.alt === TEXTS.player.skip || b.alt === TEXTS.year.no) await click(page, "#guide .galt");
       else await guideNext(page);
       await sleep(170);
       continue;
@@ -751,6 +752,8 @@ async function whole(vp) {
       const strip = await text(page, "#practicedone");
       ok(strip.includes(fill(PD.score, d)), `the practice duel's result is on the strip: ${strip}`);
       ok(await page.evaluate(() => Object.keys(window.FALLASKOLI.S.duels || {}).length === 0 && !window.FALLASKOLI.duelSent), "it settled nothing and sent nothing");
+      ok(await page.evaluate(() => { const d = new Date(); return window.FALLASKOLI.S.guide.last === `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }),
+        "a duel is practice: the day counts for the 14-day rule");
       await shot(page, vp, "practice-duel-result");
       await click(page, "#practiceclose");
       await sleep(60);
@@ -878,7 +881,165 @@ async function whole(vp) {
   await ctx.close();
 }
 
+/* ---------- the year, offered once after the first three flokkar ------------------------ */
+
+/** A pupil who said year 8 and whose first three flokkar went very well is
+    offered year 9's material, once: a card at rest, declined or taken. */
+async function yearOffer(vp, { take }) {
+  where = `[${vp.name} year]`;
+  through.vp = vp;
+  const { ctx, page } = await open(vp);
+  const Y = TEXTS.year;
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  /* The first three flokkar done, and done well: written as the sittings write it. */
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const upTo = path.skills[2].done;
+  const first = path.sittings.filter((x) => x.n <= upTo);
+  const before = await page.evaluate((steps, moments, skills) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    for (const sk of skills) S.difficulty[sk] = { ...(S.difficulty[sk] || {}), d: 7, h: "111111111111" };
+    S.totalAnswers = 80; S.totalCorrect = 76;
+    A.next();
+    return { m: document.querySelectorAll("#guidemap .gmini").length, off: !!(S.policy && S.policy.levels && S.policy.levels[6] === false) };
+  }, first.flatMap((x) => x.steps), [...path.start, ...first.flatMap((x) => [x.before, x.after]).filter(Boolean)], path.skills.slice(0, 3).map((x) => x.id));
+  /* Years 8 and 9 have the same flokkar; year 9 adds þyngd 6 (core/policy.js:
+     only what is switched OFF is stored). */
+  ok(before.off, "the pupil's material is year 8's");
+  await waitBeat(page, "the offer of the year");
+  const b = await beat(page);
+  ok(b.kind === "card" && b.title === fill(Y.higherTitle, { y: 9 }), `the year above is offered at rest, once the first three flokkar are done: ${JSON.stringify(b && b.title)}`);
+  ok(b.next === fill(Y.higherYes, { y: 9 }) && b.alt === Y.no, `it is an offer with two answers: ${b.next} / ${b.alt}`);
+  ok(b.text.startsWith(fill(Y.higherText, { y: 9 })) && !b.text.includes(Y.change),
+    `it does not point at Stillingar before Stillingar has been explained: ${b.text}`);
+  ok(b.inside, "the card is inside the window");
+  await shot(page, vp, "year-offer");
+  if (take) await guideNext(page); else await click(page, "#guide .galt");
+  await waitNoBeat(page);
+  await sleep(300);
+  const after = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    return { on: !(A.S.policy && A.S.policy.levels && A.S.policy.levels[6] === false), told: Object.keys(A.S.guide.told), main: (document.getElementById("guidestart") || {}).textContent || "" };
+  });
+  ok(after.told.includes("feature:_year"), "the offer is written down: it is made once");
+  ok(after.on === take, take ? "taken: the material is year 9's now" : "declined: the material stays year 8's");
+  const mNow = Number((/af (\d+)/.exec(after.main) || [])[1]);
+  const want = take ? computePath(createPolicy(null, { ...presetPolicy(9) })).m : path.m;
+  ok(mNow === want, `the path is computed for the material chosen (M ${path.m} → ${mNow}, expected ${want})`);
+  ok(new RegExp(`Lota ${upTo + 1} af`).test(after.main), `…and the pupil goes on from where they are: ${after.main.trim()}`);
+  /* Home again: it is not offered a second time. */
+  await page.evaluate(() => window.FALLASKOLI.next());
+  await sleep(400);
+  const again = await beat(page);
+  ok(!again || !/bekkjar/.test(again.title), `the year is not offered twice: ${again && again.title}`);
+  await ctx.close();
+}
+
+/* ---------- what a teacher starts, and what a classmate sends ---------------------------- */
+
+/** A pupil one sitting in. A classmate's challenge stays off the screen (duels
+    are not explained yet, and their needs are not met); a team duel the
+    teacher sets is explained at rest, on its own strip; a live round the
+    teacher opens is explained as it arrives. */
+async function teacherStarts(vp) {
+  where = `[${vp.name} teacher]`;
+  through.vp = vp;
+  const { ctx, page } = await open(vp);
+  const F = TEXTS.features, W = TEXTS.shows;
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const one = path.sittings[0];
+  await page.evaluate((steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    S.totalAnswers = 10; S.totalCorrect = 8;
+    A.next();
+  }, one.steps, [...path.start, one.before, one.after].filter(Boolean));
+  await sleep(300);
+  ok(!(await beat(page)), "at rest after the first sitting nothing is owed");
+  const told = () => page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.told));
+
+  /* 1. A classmate's challenge: kept underneath, not shown, not explained. */
+  await page.evaluate(async () => {
+    const A = window.FALLASKOLI;
+    const was = A.server;
+    A.server = {
+      duels: async () => ({ duels: [{ id: "d1", status: "open", mine: null, n: 10, topic: "nafnord", challenger: false,
+        opponent: { id: "u2", name: "Anna" }, deadline: Date.now() + 86400000, handicap: { mine: 0, theirs: 0 } }] }),
+      teamDuels: async () => ({ duels: [] }),
+    };
+    try { await A.loadDuels(); } finally { A.server = was; }
+  });
+  await sleep(400);
+  ok(!(await beat(page)), "a challenge before duels can be explained brings no explanation");
+  ok(!/skorar á þig/.test((await text(page, "#duelbar")) || ""), "…and is not on the screen");
+  ok(await page.evaluate(() => (window.FALLASKOLI.duelList || []).some((v) => v.id === "d1")), "…though it is kept underneath");
+  ok(!(await told()).includes("feature:einvigi"), "duels are not written down as explained");
+  await page.evaluate(() => window.FALLASKOLI.startDuel("d1"));
+  await sleep(150);
+  ok(await page.evaluate(() => !window.FALLASKOLI.duelRun && !window.FALLASKOLI.duelStarting), "…and it cannot be started by any way in");
+
+  /* 2. The teacher sets a team duel: explained at rest, on the strip itself. */
+  await page.evaluate(async () => {
+    const A = window.FALLASKOLI;
+    const was = A.server;
+    A.server = {
+      duels: async () => ({ duels: [] }),
+      teamDuels: async () => ({ duels: [{ id: "t1", team: true, status: "open", mine: null, n: 10, name: "Nafnorð",
+        topic: "nafnord", myTeam: "8. A", opponent: { name: "8. B" }, deadline: Date.now() + 3 * 86400000,
+        us: { played: 2, of: 12 } }] }),
+    };
+    try { await A.loadDuels(); } finally { A.server = was; }
+  });
+  await waitBeat(page, "the explanation of the team duel");
+  let b = await beat(page);
+  ok(b && b.kind === "spotlight" && b.title === F.lidaeinvigi.nm && b.text === W.lidaeinvigi.strip.text,
+    `the team duel is explained when the teacher first sets one: ${JSON.stringify(b && [b.kind, b.title])}`);
+  ok(b && b.inside && await shown(page, '#duelbar [data-guide="practice.teamduel"]'), "the ring is on the strip of the duel itself, and the words are inside the window");
+  await shot(page, vp, "feature-lidaeinvigi");
+  await guideNext(page);
+  await waitNoBeat(page);
+  ok((await told()).includes("feature:lidaeinvigi"), "it is written down");
+  ok(await shown(page, '#duelbar [data-guide="practice.teamduel"]'), "the strip stays once explained");
+
+  /* 3. The teacher opens a live round: explained as it arrives. */
+  await page.evaluate(async () => {
+    const A = window.FALLASKOLI;
+    const server = A.server, profile = A.profile;
+    A.server = { live: async () => ({ round: { id: "r1", name: "8. A", n: 8, secs: 30, players: 3, phase: "lobby", joined: false } }) };
+    A.profile = { role: "learner" };
+    try { await A.loadLive(); } finally { A.server = server; A.profile = profile; }
+  });
+  await waitBeat(page, "the explanation of the live round");
+  b = await beat(page);
+  ok(b && b.kind === "spotlight" && b.title === F.lifandi_umferd.nm && b.text === W.lifandi_umferd.strip.text,
+    `the live round is explained when the teacher first opens one: ${JSON.stringify(b && [b.kind, b.title])}`);
+  ok(b && b.inside && await shown(page, '[data-guide="practice.live"]'), "the ring is on the round's own strip");
+  await shot(page, vp, "feature-lifandi-umferd");
+  await guideNext(page);
+  await waitNoBeat(page);
+  ok((await told()).includes("feature:lifandi_umferd"), "it is written down");
+  ok(await shown(page, '[data-guide="practice.live"]'), "the strip stays once explained");
+  await ctx.close();
+}
+
 try {
+  await teacherStarts(PHONE);
+  await teacherStarts(DESK);
+  await yearOffer(PHONE, { take: false });
+  await yearOffer(DESK, { take: true });
   await whole(PHONE);
   await whole(DESK);
   await flow(PHONE, { poor: true });

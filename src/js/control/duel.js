@@ -112,12 +112,6 @@ export function duelControl() {
     },
 
     /**
-     * Begin answering a duel. The seeds are fetched now and not before
-     * (POST /duels/:id/start): a browser that holds them holds the questions.
-     * This player's questions are then built here, exactly as the server
-     * builds them to grade the answers (core/duel.js `duelTasks`).
-     */
-    /**
      * Námsleiðin (#283): the practice duel the explanation of Einvígi
      * offers — a real duel in everything on the screen, against a simulated
      * opponent (core/duel.js `practiceDuel`, `practiceOpponent`), drawn only
@@ -147,6 +141,12 @@ export function duelControl() {
       return true;
     },
 
+    /**
+     * Begin answering a duel. The seeds are fetched now and not before
+     * (POST /duels/:id/start): a browser that holds them holds the questions.
+     * This player's questions are then built here, exactly as the server
+     * builds them to grade the answers (core/duel.js `duelTasks`).
+     */
     async startDuel(id) {
       const v = (this.duelList || []).find((x) => x.id === id);
       /* Námsleiðin: no duel before duels — or team duels — have been explained. */

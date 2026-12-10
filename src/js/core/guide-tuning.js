@@ -598,7 +598,7 @@ export const TEXTS = Object.freeze({
     endalaus_lota: { nm: "Endalaus lota",
       text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
     einvigi: { nm: "Einvígi",
-      text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið sömu spurningarnar. Fyrsta einvígið er æfing á móti tölvunni." },
+      text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar og sá vinnur sem svarar fleirum rétt. Fyrsta einvígið er æfing á móti tölvunni." },
     lidaeinvigi: { nm: "Liðaeinvígi",
       text: "Kennarinn getur skipt hópnum í tvö lið sem keppa. Öll svör telja fyrir liðið." },
     lifandi_umferd: { nm: "Lifandi umferð",

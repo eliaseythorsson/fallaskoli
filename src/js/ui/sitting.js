@@ -87,6 +87,8 @@ import { TOPIC } from "../core/run.js";
 import { skillById } from "../core/skills.js";
 import { renderSettings } from "./panels.js";
 import { markQuestionParts } from "./render.js";
+import { renderDuelBar } from "./duel.js";
+import { renderLiveBar } from "./live.js";
 
 const W = TEXTS.welcome, ST = TEXTS.sitting, Y = TEXTS.year, C = TEXTS.closing;
 
@@ -95,6 +97,8 @@ const W = TEXTS.welcome, ST = TEXTS.sitting, Y = TEXTS.year, C = TEXTS.closing;
 const switchedOff = () => typeof window !== "undefined" && !!(/** @type {any} */ (window).FALLASKOLI_NO_GUIDE);
 
 /** The year the pupil's own switches are set to, or null. */
+/** The features whose surface is a strip drawn when news arrives from the server. */
+const STRIPS = ["einvigi", "lidaeinvigi", "lifandi_umferd"];
 const yearOf = (S) => presetOf(chosenPolicy(S));
 /** The highest year the administrator's ceiling allows, or null. */
 const capYearOf = (S) => (S.allowed ? presetOf(S.allowed) : null);
@@ -283,6 +287,16 @@ export function createSitting(app) {
     const c = { ...(T.ctx[moment] || {}), ...ctx };
     /* What is being explained is on the screen while it is. */
     const hide = reveal(app, ids);
+    /* The strips of what others started (a challenge, a team duel, a live
+       round) are drawn when their news arrives, not with the home screen:
+       drawn again now, they show what is being explained — and, after it,
+       what was kept underneath until then. */
+    const strips = () => {
+      if (!ids.some((id) => STRIPS.includes(id))) return;
+      if (!app.duelRun) renderDuelBar(app);
+      if (!app.liveRun) renderLiveBar(app);
+    };
+    strips();
     let result = null;
     try {
       /** @type {any[]} */ const beats = [];
@@ -297,6 +311,7 @@ export function createSitting(app) {
       noteShown(app.S, full(), moment, today(), { scheduled: !!o.scheduled, free: HOW[ids[0]] === "now" });
       delete T.ctx[moment];
       hide();
+      strips();
       app.save();
       app.refresh();
       if (app.syncTabs) app.syncTabs();

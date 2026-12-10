@@ -28,6 +28,7 @@
    feature cannot be added without both. */
 
 import { featureOpen } from "../core/guide-record.js";
+import { featureOfEvent } from "../core/guide-queue.js";
 
 /** The features whose explanation is on the screen now. */
 const showing = new Set();
@@ -82,6 +83,10 @@ export function watchGates(app) {
  */
 export function eventOK(app, event, ctx) {
   if (!app || !app.sitting || !app.sitting.event) return true;
+  /* While the feature's own explanation is up (`reveal`) — also the one
+     that waited for rest — what it points at is drawn. */
+  const id = featureOfEvent(event);
+  if (id && showing.has(id)) return true;
   const s = app.sitting.event(event, ctx);
   return s === "open" || s === "show";
 }
