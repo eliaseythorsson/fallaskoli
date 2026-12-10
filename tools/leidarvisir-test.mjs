@@ -134,10 +134,10 @@ const waitDialog = (page) => page.waitForSelector("#guide [role=dialog]", { time
 const waitNoDialog = (page) => page.waitForFunction("!document.getElementById('guide')", { timeout: 5000 });
 /** What the page lists, read off the screen. */
 const listed = (page) => page.evaluate(() => ({
-  features: [...document.querySelectorAll("#lookup [data-feature]")].map((x) => x.dataset.feature),
+  features: [...document.querySelectorAll("#lookup [data-lv]")].map((x) => x.dataset.lv),
   types: [...document.querySelectorAll("#lookup li[data-type]")].map((x) => x.dataset.type),
-  names: Object.fromEntries([...document.querySelectorAll("#lookup [data-feature], #lookup li[data-type]")]
-    .map((x) => [x.dataset.feature || x.dataset.type, x.querySelector(".lv-name span").textContent])),
+  names: Object.fromEntries([...document.querySelectorAll("#lookup [data-lv], #lookup li[data-type]")]
+    .map((x) => [x.dataset.lv || x.dataset.type, x.querySelector(".lv-name span").textContent])),
   model: (() => { const m = window.FALLASKOLI.leidarvisir.model();
     return { guide: m.guide, features: m.features.flatMap((g) => g.features.map((f) => f.id)), types: m.skills.flatMap((s) => s.types.map((t) => t.id)),
       skills: m.skills.map((s) => s.skill), map: m.map ? m.map.label : null }; })(),
@@ -285,7 +285,7 @@ for (const vp of [PHONE, DESK]) {
     /* The search. */
     await page.click("#lv-q");
     await page.keyboard.type("einvígi");
-    const s1 = await page.evaluate(() => ({ features: [...document.querySelectorAll("#lookup [data-feature]")].map((x) => x.dataset.feature),
+    const s1 = await page.evaluate(() => ({ features: [...document.querySelectorAll("#lookup [data-lv]")].map((x) => x.dataset.lv),
       found: document.getElementById("lv-found").textContent, types: document.querySelectorAll("#lookup li[data-type]").length,
       clear: !document.querySelector(".lv-clear").hidden, path: !!document.getElementById("lv-path") }));
     ok(s1.features.includes("einvigi") && s1.features.includes("lidaeinvigi") && !s1.features.includes("xp") && s1.features.length < 8,
@@ -299,10 +299,10 @@ for (const vp of [PHONE, DESK]) {
       n: document.querySelectorAll("#lookup li[data-type]").length }));
     ok(s2.skills.includes("lysingarord") && s2.open && s2.shown && s2.n >= 3, `${tag} search "lysingarord" (folded letters) shows the flokkur unfolded: ${JSON.stringify(s2)}`);
     await page.evaluate(() => { const i = document.getElementById("lv-q"); i.value = "zzzzqq"; i.dispatchEvent(new Event("input", { bubbles: true })); });
-    const s3 = await page.evaluate(() => ({ found: document.getElementById("lv-found").textContent, n: document.querySelectorAll("#lookup [data-feature], #lookup li[data-type]").length }));
+    const s3 = await page.evaluate(() => ({ found: document.getElementById("lv-found").textContent, n: document.querySelectorAll("#lookup [data-lv], #lookup li[data-type]").length }));
     ok(s3.found === L.none && s3.n === 0, `${tag} search with no match: ${JSON.stringify(s3)}`);
     await page.click(".lv-clear");
-    const s4 = await page.evaluate(() => ({ q: document.getElementById("lv-q").value, n: document.querySelectorAll("#lookup [data-feature]").length,
+    const s4 = await page.evaluate(() => ({ q: document.getElementById("lv-q").value, n: document.querySelectorAll("#lookup [data-lv]").length,
       found: document.getElementById("lv-found").textContent, focus: document.activeElement.id }));
     ok(s4.q === "" && s4.n === FEATURES.length && s4.found === "" && s4.focus === "lv-q", `${tag} "Hreinsa leit": ${JSON.stringify(s4)}`);
 
@@ -326,8 +326,9 @@ for (const vp of [PHONE, DESK]) {
     await waitDialog(page);
     await sleep(350);
     const sm = await dialog(page);
-    ok((await visibleView(page)) === "view-practice" && sm.kind === "tip" && sm.ring && sm.target === "practice.picker" &&
-      sm.title === TEXTS.features.lotuval.nm && sm.text === TEXTS.features.lotuval.text,
+    /* What plays is the feature's own explanation (ui/guide-shows.js, #283):
+       its first beat, on the real element, with words of its own. */
+    ok((await visibleView(page)) === "view-practice" && sm.kind === "tip" && sm.ring && !!sm.title && !!sm.text,
     `${tag} "Sýna mér" (lotuval): view ${await visibleView(page)}, ${JSON.stringify(sm)}`);
     await shot(page, vp, "5-syna-mer");
     await page.keyboard.press("Escape");
@@ -337,7 +338,8 @@ for (const vp of [PHONE, DESK]) {
     await waitDialog(page);
     const pane = await page.evaluate(() => ({ view: !document.getElementById("view-progress").hidden, pane: !document.getElementById("pane-words").hidden }));
     ok(pane.view && pane.pane, `${tag} "Sýna mér" (ordin_min) opens Merki og framvinda › Orðasafn: ${JSON.stringify(pane)}`);
-    await page.click("#guide .gnext");
+    await page.keyboard.press("Escape");
+    await waitNoDialog(page);
     ok((await page.evaluate(() => window.__r)) === true, `${tag} replay resolves true when it played`);
     ok((await stateNow(page)) === before, `${tag} no record: "Sýna mér" changed the pupil's state or what is saved`);
 
@@ -376,7 +378,7 @@ for (const vp of [PHONE, DESK]) {
     const st = await page.evaluate(() => {
       const m = window.FALLASKOLI.leidarvisir.model();
       const groups = m.features.map((g) => ({ moment: g.moment, state: g.state, text: g.stateText, ids: g.features.map((f) => f.id) }));
-      const dom = (id) => { const el = document.querySelector(`#lookup [data-feature="${id}"]`); return { btn: !!el.querySelector("[data-show]"),
+      const dom = (id) => { const el = document.querySelector(`#lookup [data-lv="${id}"]`); return { btn: !!el.querySelector("[data-show]"),
         state: (el.closest(".lv-group").querySelector(".lv-state") || {}).textContent || "" }; };
       const types = m.skills.flatMap((s) => s.types);
       const tdom = (id) => { const el = document.querySelector(`#lookup li[data-type="${id}"]`); return { btn: !!el.querySelector("[data-example]"), state: (el.querySelector(".lv-state") || {}).textContent || "" }; };
@@ -419,12 +421,16 @@ for (const vp of [PHONE, DESK]) {
     await page.evaluate((id) => document.querySelector(`[data-show="${id}"]`).click(), openF);
     await waitDialog(page);
     const dm = await dialog(page);
-    ok(dm.title === TEXTS.features[openF].nm && (await visibleView(page)) !== "view-lookup", `${tag} mid-guide: "Sýna mér" (${openF}): ${JSON.stringify(dm)}, view ${await visibleView(page)}`);
-    await page.click("#guide .gnext");
+    ok(!!dm.title && !!dm.text && (await visibleView(page)) !== "view-lookup", `${tag} mid-guide: "Sýna mér" (${openF}): ${JSON.stringify(dm)}, view ${await visibleView(page)}`);
+    await page.keyboard.press("Escape");
     await waitNoDialog(page);
     const no = await page.evaluate(async (id) => ({ r: await window.FALLASKOLI.leidarvisir.replay(id), dialog: !!document.getElementById("guide") }), shut);
     ok(no.r === false && !no.dialog, `${tag} mid-guide: a feature that is not open (${shut}) was played: ${JSON.stringify(no)}`);
-    ok((await stateNow(page)) === before, `${tag} mid-guide: "Sýna mér" changed the record`);
+    /* Going to the feature's place is an ordinary visit (the Færnikort notes
+       which þyngd each lane shows); the record of the guide and everything
+       else stay as they were. */
+    const sameBut = (x) => { const o = JSON.parse(x); delete o.S.mapBand; return JSON.stringify(o); };
+    ok(sameBut(await stateNow(page)) === sameBut(before), `${tag} mid-guide: "Sýna mér" changed the record`);
 
     /* The map section, and open({ section }). */
     await page.evaluate(() => window.FALLASKOLI.leidarvisir.open({ section: "path" }));
@@ -447,7 +453,7 @@ for (const vp of [PHONE, DESK]) {
     await page.evaluate(() => window.FALLASKOLI.leidarvisir.open({ section: "path" }));
     const fin = await page.evaluate(() => { const m = window.FALLASKOLI.leidarvisir.model(), s = document.getElementById("lv-path");
       return { guide: m.guide, line: s.querySelector(".gmap-line b").textContent, next: s.querySelectorAll(".gstop.is-next").length,
-        features: document.querySelectorAll("#lookup [data-feature]").length, types: document.querySelectorAll("#lookup li[data-type]").length, mt: m.counts.types,
+        features: document.querySelectorAll("#lookup [data-lv]").length, types: document.querySelectorAll("#lookup li[data-type]").length, mt: m.counts.types,
         shows: document.querySelectorAll("#lookup [data-show]").length }; });
     ok(fin.guide === "finished" && fin.line === TEXTS.map.finished && fin.next === 0 && fin.features === FEATURES.length && fin.types === fin.mt,
       `${tag} finished: ${JSON.stringify(fin)}`);

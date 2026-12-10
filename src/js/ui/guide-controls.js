@@ -71,7 +71,9 @@ export async function askToOpenEverything(app) {
   const steps = [B.first, B.second];
   for (let i = 0; i < steps.length; i++) {
     const r = await app.guide.card({
-      title: steps[i].title, text: [...steps[i].text],
+      /* Only where there is a server can anybody put the pupil back. */
+      title: steps[i].title, text: [...steps[i].text.slice(0, -1),
+        [steps[i].text[steps[i].text.length - 1], app.server && steps[i].server].filter(Boolean).join(" ")],
       count: fillText(TEXTS.player.count, { i: i + 1, n: steps.length }),
       next: B.keep, alt: steps[i].go,
     });

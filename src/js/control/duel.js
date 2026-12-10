@@ -18,7 +18,11 @@ import { checkBadges } from "../core/badges.js";
 import { windowsFor } from "../core/rarity.js";
 import { lexHardness } from "../core/calibration.js";
 import { createPolicy } from "../core/policy.js";
-import { duelTasks, signature, settleDuels, duelTotals, dataPrint } from "../core/duel.js";
+import { duelTasks, signature, settleDuels, duelTotals, dataPrint, practiceDuel, practiceOpponent, topicLevel } from "../core/duel.js";
+import { metTypes, notePractice } from "../core/guide-record.js";
+import { CATALOGUE_IDS } from "../core/catalogue.js";
+import { TEXTS } from "../core/guide-tuning.js";
+import { featureOn } from "../ui/feature-gate.js";
 import { nextTask, buildTask, makeView, applyEffects } from "../tasks/index.js";
 import { $, queueBadges, openSheet } from "../ui/dom.js";
 import { renderTask } from "../ui/render.js";
@@ -108,6 +112,36 @@ export function duelControl() {
     },
 
     /**
+     * Námsleiðin (#283): the practice duel the explanation of Einvígi
+     * offers — a real duel in everything on the screen, against a simulated
+     * opponent (core/duel.js `practiceDuel`, `practiceOpponent`), drawn only
+     * from the types the pupil has met. No server is asked and nothing is
+     * sent; it is in no list of duels and settles nothing.
+     * @param {number} [seed]  for a test; otherwise drawn here
+     * @returns {boolean} started
+     */
+    startPracticeDuel(seed = (Math.random() * 0xffffffff) >>> 0) {
+      if (this.duelRun || this.duelStarting || this.run || this.drill || this.liveRun) return false;
+      const P = effectivePolicy(this.S);
+      const duel = practiceDuel(metTypes(this.S) || CATALOGUE_IDS.filter((t) => P.type(t)), seed,
+        topicLevel(this.S, "blandad"), (s) => P.skill(s));
+      if (!duel) return false;
+      const tasks = duelTasks(this.lexForDuels(), duel,
+        { nextTask, buildTask, makeView, applyEffects, blankState, newSession, createPolicy });
+      if (!tasks.length) return false;
+      const view = { id: duel.id, practice: true, topic: duel.topic, n: tasks.length, level: duel.level, status: "open",
+        opponent: { id: "", name: TEXTS.practiceDuel.opponent }, handicap: { mine: 0, theirs: 0 } };
+      this.drillOffer = null; this.drillDone = null;
+      this.duelSent = null;
+      this.practiceDone = null;
+      this.duelRun = { view, tasks, sig: signature(tasks), i: 0, c: 0, marks: [], answers: [], practice: true, seed: duel.seed };
+      this.openView("practice");
+      renderDrillBar(this);
+      this.next();
+      return true;
+    },
+
+    /**
      * Begin answering a duel. The seeds are fetched now and not before
      * (POST /duels/:id/start): a browser that holds them holds the questions.
      * This player's questions are then built here, exactly as the server
@@ -115,6 +149,8 @@ export function duelControl() {
      */
     async startDuel(id) {
       const v = (this.duelList || []).find((x) => x.id === id);
+      /* Námsleiðin: no duel before duels — or team duels — have been explained. */
+      if (v && !featureOn(this, v.team ? "lidaeinvigi" : "einvigi")) return;
       if (!v || v.status !== "open" || v.mine || this.duelRun || this.duelStarting) return;
       /* Not started: said on the strip, with the reason. */
       const refuse = (error) => {
@@ -168,6 +204,13 @@ export function duelControl() {
     quitDuel() {
       const run = this.duelRun;
       if (!run) return;
+      /* The practice duel counts nowhere: leaving it needs no warning. */
+      if (run.practice) {
+        this.duelRun = null;
+        renderDuelBar(this);
+        this.next();
+        return;
+      }
       /* No `confirm()`: it is ignored in a frame and in an app's built-in
          browser, where it returned false and the button seemed dead. */
       const left = run.tasks.length - run.i;
@@ -183,12 +226,24 @@ export function duelControl() {
         if (this.duelRun !== run) return;
         this.endDuel();
         this.next();
+        if (run.practice && this.sitting) this.sitting.atRest();
       };
     },
 
     endDuel() {
       const run = this.duelRun;
       this.duelRun = null;
+      /* A day with a duel in it is a day with practice (the 14-day rule of
+         Námsleiðin counts practice of any kind). */
+      if (run.i > 0) { notePractice(this.S, todayKey()); this.save(); }
+      /* The practice duel: the simulated opponent's score, and the result
+         on the strip. Nothing is sent and nothing is settled. */
+      if (run.practice) {
+        const them = practiceOpponent(run.seed, run.tasks.length);
+        this.practiceDone = { c: run.c, n: run.tasks.length, o: them.c };
+        renderDuelBar(this);
+        return;
+      }
       /* One answer per question, in order; what was never answered is null,
          and the server counts it wrong. The count shown meanwhile is this
          browser's own — the server's replaces it when it answers. */

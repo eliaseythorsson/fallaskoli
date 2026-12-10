@@ -687,7 +687,7 @@ function renderMyWords(app) {
   el.innerHTML = `<div class="collgroup">
       <div class="collhead"><b>Ég er að læra</b></div>
       ${now.length ? `<div class="chips">${now.map(chip).join("")}</div>` : `<p class="collnone">Engin orð enn.</p>`}
-      ${due ? `<div class="answer"><button type="button" class="ghost" id="mywordnew" data-guide="progress.wordcard">Kynnast nýju orði</button></div>` : ""}
+      ${due ? `<div class="answer"><button type="button" class="ghost" id="mywordnew" data-feature="ordakort" data-guide="progress.wordcard">Kynnast nýju orði</button></div>` : ""}
     </div>
     <div class="collgroup">
       <div class="collhead"><b>Ég kann</b>${known.length ? ` <span class="collcount">${known.length}</span>` : ""}</div>
@@ -751,7 +751,7 @@ function renderCollHealth(app) {
       <div class="tile"><span>Á valdi þínu</span><b>${v.strong}</b><small>80%+ nýlegra svara</small></div>
       <div class="tile"><span>Bjargað</span><b>${v.rescued}</b>
         <small>${v.kept ? `${v.kept} haldist á floti síðan` : "með björgunaræfingu"}</small></div>
-    </div>` + (weak.length ? `<div class="atrisk">
+    </div>` + (weak.length ? `<div class="atrisk" data-feature="bjorgun">
       <h3>⚠️ Orð í hættu (${weak.length})</h3>
       <p>Orð sem þú hefur svarað ${HEALTH.weakMinSeen} sinnum eða oftar og haft rétt í færri en
         ${Math.round(100 * HEALTH.weakMaxAcc)}% nýlegra svara. Þau telja ekkert í Orðaforða.

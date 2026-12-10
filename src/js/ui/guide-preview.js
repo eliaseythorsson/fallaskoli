@@ -50,8 +50,9 @@
 
    ---- the player's tools, as before (#281) -------------------------------------
 
-     - the map of the journey for the year and point chosen, compact above
-       the board and whole in a dialog;
+     - the map of the journey for the year and point chosen, whole in a
+       dialog (the compact one is the home screen's own, of the throwaway
+       pupil);
      - a spotlight on every target a feature declares, one after another
        (a target that is not on the screen comes as a card, as it would for
        a pupil);
@@ -69,7 +70,8 @@ import { TEXTS } from "../core/guide-tuning.js";
 import { catalogueEntry } from "../core/catalogue.js";
 import { fullPolicy, newSession, todayKey } from "../core/state.js";
 import { standing } from "../core/guide-record.js";
-import { throwawayPupil, previewPoints, mapStandingOf } from "../core/guide-control.js";
+import { throwawayPupil, previewPoints } from "../core/guide-control.js";
+import { mapStanding } from "../core/guide-flow.js";
 import { planSitting } from "../core/today.js";
 import { TOPIC } from "../core/run.js";
 import { targetOf } from "./guide-targets.js";
@@ -81,8 +83,8 @@ const YEARS = [8, 9, 10];
 export const previewAsked = () => typeof location !== "undefined" &&
   new URLSearchParams(location.search).get("guide") === "preview";
 
-/* The old first run would cover the page of a pupil with nothing answered. */
-if (previewAsked()) /** @type {any} */ (window).FALLASKOLI_NO_TOUR = true;
+/* The first run would cover the page of a pupil with nothing answered. */
+if (previewAsked()) /** @type {any} */ (window).FALLASKOLI_NO_GUIDE = true;
 
 /** The spotlights of every declared target, as beats for `guide.play`. */
 export function targetBeats() {
@@ -180,7 +182,7 @@ export function wireGuidePreview(app) {
   function lineNow() {
     const st = standing(app.S, fullPolicy(app.S), todayKey());
     if (!st.on || !st.path) return "";
-    return mapModel(st.path, mapStandingOf(app.S, st)).line;
+    return mapModel(st.path, mapStanding(app.S, st)).line;
   }
 
   /** Start what is next for the throwaway pupil. */
@@ -196,7 +198,7 @@ export function wireGuidePreview(app) {
   /* ---- the look-only tools: a path and a standing for the year and point chosen ---- */
 
   const state = { year: 8, done: 2, path: null, standing: null };
-  let panel = null, yearSel, pointSel, typeSel, note, status, home, enterBtn, playBtn, leaveBtn;
+  let panel = null, yearSel, pointSel, typeSel, note, status, enterBtn, playBtn, leaveBtn;
 
   function compute() {
     state.path = computePath(createPolicy(null, presetPolicy(state.year)));
@@ -220,8 +222,6 @@ export function wireGuidePreview(app) {
     const keep = next && next.types[0] ? next.types[0] : types[0];
     typeSel.replaceChildren(...types.map((id) => el("option", { value: id, text: `${(catalogueEntry(id) || {}).nm || id} (${id})` })));
     if (keep) typeSel.value = keep;
-    /* The compact map, where the home screen has it: over the board. */
-    home.replaceChildren(guide.mapElement(state.path, state.standing, { compact: true, onOpen: showMap }));
     panel.classList.toggle("is-on", !!active);
     status.textContent = active
       ? `Prufunemandi: ${active.year}. bekkur · ${pointLabel(active.n, active)}. Ekkert vistast.`
@@ -252,7 +252,6 @@ export function wireGuidePreview(app) {
     typeSel = el("select", { "aria-label": "Tegund spurningar" });
     note = el("span", { class: "gpv-note" });
     status = el("p", { class: "gpv-status", role: "status" });
-    home = el("div", { class: "gpv-home" });
     enterBtn = btn("Setja prufunemanda hér", async () => {
       enterBtn.disabled = true;
       const r = await enter(state.year, state.done);
@@ -292,8 +291,6 @@ export function wireGuidePreview(app) {
     if (!panel) build();
     if (!panel.isConnected) document.body.appendChild(panel);
     panel.hidden = false;
-    const board = document.querySelector("#view-practice .blackboard");
-    if (board && board.parentNode && !home.isConnected) board.parentNode.insertBefore(home, board);
     sync();
     return true;
   }
@@ -303,7 +300,6 @@ export function wireGuidePreview(app) {
   function close() {
     leave();
     if (panel) panel.remove();
-    if (home) home.remove();
   }
 
   if (previewAsked()) open();

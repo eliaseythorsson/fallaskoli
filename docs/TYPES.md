@@ -102,6 +102,7 @@ The pure modules, where the shared shapes matter most:
 | `core/guide-map.js` | the map of the journey, worked out (#281): `Standing`, `MapStop`, `MapGroup`, `MapModel` (JSDoc only) |
 | `core/guide-control.js` | Námsleiðin's controls (#285): a teacher's decision (`Control`, `Action`), the teacher's line, the throwaway pupil (JSDoc only) |
 | `core/guide-lookup.js` | Leiðarvísir, worked out (#284): `LookupModel`, `LookupGroup`, `LookupFeature`, `LookupSkill`, `LookupType`, `Targets` (JSDoc only) |
+| `core/guide-queue.js` | the one queue of teaching moments (#283): what a feature's event means for a pupil (`Fired`), what waits, the count per sitting (JSDoc only) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
 | `core/catalogue.js` | every question type, declared once (`CatalogueEntry`), in duel order |

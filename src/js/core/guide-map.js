@@ -48,6 +48,9 @@ import { fillText } from "./guide.js";
  * @property {Iterable<string>|null} [doneSteps]
  * @property {Iterable<string>|null} [doneMoments]
  * @property {?number} [nextSitting]
+ * @property {?Map<number, number>} [numbers]  the number the pupil reads on each sitting, by its
+ *           number on the path (core/guide-record.js `standing().no`); without it: the done ones first
+ * @property {?number} [m]   the M of "Lota N af M", when it is more than the path's own
  */
 
 /** @typedef {"done"|"next"|"later"} StopState */
@@ -55,7 +58,9 @@ import { fillText } from "./guide.js";
 /**
  * One stop of the road: one sitting.
  * @typedef {object} MapStop
- * @property {number} n            the sitting's number
+ * @property {number} n            the number the pupil reads on it: its place on the road
+ *                                 as drawn, the sittings done first
+ * @property {number} at           the sitting's own number on the computed path
  * @property {string} id           the sitting's id (a key for the drawing, never stored)
  * @property {StopState} state
  * @property {string} stateText    "Lokið", "Næst" or "Seinna"
@@ -153,7 +158,20 @@ export function mapModel(path, standing) {
 
   /** @type {MapGroup[]} */ const groups = [];
   let done = 0;
-  for (const s of path.sittings) {
+  /* The road in the pupil's own order, each stop with the number the pupil
+     reads on it. On the path as computed that is the path's own order and
+     numbers. When a teacher has moved a flokkur to the front its sittings
+     stand first on the PATH, but the pupil's road goes on from where they
+     are: what they have done first, and "Lota N" never 1 again
+     (`standing.numbers`, from core/guide-record.js `standing().no`). */
+  let road = path.sittings;
+  /** @type {Map<number, number>} */ let numberOf = new Map(road.map((s) => [s.n, s.n]));
+  if (st.numbers && path.sittings.every((s) => /** @type {Map<number, number>} */ (st.numbers).has(s.n))) {
+    numberOf = st.numbers;
+    road = [...path.sittings].sort((a, b) => /** @type {number} */ (numberOf.get(a.n)) - /** @type {number} */ (numberOf.get(b.n)));
+  }
+  for (const s of road) {
+    const no = /** @type {number} */ (numberOf.get(s.n));
     const isDone = sittingDone(s, st);
     if (isDone) done++;
     /** @type {StopState} */
@@ -169,8 +187,8 @@ export function mapModel(path, standing) {
     const types = s.types.map((id) => ({ id, name: typeName(id) }));
     /** @type {MapStop} */
     const stop = {
-      n: s.n, id: s.id, state, stateText: STATE_TEXT[state],
-      label: fillText(T.stop, { n: s.n }),
+      n: no, at: s.n, id: s.id, state, stateText: STATE_TEXT[state],
+      label: fillText(T.stop, { n: no }),
       types,
       typesText: types.length
         ? fillText(types.length === 1 ? T.typeOne : T.typeMany, { list: listText(types.map((t) => quoted(t.name))) }) : "",
@@ -182,7 +200,7 @@ export function mapModel(path, standing) {
     if (last && last.skill === s.skill) { last.stops.push(stop); continue; }
     const skill = s.skill ? skillById(s.skill) : null;
     groups.push({
-      key: `${s.skill || "other"}@${s.n}`, skill: s.skill,
+      key: `${s.skill || "other"}@${no}`, skill: s.skill,
       name: s.skill ? (skill ? skill.nm : s.skill) : T.other,
       ico: (skill && skill.ico) || "",
       state: "later", stateText: "", stops: [stop],
@@ -194,20 +212,23 @@ export function mapModel(path, standing) {
     g.stateText = STATE_TEXT[g.state];
   }
 
-  const m = path.sittings.length;
+  /* M never shrinks: the standing may carry the longer of the path's and
+     the unmoved path's (core/guide-record.js `standing().m`). */
+  const m = Math.max(path.sittings.length, Number.isInteger(st.m) ? /** @type {number} */ (st.m) : 0);
   const finished = !next;
-  const label = finished ? T.finished : fillText(TEXTS.labels.sitting, { n: next.n, m });
+  const nextNo = next ? /** @type {number} */ (numberOf.get(next.n)) : null;
+  const label = finished ? T.finished : fillText(TEXTS.labels.sitting, { n: nextNo || 0, m });
   /* What is next, by name: the flokkur; for a sitting with features only,
      what it explains; after the last one, Ný tegund í dag if anything remains. */
   let what = "";
   if (next) {
-    const stop = groups.flatMap((g) => g.stops).find((x) => x.n === next.n);
+    const stop = groups.flatMap((g) => g.stops).find((x) => x.at === next.n);
     what = next.skill ? (skillById(next.skill) || { nm: next.skill }).nm
       : stop && stop.features.length ? listText(stop.features.map((f) => f.name)) : "";
   } else if (path.rest.length) what = TEXTS.labels.newToday;
   const nextText = what ? fillText(T.next, { what }) : "";
   return {
-    title: TEXTS.labels.guide, m, done, n: next ? next.n : null, finished,
+    title: TEXTS.labels.guide, m, done, n: nextNo, finished,
     label, nextText, line: [label, nextText].filter(Boolean).join(" · "),
     progressText: fillText(T.progress, { done, m }),
     fraction: m ? done / m : 1,

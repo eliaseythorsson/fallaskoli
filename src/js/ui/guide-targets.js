@@ -21,9 +21,10 @@
             (ui/guide.js `spotlight`).
      built  the file that writes the attribute, for whoever goes looking
 
-   A key is the target of a feature (core/features.js `target`), of a
-   part of a question (core/guide-tuning.js QUESTION_PARTS: "question.<id>"),
-   or a place named in PLACES below.
+   A key is the target of a feature (core/features.js `target`), of a part
+   of a question (core/guide-tuning.js QUESTION_PARTS: "question.<id>"), or
+   of one beat of a feature's explanation (ui/guide-shows.js: the second or
+   third thing it points at), or a place named in PLACES below.
 
    Three checks hold this list:
      tests/ui/guide-targets.test.js   every `target` of core/features.js and
@@ -75,14 +76,15 @@ export const TARGETS = Object.freeze({
   "tabs": { view: null, when: "rest", built: "src/body.html" },
   "tab.map": { view: null, when: "rest", built: "src/body.html" },
   "tab.lessons": { view: null, when: "rest", built: "src/body.html" },
-  "tab.progress": { view: null, when: "rest", built: "src/body.html" },
-  "tab.settings": { view: null, when: "rest", built: "src/body.html" },
 
   /* The header: the way into Leiðarvísir (ui/leidarvisir.js). No feature
      declares it yet: see PLACES below. */
   "header.lookup": { view: null, when: "rest", built: "src/body.html" },
 
-  /* The line under the header. */
+  /* The header and the line under it. */
+  "header.xp": { view: null, when: "rest", built: "src/body.html" },
+  "header.weeks": { view: null, when: "rest", built: "src/body.html" },
+  "header.level": { view: null, when: "rest", built: "src/body.html" },
   "header.due": { view: null, when: "due", built: "src/body.html" },
 
   /* Færnikort. */
@@ -92,7 +94,9 @@ export const TARGETS = Object.freeze({
   "practice.goal": { view: "practice", when: "rest", built: "src/body.html" },
   "practice.today": { view: "practice", when: "rest", built: "src/js/ui/session.js" },
   "practice.picker": { view: "practice", when: "rest", built: "src/js/ui/session.js" },
+  "practice.sizes": { view: "practice", when: "rest", built: "src/js/ui/session.js" },
   "practice.mixed": { view: "practice", when: "rest", built: "src/js/ui/session.js" },
+  "practice.patterns": { view: "practice", when: "patterns", built: "src/js/ui/session.js" },
   "practice.mine": { view: "practice", when: "patterns", built: "src/js/ui/session.js" },
   "practice.endless": { view: "practice", when: "rest", built: "src/js/ui/session.js" },
   "practice.writing": { view: "practice", when: "rest", built: "src/js/ui/writing.js" },
@@ -118,11 +122,17 @@ export const TARGETS = Object.freeze({
   "question.explain": { view: "practice", when: "verdict", built: "src/js/ui/render.js" },
 
   /* Merki og framvinda. */
+  "progress.badges": { view: "progress", when: "rest", built: "src/body.html" },
+  "progress.wordspane": { view: "progress", when: "rest", built: "src/body.html" },
   "progress.words": { view: "progress", pane: "words", when: "rest", built: "src/body.html" },
   "progress.wordcard": { view: "progress", pane: "words", when: "carddue", built: "src/js/ui/panels.js" },
 
   /* Skólastofan. */
   "class.duel": { view: "class", when: "rest", built: "src/body.html" },
+
+  /* Stillingar. */
+  "settings.material": { view: "settings", when: "rest", built: "src/body.html" },
+  "settings.goal": { view: "settings", when: "rest", built: "src/body.html" },
 });
 
 /** Keys that are not the target of a declared feature or of a part of a

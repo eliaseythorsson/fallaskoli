@@ -80,17 +80,20 @@ const LIST = [
   /* The guide itself: the welcome, the year, the map of the journey. */
   { id: "namsleidin", beat: "before", needs: [], target: "guide.map", start: true },
 
-  /* The screens. */
+  /* The screens. The tabs come with the tour of them (the Færnikort's own
+     with the Færnikort). What Stillingar explains, and holds back until
+     then, is the material and the goals inside it; Merki likewise: the tab
+     opens as "Framvinda", and the pane of badges comes with the feature. */
   { id: "faernikort", beat: "after", needs: [], target: "tab.map" },
   { id: "flipar", beat: "before", needs: [], target: "tabs" },
   { id: "lesefni", beat: "before", needs: [], target: "tab.lessons", with: "flipar", gives: ["reading"] },
-  { id: "stillingar", beat: "after", needs: ["feature:flipar"], target: "tab.settings" },
+  { id: "stillingar", beat: "after", needs: ["feature:flipar"], target: "settings.material" },
 
   /* What an answer earns and moves. */
   { id: "xp", beat: "after", needs: ["feature:faernikort"], target: "summary.xp" },
   { id: "thyngd", beat: "after", needs: ["feature:xp"], target: "map.thyngd" },
   { id: "dagsmarkmid", beat: "after", needs: ["feature:xp"], target: "practice.goal" },
-  { id: "merki", beat: "after", needs: ["feature:flipar"], target: "tab.progress", event: "badge.won" },
+  { id: "merki", beat: "after", needs: ["feature:flipar"], target: "progress.badges", event: "badge.won" },
 
   /* What a wrong answer leads to. */
   { id: "annad_taekifaeri", beat: "before", needs: [], target: "question.retry", event: "retry.first" },

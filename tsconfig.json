@@ -56,6 +56,7 @@
     "src/js/core/placement.js",
     "src/js/core/guide-control.js",
     "src/js/core/guide-lookup.js",
+    "src/js/core/guide-queue.js",
     "src/js/tasks/namsord.js",
     "src/js/tasks/registry.js",
     "src/js/tasks/shared.js"

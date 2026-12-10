@@ -30,6 +30,12 @@
               { "feature:xp": "2026-12-11" }
      last   the day of the last finished practice of any kind (see `away`)
      open   the day the pupil chose "Opna allt efni núna", or null
+     pend   (optional) moments an event has asked for that wait to be shown
+            (core/guide-queue.js), by moment id: the day of the event.
+            A moment that has been explained is not pending, whatever
+            stands here.
+     trig   (optional) { k, n }: how many waiting moments have been shown
+            in the sitting with the key `k` (core/guide-queue.js `budget`)
 
    Ids, never positions or counts: a sitting is never stored. Two devices
    that play the same sitting write the same ids, and the merge is a union
@@ -122,7 +128,7 @@ export const ROUTES = Object.freeze(["sitting", "today", "assignment"]);
 const STEP = /^type:[A-Za-z0-9_]{1,40}$/;
 const MOMENT = /^feature:[A-Za-z0-9_]{1,40}$/;
 /** The most entries a record keeps: far above what the catalogue has. */
-const MAX_DONE = 600, MAX_TOLD = 300, MAX_FRONT = 16;
+const MAX_DONE = 600, MAX_TOLD = 300, MAX_FRONT = 16, MAX_PEND = 40;
 
 /** "type:fill" → "fill". @param {string} step */
 export const typeOfStep = (step) => String(step).slice(5);
@@ -149,6 +155,18 @@ export function cleanRecord(raw, limit = null) {
   };
   /** @type {GuideRecord} */
   const out = { on: raw.on === true, from: day(raw.from), done: {}, told: {}, last: day(raw.last), open: day(raw.open) };
+  if (isObj(raw.pend)) {
+    /** @type {Record<string, string>} */ const pend = {};
+    let j = 0;
+    for (const [id, v] of Object.entries(raw.pend)) {
+      const d = day(v);
+      if (!MOMENT.test(id) || !d || ++j > MAX_PEND) continue;
+      pend[id] = d;
+    }
+    if (j) out.pend = pend;
+  }
+  if (isObj(raw.trig) && typeof raw.trig.k === "string" && raw.trig.k.length <= 120 && Number.isInteger(raw.trig.n)
+    && raw.trig.n >= 0 && raw.trig.n < 100) out.trig = { k: raw.trig.k, n: raw.trig.n };
   let k = 0;
   for (const [id, v] of Object.entries(isObj(raw.done) ? raw.done : {})) {
     const d = isObj(v) ? day(v.d) : null;
@@ -184,6 +202,17 @@ export function mergeRecords(local, remote) {
       by: ROUTES.indexOf(l.by) <= ROUTES.indexOf(r.by) ? l.by : r.by };
   }
   for (const [id, d] of Object.entries(L.told)) out.told[id] = !out.told[id] || d < out.told[id] ? d : out.told[id];
+  /* Asked for on either device is asked for, on the earlier day; what has
+     been explained is no longer waiting. */
+  /** @type {Record<string, string>} */ const pend = {};
+  for (const side of [R.pend || {}, L.pend || {}])
+    for (const [id, d] of Object.entries(side)) if (!out.told[id]) pend[id] = !pend[id] || d < pend[id] ? d : pend[id];
+  if (Object.keys(pend).length) out.pend = pend;
+  /* The count of one sitting: the higher when both count the same one,
+     else this device's own. */
+  const lt = L.trig, rt = R.trig;
+  const trig = lt && rt && lt.k === rt.k ? { k: lt.k, n: Math.max(lt.n, rt.n) } : lt || rt;
+  if (trig) out.trig = { ...trig };
   return out;
 }
 
@@ -451,8 +480,13 @@ export function lastPractice(S, today) {
  * @property {boolean} on        the guide holds things back now
  * @property {boolean} opened    everything was opened
  * @property {?Path} path        the pupil's path today (null when the guide is not on)
- * @property {number} n          "Lota n af m": the number of the next sitting; m when finished
- * @property {number} m
+ * @property {number} n          "Lota n af m": the next sitting's number; with a flokkur moved to
+ *           the front, where the pupil stands on the path WITHOUT the move — never the next
+ *           sitting's place on the reordered path; m when finished
+ * @property {number} m          the sittings of the pupil's path; with a flokkur moved to the
+ *           front, of the path without the move if that is longer (m never shrinks)
+ * @property {Map<string, number>} no  the number the pupil reads on each sitting, by sitting
+ *           id: those behind first, in the path's order, then the rest
  * @property {?{ sitting: Sitting, types: string[], steps: string[], before: ?string, after: ?string }} next
  *           the next guided sitting: its types NOT met yet (what is new in
  *           it) and its moments not explained yet; null when finished
@@ -484,7 +518,7 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   const all = new Set(d.features.map((f) => f.id));
   if (!v.on) {
     return { exists: v.exists, on: false, opened: v.opened, path: null, n: 0, m: 0, next: null, finished: true,
-      away: false, last: lastPractice(S, today), met: null, skills: null, features: all, owed: [], late: [],
+      no: new Map(), away: false, last: lastPractice(S, today), met: null, skills: null, features: all, owed: [], late: [],
       queue: [], today: null };
   }
   const rec = /** @type {GuideRecord} */ (v.rec);
@@ -565,9 +599,32 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   /* A skill with no question type on the path (Námsorð) waits for nothing. */
   const skills = new Set(d.skills.filter((s) => !taught.has(s) && P.skill(s)));
   for (const t of v.met) { const h = home.get(t); if (h) skills.add(h); }
+  /* The numbers the pupil reads. On the path as computed: the sitting's own.
+     When a teacher has moved a flokkur to the front, its sittings are the
+     path's first — and the types the pupil has met pack into other sittings
+     than those they were played in. "Lota N" is then where the pupil stands
+     on the path WITHOUT the move (the sittings done and one more: it does
+     not jump when a teacher reorders, and goes up by one with each sitting),
+     the sittings behind them count down from it, and the rest count up. */
+  /** @type {Map<string, number>} */ const no = new Map();
+  let n = sitting ? sitting.n : path.m, m = path.m;
+  if (front.size) {
+    const c0 = /** @type {any} */ (S && S.allowed && /** @type {any} */ (S.allowed).guide) || {};
+    const plain = standing(/** @type {any} */ ({ ...S, allowed: { .../** @type {any} */ (S).allowed, guide: { ...c0, front: [] } } }), P, today, d);
+    n = plain.finished || !sitting ? plain.m : plain.n;
+    /* A sitting ahead whose types were all met some other way (an
+       assignment asked them) is not a step taken: it keeps its place. */
+    const taken = path.sittings.filter((s, i) => behind[i] && (touched[i] || !s.steps.length || i < at));
+    const rest = path.sittings.filter((s) => !taken.includes(s));
+    taken.forEach((s, i) => no.set(s.id, Math.max(1, n - taken.length + i)));
+    rest.forEach((s, i) => no.set(s.id, n + i));
+    /* M does not shrink because a teacher reordered the path. */
+    m = Math.max(path.m, plain.m, n + rest.length - 1);
+    if (!sitting) n = m;
+  } else path.sittings.forEach((s) => no.set(s.id, s.n));
   return {
     exists: true, on: true, opened: false, path,
-    n: sitting ? sitting.n : path.m, m: path.m, next, finished: !next,
+    n, m, no, next, finished: !next,
     away: !!next && !!today && !!last && v.met.size > 0 && daysApart(last, today) >= L.daysAway,
     last, met: v.met, skills,
     features: new Set(d.features.filter((f) => f.start || v.told.has(momentId(f.id, d.features))).map((f) => f.id)),

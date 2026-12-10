@@ -96,7 +96,15 @@ function lead(year, { sittings = Infinity, days = 120 } = {}) {
     assert.deepEqual(s.guide.types, st.next.types);
     assert.deepEqual(s.noted.met, st.next.types, `year ${year}, sitting ${st.n} was not a step`);
     hold(s, `year ${year}, sitting ${st.n} of ${st.m}`, k === 0);
-    assert.equal(at(p).n, st.n === st.m ? st.m : st.n + 1, `year ${year}: after sitting ${st.n}`);
+    /* On to the next sitting — past any whose types the assignment below
+       has already asked (they are met: such a sitting is behind the pupil). */
+    const now = at(p);
+    if (st.n === st.m) assert.equal(now.n, st.m, `year ${year}: after the last sitting`);
+    else {
+      assert.ok(now.n > st.n, `year ${year}: after sitting ${st.n}, Lota ${now.n}`);
+      for (const x of st.path.sittings.filter((y) => y.n > st.n && y.n < now.n))
+        assert.ok(x.types.every((t) => now.met.has(t)), `year ${year}: sitting ${x.n} was passed over with a type not met`);
+    }
     /* An assignment on a skill not reached yet, once: it is asked, and its types are met. */
     if (k === 4) {
       const a = session(p, TOPIC.ASSIGNED, { opts: { review: false,

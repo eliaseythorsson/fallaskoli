@@ -9,6 +9,7 @@
    state and `app.finish`. A submit handler that calls `record` or `bumpDiff`
    itself is a mistake.                                                     */
 
+import { eventOK } from "./feature-gate.js";
 import { CASES, COLS, mark, describeMark, caseName } from "../core/marks.js";
 import { lessonLinkHTML } from "./lessons.js";
 import { abbr, markHTML, setGlossContext } from "../core/glossary.js";
@@ -386,6 +387,9 @@ const SAME_AGAIN = "Þetta er sama svarið og áðan. Breyttu því — eða sme
  */
 function offerRetry(app, t, j, o) {
   if (!retryAllowed(t, j)) return false;
+  /* Námsleiðin: the second try comes with its explanation, right here
+     under the verdict, or not yet (ui/feature-gate.js). */
+  if (!eventOK(app, "retry.first")) return false;
   t.retried = true;
   t.retrying = { first: o.response };
   const why = hideAnswer(o.why === undefined ? t.why : o.why, t);

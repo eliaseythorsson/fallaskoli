@@ -26,6 +26,9 @@
    screen at once — a pupil who has answered must not be able to show the
    answer to the one beside them while the clock is running. */
 
+import { eventOK } from "./feature-gate.js";
+import { notePractice } from "../core/guide-record.js";
+import { todayKey } from "../core/state.js";
 import { $, esc, fmt } from "./dom.js";
 import { RENDER, renderTask } from "./render.js";
 import { renderRunBar } from "./session.js";
@@ -377,6 +380,9 @@ export function leaveLive(app, note = null) {
   clearInterval(run.tick);
   app.liveRun = null;
   app.liveNote = note;
+  /* A day with a live round answered in it is a day with practice
+     (Námsleiðin's 14-day rule counts practice of any kind). */
+  if (run.q != null && app.S) { notePractice(app.S, todayKey()); if (app.save) app.save(); }
   const box = $("task");
   if (box) box.classList.remove("livewait", "livedone");
   if (app.cur && app.cur.live) app.cur = null;
@@ -471,7 +477,9 @@ export function renderLiveBar(app) {
   if (!el) return;
   const run = app.liveRun;
   if (!run) {
-    const o = app.liveOffer;
+    /* Námsleiðin: the first round a teacher opens is explained as it
+       arrives (ui/feature-gate.js; a live round cannot wait). */
+    const o = app.liveOffer && eventOK(app, "live.started") ? app.liveOffer : null;
     el.innerHTML = o ? `<div class="drillstrip live offer" data-guide="practice.live" role="status"><span class="drillico">📺</span>
         <div class="drilltext"><b>Lifandi umferð · ${esc(o.name)}</b>
           <span class="drillnums">${o.n} spurningar · ${o.secs} sekúndur á hverja${o.players ? ` · ${pupils(o.players)} ${one(o.players) ? "er" : "eru"} með` : ""}</span>

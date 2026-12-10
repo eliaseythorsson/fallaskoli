@@ -264,15 +264,15 @@ the event first happens, if that is before its place on the path.
 | Villurnar mínar | `villurnar_minar` | 8 | after |  | `pattern.first` | `practice.mine` |
 | Þrjár í röð | `thrjar_i_rod` | 9 | before | `feature:villurnar_minar` | `threeinrow.offered` | `question.three` |
 | Að velja lotu | `lotuval` | 10 | before | `feature:lota_dagsins` |  | `practice.picker` |
-| Merki | `merki` | 11 | after | `feature:flipar` | `badge.won` | `tab.progress` |
+| Merki | `merki` | 11 | after | `feature:flipar` | `badge.won` | `progress.badges` |
 | Einvígi | `einvigi` | 12 | after | `feature:flipar`, `typesMet:3` | `challenge.incoming` | `class.duel` |
 | Ritun vikunnar | `ritun_vikunnar` | 13 | after | `feature:flipar` |  | `practice.writing` |
-| Stillingar | `stillingar` | 14 | after | `feature:flipar` |  | `tab.settings` |
+| Stillingar | `stillingar` | 14 | after | `feature:flipar` |  | `settings.material` |
 | Orðin mín | `ordin_min` | 15 | before | `skill:ordaford` |  | `progress.words` |
 | Orðakort | `ordakort` | 16 | before | `feature:ordin_min` |  | `progress.wordcard` |
 | Björgunaræfing | `bjorgun` | 17 | after | `feature:ordin_min` | `rescue.offered` | `practice.rescue` |
 | Erfið orð | `erfid_ord` | 18 | after | `feature:ordin_min` | `hardword.first` | `question.hardword` |
 | Endalaus lota | `endalaus_lota` | 19 | after | `feature:lotuval` |  | `practice.endless` |
-| Liðaeinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
+| Bekkjareinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
 | Lifandi umferð | `lifandi_umferd` | on its event only | before |  | `live.started` | `practice.live` |
 <!-- guide:features:end -->

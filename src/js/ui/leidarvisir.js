@@ -67,9 +67,12 @@ const SECTIONS = /** @type {const} */ (["app", "types", "path"]);
  * and spotlight target, core/guide-flow.js `momentBeats`); when the
  * per-feature explanations of ui/sitting.js `SHOWS` (#283) can be had
  * without marking the moment explained, this is the line to switch.
- * @param {any} _app @param {string} featureId
+ * @param {any} app @param {string} featureId
  */
-const beatsOf = (_app, featureId) => momentBeats(null, `feature:${featureId}`);
+const beatsOf = (app, featureId) => {
+  const own = app.sitting && app.sitting.shows ? app.sitting.shows(featureId) : null;
+  return own && own.length ? own : momentBeats(null, `feature:${featureId}`);
+};
 
 /**
  * @param {string} tag @param {Record<string, any>} [attrs] @param {...(Node|string|null|false|undefined)} kids
@@ -151,7 +154,10 @@ export function createLeidarvisir(app) {
 
   function featureGroupEl(g) {
     return h("li", { class: `lv-group ${STATE_CLASS[g.state] || ""}`, "data-moment": g.moment, "data-state": g.state },
-      ...g.features.map((f, i) => h("div", { class: "lv-item", "data-feature": f.id },
+      /* `data-lv`, not `data-feature`: that one belongs to the gate
+         (ui/feature-gate.js), which would hide the row of a feature not
+         yet explained — and this page lists them all. */
+      ...g.features.map((f, i) => h("div", { class: "lv-item", "data-lv": f.id },
         h("div", { class: "lv-item-b" },
           h("h4", { class: "lv-name" }, h("span", { text: f.name }), i === 0 ? " " : null, i === 0 ? stateEl(g.state, g.stateText) : null),
           h("p", { class: "lv-text", text: f.text }),

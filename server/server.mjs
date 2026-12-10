@@ -69,6 +69,9 @@ import { weekKey, prevWeekKey, weekXp, newThisWeek, firstFinders, weekResult }
   from "../src/js/core/social.js";
 import { sanitisePolicy, createPolicy } from "../src/js/core/policy.js";
 import { chosenPolicy, effectivePolicy, migrate, blankState, newSession } from "../src/js/core/state.js";
+/* Námsleiðin (#283): whether a pupil's duels are open, and what they have met. */
+import { featureOpen, metTypes } from "../src/js/core/guide-record.js";
+import { TEXTS as GUIDE_TEXTS } from "../src/js/core/guide-tuning.js";
 import { pupilStandings, classColumns, patternCSV, byName } from "../src/js/core/classview.js";
 import { teacherMap } from "../src/js/core/skillmap.js";
 import { hardWords } from "../src/js/core/wordknowledge.js";
@@ -76,7 +79,7 @@ import { ASSIGN, cleanTarget, patternsOf, dueProblem, isOpen, prune as pruneAssi
          openCount as openAssignments, cleanResult, recordResult, viewForPupil }
   from "../src/js/core/assignment.js";
 import { TASKS } from "../src/js/tasks/registry.js";
-import { DUEL, validTopic, validSize, duelSkills, duelLevel, topicLevel, dataPrint, sideOf, duelStatus,
+import { DUEL, validTopic, validSize, duelSkills, duelTypes, duelLevel, topicLevel, dataPrint, sideOf, duelStatus,
          openCount, prune as pruneDuels, viewFor, duelTasks, gradeDuel, signature, ANSWER_LIMITS }
   from "../src/js/core/duel.js";
 /* Grading a duel: the same builders and the same judge as the browser. */
@@ -1147,14 +1150,21 @@ export function createApp({
       .sort((x, y) => y.created - x.created);
   }
 
+  /* A pupil's progress as the guide reads it: the stored state with the
+     ceiling (and the teacher's decisions in it) the server holds. */
+  /** @returns {Promise<any>} */
+  const guideView = async (id, st) => ({ guide: (st && st.guide) || null, allowed: await ceilingFor(id) });
+
   on("GET", "/duels", async (req, res) => {
     const u = await needUser(req, res);
     if (!u) return;
     const share = shareOf(u).board;
-    const others = share
-      ? (await visibleStates(u)).filter((x) => x.id !== u.id)
-          .map((x) => ({ id: x.id, name: x.user.name || x.user.username }))
-      : [];
+    const others = [];
+    if (share) for (const x of (await visibleStates(u)).filter((y) => y.id !== u.id)) {
+      /* Not somebody whose duels have not opened on Námsleiðin yet. */
+      if (!featureOpen(await guideView(x.id, x.state), "einvigi")) continue;
+      others.push({ id: x.id, name: x.user.name || x.user.username });
+    }
     return json(res, 200, {
       duels: await myDuels(u), canChallenge: others, shown: share, review: !!u.review,
       sizes: DUEL.sizes, hours: DUEL.hours, maxOpen: DUEL.maxOpen,
@@ -1175,8 +1185,20 @@ export function createApp({
     const mine = await store.stateRec(u.id);
     /* Only what BOTH players have on: each one's ceiling AND choice. */
     const polOf = async (id, st) => createPolicy(await ceilingFor(id), st ? chosenPolicy(st) : null);
-    const skills = duelSkills(topic, await polOf(u.id, mine && mine.state), await polOf(opp, target.state));
+    let skills = duelSkills(topic, await polOf(u.id, mine && mine.state), await polOf(opp, target.state));
     if (!skills.length) return json(res, 400, { error: "Þetta efni er ekki í námsefni ykkar beggja." });
+    /* Námsleiðin (#283): nobody is challenged before duels have been
+       explained to them — no duel is made, so nothing is forfeited — and a
+       duel draws only on the question types BOTH have met, read here from
+       each one's stored progress (core/duel.js `duelTypes`). A pupil with
+       no guide record has met them all. */
+    const meG = await guideView(u.id, mine && mine.state), themG = await guideView(opp, target.state);
+    if (!featureOpen(meG, "einvigi")) return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.notYetMe, reason: "guide" });
+    if (!featureOpen(themG, "einvigi")) return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.notYet, reason: "guide" });
+    const both = duelTypes(skills, metTypes(meG), metTypes(themG));
+    if (both.common < DUEL.minCommon || (both.types && !both.types.length))
+      return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.few, reason: "common" });
+    skills = both.skills;
     const now = Date.now();
     let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
     let made = /** @type {Record<string, any>|null} */ (null);
@@ -1190,6 +1212,7 @@ export function createApp({
       }
       made = {
         id: crypto.randomBytes(9).toString("base64url"), a: u.id, b: opp, topic, n, skills,
+        ...(both.types ? { types: both.types } : {}),
         /* `seed` makes the plan both share; `keys` each player's own
            questions. None of the three leaves the server before its player
            presses play. */
@@ -1435,6 +1458,13 @@ export function createApp({
     /* `migrate` gives every field its shape; a pupil who has not practised
        gets the map of a blank state — every node "Of fá svör". */
     const S = migrate(rec ? rec.state : null);
+    /* The ceiling as the server holds it NOW, with the teacher's decisions
+       about Námsleiðin in it: the copy saved with the progress is the one
+       the pupil's browser last had. For a pupil on the guide the policy
+       below is gated and carries the one it was laid on (`ungated`), from
+       which `teacherMap` reads what is switched on, and says apart what
+       only waits for its sitting. */
+    S.allowed = await ceilingFor(u.id);
     return json(res, 200, { group: { id: t.group, name: t.name },
       pupil: { id: u.id, name: u.name || u.username, practised: !!rec },
       map: teacherMap(S, Date.now(), effectivePolicy(S)),

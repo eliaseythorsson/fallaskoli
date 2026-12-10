@@ -118,6 +118,8 @@ export function sessionControl() {
      */
     fillLearning() {
       if (!this.S || !this.lex) return;
+      /* Námsleiðin: no word is picked for learning before Orðin mín. */
+      if (!featureOpen(this.S, "ordin_min")) return;
       fillLearning(this.S, this.lex, { level: learningLevel(this.S), today: todayKey(),
         ready: (word) => cardDone(this.S, word) });
     },

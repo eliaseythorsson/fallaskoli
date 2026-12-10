@@ -222,7 +222,11 @@ src/js/ui/sitting.js  Námsleiðin, played (#282): a new pupil's first run
                       then the moment where the result landed). Everything
                       it shows goes through the player; its words are TEXTS
                       in core/guide-tuning.js. tools/guide-flow-test.mjs
-                      drives a new pupil through it in a real browser
+                      drives a new pupil through it in a real browser.
+                      Since #283 it also holds the dispatcher of the
+                      features' events (`event`), the queue shown at rest
+                      (`atRest`), the closing card with Námsleiðin's one
+                      badge, Ný tegund í dag, and `journey()` for Leiðarvísir
 src/js/core/guide-lookup.js  Leiðarvísir, worked out (#284): the model of the
                       pupil's look-up page, generated from the same
                       declarations as the guide, the pupil's full policy and
@@ -242,6 +246,31 @@ src/js/ui/leidarvisir.js  Leiðarvísir, drawn (#284): a view with no tab
                       again. Neither changes the pupil's state. Its words
                       are TEXTS.lookup. tools/leidarvisir-test.mjs holds it
                       in a real browser
+src/js/core/guide-queue.js  the ONE queue of teaching moments (#283, spec
+                      section 4): what a feature's event means for a pupil
+                      (`fire`: explained already, silent, queued for rest,
+                      shown in its place, shown now), what waits (`waiting`:
+                      what the path owes, then what an event asked for,
+                      oldest first), and the count that keeps a sitting to
+                      LIMITS.momentsPerSitting. It is worked out from the
+                      record (`S.guide.pend`, `S.guide.trig`), so it
+                      survives a reload and merges across devices
+src/js/ui/feature-gate.js  "is this feature open?", as the screens ask it
+                      (#283): an element marked `data-feature="<id>"` stays
+                      hidden until the feature is explained (`syncGates`,
+                      `watchGates`), code asks `featureOn(app, id)`, and
+                      the place where a feature's event happens reports it
+                      with `eventOK(app, event)`. The thing itself works
+                      underneath from the first day.
+                      tests/ui/feature-gates.test.js holds every feature in
+                      core/features.js to a gate and an explanation
+src/js/ui/guide-shows.js  how each feature is explained (#283): `SHOWS`,
+                      feature by feature, the real place the pupil is taken
+                      to, the real elements the ring settles on (at most
+                      three beats; the tabs one a tab) and the pupil's own
+                      numbers in the sentence; `AFTER` what follows (the
+                      practice duel after Einvígi). The words are
+                      TEXTS.shows in core/guide-tuning.js
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%
 src/js/core/curriculum.js  the curriculum map as data: the official

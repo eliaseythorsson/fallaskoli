@@ -237,7 +237,8 @@ test("the page's names of tabs and panes are the page's own, and every passing s
   for (const [view, name] of Object.entries(L.views)) {
     const m = new RegExp(`data-view="${view}">(.*?)</button>`).exec(body);
     assert.ok(m, `no tab ${view} in src/body.html`);
-    assert.equal(m[1].replace(/<[^>]+>/g, ""), name, `TEXTS.lookup.views.${view}`);
+    /* The tab's other label, shown while a feature of it is not yet explained (#283), is not its name. */
+    assert.equal(m[1].replace(/<span class="tabplain">.*?<\/span>/g, "").replace(/<[^>]+>/g, ""), name, `TEXTS.lookup.views.${view}`);
   }
   for (const [pane, name] of Object.entries(L.panes))
     assert.ok(new RegExp(`data-pane="${pane}"[^>]*>${name}</button>`).test(body), `TEXTS.lookup.panes.${pane}`);
