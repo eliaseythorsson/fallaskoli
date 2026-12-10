@@ -445,6 +445,8 @@ export interface CatalogueEntry {
   door?: true;
   /** a server-graded type read with another type's reader */
   reads?: string;
+  /** what the pupil must have before it can be built (core/catalogue.js NEEDS) */
+  needs?: string[];
 }
 
 /** A catalogue entry joined with its builder (tasks/registry.js). */

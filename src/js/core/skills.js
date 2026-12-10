@@ -20,6 +20,11 @@
    skill may take the whole share. The slots it cannot take go back to the
    rest of the session. Why each is what it is stands at its entry (#130).
 
+   A skill's rank in the guide (Námsleiðin) — nafnorð 1, lýsingarorð 2,
+   sagnorð 3, then the others — is its place in ORDER in
+   core/guide-tuning.js, with the ranks of its question types: one list to
+   reorder. tests/core/guide.test.js names a skill that is missing there.
+
    What else a skill needs — a lesson page, curriculum nodes, error patterns,
    skill-map nodes, a builders file — is listed by
    tests/build/skills-checklist.test.js, which names the file to fill in. */

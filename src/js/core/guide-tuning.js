@@ -1,0 +1,234 @@
+// @ts-check
+/* Námsleiðin: everything the owner tunes, in ONE file.
+
+   The guide is computed (core/guide.js) from three things: what the question
+   types are (core/catalogue.js), what the features are (core/features.js),
+   and this file — the order, the limits and the words. To change when
+   something comes, move a line here; no other file needs to know. After any
+   change run
+
+       node tools/guide-doc.mjs
+
+   which rewrites docs/GUIDE.md, the path for years 8, 9 and 10 as tables:
+   the diff of that file is what the change did. `npm test` fails while the
+   document is out of date, and names anything missing from this file.
+
+   Data only: imports nothing, no DOM, no clock. */
+
+/* ---------- the limits ------------------------------------------------------ */
+
+export const LIMITS = Object.freeze({
+  /** New question types in the very first sitting. */
+  newTypesFirstSitting: 1,
+  /** New question types in any other sitting, and in a day of Ný tegund í dag. */
+  newTypesPerSitting: 2,
+  /** New answer layouts (a `renderer` the pupil has not met) in one sitting. */
+  newLayoutsPerSitting: 1,
+  /** New kinds of a type already met (the five kinds of or_myndun) in one
+      session; never in a session that has a new type. */
+  newKindsPerSession: 1,
+  /** Features the path itself schedules in one sitting. */
+  scheduledPerSitting: 1,
+  /** Teaching moments in one sitting in all: the scheduled one and one that
+      an event triggered. The rest wait, oldest first. */
+  momentsPerSitting: 2,
+  /** Questions in a sitting's practice. */
+  questionsPerSitting: 10,
+  /** After this many days with no practice of any kind, the next guided
+      sitting has nothing new and does not count as a step. */
+  daysAway: 14,
+});
+
+/* ---------- the order of skills and question types -------------------------
+
+   THE RANKS. A skill's rank is its place in this list; a question type's
+   rank within its skill is its place in `types` — simplest first. To reorder
+   anything, move its line.
+
+     guided   how many of the skill's types are taught in the guided part,
+              before the guide moves on to the next skill. The rest arrive
+              afterwards (in further sittings while features are still being
+              explained, then as Ný tegund í dag).
+
+   A sitting takes the skill's next types in this order: two (one in the
+   very first sitting), but the second only if it brings no second new answer
+   layout. So two types that share a layout, written next to each other, come
+   together; two that each bring a new layout come one sitting apart.
+
+   Every question type of core/catalogue.js stands here exactly once, under
+   its own skill (or, for a type that serves several, one of its `anyOf`),
+   and every skill of core/skills.js once. tests/core/guide.test.js names
+   whatever is missing. A type or skill that is missing is still placed —
+   last — so the program never loses one. */
+
+/** @type {ReadonlyArray<{ skill: string, guided: number, types: readonly string[] }>} */
+export const ORDER = Object.freeze([
+  { skill: "nafnord", guided: 3, types: [
+    "fill", "no_val", "tbl_no", "no_beyging",
+  ] },
+  { skill: "lysingarord", guided: 4, types: [
+    "lo_samr", "lo_beyging", "lo_stig", "tbl_lo",
+  ] },
+  /* revform (the reverse analysis) is filed under Lýsingarorð in the
+     catalogue and serves nouns, adjectives and verbs: it comes when all
+     three are there. */
+  { skill: "sagnord", guided: 4, types: [
+    "verbslot", "verb", "tbl_so", "revform",
+    "so_tid", "so_mynd", "so_beyging", "so_bodhattur", "so_samsett",
+  ] },
+  { skill: "fornofn", guided: 2, types: [
+    "fn_eyda", "fn_stad", "tbl_fn", "fn_flokkar", "fn_aftur",
+  ] },
+  { skill: "fallstjorn", guided: 2, types: [
+    "govern", "fs_fsno", "fs_sogn", "fs_hreyf", "fs_operson",
+  ] },
+  { skill: "greining", guided: 2, types: [
+    "parse", "gr_smella", "gr_flokka",
+  ] },
+  { skill: "malbeiting", guided: 1, types: [
+    "umritun", "smidja", "villur", "sameina", "raeda",
+    "mb_snid_ord", "mb_snid_finna", "mb_snid",
+  ] },
+  { skill: "setningafraedi", guided: 2, types: [
+    "syntax", "setn_hlut", "setn_flokka", "setn_lidir", "lid_finna", "hver_gerdi",
+  ] },
+  { skill: "lesskilningur", guided: 2, types: [
+    "les_adal", "les_kort", "les_samantekt", "les_hluti",
+    "les_kjarni", "les_setning", "les_smaatridi", "les_visun",
+    "les_kjarni_eigin", "les_saga_eigin",
+  ] },
+  { skill: "stafsetning", guided: 2, types: [
+    "st_y", "st_nn", "st_stafur_ord", "st_merki", "st_nn_greinir", "st_setning", "st_stafur",
+  ] },
+  /* or_eyda asks one of the pupil's own words, so it waits for Orðin mín
+     wherever it stands here; `meaning` is never asked inside a session. */
+  { skill: "ordaford", guided: 2, types: [
+    "or_merking", "or_eyda", "or_heiti", "or_samhengi", "or_ordtak",
+    "or_utundan", "or_malshattur", "or_samband", "or_myndun",
+    "or_samsetning", "or_lidir", "or_ordhluti", "or_hljodbreyting", "or_skylt",
+    "or_skyring", "or_eigin", "or_setning", "or_tengsl",
+    "meaning",
+  ] },
+  { skill: "toluord", guided: 2, types: [
+    "to_samr", "tbl_to", "to_dags", "to_val", "to_flt",
+  ] },
+  { skill: "setningagerd", guided: 2, types: [
+    "clause", "gerd_finna", "gerd_upphaf", "gerd_tegund",
+  ] },
+  { skill: "obeygjanleg", guided: 2, types: [
+    "indecl", "ob_smella", "ob_tengiord", "ob_fsao", "ob_st", "ob_skilja", "ob_flokka",
+    "ob_ao_flokkur", "ob_ao_stadur", "ob_ao_stig",
+  ] },
+  { skill: "frasogn", guided: 2, types: [
+    "fr_rod", "fr_vantar", "fr_setning", "fr_tengiord", "fr_innra",
+    "fr_hluti", "fr_hlidstaed", "fr_eigin",
+  ] },
+  /* Námsorð has no question type of its own yet. */
+  { skill: "namsord", guided: 2, types: [] },
+]);
+
+/* ---------- the order of the features ---------------------------------------
+
+   The features the path explains, most urgent first. Each sitting carries
+   LIMITS.scheduledPerSitting of them: the first in this list that has not
+   been explained and whose needs (core/features.js) are met at that sitting.
+   So a feature high in the list comes as soon as it can — Lota dagsins
+   stands near the top and still waits for the first three skills, because
+   that is what it needs.
+
+   Not here: a feature explained together with another (`with`), the guide's
+   own welcome (`start`) and a feature with no place on the path
+   (`eventOnly`). */
+
+/** @type {readonly string[]} */
+export const FEATURE_ORDER = Object.freeze([
+  "faernikort",
+  "lota_dagsins",      // with Blandað
+  "flipar",            // with Lesefni
+  "xp",
+  "thyngd",
+  "annad_taekifaeri",  // with the review queue
+  "dagsmarkmid",
+  "villurnar_minar",
+  "thrjar_i_rod",
+  "lotuval",
+  "merki",
+  "einvigi",
+  "ritun_vikunnar",
+  "stillingar",
+  "ordin_min",
+  "ordakort",
+  "bjorgun",
+  "erfid_ord",
+  "endalaus_lota",
+]);
+
+/* ---------- the words --------------------------------------------------------
+
+   Icelandic, for the pupil. `nm` is the feature's name, `text` its
+   explanation. No count or sitting number is written into a sentence: what
+   is counted is filled in from the computed path ({n}, {m}).
+
+   DRAFTS, every one, until the owner has read them. */
+
+export const TEXTS = Object.freeze({
+  labels: Object.freeze({
+    guide: "Námsleiðin",
+    sitting: "Lota {n} af {m}",
+    newToday: "Ný tegund í dag",
+    lookup: "Leiðarvísir",
+  }),
+  /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
+  features: Object.freeze({
+    namsleidin: { nm: "Námsleiðin",
+      text: "Námsleiðin fylgir þér fyrstu vikurnar. Í hverri lotu kemur eitthvað nýtt og þú æfir það sem þú hefur þegar lært." },
+    faernikort: { nm: "Færnikort",
+      text: "Á Færnikortinu sérðu flokkana og stigið þitt í hverjum þeirra. Stigið hækkar þegar þú æfir flokkinn." },
+    flipar: { nm: "Fliparnir",
+      text: "Með flipunum efst á skjánum ferðu á milli hluta forritsins: Færnikort, Æfa, Lesefni, Merki og framvinda, Skólastofan og Stillingar." },
+    lesefni: { nm: "Lesefni",
+      text: "Í Lesefni eru stuttar síður sem útskýra efnið með dæmum. Þú getur lesið þær hvenær sem er." },
+    stillingar: { nm: "Stillingar",
+      text: "Í Stillingum ræður þú meðal annars dagsmarkmiðinu og hvaða efni er kveikt á." },
+    xp: { nm: "XP og stig",
+      text: "Þú færð XP fyrir rétt svör. Þegar XP safnast upp hækkar stigið þitt í flokknum." },
+    thyngd: { nm: "Þyngd",
+      text: "Þyngdin segir hversu erfiðar spurningarnar í flokknum eru. Hún hækkar þegar vel gengur og lækkar þegar illa gengur." },
+    dagsmarkmid: { nm: "Dagsmarkmið og dagar í röð",
+      text: "Dagsmarkmiðið er fjöldi svara sem þú stefnir að á dag. Forritið telur líka hve marga daga í röð þú hefur æft." },
+    merki: { nm: "Merki",
+      text: "Merki færðu fyrir það sem þú afrekar. Þau eru öll undir Merki og framvinda." },
+    annad_taekifaeri: { nm: "Annað tækifæri",
+      text: "Ef svarið er ekki alveg rétt færðu stundum að reyna aftur. Rétt svar í annarri tilraun gefur hálft XP." },
+    upprifjun: { nm: "Upprifjun",
+      text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að þú fáir að æfa það betur." },
+    villurnar_minar: { nm: "Villurnar mínar",
+      text: "Forritið tekur eftir villum sem koma oft fyrir hjá þér. Í Villunum mínum æfir þú einmitt þær." },
+    thrjar_i_rod: { nm: "Þrjár í röð",
+      text: "Þegar sama villan kemur aftur býðst þér að svara þremur spurningum í röð um hana. Þú ræður hvort þú þiggur það." },
+    lota_dagsins: { nm: "Lota dagsins",
+      text: "Í Lotu dagsins eru spurningar valdar fyrir þig á hverjum degi: upprifjun, það sem þarf að æfa betur og eitthvað nýtt." },
+    blandad: { nm: "Blandað",
+      text: "Ef þú velur Blandað koma spurningar úr öllum flokkunum sem þú hefur opnað." },
+    lotuval: { nm: "Að velja lotu",
+      text: "Á síðunni Æfa má velja flokk og hve margar spurningar eru í lotunni." },
+    endalaus_lota: { nm: "Endalaus lota",
+      text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
+    einvigi: { nm: "Einvígi",
+      text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið sömu spurningarnar. Fyrsta einvígið er æfing á móti tölvunni." },
+    lidaeinvigi: { nm: "Liðaeinvígi",
+      text: "Kennarinn getur skipt hópnum í tvö lið sem keppa. Öll svör telja fyrir liðið." },
+    lifandi_umferd: { nm: "Lifandi umferð",
+      text: "Kennarinn getur sett af stað lifandi umferð þar sem allur hópurinn svarar sömu spurningunum á sama tíma." },
+    ritun_vikunnar: { nm: "Ritun vikunnar",
+      text: "Í Ritun vikunnar skrifar þú nokkrar setningar og færð yfirlestur á þær." },
+    ordin_min: { nm: "Orðin mín",
+      text: "Orðin mín eru orð sem þú ert að læra sérstaklega vel. Þau koma oftar fyrir í spurningunum þangað til þú kannt þau." },
+    ordakort: { nm: "Orðakort",
+      text: "Á Orðakorti kynnist þú nýju orði skref fyrir skref áður en það bætist við Orðin mín." },
+    bjorgun: { nm: "Björgunaræfing",
+      text: "Björgunaræfing er nokkrar spurningar um eitt orð sem hefur reynst þér erfitt." },
+    erfid_ord: { nm: "Erfið orð",
+      text: "Ef sama orðið reynist þér erfitt aftur og aftur býðst þér að æfa það sérstaklega." },
+  }),
+});
