@@ -644,7 +644,7 @@ export function mapOf(S, now = Date.now(), policy = null) {
   /* Námsleiðin: what is open first, then what waits, in the order it
      opens, then what is switched off. */
   if (guide) {
-    const rank = (/** @type {any} */ c) => (c.planned ? 1e6 : !c.on ? 1e5 : c.guide && c.guide.locked ? c.guide.n : 0);
+    const rank = (/** @type {any} */ c) => (c.planned ? 1e6 : !c.on ? 1e5 : c.guide && c.guide.locked ? c.guide.n || 9999 : 0);
     cats.sort((a, b) => rank(a) - rank(b));
   }
 

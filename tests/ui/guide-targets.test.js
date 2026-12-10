@@ -32,9 +32,12 @@ test("every part of a question has a key in the registry and words to say", () =
   assert.deepEqual(Object.keys(TEXTS.parts).sort(), QUESTION_PARTS.map((p) => p.id).sort(), "words for a part nobody points at");
 });
 
-test("every key of the registry is the target of a feature or of a part of a question", () => {
+test("every key of the registry is the target of a feature, of a part of a question or of a beat", () => {
   const used = new Set([...FEATURES.map((f) => f.target), ...QUESTION_PARTS.map((p) => `question.${p.id}`)]);
-  assert.deepEqual(TARGET_KEYS.filter((k) => !used.has(k)), [], "a key nobody aims at: remove it, or declare the feature");
+  /* … or of one beat of a feature's own explanation (ui/guide-shows.js). */
+  const shows = fs.readFileSync(path.join(ROOT, "src/js/ui/guide-shows.js"), "utf8");
+  assert.deepEqual(TARGET_KEYS.filter((k) => !used.has(k) && !shows.includes(`"${k}"`) && !shows.includes(`'${k}'`)), [],
+    "a key nobody aims at: remove it, or declare the feature");
 });
 
 test("every key says where it is: a tab that exists, a pane that exists, a known state", () => {

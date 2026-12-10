@@ -57,7 +57,8 @@ import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
 import { renderDuelRoom } from "./ui/duel.js";
 import { levelRanges, applyRanges } from "./core/difficulty.js";
 import { TASKS } from "./tasks/index.js";
-import { diagnose, noteDiagnosis } from "./core/diagnosis.js";
+import { diagnose, noteDiagnosis, activePatterns } from "./core/diagnosis.js";
+import { eventOK } from "./ui/feature-gate.js";
 import { noteMending } from "./core/mending.js";
 import { syncSessionLayout } from "./ui/session.js";
 import { LESSONS, readCount } from "./core/lessons.js";
@@ -185,7 +186,23 @@ const app = {
   /** The account was deleted: nothing of it stays on the device. */
   dropUnsaved() { if (this.profile && unsaved) unsaved.clearAll(this.profile.id); },
 
-  refresh() { renderHeader(this); },
+  refresh() {
+    renderHeader(this);
+    /* Námsleiðin: what has been explained is on the screen, the rest is not
+       (ui/feature-gate.js). */
+    if (this.sitting) { this.sitting.sync(); this.syncTabs(); }
+  },
+
+  /** A pupil on Námsleiðin: the pane of the fourth tab that is on the
+      screen is one whose button is (Merki comes with its explanation; until
+      then the tab is called "Framvinda", src/body.html). */
+  syncTabs() {
+    const picked = document.querySelector('#panepick button[aria-selected="true"]');
+    if (picked && /** @type {HTMLElement} */ (picked).hidden) {
+      const first = /** @type {?HTMLElement} */ (document.querySelector("#panepick button:not([hidden])"));
+      if (first) first.click();
+    }
+  },
 
   /**
    * Forget the cached curriculum policy. It is worked out once and kept here
@@ -276,6 +293,9 @@ const app = {
        later day than it went wrong, is mended (core/mending.js) — before the
        badge context below is built, so the badge comes with this answer. */
     const mendedNow = noteMending(this.S, chances, todayKey());
+    /* Námsleiðin: the first error pattern that is being followed brings the
+       explanation of Villurnar mínar (ui/feature-gate.js; shown at rest). */
+    if (extra.correct === false && activePatterns(this.S, 1).length) eventOK(this, "pattern.first");
     showFindings(findings, extra.correct);
     showReview(review);
     showMended(mendedNow);
@@ -391,7 +411,7 @@ const VIEWS = ["map", "practice", "lessons", "progress", "class", "settings"];
 const DRAW = {
   map: () => renderSkillMap(app),
   lessons: (id) => renderLessons(app, id),
-  progress: () => { renderBadges(app); renderStats(app); },
+  progress: () => { renderBadges(app); renderStats(app); app.syncTabs(); },
   class: () => {
     renderTeacher(app); renderShareCard(app); renderClass(app); renderDuelRoom(app);
     /* Fresh duel info also carries whether the account is held for review. */

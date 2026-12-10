@@ -3,6 +3,7 @@
    is empty when there is nothing to say. Rules and numbers live in
    core/wordhealth.js; this file only draws them. */
 
+import { eventOK } from "./feature-gate.js";
 import { DRILL, recentOf } from "../core/wordhealth.js";
 import { $, esc } from "./dom.js";
 import { pct } from "../core/html.js";
@@ -80,6 +81,10 @@ export function renderDrillBar(app) {
     $("drillclose").onclick = () => { app.drillDone = null; renderDrillBar(app); };
     return;
   }
+
+  /* Námsleiðin: the offer of a rescue drill comes with its explanation
+     (ui/feature-gate.js); the word stays offered underneath. */
+  if (app.drillOffer && !eventOK(app, "rescue.offered")) { el.innerHTML = ""; return; }
 
   /* #150: after Endalaus lota, the words that were hard in it — one strip,
      a button for each of the first RESCUE_SHOWN, and one "Ekki núna" for

@@ -31,6 +31,7 @@
  * "Föllin fjögur"; Orð sem þarf að æfa are the words inside each node (and
  * Orðasafn keeps its "Orð í hættu").                                        */
 
+import { featureOn } from "./feature-gate.js";
 import { $, esc, fmt, openSheet } from "./dom.js";
 import { CASES, COLS, mark } from "../core/marks.js";
 import { abbr } from "../core/glossary.js";
@@ -156,7 +157,7 @@ function laneHTML(c, opts) {
   const wait = c.guide && c.guide.locked ? c.guide : null;
   const fresh = c.guide && c.guide.fresh ? c.guide : null;
   if (wait) {
-    return `<section class="smlane waits" data-skill="${esc(c.id)}" data-opens="${wait.n}" aria-labelledby="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}">
+    return `<section class="smlane waits" data-skill="${esc(c.id)}" data-opens="${wait.n || ""}" aria-labelledby="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}">
     <header class="smhead">
       <h3 id="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}"><span class="skico" aria-hidden="true">${c.ico}</span>
         <span class="smname">${esc(c.nm)}</span>
@@ -172,7 +173,7 @@ function laneHTML(c, opts) {
       <h3 id="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}"><span class="skico" aria-hidden="true">${c.ico}</span>
         <span class="smname">${esc(c.nm)}</span>
         ${s ? `<span class="smstig" title="${esc(toNext)}">Stig ${s.level}</span>` : ""}
-        ${c.band ? `<span class="smband" data-guide="map.thyngd" title="Þyngdin sem hringirnir mæla">þyngd <b>${rise ? rise.from : c.band}</b></span>` : ""}
+        ${c.band ? `<span class="smband" data-feature="thyngd" data-guide="map.thyngd" title="Þyngdin sem hringirnir mæla">þyngd <b>${rise ? rise.from : c.band}</b></span>` : ""}
         ${fresh ? `<span class="smfresh">${esc(fresh.text)}</span>` : ""}
         ${c.on || c.planned ? "" : `<span class="smoff">slökkt</span>`}</h3>
       ${head}
@@ -366,7 +367,7 @@ export function nodePanelHTML(node, d, { teacher = false, cat = null, canPractis
       <div class="chips smwords">${d.words.map((w) => {
         const inner = `${esc(w.lemma)}${w.cls ? `<em class="cls">${esc(w.cls)}</em>` : ""}<i>rangt ${w.missed}×</i>`;
         return w.weak && drillable && drillable.has(w.key)
-          ? `<button type="button" class="chip drillme" data-drill="${esc(w.key)}" title="Orð í hættu — smelltu til að taka björgunaræfingu">⚠ ${inner}</button>`
+          ? `<button type="button" class="chip drillme" data-feature="bjorgun" data-drill="${esc(w.key)}" title="Orð í hættu — smelltu til að taka björgunaræfingu">⚠ ${inner}</button>`
           : `<span class="chip">${inner}</span>`;
       }).join("")}</div>` : "";
 
@@ -427,7 +428,7 @@ export function openNode(ctx, id) {
     const go = e.target.closest("[data-nodego]");
     if (go) { sheet.close(); app.practiseNode(go.dataset.nodego); return; }
     const dr = e.target.closest("[data-drill]");
-    if (dr) { sheet.close(); if (app && app.startDrill) app.startDrill(dr.dataset.drill); return; }
+    if (dr) { sheet.close(); if (app && app.startDrill && featureOn(app, "bjorgun")) app.startDrill(dr.dataset.drill); return; }
     /* A Lesefni link: the document's own handler opens the page (ui/lessons.js);
        the sheet only gets out of its way. */
     if (e.target.closest("[data-lesson]")) sheet.close();
@@ -466,7 +467,7 @@ export function renderSkillMap(app) {
   const loose = $("loosepatterns");
   if (!loose) return;
   const usable = (id) => !!(app.patternUsable && app.patternUsable(id));
-  loose.innerHTML = view.loose.length
+  loose.innerHTML = view.loose.length && featureOn(app, "villurnar_minar")
     ? `<h3 class="sec2">Villur sem eiga ekki einn stað á kortinu</h3>
       <p class="sub">Broddar, stafsetning, endingar og sérhljóð í stofni eru lesin úr öllu sem þú skrifar,
         hvert sem efnið er. <b>Undanfarið</b> eru síðustu 16 skiptin sem spurning prófaði mynstrið.

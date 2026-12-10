@@ -59,7 +59,10 @@
    map(…):   `path` (core/guide.js `computePath`) and `standing`
      (core/guide-map.js: { doneSteps, doneMoments, nextSitting }).
    play(beats): each beat is { kind: "spotlight"|"card"|"map", …the options
-     above }, a spotlight's target as `target`. A beat that ends "closed"
+     above }, a spotlight's target as `target` (a key, an element, or a
+     function that gives one when the beat's turn comes). `prepare`: a
+     function called as the beat's turn comes, to put on the screen what it
+     points at. A beat that ends "closed"
      ends the play: { done: false, at: its index }. A play never starts while
      anything else is showing: it waits its turn.
 
@@ -491,7 +494,11 @@ export function createGuide({ app = null } = {}) {
 
   function show(b) {
     const kind = b && b.kind;
-    if (kind === "spotlight") return showSpot(b.target, b);
+    /* What must be on the screen first (a tab opened, a strip drawn): the
+       beat's own step, taken when its turn comes and not before. A target
+       given as a function is looked for after it. */
+    if (b && typeof b.prepare === "function") b.prepare();
+    if (kind === "spotlight") return showSpot(typeof b.target === "function" ? b.target() : b.target, b);
     if (kind === "map") return showMap(b);
     if (kind === "card") {
       const pv = b.preview && app ? previewElement(app, b.preview.type, b.preview) : null;

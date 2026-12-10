@@ -50,7 +50,7 @@ import { activePatterns, huntPreferFor, focusTypes, pickTargeted } from "../core
 import { narrowPolicy } from "../core/policy.js";
 import { maxOf } from "../core/mix.js";
 import { wordsInLearning } from "../core/wordknowledge.js";
-import { freshRule } from "../core/guide-record.js";
+import { freshRule, featureOpen } from "../core/guide-record.js";
 import { makeView, withView } from "./view.js";
 import { nextTask } from "./next.js";
 import { nextOpening, nextReask } from "./review.js";
@@ -87,7 +87,8 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
     mix, inRun: true, huntPrefer: huntPreferFor(ids), cal,
     /* #13: ordinary practice — and only it — prefers the words in learning
        (tasks/view.js). The review queue below clears it. */
-    learning: wordsInLearning(S),
+    /* Námsleiðin: no word in learning is preferred before Orðin mín. */
+    learning: featureOpen(S, "ordin_min") ? wordsInLearning(S) : [],
     admit: fresh ? fresh.admit : null,
   });
 

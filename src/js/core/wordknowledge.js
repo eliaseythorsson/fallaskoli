@@ -151,6 +151,7 @@ import { CATALOGUE_IDS, isRecall, catalogueEntry } from "./catalogue.js";
 import { queueWord } from "./review.js";
 import { add, num, obj, n, DAY, keys, later, counters, dayStr, isObj, pairs } from "./slicerules.js";
 import { hardReach, levelRecord } from "./difficulty.js";
+import { featureOpen } from "./guide-record.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Task} Task */
@@ -853,7 +854,9 @@ export function noteHard(S, made, today, cardsDone = () => 0) {
     seen.add(word);
     const r = hardStatus(S, word, today);
     if (!r.fresh) continue;
-    const back = r.times > 1 && comeBack(S, word, today, cardsDone(word));
+    /* Námsleiðin: no word enters learning before Orðin mín is open — the
+       feature's own openness, never a count (review of #277, I3). */
+    const back = r.times > 1 && featureOpen(S, "ordin_min") && comeBack(S, word, today, cardsDone(word));
     out.push({ word, times: r.times, action: back ? "learning" : "streak", why: r.why });
   }
   return out;

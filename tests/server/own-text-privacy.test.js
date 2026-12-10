@@ -165,8 +165,10 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
   const pupil = await client().login("sol");
   const id = U.pupil.id;
   /* On Námsleiðin too, so that the teacher's line of it is read from this progress (#285). */
-  const put = await pupil("PUT", `/state/${id}`, { ...fullProgress(), ...OWN,
-    guide: { on: true, from: "2026-11-20", done: { "type:fill": { d: "2026-11-20", by: "sitting" } }, told: {}, last: null, open: null } });
+  /* …far enough on it that duels are open and three types are met (#283). */
+  const guide = { on: true, from: "2026-11-20", done: Object.fromEntries(["fill", "lo_samr", "lo_beyging"].map((t) => [`type:${t}`, { d: "2026-11-20", by: "sitting" }])),
+    told: { "feature:einvigi": "2026-11-21" }, last: null, open: null };
+  const put = await pupil("PUT", `/state/${id}`, { ...fullProgress(), ...OWN, guide });
   assert.equal(put.status, 200, put.text);
   assert.deepEqual((await pupil("GET", `/state/${id}`)).data.wordCards, WORD_CARDS, "the pupil's word cards were not stored");
   assert.deepEqual((await pupil("GET", "/account/export")).data.progress.wordCards, WORD_CARDS,
@@ -181,7 +183,7 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
   const kennari = await client().login("kennari");
   const umsjon = await client().login("umsjon");
   const bjort = await client().login("bjort");
-  await bjort("PUT", `/state/${U.bjort.id}`, fullProgress());
+  await bjort("PUT", `/state/${U.bjort.id}`, { ...fullProgress(), guide });
 
   /* Things that make the routes below read progress: an assignment, a class
      goal, a duel, a team duel, a live round. */

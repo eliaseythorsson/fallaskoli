@@ -44,22 +44,38 @@
    not. After a long break the sitting is a refresher: nothing new, no
    moments, not a step.
 
-   ---- for the tickets that follow ------------------------------------------------
+   ---- the features, one at a time (#283) --------------------------------------------
 
-   A moment is shown by `showMoment(id, ctx)`. What it shows is the generic
-   rendering unless the feature has a show of its own in SHOWS below: #283
-   adds an entry per feature whose explanation needs more than a spotlight
-   on its target (and calls `app.sitting.showMoment` for a moment an event
-   triggered — only one thing shows at a time, the player queues). `atRest`
-   is called whenever the home screen is drawn: a moment whose place has
-   passed unshown (core/guide-record.js `standing().owed`) is shown there,
-   one at a time. Leiðarvísir (#284) replaces what "Sýna kynninguna aftur" was;
-   nothing here replays.
+   A moment is shown by `showMoment(id, ctx)`: the beats of each feature it
+   explains are that feature's entry in ui/guide-shows.js (the real place,
+   the real elements, the pupil's own numbers), or the generic rendering
+   where it has none to show now. While it shows, the surfaces of its
+   features are on the screen (ui/feature-gate.js `reveal`); when it ends it
+   is written down (core/guide-queue.js `noteShown`) and they stay.
+
+   `event(name, ctx)` is the ONE dispatcher of what the features declare as
+   their events (core/features.js): whoever makes the thing happen reports
+   it through ui/feature-gate.js `eventOK`, and the rules are the queue's
+   (core/guide-queue.js `fire`): explained already → go on; needs not met →
+   silent; a feature shown at rest → queued; one shown where its element is
+   → shown now, after the answer, if the sitting has room.
+
+   `atRest` is called whenever the home screen is drawn: the oldest moment
+   that waits (`dueAtRest`: a place on the path that passed unshown, then
+   what events asked for) is shown there — one, and only while this sitting
+   has room; then the year if it is due; then, when the last sitting is
+   done, the closing card on the finished map, with the one badge of
+   Námsleiðin. Leiðarvísir (#284) holds the map after that: `journey()`
+   gives it the element.
 
    Every word a pupil reads here is TEXTS in core/guide-tuning.js. */
 
 import { $, setBadgeGate, queueBadges, whenBadgesDone, stopConfetti } from "./dom.js";
-import { todayKey, fullPolicy, chosenPolicy } from "../core/state.js";
+import { todayKey, fullPolicy, chosenPolicy, badgeContext } from "../core/state.js";
+import { checkBadges } from "../core/badges.js";
+import { fire, noteShown, dueAtRest, restful, HOW } from "../core/guide-queue.js";
+import { featureOn, reveal, syncGates, watchGates } from "./feature-gate.js";
+import { createShows } from "./guide-shows.js";
 import { PRESETS, applyPreset, presetOf, policyProblem } from "../core/policy.js";
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText } from "../core/guide.js";
@@ -72,13 +88,11 @@ import { skillById } from "../core/skills.js";
 import { renderSettings } from "./panels.js";
 import { markQuestionParts } from "./render.js";
 
-const W = TEXTS.welcome, ST = TEXTS.sitting, Y = TEXTS.year;
+const W = TEXTS.welcome, ST = TEXTS.sitting, Y = TEXTS.year, C = TEXTS.closing;
 
 /** A test that is about something else switches the first run off
-    (tools/browser-test.mjs and others). FALLASKOLI_NO_TOUR is the older
-    name of the same switch, still set by ui/guide-preview.js. */
-const switchedOff = () => typeof window !== "undefined" &&
-  !!(/** @type {any} */ (window).FALLASKOLI_NO_GUIDE || /** @type {any} */ (window).FALLASKOLI_NO_TOUR);
+    (tools/browser-test.mjs and others; ui/guide-preview.js for its own page). */
+const switchedOff = () => typeof window !== "undefined" && !!(/** @type {any} */ (window).FALLASKOLI_NO_GUIDE);
 
 /** The year the pupil's own switches are set to, or null. */
 const yearOf = (S) => presetOf(chosenPolicy(S));
@@ -105,7 +119,10 @@ export function createSitting(app) {
        reading    { id }: the pupil is reading the Lesefni page a sitting offered
        parts      "before" | "after" | null: the pointers at the parts of a
                   question still to show in this session */
-  const T = { welcoming: false, starting: false, reading: null, parts: null, held: [] };
+  /*   here       the moment being explained where its element is (an event)
+       ctx        what an event said of its moment, kept until it is shown
+       shown      how many moments each stretch has shown: for the tests */
+  const T = { welcoming: false, starting: false, reading: null, parts: null, held: [], here: null, ctx: {}, log: [] };
 
   const today = () => todayKey();
   const full = () => fullPolicy(app.S);
@@ -115,9 +132,13 @@ export function createSitting(app) {
 
   /* While the first run is on the screen no badge window opens over it; the
      badges are kept (they are in the cabinet already) and shown when it ends. */
-  setBadgeGate((badges) => {
-    if (!T.welcoming) return false;
-    T.held.push(...badges);
+  /* Nor before Merki has been explained: the badge is won and kept, the
+     event is reported, and the window comes with the explanation. */
+  setBadgeGate((badges, onClose) => {
+    if (T.welcoming) { T.held.push(...badges); return true; }
+    if (featureOn(app, "merki")) return false;
+    event("badge.won", { badges });
+    if (typeof onClose === "function") onClose();
     return true;
   });
   function release() {
@@ -135,6 +156,15 @@ export function createSitting(app) {
     app.next();
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }
+
+  /** The home screen drawn under an explanation that points at it: the
+      summary is put away, nothing else changes. */
+  function drawHome() {
+    if (!atRest()) return;
+    app.runDone = null;
+    app.next();
+  }
+  const { SHOWS, AFTER } = createShows(app, { home: drawHome });
 
   /* ---- the first run ---------------------------------------------------------- */
 
@@ -231,48 +261,90 @@ export function createSitting(app) {
 
   /* ---- a teaching moment --------------------------------------------------------- */
 
-  /* A feature whose explanation is more than a spotlight on its target
-     declares how it is shown here: (ctx) → beats, or null for the generic
-     rendering. `ctx`: { skill } — the flokkur of the sitting it belongs to.
-     #283 adds the rest. */
-  const SHOWS = {
-    /* The Færnikort, with the flokkur just practised: where the result landed. */
-    faernikort(ctx) {
-      app.openView("map");
-      const lane = ctx.skill ? document.querySelector(`#skillmap .smlane[data-skill="${ctx.skill}"] .smhead`) : null;
-      const w = TEXTS.features.faernikort;
-      return lane ? [{ kind: "spotlight", target: lane, title: w.nm, text: w.text, open: false }] : null;
-    },
-    /* Þyngd: the flokkur's own, not the first one on the map. */
-    thyngd(ctx) {
-      app.openView("map");
-      const band = ctx.skill ? document.querySelector(`#skillmap .smlane[data-skill="${ctx.skill}"] .smband`) : null;
-      const w = TEXTS.features.thyngd;
-      return band ? [{ kind: "spotlight", target: band, title: w.nm, text: w.text, open: false }] : null;
-    },
-  };
+  /** The features a moment explains (ids), the leading one first. */
+  function featuresOf(moment, st = where()) {
+    const m = st.path ? st.path.moments.find((x) => x.id === moment) : null;
+    return m ? m.features : [String(moment).replace(/^feature:/, "")];
+  }
 
   /**
    * Show one teaching moment and write it down as explained. The beats are
    * queued by the player, so it never shows over another; during a session
    * a spotlight does not leave the board.
    * @param {string} moment  a moment id ("feature:xp")
-   * @param {{ skill?: ?string }} [ctx]
+   * @param {{ skill?: ?string, here?: boolean }} [ctx]  see ui/guide-shows.js
+   * @param {{ scheduled?: boolean }} [o]  scheduled: the path's own moment
+   *   of the sitting, shown in its beat (it is not counted as a waiting one)
    */
-  async function showMoment(moment, ctx = {}) {
+  async function showMoment(moment, ctx = {}, o = {}) {
     const st = where();
     if (!moment || !st.on || guideOf(app.S).told.has(moment)) return false;
-    const generic = momentBeats(st.path, moment);
-    /** @type {any[]} */ const beats = [];
-    for (const b of generic) {
-      const own = b.feature && SHOWS[b.feature] ? SHOWS[b.feature](ctx) : null;
-      beats.push(...(own || [b]));
+    const ids = featuresOf(moment, st);
+    const c = { ...(T.ctx[moment] || {}), ...ctx };
+    /* What is being explained is on the screen while it is. */
+    const hide = reveal(app, ids);
+    let result = null;
+    try {
+      /** @type {any[]} */ const beats = [];
+      for (const b of momentBeats(st.path, moment)) {
+        const own = b.feature && SHOWS[b.feature] ? SHOWS[b.feature](c) : null;
+        beats.push(...(own || [c.here ? { ...b, open: false } : b]));
+      }
+      T.log.push({ moment, at: Date.now(), question: questionOpen(), here: !!c.here, scheduled: !!o.scheduled });
+      if (beats.length) result = await app.guide.play(beats);
+    } finally {
+      /* Shown is shown, also when it was closed with ✕: nobody is asked twice. */
+      noteShown(app.S, full(), moment, today(), { scheduled: !!o.scheduled, free: HOW[ids[0]] === "now" });
+      delete T.ctx[moment];
+      hide();
+      app.save();
+      app.refresh();
+      if (app.syncTabs) app.syncTabs();
     }
-    if (beats.length) await app.guide.play(beats);
-    /* Shown is shown, also when it was closed with ✕: nobody is asked twice. */
-    markExplained(app.S, moment, today());
-    app.save();
+    for (const id of ids) if (AFTER[id]) AFTER[id](result);
     return true;
+  }
+
+  /** Is a question on the board that has not been answered? */
+  function questionOpen() {
+    return !!app.cur && typeof document !== "undefined" && !document.querySelector("#verdict .verdict:not(.neutral)");
+  }
+
+  /**
+   * THE dispatcher: something a feature declares as its event has happened
+   * (core/features.js `event`; reported through ui/feature-gate.js
+   * `eventOK`). Returns what the queue's rules make of it:
+   *   "open"    the feature is explained (or there is no guide): go on
+   *   "silent"  not now — the thing works underneath, its surface stays away
+   *   "queued"  its explanation waits for the app to be at rest
+   *   "show"    it is being explained right here: show the surface
+   * @param {string} name @param {object} [ctx]
+   */
+  function event(name, ctx) {
+    if (switchedOff() || !isPupil() || !app.guide || !app.S) return "open";
+    const rec = app.S.guide;
+    const had = rec && rec.pend ? Object.keys(rec.pend).length : 0;
+    const r = fire(app.S, full(), name, today());
+    if (r.state === "open" || !r.moment) return "open";
+    if (ctx) T.ctx[r.moment] = { ...(T.ctx[r.moment] || {}), ...ctx };
+    if (r.state === "queued") {
+      if ((app.S.guide.pend ? Object.keys(app.S.guide.pend).length : 0) !== had) app.save();
+      /* It may be due at once: the home screen may be what is up. */
+      setTimeout(rest, 0);
+      return "queued";
+    }
+    if (r.state !== "show") return "silent";
+    if (T.here === r.moment) return "show";
+    /* One thing at a time; and what a teacher started waits for the answer. */
+    if (T.here || T.welcoming || (app.guide.busy() && !T.starting)) return "silent";
+    if (HOW[/** @type {string} */ (r.feature)] === "now" && (questionOpen() || T.starting)) return "silent";
+    T.here = r.moment;
+    const hide = reveal(app, featuresOf(r.moment));
+    /* After the caller has drawn what is to be pointed at. */
+    setTimeout(async () => {
+      try { await showMoment(/** @type {string} */ (r.moment), { here: true }); } finally { T.here = null; hide(); }
+    }, 0);
+    return "show";
   }
 
   /* ---- before, and the practice ----------------------------------------------------- */
@@ -285,12 +357,16 @@ export function createSitting(app) {
     T.starting = true;
     try {
       if (sc.before) {
-        await showMoment(sc.before, { skill: sc.skill });
+        await showMoment(sc.before, { skill: sc.skill }, { scheduled: true });
         app.openView("practice");
+        drawHome();
+        /* What the moment led to (the practice duel) has the board now. */
+        if (!atRest()) return;
       }
       /* A sitting with nothing to ask (features only): its moments are it. */
       if (!sc.practice) {
-        if (sc.after) await showMoment(sc.after, { skill: sc.skill });
+        if (sc.after) await showMoment(sc.after, { skill: sc.skill }, { scheduled: true });
+        if (!atRest()) return;
         goHome();
         return;
       }
@@ -395,9 +471,11 @@ export function createSitting(app) {
     app.save();
     if (!year) return false;
     const higher = chosen != null;
+    /* Where to change it is said once Stillingar has been explained. */
+    const change = featureOn(app, "stillingar") ? ` ${Y.change}` : "";
     const r = await app.guide.card({
       title: fillText(higher ? Y.higherTitle : Y.suggestTitle, { y: year }),
-      text: fillText(higher ? Y.higherText : Y.suggestText, { y: year }),
+      text: fillText(higher ? Y.higherText : Y.suggestText, { y: year }) + change,
       next: fillText(higher ? Y.higherYes : Y.suggestYes, { y: year }), alt: Y.no,
     });
     if (r.how === "next") setYear(year);
@@ -421,35 +499,97 @@ export function createSitting(app) {
       if (counted && g.after) {
         /* After the session's badge windows, never under them. */
         await new Promise((go) => whenBadgesDone(() => go(null)));
-        await showMoment(g.after, { skill: g.skill });
+        await showMoment(g.after, { skill: g.skill }, { scheduled: true });
       }
-      if (counted) await maybeYear();
+      if (counted && atRest()) await maybeYear();
     } finally { T.starting = false; }
+    /* What the moment led to (the practice duel) has the board now. */
+    if (!atRest()) { app.runDone = null; return; }
     goHome();
+  }
+
+  /* ---- at rest ------------------------------------------------------------------------------ */
+
+  /** The moment as core/guide-queue.js `restful` judges it. */
+  function momentNow() {
+    const doc = document;
+    const practice = $("view-practice");
+    return {
+      busy: !atRest(), question: !!app.cur,
+      playing: T.welcoming || T.starting || !!T.here || app.guide.busy(),
+      modal: !!doc.querySelector(".scrim, .sheet, #toast"),
+      board: practice && !practice.hidden && !app.runDone && doc.querySelector("#task .runpick") ? "picker" : "other",
+    };
+  }
+
+  /** The last guided sitting is done and the closing has not been shown. */
+  const closingDue = (st) => st.on && st.finished && !!st.path && st.path.m > 0 && !wasOffered(app.S, "closing");
+
+  /**
+   * The end of the guide: a closing card on the finished map, the one badge
+   * of Námsleiðin, and the sentence that new types keep arriving.
+   */
+  async function closing() {
+    const st = where();
+    if (!closingDue(st)) return false;
+    noteOffered(app.S, "closing", today());
+    const won = app.sess ? checkBadges({ ...badgeContext(app.S, app.sess), when: "guide", guideDone: true },
+      app.S.badges, app.sess.badgeAwards, undefined, (app.S.periods ||= {})) : [];
+    won.forEach((b) => app.awardBadge(b, today()));
+    app.save();
+    app.refresh();
+    const badge = won[0] ? [fillText(C.badge, { badge: `${won[0].ico} „${won[0].nm}“` })] : [];
+    await app.guide.map({
+      path: st.path, standing: mapStanding(app.S, st), title: C.title,
+      text: [...C.text.map((t) => fillText(t, { m: st.m })), ...badge], next: C.next,
+    });
+    return true;
   }
 
   /**
    * The home screen has been drawn (ui/session.js `renderPicker`): the app
-   * is at rest, which is where a moment that waited is shown. One at a
-   * time, the oldest first: a moment whose place on the path has passed
-   * without its being shown (the pupil left the summary by a tab), then the
-   * year if it is due. #283 queues the moments its events trigger here too.
+   * is at rest, which is where what waited is shown. One thing: the oldest
+   * moment that waits, if this sitting has room for it (core/guide-queue.js
+   * `dueAtRest`); else the year if it is due; else the closing of the guide.
    */
   function rest() {
-    if (T.welcoming || T.starting || switchedOff() || !atRest() || app.runDone || !app.guide || app.guide.busy()) return;
+    if (switchedOff() || !isPupil() || !app.guide || !app.S || !restful(momentNow())) return;
     const st = where();
     if (!st.on || !st.path) return;
-    const owed = st.owed.find((m) => !st.path.start.includes(m));
-    if (!owed && !yearDue(app.S, st)) return;
+    const due = dueAtRest(app.S, full(), today());
+    const year = !due && yearDue(app.S, st);
+    if (!due && !year && !closingDue(st)) return;
     T.starting = true;
     /* After the screen that called is drawn, never in the middle of it. */
     setTimeout(async () => {
+      let shown = false;
       try {
-        if (!atRest() || app.runDone) return;
-        if (owed) { await showMoment(owed); app.openView("practice"); } else await maybeYear();
+        T.starting = false;
+        if (!restful(momentNow())) return;
+        T.starting = true;
+        if (due) shown = await showMoment(due);
+        else if (year) shown = await maybeYear();
+        else shown = await closing();
       } finally { T.starting = false; }
+      /* Back home, drawn with what has just opened — unless what was shown
+         led somewhere (the practice duel). */
+      if (shown && atRest()) { app.openView("practice"); drawHome(); }
     }, 0);
   }
+
+  /**
+   * The map of the pupil's journey as an element, for a page that holds it
+   * (Leiðarvísir, #284) once it has left the home screen; null for a pupil
+   * with no guide to show (no record, or everything opened).
+   * @param {{ compact?: boolean, heading?: string, level?: number, scroll?: boolean }} [opts]
+   */
+  function journey(opts = {}) {
+    const st = where();
+    if (!st.on || !st.path || !app.guide) return null;
+    return app.guide.mapElement(st.path, mapStanding(app.S, st), opts);
+  }
+
+  watchGates(app);
 
   /** The name of a flokkur, for the screens that draw a sitting. */
   const skillName = (id) => { const s = id ? skillById(id) : null; return s ? s.nm : ""; };
@@ -457,8 +597,13 @@ export function createSitting(app) {
   return {
     maybeStart, welcome, begin, startPractice, showMoment, afterSummary, maybeYear,
     runStarted, questionShown, questionEnded, runOver, viewOpened, atRest: rest,
+    event, journey, closing,
+    /** Put every `data-feature` element in step (after the state changed). */
+    sync: () => syncGates(app),
+    /** The moments shown since the page opened, in order: for the tests. */
+    log: () => T.log.slice(),
     /** Is anything of the first run or of a sitting's beats on the screen? */
-    active: () => T.welcoming || T.starting || !!(app.guide && app.guide.busy()),
+    active: () => T.welcoming || T.starting || !!T.here || !!(app.guide && app.guide.busy()),
     reading: () => !!T.reading,
     skillName,
   };

@@ -3,6 +3,11 @@
    where a challenge is made. The rules are in core/duel.js; control/duel.js
    runs the duel; this file only draws and wires buttons. */
 
+import { eventOK, featureOn } from "./feature-gate.js";
+import { TEXTS } from "../core/guide-tuning.js";
+import { fillText } from "../core/guide.js";
+
+const PD = TEXTS.practiceDuel;
 import { DUEL, DUEL_TOPICS, topicName } from "../core/duel.js";
 import { effectivePolicy } from "../core/state.js";
 import { $, esc } from "./dom.js";
@@ -95,7 +100,15 @@ export function renderDuelBar(app) {
 
   if (run) {
     const v = run.view;
-    el.innerHTML = `<div class="drillstrip duel active" role="status"><span class="drillico">⚔️</span>
+    /* The practice duel of Námsleiðin (control/duel.js `startPracticeDuel`):
+       the same strip, said to be practice. */
+    el.innerHTML = run.practice ? `<div class="drillstrip duel active practice" role="status"><span class="drillico">⚔️</span>
+      <div class="drilltext"><b>${esc(PD.strip)}</b>
+        <span class="drillnums">${esc(fillText(PD.count, { i: Math.min(run.i + 1, run.tasks.length), n: run.tasks.length, c: run.c }))}</span>
+        ${dots(run)}
+        <span class="drillneed">${esc(PD.rule)}</span></div>
+      <button type="button" class="ghost" id="duelquit">${esc(PD.quit)}</button></div>`
+      : `<div class="drillstrip duel active" role="status"><span class="drillico">⚔️</span>
       <div class="drilltext"><b>${v.team ? `${teamTitle(v)} · ${esc(v.name)}`
           : `Einvígi · <em>${esc(v.opponent.name)}</em> · ${esc(topicName(v.topic))}`}</b>
         <span class="drillnums">Spurning ${Math.min(run.i + 1, run.tasks.length)} af ${run.tasks.length} · ${run.c} rétt</span>
@@ -108,6 +121,15 @@ export function renderDuelBar(app) {
   }
 
   const parts = [];
+  if (app.practiceDone) {
+    const d = app.practiceDone;
+    const [cls, ico, words] = d.c > d.o ? ["win", "🏆", PD.won] : d.c < d.o ? ["endure", "⚔️", PD.lost] : ["offer", "🤝", PD.tie];
+    parts.push(`<div class="drillstrip duel practice ${cls}" id="practicedone" role="status"><span class="drillico">${ico}</span>
+      <div class="drilltext"><b>${esc(words)}</b>
+        <span class="drillnums">${esc(fillText(PD.score, d))}</span>
+        <span class="drillneed">${esc(PD.next)}</span></div>
+      <button type="button" class="ghost" id="practiceclose">${esc(PD.close)}</button></div>`);
+  }
   /* Between pressing play and the first question: the seeds are fetched and
      the questions built (control/duel.js `startDuel`). */
   if (app.duelStarting) {
@@ -138,8 +160,12 @@ export function renderDuelBar(app) {
           : `Niðurstaðan kemur þegar ${esc(s.view.opponent.name)} hefur svarað — eða tíminn rennur út.`}</span></div>
       <button type="button" class="ghost" id="duelsentclose">Loka</button></div>`);
   }
+  /* Námsleiðin: a challenge, and a team duel the teacher set, come onto
+     the screen with their explanation (ui/feature-gate.js). They are kept
+     underneath: nothing is refused or lost by waiting. */
   const waiting = (app.duelList || []).filter((v) =>
-    v.status === "open" && !v.mine && !(app.duelSkipped && app.duelSkipped.has(v.id)));
+    v.status === "open" && !v.mine && !(app.duelSkipped && app.duelSkipped.has(v.id)))
+    .filter((v) => (v.team ? eventOK(app, "teamduel.started") : v.practice || eventOK(app, "challenge.incoming")));
   waiting.slice(0, 2).forEach((v) => {
     parts.push(`<div class="drillstrip duel offer"${v.team ? ` data-guide="practice.teamduel"` : ""} role="status"><span class="drillico">⚔️</span>
       <div class="drilltext">${v.team ? `<b>${teamTitle(v)}</b>` : v.challenger
@@ -164,6 +190,7 @@ export function renderDuelBar(app) {
     const close = e.target.closest("[data-duelclose]");
     if (close) { app.duelNews = (app.duelNews || []).filter((n) => n.view.id !== close.dataset.duelclose); return renderDuelBar(app); }
     if (e.target.closest("#duelsentclose")) { app.duelSent = null; renderDuelBar(app); }
+    if (e.target.closest("#practiceclose")) { app.practiceDone = null; renderDuelBar(app); }
   };
 }
 
@@ -171,6 +198,7 @@ export function renderDuelBar(app) {
 export function renderDuelRoom(app) {
   const box = $("duelroom");
   if (!box) return;
+  if (!featureOn(app, "einvigi")) { box.innerHTML = ""; return; }
   if (!app.server) {
     box.innerHTML = `<p class="sub faint">Einvígi eru aðeins til þegar forritið keyrir á vefþjóni með
       innskráningu — það þarf einhvern til að skora á.</p>`;
