@@ -6,6 +6,14 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin: ákvörðunin skráð og orðin skilgreind (#286, hluti af #278)
+- `docs/adr/0009`: Námsleiðin er reiknuð út frá því sem spurningategundir, flokkar og eiginleikar
+  segja um sig sjálf, ekki handskrifaður listi. Þar stendur líka hverju var hafnað og hvers vegna
+  (fyrri tilraun, #277, var lokað).
+- `CONTEXT.md`: ný orð (Námsleiðin, sitting, beat, teaching moment, met, Ný tegund í dag,
+  Leiðarvísir). „Flokkur“ er eina orðið sem nemandi sér um færniflokk; „stofa“ er ekki notað.
+  Engin breyting á forritinu sjálfu.
+
 ### Nemandinn velur sér eigið lykilorð við fyrstu innskráningu (#273)
 - Aðgangur sem er búinn til í Umsjón (eða með `server/admin.mjs nyr`) og lykilorð sem er endurstillt
   þar eru merkt: við næstu innskráningu birtist „Veldu þitt eigið lykilorð“ og ekkert annað opnast

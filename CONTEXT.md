@@ -25,8 +25,8 @@ A pupil's parent or carer who may see a summary of that pupil's progress, such a
 ## Practice
 
 **Skill** (flokkur):
-One of the categories on the Færnikort (Nafnorð, Setningagerð, Námsorð …); XP, levels and þyngd are kept per skill.
-_Avoid_: category, topic, subject
+One of the areas of practice on the Færnikort (Nafnorð, Setningagerð, Námsorð …); XP, levels and þyngd are kept per skill. "Flokkur" is the only word a pupil is shown for it.
+_Avoid_: category, topic, subject, stofa (room)
 
 **Question type**:
 One kind of question, such as "put the noun in the right case"; it belongs to exactly one skill.
@@ -59,6 +59,36 @@ _Avoid_: LLM question, AI question
 
 **Not judged**:
 The outcome of a server-graded question when the grader could not answer: the pupil gets credit for finishing, and the answer counts as neither right nor wrong.
+
+## The guide
+
+**Námsleiðin** (the guide):
+The path that leads a new pupil into the program a little at a time: every skill, every question type and every feature, in sittings. It is computed for each pupil from what the question types, the skills and the features declare about themselves, and from the pupil's year, ceiling and switches (docs/adr/0009).
+_Avoid_: tour, intro, onboarding, kynning
+
+**Sitting** (shown as "Lota N af M"):
+One guided unit of Námsleiðin, made of three beats. M is computed for each pupil. Only a sitting whose practice is played to the end moves the pupil on.
+_Avoid_: session (any run of questions is a practice session), lesson, level
+
+**Beat**:
+One part of a sitting. There are three, always in this order: before (one thing shown or read), practice (ten questions, the new question types first), after (the pupil is taken to where the result landed).
+_Avoid_: stage, phase, card
+
+**Teaching moment**:
+One explanation of one feature, given when the feature's event first happens (the first badge won, the first hard word …) or at its place on Námsleiðin if it has not happened by then. Until then the feature works silently and stays off the screen.
+_Avoid_: pointer, tip, tutorial, Kynning 1/2/3
+
+**Met** (of a question type):
+The pupil has been introduced to it: in a sitting, as Ný tegund í dag, or through a teacher's assignment. While a pupil is on Námsleiðin, free practice draws only from met question types.
+_Avoid_: unlocked, opened, seen (a word is seen-not-judged in a word entry)
+
+**Ný tegund í dag**:
+How the question types that remain after the guided part of Námsleiðin arrive: one or two at a time.
+_Avoid_: trickle, drip
+
+**Leiðarvísir**:
+The look-up page that lists every feature and every question type with its explanation, generated from the same declarations as Námsleiðin.
+_Avoid_: help page, manual, "Sýna kynninguna aftur"
 
 ## Words
 
