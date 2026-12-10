@@ -218,6 +218,71 @@ export const TEXTS = Object.freeze({
     /** The label of the road itself, for a screen reader. */
     road: "Leiðin, flokkur fyrir flokk",
   }),
+  /* The controls (#285, spec section 6): the pupil's "Opna allt efni núna"
+     at the bottom of Stillingar, behind two warnings, and what the teacher
+     or guardian sees and does in Skólastofan (ui/guide-controls.js,
+     ui/guide-teacher.js). {name}: the pupil's name; {skill}: a flokkur's
+     name; {n}: a count. DRAFTS. */
+  control: Object.freeze({
+    bypass: Object.freeze({
+      /** The quiet link at the very bottom of Stillingar. */
+      link: "Opna allt efni núna",
+      /** The button that keeps the guide: the main one on both warnings. */
+      keep: "Halda áfram á Námsleiðinni",
+      /** The first warning: what opening everything is like, and what the
+          guide gives instead. */
+      first: Object.freeze({
+        title: "Viltu opna allt í einu?",
+        text: Object.freeze([
+          "Að opna allt efnið í einu er eins og að reyna að drekka úr brunahana: það kemur miklu meira en nokkur getur tekið við.",
+          "Á Námsleiðinni kemur eitt nýtt í einu: ný tegund spurninga með sýnidæmi, nýr flokkur eða nýr hluti forritsins. Þú æfir það sem þú þekkir og bætir smám saman við.",
+        ]),
+        go: "Ég vil samt opna allt",
+      }),
+      /** The second warning: only for somebody who knows the program. */
+      second: Object.freeze({
+        title: "Ertu alveg viss?",
+        text: Object.freeze([
+          "Gerðu þetta aðeins ef þú hefur notað Fallaskóla áður og þekkir forritið.",
+          "Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu, án útskýringa.",
+          "Þú getur ekki hætt við þetta á eftir. Aðeins kennari eða forsjáraðili getur sett þig aftur á Námsleiðina.",
+        ]),
+        go: "Opna allt efni núna",
+      }),
+      /** Said once it is done. */
+      done: "Allt efni er nú opið.",
+    }),
+    teacher: Object.freeze({
+      heading: "Námsleiðin",
+      intro: "Nemendur á Námsleiðinni fá efnið í litlum skrefum. Hér sést hvar hver og einn er staddur. Þú getur fært einn flokk fremst, til dæmis þann sem hópurinn er að læra núna, opnað allt efni fyrir nemanda sem þarf ekki leiðsögnina eða sett nemanda aftur á Námsleiðina. Breytingin berst nemandanum næst þegar hann opnar forritið.",
+      /** A pupil who is not on the guide any more, in place of "Lota n af m". */
+      openedPupil: "Opnaði allt efni",
+      openedTeacher: "Allt efni opið (kennari eða forsjáraðili opnaði)",
+      /** Beside the line, when a flokkur was moved to the front. */
+      front: "Fremst: {skill}",
+      /** The three controls. */
+      doFront: "Færa flokk fremst",
+      doBack: "Setja aftur á Námsleiðina",
+      doOpen: "Opna allt",
+      doFrontAll: "Færa flokk fremst hjá öllum hópnum",
+      /** The first choice in the list of flokkar: no flokkur in front. */
+      noFront: "Enginn (venjuleg röð)",
+      pick: "Flokkur",
+      /** Each control asks before it does anything. */
+      askFront: "Hvaða flokkur á að koma næst hjá {name}? Hann verður næsta lota og hinir flokkarnir færast aftar.",
+      askFrontAll: "Hvaða flokkur á að koma næst hjá öllum í hópnum? Hann verður næsta lota hjá hverjum nemanda og hinir flokkarnir færast aftar.",
+      askBack: "Setja {name} aftur á Námsleiðina? Það sem nemandinn hefur lokið helst, en efnið sem er ekki komið að lokast aftur.",
+      askOpen: "Opna allt efni fyrir {name}? Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu. Þú getur sett nemandann aftur á Námsleiðina seinna.",
+      yesFront: "Já, færa fremst",
+      yesBack: "Já, setja aftur",
+      yesOpen: "Já, opna allt",
+      cancel: "Hætta við",
+      /** What happened. */
+      changed: "Breytingin er vistuð.",
+      changedAll: "Breytingin er vistuð hjá {n} nemendum.",
+      unchanged: "Engu þurfti að breyta.",
+    }),
+  }),
   /* The player's own buttons and labels (ui/guide.js). DRAFTS. */
   player: Object.freeze({
     onward: "Áfram",

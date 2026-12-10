@@ -152,7 +152,7 @@ export interface State {
   counters: Record<string, number>;
   enabled: Record<SkillId, boolean>;
   policy: PolicyChoice;
-  allowed: (PolicyChoice & { guide?: { back?: DayKey; front?: string[] } }) | null;
+  allowed: (PolicyChoice & { guide?: { back?: DayKey; front?: string[]; open?: DayKey } }) | null;
   settings: { decay: boolean; settingsRev: number; glossary: boolean; badgeView: string; [more: string]: any };
   lastActive: DayKey | null;
   periods: Record<string, any>;
