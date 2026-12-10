@@ -508,6 +508,31 @@ test("the privacy notice says what the teacher sees, and the version moved", asy
   assert.ok(PRIVACY_VERSION > "2026-11-11" && r.text.includes(`Síðast breytt ${PRIVACY_VERSION}`));
 });
 
+test("Námsleiðin: the teacher opens everything for a pupil of their group, and only theirs", async () => {
+  const fresh = await makeUser("leid-nemandi", { group: GB, name: "Leið" });
+  const S = blankState();
+  S.intro = { n: 3 };
+  await app.store.putState(fresh.id, S);
+  /* The map says where the pupil is on the path. */
+  const m = await C.kennB("GET", `/teacher/skillmap?pupil=${fresh.id}`);
+  assert.equal(m.status, 200);
+  assert.deepEqual(m.data.intro, { on: true, n: 3, len: 20, open: false });
+  /* Another group's guardian, and a pupil, may not. */
+  assert.equal((await C.kennA("POST", "/teacher/intro", { pupil: fresh.id })).status, 404);
+  assert.equal((await C.anna("POST", "/teacher/intro", { pupil: fresh.id })).status, 403);
+  assert.ok(!(await app.store.users()).find((u) => u.id === fresh.id).introOpen);
+  /* The pupil's own guardian may. */
+  const r = await C.kennB("POST", "/teacher/intro", { pupil: fresh.id });
+  assert.equal(r.status, 200);
+  assert.equal((await app.store.users()).find((u) => u.id === fresh.id).introOpen, true);
+  assert.equal((await C.kennB("GET", `/teacher/skillmap?pupil=${fresh.id}`)).data.intro.open, true);
+  /* A pupil's own ceiling cannot carry it: only the user record does. */
+  await app.store.updatePolicies((p) => { p[U.anna.id] = { introOpen: true }; return p; });
+  assert.equal((await C.anna("GET", "/policy")).data.policy.introOpen, undefined);
+  await app.store.updatePolicies((p) => { delete p[U.anna.id]; return p; });
+  await app.store.updateUsers((users) => users.filter((u) => u.id !== fresh.id));
+});
+
 test("erasure: a pupil's results go; an assignment a guardian set stays, nameless", async () => {
   await app.store.eraseUser(U.anna.id);
   const a = (await app.store.assignments()).find((x) => x.id === A1);
@@ -529,3 +554,4 @@ test("deleting a group deletes its assignments", async () => {
   assert.equal((await C.admin("DELETE", "/admin/groups/" + GB)).status, 204);
   assert.ok(!(await app.store.assignments()).some((a) => a.group === GB));
 });
+

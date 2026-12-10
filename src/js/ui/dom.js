@@ -418,6 +418,9 @@ function whenLine(key) {
    (badges, onClose) → true when it has taken them. One holder at a time. */
 let badgeGate = null;
 export function setBadgeGate(fn) { badgeGate = typeof fn === "function" ? fn : null; }
+/* Námsleiðin: true while the windows wait for Kynning 2 (app.js). */
+let badgesQuiet = null;
+export function setBadgesQuiet(fn) { badgesQuiet = typeof fn === "function" ? fn : null; }
 
 /**
  * Show these badges, one window at a time.
@@ -427,6 +430,9 @@ export function setBadgeGate(fn) { badgeGate = typeof fn === "function" ? fn : n
  *                             kept out of the queue; the LAST window names them
  */
 export function queueBadges(list, onClose, quiet = []) {
+  /* Námsleiðin (core/intro.js FEATURES.badges): before Kynning 2 the badges
+     are won and kept, and their windows do not open; Kynning 2 shows them. */
+  if (badgesQuiet && badgesQuiet()) { if (onClose) setTimeout(onClose, 0); return; }
   /* While the guided first run is on the screen no window opens
      over it; the tour keeps the badges and shows them when it ends. */
   if (badgeGate && badgeGate([...list, ...quiet], onClose)) return;

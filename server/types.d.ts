@@ -52,6 +52,8 @@ export interface Account {
   /** the day, YYYY-MM-DD */
   lastSeen: string;
   share?: { board?: boolean; minutes?: boolean };
+  /** Námsleiðin (src/js/core/intro.js): the teacher opened everything for this pupil (POST /teacher/intro) */
+  introOpen?: boolean;
   /** held off the leaderboard for a look (server/guard.mjs `suspicion`) */
   review?: { at: string; why: string };
   /** counted in the anonymous statistics (server/calibrate.mjs); unset = not chosen */

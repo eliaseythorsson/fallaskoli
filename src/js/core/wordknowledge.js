@@ -151,6 +151,7 @@ import { CATALOGUE_IDS, isRecall, catalogueEntry } from "./catalogue.js";
 import { queueWord } from "./review.js";
 import { add, num, obj, n, DAY, keys, later, counters, dayStr, isObj, pairs } from "./slicerules.js";
 import { hardReach, levelRecord } from "./difficulty.js";
+import { wordsPaused } from "./intro.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Task} Task */
@@ -853,7 +854,8 @@ export function noteHard(S, made, today, cardsDone = () => 0) {
     seen.add(word);
     const r = hardStatus(S, word, today);
     if (!r.fresh) continue;
-    const back = r.times > 1 && comeBack(S, word, today, cardsDone(word));
+    /* Námsleiðin (core/intro.js): the words in learning wait for Kynning 3. */
+    const back = r.times > 1 && !wordsPaused(S) && comeBack(S, word, today, cardsDone(word));
     out.push({ word, times: r.times, action: back ? "learning" : "streak", why: r.why });
   }
   return out;

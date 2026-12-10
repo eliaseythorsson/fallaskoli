@@ -95,7 +95,13 @@ const SEED = Number(process.env.SEED || 20250818);
 
 /* The pointers a pupil without a class meets: every one but Skólastofan's.
    On a server (section 6) the pupil has a class and meets all of them. */
-const LOCAL_STEPS = TOUR_STEPS.filter((id) => id !== "class");
+/* Námsleiðin (core/intro.js): a new pupil — on the path — meets the path's
+   bar, the Færnikort, Stillingar and the line of "Lota 1 af 20"; the other
+   tabs come with Kynning 2. A pupil off the path (a replay by a pupil from
+   before it) meets the tabs as before. */
+const PATH_STEPS = TOUR_STEPS.filter((id) => ["path", "map", "settings", "line"].includes(id));
+const LOCAL_STEPS = PATH_STEPS;
+const OFF_STEPS = TOUR_STEPS.filter((id) => id !== "path" && id !== "class");
 
 /** A whole-hour time zone where the local time is now `hour` o'clock: the
     Etc/GMT zones run from UTC−12 to UTC+14, so every hour has one (their
@@ -386,8 +392,9 @@ async function pointerOK(page, vp, id, steps = LOCAL_STEPS) {
     const A = window.FALLASKOLI;
     /* A tab's pointer is round the tab, with the tab's view open behind it. */
     const target = id === "line" ? document.querySelector("#runbar .runline")
+      : id === "path" ? document.querySelector("#task .pathbar .pathsegs")
       : document.querySelector(`nav.tabs button[data-view="${id}"]`);
-    const view = id === "line" ? "practice" : id;
+    const view = id === "line" || id === "path" ? "practice" : id;
     const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
     const ring = document.querySelector("#tour .tourring"), tip = document.querySelector("#tour .tourtip");
     const css = target ? getComputedStyle(target) : null;
@@ -395,9 +402,9 @@ async function pointerOK(page, vp, id, steps = LOCAL_STEPS) {
       has: !!target, T: target && rect(target), R: ring && rect(ring), P: tip && rect(tip),
       shown: !!target && css.visibility !== "hidden" && css.display !== "none" && target.offsetParent !== null,
       viewOpen: !document.getElementById("view-" + view).hidden,
-      mapPane: id === "line" || target?.getAttribute("aria-selected") === "true",
+      mapPane: id === "line" || id === "path" || target?.getAttribute("aria-selected") === "true",
       title: document.querySelector("#tour h2")?.textContent || "",
-      tabName: id === "line" ? null : target?.textContent.trim(),
+      tabName: id === "line" || id === "path" ? null : target?.textContent.trim(),
       scrim: !!document.querySelector(".scrim"),
       vw: document.documentElement.clientWidth, vh: window.innerHeight,
       count: document.querySelector("#tour .toureyebrow b")?.textContent || "",
@@ -419,7 +426,8 @@ async function pointerOK(page, vp, id, steps = LOCAL_STEPS) {
   ok(m.count === `${steps.indexOf(id) + 1} af ${steps.length}`, `${W}: says "${m.count}"`);
   if (m.tabName) ok(m.title === m.tabName, `${W}: is titled "${m.title}", not with its tab's name "${m.tabName}"`);
   ok(!m.scrim, `${W}: a window (a badge?) opened over it`);
-  if (id === "line") ok(m.run === "dagsins", `${W}: no Lota dagsins is running under it`);
+  if (id === "line") ok(m.run === (steps === OFF_STEPS ? "dagsins" : "leid"),
+    `${W}: no ${steps === OFF_STEPS ? "Lota dagsins" : "path session"} is running under it (${m.run})`);
   await dialogOK(page, W);
   await noSideways(page, W);
   await shot(page, vp, `5-pointer-${TOUR_STEPS.indexOf(id) + 1}-${id}`);
@@ -475,7 +483,7 @@ async function questionPointerOK(page, vp, id) {
     ok(!overlap, `${W}: its board lies over the element it points at`);
   }
   ok(m.eyebrow === "Fyrsta spurningin", `${W}: the board says "${m.eyebrow}"`);
-  ok(m.run === "dagsins" && m.active, `${W}: it is not in the first run's Lota dagsins`);
+  ok(m.run === "leid" && m.active, `${W}: it is not in the first run's path session (${m.run})`);
   ok(!m.scrim, `${W}: a window (a badge?) opened over it`);
   await dialogOK(page, W);
   await noSideways(page, W);
@@ -523,7 +531,8 @@ async function questionPointers(page, vp) {
 /* What each of them points at (ui/tour.js AFTER_TARGETS), as the page shows it. */
 const AFTER_TARGET = {
   summary: () => document.querySelector("#task .summary .sumhead"),
-  changed: () => document.querySelector("#skillmap .smlane.rising .smhead, #skillmap .smlane.playing .smhead, #skillmap .smlane.risen .smhead")
+  changed: () => document.querySelector("#skillmap .smlane.fresh .smhead")
+    || document.querySelector("#skillmap .smlane.rising .smhead, #skillmap .smlane.playing .smhead, #skillmap .smlane.risen .smhead")
     || document.querySelector("#skillmap .smnode.tourmoved") || document.querySelector("#skillmap .smboardhead"),
   won: () => document.querySelector("#mycard .mycard"),
 };
@@ -584,10 +593,13 @@ async function afterSteps(page, vp, W, { leave = "finish" } = {}) {
       /* One line, and it fits what the map shows: a rise, marked rings, or
          nothing — which is said too. */
       const C = TEXT.steps.changed;
-      const kind = /^Þyngdin/.test(m.text) ? "rise" : m.text === C.moved ? "moved" : m.text === C.practised ? "practised"
+      /* Námsleiðin: the first path session opened Nafnorð, and the line says so. */
+      const kind = /er nú opin stofa/.test(m.text) ? "room" : /^Þyngdin/.test(m.text) ? "rise" : m.text === C.moved ? "moved" : m.text === C.practised ? "practised"
         : m.text === C.none ? "none" : null;
       ok(kind, `${W}: Færnikort says something unknown: ${m.text}`);
       if (kind === "rise") ok(m.rise, `${W}: a rise is named and none is on the map`);
+      if (kind === "room") ok(await page.evaluate(() => !!document.querySelector("#skillmap .smlane.fresh .smnew")),
+        `${W}: a room is said to be open and the map has no "Ný stofa" mark`);
       if (kind === "moved" || kind === "practised") ok(m.moved > 0, `${W}: rings are said to be marked and none is`);
       if (kind === "none") ok(!m.rise && m.moved === 0, `${W}: "nothing changed" over a map that shows a change`);
       said.kind = kind;
@@ -616,15 +628,17 @@ async function afterSteps(page, vp, W, { leave = "finish" } = {}) {
   await dialogOK(page, `${W} the last card`);
   await noSideways(page, `${W} the last card`);
   await shot(page, vp, "10-after-4-tomorrow");
-  ok(await page.$("#tour [data-skip]") !== null && await page.$("#tour-pick") !== null, `${W}: the last card has no skip, or no way to pick a topic`);
+  ok(await page.$("#tour [data-skip]") !== null && await page.$("#tour-pick") !== null, `${W}: the last card has no skip, or no way on to Lota 2`);
   await click(page, leave === "pick" ? "#tour-pick" : "#tour-go");
   await sleep(250);
   const a = await page.evaluate(() => ({ rec: window.FALLASKOLI.S.tour, active: window.FALLASKOLI.tour.active(),
     summary: !!document.querySelector("#task .summary"), picker: !!document.querySelector("#task .runpick"),
-    practice: !document.getElementById("view-practice").hidden }));
+    practice: !document.getElementById("view-practice").hidden,
+    run: window.FALLASKOLI.run && window.FALLASKOLI.run.topic, label: window.FALLASKOLI.run && window.FALLASKOLI.run.path && window.FALLASKOLI.run.path.step }));
   ok(await tourGone(page) && !a.active, `${W}: the intro did not end with its last card`);
   ok(a.rec && a.rec.st === "done" && a.rec.after === 2, `${W}: the record does not say they were shown: ${JSON.stringify(a.rec)}`);
-  ok(a.practice && (leave === "pick" ? a.picker && !a.summary : a.summary), `${W}: "${leave}" left the pupil at the wrong place: ${JSON.stringify(a)}`);
+  /* "Lota 2 →" starts the next path session (core/intro.js). */
+  ok(a.practice && (leave === "pick" ? a.run === "leid" && a.label === 2 : a.summary), `${W}: "${leave}" left the pupil at the wrong place: ${JSON.stringify(a)}`);
   return said;
 }
 
@@ -779,26 +793,29 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
     ok(await page.evaluate((id) => document.getElementById("tour")?.dataset.step === id, id), `${W} pointer "${id}" did not come`);
     met.push(await page.evaluate(() => document.getElementById("tour")?.dataset.step));
     await pointerOK(page, vp, id);
-    if (id === "practice") {
+    if (id === "map") {
       /* Back and forth: "Til baka" goes to the pointer before. */
+      await click(page, "#tour-prev");
+      await waitStep(page, "path");
+      await pointerOK(page, vp, "path");
+      await click(page, "#tour-next");
+      await waitStep(page, "map");
+      /* Námsleiðin: every room on the map, none open yet. */
+      const lanes = await page.evaluate(() => ({ all: document.querySelectorAll("#skillmap .smlane").length,
+        closed: document.querySelectorAll("#skillmap .smlane.closed").length }));
+      ok(lanes.all > 10 && lanes.closed === lanes.all, `${W} the map before Lota 1 is not all closed rooms: ${JSON.stringify(lanes)}`);
+    }
+    if (id === "settings") {
       await click(page, "#tour-prev");
       await waitStep(page, "map");
       await pointerOK(page, vp, "map");
-      await click(page, "#tour-next");
-      await waitStep(page, "practice");
-    }
-    if (id === "settings") {
-      /* … and backwards past Skólastofan too. */
-      await click(page, "#tour-prev");
-      await waitStep(page, "progress");
-      await pointerOK(page, vp, "progress");
       await click(page, "#tour-next");
       await waitStep(page, "settings");
     }
     if (id !== "line") await click(page, "#tour-next");
   }
   ok(JSON.stringify(met) === JSON.stringify(LOCAL_STEPS), `${W} the pointers came in this order: ${met}`);
-  ok(!met.includes("class"), `${W} a pupil with no class was shown Skólastofan`);
+  ok(!met.includes("class") && !met.includes("practice"), `${W} a pupil on the path was shown the tabs of Kynning 2`);
   if (!year) ok(await page.evaluate(() => (window.FALLASKOLI.S.policy.levels || {})["7"] === false && (window.FALLASKOLI.S.policy.levels || {})["6"] !== false),
     `${W} the year pressed on the result (9. bekkur) was not set`);
 
@@ -816,7 +833,8 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
       focus: !!document.activeElement.closest("#task"), cur: A.cur && A.cur.typeId };
   });
   ok(end.tour && end.tour.st === "done" && end.tour.placed === 1, `${W} the first run is not written down as done: ${JSON.stringify(end.tour)}`);
-  ok(end.run && end.run.topic === "dagsins" && end.run.i === 0 && end.cur === firstQ, `${W} the pupil is not at the first question of Lota dagsins`);
+  ok(end.run && end.run.topic === "leid" && end.run.i === 0 && end.cur === firstQ, `${W} the pupil is not at the first question of Lota 1 af 20`);
+  ok(["fill", "no_val"].includes(firstQ), `${W} Lota 1 did not open with a noun type: ${firstQ}`);
   ok(end.active, `${W} the first run ended before the session it goes on in`);
   ok(!end.scrim, `${W} a badge window opened over the first question`);
   if (!vp.isMobile) ok(end.focus, `${W} the keyboard is not at the question when the pointers go`);
@@ -846,10 +864,13 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
       const A = window.FALLASKOLI;
       window.__was = A.cur;
       return { run: !!A.run, closed: /^(Áfram|Sjá samantekt)/.test(document.getElementById("check")?.textContent || ""),
-        summary: !!document.querySelector("#task .summary"), tour: !!document.getElementById("tour") };
+        summary: !!document.querySelector("#task .summary"), tour: !!document.getElementById("tour"),
+        step: document.getElementById("tour")?.dataset.step || "", h: document.querySelector("#tour h2")?.textContent || "" };
     });
-    ok(!st.tour, `${W} a pointer came after the first question`);
+    /* At the summary the steps after it may come at once: on the path no
+       badge window waits before them (core/intro.js FEATURES.badges). */
     if (st.summary || !st.run) break;
+    ok(!st.tour, `${W} a pointer came after the first question: ${st.step} ${st.h}`);
     if (st.closed) {
       await sleep(450);                                 // Áfram reads nothing in its first 400 ms
       await click(page, "#check");
@@ -944,7 +965,7 @@ const SKIPS = [
   { at: "the introduction", go: toIntro, how: "click" },
   { at: "the result", go: toResult, how: "click", result: true },
   ...LOCAL_STEPS.map((id, k) => ({ at: `pointer "${id}"`, go: (page) => toSteps(page, k), how: id === "line" ? "later" : "click", step: id })),
-  { at: 'pointer "progress" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("progress")), how: "esc", vp: DESK },
+  { at: 'pointer "map" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("map")), how: "esc", vp: DESK },
   { at: 'pointer "line" (Escape)', go: (page) => toSteps(page, LOCAL_STEPS.indexOf("line")), how: "esc", step: "line" },
 ];
 
@@ -980,7 +1001,7 @@ for (const how of ["click", "esc", "explain"]) {
         notice: document.getElementById("notice").textContent };
     });
     ok(a.rec === "skipped" && !a.active, `${W}: the intro did not end for good: ${a.rec}, active ${a.active}`);
-    ok(a.run === "dagsins", `${W}: the session the pupil started was taken away`);
+    ok(a.run === "leid", `${W}: the session the pupil started was taken away`);
     ok(held.every((id) => a.badges.includes(id)) && !a.scrim, `${W}: the badges held are not kept for the summary`);
     ok(/Sýna kynninguna aftur/.test(a.notice), `${W}: nothing says where the first run can be found again`);
     await page.evaluate(() => window.FALLASKOLI.save(true));
@@ -1029,47 +1050,138 @@ for (const how of ["click", "esc", "explain"]) {
   await ctx.close();
 }
 
-/* ============ 2g. the introduction: one room at a time (core/intro.js) ======== */
+/* ============ 2g. Námsleiðin: the path, its rooms and its gates (core/intro.js) == */
 
-/* A new pupil who skips the first run: Æfa offers Nafnorð alone and says
-   which room opens next; the second finished session opens Lýsingarorð and
-   its summary says so; "Opna allt efni núna" opens every category. */
+/* A new pupil who skips the first run: Æfa is the path's box alone — its bar
+   and "Lota 1 af 20" — with no Lota dagsins, no topics and no other sizes;
+   the Færnikort shows every room closed. Lota 1 asks nouns, and its summary
+   says Nafnorð opened; then Nafnorð is a topic and its lane is open with
+   the "Ný stofa" mark, and Lota 2 is next. "Opna allt efni núna" opens it
+   all. */
 {
   const vp = PHONE;
-  const W = `[${vp.name}] the introduction`;
+  const W = `[${vp.name}] Námsleiðin`;
   const { ctx, page } = await pupil(vp);
   try {
     await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
     await sleep(300);
     await click(page, "#tour [data-skip]");
     await sleep(250);
-    const topicsNow = () => page.evaluate(() => [...document.querySelectorAll("#task .topic")].map((b) => b.dataset.topic));
-    let t = await topicsNow();
-    ok(t.join(",") === "nafnord", `${W}: Æfa offers ${t.join(",")}, not Nafnorð alone (${await page.evaluate(() => JSON.stringify(window.FALLASKOLI.S.intro))})`);
-    const line = await page.evaluate(() => document.querySelector("#task .intronote")?.textContent || "");
-    ok(/Lýsingarorð/.test(line), `${W}: no line saying Lýsingarorð opens next: "${line}"`);
-    let said = "";
-    for (let k = 0; k < 2; k++) {
-      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("nafnord", 5); });
-      if (!await finishSession(page, `${W}, session ${k + 1}`)) break;
-      for (let j = 0; j < 20 && await page.$("#badgeok"); j++) { await click(page, "#badgeok"); await sleep(150); }
-      said = await page.evaluate(() => document.querySelector("#task .sumopened")?.textContent || "");
-    }
-    ok(/Ný stofa opnaðist: Lýsingarorð/.test(said), `${W}: the second summary does not open Lýsingarorð: "${said}"`);
-    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.next(); });
+    const board = () => page.evaluate(() => ({
+      topics: [...document.querySelectorAll("#task .topic")].map((b) => b.dataset.topic),
+      bar: !!document.querySelector("#task .pathbar"),
+      go: document.querySelector("#pathstart")?.textContent.trim() || "",
+      today: !!document.querySelector("#todaystart"),
+      sizes: [...document.querySelectorAll("#task .sizeb")].map((b) => b.dataset.size),
+      writing: !!document.querySelector("#task .writebox"),
+    }));
+    let b = await board();
+    ok(b.bar && /Lota 1 af 20/.test(b.go), `${W}: no path box with "Lota 1 af 20": ${JSON.stringify(b)}`);
+    ok(!b.topics.length && !b.today && !b.sizes.length && !b.writing, `${W}: more than the path before Lota 1: ${JSON.stringify(b)}`);
+    await page.evaluate(() => window.FALLASKOLI.openView("map"));
     await sleep(200);
-    t = await topicsNow();
-    ok(t.includes("lysingarord") && !t.includes("sagnord"), `${W}: after two sessions Æfa offers ${t.join(",")}`);
+    const lanes = await page.evaluate(() => ({ all: document.querySelectorAll("#skillmap .smlane").length,
+      closed: document.querySelectorAll("#skillmap .smlane.closed").length,
+      nodes: document.querySelectorAll("#skillmap .smlane.closed .smnode").length }));
+    ok(lanes.all > 10 && lanes.closed === lanes.all && lanes.nodes === 0, `${W}: the map before Lota 1 is not all closed: ${JSON.stringify(lanes)}`);
+    await page.evaluate(() => window.FALLASKOLI.openView("practice"));
+    await click(page, "#pathstart");
+    const first = await page.evaluate(() => ({ topic: window.FALLASKOLI.run && window.FALLASKOLI.run.topic,
+      type: window.FALLASKOLI.cur && window.FALLASKOLI.cur.typeId, n: window.FALLASKOLI.run && window.FALLASKOLI.run.n }));
+    ok(first.topic === "leid" && first.n === 10 && ["fill", "no_val"].includes(first.type), `${W}: Lota 1 is not ten noun questions: ${JSON.stringify(first)}`);
+    if (await finishSession(page, `${W}, Lota 1`)) {
+      const said = await page.evaluate(() => document.querySelector("#task .sumopened")?.textContent || "");
+      ok(/Ný stofa opnaðist: Nafnorð/.test(said), `${W}: the summary of Lota 1 does not say Nafnorð opened: "${said}"`);
+      ok(await page.evaluate(() => !!document.querySelector("#task .summary .pathbar") && /Lota 2 af 20/.test(document.querySelector('#task [data-next="path"]')?.textContent || "")),
+        `${W}: the summary has no bar or no "Lota 2 af 20" button`);
+      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.next(); });
+      await sleep(200);
+      b = await board();
+      ok(b.topics.join(",") === "nafnord" && !b.today && b.sizes.length === 0 && /Lota 2 af 20/.test(b.go),
+        `${W}: after Lota 1 Æfa is not the path and Nafnorð: ${JSON.stringify(b)}`);
+      await page.evaluate(() => window.FALLASKOLI.openView("map"));
+      await sleep(200);
+      const m = await page.evaluate(() => ({
+        noun: document.querySelector('#skillmap .smlane[data-skill="nafnord"]')?.className || "",
+        mark: !!document.querySelector('#skillmap .smlane[data-skill="nafnord"] .smnew'),
+        adj: document.querySelector('#skillmap .smlane[data-skill="lysingarord"] .smclosed')?.textContent || "",
+      }));
+      ok(!/closed/.test(m.noun) && /fresh/.test(m.noun) && m.mark, `${W}: Nafnorð's lane is not open with its mark: ${JSON.stringify(m)}`);
+      ok(/Opnast í lotu 3/.test(m.adj), `${W}: Lýsingarorð does not say when it opens: "${m.adj}"`);
+    }
     await page.evaluate(() => window.FALLASKOLI.openView("settings"));
     await sleep(200);
-    ok(await page.evaluate(() => !document.getElementById("introset").hidden), `${W}: Stillingar has no "Opna allt efni núna"`);
+    ok(await page.evaluate(() => !document.getElementById("introset").hidden), `${W}: Stillingar has no Námsleiðin and "Opna allt efni núna"`);
     await click(page, "#intro-all");
     await sleep(200);
     await page.evaluate(() => window.FALLASKOLI.openView("practice"));
     await sleep(200);
-    t = await topicsNow();
-    ok(t.includes("sagnord") && t.includes("fornofn") && t.length >= 8, `${W}: "Opna allt" left Æfa with ${t.join(",")}`);
-    ok(await page.evaluate(() => !document.querySelector("#task .intronote")), `${W}: the line stays after everything opened`);
+    b = await board();
+    ok(b.topics.includes("sagnord") && b.topics.includes("blandad") && b.topics.length >= 10 && b.today && !b.bar && b.sizes.includes("20"),
+      `${W}: "Opna allt" left Æfa with ${JSON.stringify(b)}`);
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* ============ 2h. Námsleiðin's Kynning 2 and Kynning 3 (core/intro.js) ======= */
+
+/* A pupil nine path sessions in: the tenth, played to its end, brings
+   Kynning 2 after its badge windows, which opens the tabs and the longer
+   sessions; nineteen in, the last brings Kynning 3 — the words — and the
+   path ends. Each is written once, and does not come again. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] Námsleiðin's modules`;
+  const day = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const state = { tour: { st: "done", at: Date.now() - 86400000, d: "2026-10-01", placed: 0, year: 8, after: 2 },
+    intro: { n: 9, d: day } };
+  const { ctx, page } = await pupil(vp, { state });
+  try {
+    await sleep(400);
+    ok(await page.evaluate(() => /Lota 10 af 20/.test(document.querySelector("#pathstart")?.textContent || "")),
+      `${W}: Æfa does not offer Lota 10 af 20`);
+    ok(await page.evaluate(() => !!document.querySelector("#todaystart") && !document.querySelector('#task .sizeb[data-size="20"]')),
+      `${W}: before Kynning 2 Lota dagsins is missing or 20 questions are offered`);
+    for (const [k, first, last] of [["k2", "k2intro", "k2end"], ["k3", "k3intro", "k3end"]]) {
+      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startPath(); });
+      /* A room's first session opens with its card (ui/tour.js beforePath). */
+      if (await page.$('#tour[data-step="room"]')) { await click(page, "#tour-next"); await sleep(200); }
+      if (!await finishSession(page, `${W}, the session before ${k}`)) { problems.push(`${W}: the session before ${k} could not be finished`); break; }
+      for (let j = 0; j < 30 && await page.$("#badgeok"); j++) { await click(page, "#badgeok"); await sleep(150); }
+      await page.waitForFunction((id) => document.getElementById("tour")?.dataset.step === id, { timeout: 8000 }, first).catch(() => {});
+      ok(await page.evaluate((id) => document.getElementById("tour")?.dataset.step === id, first), `${W}: ${k} did not begin with ${first}`);
+      await dialogOK(page, `${W} ${first}`);
+      await noSideways(page, `${W} ${first}`);
+      const met = [];
+      for (let j = 0; j < 12 && await page.$("#tour"); j++) {
+        met.push(await page.evaluate(() => document.getElementById("tour")?.dataset.step));
+        await click(page, "#tour-next");
+        await sleep(250);
+      }
+      ok(met[met.length - 1] === last, `${W}: ${k} did not end with ${last}: ${met}`);
+      if (k === "k2") ok(met.includes("k2progress") && met.includes("k2lessons") && met.includes("k2sizes"), `${W}: Kynning 2 left something out: ${met}`);
+      const rec = await page.evaluate(() => window.FALLASKOLI.S.intro);
+      ok(rec && rec[k] === 1, `${W}: ${k} is not written as shown: ${JSON.stringify(rec)}`);
+      await page.evaluate(() => window.FALLASKOLI.save(true));
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await ready(page);
+      await sleep(600);
+      ok(await page.$("#tour") === null, `${W}: ${k} came again after a reload`);
+      if (k === "k2") {
+        ok(await page.evaluate(() => !!document.querySelector('#task .sizeb[data-size="20"]')), `${W}: after Kynning 2 there are no longer sessions`);
+        /* On to the last path session. */
+        await page.evaluate(() => { const A = window.FALLASKOLI; A.S.intro = { ...A.S.intro, n: 19 }; A.save(true); });
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await ready(page);
+        await sleep(400);
+      } else {
+        const end = await page.evaluate(() => ({ bar: !!document.querySelector("#task .pathbox"),
+          words: (window.FALLASKOLI.S.tour.pointers || []).includes("words") }));
+        ok(!end.bar && end.words, `${W}: after Kynning 3 the path is still on Æfa, or the Orðakort is still owed its pointer: ${JSON.stringify(end)}`);
+      }
+    }
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
   }
@@ -1115,12 +1227,12 @@ for (const how of ["click", "esc", "explain"]) {
       ok(a.after === 1 && !a.active && !a.tour, `${W}: a session of one topic played the steps: ${JSON.stringify(a)}`);
     }
     /* A Lota dagsins, finished. */
-    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("dagsins", 3); });
+    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startPath(); });
     if (await finishSession(page, W + ", Lota dagsins")) {
       const said = await afterSteps(page, vp, W, { leave: "finish" });
       console.error(`${W}: Færnikort said "${said.kind}"`);
       /* … once: the next one brings nothing. */
-      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("dagsins", 2); });
+      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startPath(); });
       if (await finishSession(page, W + ", the next Lota dagsins")) {
         for (let k = 0; k < 20 && await page.$("#badgeok"); k++) { await click(page, "#badgeok"); await sleep(150); }
         await sleep(200);
@@ -1217,7 +1329,10 @@ for (const how of ["answer", "skip", "reload"]) {
         scrim: !!document.querySelector(".scrim"), rec: window.FALLASKOLI.S.tour && window.FALLASKOLI.S.tour.st }));
       ok(!a.run && !a.active, `${W}: the session or the first run is still going on after ×: ${JSON.stringify(a)}`);
       ok(a.rec === (how === "skip" ? "skipped" : "done"), `${W}: the record says ${a.rec}`);
-      ok(a.scrim, `${W}: the badges the first run held were never shown`);
+      /* Námsleiðin (core/intro.js FEATURES.badges): on the path the windows
+         wait for Kynning 2; the badges are kept all the same. */
+      const kept = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.badges).length);
+      ok(!a.scrim && kept >= before.held, `${W}: a badge window opened on the path, or the badges were lost (${kept})`);
     }
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
@@ -1358,7 +1473,7 @@ for (const vp of [SMALL, SIDE]) {
   ok(await page.$("#tour .touryear") === null, `${W}: a replay asks for the year again`);
   await click(page, "#tour-go");
   await waitStep(page, "map");
-  await pointerOK(page, vp, "map");
+  await pointerOK(page, vp, "map", OFF_STEPS);
   await page.keyboard.press("Escape");
   await sleep(200);
   ok(await tourGone(page), `${W}: Escape does not close a replay`);
@@ -1698,7 +1813,7 @@ async function wordsCardOK(page, vp, W) {
     await page.waitForSelector(".okort", { timeout: 6000 }).catch(() => {});
     ok(await page.$(".okort") !== null && await tourGone(page), `${W}: the card did not come after "Sleppa kynningunni"`);
     const rec = await tourRec(page);
-    ok(JSON.stringify(rec.pointers) === JSON.stringify(["mine", "duel", "words", "endless", "writing"]) && rec.st === "done",
+    ok(JSON.stringify(rec.pointers) === JSON.stringify(["today", "mine", "duel", "words", "endless", "writing"]) && rec.st === "done",
       `${W}: "Sleppa kynningunni" did not end all of them: ${JSON.stringify(rec)}`);
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
@@ -1769,13 +1884,13 @@ async function wordsCardOK(page, vp, W) {
       const c = getComputedStyle(e); return { bg: c.backgroundColor, border: c.borderTopWidth };
     });
     ok(look.bg !== "rgba(0, 0, 0, 0)" && look.border === "7px", `[server] the welcome is not styled: ${JSON.stringify(look)}`);
-    /* Year 9, no questions, through the pointers to the end: here the pupil
-       has a class, so Skólastofan has its pointer, between Merki og
-       framvinda and Stillingar. */
-    await toSteps(A.page, 0, TOUR_STEPS);
-    for (const id of TOUR_STEPS) {
-      if (id !== TOUR_STEPS[0]) { await click(A.page, "#tour-next"); await waitStep(A.page, id); }
-      await pointerOK(A.page, PHONE, id, TOUR_STEPS);
+    /* Year 9, no questions, through the pointers to the end. A new pupil
+       is on the path (core/intro.js): Skólastofan, though the pupil has a
+       class, waits for Kynning 2. */
+    await toSteps(A.page, 0, PATH_STEPS);
+    for (const id of PATH_STEPS) {
+      if (id !== PATH_STEPS[0]) { await click(A.page, "#tour-next"); await waitStep(A.page, id); }
+      await pointerOK(A.page, PHONE, id, PATH_STEPS);
     }
     await click(A.page, "#tour-later");
     await sleep(200);
@@ -1784,14 +1899,14 @@ async function wordsCardOK(page, vp, W) {
     await sleep(300);
     await A.ctx.close();
 
-    /* Skipping at Skólastofan's pointer, with the button and with Escape. */
+    /* Skipping at the path's pointer, with the button and with Escape. */
     for (const [who, how] of [["nyr2", "click"], ["nyr3", "esc"]]) {
-      const W = `[server] skipping at pointer "class" (${how === "esc" ? "Escape" : "Sleppa kynningunni"})`;
+      const W = `[server] skipping at pointer "path" (${how === "esc" ? "Escape" : "Sleppa kynningunni"})`;
       const C = await device(who, PHONE);
       await C.page.waitForSelector("#tour .tourcard", { timeout: 8000 });
       await sleep(300);
-      await toSteps(C.page, TOUR_STEPS.indexOf("class"), TOUR_STEPS);
-      await pointerOK(C.page, PHONE, "class", TOUR_STEPS);
+      await toSteps(C.page, PATH_STEPS.indexOf("path"), PATH_STEPS);
+      await pointerOK(C.page, PHONE, "path", PATH_STEPS);
       if (how === "esc") await C.page.keyboard.press("Escape");
       else await click(C.page, "#tour [data-skip]");
       await sleep(250);
@@ -1818,7 +1933,7 @@ async function wordsCardOK(page, vp, W) {
       const P = await device("nyr4", PHONE);
       await P.page.waitForSelector("#tour .tourcard", { timeout: 8000 });
       await sleep(300);
-      await toSteps(P.page, TOUR_STEPS.indexOf("line"), TOUR_STEPS);
+      await toSteps(P.page, PATH_STEPS.indexOf("line"), PATH_STEPS);
       await click(P.page, "#tour-next");
       await P.page.waitForFunction(() => document.getElementById("tour")?.dataset.step && document.querySelector("#tour .tourtip"), { timeout: 8000 });
       while (await P.page.$("#tour .tourtip")) { await click(P.page, "#tour-next"); await sleep(150); }
@@ -1834,7 +1949,7 @@ async function wordsCardOK(page, vp, W) {
       ok(await L.page.$("#tour") === null, `${W}: the intro opened on the second device`);
       ok((await tourRec(L.page))?.after === 1, `${W}: the second device does not know the steps are owed: ${JSON.stringify(await tourRec(L.page))}`);
       for (let k = 0; k < 20 && await L.page.$("#badgeok"); k++) { await click(L.page, "#badgeok"); await sleep(150); }
-      await L.page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("dagsins", 3); });
+      await L.page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startPath(); });
       if (await finishSession(L.page, W)) await afterSteps(L.page, DESK, W + ", on the second device");
       await L.page.evaluate(() => window.FALLASKOLI.save(true));
       await sleep(600);
@@ -1851,7 +1966,8 @@ async function wordsCardOK(page, vp, W) {
        check on for the group. */
     {
       const ready153 = async (D) => {
-        await D.page.evaluate((rec) => { const A = window.FALLASKOLI; A.S.tour = rec; A.save(true); },
+        /* A pupil from before Námsleiðin (core/intro.js): no path record. */
+        await D.page.evaluate((rec) => { const A = window.FALLASKOLI; A.S.tour = rec; A.S.intro = null; A.save(true); },
           { st: "done", at: Date.now() - 86400000, d: "2026-10-01", placed: 0, year: null, after: 2 });
         await sleep(600);
         await D.page.reload({ waitUntil: "domcontentloaded" });

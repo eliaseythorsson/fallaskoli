@@ -44,9 +44,9 @@ _Avoid_: daily quiz
 A practice session with no fixed length (∞ in the picker, open from overall level 4): questions keep coming until the pupil quits, and it ends with a one-line toast instead of a summary. The mix rule treats it as consecutive blocks of ten.
 _Avoid_: endless mode, infinite session
 
-**Introduction** (kynning efnis; a category is a *stofa* to the pupil):
-A new pupil's first eighteen finished sessions, over which the program opens one stofa at a time — Nafnorð, then Lýsingarorð, then Sagnorð, then the rest — and a few question types at a time (core/intro.js). Everything the pupil chooses by itself is held to it; a session asked for by name, an assignment and a duel are not. A pupil with progress from before it existed never has one.
-_Avoid_: onboarding, tutorial, unlocks (the first run with its placement round is the *tour*)
+**Námsleiðin** (the path; a category is a *stofa* to the pupil):
+A new pupil's first twenty guided sessions, "Lota 1 af 20" to "Lota 20 af 20", each opening one or two question types and, with the first of a category, its stofa; the features open along it, with Kynning 2 after session 10 and Kynning 3 (the words) after session 20. Free practice is only in what it has opened; an assignment and a duel are not held to it. After it the remaining types open two per session. A pupil with progress from before it existed never has one (core/intro.js).
+_Avoid_: onboarding, tutorial, unlocks (the first run with its placement round is the *tour*, and is Kynning 1)
 
 **Frásögn session**:
 Any practice session with at least one Frásögn question in it: one the pupil starts on Frásögn, or the Frásögn question of Lota dagsins or of a mixed session. Every Frásögn question holds one whole story and shows it, with its icons, once answered; the session's summary ends with the last of those stories. The one exception is the pupil's own story (step 6, #40): it is the whole story the question holds, and it is not kept, so it is neither shown again nor in the summary.

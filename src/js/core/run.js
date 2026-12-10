@@ -15,7 +15,8 @@
    Nothing here reads the clock or draws a random number: the day and the time
    are handed in. */
 
-import { effectivePolicy, chosenPolicy } from "./state.js";
+import { effectivePolicy, chosenPolicy, fullPolicy } from "./state.js";
+import { introGate } from "./intro.js";
 import { createPolicy, narrowPolicy, openFor } from "./policy.js";
 import { serverGraderUp, serverReads } from "./servergrader.js";
 import { assignmentPolicy } from "./assignment.js";
@@ -43,6 +44,7 @@ export const TOPIC = Object.freeze({
   MINE: "villur",         // "Villurnar mínar": the pupil's own error patterns
   TODAY: "dagsins",       // "Lota dagsins" (core/today.js)
   ASSIGNED: "verkefni",   // an assignment the teacher set
+  PATH: "leid",           // Námsleiðin's own session, "Lota N af 20" (core/intro.js)
 });
 
 /**
@@ -142,7 +144,8 @@ export function typesOfSkill(id, TASKS) {
  * @param {State} S
  * @param {string} topic @param {number} n @param {string[]|null} focus
  * @param {{review?: boolean|string[], types?: string[], skills?: string[], attrs?: any,
- *          label?: string, lesson?: string, assignment?: any, placement?: any, endless?: boolean}} opts
+ *          label?: string, lesson?: string, assignment?: any, placement?: any, endless?: boolean,
+ *          path?: any, plan?: any}} opts
  * @param {{ n: number, reviews: string[], slots: any[] }|null} today
  * @param {(run: Run) => string[]} opening
  * @param {number} now
@@ -153,7 +156,7 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
     focus = activePatterns(S, 3).map((p) => p.id);
   if (today) { n = today.n; focus = null; }
   /* #147: never Lota dagsins or an assignment, which keep their length. */
-  const endless = !!opts.endless && !today && !opts.assignment && !opts.placement;
+  const endless = !!opts.endless && !today && !opts.assignment && !opts.placement && !opts.path;
   if (endless) n = Infinity;
   /** @type {Run} */
   const run = {
@@ -182,6 +185,9 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
     placement: opts.placement || null,
     /* #147: Endalaus lota. */
     endless,
+    /* Námsleiðin's own session (core/intro.js): which step, and whether it
+       is the review after a break. */
+    path: opts.path || null,
   };
   if (today) run.review = today.reviews.slice();
   else if (Array.isArray(opts.review)) run.review = opts.review.slice();
@@ -197,7 +203,8 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
  * @param {{types?: any, placement?: any, endless?: boolean}} opts
  */
 export function notePick(S, topic, n, opts) {
-  const picked = !opts.types && !opts.placement && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED;
+  const picked = !opts.types && !opts.placement && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED
+    && topic !== TOPIC.PATH;
   if (picked && topic !== TOPIC.MINE) S.settings.runTopic = topic;
   if (picked) S.settings.runSize = opts.endless ? ENDLESS.id : n;
 }
@@ -213,7 +220,8 @@ export function typesPolicy(S, { skills, types, attrs }) {
      server-graded type, even for a pupil switched on. */
   const open = createPolicy(S.allowed || null,
     openFor(chosenPolicy(S), { skills: skills || [], types }), { serverGrader: serverGraderUp(), serverReads });
-  return narrowPolicy(open, { skills, types, attrs });
+  /* Námsleiðin (core/intro.js): by name, too, only what the path has opened. */
+  return narrowPolicy(introGate(open, S, { full: fullPolicy(S) }), { skills, types, attrs });
 }
 
 /** The curriculum policy, narrowed to what this session is about.
@@ -223,6 +231,9 @@ export function runPolicy(S, r) {
      (the teacher chose it), within the ceiling (core/assignment.js). */
   if (r && r.assignment) return narrowPolicy(assignmentPolicy(S, r.assignment.target),
     { types: r.focus ? [...focusTypes(r.focus)] : null });
+  /* Námsleiðin's own session (core/intro.js): what is open, and what its
+     step opens. */
+  if (r && r.path) return introGate(fullPolicy(S), S, { during: !r.path.away });
   const P = effectivePolicy(S);
   if (!r) return P;
   /* Asked for by name, so the child's own switches give way for

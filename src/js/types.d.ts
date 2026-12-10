@@ -179,7 +179,7 @@ export interface State {
   /** The guided first run (core/placement.js `cleanTour`). */
   tour: TourRecord | null;
   /** The gradual introduction (core/intro.js): sessions finished, and `all: 1` once everything is open. */
-  intro: { n: number; all?: 1 } | null;
+  intro: { n: number; d?: string; k2?: 1; k3?: 1; all?: 1 } | null;
   /** One history per word (issue #8, core/wordknowledge.js). */
   wordKnowledge: WordKnowledge;
   /** The six words in learning and the words learned (issue #12, core/wordknowledge.js). */
@@ -311,6 +311,7 @@ export interface Run {
   placement: any;                 // the first run's placement round
   endless?: boolean;              // #147: Endalaus lota — `n` is Infinity
   rescue?: string[];              // #150: words hard in it, offered a rescue drill after quit
+  path?: { step: number; away?: boolean; types?: string[] } | null; // Námsleiðin's own session (core/intro.js)
 }
 
 /* ---------- questions -------------------------------------------------------- */

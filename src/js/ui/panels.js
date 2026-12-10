@@ -17,8 +17,8 @@ import { vocabScore, weakWords, HEALTH, DRILL, STATUS_LABEL } from "../core/word
 import { $, esc, keypadOn, keypadEnv } from "./dom.js";
 import { renderPolicyEditor } from "./policyui.js";
 import { holidayName } from "../core/calendar.js";
-import { weekGoalOf, fullPolicy } from "../core/state.js";
-import { introOf, introDone, introNext, introNextLine, INTRO_END } from "../core/intro.js";
+import { weekGoalOf, fullPolicy, todayKey } from "../core/state.js";
+import { introOf, introDone, pathState, nextLine } from "../core/intro.js";
 import { LICENSES } from "../../../data/licenses.js";
 import { renderL2Setting } from "./secondlang.js";
 
@@ -826,21 +826,21 @@ export function renderSettings(app) {
   });
 }
 
-/** "Efnið opnast smátt og smátt" (core/intro.js): where a new pupil is in
-    the introduction, and the button that opens everything at once — for a
-    pupil, parent or teacher who wants the whole program now. Hidden once
-    everything is open. */
+/** "Námsleiðin" (core/intro.js): where a new pupil is on the path, and the
+    button that opens everything at once — for a pupil, parent or teacher
+    who wants the whole program now. Hidden once everything is open. */
 export function renderIntroSetting(app) {
   const box = $("introset");
   if (!box) return;
+  const P = fullPolicy(app.S);
   const rec = introOf(app.S);
-  box.hidden = introDone(app.S);
+  box.hidden = !rec.on || introDone(app.S, P);
   if (box.hidden) return;
-  const left = INTRO_END - rec.n;
-  $("intro-state").textContent = `Nýr nemandi kynnist forritinu einni stofu í einu: fyrst nafnorðum, ` +
-    `svo lýsingarorðum og sagnorðum og síðan hinu. Ný stofa eða nýjar tegundir spurninga opnast eftir ` +
-    `flestar lotur. Allt efnið verður opið eftir ${left} ${left % 10 === 1 && left % 100 !== 11 ? "lotu" : "lotur"} í viðbót ` +
-    `(${rec.n} af ${INTRO_END} búnar). ${introNextLine(introNext(app.S, fullPolicy(app.S)))}`;
+  const st = pathState(app.S, P, todayKey());
+  $("intro-state").textContent = st.onPath
+    ? `Námsleiðin kynnir þig fyrir forritinu einni stofu í einu: fyrst nafnorðum, svo lýsingarorðum og ` +
+      `sagnorðum og síðan hinu. Þú hefur lokið ${rec.n} af ${st.len} lotum. ${nextLine(st)}.`
+    : "Námsleiðinni er lokið. Síðustu tegundir spurninga opnast smátt og smátt, tvær í hverri lotu.";
 }
 
 /* ---------- data --------------------------------------------------------- */

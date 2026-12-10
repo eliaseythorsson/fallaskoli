@@ -34,7 +34,7 @@ import { safeMoment } from "./core/safemoment.js";
 import { CAL, eventOf, cleanTable, tableIsEmpty, lexHardness } from "./core/calibration.js";
 import { SAMPLE, samplesOf } from "./core/classifiercheck.js";
 import { $, esc, wireGlossary, queueBadges, hideTip, wirePrivacyLinks,
-  setKeypadPref, keypadOn, keypadEnv, wireKeys, applyComfort } from "./ui/dom.js";
+  setKeypadPref, keypadOn, keypadEnv, wireKeys, applyComfort, setBadgesQuiet } from "./ui/dom.js";
 import { measurable, badgeWindows, windowsFor } from "./core/rarity.js";
 import { socialContext } from "./core/social.js";
 import { DEFAULT_METRIC } from "./core/leaderboard.js";
@@ -813,6 +813,8 @@ async function init() {
   /* The guided first run, and its button under Stillingar. */
   app.tour = createTour(app);
   app.tour.wire();
+  /* Námsleiðin (core/intro.js): badge windows wait for Kynning 2. */
+  setBadgesQuiet(() => !!app.S && !app.featureOpen("badges"));
   renderSettings(app);
   applyComfort(app.S.settings);
 

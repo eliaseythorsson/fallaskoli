@@ -176,6 +176,11 @@ export function renderDuelRoom(app) {
       innskráningu — það þarf einhvern til að skora á.</p>`;
     return;
   }
+  /* Námsleiðin (core/intro.js FEATURES.duel): duels open with Kynning 2. */
+  if (app.featureOpen && !app.featureOpen("duel")) {
+    box.innerHTML = `<p class="sub faint">🔒 Einvígi opnast eftir 10. lotu á námsleiðinni.</p>`;
+    return;
+  }
   const info = app.duelInfo;
   if (!info) { box.innerHTML = `<p class="sub faint">Sæki einvígin…</p>`; return; }
   const form = info.review

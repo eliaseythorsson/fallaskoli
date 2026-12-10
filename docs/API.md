@@ -351,7 +351,8 @@ exist. One function, `needTeacher` in `server/server.mjs`, decides it.
 GET    /teacher/groups              -> { mine, groups: [ { id, name, pupils } ] }
 GET    /teacher/patterns            -> { group: { id, name }, pupils: [ pupil ], columns: [ patternId ] }
 GET    /teacher/patterns.csv        -> the same table as text/csv (attachment)
-GET    /teacher/skillmap?pupil=ID   -> { group, pupil: { id, name, practised }, map }
+GET    /teacher/skillmap?pupil=ID   -> { group, pupil: { id, name, practised }, map, intro }
+POST   /teacher/intro { pupil }     -> { ok }   Námsleiðin: open everything for one pupil
                                     404 not an active learner of the group (one answer for every such case)
 GET    /teacher/assignments         -> { group, limits, assignments: [ teacherView ], pupils: [ pupil ] }
 POST   /teacher/assignments         { group?, target: { kind, id }, n, due, note? }

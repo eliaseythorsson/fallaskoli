@@ -473,6 +473,9 @@ export function sanitisePolicy(raw) {
   /* Kept only as a boolean, and only when present: missing means off
      (`serverGradingOn`), so there is nothing to fill in. */
   if (typeof raw.serverGrading === "boolean") out.serverGrading = raw.serverGrading;
+  /* Námsleiðin (core/intro.js): the teacher opened everything for this
+     pupil. Set only by the server, from the pupil's user record. */
+  if (raw.introOpen === true) out.introOpen = true;
   return out;
 }
 

@@ -10,10 +10,10 @@
    the program goes on calling `app.startRun(…)`, `app.run` and so on as
    before. */
 
-import { todayKey, effectivePolicy, newSession, serverGradingNow } from "../core/state.js";
+import { todayKey, effectivePolicy, fullPolicy, newSession, serverGradingNow } from "../core/state.js";
 import { applyEffects, planOpening, scheduleReask, nextQuestion, typeById, enabled, TASKS } from "../tasks/index.js";
-import { planToday } from "../core/today.js";
-import { noteIntroSession, openedLine } from "../core/intro.js";
+import { planToday, planPath } from "../core/today.js";
+import { noteIntroSession, openedLine, pathState, feature, PATH_SIZE } from "../core/intro.js";
 import { visitLevels } from "../core/difficulty.js";
 import { fillLearning, wordsInLearning, learningLevel, nextToLearn, owesCard, LEARNING_SIZE } from "../core/wordknowledge.js";
 import { cardDone, cardOf, saveCard, addToCard } from "../core/wordcard.js";
@@ -109,6 +109,33 @@ export function sessionControl() {
       });
     },
 
+    /** Námsleiðin (core/intro.js): where the pupil stands on it today. */
+    pathNow() { return pathState(this.S, fullPolicy(this.S), todayKey()); },
+
+    /** Is a feature open (core/intro.js FEATURES)? Everything is, off the path. */
+    featureOpen(id) { return !this.S || feature(this.S, fullPolicy(this.S), id); },
+
+    /**
+     * "Lota N af 20": Námsleiðin's own session — its step's new types first,
+     * the rest from what is open (core/today.js `planPath`); after a long
+     * break, a review of what is open with nothing new. A new room is
+     * introduced first, with a card (ui/tour.js `beforePath`).
+     */
+    startPath() {
+      const st = this.pathNow();
+      if (!st.onPath || this.run) return;
+      const go = () => {
+        const path = { step: st.next, away: st.away, types: st.nextTypes.slice() };
+        const P = RUN.runPolicy(this.S, /** @type {any} */ ({ path }));
+        const plan = planPath(this.S, P, todayKey(), st.nextTypes, {
+          n: PATH_SIZE, canType: (id) => { const t = typeById(id); return !!t && enabled(P, t); },
+        });
+        this.startRun(RUN.TOPIC.PATH, PATH_SIZE, null, { path, plan });
+      };
+      if (this.tour && this.tour.beforePath && this.tour.beforePath(st, go)) return;
+      go();
+    },
+
     /**
      * Keep six words in learning (#12, core/wordknowledge.js `fillLearning`),
      * chosen at Námsorð's saved þyngd (`learningLevel`). Called when the app loads
@@ -118,6 +145,8 @@ export function sessionControl() {
      */
     fillLearning() {
       if (!this.S || !this.lex) return;
+      /* Námsleiðin: the words wait for Kynning 3 (core/intro.js FEATURES.words). */
+      if (!this.featureOpen("words")) return;
       fillLearning(this.S, this.lex, { level: learningLevel(this.S), today: todayKey(),
         ready: (word) => cardDone(this.S, word) });
     },
@@ -132,7 +161,7 @@ export function sessionControl() {
         next word to enter the six, when there is room for it and its card
         is not done. A `wordKey` or null. */
     cardDue() {
-      if (!this.S || !this.lex) return null;
+      if (!this.S || !this.lex || !this.featureOpen("words")) return null;
       const done = (w) => { const c = cardOf(this.S, w); return c ? c.n : 0; };
       const back = wordsInLearning(this.S).find((w) => owesCard(this.S, w, done(w))
         && !!buildCard(this.lex, w));
@@ -245,7 +274,7 @@ export function sessionControl() {
       this.fillLearning();
       /* Today's session is planned slot by slot: its reviews are the
          opening, and `plan` is what each question after them is about. */
-      const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : null;
+      const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : opts.plan || null;
       this.run = RUN.newRun(this.S, topic, n, focus, opts, today,
         (run) => planOpening(this.S, todayKey(), RUN.blockSize(run), RUN.reviewPolicy(this.S, run), run.focus),
         Date.now());
@@ -378,7 +407,7 @@ export function sessionControl() {
       const xp = RUN.writeRun(this.S, r, report, todayKey(), Date.now());
       /* The introduction of a new pupil (core/intro.js): the session counts,
          and may open a new room or new kinds of question. */
-      const opened = noteIntroSession(this.S, r);
+      const opened = noteIntroSession(this.S, fullPolicy(this.S), { ...r, early: !!(early || empty) }, todayKey());
       this.save();
       /* #147: Endalaus lota has no summary. One line says how it went, and
          the board goes back to the picker, where the session is now the

@@ -39,7 +39,8 @@ import { lessonById } from "../core/lessons.js";
 import { patternById } from "../core/diagnosis.js";
 import { LABELS, masteryLine } from "../core/mastery.js";
 import { HARD_WRONG, HARD_DAYS } from "../core/wordknowledge.js";
-import { effectivePolicy } from "../core/state.js";
+import { effectivePolicy, fullPolicy } from "../core/state.js";
+import { rooms, introOf } from "../core/intro.js";
 import { weakWords } from "../core/wordhealth.js";
 import {
   mapOf, nodeDetail, lastText, needsText, nodeSentence, NODE_RUN, noteMapShown,
@@ -139,7 +140,12 @@ function laneHTML(c, opts) {
   const rise = !opts.teacher && c.rise ? c.rise : null;
   const trail = c.groups.map((g) => `<li class="smyear" aria-hidden="true"><span>${g.year}. bekkur</span></li>` +
     g.nodes.map((n) => nodeHTML(n, { ...opts, rise })).join("")).join("");
-  return `<section class="smlane${c.on || c.planned ? "" : " off"}${c.planned ? " planned" : ""}${rise ? " rising" : ""}" data-skill="${esc(c.id)}"
+  /* Námsleiðin (core/intro.js `rooms`): a room not reached yet is shown,
+     locked, with the path session that opens it; a room opened in the last
+     path session says so. */
+  const room = !opts.teacher && c.room ? c.room : null;
+  const closed = !!(room && !room.open);
+  return `<section class="smlane${c.on || c.planned || closed ? "" : " off"}${c.planned ? " planned" : ""}${rise ? " rising" : ""}${closed ? " closed" : ""}${room && room.fresh ? " fresh" : ""}" data-skill="${esc(c.id)}"${closed ? ` aria-disabled="true"` : ""}
       ${rise ? `data-from="${rise.from}" data-to="${rise.to}"` : ""}
       ${m ? `data-mastery="${m.level}"` : ""} aria-labelledby="sml-${esc(c.id)}${opts.teacher ? "-t" : ""}">
     <header class="smhead">
@@ -147,10 +153,11 @@ function laneHTML(c, opts) {
         <span class="smname">${esc(c.nm)}</span>
         ${s ? `<span class="smstig" title="${esc(toNext)}">Stig ${s.level}</span>` : ""}
         ${c.band ? `<span class="smband" title="Þyngdin sem hringirnir mæla">þyngd <b>${rise ? rise.from : c.band}</b></span>` : ""}
-        ${c.on || c.planned ? "" : `<span class="smoff">slökkt</span>`}</h3>
-      ${head}
+        ${c.on || c.planned || closed ? "" : `<span class="smoff">slökkt</span>`}
+        ${room && room.fresh ? `<span class="smnew">Ný stofa!</span>` : ""}</h3>
+      ${closed ? `<p class="smmeta smclosed">🔒 ${room.at ? `Opnast í lotu ${room.at} á námsleiðinni` : "Opnast síðar"}</p>` : head}
     </header>
-    <ol class="smtrail">${trail}</ol>
+    ${closed ? "" : `<ol class="smtrail">${trail}</ol>`}
   </section>`;
 }
 
@@ -428,6 +435,9 @@ export function renderSkillMap(app) {
      look is not a rise (a new pupil, a pupil from before 6.14). */
   if (noteMapShown(app.S)) app.save();
   const view = mapOf(app.S, Date.now(), effectivePolicy(app.S));
+  /* Námsleiðin: which rooms are open (core/intro.js). */
+  const room = rooms(app.S, fullPolicy(app.S));
+  if (introOf(app.S).on) for (const c of view.cats) if (room[c.id]) c.room = room[c.id];
   el.innerHTML = mapHTML(view, { wide: isWide() });
   wireMap(el, { app });
   playRises(el, app);

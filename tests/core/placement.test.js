@@ -703,11 +703,13 @@ test("two devices: left mid-lota on one, the steps play on whichever finishes a 
   assert.equal(mergeTour(laptop.tour, replayed.tour, replayed.tour).after, 1);
 });
 
-test("the steps after the first Lota dagsins have their words", () => {
-  assert.deepEqual(AFTER_STEPS, ["summary", "changed", "won", "tomorrow"]);
+test("the steps after the first path session have their words", () => {
+  assert.deepEqual(AFTER_STEPS, ["summary", "changed", "tomorrow"]);
   const A = TEXT.steps;
   for (const id of AFTER_STEPS) assert.ok(A[id] && A[id].title, id);
-  assert.match(A.tomorrow.title, /Lota dagsins bíður þín á morgun/);
+  /* Námsleiðin: the first path session is over; the second waits. */
+  assert.match(A.tomorrow.title, /Lota 2 af 20 bíður þín/);
+  assert.match(A.changed.room("Nafnorð 🧱"), /Nafnorð 🧱 er nú opin stofa/);
   /* What changed on the map: a rise, rings that moved, and nothing at all. */
   assert.match(A.changed.rise("Nafnorð", 2, 3), /Nafnorð.*2.*3/);
   assert.match(A.changed.rises(3, "Nafnorð", 2, 3), /3 flokkum/);
@@ -730,7 +732,7 @@ test("the steps after the first Lota dagsins have their words", () => {
 /* ---------- #153: one pointer per feature, when it becomes relevant ---------------- */
 
 test("#153: each pointer is due once, to a pupil whose intro is done, and never again", () => {
-  assert.deepEqual(POINTERS, ["mine", "duel", "words", "endless", "writing"]);
+  assert.deepEqual(POINTERS, ["today", "mine", "duel", "words", "endless", "writing"]);
   const S = blankState();
   /* Nobody who has not met the intro, or is in the middle of it. */
   for (const id of POINTERS) assert.equal(pointerDue(S, id), false, id);
@@ -893,8 +895,15 @@ test("#148: one pointer per tab, in the order of the tabs, each titled with the 
   const tabs = [...nav.matchAll(/data-view="(\w+)">(.*?)<\/button>/g)]
     .map((m) => ({ view: m[1], name: m[2].replace(/<[^>]+>/g, "") }));
   assert.equal(tabs.length, 6);
-  assert.deepEqual(TOUR_STEPS, [...tabs.map((t) => t.view), "line"]);
-  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS, ...AFTER_STEPS, ...POINTER_TEXTS]);
+  /* Námsleiðin (core/intro.js): the path's bar first; the tabs after it are
+     shown only to a pupil off the path (ui/tour.js stepsFor). */
+  assert.deepEqual(TOUR_STEPS, ["path", ...tabs.map((t) => t.view), "line"]);
+  /* "won" stays for a replay's words; "room" is the card before a room's
+     first path session (ui/tour.js beforePath). */
+  assert.deepEqual(Object.keys(TEXT.steps), [...TOUR_STEPS, ...QUESTION_STEPS, "summary", "changed", "won", "tomorrow",
+    ...POINTER_TEXTS, "room"]);
+  assert.match(TEXT.steps.path.body, /tuttugu lotur/);
+  assert.match(TEXT.steps.map.body, /gráu opnast síðar/);
   for (const t of tabs) assert.equal(TEXT.steps[t.view].title, t.name, `the pointer at ${t.view} is not titled as its tab`);
   assert.match(TEXT.steps.practice.body, /Lotu dagsins/);
   assert.match(TEXT.steps.settings.body, /bekkinn/);

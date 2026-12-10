@@ -381,26 +381,30 @@ export function suggestYear(result, { chosen = null, cap = null } = {}) {
 /* ---------- the record of the first run ---------------------------------------- */
 
 export const TOUR_STATES = ["open", "done", "skipped"];
-/** The pointers, in order: one per tab, in the order of the tabs (src/body.html;
-    "class" only for a pupil with a class), then the slim line of the pupil's
-    first Lota dagsins. ui/tour.js says what each points at. */
-export const TOUR_STEPS = ["map", "practice", "lessons", "progress", "class", "settings", "line"];
+/** Kynning 1's pointers (Námsleiðin, core/intro.js): the path's status bar
+    on Æfa, the Færnikort with its rooms, Stillingar, then the slim line of
+    the pupil's first path session, "Lota 1 af 20". The other tabs —
+    Æfa, Lesefni, Merki og framvinda, Skólastofan — come with Kynning 2
+    (ui/tour.js MODULE_STEPS) for a pupil on the path, and are shown here
+    only to a pupil off it (a replay from Stillingar), whose last pointer
+    starts a Lota dagsins. ui/tour.js says what each points at. */
+export const TOUR_STEPS = ["path", "map", "practice", "lessons", "progress", "class", "settings", "line"];
 /** After "Byrja að æfa" (#151): the pointers on the first question of that
-    Lota dagsins — its worked example, the 📖 link, Vísbending and 🚩, then,
+    session — its worked example, the 📖 link, Vísbending and 🚩, then,
     once it is answered, the explanation under the verdict. A part the
     question does not have is passed over. */
 export const QUESTION_STEPS = ["example", "lesson", "hint", "flag", "explain"];
-/** After the summary of the first finished Lota dagsins (#152): a pointer at
-    the summary, at what changed on Færnikort, at what was won under Merki og
-    framvinda, and a closing card. */
-export const AFTER_STEPS = ["summary", "changed", "won", "tomorrow"];
+/** After the summary of the first finished path session (#152): a pointer at
+    the summary, at the room it opened on Færnikort, and a closing card. What
+    was won under Merki og framvinda waits for Kynning 2. */
+export const AFTER_STEPS = ["summary", "changed", "tomorrow"];
 
 /** After the intro (#153): one pointer per feature, the first time it
-    becomes relevant — Villurnar mínar, Einvígi, Orðakort / Orðin mín,
-    Endalaus lota and Ritun vikunnar. ui/tour.js says when each fires;
-    "endless" is kept for Endalaus lota (#147) and has no pointer until that
-    feature exists. The order is the order they are tried in. */
-export const POINTERS = ["mine", "duel", "words", "endless", "writing"];
+    becomes relevant — Lota dagsins (opened by Námsleiðin after session 6),
+    Villurnar mínar, Einvígi, Orðakort / Orðin mín, Endalaus lota and Ritun
+    vikunnar. ui/tour.js says when each fires. The order is the order they
+    are tried in. */
+export const POINTERS = ["today", "mine", "duel", "words", "endless", "writing"];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -163,6 +163,8 @@ export function drillControl() {
     offerStreak(findings) {
       const r = this.run, from = this.cur;
       if (!streaksOffered(r) || !from || this.streak || this.drill || this.duelRun || this.liveRun) return;
+      /* Námsleiðin (core/intro.js FEATURES.mine): with Villurnar mínar. */
+      if (this.featureOpen && !this.featureOpen("mine")) return;
       const p = streakPattern(findings, false,
         { done: r.streaked, canPractise: (id) => usable(this, [id]) });
       if (!p) return;
@@ -185,6 +187,8 @@ export function drillControl() {
     offerWordStreak(word) {
       const r = this.run;
       if (!streaksOffered(r) || !word || this.streak || this.drill || this.duelRun || this.liveRun) return false;
+      /* Námsleiðin (core/intro.js FEATURES.words): with the words, Kynning 3. */
+      if (this.featureOpen && !this.featureOpen("words")) return false;
       if (r.streaked.includes(`w:${word}`)) return false;
       const [lemma, cls] = String(word).split("|");
       const entry = this.lex.lookup(lemma, cls);

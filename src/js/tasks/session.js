@@ -124,6 +124,9 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
       });
       t = pickTargeted(buildIn(pv), [slot.p], { p: 1, tries: 8, rnd: rng });
       if (t && !t.targeted) t = null;
+    } else if (slot.kind === "type") {
+      /* Námsleiðin (core/today.js planPath): a type its step opens. */
+      t = buildIn(withView(view, { policy: narrowPolicy(policy, { types: [slot.t] }) }))();
     } else if (slot.skill) {
       t = buildIn(withView(view, { policy: narrowPolicy(policy, { skills: [slot.skill] }) }))();
     }

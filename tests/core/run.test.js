@@ -32,7 +32,7 @@ function withPattern(p = "thf_thgf") {
 
 test("the topic ids are the ones saved in S.settings.runTopic and S.runs", () => {
   /* They are stored: a renamed id would orphan every pupil's last choice. */
-  assert.deepEqual({ ...TOPIC }, { MIXED: "blandad", MINE: "villur", TODAY: "dagsins", ASSIGNED: "verkefni" });
+  assert.deepEqual({ ...TOPIC }, { MIXED: "blandad", MINE: "villur", TODAY: "dagsins", ASSIGNED: "verkefni", PATH: "leid" });
   assert.ok(Object.isFrozen(TOPIC));
   for (const id of Object.values(TOPIC)) assert.ok(!SKILL_IDS.includes(id), `${id} is also a skill`);
   /* The picker's cards carry the same ids. */

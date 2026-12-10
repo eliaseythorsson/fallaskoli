@@ -6,20 +6,25 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
-### Nýr nemandi kynnist efninu einni stofu í einu
-- Nýr nemandi fær ekki lengur allt efnið í einu. Fyrstu tvær loturnar eru um nafnorð eingöngu (tvær
-  tegundir spurninga, svo beygingartafla), lýsingarorð opnast í þriðju lotu, sagnorð í fimmtu og síðan
-  fornöfn, fallstjórn, orðflokkagreining, orðaforði, lesskilningur, stafsetning, töluorð, óbeygjanleg orð,
-  málbeiting og frásögn, ein stofa í einu og fáar nýjar tegundir spurninga í senn. Eftir 18 lotur er
-  allt efni bekkjarins opið (`core/intro.js`, ADR 0009).
-- Lota telst með þegar svarað er minnst fimm spurningum; byrjunarspurningarnar teljast ekki.
-- Æfa segir hvaða stofa opnast næst og eftir hve margar lotur; samantekt lotu segir þegar ný stofa opnast.
-- Byrjunarspurningarnar spyrja nú aðeins um nafnorð, lýsingarorð og sagnorð (12 spurningar);
-  hinir flokkarnir fá þyngd sína út frá þeim eins og flokkar sem ekki var spurt um áður.
-- Stillingar: „Opna allt efni núna“ fyrir þann sem vill ekki bíða.
-- Ekki takmarkað: lota sem nemandi biður um með nafni (Lesefni, Færnikort), verkefni kennara og einvígi.
-- Nemendur sem eiga framvindu fyrir, kennarar og umsjónarmenn verða ekki varir við neitt: kynningin hefst
-  aðeins þegar nýr nemandi byrjar fyrstu yfirferðina.
+### Námsleiðin: nýr nemandi kynnist forritinu í 20 lotum
+- Nýr nemandi fær „Lota 1 af 20“ í stað alls efnisins í einu. Hver lota á námsleiðinni er tíu spurningar
+  og opnar eina eða tvær nýjar tegundir spurninga; fyrsta lota í flokki opnar þá stofu. Röðin: nafnorð,
+  lýsingarorð, sagnorð og síðan hinir flokkarnir, einn í einu (`core/intro.js`, ADR 0009).
+- Lota dagsins og Blandað opnast eftir 6. lotu (þegar nafnorð, lýsingarorð og sagnorð eru komin),
+  Villurnar mínar og „Þrjár í röð“ eftir 8. lotu. Eftir 10. lotu kemur Kynning 2: Merki og framvinda,
+  Lesefni, lotur með 15 og 20 spurningum, einvígi og Ritun vikunnar. Eftir 20. lotu kemur Kynning 3: orðin
+  (Orðin mín, Orðakort, björgun, upprifjun orða) og Endalaus lota. Orðakortin bíða þangað til.
+- Merki vinnast allan tímann en gluggarnir birtast ekki fyrr en með Kynningu 2.
+- Stöðulína námsleiðarinnar efst á Æfa og í samantekt lotu. Færnikortið sýnir allar stofur; þær sem eru
+  ekki opnar eru gráar með „Opnast í lotu N“, og ný stofa fær merkið „Ný stofa!“.
+- Aðeins lota námsleiðarinnar færir nemandann áfram. Frjáls æfing (efnisval, Lota dagsins, Lesefni,
+  Færnikort) er aðeins í því sem er opið. Verkefni kennara og einvígi eru ekki takmörkuð.
+- Eftir námsleiðina opnast síðustu tegundir spurninga tvær í hverri lotu.
+- Eftir 14 daga hlé er fyrsta lotan upprifjun án nýs efnis.
+- Byrjunarspurningarnar spyrja aðeins um nafnorð, lýsingarorð og sagnorð.
+- Stillingar: „Opna allt efni núna“. Kennari getur opnað allt fyrir einn nemanda á færnikorti hans
+  í Skólastofunni (`POST /teacher/intro`, skráð í atburðaskrá).
+- Nemendur sem eiga framvindu fyrir, kennarar og umsjónarmenn verða ekki varir við neitt.
 
 ### „Skrá út“ efst til hægri (#272)
 - Nafnið og hnappurinn „Skrá út“ eru nú efst í hægra horninu á hverjum skjá þegar notandi er

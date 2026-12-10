@@ -62,8 +62,9 @@
 
 import { $, esc, setBadgeGate, queueBadges, openSheet, hideTip, whenBadgesDone } from "./dom.js";
 import { SKILLS, SKILL_IDS } from "../core/skills.js";
+import { CATALOGUE } from "../core/catalogue.js";
 import { effectivePolicy, fullPolicy, chosenPolicy, todayKey } from "../core/state.js";
-import { introGate, startIntro, PLACEMENT_REACH } from "../core/intro.js";
+import { introGate, startIntro, PLACEMENT_REACH, moduleDue, noteModule, skillName } from "../core/intro.js";
 import { PRESETS, applyPreset, presetOf, policyProblem, narrowPolicy } from "../core/policy.js";
 import { visitLevels, MIN, MAX } from "../core/difficulty.js";
 import { TASKS, nextTask, makeView, applyEffects } from "../tasks/index.js";
@@ -71,8 +72,8 @@ import { badgeWindows } from "../core/rarity.js";
 import { mapOf } from "../core/skillmap.js";
 import { overallLevel, overallRank } from "../core/progress.js";
 import { renderSettings } from "./panels.js";
-import { TODAY } from "./session.js";
-import { ENDLESS, endlessOpen } from "../core/run.js";
+import { PATH } from "./session.js";
+import { ENDLESS, endlessOpen, TOPIC } from "../core/run.js";
 import {
   placementTypes, startPlacement, placementQuestion, placementAnswer, placementDrop,
   placementResult, applyPlacement, suggestYear, shouldOfferTour, noteTour,
@@ -101,7 +102,7 @@ export const TEXT = {
   welcome: {
     title: "Velkomin í Fallaskóla!",
     chant: ["Hér ert", "þú", "um", "þig", "frá", "þér", "til", "þín"],
-    body: "Hér æfir þú íslenska málfræði á þínum hraða. Fyrst finnum við réttan byrjunarstað fyrir þig og svo skoðum við það helsta í forritinu. Þetta tekur nokkrar mínútur.",
+    body: "Hér æfir þú íslenska málfræði á þínum hraða. Fyrst finnum við réttan byrjunarstað fyrir þig. Svo leiðir Námsleiðin þig í gegnum forritið, eina stofu í einu, á næstu tuttugu lotum.",
     ask: "Í hvaða bekk ertu?",
     unknown: "Ég veit það ekki",
   },
@@ -152,9 +153,14 @@ export const TEXT = {
   /* One per tab, in the order of the tabs (core/placement.js TOUR_STEPS),
      each titled with the tab's own name; then the line of a session. */
   steps: {
+    /* Kynning 1 (Námsleiðin, core/intro.js). */
+    path: {
+      title: "🧭 Námsleiðin",
+      body: "Næstu tuttugu lotur kynna þig fyrir Fallaskóla. Í hverri lotu bætast við ein eða tvær nýjar tegundir spurninga og stofurnar opnast ein af annarri, fyrst nafnorð. Línan sýnir hvar þú ert. Lota dagsins, einvígi og orðin bætast við á leiðinni.",
+    },
     map: {
       title: "Færnikort",
-      body: "Hér sérðu hvar þú stendur. Hver hringur er eitt efnisatriði og fyllist eftir því sem þú nærð betra valdi á því. Smelltu á hring til að sjá regluna og æfa einmitt það.",
+      body: "Hér eru allar stofurnar. Þær gráu opnast síðar á námsleiðinni. Í opinni stofu er hver hringur eitt efnisatriði sem fyllist eftir því sem þú nærð betra valdi á því. Smelltu á hring til að æfa einmitt það.",
     },
     practice: {
       title: "Æfa",
@@ -178,7 +184,7 @@ export const TEXT = {
     },
     line: {
       title: "Í lotu",
-      body: "Í lotu fær spurningin allan skjáinn. Línan efst sýnir efnið og hvar þú ert í lotunni, og með × lengst til hægri má hætta. Fyrsta lotan þín er tilbúin og við skoðum fyrstu spurninguna saman.",
+      body: "Í lotu fær spurningin allan skjáinn. Línan efst sýnir hvar þú ert í lotunni, og með × lengst til hægri má hætta. Lota 1 af 20 er tilbúin: tíu spurningar um nafnorð. Við skoðum fyrstu spurninguna saman.",
     },
     /* #151: on the first question of that Lota dagsins (core/placement.js
        QUESTION_STEPS), each named as the question names it. */
@@ -211,6 +217,7 @@ export const TEXT = {
     },
     changed: {
       title: "Færnikort",
+      room: (nm) => `${nm} er nú opin stofa á Færnikortinu. Þar getur þú smellt á hring til að æfa einstök atriði. Næsta stofa opnast eftir nokkrar lotur.`,
       rise: (nm, from, to) => `Þyngdin í flokknum ${nm} hækkaði úr ${from} í ${to} af því að þú svaraðir vel. Hringirnir þar mæla nú svörin á nýju þyngdinni.`,
       rises: (n, nm, from, to) => `Þyngdin hækkaði í ${n} flokkum af því að þú svaraðir vel, til dæmis í flokknum ${nm} úr ${from} í ${to}. Hringirnir þar mæla nú svörin á nýju þyngdinni.`,
       moved: "Hringirnir sem breyttust í lotunni eru merktir með gulu. Hver hringur sýnir hve gott vald þú hefur á efninu, eftir svörunum þínum.",
@@ -223,9 +230,14 @@ export const TEXT = {
         `Þú ert á stigi ${level} og titillinn þinn er ${rank}.` + more.map((x) => " " + x).join(""),
     },
     tomorrow: {
-      title: "Lota dagsins bíður þín á morgun",
-      body: "Á morgun er ný Lota dagsins tilbúin, valin eftir því hvernig gekk í dag. Ef þú vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.",
-      pick: "Velja efni →",
+      title: "Lota 2 af 20 bíður þín",
+      body: "Námsleiðin heldur áfram þegar þér hentar, núna eða á morgun. Línan efst á síðunni Æfa sýnir hvar þú ert og hvað kemur næst.",
+      pick: "Lota 2 →",
+    },
+    /* Námsleiðin: when Lota dagsins opens (core/intro.js FEATURES.today). */
+    today: {
+      title: "☀️ Lota dagsins",
+      body: "Nú hefur þú kynnst nafnorðum, lýsingarorðum og sagnorðum. Lota dagsins velur tíu spurningar fyrir þig á hverjum degi úr því sem er opið: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Námsleiðin heldur áfram fyrir ofan hana.",
     },
     /* #153: one pointer per feature, the first time it is relevant
        (core/placement.js POINTERS; POINTER_TEXTS below). */
@@ -250,6 +262,63 @@ export const TEXT = {
       title: "✍️ Ritun vikunnar",
       body: "Kennarinn þinn hefur kveikt á yfirlestri. Einu sinni í viku skrifar þú þrjár setningar og getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar textann upp á eigin spýtur.",
     },
+    /* Námsleiðin: a room's first session begins (`beforePath`). */
+    room: {
+      title: (nm) => `Ný stofa: ${nm}`,
+      body: (ds) => `Í þessari lotu kynnist þú nýrri stofu: ${ds}. Fyrstu spurningarnar eru af nýrri tegund og á undan þeim kemur dæmi sem sýnir hvernig þær eru leystar.`,
+    },
+  },
+  /* Námsleiðin's modules (core/intro.js MODULES; MODULE_STEPS below):
+     Kynning 2 after the tenth path session, Kynning 3 after the last. */
+  mod: {
+    k2intro: {
+      title: "Kynning 2: meira af Fallaskóla",
+      body: "Námsleiðin er hálfnuð! Þú hefur lokið tíu lotum. Í dag opnast fleiri hlutar forritsins og við skoðum þá saman.",
+    },
+    k2progress: {
+      title: "Merki og framvinda",
+      body: (k) => `Hér eru merkin sem þú hefur unnið þér inn á námsleiðinni${k ? `, ${k} talsins` : ""}. Héðan í frá birtist hvert nýtt merki um leið og þú vinnur það. Hér sérðu líka stigið þitt og hvernig þér gengur.`,
+    },
+    k2lessons: {
+      title: "Lesefni",
+      body: "Hér eru reglurnar útskýrðar með dæmum. Á hverri síðu er hnappurinn „Æfa þetta“ sem byrjar stutta lotu um efni síðunnar, þegar stofan hennar er opin.",
+    },
+    k2sizes: {
+      title: "Lengri lotur",
+      body: "Þegar þú velur efni sjálf eða sjálfur geturðu nú líka valið lotur með 15 eða 20 spurningum.",
+    },
+    k2class: {
+      title: "Skólastofan og einvígi",
+      body: "Hér er hópurinn þinn: markmið vikunnar og stigataflan. Nú geturðu líka skorað á einhvern í hópnum í einvígi. Enginn í hópnum sér þig á töflunni nema þú veljir það.",
+    },
+    k2end: {
+      title: "Áfram á námsleiðinni",
+      body: "Næst opnast fleiri stofur: lesskilningur, stafsetning, orðaforði og fleira. Eftir síðustu lotuna á námsleiðinni kynnum við orðin þín.",
+    },
+    k3intro: {
+      title: "Kynning 3: orðin þín",
+      body: "Námsleiðinni er nærri lokið. Nú opnast síðasti hluti Fallaskóla: orðin. Forritið fylgist með hverju orði sem þú hittir og hjálpar þér að læra ný orð af orðalista, eitt í einu.",
+    },
+    k3words: {
+      title: "Orðin mín og Orðakort",
+      body: "Sex orð í einu eru orðin þín. Áður en lota byrjar kynnist þú stundum nýju orði á Orðakorti, skref fyrir skref: hvað það merkir, setning með því og skyld orð. Orðin koma svo oftar í spurningunum þar til þú kannt þau. Þau eru undir Merki og framvinda, í Orðasafni.",
+    },
+    k3rescue: {
+      title: "Björgun og upprifjun",
+      body: "Ef orð reynist þér erfitt býðst þér stundum að bjarga því: stutt æfing á þessu eina orði. Orð sem þú hefur lært koma aftur í upprifjun eftir einn, þrjá, sjö og 21 dag, svo þau gleymist ekki.",
+    },
+    k3endless: {
+      title: "♾️ Endalaus lota",
+      body: (open) => open
+        ? "Nú geturðu valið ∞ í stað fjölda spurninga. Þá halda spurningarnar áfram eins lengi og þú vilt og þú hættir með ×."
+        : `Þegar þú nærð stigi ${ENDLESS.level} geturðu valið ∞ í stað fjölda spurninga. Þá halda spurningarnar áfram eins lengi og þú vilt.`,
+    },
+    k3end: {
+      title: "Námsleiðinni er lokið 🎓",
+      body: "Til hamingju! Nú er allt það helsta í Fallaskóla opið. Síðustu tegundir spurninga bætast við smám saman, tvær í hverri lotu. Lota dagsins er góður staður til að byrja hvern dag.",
+    },
+    k2eyebrow: "Kynning 2",
+    k3eyebrow: "Kynning 3",
   },
   pointerEyebrow: "Ábending",
   ok: "Allt í lagi",
@@ -302,18 +371,34 @@ const tabStep = (app, view, more = {}) => ({
 const hasClass = (app) => !!(app.server && app.profile);
 
 function stepsFor(app, T) {
+  /* Námsleiðin (core/intro.js): a pupil on the path is shown the path; one
+     off it (a replay) the tabs, as before the path existed. */
+  const onPath = () => !!(app.pathNow && app.pathNow().onPath);
+  const offPath = () => !onPath();
   return {
+    /* Kynning 1: Námsleiðin's status bar on Æfa (core/intro.js). */
+    path: {
+      enter() {
+        if (!app.run && app.runDone) { app.runDone = null; app.next(); }
+        app.openView("practice");
+      },
+      /* The bar's marks: the box round them is small enough to leave the
+         board room in a low window. */
+      target: () => document.querySelector("#task .pathbar .pathsegs"),
+      when: onPath,
+    },
     map: tabStep(app, "map"),
     practice: tabStep(app, "practice", {
+      when: offPath,
       enter() {
         /* The picker, not the summary of a session finished before a replay. */
         if (!app.run && app.runDone) { app.runDone = null; app.next(); }
         app.openView("practice");
       },
     }),
-    lessons: tabStep(app, "lessons"),
-    progress: tabStep(app, "progress"),
-    class: tabStep(app, "class", { when: () => hasClass(app) }),
+    lessons: tabStep(app, "lessons", { when: offPath }),
+    progress: tabStep(app, "progress", { when: offPath }),
+    class: tabStep(app, "class", { when: () => offPath() && hasClass(app) }),
     settings: tabStep(app, "settings"),
     line: {
       /* The pupil's first Lota dagsins, started so that there is a line to
@@ -322,10 +407,15 @@ function stepsFor(app, T) {
       enter() {
         app.openView("practice");
         if (app.run) return;
-        const plan = app.todayPlan ? app.todayPlan() : null;
-        if (!plan || !plan.n) return;
         T.seen0 = JSON.stringify(app.S.seenTypes || {});
-        app.startRun(TODAY.id, plan.n);
+        /* Námsleiðin's next session, "Lota 1 af 20" (core/intro.js); off
+           the path, a Lota dagsins. */
+        if (onPath()) app.startPath();
+        else {
+          const plan = app.todayPlan ? app.todayPlan() : null;
+          if (!plan || !plan.n) return;
+          app.startRun(TOPIC.TODAY, plan.n);
+        }
         T.demo = !!app.run;
       },
       leave(keep) {
@@ -401,6 +491,8 @@ export function createTour(app) {
     /* #153: the pointer on the screen: its id, the view to go back to, and
        what waits for it (the Orðakort and the session after it). */
     pointer: null,
+    /* Námsleiðin: the module on the screen (Kynning 2 or 3), its steps and where. */
+    module: null,
     root: null, cleanup: null,
   });
   let T = fresh();
@@ -982,7 +1074,7 @@ export function createTour(app) {
   function runStarted(r) {
     /* #153: a session the pupil began: pointers may come again after it. */
     if (r && !T.phase) quiet = false;
-    if (!r || r.topic !== TODAY.id || !afterDue(app.S)) return;
+    if (!r || r.topic !== PATH.id || !afterDue(app.S)) return;
     if (before && before.startedAt === r.startedAt) return;
     try { before = { startedAt: r.startedAt, levels: ringLevels() }; } catch { before = null; }
   }
@@ -1012,7 +1104,20 @@ export function createTour(app) {
       first one owed: they come when the last window is closed. */
   function afterRun(r, done) {
     heal();
-    if (T.phase || !r || r.topic !== TODAY.id || !done || done.early || r.i < r.n) return false;
+    if (T.phase || !r || r.topic !== PATH.id || !done || done.early || r.i < r.n) return false;
+    /* Námsleiðin: Kynning 2 or 3 is owed (core/intro.js MODULES). */
+    if (!afterDue(app.S) && moduleNow()) {
+      T = fresh(); STEPS = stepsFor(app, T);
+      T.phase = "waiting";
+      const mine = T;
+      whenBadgesDone(() => {
+        if (T !== mine || T.phase !== "waiting") return;
+        T = fresh(); STEPS = stepsFor(app, T);
+        if (app.run || !moduleNow()) return;
+        showModule(/** @type {"k2"|"k3"} */ (moduleNow()));
+      });
+      return true;
+    }
     if (!afterDue(app.S)) return false;
     T = fresh();
     STEPS = stepsFor(app, T);
@@ -1020,6 +1125,8 @@ export function createTour(app) {
     T.after = {
       ...whatChanged(r),
       xp: done.xp || 0, badges: (done.badges || []).length,
+      /* Námsleiðin: the room the session opened, if any. */
+      room: done.opened && done.opened.rooms && done.opened.rooms[0] || null,
     };
     before = null;
     const mine = T.after;
@@ -1042,6 +1149,9 @@ export function createTour(app) {
     summary: () => document.querySelector("#task .summary .sumhead"),
     changed: () => {
       const a = T.after;
+      /* Námsleiðin: the room the first session opened. */
+      const fresh = a && a.room ? document.querySelector(`#skillmap .smlane[data-skill="${a.room}"] .smhead`) : null;
+      if (fresh) return fresh;
       const lane = a && a.rises.length ? document.querySelector(`#skillmap .smlane[data-skill="${a.rises[0].id}"] .smhead`) : null;
       const ring = a && a.rings.length ? document.querySelector(`#skillmap .smnode[data-node="${a.rings[0]}"]`) : null;
       return lane || ring || document.querySelector("#skillmap .smboardhead");
@@ -1075,7 +1185,8 @@ export function createTour(app) {
     if (i < 0) return drawAfter(0, 1);
     T.ai = i;
     const id = AFTER_STEPS[i], a = T.after;
-    const W = id === "changed" ? { title: TEXT.steps.changed.title, body: a.line }
+    const W = id === "changed" ? { title: TEXT.steps.changed.title,
+      body: a.room ? TEXT.steps.changed.room(skillName(a.room)) : a.line }
       : id === "won" ? { title: TEXT.steps.won.title, body: TEXT.steps.won.body(wonNow()) }
       : TEXT.steps[id];
     drawPointer({
@@ -1111,9 +1222,9 @@ export function createTour(app) {
     $("tour-go").onclick = () => end("done");
     $("tour-pick").onclick = () => {
       end("done");
-      /* The picker, not the summary. */
+      /* Námsleiðin's next session. */
       if (!app.run) { app.runDone = null; app.next(); app.openView("practice"); }
-      document.querySelector("#task .runpick button, #todaystart, #runstart")?.focus();
+      if (!app.run && app.startPath) app.startPath();
     };
     $("tour-prev").onclick = () => drawAfter(AFTER_STEPS.length - 2, -1);
     focusFirst(root);
@@ -1158,32 +1269,47 @@ export function createTour(app) {
   };
 
   /** Where each pointer looked for at rest points, and when it is due. */
+  /* Námsleiðin (core/intro.js FEATURES): a feature's pointer waits until
+     the path has opened it. */
+  const opened = (id) => !app.featureOpen || app.featureOpen(id);
   const pointerAt = {
+    today: {
+      view: "practice",
+      target: () => document.querySelector("#task #todaystart"),
+      due: () => opened("today") && !!(app.S.intro && app.S.intro.n != null),
+    },
     mine: {
       view: "practice",
       target: () => document.querySelector("#task .runpick .topic.mine"),
-      due: () => true,
+      due: () => opened("mine"),
     },
     duel: {
       view: "class",
       target: () => document.querySelector("#duelroom .duelform"),
-      due: duelsOpen,
+      due: () => opened("duel") && duelsOpen(),
     },
     endless: {
       view: "practice",
       target: () => document.querySelector("#task .runpick .sizeb.endless:not([disabled])"),
-      due: () => endlessOpen(app.S),
+      due: () => opened("endless") && endlessOpen(app.S),
     },
     writing: {
       view: "practice",
       target: () => document.querySelector("#task .runpick .writebox"),
-      due: () => app.writingCheck === true,
+      due: () => opened("writing") && app.writingCheck === true,
     },
   };
 
   const learner = () => !(app.profile && app.profile.role && app.profile.role !== "learner");
   const noTour = () => typeof window !== "undefined" && !!window.FALLASKOLI_NO_TOUR;
-  const anyDue = () => POINTERS.some((id) => pointerDue(app.S, id));
+  const anyDue = () => POINTERS.some((id) => pointerDue(app.S, id)) || !!moduleNow();
+  /** Námsleiðin: the module owed now, for a learner whose tour is done. */
+  function moduleNow() {
+    if (!app.S || !learner() || noTour()) return null;
+    const t = app.S.tour;
+    if (!t || t.st === "open") return null;
+    return moduleDue(app.S, fullPolicy(app.S));
+  }
 
   /** Nothing going on, nothing open: a pointer may be shown. */
   function calm() {
@@ -1211,6 +1337,10 @@ export function createTour(app) {
     if (quiet || !calm() || app.runDone || app.writing) return;
     const view = $("view-practice");
     if (!view || view.hidden || !document.querySelector("#task .runpick")) return;
+    /* Námsleiðin: a module owed and not shown (left before it, or on
+       another device) comes first. */
+    const k = moduleNow();
+    if (k) return showModule(k);
     /* Ritun: is the check on for the group? Asked once a visit. */
     if (!writingAsked && app.server && app.server.writingStatus && pointerDue(app.S, "writing")) {
       writingAsked = true;
@@ -1239,6 +1369,142 @@ export function createTour(app) {
     if (quiet || !pointerDue(app.S, "words") || !calm()) return false;
     showPointer("words", null, { then: go, next: TEXT.next });
     return true;
+  }
+
+  /** control/session.js `startPath`: a path session is about to begin. If it
+      is a room's first session, a card says what the room is, and `go`
+      starts the session when it is put away. True if it did. Not for the
+      first room: Kynning 1 leads into it. */
+  function beforePath(st, go) {
+    if (T.phase || st.away || st.next <= 1 || noTour() || !learner() || !calm()) return false;
+    const skillOf = (id) => (CATALOGUE.find((t) => t.id === id) || {}).skill;
+    const had = new Set(st.path.slice(0, st.next - 1).flat().map(skillOf));
+    const room = st.nextTypes.map(skillOf).find((x) => x && !had.has(x));
+    if (!room) return false;
+    const sk = SKILLS.find((x) => x.id === room);
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    T.phase = "pointer";
+    T.pointer = { id: "room", back: null, then: go };
+    setBadgeGate(hold);
+    const W = TEXT.steps.room;
+    const root = card({
+      title: W.title(skillName(room)),
+      body: `<p>${esc(W.body(sk ? sk.ds.toLowerCase() : skillName(room)))}</p>`,
+      actions: `<button type="button" class="go" id="tour-next">${esc(TEXT.start)}</button>`,
+      skip: false,
+    });
+    root.dataset.step = "room";
+    $("tour-next").onclick = () => closePointer();
+    focusFirst(root);
+    return true;
+  }
+
+  /* ---- Námsleiðin's modules: Kynning 2 and Kynning 3 (core/intro.js) ----
+
+     Each a short run of cards and pointers, shown after the path session
+     that owes it (`afterRun`) or, if that was missed, the next time the
+     board is at rest. Shown or skipped, it is written (`noteModule`) and
+     never comes again, on any device. */
+  const progressPane = (pane) => {
+    app.openView("progress");
+    document.querySelectorAll("#panepick button").forEach((x) => x.setAttribute("aria-selected", x.dataset.pane === pane));
+    ["badges", "stats", "words"].forEach((p) => { const el = $("pane-" + p); if (el) el.hidden = p !== pane; });
+  };
+  const toPicker = () => {
+    if (!app.run && app.runDone) { app.runDone = null; app.next(); }
+    app.openView("practice");
+  };
+  const MODULE_STEPS = {
+    k2: [
+      { id: "k2intro" },
+      { id: "k2progress", enter: () => progressPane("badges"), target: () => tabButton("progress") },
+      { id: "k2lessons", enter: () => app.openView("lessons"), target: () => tabButton("lessons") },
+      { id: "k2sizes", enter: toPicker, target: () => document.querySelector("#task .runpick .runsize") },
+      { id: "k2class", enter: () => app.openView("class"), target: () => tabButton("class"), when: () => hasClass(app) },
+      { id: "k2end" },
+    ],
+    k3: [
+      { id: "k3intro" },
+      { id: "k3words" },
+      { id: "k3rescue" },
+      { id: "k3endless" },
+      { id: "k3end" },
+    ],
+  };
+
+  function showModule(k) {
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    T.phase = "module";
+    T.module = { k, list: MODULE_STEPS[k].filter((x) => !x.when || x.when()) };
+    quiet = true;
+    setBadgeGate(hold);
+    drawModule(0, 1);
+  }
+
+  function moduleText(id) {
+    const W = TEXT.mod[id];
+    const badges = Object.keys(app.S.badges || {}).length;
+    const body = id === "k2progress" ? W.body(badges) : id === "k3endless" ? W.body(endlessOpen(app.S)) : W.body;
+    return { title: W.title, body };
+  }
+
+  function drawModule(i, dir) {
+    const m = T.module, list = m.list;
+    for (; i >= 0 && i < list.length; i += dir) {
+      const x = list[i];
+      if (!x.target) break;
+      if (x.enter) x.enter();
+      if (visible(x.target())) break;
+    }
+    if (i < 0) return drawModule(0, 1);
+    if (i >= list.length) return endModule();
+    m.i = i;
+    const x = list[i], last = i === list.length - 1;
+    const W = moduleText(x.id);
+    const eyebrow = m.k === "k2" ? TEXT.mod.k2eyebrow : TEXT.mod.k3eyebrow;
+    const count = TEXT.of(i + 1, list.length);
+    const onNext = () => (last ? endModule() : drawModule(i + 1, 1));
+    const onPrev = i > 0 ? () => drawModule(i - 1, -1) : null;
+    if (x.target) {
+      drawPointer({ id: x.id, W, target: x.target, eyebrow, count, next: last ? TEXT.finish : TEXT.next, onNext, onPrev });
+    } else {
+      if (m.k === "k2" && x.id === "k2intro") toPicker();
+      const root = card({
+        title: W.title,
+        body: `<p class="toureyebrow"><span>${esc(eyebrow)}</span><b>${esc(count)}</b></p><p>${esc(W.body)}</p>`,
+        actions: `<button type="button" class="go" id="tour-next">${esc(last ? TEXT.finish : TEXT.next)}</button>
+          ${onPrev ? `<button type="button" class="ghost" id="tour-prev">${esc(TEXT.back)}</button>` : ""}`,
+      });
+      root.dataset.step = x.id;
+      $("tour-next").onclick = onNext;
+      if (onPrev) $("tour-prev").onclick = onPrev;
+      focusFirst(root);
+    }
+    T.phase = "module";
+  }
+
+  /** The module is over, shown to its end or skipped: written, and back to Æfa. */
+  function endModule() {
+    if (T.phase !== "module") return;
+    const was = T;
+    noteModule(app.S, was.module.k);
+    /* Kynning 3 has said what the Orðakort and Endalaus lota are. */
+    if (was.module.k === "k3") { notePointer(app.S, "words"); if (endlessOpen(app.S)) notePointer(app.S, "endless"); }
+    unmount();
+    setBadgeGate(null);
+    T = fresh();
+    STEPS = stepsFor(app, T);
+    app.reloadPolicy && app.reloadPolicy();
+    app.save(true);
+    if (!app.run) { app.runDone = null; app.next(); app.openView("practice"); }
+    /* Kynning 2 opens the badge windows: those held while it was up now. */
+    if (was.held.length && !app.run) {
+      const { show, quiet: q } = badgeWindows(was.held, app.badgeStats);
+      if (show.length) { queueBadges(show, focusQuestion, q); return; }
+    }
+    focusQuestion();
   }
 
   /** Draw pointer `id`: round `target()`, or — with no target — a card in
@@ -1314,7 +1580,7 @@ export function createTour(app) {
     const gone = T.phase === "placing" ? !(app.run && app.run.placement)
       : IN_SESSION.includes(T.phase) ? !sameRun(app.run)
       /* …and the summary the steps after it go on from (a session begun). */
-      : AFTER.includes(T.phase) ? !!app.run
+      : AFTER.includes(T.phase) || T.phase === "module" ? !!app.run
       /* …and a pointer (#153) is not over a session or a round of any kind. */
       : T.phase === "pointer" ? !!(app.run || app.duelRun || app.liveRun || app.drill) : false;
     if (!gone) return;
@@ -1341,7 +1607,8 @@ export function createTour(app) {
    */
   function end(how, { keep = false } = {}) {
     if (!T.phase) return;
-    if (T.phase === "pointer") return closePointer({ skip: how === "skipped" });
+    if (T.phase === "module") return endModule();
+    if (T.phase === "pointer") return closePointer({ skip: how === "skipped" && (!T.pointer || T.pointer.id !== "room") });
     const was = T;
     if (how !== "closed" && was.pendingYear) was.pendingYear();
     const step = was.phase === "steps" ? STEPS[was.steps[was.step]] : null;
@@ -1455,6 +1722,6 @@ export function createTour(app) {
       if (b) b.onclick = () => this.replay();
     },
     pick, answered, placementOver, quitPlacement, questionEnded, runOver, runStarted, afterRun,
-    atRest, beforeCard,
+    atRest, beforeCard, beforePath,
   };
 }

@@ -67,7 +67,8 @@ import { ROLES, can } from "../src/js/core/profile.js";
 import { weekKey, prevWeekKey, weekXp, newThisWeek, firstFinders, weekResult }
   from "../src/js/core/social.js";
 import { sanitisePolicy, createPolicy } from "../src/js/core/policy.js";
-import { chosenPolicy, effectivePolicy, migrate, blankState, newSession } from "../src/js/core/state.js";
+import { chosenPolicy, effectivePolicy, fullPolicy, migrate, blankState, newSession } from "../src/js/core/state.js";
+import { pathState } from "../src/js/core/intro.js";
 import { pupilStandings, classColumns, patternCSV, byName } from "../src/js/core/classview.js";
 import { teacherMap } from "../src/js/core/skillmap.js";
 import { hardWords } from "../src/js/core/wordknowledge.js";
@@ -1426,12 +1427,38 @@ export function createApp({
     /* `migrate` gives every field its shape; a pupil who has not practised
        gets the map of a blank state — every node "Of fá svör". */
     const S = migrate(rec ? rec.state : null);
-    return json(res, 200, { group: { id: t.group, name: t.name },
+    /* Námsleiðin (core/intro.js): where the pupil is on the path. */
+    const P = fullPolicy(S), st = pathState(S, P, null);
+    const intro = st.rec.on ? { on: true, n: st.rec.n, len: st.len, open: st.rec.all || u.introOpen === true } : null;
+    return json(res, 200, { group: { id: t.group, name: t.name }, intro,
       pupil: { id: u.id, name: u.name || u.username, practised: !!rec },
       map: teacherMap(S, Date.now(), effectivePolicy(S)),
       /* #17: the words that are hard for this pupil, each with its reason,
          which never names a day (core/wordknowledge.js `hardWords`). */
       hard: hardWords(S).map(({ lemma, word, why }) => ({ lemma, cls: word.slice(lemma.length + 1), why })) });
+  });
+
+  /* Námsleiðin (core/intro.js): the teacher opens everything for one pupil
+     of the group, who then skips the rest of the path. Authorised as the
+     pupil's skill map is; the same 404 for anybody not in the group. The
+     pupil's device learns it with the ceiling (`ceilingFor`), on its next
+     write or GET /policy. Audited. One way: there is no closing again. */
+  on("POST", "/teacher/intro", async (req, res) => {
+    const body = await readBody(req);
+    const t = await needTeacher(req, res, /** @type {any} */ (body && body.group ? String(body.group) : null));
+    if (!t) return;
+    const id = String((body && body.pupil) || "");
+    const u = (await store.users()).find((x) => x.id === id);
+    if (!u || u.role !== "learner" || u.status !== "active" || groupOf(u) !== t.group)
+      return json(res, 404, { error: "Nemandinn er ekki í þessum hópi." });
+    await store.updateUsers((users) => {
+      const x = users.find((y) => y.id === id);
+      if (!x || x.introOpen === true) return null;
+      x.introOpen = true;
+      return users;
+    });
+    await audit(t.me.id, "opnaði allt efni á námsleiðinni", id);
+    return json(res, 200, { ok: true });
   });
 
   /* The assignments of a group, with who has done them, their
@@ -1619,6 +1646,11 @@ export function createApp({
     const out = sanitisePolicy(mine || all["*"] || null);
     /* Server grading comes only from a pupil's own ceiling (#46). */
     if (!mine) delete out.serverGrading;
+    /* Námsleiðin (core/intro.js): the teacher's "open everything" lives on
+       the pupil's user record (POST /teacher/intro), never in a ceiling. */
+    delete out.introOpen;
+    const u = (await store.users()).find((x) => x.id === userId);
+    if (u && u.introOpen === true) out.introOpen = true;
     return out;
   }
 

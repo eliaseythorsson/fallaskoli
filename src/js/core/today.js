@@ -177,7 +177,7 @@ export function shares(n, due, patterns) {
  *             question, the new skills' among them; `newSkill` those alone
  */
 /** @typedef {{kind: "review", k: string} | {kind: "pattern", p: string}
-              | {kind: "new", skill: ?string}} TodaySlot */
+              | {kind: "new", skill: ?string} | {kind: "type", t: string}} TodaySlot */
 export function planToday(S, P, now, { n = TODAY_SIZE, canType = null, newSkills = NEW_SKILLS } = {}) {
   const may = canType || ((id) => !!P && P.type(id));
   n = Math.max(0, Math.floor(n || 0));
@@ -203,6 +203,38 @@ export function planToday(S, P, now, { n = TODAY_SIZE, canType = null, newSkills
   spread(ordinary, added).forEach((skill) => slots.push({ kind: "new", skill }));
 
   return { n: slots.length, slots, reviews, patterns: pats.slice(0, Math.min(pats.length, counts.pattern)), counts };
+}
+
+/**
+ * Námsleiðin's own session (core/intro.js): `step` — the types its step
+ * opens — first, each asked several times (four times for one type, three
+ * each for two) and spread through the session with the first of them
+ * first, so a worked example opens it (core/examples.js); the rest planned
+ * as Lota dagsins is, under `P` (the path session's policy: what is open
+ * and what the step opens). A review session after a break has no `step`:
+ * it is Lota dagsins of what is open.
+ * @param {any} S @param {?import("../types").Policy} P @param {string} now
+ * @param {string[]} step
+ * @param {{n?: number, canType?: ?((typeId: string) => boolean)}} [o]
+ */
+export function planPath(S, P, now, step, { n = TODAY_SIZE, canType = null } = {}) {
+  const may = canType || ((id) => !!P && P.type(id));
+  const mine = step.filter(may);
+  const each = mine.length >= 2 ? 3 : mine.length === 1 ? 4 : 0;
+  /** @type {TodaySlot[]} */
+  const forced = [];
+  for (let k = 0; k < each; k++) for (const t of mine) forced.push({ kind: "type", t });
+  const rest = planToday(S, P, now, /** @type {any} */ ({ n: Math.max(0, n - forced.length), canType }));
+  const others = rest.slots.filter((x) => x.kind !== "review");
+  /* The step's types at the even places, the rest between them. */
+  /** @type {TodaySlot[]} */
+  const slots = rest.slots.filter((x) => x.kind === "review");
+  let f = 0, o = 0;
+  while (f < forced.length || o < others.length) {
+    const even = (slots.length - rest.reviews.length) % 2 === 0;
+    slots.push((even && f < forced.length) || o >= others.length ? forced[f++] : others[o++]);
+  }
+  return { ...rest, n: slots.length, slots, step: mine };
 }
 
 /**

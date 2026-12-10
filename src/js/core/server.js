@@ -200,6 +200,8 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     classPatterns: (group) => call("GET", `/teacher/patterns?group=${enc(group)}`),
     /* The skill map of one pupil of the group (core/skillmap.js teacherMap). */
     pupilSkillMap: (group, pupil) => call("GET", `/teacher/skillmap?group=${enc(group)}&pupil=${enc(pupil)}`),
+    /* Námsleiðin (core/intro.js): open everything for one pupil. */
+    openIntro: (group, pupil) => call("POST", "/teacher/intro", { group, pupil }),
     classPatternsCsvUrl: (group) => url(`/teacher/patterns.csv?group=${enc(group)}`),
     teacherAssignments: (group) => call("GET", `/teacher/assignments?group=${enc(group)}`),
     setAssignment: (form) => call("POST", "/teacher/assignments", form),

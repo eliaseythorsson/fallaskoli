@@ -11,6 +11,8 @@ import { SKILLS, skillName } from "../core/skills.js";
 import { $, esc, fmt, hideTip } from "./dom.js";
 import { setGlossContext } from "../core/glossary.js";
 import { storyMapHTML } from "./storyicons.js";
+import { rooms } from "../core/intro.js";
+import { fullPolicy } from "../core/state.js";
 
 function tableHTML(t) {
   return `<figure class="lsntable">
@@ -38,9 +40,16 @@ function blockHTML(app, b) {
    types come from the curriculum nodes (core/lessons.js lessonPractice). */
 const typeNm = (id) => (QUESTION_TYPES.find((q) => q.id === id) || {}).nm || id;
 
-function practiceHTML(l, where) {
+function practiceHTML(app, l, where) {
   const p = lessonPractice(l.id);
   if (!p) return where === "end" ? `<p class="lsnpractice faint">Á þessari síðu er ekkert að æfa enn.</p>` : "";
+  /* Námsleiðin (core/intro.js): practice only in what the path has opened. */
+  const P = app.typesPolicy ? app.typesPolicy({ skills: null, types: p.types, attrs: null }) : null;
+  if (P && !p.types.some((t) => P.type(t))) {
+    const room = rooms(app.S, fullPolicy(app.S))[l.skill];
+    return where === "end" ? `<p class="lsnpractice faint">🔒 Æfingin á þessari síðu opnast ${room && room.at && !room.open
+      ? `í lotu ${room.at} á námsleiðinni` : "síðar á námsleiðinni"}.</p>` : "";
+  }
   const btn = `<button type="button" class="${where === "end" ? "go" : "ghost"}" data-practice="${esc(l.id)}">✎ Æfa þetta · ${PRACTICE_SIZE} spurningar</button>`;
   if (where !== "end") return `<div class="answer lsnpractice">${btn}</div>`;
   return `<section class="lsnpractice"><h3 class="lsnh">Æfa þetta</h3>
@@ -54,14 +63,14 @@ function pageHTML(app, l) {
     <p class="eyebrow"><span>Lesefni</span><b>${esc(skillName(l.skill))}</b></p>
     <h2 id="lsn-title" class="lsntitle">${esc(l.nm)}</h2>
     ${l.lead ? `<p class="lsnlead">${fmt(l.lead)}</p>` : ""}
-    ${practiceHTML(l, "top")}
+    ${practiceHTML(app, l, "top")}
     ${(l.blocks || []).map((b) => blockHTML(app, b)).join("")}
     ${(l.check || []).length ? `<section class="lsncheck"><h3 class="lsnh">Prófaðu þig</h3>
       ${l.check.map((c, i) => `<details><summary>${i + 1}. ${fmt(c.q, { gloss: false })}</summary>
         <p>${fmt(c.a, { gloss: false })}</p></details>`).join("")}</section>` : ""}
     ${related.length ? `<p class="lsnrel">Sjá líka: ${related.map((r) =>
       `<button type="button" class="lessonlink" data-lesson="${esc(r.id)}">${esc(r.nm)}</button>`).join(" ")}</p>` : ""}
-    ${practiceHTML(l, "end")}
+    ${practiceHTML(app, l, "end")}
     <p class="lsnstatus">Lestu síðuna til enda — þá telst hún lesin.</p>
     <div class="answer"><button type="button" class="ghost" data-backtopractice="1">Aftur að æfa</button></div>
     <div class="lsnend" aria-hidden="true"></div>

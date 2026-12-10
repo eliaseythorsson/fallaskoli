@@ -373,8 +373,35 @@ export async function renderTeacher(app) {
       /* Somebody else was chosen while this one was on its way. */
       if ($("tc-pupil").value !== id) return;
       drawTeacherMap(el, data);
+      introLine(el, data, group, id);
     } catch (e) { el.innerHTML = verdict(e.message); }
   };
+
+  /* Námsleiðin (core/intro.js): where the pupil is on the path, and the
+     button that opens everything for them. Built of elements, not HTML. */
+  function introLine(el, data, group, id) {
+    const it = data.intro;
+    if (!it || !it.on) return;
+    const p = document.createElement("p");
+    p.className = "sub tcintro";
+    p.textContent = it.open
+      ? "🧭 Námsleiðin: allt efni er opið fyrir þennan nemanda."
+      : `🧭 Námsleiðin: ${Math.min(it.n, it.len)} af ${it.len} lotum búnar. Nýr flokkur og nýjar tegundir spurninga opnast í hverri lotu.`;
+    if (!it.open) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ghost small"; b.id = "tc-introall";
+      b.textContent = "Opna allt efni fyrir nemandann";
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await app.server.openIntro(group, id);
+          p.textContent = "🧭 Námsleiðin: allt efni er opið fyrir þennan nemanda. Það sést næst þegar hann opnar forritið.";
+        } catch (e) { b.disabled = false; p.append(" " + e.message); }
+      };
+      p.append(" ", b);
+    }
+    el.prepend(p);
+  }
 
   $("tc-set").onclick = async () => {
     const [kind, id] = String($("tc-what").value || "").split(":");

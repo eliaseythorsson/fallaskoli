@@ -12,8 +12,8 @@
 
 import { SKILLS, skillName, skillById } from "../core/skills.js";
 import { skillLevel } from "../core/progress.js";
-import { effectivePolicy, fullPolicy } from "../core/state.js";
-import { introNext, introNextLine, openedLine } from "../core/intro.js";
+import { effectivePolicy, fullPolicy, todayKey } from "../core/state.js";
+import { openedLine, rooms, pathState, nextLine, feature, MODULES, FEATURES } from "../core/intro.js";
 import { QUESTION_TYPES } from "../core/policy.js";
 import { TASKS } from "../tasks/index.js";
 import { lessonById } from "../core/lessons.js";
@@ -53,16 +53,72 @@ export const MINE = { id: TOPIC.MINE, nm: "Villurnar mínar", ico: "🎯",
 export const TODAY = { id: TOPIC.TODAY, nm: "Lota dagsins", ico: "☀️" };
 /* A session that answers an assignment the teacher set. */
 export const ASSIGNED = { id: TOPIC.ASSIGNED, nm: "Verkefni", ico: "📌" };
+/* Námsleiðin's own session, "Lota N af 20" (core/intro.js). */
+export const PATH = { id: TOPIC.PATH, nm: "Námsleiðin", ico: "🧭" };
 
 export function topicName(id) {
   if (id === MIXED.id) return MIXED.nm;
   if (id === MINE.id) return MINE.nm;
   if (id === TODAY.id) return TODAY.nm;
   if (id === ASSIGNED.id) return ASSIGNED.nm;
+  if (id === PATH.id) return PATH.nm;
   return skillName(id);
 }
 const topicIco = (id) => (id === MIXED.id ? MIXED.ico : id === MINE.id ? MINE.ico
-  : id === TODAY.id ? TODAY.ico : id === ASSIGNED.id ? ASSIGNED.ico : (skillById(id) || {}).ico || "");
+  : id === TODAY.id ? TODAY.ico : id === ASSIGNED.id ? ASSIGNED.ico : id === PATH.id ? PATH.ico
+  : (skillById(id) || {}).ico || "");
+
+/* ---------- Námsleiðin (core/intro.js) ---------------------------------------
+
+   While a new pupil is on the path, the Æfa page opens with it: the status
+   bar — one mark per session of the path, the ones done filled, a star at
+   the sessions where something big opens — and the one big button,
+   "Lota N af 20". Below it only what the path has opened. */
+
+/** Where on the path, or null off it. */
+export const pathNow = (app) => (app.S ? pathState(app.S, fullPolicy(app.S), todayKey()) : null);
+
+/** The sessions where something big opens, with what. */
+function milestones(st) {
+  const at = (k) => Math.min(k, st.len);
+  return {
+    [at(FEATURES.today)]: "Lota dagsins",
+    [at(FEATURES.mine)]: "Villurnar mínar",
+    [at(MODULES.k2)]: "Kynning 2",
+    [at(MODULES.k3)]: "Kynning 3: orðin",
+  };
+}
+
+/** The status bar. `st`: `pathState`. */
+export function pathBarHTML(st) {
+  const done = st.rec.n, len = st.len;
+  const ms = milestones(st);
+  const segs = Array.from({ length: len }, (_, k) => {
+    const n = k + 1;
+    const cls = n <= done ? "done" : n === done + 1 ? "now" : "";
+    return `<i class="${cls}${ms[n] ? " ms" : ""}"${ms[n] ? ` title="${esc(ms[n])}"` : ""}></i>`;
+  }).join("");
+  const said = `Námsleiðin: ${done} af ${len} lotum búnar.`;
+  return `<div class="pathbar" role="img" aria-label="${esc(said)}">
+    <p class="eyebrow"><span>🧭 Námsleiðin</span><b>${done} af ${len} búnar</b></p>
+    <div class="pathsegs" aria-hidden="true">${segs}</div>
+    ${st.onPath ? `<p class="pathnext">${esc(nextLine(st))}</p>` : ""}
+  </div>`;
+}
+
+/** The path's box at the top of Æfa: the bar and "Lota N af 20". */
+function pathBoxHTML(st) {
+  const k = st.nextTypes.length;
+  const what = st.away
+    ? "Þú hefur verið í burtu um tíma. Þessi lota rifjar upp það sem þú hefur lært, án nýs efnis."
+    : st.next === 1 ? "Fyrsta lotan: tíu spurningar um nafnorð."
+    : `Tíu spurningar: ${k === 1 ? "ein ný tegund spurninga" : `${k} nýjar tegundir spurninga`} og upprifjun á því sem þú hefur lært.`;
+  return `<div class="pathbox">
+    ${pathBarHTML(st)}
+    <div class="answer"><button type="button" class="go pathgo" id="pathstart">${PATH.ico} ${st.away ? "Upprifjun" : `Lota ${st.next} af ${st.len}`} →</button></div>
+    <p class="todayline">${esc(what)}</p>
+  </div>`;
+}
 
 const typeName = (id) => (QUESTION_TYPES.find((q) => q.id === id) || {}).nm || id;
 
@@ -75,9 +131,13 @@ const typesOfSkill = (id) => TASKS.filter((t) => t.skill === id || (t.anyOf || [
     #19) is not a topic: its session would have nothing to ask. */
 export function topics(app) {
   const P = effectivePolicy(app.S);
-  const list = SKILLS.filter((s) => P.skill(s.id) && typesOfSkill(s.id).length).map((s) => ({ ...s, skill: true }));
-  if (list.length > 1) list.push({ ...MIXED });
-  if (activePatterns(app.S, 3, (p) => usable(app, [p.id])).length) list.push({ ...MINE });
+  /* Námsleiðin: a category is a topic once its first session is done. */
+  const room = rooms(app.S, fullPolicy(app.S));
+  const open = (id) => feature(app.S, fullPolicy(app.S), id);
+  const list = SKILLS.filter((s) => P.skill(s.id) && typesOfSkill(s.id).length && room[s.id].open)
+    .map((s) => ({ ...s, skill: true }));
+  if (list.length > 1 && open("mixed")) list.push({ ...MIXED });
+  if (open("mine") && activePatterns(app.S, 3, (p) => usable(app, [p.id])).length) list.push({ ...MINE });
   return list;
 }
 
@@ -147,7 +207,13 @@ export function renderPicker(app) {
   if (app.writing && document.getElementById("wr-text")) return;
   const list = topics(app);
   const el = $("task");
-  if (!list.length) {
+  const st = pathNow(app);
+  const on = st && st.onPath;
+  const open = (id) => feature(app.S, fullPolicy(app.S), id);
+  /* On the path before its first session is done the path is all there is
+     (drawn below, with no topics); off it, an empty list is nothing
+     switched on. */
+  if (!list.length && !on) {
     el.innerHTML = `<div class="card"><p class="eyebrow"><span>Ekkert efni valið</span></p>
       <p class="sentence">Kveiktu á að minnsta kosti einu námsefni undir Stillingar.</p>
       <div class="answer"><button type="button" class="go" id="tosettings">Opna stillingar og námsefni</button></div></div>`;
@@ -155,9 +221,10 @@ export function renderPicker(app) {
     return;
   }
   const set = app.S.settings || {};
-  let topic = list.some((t) => t.id === set.runTopic) ? set.runTopic : list[0].id;
-  const endless = endlessOpen(app.S);
-  let size = RUN_SIZES.includes(set.runSize) || (endless && set.runSize === ENDLESS.id) ? set.runSize : 10;
+  let topic = list.some((t) => t.id === set.runTopic) ? set.runTopic : list.length ? list[0].id : null;
+  const endless = endlessOpen(app.S) && open("endless");
+  const sizes = open("sizes") ? RUN_SIZES : [10];
+  let size = sizes.includes(set.runSize) || (endless && set.runSize === ENDLESS.id) ? set.runSize : 10;
   const act = activePatterns(app.S, 3, (p) => usable(app, [p.id]));
   const flagFor = (s) => {
     if (!s.skill) return "";
@@ -174,36 +241,37 @@ export function renderPicker(app) {
       <span class="topicds">${esc(ds)}</span>${flagFor(s)}</button>`;
   };
   const dueText = dueLine(dueNow(app.S));
-  /* A new pupil meets the program one room at a time (core/intro.js): the
-     line says which room opens next, and when. */
-  const introText = introNextLine(introNext(app.S, fullPolicy(app.S)));
   const recent = (app.S.runs || []).slice(-4).reverse();
   /* Today's session first, as the one primary button; it
      says what it holds. The categories stay below it for a pupil who wants
      to choose, drawn as the second thing on the board. */
-  const plan = app.todayPlan ? app.todayPlan() : null;
+  const plan = app.todayPlan && open("today") ? app.todayPlan() : null;
   const today = plan && plan.n ? `<div class="todaybox">
       <p class="eyebrow"><span>Æfing dagsins</span><b>${plan.n} spurningar valdar fyrir þig</b></p>
       <div class="answer"><button type="button" class="go todaygo" id="todaystart">${TODAY.ico} ${esc(TODAY.nm)} →</button></div>
       <p class="todayline">${esc(todayLine(plan))}</p>
     </div>` : "";
   const assigned = assignmentsHTML(app.assignments, { usable: (a) => assignmentUsable(app, a) });
+  const lead = on || today;
+  /* While on the path the sizes are 10 only (core/intro.js FEATURES.sizes),
+     and ∞ shows from Kynning 3 on. */
+  const sizeRow = sizes.length > 1 || endless ? `<div class="runsize" role="group" aria-label="Fjöldi spurninga">
+      <span>Spurningar:</span>${sizes.map((n) =>
+        `<button type="button" class="sizeb" data-size="${n}" aria-pressed="${n === size}">${n}</button>`).join("")}${
+        open("endless") ? endlessChipHTML(endless, size === ENDLESS.id) : ""}
+    </div>` : "";
   el.innerHTML = `<div class="card runpick">
     ${assigned}
+    ${on ? pathBoxHTML(st) : ""}
     ${today}
-    ${writingOfferHTML(app.S, undefined, { selfOnly: !app.server })}
-    <div class="ownpick${today ? " second" : ""}">
-    <p class="eyebrow">${today ? "<span>Eða veldu efni og fjölda spurninga</span>"
+    ${open("writing") ? writingOfferHTML(app.S, undefined, { selfOnly: !app.server }) : ""}
+    ${list.length ? `<div class="ownpick${lead ? " second" : ""}">
+    <p class="eyebrow">${lead ? `<span>${on ? "Eða æfðu það sem er opið" : "Eða veldu efni og fjölda spurninga"}</span>`
       : "<span>Ný æfingalota</span><b>veldu efni og fjölda spurninga</b>"}</p>
     <div class="topics" role="group" aria-label="Efni">${list.map(card).join("")}</div>
-    <div class="runsize" role="group" aria-label="Fjöldi spurninga">
-      <span>Spurningar:</span>${RUN_SIZES.map((n) =>
-        `<button type="button" class="sizeb" data-size="${n}" aria-pressed="${n === size}">${n}</button>`).join("")}${
-        endlessChipHTML(endless, size === ENDLESS.id)}
-    </div>
-    <div class="answer"><button type="button" class="${today ? "ghost" : "go"}" id="runstart">Byrja lotu →</button></div>
-    </div>
-    ${introText ? `<p class="runnote intronote">🚪 ${esc(introText)}</p>` : ""}
+    ${sizeRow}
+    <div class="answer"><button type="button" class="${lead ? "ghost" : "go"}" id="runstart">Byrja lotu →</button></div>
+    </div>` : ""}
     ${dueText ? `<p class="runnote">📚 ${esc(dueText)}.</p>` : ""}
     ${act.length ? `<p class="runnote">🔎 Villumynstur sem fylgst er með: ${act.map((p) =>
       `<b>${esc(p.nm)}</b> <span class="faint">(${p.misses} af síðustu ${p.seen})</span>`).join(", ")}.
@@ -234,14 +302,16 @@ export function renderPicker(app) {
     if (size === ENDLESS.id) app.startChosen(topic, ENDLESS.block, focus, { endless: true });
     else app.startChosen(topic, size, focus);
   };
-  $("runstart").onclick = start;
+  if ($("runstart")) $("runstart").onclick = start;
   const go = $("todaystart");
   if (go) go.onclick = () => app.startChosen(TODAY.id, plan.n);
+  const pg = $("pathstart");
+  if (pg) pg.onclick = () => app.startPath();
   el.querySelectorAll("[data-assign]").forEach((b) => {
     b.onclick = () => app.startAssignment(b.dataset.assign);
   });
   wireWritingOffer(app, () => renderPicker(app));        // ui/writing.js
-  (el.querySelector(".assigngo.go") || go || $("runstart")).focus();
+  (el.querySelector(".assigngo.go") || pg || go || $("runstart")).focus();
   /* #153: the picker is the board at rest, where a pointer at a feature may
      come (ui/tour.js `atRest`). */
   if (app.tour && app.tour.atRest) app.tour.atRest();
@@ -497,12 +567,16 @@ export function renderSummary(app) {
 
   /* What comes next */
   const next = [];
-  if (f && usable(app, [f.id])) next.push(`<button type="button" class="go" data-next="focus">🎯 Æfa: ${esc(f.nm)} · 10 spurningar</button>`);
+  const open = (id) => feature(app.S, fullPolicy(app.S), id);
+  const st = pathNow(app);
+  /* Námsleiðin: the next path session is what comes next. */
+  if (st && st.onPath) next.push(`<button type="button" class="go" data-next="path">${PATH.ico} ${st.away ? "Upprifjun" : `Lota ${st.next} af ${st.len}`} →</button>`);
+  if (f && open("mine") && usable(app, [f.id])) next.push(`<button type="button" class="go" data-next="focus">🎯 Æfa: ${esc(f.nm)} · 10 spurningar</button>`);
   const page = f && f.lesson ? lessonById(f.lesson) : null;
   if (page) next.push(`<button type="button" class="ghost lessonlink" data-lesson="${esc(page.id)}">📖 Lesa: ${esc(page.nm)}</button>`);
-  const weak = weakWords(app.S, app.lex).find((w) => w.drillable);
+  const weak = open("words") ? weakWords(app.S, app.lex).find((w) => w.drillable) : null;
   if (weak) next.push(`<button type="button" class="ghost" data-next="drill" data-key="${esc(weak.key)}">🛟 Bjarga orðinu <em>${esc(weak.lemma)}</em></button>`);
-  const again = d.assignment
+  const again = d.topic === PATH.id ? "" : d.assignment
     ? ((app.assignments || []).some((a) => a.id === d.assignment.id && a.open !== false)
       ? `<button type="button" class="${next.length ? "ghost" : "go"}" data-next="assign">↻ Gera verkefnið aftur</button>` : "")
     : `<button type="button" class="${next.length ? "ghost" : "go"}" data-next="again">↻ Önnur lota: ${esc(d.label || topicName(d.topic))} · ${d.n}</button>`;
@@ -528,8 +602,8 @@ export function renderSummary(app) {
       <div class="sumscore xp"><b>+${d.xp}</b><span>XP</span></div>
       <div class="sumscore"><b>${d.badges.length}</b><span>${d.badges.length === 1 ? "nýtt merki" : "ný merki"}</span></div>
     </div>
-    ${d.opened ? `<p class="sumopened">🚪 <b>${esc(openedLine(d.opened))}</b>${d.opened.all || d.opened.rooms.length
-      ? "" : " Þær koma í næstu lotum."}</p>` : ""}
+    ${d.opened && openedLine(d.opened) ? `<p class="sumopened">🚪 <b>${esc(openedLine(d.opened))}</b></p>` : ""}
+    ${st && (st.onPath || (d.opened && d.opened.step)) ? pathBarHTML(st) : ""}
     ${d.assignment ? `<p class="assignsent">${esc(assignmentSummary(d))}</p>` : ""}
     <div class="sumdots" aria-hidden="true">${d.items.map((it) => `<i class="${it.ok === true ? "ok" : it.ok === false ? "no" : "opt"}"></i>`).join("")}</div>
     ${d.badges.length ? `<div class="sumbadges">${d.badges.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join("")}</div>` : ""}
@@ -549,7 +623,8 @@ export function renderSummary(app) {
       /* #15: a session the pupil chooses opens with the Orðakort that is due;
          "again" on a narrowed session (a Lesefni page, a node of the skill
          map) repeats that session as it was, without one. */
-      if (what === "focus") app.startChosen(MINE.id, 10, [f.id]);
+      if (what === "path") { app.runDone = null; app.startPath(); }
+      else if (what === "focus") app.startChosen(MINE.id, 10, [f.id]);
       else if (what === "again" && d.again) app.startRun(d.topic, d.n, d.focus, d.again);
       else if (what === "again") app.startChosen(d.topic, d.n, d.focus);
       else if (what === "assign") app.startAssignment(d.assignment.id);
