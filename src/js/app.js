@@ -17,7 +17,7 @@
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "./core/lexicon.js";
 import { migrate, blankState, newSession, todayKey, badgeContext, settleDays,
-  noteQuestion, noteLogin, effectivePolicy, cleanWeekGoal } from "./core/state.js";
+  noteQuestion, noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
 import { applyDecay } from "./core/progress.js";
 import { badgesWait } from "./core/run.js";
 import { checkBadges, checkLogin, celebrate, noteAccidents } from "./core/badges.js";
@@ -197,9 +197,13 @@ const app = {
    * From the whole policy, not the session's narrowed one: a session aimed at
    * one error pattern must not cap a skill at what its few types know. Every
    * question passes through `next`, so the ranges follow a changed switch.
+   * Nor from the guide's gate (#280): a type behind a door opens when the
+   * pupil's þyngd reaches it, and the þyngd could never get there if only the
+   * types met so far said how far it may go. The same policy for a pupil
+   * with no guide.
    */
   refreshRanges() {
-    if (this.sess) applyRanges(this.sess, levelRanges(effectivePolicy(this.S), TASKS, this.lex.sentences));
+    if (this.sess) applyRanges(this.sess, levelRanges(fullPolicy(this.S), TASKS, this.lex.sentences));
   },
 
   /** Draw the next question. Never leaves the child with a blank screen. */

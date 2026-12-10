@@ -28,11 +28,11 @@ import { askable } from "../../src/js/core/guide.js";
 import { LIMITS } from "../../src/js/core/guide-tuning.js";
 import { standing, markMet, openEverything, markExplained } from "../../src/js/core/guide-record.js";
 import { TOPIC } from "../../src/js/core/run.js";
-import { setSkillLevel } from "../../src/js/core/difficulty.js";
+import { setSkillLevel, levelRanges } from "../../src/js/core/difficulty.js";
 import { mixReport, maxOf } from "../../src/js/core/mix.js";
 import { LESSONS, lessonPractice, practiceSkills } from "../../src/js/core/lessons.js";
 import { TASKS } from "../../src/js/tasks/index.js";
-import { guidePupil, session, sitting, nextDay } from "../guide-sim.js";
+import { guidePupil, session, sitting, nextDay, lex } from "../guide-sim.js";
 import { slow } from "../slow.js";
 
 const at = (p) => standing(p.S, fullPolicy(p.S), p.day);
@@ -144,6 +144,15 @@ test("the first sittings of year 8, with free practice between: only what is met
   /* Each new type opened with its worked example, once. */
   for (const o of sittings) assert.deepEqual(o.examples.map(([t]) => t), o.guide.types);
   assert.ok(p.log.filter((o) => o.topic !== TOPIC.GUIDE).length >= 10);
+});
+
+test("a door type can be reached: the þyngd's range is the full policy's, not the gate's (app.js refreshRanges)", () => {
+  const p = guidePupil(8);
+  markMet(p.S, ["fr_rod", "fr_vantar", "fr_setning"], "sitting", p.day);
+  const door = at(p).path.waiting.find((w) => w.skill === "frasogn");
+  /* The types met in Frásögn all stand at þyngd 1: by them alone it would never move. */
+  assert.ok(levelRanges(effectivePolicy(p.S), TASKS, lex.sentences).frasogn[1] < door.thyngd);
+  assert.ok(levelRanges(fullPolicy(p.S), TASKS, lex.sentences).frasogn[1] >= door.thyngd);
 });
 
 /* ---------- the mix rule with few types met ------------------------------------------------ */
