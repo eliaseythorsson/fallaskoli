@@ -243,7 +243,13 @@ export function planSitting(S, P, now, { n = undefined, d = DECLARATIONS } = {})
   const rest = planToday(S, met, now, /** @type {any} */ ({ n: size - first.length, canType }));
   return { ...rest, n: first.length + rest.n,
     guide: { kind: "sitting", types, first, away: st.away, id: st.next.sitting.id, n: st.n, m: st.m,
-      skill: st.next.sitting.skill } };
+      skill: st.next.sitting.skill,
+      /* The skill's first sitting places it (core/placement.js): only when
+         the sitting is a step, and it still has something of the skill to ask. */
+      place: !st.away && st.next.sitting.opens && st.next.sitting.skill && types.length ? st.next.sitting.skill : null,
+      read: st.next.sitting.read || null,
+      /* The moment shown after the summary, where the result landed. */
+      after: st.away ? null : st.next.after } };
 }
 
 /**

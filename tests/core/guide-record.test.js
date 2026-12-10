@@ -594,7 +594,10 @@ test("a sitting is planned: its new types first and in a row, the rest from what
   /* Sitting 1. */
   let plan = planSitting(S, fullPolicy(S), D0);
   assert.deepEqual(plan.guide, { kind: "sitting", types: ["fill"], first: ["fill", "fill", "fill", "fill"], away: false,
-    id: at(S).next.sitting.id, n: 1, m: at(S).m, skill: "nafnord" });
+    id: at(S).next.sitting.id, n: 1, m: at(S).m, skill: "nafnord",
+    /* #282: the flokkur's first sitting places it; no Lesefni page is offered before Lesefni is explained;
+       the moment after is the path's. */
+    place: "nafnord", read: null, after: at(S).next.after });
   assert.equal(plan.n, LIMITS.questionsPerSitting);
   assert.equal(plan.slots.length, plan.n - 4);
   /* A later one, with two types and reviews due: the reviews are in the plan, after the new types. */

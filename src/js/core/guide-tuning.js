@@ -172,6 +172,24 @@ export const FEATURE_ORDER = Object.freeze([
   "endalaus_lota",
 ]);
 
+/* ---------- the parts of a question -------------------------------------------
+
+   What the first question of the first sitting points at, once, in this
+   order: the worked example, the link to Lesefni, the hint and the flag
+   before the pupil answers, and the explanation under the verdict after. A
+   part the question does not have is passed over. The spotlight of each is
+   the element that carries `data-guide="question.<id>"`
+   (ui/guide-targets.js); its words are TEXTS.parts below. */
+
+/** @type {ReadonlyArray<{ id: string, when: "before"|"after" }>} */
+export const QUESTION_PARTS = Object.freeze([
+  { id: "example", when: "before" },
+  { id: "lesson", when: "before" },
+  { id: "hint", when: "before" },
+  { id: "flag", when: "before" },
+  { id: "explain", when: "after" },
+]);
+
 /* ---------- the words --------------------------------------------------------
 
    Icelandic, for the pupil. `nm` is the feature's name, `text` its
@@ -230,6 +248,91 @@ export const TEXTS = Object.freeze({
     read: "Lesa fyrst",
     skip: "Beint í æfingu",
   }),
+  /* A new pupil's first run (ui/sitting.js): the welcome, the year, the map.
+     {m}: the number of sittings on the pupil's path; {n}: the next one;
+     {what}: the first flokkur's name; {y}: a year. DRAFTS. */
+  welcome: Object.freeze({
+    title: "Velkomin í Fallaskóla!",
+    text: "Hér æfir þú íslenska málfræði, eitt skref í einu. Þú byrjar strax að æfa og forritið finnur rétta þyngd fyrir þig á meðan.",
+    ask: "Í hvaða bekk ertu?",
+    year: "{y}. bekkur",
+    yearUnit: "bekkur",
+    unknown: "Ég veit það ekki",
+    mapTitle: "Leiðin þín",
+    /** After the feature's own explanation (features.namsleidin.text). */
+    mapText: "Á leiðinni eru {m} lotur og þú byrjar á flokknum {what}. Þú ræður hraðanum: taktu eina lotu í einu eða fleiri sama daginn.",
+    start: "Byrja á lotu {n}",
+  }),
+  /* The home screen (Æfa) of a pupil on the guide (ui/session.js). DRAFTS. */
+  home: Object.freeze({
+    /** The one main button: "Lota 3 af 19: Nafnorð". */
+    go: "Lota {n} af {m}: {what}",
+    /** Over the picker below it. */
+    free: "Eða æfðu það sem þú hefur þegar opnað",
+    /** Over what is not open yet, and one line of it: "Lýsingarorð · opnast í lotu 4". */
+    later: "Opnast seinna á Námsleiðinni",
+    opens: "opnast í lotu {n}",
+    /** The 14-day rule: the next sitting is a refresher. */
+    refresher: "Það er langt síðan þú æfðir síðast, svo þessi lota er upprifjun á því sem þú hefur lært. Ekkert nýtt bætist við í henni og næsta lota bíður þín á sínum stað.",
+  }),
+  /* A sitting (ui/sitting.js, ui/session.js). {n}, {m}: from the path;
+     {what}: the name of a Lesefni page or a flokkur. DRAFTS. */
+  sitting: Object.freeze({
+    /** The name of a sitting where sessions are listed ("Síðustu lotur"). */
+    name: "Námsleiðin",
+    /** The offer of the flokkur's Lesefni page before the practice. */
+    readTitle: "Lesefni: {what}",
+    readText: "Áður en þú æfir geturðu lesið stutta síðu um efnið. Þú ræður hvort þú lest hana núna eða ferð beint í æfinguna.",
+    /** On the Lesefni page, while the sitting waits. */
+    readWaiting: "Lotan bíður á meðan þú lest.",
+    readGo: "Byrja æfinguna",
+    /** Over the summary of a sitting played to the end. */
+    done: "Lotu {n} af {m} lokið",
+    doneNew: "Nú hefur þú kynnst: {list}.",
+    onward: "Áfram",
+    /** A sitting that was left before its end. */
+    quit: "Lotan telst ekki fyrr en þú klárar hana. Þú getur byrjað á henni aftur hvenær sem þú vilt.",
+    back: "Aftur á Námsleiðina",
+    /** A refresher (the 14-day rule) played to the end. */
+    refreshed: "Þetta var upprifjun. Næsta lota á Námsleiðinni bíður þín.",
+  }),
+  /* The parts of a question, pointed at once on the first question of the
+     first sitting (QUESTION_PARTS below). DRAFTS. */
+  /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
+  parts: Object.freeze({
+    example: { nm: "Sýnidæmi",
+      text: "Þegar ný tegund spurningar kemur sérðu fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan." },
+    lesson: { nm: "Lesefni",
+      text: "Þessi hnappur opnar síðuna í Lesefni sem útskýrir regluna á bak við spurninguna. Lotan bíður á meðan þú lest." },
+    hint: { nm: "Vísbending",
+      text: "Ef þú veist ekki svarið geturðu beðið um vísbendingu. Þá færðu helmingi minna XP fyrir svarið, en vísbendingin telst ekki sem villa." },
+    flag: { nm: "Tilkynna villu",
+      text: "Ef eitthvað er rangt í spurningunni eða setningin hljómar undarlega geturðu látið vita með fánanum." },
+    explain: { nm: "Skýringin",
+      text: "Hér sérðu hvort svarið var rétt og af hverju. Lestu skýringuna, líka þegar þú svarar rétt, og haltu svo áfram." },
+  }),
+  /* The year, offered once after the first three flokkar (core/placement.js
+     `yearOffer`). {y}: the year offered. DRAFTS. */
+  year: Object.freeze({
+    /** The pupil said a year, and the answers fit the next one. */
+    higherTitle: "Viltu bæta við efni {y}. bekkjar?",
+    higherText: "Þér hefur gengið mjög vel í fyrstu flokkunum. Ef þú vilt geturðu bætt við efni {y}. bekkjar. Þú getur alltaf breytt þessu undir Stillingar.",
+    higherYes: "Já, bæta við",
+    /** The pupil did not say a year. */
+    suggestTitle: "Hvaða efni hentar þér?",
+    suggestText: "Miðað við svörin þín í fyrstu flokkunum mælum við með efni {y}. bekkjar. Þú ræður, og getur alltaf breytt þessu undir Stillingar.",
+    suggestYes: "Velja efni {y}. bekkjar",
+    no: "Nei, halda áfram eins og er",
+  }),
+  /* The Færnikort of a pupil on the guide, the teacher's copy too
+     (core/guide-flow.js `skillmapGuide`, ui/skillmap.js). {n}: the sitting
+     that opens the flokkur, from the pupil's computed path. DRAFTS. */
+  skillmap: Object.freeze({
+    opens: "Opnast í lotu {n}",
+    later: "kemur seinna",
+    laterSaid: "Kemur seinna á Námsleiðinni.",
+    fresh: "Nýr flokkur",
+  }),
   /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
   features: Object.freeze({
     namsleidin: { nm: "Námsleiðin",
@@ -246,8 +349,10 @@ export const TEXTS = Object.freeze({
       text: "Þú færð XP fyrir rétt svör. Þegar XP safnast upp hækkar stigið þitt í flokknum." },
     thyngd: { nm: "Þyngd",
       text: "Þyngdin segir hversu erfiðar spurningarnar í flokknum eru. Hún hækkar þegar vel gengur og lækkar þegar illa gengur." },
-    dagsmarkmid: { nm: "Dagsmarkmið og dagar í röð",
-      text: "Dagsmarkmiðið er fjöldi svara sem þú stefnir að á dag. Forritið telur líka hve marga daga í röð þú hefur æft." },
+    /* The header counts WEEKS in a row ("Vikur í röð": weeks in which the
+       pupil practised on as many days as their weekly goal says), not days. */
+    dagsmarkmid: { nm: "Dagsmarkmið og vikur í röð",
+      text: "Dagsmarkmiðið er fjöldi svara sem þú stefnir að á dag. Forritið telur líka hve margar vikur í röð þú hefur æft nógu marga daga til að ná vikumarkmiðinu þínu." },
     merki: { nm: "Merki",
       text: "Merki færðu fyrir það sem þú afrekar. Þau eru öll undir Merki og framvinda." },
     annad_taekifaeri: { nm: "Annað tækifæri",

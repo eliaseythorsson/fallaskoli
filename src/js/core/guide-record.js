@@ -315,6 +315,26 @@ export function markExplained(S, id, today, d = DECLARATIONS) {
   return true;
 }
 
+/* What the guide offers ONCE and is not a feature (the year after the first
+   three skills, the pointers at the parts of a question): kept among the
+   moments explained, under ids no feature can have ("feature:_year"), so
+   that they merge across devices as everything else here does. */
+
+/** The id an offer is kept under. @param {string} what  "year", "parts" */
+export const offerId = (what) => `feature:_${what}`;
+
+/** Has this been offered (on any device)? Always, without a record: a pupil
+    with no guide is offered nothing of it.
+    @param {?State} S @param {string} what */
+export function wasOffered(S, what) {
+  const v = guideOf(S);
+  return !v.exists || v.told.has(offerId(what));
+}
+
+/** It has been offered: never again. True if that was new.
+    @param {State} S @param {string} what @param {string} today */
+export const noteOffered = (S, what, today) => markExplained(S, offerId(what), today);
+
 /** "Opna allt efni núna": everything open at once, question types included.
     @param {State} S @param {string} today */
 export function openEverything(S, today) {
@@ -579,8 +599,11 @@ export function guideGate(P, S, { also = [], full = P, d = DECLARATIONS } = {}) 
   /* A type never asked inside a session (the free-text meaning question)
      is never met either: it follows its skill. */
   for (const t of never) { const e = cat.get(t); if (e && skills.has(e.skill)) open.add(t); }
-  /* A skill with no question type on the path (Námsorð) waits for nothing. */
-  return { ...P, skill: (/** @type {string} */ id) => (skills.has(id) || !taught.has(id)) && P.skill(id),
+  /* A skill with no question type on the path (Námsorð) waits for nothing.
+     `ungated`: the policy the gate was laid on, for whoever must say what
+     is switched on at all and what only waits (core/skillmap.js `mapOf`). */
+  return { ...P, ungated: full,
+    skill: (/** @type {string} */ id) => (skills.has(id) || !taught.has(id)) && P.skill(id),
     type: (/** @type {string} */ id) => open.has(id) && P.type(id) };
 }
 
@@ -601,7 +624,7 @@ export function firstQuestions(types, n, L = DECLARATIONS.limits) {
 /**
  * What a session may show that is new to the pupil, or null when there is
  * no limit: no guide, everything opened, an assignment (the teacher chose
- * it), the placement round.
+ * it).
  *
  * "New" is what opens with a worked example (core/examples.js
  * `firstMeeting`): a type the pupil has not been shown, or a kind of it
@@ -616,7 +639,7 @@ export function firstQuestions(types, n, L = DECLARATIONS.limits) {
  * @param {?State} S @param {?Run} r @param {Declarations["limits"]} [L]
  */
 export function freshRule(S, r, L = DECLARATIONS.limits) {
-  if (!r || r.assignment || r.placement || !guideOf(S).on) return null;
+  if (!r || r.assignment || !guideOf(S).on) return null;
   const types = (r.guide && !r.guide.away && r.guide.types) || [];
   /** @param {any} task @param {?Run} [now] @returns {?("type"|"kind")} */
   const kindOf = (task, now = r) => {
@@ -656,7 +679,7 @@ export function freshRule(S, r, L = DECLARATIONS.limits) {
  */
 export function noteSession(S, r, today, { early = false, limits = DECLARATIONS.limits } = {}) {
   const rec = recordOf(S);
-  if (!rec || !r || r.placement || !dayStr(today)) return null;
+  if (!rec || !r || !dayStr(today)) return null;
   const asked = [...new Set((r.items || []).map((it) => it.type).filter((t) => typeof t === "string"))];
   if (r.i >= limits.answersToCount) notePractice(S, today);
   if (r.assignment) return { kind: "assignment", away: false, met: markAssigned(S, asked, today), missed: [] };

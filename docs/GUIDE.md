@@ -66,7 +66,7 @@ the path computed for them by the same rules.
 | 3 of 19 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 19 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
 | 5 of 19 | Lýsingarorð (guided types done) | Annað tækifæri and Upprifjun | Stigbreyting í setningu (`lo_stig`); Beygingartafla — lýsingarorð (`tbl_lo`) |  |  |
-| 6 of 19 | Sagnorð (opens) | Lesefni: Sagnorð | Sögn í setningu (`verbslot`) | `verbslot` | Dagsmarkmið og dagar í röð |
+| 6 of 19 | Sagnorð (opens) | Lesefni: Sagnorð | Sögn í setningu (`verbslot`) | `verbslot` | Dagsmarkmið og vikur í röð |
 | 7 of 19 | Sagnorð |  | Beygðu sögnina (`verb`); Beygingartafla — sagnorð (`tbl_so`) | `verb` | Villurnar mínar |
 | 8 of 19 | Sagnorð (guided types done) |  | Greindu beygðu myndina (`revform`) | `parse` | Lota dagsins and Blandað |
 | 9 of 19 | Fornöfn og greinir (opens) (guided types done) | Þrjár í röð; Lesefni: Fornöfn og greinir | Fornafn í eyðu (`fn_eyda`); Fornafn í stað nafnorðs (`fn_stad`) |  |  |
@@ -119,7 +119,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 3 of 19 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 19 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
 | 5 of 19 | Lýsingarorð (guided types done) | Annað tækifæri and Upprifjun | Stigbreyting í setningu (`lo_stig`); Beygingartafla — lýsingarorð (`tbl_lo`) |  |  |
-| 6 of 19 | Sagnorð (opens) | Lesefni: Sagnorð | Sögn í setningu (`verbslot`) | `verbslot` | Dagsmarkmið og dagar í röð |
+| 6 of 19 | Sagnorð (opens) | Lesefni: Sagnorð | Sögn í setningu (`verbslot`) | `verbslot` | Dagsmarkmið og vikur í röð |
 | 7 of 19 | Sagnorð |  | Beygðu sögnina (`verb`); Beygingartafla — sagnorð (`tbl_so`) | `verb` | Villurnar mínar |
 | 8 of 19 | Sagnorð (guided types done) |  | Greindu beygðu myndina (`revform`) | `parse` | Lota dagsins and Blandað |
 | 9 of 19 | Fornöfn og greinir (opens) (guided types done) | Þrjár í röð; Lesefni: Fornöfn og greinir | Fornafn í eyðu (`fn_eyda`); Fornafn í stað nafnorðs (`fn_stad`) |  |  |
@@ -181,7 +181,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 3 of 20 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 20 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
 | 5 of 20 | Lýsingarorð (guided types done) | Annað tækifæri and Upprifjun | Stigbreyting í setningu (`lo_stig`); Beygingartafla — lýsingarorð (`tbl_lo`) |  |  |
-| 6 of 20 | Sagnorð (opens) | Lesefni: Sagnorð | Sögn í setningu (`verbslot`) | `verbslot` | Dagsmarkmið og dagar í röð |
+| 6 of 20 | Sagnorð (opens) | Lesefni: Sagnorð | Sögn í setningu (`verbslot`) | `verbslot` | Dagsmarkmið og vikur í röð |
 | 7 of 20 | Sagnorð |  | Beygðu sögnina (`verb`); Beygingartafla — sagnorð (`tbl_so`) | `verb` | Villurnar mínar |
 | 8 of 20 | Sagnorð (guided types done) |  | Greindu beygðu myndina (`revform`) | `parse` | Lota dagsins and Blandað |
 | 9 of 20 | Fornöfn og greinir (opens) (guided types done) | Þrjár í röð; Lesefni: Fornöfn og greinir | Fornafn í eyðu (`fn_eyda`); Fornafn í stað nafnorðs (`fn_stad`) |  |  |
@@ -260,7 +260,7 @@ the event first happens, if that is before its place on the path.
 | Þyngd | `thyngd` | 5 | after | `feature:xp` |  | `map.thyngd` |
 | Annað tækifæri | `annad_taekifaeri` | 6 | before |  | `retry.first` | `question.retry` |
 | Upprifjun | `upprifjun` | with Annað tækifæri | before |  |  | `header.due` |
-| Dagsmarkmið og dagar í röð | `dagsmarkmid` | 7 | after | `feature:xp` |  | `practice.goal` |
+| Dagsmarkmið og vikur í röð | `dagsmarkmid` | 7 | after | `feature:xp` |  | `practice.goal` |
 | Villurnar mínar | `villurnar_minar` | 8 | after |  | `pattern.first` | `practice.mine` |
 | Þrjár í röð | `thrjar_i_rod` | 9 | before | `feature:villurnar_minar` | `threeinrow.offered` | `question.three` |
 | Að velja lotu | `lotuval` | 10 | before | `feature:lota_dagsins` |  | `practice.picker` |
