@@ -398,6 +398,100 @@ export const TEXTS = Object.freeze({
     laterSaid: "Kemur seinna á Námsleiðinni.",
     fresh: "Nýr flokkur",
   }),
+  /* Leiðarvísir (#284, spec section 8): the pupil's look-up page
+     (core/guide-lookup.js works it out, ui/leidarvisir.js draws it). {n}: a
+     sitting's number, from the pupil's computed path, or a count; {x}: a
+     þyngd; {what}: a name from the declarations. DRAFTS. */
+  lookup: Object.freeze({
+    title: "Leiðarvísir",
+    lead: "Hér geturðu flett upp öllu í forritinu: hverjum hluta þess, hverri tegund spurninga og leiðinni þinni.",
+    /** The button in the header, and the entry at the top of Stillingar. */
+    open: "Leiðarvísir",
+    settingsTitle: "Hvernig virkar forritið?",
+    settingsText: "Í Leiðarvísinum er hver hluti forritsins útskýrður og þar er dæmi um hverja tegund spurninga.",
+    settingsGo: "Opna Leiðarvísi",
+    /** The search box. */
+    search: "Leita í Leiðarvísinum",
+    searchHint: "t.d. einvígi eða lýsingarorð",
+    clear: "Hreinsa leit",
+    foundOne: "1 niðurstaða",
+    found: "{n} niðurstöður",
+    none: "Ekkert fannst. Prófaðu annað orð.",
+    /** The three sections, and the row of buttons that jumps to them. */
+    jump: "Kaflar í Leiðarvísinum",
+    sections: Object.freeze({ app: "Forritið", types: "Spurningategundir", path: "Leiðin" }),
+    appLead: "Hlutar forritsins, í sömu röð og Námsleiðin kynnir þá.",
+    typesLead: "Allar tegundir spurninga sem þú getur fengið, flokkur fyrir flokk. Þú mátt skoða dæmi um hverja þeirra, líka þær sem eru ekki komnar.",
+    pathLead: "Leiðin þín í gegnum Námsleiðina, lotu fyrir lotu.",
+    /** A pupil who opened everything: why there is no map. */
+    opened: "Allt efni er opið hjá þér, svo að Námsleiðin heldur engu eftir lengur.",
+    /** The two actions. */
+    show: "Sýna mér",
+    showSaid: "Sýna mér: {what}",
+    example: "Sýna dæmi",
+    exampleSaid: "Sýna dæmi: {what}",
+    /** The card of an example, and what it says when no question of the
+        type can be made for this pupil just now. */
+    exampleEyebrow: "Leiðarvísir",
+    noExample: "Ekki tókst að búa til dæmi um þessa tegund núna.",
+    back: "Aftur í Leiðarvísi",
+    /** Where a feature lives: "Hvar: Merki og framvinda › Orðasafn". */
+    where: "Hvar: {place}",
+    views: Object.freeze({
+      map: "Færnikort", practice: "Æfa", lessons: "Lesefni", progress: "Merki og framvinda",
+      class: "Skólastofan", settings: "Stillingar",
+    }),
+    panes: Object.freeze({ badges: "Merki", stats: "Framvinda", words: "Orðasafn" }),
+    /** An element outside the tabs. */
+    top: "Efst á skjánum",
+    /** What is added for an element that is on the screen only in a
+        passing state (ui/guide-targets.js `when`). */
+    when: Object.freeze({
+      guide: "Æfa",
+      question: "í lotu, við spurninguna",
+      verdict: "í lotu, undir svarinu",
+      retry: "í lotu, eftir rangt svar",
+      three: "í lotu, eftir rangt svar",
+      hardword: "í lotu, eftir rangt svar",
+      summary: "í lok lotu",
+      patterns: "þegar villa hefur endurtekið sig",
+      due: "þegar eitthvað bíður upprifjunar",
+      carddue: "þegar nýtt orð bíður",
+      rescue: "þegar björgunaræfing býðst",
+      teamduel: "þegar liðaeinvígi er í gangi",
+      live: "þegar lifandi umferð er í gangi",
+    }),
+    /** The state of a feature for a pupil on the guide. */
+    feature: Object.freeze({
+      explained: "Opið",
+      sitting: "Opnast í lotu {n}",
+      sittingOrEvent: "Opnast í lotu {n} eða fyrr",
+      soon: "Opnast bráðum",
+      later: "Opnast seinna",
+    }),
+    /** How a feature with no place on the path comes about, by its event
+        (core/features.js `event`); `other` for an event with no line here. */
+    events: Object.freeze({
+      "teamduel.started": "Opnast þegar kennarinn setur liðaeinvígi af stað",
+      "live.started": "Opnast þegar kennarinn setur lifandi umferð af stað",
+      other: "Opnast þegar á þarf að halda",
+    }),
+    /** The state of a question type for a pupil on the guide. */
+    type: Object.freeze({
+      met: "Komin",
+      sitting: "Kemur í lotu {n}",
+      today: "Kemur seinna sem „{what}“",
+      door: "Kemur þegar þyngdin í flokknum nær {x}",
+      never: "Kemur ekki sem spurning í lotu",
+      later: "Kemur seinna",
+    }),
+    /** The line of a flokkur: how many types it has, and how many have come. */
+    countOne: "1 tegund",
+    count: "{n} tegundir",
+    countMet: "{k} af {n} komnar",
+    openAll: "Opna alla flokka",
+    closeAll: "Loka öllum flokkum",
+  }),
   /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
   features: Object.freeze({
     namsleidin: { nm: "Námsleiðin",
