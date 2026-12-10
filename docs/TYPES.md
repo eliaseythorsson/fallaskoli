@@ -95,6 +95,7 @@ The pure modules, where the shared shapes matter most:
 | `core/structure.js` | what of a sentence is marked: `Structure`, `Part`, `Clause` (JSDoc only) |
 | `core/hint.js` | the structure hint on Setningafræði questions and its fading by þyngd: `Coding` (JSDoc only) |
 | `core/html.js` | `esc` and `pct`, shared by the app and the server (#180) |
+| `core/features.js`, `core/guide-tuning.js`, `core/guide.js` | Námsleiðin computed (#279): `Feature`, `Declarations`, `Sitting`, `Moment`, `Path` (JSDoc only) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
 | `core/catalogue.js` | every question type, declared once (`CatalogueEntry`), in duel order |
