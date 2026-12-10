@@ -48,6 +48,8 @@ import { renderLogin, renderAdmin, renderAccount, renderShareCard, showWho, rend
 import { renderTeacher } from "./ui/teacher.js";
 import { renderSkillMap } from "./ui/skillmap.js";
 import { createTour } from "./ui/tour.js";
+import { createGuide } from "./ui/guide.js";
+import { wireGuidePreview } from "./ui/guide-preview.js";
 import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
 import { mergeStates } from "./core/merge.js";
 import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
@@ -810,6 +812,10 @@ async function init() {
   /* The guided first run, and its button under Stillingar. */
   app.tour = createTour(app);
   app.tour.wire();
+  /* Námsleiðin's player (#281). Nothing calls it yet but its own preview,
+     `?guide=preview` (ui/guide-preview.js). */
+  app.guide = createGuide({ app });
+  app.guidePreview = wireGuidePreview(app);
   renderSettings(app);
   applyComfort(app.S.settings);
 

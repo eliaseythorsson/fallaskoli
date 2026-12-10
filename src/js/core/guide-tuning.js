@@ -178,6 +178,49 @@ export const TEXTS = Object.freeze({
     newToday: "Ný tegund í dag",
     lookup: "Leiðarvísir",
   }),
+  /* The map of the journey (core/guide-map.js works the sentences out,
+     ui/guide.js draws them). {n}, {m}, {done}: numbers from the computed
+     path; {what}, {list}: names from the declarations. DRAFTS. */
+  map: Object.freeze({
+    /** What comes next, in the map's one line: "Næst: Lýsingarorð". */
+    next: "Næst: {what}",
+    /** One stop of the road. */
+    stop: "Lota {n}",
+    /** The three states of a stop, said in words beside it. */
+    done: "Lokið",
+    now: "Næst",
+    later: "Seinna",
+    /** What a stop brings: its question types (one, or more) and its features. */
+    typeOne: "Ný tegund spurninga: {list}",
+    typeMany: "Nýjar tegundir spurninga: {list}",
+    features: "Nýtt í forritinu: {list}",
+    /** The last word of a list: "A, B og C". */
+    and: "og",
+    /** The progress bar, for a screen reader. */
+    progress: "{done} af {m} lotum lokið",
+    /** The whole guided part is done. */
+    finished: "Námsleiðinni er lokið",
+    /** Under the road: what happens after the last stop. */
+    after: "Eftir Námsleiðina bætast fleiri tegundir spurninga við, ein eða tvær í einu.",
+    /** The heading of stops that belong to no flokkur (features only). */
+    other: "Fleira í forritinu",
+    /** The compact map's button: open the whole map. */
+    open: "Skoða alla leiðina",
+    /** The label of the road itself, for a screen reader. */
+    road: "Leiðin, flokkur fyrir flokk",
+  }),
+  /* The player's own buttons and labels (ui/guide.js). DRAFTS. */
+  player: Object.freeze({
+    onward: "Áfram",
+    close: "Loka",
+    /** "2 af 5", over an explanation that is one of several. */
+    count: "{i} af {n}",
+    /** Over a question shown as a sample in a card. */
+    preview: "Sýnishorn af spurningu",
+    /** The two buttons of the Lesefni offer before a practice. */
+    read: "Lesa fyrst",
+    skip: "Beint í æfingu",
+  }),
   /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
   features: Object.freeze({
     namsleidin: { nm: "Námsleiðin",

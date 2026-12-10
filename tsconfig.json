@@ -50,6 +50,7 @@
     "src/js/core/features.js",
     "src/js/core/guide-tuning.js",
     "src/js/core/guide.js",
+    "src/js/core/guide-map.js",
     "src/js/tasks/namsord.js",
     "src/js/tasks/registry.js",
     "src/js/tasks/shared.js"

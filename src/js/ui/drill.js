@@ -34,7 +34,7 @@ const moreText = (k) => `og ${k} til viðbótar`;
 export function rescueListHTML(words) {
   const shown = words.slice(0, RESCUE_SHOWN);
   const more = words.length - shown.length;
-  return `<div class="drillstrip offer rescuelist" role="status"><span class="drillico">⚠️</span>
+  return `<div class="drillstrip offer rescuelist" data-guide="practice.rescue" role="status"><span class="drillico">⚠️</span>
       <div class="drilltext"><b>Þessi orð eru í hættu: ${shown.map((w) => `<em>${esc(w.lemma)}</em>`).join(", ")}${
         more ? ` ${moreText(more)}` : ""}</b>
         <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um eitt orð.
@@ -97,7 +97,7 @@ export function renderDrillBar(app) {
     const o = app.drillOffer;
     const rec = wordRecord(app.S, o.key);
     const r = recentOf(rec);
-    el.innerHTML = `<div class="drillstrip offer" role="status"><span class="drillico">⚠️</span>
+    el.innerHTML = `<div class="drillstrip offer" data-guide="practice.rescue" role="status"><span class="drillico">⚠️</span>
       <div class="drilltext"><b><em>${esc(o.lemma)}</em> er orð í hættu</b>
         <span class="drillnums">${r.seen} svör, ${pct(r.acc)}% rétt nýlega</span>
         <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um þetta eina orð.

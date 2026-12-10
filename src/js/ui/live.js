@@ -472,7 +472,7 @@ export function renderLiveBar(app) {
   const run = app.liveRun;
   if (!run) {
     const o = app.liveOffer;
-    el.innerHTML = o ? `<div class="drillstrip live offer" role="status"><span class="drillico">📺</span>
+    el.innerHTML = o ? `<div class="drillstrip live offer" data-guide="practice.live" role="status"><span class="drillico">📺</span>
         <div class="drilltext"><b>Lifandi umferð · ${esc(o.name)}</b>
           <span class="drillnums">${o.n} spurningar · ${o.secs} sekúndur á hverja${o.players ? ` · ${pupils(o.players)} ${one(o.players) ? "er" : "eru"} með` : ""}</span>
           <span class="drillneed">Kennarinn hefur opnað umferð fyrir hópinn þinn. Allir fá sömu spurningarnar á sama tíma.</span></div>

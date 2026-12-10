@@ -36,9 +36,9 @@ export const RUN_SIZES = [10, 15, 20];
     ENDLESS.level; until then it says when it opens, and does nothing. */
 export function endlessChipHTML(open, pressed) {
   return open
-    ? `<button type="button" class="sizeb endless" data-size="${ENDLESS.id}" aria-pressed="${!!pressed}"
+    ? `<button type="button" class="sizeb endless" data-guide="practice.endless" data-size="${ENDLESS.id}" aria-pressed="${!!pressed}"
         title="Endalaus lota: spurningar þangað til þú hættir"><span aria-hidden="true">∞</span><span class="sr-only">Endalaus lota</span></button>`
-    : `<button type="button" class="sizeb endless locked" data-size="${ENDLESS.id}" disabled
+    : `<button type="button" class="sizeb endless locked" data-guide="practice.endless" data-size="${ENDLESS.id}" disabled
         title="Endalaus lota opnast á stigi ${ENDLESS.level}"><span aria-hidden="true">∞</span><span class="sr-only">Endalaus lota:</span>
         <small>Opnast á stigi ${ENDLESS.level}</small></button>`;
 }
@@ -167,7 +167,9 @@ export function renderPicker(app) {
   const card = (s) => {
     const lvl = s.skill ? skillLevel(((app.S.skills[s.id]) || {}).xp || 0).level : null;
     const ds = s.id === MINE.id ? act.map((p) => p.nm).join(" · ") : s.ds;
-    return `<button type="button" class="topic${s.id === MINE.id ? " mine" : ""}" data-topic="${esc(s.id)}" aria-pressed="${s.id === topic}">
+    /* What a spotlight of Námsleiðin aims at (ui/guide-targets.js). */
+    const guide = s.id === MINE.id ? ` data-guide="practice.mine"` : s.id === MIXED.id ? ` data-guide="practice.mixed"` : "";
+    return `<button type="button" class="topic${s.id === MINE.id ? " mine" : ""}"${guide} data-topic="${esc(s.id)}" aria-pressed="${s.id === topic}">
       <span class="topicico" aria-hidden="true">${s.ico}</span>
       <span class="topicnm">${esc(s.nm)}${lvl ? ` <small>stig ${lvl}</small>` : ""}</span>
       <span class="topicds">${esc(ds)}</span>${flagFor(s)}</button>`;
@@ -178,7 +180,7 @@ export function renderPicker(app) {
      says what it holds. The categories stay below it for a pupil who wants
      to choose, drawn as the second thing on the board. */
   const plan = app.todayPlan ? app.todayPlan() : null;
-  const today = plan && plan.n ? `<div class="todaybox">
+  const today = plan && plan.n ? `<div class="todaybox" data-guide="practice.today">
       <p class="eyebrow"><span>Æfing dagsins</span><b>${plan.n} spurningar valdar fyrir þig</b></p>
       <div class="answer"><button type="button" class="go todaygo" id="todaystart">${TODAY.ico} ${esc(TODAY.nm)} →</button></div>
       <p class="todayline">${esc(todayLine(plan))}</p>
@@ -188,7 +190,7 @@ export function renderPicker(app) {
     ${assigned}
     ${today}
     ${writingOfferHTML(app.S, undefined, { selfOnly: !app.server })}
-    <div class="ownpick${today ? " second" : ""}">
+    <div class="ownpick${today ? " second" : ""}" data-guide="practice.picker">
     <p class="eyebrow">${today ? "<span>Eða veldu efni og fjölda spurninga</span>"
       : "<span>Ný æfingalota</span><b>veldu efni og fjölda spurninga</b>"}</p>
     <div class="topics" role="group" aria-label="Efni">${list.map(card).join("")}</div>
@@ -381,10 +383,13 @@ function streakBar(app, el) {
 export function showStreakOffer(app) {
   const v = document.querySelector("#verdict .verdict");
   if (!v || v.querySelector(".streakoffer")) return;
-  v.insertAdjacentHTML("beforeend", `<div class="streakoffer">
+  v.insertAdjacentHTML("beforeend", `<div class="streakoffer" data-guide="question.three">
     <p><b>Viltu æfa þetta strax?</b> Þrjár stuttar spurningar um einmitt þetta.
       Þær teljast ekki með í lotunni og svo heldur hún áfram.</p>
     <button type="button" class="ghost" id="streakgo">💪 Þrjár í röð</button></div>`);
+  /* Two features of Námsleiðin share this offer (ui/guide-targets.js): the
+     three on an error pattern, and the three on a word that has become hard. */
+  if (app.streakOffer && app.streakOffer.w) v.querySelector(".streakoffer").dataset.guide = "question.hardword";
   $("streakgo").onclick = () => app.startStreak();
 }
 
@@ -520,7 +525,7 @@ export function renderSummary(app) {
     <p class="eyebrow"><span>${d.early ? "Lotu hætt" : "Lotu lokið"} · ${topicIco(d.topic)} ${esc(d.label || topicName(d.topic))}</span><b>${mins} mín.</b></p>
     <div class="sumhead">
       <div class="sumscore"><b>${d.j ? `${d.c}<small>/${d.j}</small>` : d.i}</b><span>${d.j ? `rétt · ${pct(d.c, d.j)}%` : "svör"}</span></div>
-      <div class="sumscore xp"><b>+${d.xp}</b><span>XP</span></div>
+      <div class="sumscore xp" data-guide="summary.xp"><b>+${d.xp}</b><span>XP</span></div>
       <div class="sumscore"><b>${d.badges.length}</b><span>${d.badges.length === 1 ? "nýtt merki" : "ný merki"}</span></div>
     </div>
     ${d.assignment ? `<p class="assignsent">${esc(assignmentSummary(d))}</p>` : ""}

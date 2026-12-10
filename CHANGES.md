@@ -26,6 +26,26 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - `docs/GUIDE.md` sýnir leiðina fyrir 8., 9. og 10. bekk (`node tools/guide-doc.mjs`); próf fellur ef skjalið
   er úrelt, ef tegund eða flokk vantar í röðina, eða ef skref á leiðinni er ekki hægt að smíða.
 
+### Námsleiðin 3: spilarinn — kastljós, spjöld og kort (#281, hluti af #278)
+- Ekkert breytist enn hjá nemendum: gamla kynningin stendur þar til lotan (#282) tekur við. Það eina sem
+  bætist við síðuna er eigindið `data-guide` á þeim hlutum sem kastljós getur bent á.
+- `ui/guide.js` sýnir hvaða skref Námsleiðarinnar sem er, eingöngu eftir gögnum: **kastljós** (skjárinn dofnar
+  lítillega, hringur sest á raunverulegan hlut á síðunni og rennur á þann næsta, skýringin stendur við hliðina),
+  **spjald** (titill, texti, einn eða tveir hnappar og, ef beðið er um, raunveruleg spurning af tiltekinni tegund,
+  teiknuð af birti tegundarinnar sjálfrar) og **kort leiðarinnar** (loturnar sem viðkomustaðir, flokkur fyrir
+  flokk: lokið, næst, seinna; „Lota N af M“ og „Næst: …“; í heild eða sem ein lína með mjórri stiku).
+  `play(beats)` sýnir skrefin hvert á eftir öðru og byrjar aldrei meðan annað er á skjánum.
+- Aðgengi: hvert skref er nefndur gluggi sem skjálesari les, síðan á bak við er óvirk, Tab helst inni, Esc lokar
+  og fókusinn fer aftur þangað sem hann var. Kortið er raunverulegir listar með stöðunni í orðum, ekki mynd.
+  Með `prefers-reduced-motion` rennur ekkert og ekkert hreyfist.
+- Mörk kastljósanna eru skráð á einum stað, `ui/guide-targets.js`: lykill, flipi og hvenær hluturinn er á
+  skjánum. Sex lyklum í `core/features.js` var breytt svo þeir vísi á það sem er til í raun (`practice.goal`,
+  `header.due`, `practice.teamduel`, `practice.live`, `progress.wordcard`, `practice.rescue`).
+  `tests/ui/guide-targets.test.js` og `tools/guide-test.mjs` (raunverulegur vafri) falla og nefna lykilinn ef
+  hlutur týnir eigindinu.
+- Forskoðun: `?guide=preview` aftan við slóðina sýnir kortið fyrir valinn bekk og stöðu, kastljós á hvert mark
+  og spjald með raunverulegri spurningu. Textar spilarans og kortsins eru drög í `core/guide-tuning.js`.
+
 ### Nemandinn velur sér eigið lykilorð við fyrstu innskráningu (#273)
 - Aðgangur sem er búinn til í Umsjón (eða með `server/admin.mjs nyr`) og lykilorð sem er endurstillt
   þar eru merkt: við næstu innskráningu birtist „Veldu þitt eigið lykilorð“ og ekkert annað opnast

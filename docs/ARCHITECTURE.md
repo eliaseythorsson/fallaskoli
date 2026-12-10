@@ -114,6 +114,19 @@ src/js/core/guide.js  Námsleiðin, computed (#278, #279): the path a new pupil
                       result for years 8–10 (tools/guide-doc.mjs; a test
                       fails while it is stale). Nothing in the app uses it
                       yet: the gate, the record and the screens come next
+src/js/ui/guide.js    Námsleiðin's player (#281): the one module that shows
+                      the guide — a spotlight (a ring round a real element,
+                      the explanation beside it), a card (with a real
+                      question of a type, drawn by that type's own renderer:
+                      ui/render.js `renderPreview`) and the map of the
+                      journey (core/guide-map.js works it out from the path
+                      and the pupil's standing), one after another (`play`).
+                      What a spotlight can aim at is listed once, in
+                      ui/guide-targets.js; the elements carry
+                      `data-guide="<key>"` where they are built.
+                      `?guide=preview` after the address shows it all
+                      (ui/guide-preview.js); nothing else calls it yet, and
+                      tools/guide-test.mjs holds it in a real browser
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
                       patterns, then new material spread over several skills

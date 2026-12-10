@@ -1858,5 +1858,160 @@ body.liveon{overflow:hidden}
 .sc-clause{display:inline-block;max-width:100%;vertical-align:baseline;border:2px dashed var(--sc-clause);border-radius:8px;
   padding:1px 8px 5px;margin:3px 0;background:var(--sc-clause-bg)}
 .sc-cname{display:block;color:var(--sc-clause);margin:1px 0 0}
+
+/* ---------- Námsleiðin's player (ui/guide.js) ----------------------
+   Paper, not chalk: the guide speaks from a sheet laid over the page, in the
+   page's own ink, so that it is never taken for a question. Three shapes:
+
+     the SPOTLIGHT   a ring round a real element — white inside, ballpoint
+                     blue outside, so it reads on paper and on the board —
+                     whose shadow dims the rest of the page a little, and a
+                     small sheet beside it;
+     the CARD        a sheet in the middle of the screen;
+     the MAP         the journey as a road of stops (also on a page of its
+                     own, and compact: one line and a thin bar).
+
+   Everything is laid out from the viewport (`position:fixed`, widths in
+   `min()`), so nothing pushes a 360 px phone sideways. Motion: the ring's
+   glide from one element to the next, and one short settling when a ring or
+   a card arrives. No pulse. The reduced-motion rule above stops all of it,
+   and `.guide.calm` (set by the player for the same pupils) says it again.
+   Text colours: ink 16.9:1 and slate 5.9:1 on the sheet; the "later" stops
+   are slate, never fainter (WCAG AA wants 4.5:1). */
+.guide{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:92;font-family:var(--body);color:var(--ink)}
+.gshade{position:fixed;top:0;right:0;bottom:0;left:0;inset:0}
+.gring{position:fixed;pointer-events:none;border:2px solid #fff;border-radius:8px;
+  box-shadow:0 0 0 2px var(--lupine),0 0 0 200vmax rgba(18,25,34,.34);
+  transition:left .26s ease,top .26s ease,width .26s ease,height .26s ease}
+.gring.settle{animation:gsettle .3s ease-out}
+@keyframes gsettle{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.gtip,.gcard{background:var(--sheet);color:var(--ink);border:1px solid var(--ink);border-radius:6px;
+  box-shadow:0 10px 30px rgba(18,25,34,.22)}
+.gtip{position:fixed;left:10px;top:10px;width:min(380px,calc(100vw - 20px));padding:14px 16px 14px;margin:0}
+.gscrim{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:24px 14px 40px;background:rgba(18,25,34,.34)}
+.gcard{position:relative;margin:auto;width:100%;max-width:480px;padding:20px 22px 20px;animation:gin .22s ease-out}
+.gcard.wide{max-width:640px}
+@keyframes gin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.geyebrow{display:flex;justify-content:space-between;gap:10px;margin:0 34px 4px 0;min-height:18px;
+  font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--lupine)}
+.geyebrow b{font-family:var(--mono);font-weight:500;letter-spacing:0;color:var(--slate)}
+.guide h2{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.015em;margin:0 0 6px;color:var(--ink)}
+.gcard h2{font-size:25px;margin-bottom:8px}
+.gtext{font-size:15.5px;line-height:1.55;color:var(--ink)}
+.gtext p{margin:0 0 8px}
+.gtext p:last-child{margin-bottom:0}
+.gactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gcard .gactions{margin-top:18px}
+.guide button.go{padding:11px 20px}
+.guide button.ghost{padding:10px 14px}
+.gclose{position:absolute;top:4px;right:4px;width:40px;height:40px;display:grid;place-items:center;background:none;border:none;
+  border-radius:var(--radius);cursor:pointer;font-size:15px;line-height:1;color:var(--slate)}
+.gclose:hover{color:var(--ink);background:var(--paper-2)}
+.guide button:focus-visible,.gmapbox:focus-visible,.gmini:focus-visible{outline:2px solid var(--lupine);outline-offset:2px}
+.garrow{display:none;position:absolute;left:var(--ax,50%);width:14px;height:14px;margin-left:-7px;background:var(--sheet);
+  border:1px solid var(--ink);border-right:none;border-bottom:none;transform:rotate(45deg)}
+.gtip.below .garrow{display:block;top:-8px}
+.gtip.above .garrow{display:block;bottom:-8px;transform:rotate(225deg)}
+.gtip.right .garrow,.gtip.left .garrow{display:block;top:var(--ay,50%);margin:-7px 0 0}
+.gtip.right .garrow{left:-8px;transform:rotate(-45deg)}
+.gtip.left .garrow{left:auto;right:-8px;transform:rotate(135deg)}
+/* A question shown as a sample: the type's own card, on a small board. */
+.gpreview{margin:14px 0 0;padding:0}
+.gpreview figcaption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px;font-size:13px;color:var(--slate)}
+.gpreview figcaption b{color:var(--ink);font-weight:600}
+.gpreview-board{padding:4px 16px 14px;border-radius:4px;max-height:min(46vh,420px);overflow:auto}
+.gpreview-board *{pointer-events:none}
+.gpreview-board:focus-visible{outline:2px solid var(--lupine);outline-offset:2px}
+.gpreview-board .card{padding-top:10px}
+.gpreview-board .sentence{font-size:clamp(17px,2.4vw,21px)}
+.gpreview-board .helpnote,.gpreview-board .keys{display:none}
+
+/* The map. A road down the left edge; each stop a dot on it. */
+.gmap{margin:0;color:var(--ink)}
+.gmap-title{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.015em;margin:0 0 6px}
+.gmap-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 8px;font-size:15.5px}
+.gmap-line b{font-family:var(--display);font-weight:700;font-size:18px}
+.gmap-line span{color:var(--slate)}
+.gbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;min-width:0;border-radius:3px;background:var(--moss);transition:width .3s ease}
+.groad,.gstops{list-style:none;margin:0;padding:0}
+.groad{margin-top:16px}
+.ggroup{margin:0 0 4px}
+.ggroup-h{display:flex;align-items:baseline;gap:8px;margin:0;padding:8px 0 6px;font-family:var(--display);font-weight:700;
+  font-size:17px;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.gico{flex:none;width:28px;text-align:center;font-size:16px}
+.ggroup-h .gstate{margin-left:auto}
+.gstate{flex:none;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--slate);white-space:nowrap}
+.gstop{position:relative;display:flex;gap:12px;padding:0 0 12px}
+/* the road: a line through the dots, from one stop to the next */
+.gstop::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--line)}
+.gstop.is-done::before{background:var(--moss)}
+.ggroup:last-child .gstop:last-child::before{bottom:auto;height:14px}
+.gdot{position:relative;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12.5px;font-weight:600;line-height:1;background:var(--sheet);
+  border:2px solid var(--slate);color:var(--slate)}
+.gstop.is-done .gdot{background:var(--moss);border-color:var(--moss);color:#fff;font-size:14px}
+.gstop.is-next .gdot{background:var(--lupine);border-color:var(--lupine);color:#fff;box-shadow:0 0 0 3px var(--lupine-soft)}
+.gstop-b{min-width:0;flex:1 1 auto;padding-top:3px}
+.gstop-b p{margin:0}
+.gstop-h{display:flex;align-items:baseline;gap:8px;font-size:15px}
+.gstop-h b{font-weight:600}
+.gstop-t,.gstop-f{font-size:14px;line-height:1.45;color:var(--slate);margin-top:2px}
+.gstop-f{padding-left:14px;position:relative}
+.gstop-f::before{content:"";position:absolute;left:1px;top:.5em;width:6px;height:6px;background:var(--sulphur);transform:rotate(45deg)}
+.gstop.is-next .gstop-b{margin:-4px 0 0 -6px;padding:7px 10px 8px;border:1px solid var(--lupine);border-radius:var(--radius);background:var(--lupine-soft)}
+.gstop.is-next .gstop-t,.gstop.is-next .gstop-f{color:var(--ink)}
+.gstop.is-next .gstate{color:var(--lupine)}
+.gstop.is-done .gstate,.ggroup.is-done > .ggroup-h .gstate{color:var(--moss)}
+.gmap-after{margin:6px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);font-size:14px;color:var(--slate)}
+/* in a dialog the road scrolls inside its box */
+.gmapbox{margin:12px -6px 0;padding:4px 6px 8px;max-height:min(54vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gmapbox .groad{margin-top:6px}
+.gcard .gmap{margin-top:4px}
+/* On a wide screen the flokkar stand two abreast, read row by row; each keeps its own stretch of road. */
+@media (min-width:760px){
+  .gcard.wide[data-kind="map"]{max-width:860px}
+  .gmapbox .groad{display:grid;grid-template-columns:1fr 1fr;gap:4px 36px;align-items:start}
+  .gmapbox .ggroup .gstop:last-child::before{bottom:auto;height:14px}
+}
+/* compact: one line and a thin bar */
+.gmini{display:block;width:100%;margin:0 0 10px;padding:9px 12px 8px;text-align:left;font-family:var(--body);font-size:14.5px;
+  color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius)}
+button.gmini{cursor:pointer}
+button.gmini:hover{border-color:var(--ink)}
+.gmini-line{display:flex;align-items:baseline;gap:10px;margin:0 0 7px;white-space:nowrap;min-width:0}
+.gmini-name{flex:none;font-family:var(--display);font-weight:700}
+.gmini-now{flex:none}
+.gmini-next{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--slate)}
+.gmini-open{flex:none;margin-left:auto;color:var(--lupine);font-weight:700}
+.gmini .gbar{height:4px}
+/* the preview panel (ui/guide-preview.js): only with ?guide=preview */
+.gpv{position:fixed;left:8px;bottom:8px;z-index:91;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:calc(100vw - 16px);
+  padding:8px 10px;background:var(--sheet);border:1px solid var(--ink);border-radius:6px;font-size:13px;box-shadow:0 6px 18px rgba(18,25,34,.2)}
+.gpv[hidden]{display:none}
+.gpv select,.gpv input{font:inherit;padding:3px 4px;max-width:210px}
+.gpv input{width:58px}
+.gpv button.ghost{padding:5px 9px;font-size:13px}
+.gpv-note{color:var(--slate)}
+.gpv-home{margin:0 0 2px}
+@media (max-width:560px){
+  .gtip{padding:12px 14px 12px}
+  .guide h2{font-size:19px}
+  .gcard h2{font-size:22px}
+  .gtext{font-size:15px;line-height:1.5}
+  .gcard{padding:16px 16px 16px}
+  .gscrim{padding:12px 8px 30px}
+  .gpreview-board{padding:2px 10px 10px}
+  .gmini{font-size:13.5px;padding:8px 10px 7px}
+  .gmini-line{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gring,.gbar i{transition:none}
+  .gring.settle,.gcard{animation:none}
+}
+.guide.calm .gring,.guide.calm .gbar i{transition:none}
+.guide.calm .gring.settle,.guide.calm .gcard{animation:none}
 </style>
 </head>
