@@ -21,7 +21,7 @@ import { diagnose, runReport, chancesIn } from "../../src/js/core/diagnosis.js";
 import { bonusVerdict } from "../../src/js/ui/render-more.js";
 import { impersonalItems } from "../../src/js/tasks/fallstjorn.js";
 import { giveWords } from "../learner.js";
-import { UNLOCKED_BY_THYNGD } from "../../src/js/core/placement.js";
+import { UNLOCKED_BY_THYNGD } from "../../src/js/core/catalogue.js";
 import { slow } from "../slow.js";
 
 const lex = buildLexicon(DATA);
@@ -75,7 +75,7 @@ test("every new question type can be built, and every task it builds is intact",
   for (const spec of NEW) {
     let built = 0;
     for (let k = 0; k < 60; k++) {
-      /* A type unlocked by þyngd (core/placement.js UNLOCKED_BY_THYNGD:
+      /* A type unlocked by þyngd (core/catalogue.js UNLOCKED_BY_THYNGD:
          Frásögn steps 3–6) is tried from its door up. */
       const from = UNLOCKED_BY_THYNGD.has(spec.id) ? spec.bands[1] : 1;
       const ctx = ctxFor(null, from + (k % Math.min(5, 8 - from)), spec.id);

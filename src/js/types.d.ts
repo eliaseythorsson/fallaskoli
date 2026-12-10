@@ -63,7 +63,7 @@ export interface LevelRecord {
   r: number;                      // right in a row towards the next rise
   h: string;                      // last dozen outcomes, "1"/"0"
   at: number;                     // ms of the last change
-  src: "play" | "xp" | "cal" | "placement";   // "placement": the first run
+  src: "play" | "xp" | "cal" | "placement";   // "placement": the skill's first guided sitting
 }
 
 /** Answers to one question type or curriculum node (`S.byType`, `S.byNode`;
@@ -176,8 +176,6 @@ export interface State {
   /** The question types met: typeId, or "typeId:kind" for a type with examples per kind (core/examples.js). */
   seenTypes: Record<string, DayKey>;
   mend: any;
-  /** The guided first run (core/placement.js `cleanTour`). */
-  tour: TourRecord | null;
   /** Námsleiðin: what the pupil has done of it (core/guide-record.js). null: no guide, nothing held back. */
   guide: GuideRecord | null;
   /** One history per word (issue #8, core/wordknowledge.js). */
@@ -271,15 +269,9 @@ export interface GuideRun {
   n?: number;
   m?: number;
   skill?: string | null;
-}
-
-/** Where a pupil is in the guided first run (core/placement.js). */
-export interface TourRecord {
-  st: "open" | "done" | "skipped";
-  at: number;                     // ms of the last change
-  d: DayKey | null;               // the day it ended
-  placed: 0 | 1;                  // a placement round has set the levels
-  year: number | null;            // the year preset it suggested
+  place?: string | null;          // the skill this sitting places: its first sitting (core/placement.js)
+  read?: string | null;           // the skill whose Lesefni page is offered before the practice
+  after?: string | null;          // the moment shown after the summary ("feature:<id>")
 }
 
 /**
@@ -293,6 +285,9 @@ export interface Session {
   seenAt: Record<SkillId, number>;
   visitDay: DayKey | null;
   range: Record<SkillId, [number, number]> | null;
+  /** A skill's first guided sitting is on: its answers move it by the
+      placement staircase (core/placement.js `beginPlacing`). */
+  placing?: { skill: SkillId; fast: boolean; n: number; from: number };
   skillRun: Record<SkillId, number>;
   seen: string[];
   /** The question just shown (tasks/effects.js "last"), for the spacing rule (#10). */
@@ -332,11 +327,11 @@ export interface Run {
   attrs: any;
   label: string | null;
   lesson: string | null;
-  placement: any;                 // the first run's placement round
   endless?: boolean;              // #147: Endalaus lota — `n` is Infinity
   rescue?: string[];              // #150: words hard in it, offered a rescue drill after quit
   guide?: GuideRun | null;        // Námsleiðin: a sitting, or the day's new types (core/guide-record.js)
   introduced?: string[];          // …its new types already shown
+  exampled?: string[];            // …a sitting's new types whose worked example has been shown (ui/render.js)
   newKinds?: number;              // …new kinds of met types shown (`freshRule`)
 }
 

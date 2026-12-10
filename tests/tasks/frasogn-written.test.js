@@ -25,7 +25,7 @@ import { CATALOGUE_IDS, catalogueEntry } from "../../src/js/core/catalogue.js";
 import { nodeById, presetContent } from "../../src/js/core/curriculum.js";
 import { createPolicy, presetPolicy } from "../../src/js/core/policy.js";
 import { levelRanges } from "../../src/js/core/difficulty.js";
-import { placementTypes, UNLOCKED_BY_THYNGD } from "../../src/js/core/placement.js";
+import { UNLOCKED_BY_THYNGD } from "../../src/js/core/catalogue.js";
 import { SKILL_IDS } from "../../src/js/core/skills.js";
 import { STORY_PART_IDS } from "../../src/js/tasks/texts.js";
 import { seeded } from "../../src/js/core/duel.js";
@@ -91,14 +91,14 @@ test("three server-graded types together in the catalogue, on their node, with e
     assert.deepEqual([c.skill, c.grader, c.recall, c.renderer, c.tags, c.bands],
       ["frasogn", "server", false, "meaning", [], [1, STEP_FROM[id]]], id);
     assert.ok(EXAMPLES[id], `${id}: a worked example`);
-    assert.ok(UNLOCKED_BY_THYNGD.has(id), `${id}: a door, not a measure, for placement`);
+    assert.ok(UNLOCKED_BY_THYNGD.has(id), `${id}: a door, not a measure`);
     for (const y of [8, 9, 10]) assert.ok(presetContent(y).types.includes(id), `${y}: ${id}`);
   }
   assert.deepEqual(nodeById("fras-bygging").types.slice(-3), TYPES, "on the node of the six parts");
   assert.deepEqual(Object.values(STEP_FROM), [4, 5, 6], "one step at a time, after step 3");
 });
 
-test("only for a switched-on pupil: hidden without server grading, and from placement", () => {
+test("only for a switched-on pupil: hidden without server grading", () => {
   for (const id of TYPES) {
     assert.equal(enabled(policy(true), typeById(id)), true, id);
     assert.equal(enabled(policy(false), typeById(id)), false, id);
@@ -109,7 +109,6 @@ test("only for a switched-on pupil: hidden without server grading, and from plac
      the doors can be reached. */
   assert.equal(levelRanges(policy(false), TASKS, [])[`frasogn`][1], 3);
   assert.equal(levelRanges(policy(true), TASKS, [])[`frasogn`][1], 6);
-  assert.ok(!(placementTypes(TASKS, policy(true)).frasogn || []).some((id) => TYPES.includes(id)));
 });
 
 test("unlocked by þyngd: each builds nothing below its door, and from it up", () => {

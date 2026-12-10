@@ -12,9 +12,13 @@
  * the real builders and grader, seeded), twelve days on one device, then
  * three more on this device and two on another, each from the same day
  * twelve. The slices the simulation does not touch (badges, duels, the
- * showcase, the tour, settings …) are filled the way the program fills them,
+ * showcase, settings …) are filled the way the program fills them,
  * from tests/fixtures/full-progress.js, with the dates moved to the
  * simulated days. The profile is the blank one; no name, no id.
+ *
+ * The checked-in inputs were made while the old first run still kept a
+ * record (`tour`): it is left in them on purpose, so the test holds that a
+ * saved state from then still loads, and that the record is dropped (#282).
  *
  * `expected` was first written with the code of main before #50 (the pure
  * move of every slice), so the test holds that the move changed nothing a
@@ -55,7 +59,7 @@ if (mode === "inputs") {
   const live = (S) => {
     S = J(S);
     const ds = Object.keys(S.days).sort(), prev = ds[ds.length - 2];
-    for (const key of ["badges", "periods", "showcase", "title", "social", "drills", "duels", "runs", "tour",
+    for (const key of ["badges", "periods", "showcase", "title", "social", "drills", "duels", "runs",
       "policy", "allowed", "settings", "counters", "multiSessionRun", "lastSessionSkills", "byNode", "seenTypes", "mapBand", "goal", "weekGoal"])
       S[key] = J(F[key]);
     S.read = { ...S.read, ...F.read };
@@ -65,7 +69,6 @@ if (mode === "inputs") {
     S.drills["hestur|kk"].last = prev; S.drillDays = { [prev]: 1 };
     S.runs = S.runs.map((x, i) => ({ ...x, d: ds[i] }));
     S.seenTypes = Object.fromEntries(Object.keys(S.seenTypes).map((k) => [k, ds[0]]));
-    S.tour = { ...S.tour, d: ds[0] };
     S.social = { week: ds[0], ahead: ["u-1"] };
     return S;
   };

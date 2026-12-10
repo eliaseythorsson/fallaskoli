@@ -39,6 +39,26 @@
    The two-in-a-row count and the last dozen outcomes are saved too, so a run
    that spans two days in Blandað still counts.
 
+   ---- a skill's first sitting places it (Námsleiðin) ---------------------------
+
+   There is no placement round. The first guided sitting of each skill
+   (flokkur) is its placement (core/placement.js says where it starts): while
+   `sess.placing` names the skill, its answers move the level by a faster
+   staircase (`placeStep`) instead of the rule above:
+     * until the first wrong answer, a right answer raises the level a whole
+       step (FAST): a strong pupil is near the top of the skill within the
+       sitting and is not kept at questions that say nothing about them;
+     * from the first wrong answer on, a right answer raises it half a step
+       (UP) and a wrong one lowers it a whole step (DOWN).
+   Unequal steps choose the balance point: the level stops drifting where
+   UP·p = DOWN·(1−p), two answers in three right — a little under where the
+   ordinary rule then holds the pupil (about four in five), so a first
+   sitting never leaves a skill harder than the pupil can keep up.
+   A pupil in the second-language mode never climbs fast, and climbs half
+   as far on a right answer. The outcomes are kept as the recent history, so
+   the ordinary rule takes over from the next session with what the sitting
+   showed; the record's `src` is "placement" until then.
+
    ---- where the level may go ------------------------------------------------
 
    Not above what the pupil may meet, and not above where anything changes:
@@ -63,7 +83,7 @@
        at   when it last changed (ms) — the later record wins a merge
        src  what set it: "play" (answers), "xp" (the one-off migration),
             "cal" (a calibration, `setSkillLevel`), "placement" (the
-            placement round of the first run: core/placement.js)
+            skill's first guided sitting: below, and core/placement.js)
    A skill with no record is at level 1 with no history.
 
    ---- the second axis: how hard the word and the cell are ---------
@@ -378,6 +398,28 @@ export function nextLevel({ live, r = 0, h = "", warm = null, lo = MIN, hi = MAX
   return { live: round2(next), r: run, h: hist };
 }
 
+/* ---------- a skill's first sitting: the placement staircase ------------------- */
+
+/** The steps: up before the first miss, up after it, and down. */
+export const FAST = 1, UP = 0.5, DOWN = 1;
+
+/**
+ * One answer of a skill's first sitting, on numbers alone. Pure.
+ *
+ * @param {{level:number, fast?:boolean, lo?:number, hi?:number, slow?:boolean}} at
+ *        `fast`: no wrong answer yet; `slow`: the second-language mode
+ * @param {boolean} ok
+ * @returns {{level:number, fast:boolean}}
+ */
+export function placeStep({ level, fast = true, lo = MIN, hi = MAX, slow = false }, ok) {
+  const up = slow ? UP / 2 : fast ? FAST : UP;
+  const to = ok ? level + up : level - DOWN;
+  const held = Math.max(lo, Math.min(Math.max(lo, hi), to));
+  /* In halves (quarters in the second-language mode), like every level. */
+  const grid = slow ? 4 : 2;
+  return { level: Math.round(held * grid) / grid, fast: fast && ok };
+}
+
 /**
  * One judged answer in `skill`: move the session's level (`sess.diff`) and
  * write it, with the run and the history, into the saved state. Called once
@@ -395,6 +437,7 @@ export function bumpDiff(sess, S, skill, ok, now = Date.now()) {
   if (typeof ok !== "boolean" || !skill) return diffOf(sess, skill);
   const rec = levelRecord(S, skill);
   sess.diff ||= {}; sess.warm ||= {}; sess.seenAt ||= {};
+  S.difficulty ||= {};
   /* Another device moved this skill since this visit last looked (a merge
      brought a newer record): carry on from there. */
   if ((rec.at || 0) > (sess.seenAt[skill] || 0)) {
@@ -402,6 +445,18 @@ export function bumpDiff(sess, S, skill, ok, now = Date.now()) {
     delete sess.warm[skill];
   }
   const [lo, hi] = (sess.range && sess.range[skill]) || [MIN, MAX];
+  /* The skill's first sitting (Námsleiðin): the placement staircase. */
+  const pl = sess.placing && sess.placing.skill === skill ? sess.placing : null;
+  if (pl) {
+    const p = placeStep({ level: sess.diff[skill] ?? rec.d, fast: pl.fast, lo, hi, slow: secondLanguage(S) }, ok);
+    pl.fast = p.fast;
+    pl.n = (pl.n || 0) + 1;
+    delete sess.warm[skill];
+    sess.diff[skill] = p.level;
+    S.difficulty[skill] = { d: p.level, r: 0, h: (String(rec.h || "") + (ok ? "1" : "0")).slice(-WINDOW), at: now, src: "placement" };
+    sess.seenAt[skill] = now;
+    return p.level;
+  }
   const n = nextLevel({ live: sess.diff[skill] ?? rec.d, r: rec.r, h: rec.h,
     warm: sess.warm[skill], lo, hi, rise: riseStep(S) }, ok);
   delete sess.warm[skill];

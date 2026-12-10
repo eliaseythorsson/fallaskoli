@@ -55,8 +55,7 @@
      door      (optional) true for a type that does not follow the level but
                is unlocked by it: nothing below a þyngd, the same questions
                from it up (Frásögn steps 3–6, #36, #40). Its second band is a
-               door, not a measure: the placement round counts it as flat
-               (core/placement.js).
+               door, not a measure (UNLOCKED_BY_THYNGD below).
      reads     (a server-graded type only, optional) the reader the server
                reads it with, when that is another type's (`or_skyring` is
                read as `or_eigin`). Default: its own id. The server must have
@@ -931,3 +930,9 @@ export const readsAs = (id) => (BY_ID.get(id) || {}).reads || id;
 /** What this type needs before it can be built (NEEDS); an unknown id
     needs nothing. @type {(id: string) => readonly string[]} */
 export const needsOf = (id) => (BY_ID.get(id) || {}).needs || [];
+
+/** Types that do not follow the level but are unlocked by it: nothing
+    below a þyngd, the same questions from it up (`door: true`, #130). Their
+    second band is a door, not a measure: an answer there says nothing about
+    where a pupil stands. */
+export const UNLOCKED_BY_THYNGD = new Set(CATALOGUE.filter((t) => t.door).map((t) => t.id));

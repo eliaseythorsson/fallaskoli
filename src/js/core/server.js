@@ -587,7 +587,7 @@ export const COUNTED = ["xp", "bestLevel", "days", "cells", "skills", "badges", 
   "wordKnowledge", "learning", "wordCards"];
 export const FOLLOWS = ["v", "profile", "goal", "run", "weekGoal", "multiSessionRun", "lastSessionSkills",
   "enabled", "policy", "allowed", "settings", "lastActive", "periods", "settled", "showcase", "title", "social",
-  "read", "duels", "runs", "difficulty", "seenTypes", "mapBand", "tour", "guide"];
+  "read", "duels", "runs", "difficulty", "seenTypes", "mapBand", "guide"];
 
 /* A list of records named by `k` (the review queue): one per name. */
 const keyed = (x) => Array.isArray(x) && x.length > 0 && x.every((e) => isObj(e) && typeof e.k === "string");

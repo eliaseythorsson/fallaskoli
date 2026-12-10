@@ -90,13 +90,13 @@ export const endlessLine = (r, xp) =>
 export const badgesWait = (r) => !!r && !r.endless;
 
 /**
- * May "Þrjár í röð" (#17) be offered in this session? Not in the
- * placement round, and not in Endalaus lota (#150): there a diagnosed miss
+ * May "Þrjár í röð" (#17) be offered in this session? Not in
+ * Endalaus lota (#150): there a diagnosed miss
  * shows the pattern's name under the verdict (ui/verdict.js `showFindings`)
  * and the session goes on, with nothing to step aside into.
  * @param {Run|null} r
  */
-export const streaksOffered = (r) => !!r && !r.endless && !r.placement;
+export const streaksOffered = (r) => !!r && !r.endless;
 
 /**
  * #150: in Endalaus lota a word that is hard (#17, core/wordknowledge.js
@@ -138,15 +138,14 @@ export function typesOfSkill(id, TASKS) {
  * open with exactly; `types` (with `skills`, `attrs`) narrows the session to
  * exactly those question types and `label` names it in the bar; `lesson` the
  * Lesefni page it came from; `assignment` the homework it answers;
- * `placement` the first run's placement round; `endless`
- * Endalaus lota (#147), which `n` is then ignored for; `guide` what the
+ * `endless` Endalaus lota (#147), which `n` is then ignored for; `guide` what the
  * session carries for Námsleiðin (core/guide-record.js): a guided sitting
  * (with its plan as `today`), or the day's new types (`withGuide`).
  *
  * @param {State} S
  * @param {string} topic @param {number} n @param {string[]|null} focus
  * @param {{review?: boolean|string[], types?: string[], skills?: string[], attrs?: any,
- *          label?: string, lesson?: string, assignment?: any, placement?: any, endless?: boolean,
+ *          label?: string, lesson?: string, assignment?: any, endless?: boolean,
  *          guide?: import("../types").GuideRun|null, plan?: any}} opts
  * @param {{ n: number, reviews: string[], slots: any[] }|null} today
  * @param {(run: Run) => string[]} opening
@@ -159,7 +158,7 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
   if (today) { n = today.n; focus = null; }
   /* #147: never Lota dagsins or an assignment, which keep their length. */
   const sitting = !!opts.guide && opts.guide.kind === "sitting";
-  const endless = !!opts.endless && !today && !opts.assignment && !opts.placement && !sitting;
+  const endless = !!opts.endless && !today && !opts.assignment && !sitting;
   if (endless) n = Infinity;
   /** @type {Run} */
   const run = {
@@ -184,8 +183,6 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
     /* A session on given question types, and its name. */
     types: opts.types || null, skills: opts.skills || null, attrs: opts.attrs || null,
     label: opts.label || null, lesson: opts.lesson || null,
-    /* The placement round of the first run (ui/tour.js). */
-    placement: opts.placement || null,
     /* #147: Endalaus lota. */
     endless,
     /* Námsleiðin: the new types this session brings, asked first. */
@@ -202,10 +199,10 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
  * today's session, an assignment, "Villurnar mínar" nor a Lesefni page's five
  * (`opts.types`) is one. Writes into `S.settings`.
  * @param {State} S @param {string} topic @param {number} n
- * @param {{types?: any, placement?: any, endless?: boolean}} opts
+ * @param {{types?: any, endless?: boolean}} opts
  */
 export function notePick(S, topic, n, opts) {
-  const picked = !opts.types && !opts.placement && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED
+  const picked = !opts.types && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED
     && topic !== TOPIC.GUIDE;
   if (picked && topic !== TOPIC.MINE) S.settings.runTopic = topic;
   if (picked) S.settings.runSize = opts.endless ? ENDLESS.id : n;
@@ -234,12 +231,12 @@ export function typesPolicy(S, { skills, types, attrs }) {
  * (core/guide-record.js `standing`). Otherwise `opts` as it came. Not a
  * session on given types (a Lesefni page, a node of the Færnikort), not
  * Villurnar mínar, not an assignment.
- * @template {{types?: any, assignment?: any, placement?: any, guide?: any}} T
+ * @template {{types?: any, assignment?: any, guide?: any}} T
  * @param {State} S @param {string} topic @param {number} n @param {T} opts @param {string} today
  * @returns {T}
  */
 export function withGuide(S, topic, n, opts, today) {
-  if (opts.guide || opts.types || opts.assignment || opts.placement || topic === TOPIC.MINE
+  if (opts.guide || opts.types || opts.assignment || topic === TOPIC.MINE
     || topic === TOPIC.ASSIGNED || topic === TOPIC.GUIDE) return opts;
   const due = standing(S, fullPolicy(S), today).today;
   if (!due || !(topic === TOPIC.MIXED || topic === TOPIC.TODAY || topic === due.skill)) return opts;

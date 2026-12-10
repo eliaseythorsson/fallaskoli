@@ -131,7 +131,6 @@ export function fullProgress() {
       log: [{ p: "nf_aukafall", d: "2026-11-18" }],
       rv: { "2026-11-19": 3, "2026-11-18": 4 },
     },
-    tour: { st: "done", at: 1795300000000, d: "2026-11-16", placed: 1, year: 9 },
     guide: { on: true, from: "2026-11-16",
       done: { "type:fill": { d: "2026-11-16", by: "sitting" }, "type:no_val": { d: "2026-11-17", by: "sitting" },
         "type:st_y": { d: "2026-11-18", by: "assignment" } },

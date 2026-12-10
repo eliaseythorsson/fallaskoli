@@ -311,7 +311,7 @@ export function drillControl() {
           this.endStreak();
           showStreakEnd(streakLine(st), r && r.i >= r.n);
         }
-      } else if (runQuestion && correct === false && !r.placement) {
+      } else if (runQuestion && correct === false) {
         /* A word hard for the first time (#17) comes before the pattern:
            it is rarer, and it is the word itself that is the trouble. */
         const first = (hard || []).find((h) => h.action === "streak");
