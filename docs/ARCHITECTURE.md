@@ -223,6 +223,25 @@ src/js/ui/sitting.js  Námsleiðin, played (#282): a new pupil's first run
                       it shows goes through the player; its words are TEXTS
                       in core/guide-tuning.js. tools/guide-flow-test.mjs
                       drives a new pupil through it in a real browser
+src/js/core/guide-lookup.js  Leiðarvísir, worked out (#284): the model of the
+                      pupil's look-up page, generated from the same
+                      declarations as the guide, the pupil's full policy and
+                      record — every feature (name, explanation, where it
+                      lives, its state for this pupil) and every question
+                      type the policy allows, by flokkur (name, description,
+                      when it comes), and the map for a pupil on or after
+                      the guide. `filterLookup` is the page's search. Where
+                      a feature lives is ui/guide-targets.js, passed in
+src/js/ui/leidarvisir.js  Leiðarvísir, drawn (#284): a view with no tab
+                      (`#view-lookup`), reached by every pupil from the
+                      header's button (`data-guide="header.lookup"`) and the
+                      top of Stillingar, and by `app.leidarvisir.open({
+                      section })`. "Sýna dæmi" is the player's card with a
+                      real question of the type; "Sýna mér" (`replay`)
+                      leaves the page and plays a feature's explanation
+                      again. Neither changes the pupil's state. Its words
+                      are TEXTS.lookup. tools/leidarvisir-test.mjs holds it
+                      in a real browser
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%
 src/js/core/curriculum.js  the curriculum map as data: the official

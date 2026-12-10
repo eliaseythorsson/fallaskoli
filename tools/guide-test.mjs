@@ -354,7 +354,8 @@ for (const vp of [DESK, PHONE]) {
       ok(found.where.view === TARGETS[key].view && found.where.here, `[${vp.name}] where("${key}") is wrong: ${JSON.stringify(found.where)}`);
       /* …and a spotlight on it is a ring round it and an explanation beside it. */
       /* A feature's words, or those of a part of a question ("question.hint"). */
-      const w = f ? TEXTS.features[f.id] : TEXTS.parts[key.split(".")[1]];
+      const w = f ? TEXTS.features[f.id] : TEXTS.parts[key.split(".")[1]] ||
+        { nm: TEXTS.lookup.title, text: TEXTS.lookup.lead };    // a place no feature declares (PLACES)
       const m = await measureSpot(page, key, { title: w.nm, text: w.text });
       if (m.card || !m.ring || !m.tip || !m.el) {
         ok(false, `[${vp.name}] "${key}": the spotlight came as a card, or without ring or explanation: ${JSON.stringify(m)}`);

@@ -21,8 +21,9 @@
             (ui/guide.js `spotlight`).
      built  the file that writes the attribute, for whoever goes looking
 
-   A key is the target of a feature (core/features.js `target`) or of a
-   part of a question (core/guide-tuning.js QUESTION_PARTS: "question.<id>").
+   A key is the target of a feature (core/features.js `target`), of a
+   part of a question (core/guide-tuning.js QUESTION_PARTS: "question.<id>"),
+   or a place named in PLACES below.
 
    Three checks hold this list:
      tests/ui/guide-targets.test.js   every `target` of core/features.js and
@@ -77,6 +78,10 @@ export const TARGETS = Object.freeze({
   "tab.progress": { view: null, when: "rest", built: "src/body.html" },
   "tab.settings": { view: null, when: "rest", built: "src/body.html" },
 
+  /* The header: the way into Leiðarvísir (ui/leidarvisir.js). No feature
+     declares it yet: see PLACES below. */
+  "header.lookup": { view: null, when: "rest", built: "src/body.html" },
+
   /* The line under the header. */
   "header.due": { view: null, when: "due", built: "src/body.html" },
 
@@ -119,6 +124,12 @@ export const TARGETS = Object.freeze({
   /* Skólastofan. */
   "class.duel": { view: "class", when: "rest", built: "src/body.html" },
 });
+
+/** Keys that are not the target of a declared feature or of a part of a
+    question: places a card may point at by name (the end of the guide
+    points at Leiðarvísir, #284). Held like every other key: written as an
+    attribute, and found in the built page. */
+export const PLACES = Object.freeze(["header.lookup"]);
 
 /** Every key, in the order above. */
 export const TARGET_KEYS = Object.freeze(Object.keys(TARGETS));

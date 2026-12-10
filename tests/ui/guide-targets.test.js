@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FEATURES } from "../../src/js/core/features.js";
 import { QUESTION_PARTS, TEXTS } from "../../src/js/core/guide-tuning.js";
-import { TARGETS, TARGET_KEYS, WHEN, targetOf, targetSelector } from "../../src/js/ui/guide-targets.js";
+import { TARGETS, TARGET_KEYS, WHEN, PLACES, targetOf, targetSelector } from "../../src/js/ui/guide-targets.js";
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
 const VIEWS = ["map", "practice", "lessons", "progress", "class", "settings"];
@@ -33,7 +33,8 @@ test("every part of a question has a key in the registry and words to say", () =
 });
 
 test("every key of the registry is the target of a feature or of a part of a question", () => {
-  const used = new Set([...FEATURES.map((f) => f.target), ...QUESTION_PARTS.map((p) => `question.${p.id}`)]);
+  const used = new Set([...FEATURES.map((f) => f.target), ...QUESTION_PARTS.map((p) => `question.${p.id}`), ...PLACES]);
+  for (const k of PLACES) assert.ok(targetOf(k), `PLACES names "${k}", which is not a key`);
   assert.deepEqual(TARGET_KEYS.filter((k) => !used.has(k)), [], "a key nobody aims at: remove it, or declare the feature");
 });
 

@@ -6,6 +6,31 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin 6: Leiðarvísir (#284, hluti af #278)
+- **Leiðarvísir er uppflettisíða nemandans um forritið.** Hún er búin til úr sömu skilgreiningum og
+  Námsleiðin sjálf (`core/features.js`, `core/catalogue.js`, `core/guide-tuning.js`), svo að hún getur
+  ekki úrelst: nýr hluti forritsins eða ný tegund spurninga birtist þar án þess að síðunni sé breytt
+  (`core/guide-lookup.js` reiknar, `ui/leidarvisir.js` teiknar). Hún kemur í stað „Sýna kynninguna aftur“.
+- **Allir nemendur komast þangað**, líka þeir sem hafa aldrei verið á Námsleiðinni og þeir sem opnuðu allt
+  efni: með hnappnum „Leiðarvísir“ undir nafni forritsins og efst í Stillingum. Sjöundi flipinn kemst
+  ekki fyrir á síma, svo að síðan á engan flipa.
+- **Forritið**: hver hluti forritsins með nafni, skýringu, hvar hann er og stöðu hans hjá nemandanum
+  („Opið“, „Opnast í lotu N“, eða hvernig hann kemur til ef kennari setur hann af stað). „Sýna mér“ fer
+  á staðinn og sýnir skýringuna aftur. Það er aðeins í boði fyrir það sem er opið og breytir engu í
+  skrá nemandans.
+- **Spurningategundir**: allar tegundir sem nemandinn getur fengið, flokkur fyrir flokk, með nafni,
+  lýsingu og hvenær þær koma („Komin“, „Kemur í lotu N“, „Ný tegund í dag“, þegar þyngdin nær tilteknu
+  þrepi). „Sýna dæmi“ sýnir raunverulega spurningu af tegundinni með sýnidæmi. Nemandi á Námsleiðinni má
+  skoða dæmi um tegund sem er ekki komin; það telst ekki sem kynning á henni og breytir engu.
+- **Leiðin**: allt kortið með „Lota N af M“ eða „Námsleiðinni er lokið“ hjá nemanda sem er eða var á
+  Námsleiðinni. Nemandi sem var aldrei á henni sér engan slíkan kafla.
+- Leit í nöfnum, skýringum og staðsetningum (líka án íslenskra stafa: „thyngd“ finnur „þyngd“), flokkar
+  sem má opna og loka, raunverulegar fyrirsagnir, listar og hnappar, og allt nær með lyklaborði.
+- Fyrir önnur verk: `app.leidarvisir.open({ section })` (`"app"`, `"types"` eða `"path"`), og kastljós
+  getur bent á hnappinn (`data-guide="header.lookup"`).
+- Textarnir eru drög í `TEXTS.lookup` (`core/guide-tuning.js`) og bíða yfirlestrar eigandans.
+- Próf: `tests/core/guide-lookup.test.js` og `tools/leidarvisir-test.mjs` (í vafra, 390 og 1280 px).
+
 ### Námsleiðin 4: lotan í þremur þáttum og staðsetning í fyrstu lotu hvers flokks (#282, hluti af #278)
 - **Nú sér nýr nemandi Námsleiðina.** Fyrsta koman er: velkomin → bekkurinn → kortið yfir leiðina með
   stuttri skýringu → „Byrja á lotu 1“. Engin byrjunarspurningalota lengur: nemandinn byrjar strax að læra.

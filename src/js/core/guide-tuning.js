@@ -435,6 +435,7 @@ export const TEXTS = Object.freeze({
     exampleEyebrow: "Leiðarvísir",
     noExample: "Ekki tókst að búa til dæmi um þessa tegund núna.",
     back: "Aftur í Leiðarvísi",
+    another: "Annað dæmi",
     /** Where a feature lives: "Hvar: Merki og framvinda › Orðasafn". */
     where: "Hvar: {place}",
     views: Object.freeze({

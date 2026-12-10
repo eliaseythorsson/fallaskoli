@@ -51,6 +51,7 @@ import { createSitting } from "./ui/sitting.js";
 import { createGuide } from "./ui/guide.js";
 import { wireGuidePreview } from "./ui/guide-preview.js";
 import { renderGuideControls } from "./ui/guide-controls.js";
+import { createLeidarvisir } from "./ui/leidarvisir.js";
 import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
 import { mergeStates } from "./core/merge.js";
 import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
@@ -386,9 +387,12 @@ meet(app, sessionControl(), drillControl(), duelControl(), liveControl());
  */
 
 /* Owner feedback 6.14: the skill map is its own tab, the first. */
-const VIEWS = ["map", "practice", "lessons", "progress", "class", "settings"];
+/* "lookup" is Leiðarvísir (#284, ui/leidarvisir.js): a view with no tab,
+   opened from the header's button and from the top of Stillingar. */
+const VIEWS = ["map", "practice", "lessons", "progress", "class", "settings", "lookup"];
 
 const DRAW = {
+  lookup: (arg) => app.leidarvisir.render(arg),
   map: () => renderSkillMap(app),
   lessons: (id) => renderLessons(app, id),
   progress: () => { renderBadges(app); renderStats(app); },
@@ -414,6 +418,8 @@ function openView(view, arg) {
   document.querySelectorAll("nav.tabs button")
     .forEach((x) => x.setAttribute("aria-selected", x.dataset.view === view));
   VIEWS.forEach((v) => { $("view-" + v).hidden = v !== view; });
+  const help = $("lookup-open");
+  if (help) help.setAttribute("aria-pressed", view === "lookup" ? "true" : "false");
   /* The slim session line replaces the header only on the board itself
      (ui/session.js); anywhere else mid-session the tabs are the way back. */
   syncSessionLayout(app);
@@ -827,6 +833,9 @@ async function init() {
   app.guide = createGuide({ app });
   app.sitting = createSitting(app);
   app.guidePreview = wireGuidePreview(app);
+  /* Leiðarvísir (#284): the look-up page every pupil has, generated from the
+     guide's declarations. `app.leidarvisir.open({ section })`. */
+  app.leidarvisir = createLeidarvisir(app);
   renderSettings(app);
   applyComfort(app.S.settings);
 

@@ -6,6 +6,8 @@
   <div class="brand">
     <h1>Fallaskóli</h1>
     <p>Hér er skóli, um skóla, frá skóla, til skóla.</p>
+    <!-- Leiðarvísir (#284, ui/leidarvisir.js): the look-up page every pupil has. -->
+    <button type="button" class="helplink" id="lookup-open" aria-pressed="false" data-guide="header.lookup">Leiðarvísir</button>
   </div>
   <div class="stats" aria-label="Staðan í dag">
     <div class="stat xp"><b id="s-xp">0</b><span>XP</span></div>
@@ -171,6 +173,8 @@
 
 <!-- ================= 4. Stillingar ======================= -->
 <section class="view" id="view-settings" hidden>
+  <!-- The way into Leiðarvísir (ui/leidarvisir.js fills it). -->
+  <div id="lookup-entry" class="lv-entry"></div>
   <h2 class="sec first">Námsefni</h2>
   <p class="sub">Kveiktu á því sem á við hverju sinni. Merkið við hvern flokk (8.b, 10.b)
     sýnir í hvaða bekk efnið er yfirleitt fyrst kennt.
@@ -261,6 +265,13 @@
        administrator's preview (ui/guide-controls.js). Empty for a pupil
        with no record of the guide. -->
   <div id="guide-controls"></div>
+</section>
+
+<!-- ================= 5. Leiðarvísir ====================== -->
+<!-- The look-up page (#284): no tab of its own; ui/leidarvisir.js draws it
+     from core/guide-lookup.js. -->
+<section class="view" id="view-lookup" hidden>
+  <div id="lookup"></div>
 </section>
 
 <footer>
