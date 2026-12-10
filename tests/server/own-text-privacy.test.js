@@ -164,7 +164,9 @@ test("the fixture slice goes through migrate, merge and the server's check like 
 test("the pupil's own text reaches the pupil, and nobody else", async () => {
   const pupil = await client().login("sol");
   const id = U.pupil.id;
-  const put = await pupil("PUT", `/state/${id}`, { ...fullProgress(), ...OWN });
+  /* On Námsleiðin too, so that the teacher's line of it is read from this progress (#285). */
+  const put = await pupil("PUT", `/state/${id}`, { ...fullProgress(), ...OWN,
+    guide: { on: true, from: "2026-11-20", done: { "type:fill": { d: "2026-11-20", by: "sitting" } }, told: {}, last: null, open: null } });
   assert.equal(put.status, 200, put.text);
   assert.deepEqual((await pupil("GET", `/state/${id}`)).data.wordCards, WORD_CARDS, "the pupil's word cards were not stored");
   assert.deepEqual((await pupil("GET", "/account/export")).data.progress.wordCards, WORD_CARDS,
@@ -209,6 +211,8 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
     ["kennari", "GET", "/teacher/assignments"], ["kennari", "GET", "/teacher/classgoal"],
     ["kennari", "GET", "/teacher/live"], ["kennari", "GET", "/teacher/teamduels"],
     ["kennari", "GET", "/teacher/writing"], ["kennari", "GET", "/teacher/samples"],
+    ["kennari", "GET", "/teacher/guide"],
+    ["kennari", "POST", "/teacher/guide", { pupil: id, action: "front", skill: "fallstjorn" }],
     ["kennari", "GET", "/leaderboard"], ["kennari", "GET", "/roster"], ["kennari", "GET", `/state/${id}`],
     ["kennari", "POST", "/teacher/live", { target: { kind: "node", id: "no-beyging" }, n: 5, secs: 30, replace: true }],
     /* The administrator: may read and write a pupil's progress, and answers
@@ -217,6 +221,7 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
     ["umsjon", "GET", "/admin/users"], ["umsjon", "GET", "/admin/audit"], ["umsjon", "GET", "/admin/leaderboard"],
     ["umsjon", "GET", "/admin/calibration"], ["umsjon", "GET", "/admin/reports"],
     ["umsjon", "GET", `/teacher/skillmap?pupil=${id}`], ["umsjon", "GET", "/teacher/patterns?group=default"],
+    ["umsjon", "GET", "/teacher/guide?group=default"],
   ];
   const leaks = [], refused = [];
   for (const [who, method, p, body] of calls) {
@@ -232,6 +237,7 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
   assert.equal((await umsjon("GET", `/admin/users/${id}/export`)).status, 200);
   assert.equal((await mani("GET", "/leaderboard")).data.length, 2);
   assert.equal((await kennari("GET", `/teacher/skillmap?pupil=${id}`)).status, 200);
+  assert.match((await kennari("GET", "/teacher/guide")).data.pupils.find((p) => p.id === id).guide.line, /^Lota \d+ af \d+/);
 
   /* An administrator's write can neither replace nor erase it. */
   const adminCopy = (await umsjon("GET", `/state/${id}`));
@@ -272,6 +278,7 @@ test("every place in server/ that reads progress is called by the test above", (
                                  // pupilsOf (patterns, assignments), /teacher/skillmap
     "server/guard.mjs": 1,       // /health: the size of the largest file, no content (#44)
     "server/classgoal.mjs": 1,   // GET /classgoal, /teacher/classgoal
+    "server/guidecontrol.mjs": 1, // GET and POST /teacher/guide: the pupil's line of Námsleiðin
     "server/live.mjs": 1,        // POST /teacher/live
     "server/teamduel.mjs": 1,    // POST /teacher/teamduels and its accept
   };
