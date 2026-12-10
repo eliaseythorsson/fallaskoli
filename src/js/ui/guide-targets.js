@@ -110,7 +110,7 @@ export const TARGET_KEYS = Object.freeze(Object.keys(TARGETS));
 
 /** Where a key's element is, or null for a key nobody declared.
     @param {string} key @returns {?Readonly<GuideTarget>} */
-export const targetOf = (key) => (Object.hasOwn(TARGETS, key) ? TARGETS[key] : null);
+export const targetOf = (key) => (Object.prototype.hasOwnProperty.call(TARGETS, key) ? TARGETS[key] : null);
 
 /** The selector of a key's element. @param {string} key */
 export const targetSelector = (key) => `[data-guide="${String(key).replace(/["\\]/g, "\\$&")}"]`;
