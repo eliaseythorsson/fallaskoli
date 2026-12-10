@@ -12,6 +12,9 @@
      Villumynstur hópsins   pupils down the side, patterns across the top,
                             the miss rate in each cell, the class's worst
                             pattern first; and the same as a CSV file.
+     Námsleiðin             where each pupil on the guide stands, and the
+                            controls (ui/guide-teacher.js); nothing when no
+                            pupil of the group is on it.
 
    The figures are the pupil's own (core/classview.js): a teacher never sees a
    number the pupil was not shown, and never anything a pupil typed. */
@@ -34,6 +37,8 @@ import { CLASS_GOAL, GOAL_OPTIONS, goalText, progressText } from "../core/classg
 import { renderClassGoal } from "./classgoal.js";
 import { drawTeacherL2 } from "./secondlang.js";
 import { drawTeacherWriting } from "./writing.js";
+/* Námsleiðin: where each pupil stands, and the teacher's controls (#285). */
+import { drawTeacherGuide } from "./guide-teacher.js";
 
 const verdict = (text, kind = "bad") =>
   (text ? `<div class="verdict ${kind}"><p>${esc(text)}</p></div>` : "");
@@ -307,6 +312,7 @@ export async function renderTeacher(app) {
       flokka — það er ekki villa nemandans.</p>
     <div id="tc-table"><p class="sub faint">Sæki töfluna…</p></div>
     <p><a class="ghost filelabel" id="tc-csv" href="${esc(app.server.classPatternsCsvUrl(group))}" download>Sækja töfluna (CSV)</a></p>
+    <div id="tc-guide"></div>
     <h3 class="sec2">Færnikort nemanda</h3>
     <p class="sub">Sama kort og nemandinn sér sjálfur undir <b>Færnikort</b>: hvert
       efnisatriði námskrárinnar, hve gott vald nemandinn hefur á því og hvað bíður hans þar. Þú sérð
@@ -392,5 +398,6 @@ export async function renderTeacher(app) {
   $("tc-what").innerHTML = targetOptionsHTML();
   await Promise.all([drawTable(), drawList(), drawSamples(app, group), drawGoal(app, group),
     drawTeacherL2(app, group),                      // ui/secondlang.js
-    drawTeacherWriting(app, group)]);               // ui/writing.js
+    drawTeacherWriting(app, group),                 // ui/writing.js
+    drawTeacherGuide(app, group)]);                 // ui/guide-teacher.js
 }

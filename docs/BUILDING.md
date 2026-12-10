@@ -152,7 +152,8 @@ What the build does, in order:
    host — see *Installing it* above) and `tools/review.mjs` writes the review
    page (`dist/review.html`, see docs/CONTENT.md), then `tools/browser-test.mjs`,
    `tools/tour-test.mjs` (the guided first run), `tools/guide-test.mjs`
-   (Námsleiðin's player: every spotlight target is in the built page) and
+   (Námsleiðin's player: every spotlight target is in the built page; the
+   pupil's two-step "Opna allt efni núna" and the administrator's preview) and
    `tools/server-test.mjs` drive it in a real Chromium.
 
 **Why `data/` holds both the bundle and what it is made of.** The app imports

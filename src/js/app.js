@@ -50,6 +50,7 @@ import { renderSkillMap } from "./ui/skillmap.js";
 import { createTour } from "./ui/tour.js";
 import { createGuide } from "./ui/guide.js";
 import { wireGuidePreview } from "./ui/guide-preview.js";
+import { renderGuideControls } from "./ui/guide-controls.js";
 import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
 import { mergeStates } from "./core/merge.js";
 import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
@@ -398,6 +399,9 @@ const DRAW = {
   },
   settings: () => {
     renderSettings(app); renderAccount(app); renderAdmin(app);
+    /* Námsleiðin, at the very bottom: the pupil's "Opna allt efni núna" and
+       the administrator's preview (ui/guide-controls.js). */
+    renderGuideControls(app);
     /* Without a server the error reports are kept in this browser and the adult
        reviews them here; on a server they are under Umsjón. */
     const rp = $("reports");
@@ -816,8 +820,9 @@ async function init() {
   /* The guided first run, and its button under Stillingar. */
   app.tour = createTour(app);
   app.tour.wire();
-  /* Námsleiðin's player (#281). Nothing calls it yet but its own preview,
-     `?guide=preview` (ui/guide-preview.js). */
+  /* Námsleiðin's player (#281), and the administrator's preview (#285,
+     ui/guide-preview.js): `app.guidePreview.enter(year, n)` puts a throwaway
+     pupil at any point of the path, `.leave()` the real progress back. */
   app.guide = createGuide({ app });
   app.guidePreview = wireGuidePreview(app);
   renderSettings(app);

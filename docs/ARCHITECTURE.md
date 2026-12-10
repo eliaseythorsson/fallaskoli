@@ -134,9 +134,30 @@ src/js/ui/guide.js    Námsleiðin's player (#281): the one module that shows
                       What a spotlight can aim at is listed once, in
                       ui/guide-targets.js; the elements carry
                       `data-guide="<key>"` where they are built.
-                      `?guide=preview` after the address shows it all
-                      (ui/guide-preview.js); nothing else calls it yet, and
                       tools/guide-test.mjs holds it in a real browser
+src/js/core/guide-control.js  Námsleiðin's controls (#285, spec section 6), the
+                      pure part: a teacher's or guardian's decision (back on
+                      the guide, one flokkur to the front, everything opened)
+                      applied to what the pupil's account keeps, and whether
+                      it changed anything; the line a teacher is shown
+                      ("Lota 7 af 19 · Næst: …"); when the pupil is offered
+                      "Opna allt efni núna"; and `throwawayPupil(year, n)`, a
+                      pupil made at any point of any year's path. The server's
+                      routes are server/guidecontrol.mjs; the decision reaches
+                      the pupil with the ceiling, as `S.allowed.guide`
+src/js/ui/guide-controls.js  the bottom of Stillingar: the pupil's "Opna allt
+                      efni núna" behind two warnings (cards of the player; the
+                      main button keeps the guide), and the administrator's
+                      way into the preview. ui/guide-teacher.js is the
+                      teacher's section of Skólastofan: a line per pupil on
+                      the guide and the three controls, each asking first
+src/js/ui/guide-preview.js  the administrator's preview: a panel (from
+                      Stillingar for the administrator, or `?guide=preview`
+                      after the address) that puts a THROWAWAY pupil at any
+                      sitting of any year — `app.guidePreview.enter(year, n)`,
+                      `.leave()` — with `app.save` switched off meanwhile, so
+                      nothing is saved or synced and the real progress comes
+                      back untouched; also the player's look-only tools
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
                       patterns, then new material spread over several skills
@@ -301,7 +322,9 @@ server/               the optional multi-user server (Node, JSON files on disk):
                       privacy.mjs (the notice), backup.mjs, admin.mjs (CLI),
                       calibrate.mjs (anonymous counts of answers → a weekly
                       table of adjustments; the opt-in sample of wrong answers),
-                      classgoal.mjs, live.mjs (in memory, server-sent events),
+                      classgoal.mjs, guidecontrol.mjs (Námsleiðin: what a
+                      teacher or guardian decides for a pupil, kept on the
+                      user record), live.mjs (in memory, server-sent events),
                       teamduel.mjs, privs.mjs (give up root), writing.mjs
                       (Ritun vikunnar), reader.mjs (the text reader: limits,
                       timeout, forgetting, the quote check, for every plug;

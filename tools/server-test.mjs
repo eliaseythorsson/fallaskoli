@@ -1018,6 +1018,95 @@ async function closeWindows(page) {
   /* A pupil is refused the route, for a classmate and for themselves. */
   const tref = await P.page.evaluate((ids) => Promise.all(ids.map((id) => fetch("/teacher/skillmap?pupil=" + id).then((r) => r.status))), [onnur.id, nemi.id]);
   ok(tref.every((x) => x === 403), "a pupil got " + tref.join(",") + " from the skill map route");
+
+  /* Námsleiðin (#285): nobody in the group is on it yet, so the teacher's
+     page has nothing of it. Then a pupil six sittings in joins the group:
+     one line for them, none for the others, and the controls ask first. */
+  ok(await T.page.$eval("#tc-guide", (e) => e.childElementCount) === 0, "the teacher sees something of Námsleiðin with no pupil on it");
+  const { throwawayPupil } = await import("../src/js/core/guide-control.js");
+  const { TEXTS: GT } = await import("../src/js/core/guide-tuning.js");
+  const today = new Date().toISOString().slice(0, 10);
+  const leid = await inGroup(await mkUser("leid", "learner"));
+  const opin = await inGroup(await mkUser("opin", "learner"));
+  await app.store.putState(leid.id, throwawayPupil(10, 6, today).S);
+  const opened = throwawayPupil(10, 2, today).S;
+  opened.guide.open = today;
+  await app.store.putState(opin.id, opened);
+  await T.page.reload({ waitUntil: "domcontentloaded" });
+  await startPractice(T.page, 20000);
+  await openTab(T.page, "class");
+  await T.page.waitForSelector("#tc-guide .tgd-row", { timeout: 15000 });
+  const rows = () => T.page.evaluate(() => [...document.querySelectorAll("#tc-guide .tgd-row")].map((r) => ({
+    name: r.querySelector(".tgd-name").textContent, line: r.querySelector(".tgd-line").textContent,
+    front: (r.querySelector(".tgd-front") || {}).textContent || "",
+    acts: [...r.querySelectorAll(".tgd-acts button")].map((b) => b.dataset.act).join(","), ask: r.querySelector(".tgd-ask").childElementCount })));
+  let g = await rows();
+  ok(g.length === 2 && g[0].name === "leid" && /^Lota 7 af \d+ · Næst: \S/.test(g[0].line) && g[0].acts === "front,open",
+    "the teacher's line for a pupil on Námsleiðin: " + JSON.stringify(g));
+  ok(g[1] && g[1].name === "opin" && g[1].line === GT.control.teacher.openedPupil && g[1].acts === "back",
+    "a pupil who opened everything: only the way back is offered: " + JSON.stringify(g[1]));
+  const gtext = await T.page.$eval("#tc-guide", (e) => e.innerText);
+  ok(!/onnur|nemi\b/.test(gtext.replace(/nemandi|nemanda|nemandinn|nemendur|nemendum/gi, "")) && !/\d{4}-\d{2}-\d{2}/.test(gtext),
+    "a pupil with no record has a line under Námsleiðin, or a day is shown");
+  if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-lines.png` });
+  /* "Færa flokk fremst" asks which, and "Hætta við" sends nothing. */
+  const posts = [];
+  T.page.on("request", (r) => { if (r.method() === "POST" && r.url().endsWith("/teacher/guide")) posts.push(r.postData()); });
+  const row = `#tc-guide .tgd-row[data-pupil="${leid.id}"]`;
+  await T.page.click(`${row} [data-act="front"]`);
+  await T.page.waitForSelector(`${row} .tgd-ask .tgd-pick`);
+  const asked = await T.page.evaluate((sel) => { const r = document.querySelector(sel); return { q: r.querySelector(".tgd-q").textContent,
+    options: r.querySelectorAll(".tgd-pick option").length, first: r.querySelector(".tgd-pick option").textContent, focus: document.activeElement.className }; }, row);
+  ok(/Hvaða flokkur á að koma næst hjá leid\?/.test(asked.q) && asked.options > 10 && asked.first === GT.control.teacher.noFront && asked.focus === "tgd-pick",
+    "\"Færa flokk fremst\" does not ask which flokkur: " + JSON.stringify(asked));
+  await T.page.click(`${row} .tgd-no`);
+  await sleep(200);
+  ok(posts.length === 0 && (await rows())[0].ask === 0 && !(await app.store.users()).find((u) => u.id === leid.id).guide, "\"Hætta við\" sent or kept something");
+  await T.page.click(`${row} [data-act="front"]`);
+  await T.page.select(`${row} .tgd-pick`, "stafsetning");
+  if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-front.png` });
+  await T.page.click(`${row} .tgd-yes`);
+  await T.page.waitForFunction((sel) => !!document.querySelector(sel + " .tgd-front"), { timeout: 10000 }, row);
+  g = await rows();
+  ok(g[0].front === "Fremst: Stafsetning" && /^Lota 7 af \d+ · Næst: Stafsetning$/.test(g[0].line) && posts.length === 1,
+    "the flokkur moved to the front is not what comes next: " + JSON.stringify(g[0]));
+  ok(JSON.stringify((await app.store.users()).find((u) => u.id === leid.id).guide) === '{"front":["stafsetning"]}', "the decision is not on the pupil's account");
+  ok(/Breytingin er vistuð/.test(await T.page.$eval("#tc-guide-msg", (e) => e.innerText)), "the teacher is not told the change was saved");
+  /* "Opna allt" asks; confirmed, the row offers the way back, which asks too. */
+  await T.page.click(`${row} [data-act="open"]`);
+  ok(/Opna allt efni fyrir leid\?/.test(await T.page.$eval(`${row} .tgd-q`, (e) => e.textContent)) && posts.length === 1, "\"Opna allt\" did not ask first");
+  if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-open.png` });
+  await T.page.click(`${row} .tgd-yes`);
+  await T.page.waitForFunction((sel) => !!document.querySelector(sel + ' [data-act="back"]'), { timeout: 10000 }, row);
+  g = await rows();
+  ok(g[0].line === GT.control.teacher.openedTeacher && g[0].acts === "back", "after \"Opna allt\": " + JSON.stringify(g[0]));
+  await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="back"]`);
+  ok(/Setja opin aftur á Námsleiðina\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Setja aftur\" did not ask first");
+  await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-yes`);
+  await T.page.waitForFunction((id) => /^Lota 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
+  ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "the pupil was not put back on the guide");
+  /* The whole group at once. */
+  await T.page.click('#tc-guide .tgd-all [data-act="front"]');
+  await T.page.select("#tc-guide .tgd-all .tgd-pick", "fallstjorn");
+  await T.page.click("#tc-guide .tgd-all .tgd-yes");
+  await T.page.waitForFunction(() => /hjá \d+ nemendum/.test(document.getElementById("tc-guide-msg").innerText), { timeout: 10000 });
+  ok((await app.store.users()).filter((u) => u.group === "h8a" && u.role === "learner").every((u) => u.guide && u.guide.front[0] === "fallstjorn"),
+    "the flokkur was not moved to the front for the whole group");
+  /* It reaches the pupil with the ceiling, at their next start. */
+  const L = await fresh();
+  await login(L.page, "opin");
+  const got = await L.page.evaluate(() => window.FALLASKOLI.S.allowed && window.FALLASKOLI.S.allowed.guide);
+  ok(got && got.back === today && got.front[0] === "fallstjorn", "the decision did not reach the pupil's device: " + JSON.stringify(got));
+  /* At a phone's width the lines and the question still fit. */
+  await T.page.setViewport({ width: 390, height: 844 });
+  await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="front"]`);
+  await sleep(200);
+  const narrow = await T.page.evaluate(() => ({ sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    inside: [...document.querySelectorAll("#tc-guide .tgd-row, #tc-guide button, #tc-guide select")].every((e) => e.getBoundingClientRect().right <= innerWidth + 0.5) }));
+  ok(narrow.sideways <= 1 && narrow.inside, "the teacher's lines of Námsleiðin do not fit a phone: " + JSON.stringify(narrow));
+  if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/390-teacher-ask-front.png` });
+  await T.page.setViewport({ width: 1100, height: 900 });
+  await L.ctx.close();
   await T.ctx.close(); await P.ctx.close();
 }
 

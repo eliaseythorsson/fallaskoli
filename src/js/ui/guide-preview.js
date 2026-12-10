@@ -1,22 +1,63 @@
-/* Námsleiðin's player, to be looked at without the rest of the guide (#281).
+/* The administrator's preview of Námsleiðin (#285, spec #278 section 6):
+   the owner's tool for testing the guide one sitting at a time.
 
-   Open the program with `?guide=preview` after its address:
+   It is reached two ways:
 
-       dist/fallaskoli-v<version>.html?guide=preview
+     - on a server, by the administrator: the button at the bottom of
+       Stillingar (ui/guide-controls.js);
+     - opened from a file, with no server: `?guide=preview` after the
+       address,  dist/fallaskoli-v<version>.html?guide=preview
 
-   and a small panel stands in the corner. It computes the path for the year
-   chosen, puts a throwaway standing on it ("so many sittings done") and
-   shows, with the real player (ui/guide.js) on the real page:
+   and it is a small panel in the corner of the page. Without either, this
+   file puts nothing on the page.
 
-     - the map of the journey, compact above the board and whole in a dialog;
+   ---- a throwaway pupil at any point of any year ------------------------------
+
+   Choose a year (8, 9, 10) and a point — a sitting of the guided part, or
+   past the last one a day of Ný tegund í dag — and press "Setja
+   prufunemanda hér". The program is then in the hands of a THROWAWAY pupil
+   who stands exactly there: a new pupil of that year whose record says the
+   sittings before that point were played and their moments explained
+   (core/guide-control.js `throwawayPupil`, made with the record's own
+   writers). Everything the program shows — the map, the gate, the picker,
+   the labels of the Færnikort, the sitting itself — is what that pupil
+   would see, because it is all read from `app.S` like any pupil's.
+   "Spila lotuna" starts the sitting that is next (or, past the guided
+   part, a mixed session carrying the day's new types).
+
+   NOTHING OF IT IS SAVED. While the preview is on, `app.save` does nothing:
+   no write to the browser's storage, none to the server, so nothing to
+   sync. The real progress is saved in full before the swap (and the swap
+   is refused while the server has not confirmed it), kept aside untouched,
+   and put back by "Hætta forskoðun" — or simply by reloading the page,
+   which starts from what is saved. Answers given as the throwaway pupil
+   are not sent to the calibration count either.
+
+   For the code that builds on `S.guide` (the sitting, #282): there is
+   nothing to do. To put a state up from a test or the console:
+
+       await app.guidePreview.enter(8, 4)   // year 8, four sittings done
+         → { ok: true, year, n, m, extra, max, line }
+         → { ok: false, why: "year" | "unsaved" | "busy" }
+       app.guidePreview.active               // { year, n, m, extra, max } or null
+       app.guidePreview.leave()              // the real progress back; true if one was on
+       app.guidePreview.points(8)            // { m, extra, max }: how far `n` can go
+       app.guidePreview.open() / .close()    // the panel
+
+   `n` is the number of steps DONE: 0 … m−1 puts the pupil before sitting
+   n+1; m is the end of the guided part; m+k is k days of Ný tegund í dag
+   later; max is when nothing is left to arrive.
+
+   ---- the player's tools, as before (#281) -------------------------------------
+
+     - the map of the journey for the year and point chosen, compact above
+       the board and whole in a dialog;
      - a spotlight on every target a feature declares, one after another
        (a target that is not on the screen comes as a card, as it would for
        a pupil);
      - a card with a real question of a type on the path.
 
-   Nothing is saved and nothing of the pupil's is changed. Without the flag
-   this file does nothing at all. The administrator's preview (#285) will
-   take its place; it is kept simple.
+   These only show; they need no throwaway pupil and change nothing.
 
    The panel's own words are for whoever is testing, not for a pupil. */
 
@@ -26,11 +67,17 @@ import { createPolicy, presetPolicy } from "../core/policy.js";
 import { FEATURES } from "../core/features.js";
 import { TEXTS } from "../core/guide-tuning.js";
 import { catalogueEntry } from "../core/catalogue.js";
+import { fullPolicy, newSession, todayKey } from "../core/state.js";
+import { standing } from "../core/guide-record.js";
+import { throwawayPupil, previewPoints, mapStandingOf } from "../core/guide-control.js";
+import { planSitting } from "../core/today.js";
+import { TOPIC } from "../core/run.js";
 import { targetOf } from "./guide-targets.js";
+import { redrawAll } from "./guide-controls.js";
 
 const YEARS = [8, 9, 10];
 
-/** Is the preview asked for? Also read by app.js before the first run. */
+/** Is the preview asked for by the address? Also read by app.js before the first run. */
 export const previewAsked = () => typeof location !== "undefined" &&
   new URLSearchParams(location.search).get("guide") === "preview";
 
@@ -46,77 +93,229 @@ export function targetBeats() {
   }));
 }
 
+/** What a point is called in the list: the step that is next there. */
+export function pointLabel(n, { m, max }) {
+  if (n < m) return `Lota ${n + 1} af ${m}`;
+  if (n >= max) return "Allt komið (ekkert nýtt eftir)";
+  return `Ný tegund í dag, dagur ${n - m + 1} af ${max - m}`;
+}
+
 /**
- * Put the panel on the page, if the address asks for it.
- * @param {{ guide: ReturnType<typeof import("./guide.js").createGuide> }} app
- * @returns {?object} what the panel can do, for a test: { path, standing, set }
+ * The preview: what it can do, and (when the address asks) its panel.
+ * @param {any} app  the program (app.js); `app.guide` is the player
+ * @returns {?object} see the head; null when there is no player
  */
 export function wireGuidePreview(app) {
-  if (!previewAsked() || !app.guide) return null;
+  if (!app.guide) return null;
   const guide = app.guide;
   const el = (tag, attrs = {}, ...kids) => {
     const x = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
-      if (k === "text") x.textContent = v; else if (k === "class") x.className = v; else x.setAttribute(k, v);
+      if (v == null || v === false) continue;
+      if (k === "text") x.textContent = v; else if (k === "class") x.className = v; else x.setAttribute(k, v === true ? "" : v);
     }
-    x.append(...kids);
+    x.append(...kids.filter(Boolean));
     return x;
   };
-  const state = { year: 8, done: 2, path: null, standing: null };
 
-  const yearSel = el("select", { "aria-label": "Bekkur" },
-    ...YEARS.map((y) => el("option", { value: String(y), text: `${y}. bekkur` })));
-  const doneIn = el("input", { type: "number", min: "0", value: "2", "aria-label": "Lotur búnar" });
-  const typeSel = el("select", { "aria-label": "Tegund spurningar" });
-  const note = el("span", { class: "gpv-note" });
-  const btn = (text, fn) => { const b = el("button", { type: "button", class: "ghost", text }); b.onclick = fn; return b; };
-  const home = el("div", { class: "gpv-home" });
+  /* ---- the throwaway pupil ---- */
+
+  /** The real progress and what was switched off, while a preview is on. */
+  let real = null;
+  /** @type {?{ year: number, n: number, m: number, extra: number, max: number }} */
+  let active = null;
+  const POINTS = new Map();
+  const points = (year) => {
+    if (!POINTS.has(year)) POINTS.set(year, previewPoints(year));
+    return POINTS.get(year);
+  };
+
+  /** Hand the program a state: nothing running, a new session, all drawn again. */
+  function put(S) {
+    guide.close();
+    app.S = S;
+    app.run = null; app.runDone = null; app.streak = null; app.streakOffer = null;
+    app.drill = null; app.drillOffer = null; app.drillDone = null;
+    app.sess = newSession(S);
+    redrawAll(app);
+  }
+
+  async function enter(year, n) {
+    const t = throwawayPupil(Number(year), n, todayKey());
+    if (!t) return { ok: false, why: "year" };
+    /* A duel or a live round is with other people: not to be dropped. */
+    if (app.duelRun || app.liveRun) return { ok: false, why: "busy" };
+    if (!real) {
+      /* The real progress, saved whole before it is put aside. */
+      await app.save(true);
+      if (!app.isSaved()) return { ok: false, why: "unsaved" };
+      real = { S: app.S, save: app.save, calInfo: app.calInfo };
+      app.save = () => Promise.resolve();
+      app.calInfo = null;
+    }
+    /* The tester's own name and reading settings; nothing else of theirs. */
+    t.S.profile = { ...real.S.profile };
+    t.S.settings = { ...t.S.settings, ...real.S.settings };
+    t.S.goal = real.S.goal;
+    active = { year: Number(year), n: t.n, m: t.m, extra: t.extra, max: t.max };
+    put(t.S);
+    app.fillLearning();
+    state.year = active.year; state.done = active.n;
+    sync();
+    return { ok: true, ...active, line: lineNow() };
+  }
+
+  function leave() {
+    if (!real) return false;
+    const was = real;
+    real = null; active = null;
+    app.save = was.save;
+    app.calInfo = was.calInfo;
+    put(was.S);
+    sync();
+    return true;
+  }
+
+  /** The line of the pupil the program now holds ("Lota 5 af 19 · Næst: …"). */
+  function lineNow() {
+    const st = standing(app.S, fullPolicy(app.S), todayKey());
+    if (!st.on || !st.path) return "";
+    return mapModel(st.path, mapStandingOf(app.S, st)).line;
+  }
+
+  /** Start what is next for the throwaway pupil. */
+  function play() {
+    if (!active) return false;
+    const plan = planSitting(app.S, fullPolicy(app.S), todayKey());
+    app.openView("practice");
+    if (plan) app.startRun(TOPIC.GUIDE, plan.n, null, { guide: plan.guide, plan });
+    else app.startRun(TOPIC.MIXED, 10);
+    return true;
+  }
+
+  /* ---- the look-only tools: a path and a standing for the year and point chosen ---- */
+
+  const state = { year: 8, done: 2, path: null, standing: null };
+  let panel = null, yearSel, pointSel, typeSel, note, status, home, enterBtn, playBtn, leaveBtn;
 
   function compute() {
     state.path = computePath(createPolicy(null, presetPolicy(state.year)));
-    state.done = Math.max(0, Math.min(state.path.m, state.done));
-    state.standing = standingAfter(state.path, state.done);
-    doneIn.max = String(state.path.m);
-    doneIn.value = String(state.done);
-    const model = mapModel(state.path, state.standing);
-    note.textContent = model.line;
+    const pts = points(state.year);
+    state.done = Math.max(0, Math.min(pts.max, state.done));
+    state.standing = standingAfter(state.path, Math.min(state.done, state.path.m));
+  }
+
+  /** The panel's fields and lines, from `state` and `active`. */
+  function sync() {
+    compute();
+    if (!panel) return;
+    const pts = points(state.year);
+    yearSel.value = String(state.year);
+    pointSel.replaceChildren(...Array.from({ length: pts.max + 1 }, (_, n) =>
+      el("option", { value: String(n), text: pointLabel(n, pts) })));
+    pointSel.value = String(state.done);
+    note.textContent = mapModel(state.path, state.standing).line;
     const types = [...state.path.sittings.flatMap((s) => s.types), ...state.path.rest.flatMap((g) => g.types)];
     const next = state.path.sittings[state.done];
     const keep = next && next.types[0] ? next.types[0] : types[0];
     typeSel.replaceChildren(...types.map((id) => el("option", { value: id, text: `${(catalogueEntry(id) || {}).nm || id} (${id})` })));
     if (keep) typeSel.value = keep;
-    /* The compact map, where the home screen will have it: over the board. */
+    /* The compact map, where the home screen has it: over the board. */
     home.replaceChildren(guide.mapElement(state.path, state.standing, { compact: true, onOpen: showMap }));
+    panel.classList.toggle("is-on", !!active);
+    status.textContent = active
+      ? `Prufunemandi: ${active.year}. bekkur · ${pointLabel(active.n, active)}. Ekkert vistast.`
+      : "Þín eigin framvinda er á skjánum.";
+    enterBtn.textContent = active ? "Færa prufunemanda hingað" : "Setja prufunemanda hér";
+    playBtn.hidden = !active;
+    leaveBtn.hidden = !active;
   }
-  const showMap = () => guide.map({ path: state.path, standing: state.standing, next: TEXTS.player.close });
-  const showCard = () => guide.card({
+
+  const showMap = () => { if (!state.path) compute(); return guide.map({ path: state.path, standing: state.standing, next: TEXTS.player.close }); };
+  const showCard = () => (typeSel || open()) && guide.card({
     title: (catalogueEntry(typeSel.value) || {}).nm || typeSel.value,
     text: "Svona lítur ný tegund spurninga út. Sýnidæmið sýnir hvernig hún er leyst.",
     preview: { type: typeSel.value }, next: TEXTS.player.read, alt: TEXTS.player.skip,
   });
 
-  yearSel.onchange = () => { state.year = Number(yearSel.value); compute(); };
-  doneIn.onchange = () => { state.done = Number(doneIn.value) || 0; compute(); };
+  const WHY = {
+    unsaved: "Framvindan þín er ekki öll vistuð enn. Reyndu aftur eftir augnablik.",
+    busy: "Ljúktu einvíginu eða lifandi umferðinni fyrst.",
+    year: "Þessi bekkur er ekki til.",
+  };
 
-  const panel = el("aside", { class: "gpv", "aria-label": "Forskoðun Námsleiðarinnar" },
-    el("b", { text: "Námsleiðin · forskoðun" }),
-    el("label", {}, "Bekkur ", yearSel),
-    el("label", {}, "Lotur búnar ", doneIn),
-    note,
-    btn("Kortið", showMap),
-    btn("Kastljós á hvert mark", () => guide.play(targetBeats())),
-    el("label", {}, "Tegund ", typeSel),
-    btn("Spjald með spurningu", showCard));
-  document.body.appendChild(panel);
-  const board = document.querySelector("#view-practice .blackboard");
-  if (board && board.parentNode) board.parentNode.insertBefore(home, board);
-  compute();
+  function build() {
+    const btn = (text, fn, cls = "ghost") => { const b = el("button", { type: "button", class: cls, text }); b.onclick = fn; return b; };
+    yearSel = el("select", { "aria-label": "Bekkur" },
+      ...YEARS.map((y) => el("option", { value: String(y), text: `${y}. bekkur` })));
+    pointSel = el("select", { "aria-label": "Hvar á leiðinni", class: "gpv-point" });
+    typeSel = el("select", { "aria-label": "Tegund spurningar" });
+    note = el("span", { class: "gpv-note" });
+    status = el("p", { class: "gpv-status", role: "status" });
+    home = el("div", { class: "gpv-home" });
+    enterBtn = btn("Setja prufunemanda hér", async () => {
+      enterBtn.disabled = true;
+      const r = await enter(state.year, state.done);
+      enterBtn.disabled = false;
+      if (!r.ok) status.textContent = WHY[r.why] || "Þetta gekk ekki.";
+    }, "go gpv-enter");
+    playBtn = btn("Spila lotuna", play, "ghost gpv-play");
+    leaveBtn = btn("Hætta forskoðun", leave, "ghost gpv-leave");
+    const fold = btn("Minnka", () => {
+      const min = panel.classList.toggle("is-min");
+      fold.textContent = min ? "Stækka" : "Minnka";
+      fold.setAttribute("aria-expanded", String(!min));
+    }, "ghost gpv-fold");
+    fold.setAttribute("aria-expanded", "true");
+    const shut = btn("Loka", close, "ghost gpv-shut");
+
+    yearSel.onchange = () => { state.year = Number(yearSel.value); sync(); };
+    pointSel.onchange = () => { state.done = Number(pointSel.value) || 0; sync(); };
+
+    panel = el("aside", { class: "gpv", "aria-label": "Forskoðun Námsleiðarinnar" },
+      el("div", { class: "gpv-head" }, el("b", { text: "Námsleiðin · forskoðun" }), fold, shut),
+      status,
+      el("div", { class: "gpv-body" },
+        el("div", { class: "gpv-row" },
+          el("label", {}, "Bekkur ", yearSel),
+          el("label", {}, "Staður ", pointSel),
+          note),
+        el("div", { class: "gpv-row" }, enterBtn, playBtn, leaveBtn),
+        el("div", { class: "gpv-row gpv-tools" },
+          btn("Kortið", showMap),
+          btn("Kastljós á hvert mark", () => guide.play(targetBeats())),
+          el("label", {}, "Tegund ", typeSel),
+          btn("Spjald með spurningu", showCard))));
+  }
+
+  function open() {
+    if (!panel) build();
+    if (!panel.isConnected) document.body.appendChild(panel);
+    panel.hidden = false;
+    const board = document.querySelector("#view-practice .blackboard");
+    if (board && board.parentNode && !home.isConnected) board.parentNode.insertBefore(home, board);
+    sync();
+    return true;
+  }
+
+  /** Put the panel away. A preview that is on is left first: with no panel
+      there would be nothing on the page saying whose progress this is. */
+  function close() {
+    leave();
+    if (panel) panel.remove();
+    if (home) home.remove();
+  }
+
+  if (previewAsked()) open();
 
   return {
-    get path() { return state.path; },
-    get standing() { return state.standing; },
-    /** @param {number} year @param {number} done */
-    set(year, done) { state.year = year; state.done = done; yearSel.value = String(year); compute(); },
+    enter, leave, play, points, open, close,
+    get active() { return active ? { ...active } : null; },
+    get shown() { return !!panel && panel.isConnected; },
+    get path() { if (!state.path) compute(); return state.path; },
+    get standing() { if (!state.path) compute(); return state.standing; },
+    /** The year and point the look-only tools show. @param {number} year @param {number} done */
+    set(year, done) { state.year = year; state.done = done; sync(); },
     showMap, showCard,
   };
 }

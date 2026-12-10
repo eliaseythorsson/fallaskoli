@@ -357,6 +357,10 @@ GET    /teacher/assignments         -> { group, limits, assignments: [ teacherVi
 POST   /teacher/assignments         { group?, target: { kind, id }, n, due, note? }
                                     -> { ok, assignment }   400 bad target/size/date/note · 409 12 open
 DELETE /teacher/assignments/:id     -> 204                  404 no such assignment
+GET    /teacher/guide               -> { group, may: [ action ], pupils: [ { id, name, guide } ] }
+POST   /teacher/guide               { group?, pupil: ID | all: true, action, skill? }
+                                    -> { ok, changed, pupils }   400 unknown action or flokkur, or not exactly
+                                    one of pupil/all · 404 not an active learner of the group
 
 GET    /assignments                 -> { assignments: [ pupilView ] }    a learner's open ones; [] for others
 POST   /assignments/:id/result      { i, j, c } -> { ok, assignment: pupilView }
@@ -377,6 +381,35 @@ rate over the recent window, then total misses (`core/classview.js`
 per pattern (empty where not met lately) and the two Ógreint counts, separated
 by `;`, UTF-8 with a byte-order mark, and a nickname a spreadsheet would run as
 a formula is prefixed with `'`.
+
+**Námsleiðin** (`server/guidecontrol.mjs`; the rules are `src/js/core/guide-control.js`).
+`GET /teacher/guide` lists the active learners of the group by name. `guide` is `null` for a pupil
+with no record of Námsleiðin (nothing is shown for them), otherwise
+`{ on, opened, openedBy, line, n, m, finished, front }`: `line` is the line of the pupil's own map,
+"Lota 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
+holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
+`front` is the flokkur moved to the front while it is still ahead. No day leaves the pupil's
+progress, and nothing they wrote. `may` is the actions the caller may take.
+
+`POST /teacher/guide` makes one decision for one pupil (`pupil`) or for every active learner of
+the group (`all: true`):
+
+| `action` | what it does |
+|---|---|
+| `"back"` | the pupil is back on Námsleiðin from today, whoever opened everything; what they have done stays done |
+| `"front"` | `skill` (a flokkur that has question types) becomes the next sitting, replacing an earlier choice; no `skill` (or `null`, `""`) restores the usual order |
+| `"open"` | everything is open for the pupil from today |
+
+`back` and `open` replace each other. The pupil's own "Opna allt efni núna" stays theirs: after a
+`back` they can open everything again on a later day (they are warned twice), and can be put back
+again. The decision is kept on the pupil's user record as `guide: { back?, front?, open? }`
+(days, and a list of one flokkur), never in a ceiling, and reaches the pupil's device **with the
+ceiling**: `GET /policy` and every stored state carry it as `policy.guide` / `allowed.guide`. A
+`guide` in a stored ceiling or in a state a device sends up is dropped. So a decision takes
+effect when the pupil next opens the program. `changed` is how many accounts the decision
+changed; the audit trail gets one line (for a whole group too) **only when `changed` is not 0**.
+The server has one role for the adult of a group, so a class's teacher and a family's guardian
+may take the same three actions.
 
 `map` is one pupil's skill map as their teacher gets it (`core/skillmap.js`
 `teacherMap`): `{ teacher: true, cats, totals, next, loose,
