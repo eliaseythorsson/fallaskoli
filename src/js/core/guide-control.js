@@ -79,6 +79,7 @@ import { blankState, fullPolicy } from "./state.js";
 import { markTypeSeen } from "./examples.js";
 import { TEXTS } from "./guide-tuning.js";
 import { mapModel } from "./guide-map.js";
+import { fillText } from "./guide.js";
 import { guideOf, standing, startGuide, markSitting, markMet, markExplained } from "./guide-record.js";
 import { dayStr, isObj } from "./slicerules.js";
 
@@ -206,8 +207,19 @@ export function pupilLine(S, P) {
   const model = mapModel(path, mapStandingOf(S, st));
   /* A skill moved to the front is worth naming only while it is ahead. */
   const ahead = v.front.find((s) => path.sittings.some((x) => x.skill === s && x.types.some((t) => !v.met.has(t))));
-  return { on: true, opened: false, openedBy: null, line: model.line, n: st.n, m: st.m, finished: st.finished,
-    front: ahead || null };
+  /* "Lota n": the next sitting's number on the path — but when a skill was
+     moved to the front its sittings are the path's first, and a pupil six
+     sittings in would read as "Lota 1". So the number is where the pupil
+     stands on the path WITHOUT the move: it does not jump when a teacher
+     reorders, and it goes up by one with each sitting done. */
+  let n = st.n;
+  if (v.front.length && !st.finished) {
+    const plain = standing(/** @type {any} */ ({ ...S, allowed: { .../** @type {any} */ (S).allowed, guide: { back: v.back || undefined } } }), P, null);
+    n = Math.min(st.m, plain.finished ? st.m : plain.n);
+  }
+  const line = st.finished ? model.line
+    : [fillText(TEXTS.labels.sitting, { n, m: st.m }), model.nextText].filter(Boolean).join(" · ");
+  return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null };
 }
 
 /** A skill's name, for a sentence. @param {?string} id */

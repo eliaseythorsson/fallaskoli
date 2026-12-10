@@ -1,0 +1,147 @@
+// @ts-check
+/* Námsleiðin on the server: what a teacher or guardian decides for a pupil
+ * (spec #278 section 6, #285).
+ *
+ * The rules — what a decision is, what it does and whether it changed
+ * anything — are src/js/core/guide-control.js. This file is who may decide,
+ * where the decision is kept, and the routes; kept apart from server.mjs,
+ * which lends it the helpers that say who teaches whom (as
+ * server/classgoal.mjs).
+ *
+ *   GET  /teacher/guide?group=g   one line per pupil of the group who is on
+ *                                 Námsleiðin: where they stand
+ *   POST /teacher/guide           { group?, pupil | all: true, action, skill? }
+ *                                 action "back":  back on the guide
+ *                                        "front": ONE flokkur moved to the
+ *                                                 front (`skill`; none clears it)
+ *                                        "open":  everything opened
+ *
+ * WHO: `needTeacher` (server.mjs), the one check every teacher route uses —
+ * the guardian of the group (a class's teacher, a family's parent) for their
+ * OWN group, the administrator for any. `pupil` must be an active learner
+ * of that group; anybody else — another group's pupil, a guardian, somebody
+ * blocked, an id that does not exist — gets one and the same 404, as the
+ * pupil's skill map does. `all: true` is every active learner of the group.
+ * The server has ONE role for the adult of a group, so a teacher and a
+ * guardian can do the same three things here; `mayDo` is the one place to
+ * narrow that if the two are ever told apart.
+ *
+ * WHERE: on the pupil's own user record, as `guide` ({ back, front, open },
+ * core/guide-control.js `cleanControl`) — never in a ceiling
+ * (`policies.json`), which a guardian can also write, and never in the
+ * pupil's progress, which only the pupil's devices write. It goes with the
+ * account when the account is erased. `controlOf` hands it to server.mjs
+ * `ceilingFor`, which delivers it to the pupil's device with the ceiling
+ * (`S.allowed.guide`): on the pupil's next GET /policy (every start of the
+ * program) and in every state the server stores.
+ *
+ * WHAT the teacher is shown of a pupil: the line of the pupil's own map
+ * ("Lota 7 af 19 · Næst: Fornöfn", core/guide-control.js `pupilLine`),
+ * whether everything is open and who opened it, and the flokkur in front.
+ * No day, and nothing the pupil wrote. A pupil with no record of the guide
+ * has `guide: null`: nothing is shown for them.
+ *
+ * A decision is written to the audit trail, by id — but ONLY when it
+ * changed what is kept: a second press writes nothing and audits nothing.
+ */
+
+import { ACTIONS, cleanControl, applyControl, pupilLine, skillName } from "../src/js/core/guide-control.js";
+import { migrate, fullPolicy } from "../src/js/core/state.js";
+import { byName } from "../src/js/core/classview.js";
+import { utcDay } from "../src/js/core/calendar.js";
+
+/** What the audit trail says of each decision. */
+const ACT = {
+  back: "setti nemanda aftur á Námsleiðina",
+  front: "færði flokk fremst á Námsleiðinni",
+  open: "opnaði allt efni á Námsleiðinni",
+};
+
+/**
+ * @param {{ store: any, groupOf: (u: any) => string, audit: Function,
+ *           ceilingFor: (userId: string) => Promise<any>, today?: () => string }} deps
+ *   today  the day a decision is dated ("YYYY-MM-DD"); the server's, for a test to set
+ */
+export function createGuideControl({ store, groupOf, audit, ceilingFor, today = () => utcDay() }) {
+  /** What is kept for this user, as it may be trusted; null: nothing.
+      @param {any} user */
+  const controlOf = (user) => cleanControl(user && user.guide);
+
+  /** Which decisions this teacher may make. One role, so all of them. */
+  const mayDo = (/** @type {any} */ _me) => ACTIONS;
+
+  const learnersOf = async (/** @type {string} */ group) => (await store.users()).filter((/** @type {any} */ u) =>
+    u.role === "learner" && u.status === "active" && groupOf(u) === group);
+
+  /** The pupils of a group, each with their line (null without a record). */
+  async function linesOf(/** @type {string} */ group) {
+    const out = [];
+    for (const u of await learnersOf(group)) {
+      const rec = await store.stateRec(u.id);
+      /** @type {any} */ let guide = null;
+      if (rec && rec.state && rec.state.guide) {
+        const S = migrate(rec.state);
+        /* The ceiling as the pupil's device will next get it, not as the
+           stored state last cached it. */
+        S.allowed = await ceilingFor(u.id);
+        const l = pupilLine(S, fullPolicy(S));
+        if (l) guide = { on: l.on, opened: l.opened, openedBy: l.openedBy, line: l.line, n: l.n, m: l.m,
+          finished: l.finished, front: l.front };
+      }
+      out.push({ id: u.id, name: u.name || u.username, guide });
+    }
+    return out.sort(byName);
+  }
+
+  /** @param {{ on: Function, json: Function, readBody: Function, needTeacher: Function }} h */
+  function routes({ on, json, readBody, needTeacher }) {
+    on("GET", "/teacher/guide", async (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ { url }) => {
+      const t = await needTeacher(req, res, url.searchParams.get("group"));
+      if (!t) return;
+      return json(res, 200, { group: { id: t.group, name: t.name }, may: mayDo(t.me), pupils: await linesOf(t.group) });
+    });
+
+    on("POST", "/teacher/guide", async (/** @type {any} */ req, /** @type {any} */ res) => {
+      const body = await readBody(req, 2048);
+      const t = await needTeacher(req, res, body && body.group ? String(body.group) : null);
+      if (!t) return;
+      const action = String((body && body.action) || "");
+      if (!mayDo(t.me).includes(action)) return json(res, 400, { error: "Þessi aðgerð er ekki til." });
+      const all = !!body && body.all === true;
+      const pupil = body && typeof body.pupil === "string" ? body.pupil : "";
+      if (all === !!pupil) return json(res, 400, { error: "Veldu einn nemanda eða allan hópinn." });
+      const skill = body && body.skill != null && body.skill !== "" ? body.skill : null;
+      const day = today();
+      /* Refused before anybody is looked up: a flokkur that does not exist. */
+      const probe = applyControl(null, action, { today: day, skill });
+      if (probe.error) return json(res, 400, { error: probe.error === "skill" ? "Þessi flokkur er ekki til." : "Þetta gekk ekki." });
+
+      const ids = new Set((await learnersOf(t.group)).map((/** @type {any} */ u) => u.id));
+      if (!all && !ids.has(pupil)) return json(res, 404, { error: "Nemandinn er ekki í þessum hópi." });
+      const targets = all ? ids : new Set([pupil]);
+      /** @type {string[]} */ let changed = [];
+      await store.updateUsers((/** @type {any[]} */ users) => {
+        changed = [];
+        for (const u of users) {
+          /* Checked again inside the write: somebody may have moved group
+             or been blocked since the list was read. */
+          if (!targets.has(u.id) || u.role !== "learner" || u.status !== "active" || groupOf(u) !== t.group) continue;
+          const r = applyControl(u.guide, action, { today: day, skill });
+          if (r.error || !r.changed) continue;
+          if (r.next) u.guide = r.next; else delete u.guide;
+          changed.push(u.id);
+        }
+        return changed.length ? users : null;
+      });
+      if (changed.length) {
+        const what = action === "front" ? (skill ? skillName(skill) : "enginn flokkur fremst") : null;
+        if (all) await audit(t.me.id, ACT[/** @type {"back"|"front"|"open"} */ (action)], null,
+          [what, `allur hópurinn ${t.group}: ${changed.length}`].filter(Boolean).join(" · "));
+        else await audit(t.me.id, ACT[/** @type {"back"|"front"|"open"} */ (action)], pupil, what);
+      }
+      return json(res, 200, { ok: true, changed: changed.length, pupils: await linesOf(t.group) });
+    });
+  }
+
+  return { routes, controlOf, linesOf };
+}

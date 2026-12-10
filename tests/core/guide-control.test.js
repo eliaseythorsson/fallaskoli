@@ -167,6 +167,10 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   const st = standing(S, fullPolicy(S), null);
   l = pupilLine(S, fullPolicy(S));
   assert.equal(l.n, 7);
+  /* …and a sitting of the moved flokkur played moves the number on by one. */
+  const T = JSON.parse(JSON.stringify(S));
+  walk(T, 1);
+  assert.equal(pupilLine(T, fullPolicy(T)).n, 8);
   assert.match(l.line, new RegExp(`^Lota 7 af ${m} · Næst: \\S`));
   assert.equal(l.line, mapModel(st.path, mapStandingOf(S, st)).line);
 
@@ -174,7 +178,12 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   deliver(S, { front: ["stafsetning"] });
   l = pupilLine(S, fullPolicy(S));
   assert.equal(l.front, "stafsetning");
-  assert.match(l.line, /^Lota \d+ af \d+ · Næst: Stafsetning$/);
+  assert.equal(l.line, `Lota 7 af ${m} · Næst: Stafsetning`, "six sittings in is not \"Lota 1\" because the path now begins elsewhere");
+  assert.equal(l.n, 7);
+  /* …and a sitting of the moved flokkur played moves the number on by one. */
+  const S2 = JSON.parse(JSON.stringify(S));
+  walk(S2, 1);
+  assert.equal(pupilLine(S2, fullPolicy(S2)).n, 8);
   assert.equal(planSitting(S, fullPolicy(S), D0).guide.skill, "stafsetning");
   /* Opened: who did it, and no sitting. */
   deliver(S, { open: D0 });

@@ -204,6 +204,11 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     teacherAssignments: (group) => call("GET", `/teacher/assignments?group=${enc(group)}`),
     setAssignment: (form) => call("POST", "/teacher/assignments", form),
     removeAssignment: (id) => call("DELETE", `/teacher/assignments/${enc(id)}`),
+    /* Námsleiðin (#285, server/guidecontrol.mjs): where each pupil of the
+       group stands, and a teacher's or guardian's decision —
+       { group, pupil | all: true, action: "back"|"front"|"open", skill? }. */
+    teacherGuide: (group) => call("GET", `/teacher/guide?group=${enc(group)}`),
+    setTeacherGuide: (form) => call("POST", "/teacher/guide", form),
     /* --- a live class round (server/live.mjs) ---
        The teacher's routes, then the pupil's. The two `…Url` are event
        streams, opened with `new EventSource(url)`. */

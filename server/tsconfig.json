@@ -23,6 +23,7 @@
     "live.mjs",
     "teamduel.mjs",
     "classgoal.mjs",
+    "guidecontrol.mjs",
     "writing.mjs",
     "grading.mjs",
     "calibrate.mjs",
