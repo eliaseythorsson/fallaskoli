@@ -129,7 +129,8 @@ export function createShows(app, h) {
         spot("villurnar_minar", "mine", "practice.mine", {}, { open: false }),
       ];
     },
-    thrjar_i_rod: (ctx) => (ctx.here ? [spot("thrjar_i_rod", "here", "question.three", {}, { open: false })] : null),
+    thrjar_i_rod: (ctx) => (ctx.here ? [spot("thrjar_i_rod", "here", "question.three", {}, { open: false })]
+      : [{ kind: "card", title: F.thrjar_i_rod.nm, text: W.thrjar_i_rod.later.text, feature: "thrjar_i_rod" }]),
 
     /* Lota dagsins and Blandað, on the home screen. */
     lota_dagsins() {
@@ -192,8 +193,12 @@ export function createShows(app, h) {
     ],
     ordakort: () => [spot("ordakort", "card", () => q("[data-guide='progress.wordcard']") || q("#mywords"), {},
       { open: false, prepare: pane("progress", "words") })],
-    bjorgun: () => (app.drillOffer ? [spot("bjorgun", "strip", "practice.rescue", {}, { open: false, prepare: home })] : null),
-    erfid_ord: (ctx) => (ctx.here ? [spot("erfid_ord", "here", "question.hardword", {}, { open: false })] : null),
+    /* Offered now: on the offer itself. At their place on the path, with
+       nothing to point at: a card that says where the offer will come. */
+    bjorgun: () => (app.drillOffer ? [spot("bjorgun", "strip", "practice.rescue", {}, { open: false, prepare: home })]
+      : [{ kind: "card", title: F.bjorgun.nm, text: W.bjorgun.later.text, feature: "bjorgun" }]),
+    erfid_ord: (ctx) => (ctx.here ? [spot("erfid_ord", "here", "question.hardword", {}, { open: false })]
+      : [{ kind: "card", title: F.erfid_ord.nm, text: W.erfid_ord.later.text, feature: "erfid_ord" }]),
   };
 
   /** What follows an explanation, once it is written down.

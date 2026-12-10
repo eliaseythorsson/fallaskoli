@@ -31,7 +31,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   skorað er á, geymir þær með einvíginu (`types`) og afhendir báðum; einvígi án þeirra er byggt eins og
   áður. Séu sameiginlegar tegundir færri en þrjár er áskorunin ekki send og forritið segir hvers vegna.
   Nemandi sem ekki er kominn að einvígjum á leiðinni sést ekki í listanum og þjónninn hafnar áskorun á
-  hann, svo enginn tapar einvígi sem hann sá aldrei. Liðaeinvígi og lifandi umferðir eru útskýrð þegar
+  hann, svo enginn tapar einvígi sem hann sá aldrei. Bekkjareinvígi og lifandi umferðir eru útskýrð þegar
   kennari setur það fyrsta af stað.
 - **Lok leiðarinnar**: lokaspjald á fullgerðu kortinu, eitt merki („Leiðin á enda“), setningin um að nýjar
   tegundir bætist við ein eða tvær í einu, og litla kortið fer af heimaskjánum (`app.sitting.journey()`

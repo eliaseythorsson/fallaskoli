@@ -273,6 +273,6 @@ the event first happens, if that is before its place on the path.
 | Björgunaræfing | `bjorgun` | 17 | after | `feature:ordin_min` | `rescue.offered` | `practice.rescue` |
 | Erfið orð | `erfid_ord` | 18 | after | `feature:ordin_min` | `hardword.first` | `question.hardword` |
 | Endalaus lota | `endalaus_lota` | 19 | after | `feature:lotuval` |  | `practice.endless` |
-| Liðaeinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
+| Bekkjareinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
 | Lifandi umferð | `lifandi_umferd` | on its event only | before |  | `live.started` | `practice.live` |
 <!-- guide:features:end -->

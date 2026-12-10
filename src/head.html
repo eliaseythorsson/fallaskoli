@@ -1929,6 +1929,13 @@ body.liveon{overflow:hidden}
 .gmapbox{margin:12px -6px 0;padding:4px 6px 8px;max-height:min(54vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .gmapbox .groad{margin-top:6px}
+/* The whole card stays inside the window, button and all: whatever the words
+   above the road take, the road's box gives (down to a few stops). */
+.gcard[data-kind="map"]{display:flex;flex-direction:column;max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px)}
+.gcard[data-kind="map"]>*{flex:0 0 auto}
+.gcard[data-kind="map"]>.gmap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.gcard[data-kind="map"] .gmap>*{flex:0 0 auto}
+.gcard[data-kind="map"] .gmapbox{flex:1 1 auto;min-height:150px}
 .gcard .gmap{margin-top:4px}
 /* On a wide screen the flokkar stand two abreast, read row by row; each keeps its own stretch of road. */
 @media (min-width:760px){

@@ -466,6 +466,8 @@ export const TEXTS = Object.freeze({
     },
     thrjar_i_rod: {
       here: { text: "Þessi villa hefur komið fyrir áður hjá þér. Hér býðst þér að svara strax þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
+      /** At its place on the path, when nothing is being offered. */
+      later: { text: "Þegar sama villan kemur aftur hjá þér býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
     },
     lota_dagsins: {
       today: { text: "Á hverjum degi velur forritið {n} spurningar handa þér: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Lota dagsins er góð leið til að halda öllu við." },
@@ -491,7 +493,7 @@ export const TEXTS = Object.freeze({
       practice: { nm: "Æfingaeinvígi", text: "Prófaðu fyrst æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með, hvorki á stigatöflu né í markmiðum hópsins." },
     },
     lidaeinvigi: {
-      strip: { text: "Kennarinn hefur skipt hópnum í tvö lið sem keppa. Meðaltal liðsins gildir, svo öll svör telja. Smelltu á „Spila núna“ þegar þú vilt taka þinn hlut." },
+      strip: { text: "Kennarinn hefur sett af stað bekkjareinvígi: tvö lið keppa og meðaltal liðsins gildir, svo öll svör telja. Smelltu á „Spila núna“ þegar þú vilt svara þínum spurningum." },
     },
     lifandi_umferd: {
       strip: { text: "Kennarinn hefur sett af stað lifandi umferð: allur hópurinn svarar sömu spurningunum á sama tíma. Smelltu á „Vera með“ til að taka þátt." },
@@ -512,9 +514,13 @@ export const TEXTS = Object.freeze({
     },
     bjorgun: {
       strip: { text: "Orð sem þú svarar oft rangt er „í hættu“. Björgunaræfing er nokkrar spurningar um það eina orð; þegar meira en helmingur er réttur er orðinu bjargað." },
+      /** At its place on the path, when no word is in danger. */
+      later: { text: "Orð sem þú svarar oft rangt er „í hættu“. Þá býðst þér björgunaræfing á síðunni Æfa: nokkrar spurningar um það eina orð. Þegar meira en helmingur er réttur er orðinu bjargað." },
     },
     erfid_ord: {
       here: { text: "Þetta orð hefur reynst þér erfitt. Hér býðst þér að svara strax þremur stuttum spurningum um það, svo að það festist betur." },
+      /** At its place on the path, when nothing is being offered. */
+      later: { text: "Ef sama orðið reynist þér erfitt aftur og aftur býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um það, svo að það festist betur. Þú ræður hvort þú þiggur það." },
     },
   }),
   /* The practice duel (ui/guide-shows.js, control/duel.js `startPracticeDuel`).
@@ -599,8 +605,9 @@ export const TEXTS = Object.freeze({
       text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
     einvigi: { nm: "Einvígi",
       text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar og sá vinnur sem svarar fleirum rétt. Fyrsta einvígið er æfing á móti tölvunni." },
-    lidaeinvigi: { nm: "Liðaeinvígi",
-      text: "Kennarinn getur skipt hópnum í tvö lið sem keppa. Öll svör telja fyrir liðið." },
+    /* The app's own name for a team duel (ui/duel.js, ui/teamduel.js). */
+    lidaeinvigi: { nm: "Bekkjareinvígi",
+      text: "Kennarinn getur sett af stað bekkjareinvígi þar sem tvö lið keppa. Öll svör telja fyrir liðið." },
     lifandi_umferd: { nm: "Lifandi umferð",
       text: "Kennarinn getur sett af stað lifandi umferð þar sem allur hópurinn svarar sömu spurningunum á sama tíma." },
     ritun_vikunnar: { nm: "Ritun vikunnar",
