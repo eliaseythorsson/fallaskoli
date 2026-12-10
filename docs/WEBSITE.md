@@ -259,7 +259,10 @@ Then start the server again on the disk that is left: GitHub → *Actions →
 Deploy website → Run workflow*. (It refuses to deploy while there are two
 disks named `fallaskoli_data`, which is why the old one goes first.) When it
 is green, open `/health` and log in. Everything written after the snapshot's
-time is gone; that is what going back means.
+time is gone; that is what going back means. (No machine has used the new
+disk yet, so Fly cannot snapshot it before this deploy: the run notes "No
+snapshot: the disk has never been used" and goes on. That is expected: the
+snapshot it was made from is its copy, #270.)
 
 **These five commands are written from Fly's documentation and have not been
 run against the live website.** Run them once while only test accounts exist
@@ -325,6 +328,7 @@ browser*. After that it never asks again.
 | A red ✗ on GitHub → Actions under *Deploy website* | Nothing is broken: the website kept the previous version. Click the ✗, then the red step: its log names the check or test that failed. The same checks run on your Mac with `npm test` and `npm run lint` (`CONTRIBUTING.md`, "Checks before every PR"). |
 | The website does not open | Open `/health` (above). If that fails too, look at <https://fly.io/dashboard> → *fallaskoli-elias* → *Monitoring*, and read the log (below). |
 | You lost your own administrator password | One command in Terminal, with the Fly tool (installed in "Press the button that builds the website", step 4): `fly ssh console -a fallaskoli-elias -C "node server/admin.mjs lykilord <your-username>"`. It prints *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again (`docs/HOSTING.md` step 5). Log in with it, and the website asks you to choose your own straight away (#273). |
+| *Deploy website* notes "No snapshot: the disk has never been used" | Nothing to do. Fly cannot snapshot a disk that no machine has mounted yet (after a first setup that stopped half-way, or on a new disk made in "Restoring", case 1), and such a disk holds nothing that is not already safe (it is empty, or it was made from a snapshot that is still there), so the deploy went on without one (#270). Any other snapshot failure still stops the deploy. |
 | You want your own address (e.g. fallaskoli.is) | Possible at any time: `docs/HOSTING.md`, "Your own domain". |
 | Someone says "it said there was an error" | Read the log (below). Every answer from the server carries a short code, its *request id*; the error line has the same one. |
 

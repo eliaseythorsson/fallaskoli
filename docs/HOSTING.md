@@ -205,7 +205,9 @@ Two kinds, and you want both.
 
 1. **Fly's snapshots of the disk** — one every day, automatic, and one more
    just before every deploy (*Deploy website* takes it and deploys nothing if
-   it fails), each kept 30 days (`snapshot_retention` in `fly.toml`). They
+   it fails, except on a disk no machine has used yet, which Fly cannot
+   snapshot: it is empty or made from a snapshot), each kept 30 days
+   (`snapshot_retention` in `fly.toml`). They
    protect against a mistake, and the one from before a deploy undoes exactly
    what that deploy did to the data. Restore:
    `fly volumes snapshots list <volume-id>`, then

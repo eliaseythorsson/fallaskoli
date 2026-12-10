@@ -6,6 +6,16 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Vefsíðan: uppfærsla stöðvast ekki á diski sem hefur aldrei verið notaður (#270)
+- Fly getur ekki tekið afrit (snapshot) af gagnadiski sem engin vél hefur tengt enn, til dæmis eftir
+  fyrstu uppsetningu sem stöðvaðist í miðju eða á nýjum diski eftir endurheimt. *Deploy website*
+  stöðvaðist þá. Nú segir það frá því og heldur áfram, því ekkert á slíkum diski getur glatast: hann er tómur
+  eða gerður úr afriti sem er enn til.
+  Allar aðrar villur í afritinu stöðva uppfærsluna eins og áður.
+- Afritið er tekið með `scripts/fly-snapshot.sh`; `tests/build/ci-guards.test.js` keyrir það og
+  skrefið í `deploy.yml` með gervi-`flyctl` og staðfestir að aðeins þessi eina villa sleppur í gegn.
+  `docs/WEBSITE.md` nefnir þetta undir „If something goes wrong“ og „Restoring“, case 1.
+
 ### Námsleiðin: ákvörðunin skráð og orðin skilgreind (#286, hluti af #278)
 - `docs/adr/0009`: Námsleiðin er reiknuð út frá því sem spurningategundir, flokkar og eiginleikar
   segja um sig sjálf, ekki handskrifaður listi. Þar stendur líka hverju var hafnað og hvers vegna
