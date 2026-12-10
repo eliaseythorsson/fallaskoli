@@ -76,8 +76,6 @@ export const TARGETS = Object.freeze({
   "tabs": { view: null, when: "rest", built: "src/body.html" },
   "tab.map": { view: null, when: "rest", built: "src/body.html" },
   "tab.lessons": { view: null, when: "rest", built: "src/body.html" },
-  "tab.progress": { view: null, when: "rest", built: "src/body.html" },
-  "tab.settings": { view: null, when: "rest", built: "src/body.html" },
 
   /* The header and the line under it. */
   "header.xp": { view: null, when: "rest", built: "src/body.html" },
@@ -120,6 +118,7 @@ export const TARGETS = Object.freeze({
   "question.explain": { view: "practice", when: "verdict", built: "src/js/ui/render.js" },
 
   /* Merki og framvinda. */
+  "progress.badges": { view: "progress", when: "rest", built: "src/body.html" },
   "progress.wordspane": { view: "progress", when: "rest", built: "src/body.html" },
   "progress.words": { view: "progress", pane: "words", when: "rest", built: "src/body.html" },
   "progress.wordcard": { view: "progress", pane: "words", when: "carddue", built: "src/js/ui/panels.js" },

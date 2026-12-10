@@ -43,9 +43,9 @@
   <button role="tab" aria-selected="false" data-guide="tab.map" data-feature="faernikort" data-view="map">Færnikort</button>
   <button role="tab" aria-selected="true" data-view="practice">Æfa</button>
   <button role="tab" aria-selected="false" data-guide="tab.lessons" data-feature="lesefni" data-view="lessons">Lesefni</button>
-  <button role="tab" aria-selected="false" data-guide="tab.progress" data-feature="flipar" data-view="progress"><span data-feature="merki">Merki<span class="tablong"> og framvinda</span></span><span class="tabplain">Framvinda</span></button>
+  <button role="tab" aria-selected="false" data-feature="flipar" data-view="progress"><span data-feature="merki">Merki<span class="tablong"> og framvinda</span></span><span class="tabplain">Framvinda</span></button>
   <button role="tab" aria-selected="false" data-feature="flipar" data-view="class">Skólastofan</button>
-  <button role="tab" aria-selected="false" data-guide="tab.settings" data-view="settings">Stillingar</button>
+  <button role="tab" aria-selected="false" data-feature="flipar" data-view="settings">Stillingar</button>
 </nav>
 
 <!-- ================= 0. Færnikort ==================================== -->
@@ -87,12 +87,12 @@
 <!-- ================= 2. Merki og framvinda =========================== -->
 <section class="view" id="view-progress" hidden>
   <div class="overview">
-    <div id="mycard"></div>
+    <div id="mycard" data-feature="merki"></div>
     <div class="grid2" id="tiles"></div>
   </div>
 
   <div class="panepick" id="panepick" role="tablist" aria-label="Merki og framvinda">
-    <button type="button" role="tab" data-pane="badges" data-feature="merki" aria-selected="true">Merki</button>
+    <button type="button" role="tab" data-pane="badges" data-feature="merki" data-guide="progress.badges" aria-selected="true">Merki</button>
     <button type="button" role="tab" data-pane="stats" aria-selected="false">Framvinda</button>
     <button type="button" role="tab" data-pane="words" data-feature="ordin_min" data-guide="progress.wordspane" aria-selected="false">Orðasafn</button>
   </div>
@@ -114,20 +114,26 @@
         <span><i class="swatch" style="background:var(--line)"></i>Dagsmarkmið</span>
       </div></div>
 
+    <div data-feature="xp">
     <h2 class="sec">XP yfir tíma</h2>
     <div class="chartbox"><div id="chart2"></div></div>
+    </div>
 
     <h2 class="sec">Tími við æfingar</h2>
     <p class="sub" id="timesub"></p>
     <div class="chartbox"><div id="chart3"></div></div>
 
+    <div data-feature="ordin_min">
     <h2 class="sec">Ný orð á dag</h2>
     <p class="sub">Orð sem þú hafðir aldrei hitt á áður. Safnið sjálft er undir <b>Orðasafn</b> hér fyrir ofan.</p>
     <div class="chartbox"><div id="chart4"></div></div>
+    </div>
 
+    <div data-feature="merki">
     <h2 class="sec">Ný merki á dag</h2>
     <p class="sub">Reiknað út úr dagsetningunum sem merkin bera, svo þetta gildir líka afturvirkt.</p>
     <div class="chartbox"><div id="chart5"></div></div>
+    </div>
   </div>
 
   <div class="pane" id="pane-words" hidden>
@@ -167,11 +173,13 @@
   <div id="duelroom" data-guide="class.duel"></div>
   </div>
 
+  <div data-feature="merki">
   <h2 class="sec">Bekkjarfélagar</h2>
   <p class="sub">Merki sem aðrir hafa unnið, sjaldgæfustu fremst. Leynimerki sem þú hefur ekki fundið
     sérðu sem <b>orðróm</b>: nafnið og táknið, en ekki hvernig það vinnst — það þarftu að finna út.
     ★ merkir þann sem fann merkið fyrstur hér. Nafnið er það sem hver valdi sér; ekkert annað sést.</p>
   <div id="roster"></div>
+  </div>
 </section>
 
 <!-- ================= 4. Stillingar ======================= -->

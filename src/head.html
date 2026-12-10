@@ -1469,6 +1469,8 @@ ul.huntlist .mk.ok{color:var(--moss)} ul.huntlist .mk.no{color:var(--rust)}
 /* A feature of Námsleiðin that has not been explained (ui/feature-gate.js). */
 [data-feature][hidden]{display:none!important}
 /* The fourth tab is "Framvinda" until Merki has been explained. */
+nav.tabs[hidden]{display:none}
+@media (max-width:420px){nav.tabs button{font-size:12px;padding-left:3px;padding-right:3px}}
 .tabplain{display:none}
 [data-feature="merki"][hidden]+.tabplain{display:inline}
 .runsize{display:flex;align-items:center;gap:8px;margin-top:18px;flex-wrap:wrap}

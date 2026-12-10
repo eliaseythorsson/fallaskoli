@@ -107,7 +107,8 @@ export function createShows(app, h) {
       return ctx.here ? [spot("annad_taekifaeri", "here", "question.retry", {}, { open: false })] : null;
     },
     upprifjun(ctx) {
-      return [spot("upprifjun", "due", "header.due", {}, { open: false, ...(ctx.here ? {} : { prepare: home }) })];
+      if (ctx.here) return [{ kind: "card", title: F.upprifjun.nm, text: W.upprifjun.later.text, feature: "upprifjun" }];
+      return [spot("upprifjun", "due", "header.due", {}, { open: false, prepare: home })];
     },
 
     /* The daily goal on the board, and the weeks in a row in the header. */
@@ -122,7 +123,7 @@ export function createShows(app, h) {
     /* The pupil's own error pattern, by name, and where it is practised. */
     villurnar_minar() {
       const act = activePatterns(app.S, 1, (p) => !app.patternUsable || app.patternUsable(p.id));
-      if (!act.length) return null;
+      if (!act.length) return [{ kind: "card", title: F.villurnar_minar.nm, text: W.villurnar_minar.none.text, feature: "villurnar_minar" }];
       return [
         spot("villurnar_minar", "pattern", "practice.patterns", { pattern: act[0].nm }, { open: false, prepare: home }),
         spot("villurnar_minar", "mine", "practice.mine", {}, { open: false }),
@@ -162,7 +163,7 @@ export function createShows(app, h) {
       })() : null;
       return [
         { kind: "card", title: w.nm || F.merki.nm, text: w.text, extra: badge ? [badge] : [], feature: "merki" },
-        spot("merki", "pane", () => q("#badgegrid") && q("#pane-badges .sec"), { n: owned.length }, { open: false, prepare: pane("progress", "badges") }),
+        spot("merki", "pane", "progress.badges", { n: owned.length }, { open: false, prepare: pane("progress", "badges") }),
       ];
     },
 

@@ -74,9 +74,9 @@ test("every feature has an explanation: its words, a show of its own, and words 
     assert.ok(s && Object.keys(s).length, `TEXTS.shows.${f.id}`);
     for (const [k, b] of Object.entries(s)) {
       assert.ok(b.text && b.text.length > 20, `TEXTS.shows.${f.id}.${k}`);
-      assert.ok(SHOWS_SRC.includes(`"${k}"`), `TEXTS.shows.${f.id}.${k}: no beat uses it`);
+      assert.ok(SHOWS_SRC.includes(`"${k}"`) || SHOWS_SRC.includes(`.${f.id}.${k}.`), `TEXTS.shows.${f.id}.${k}: no beat uses it`);
     }
-    assert.ok(Object.keys(s).length <= 3 || f.id === "flipar", `${f.id}: at most three beats (the tabs have one a tab)`);
+    assert.ok(Object.keys(s).length <= 3 || f.id === "flipar", `${f.id}: at most three ways of saying it (the tabs have one a tab)`);
   }
   assert.deepEqual([...SHOWN].sort(), FEATURES.map((f) => f.id).sort(), "SHOWN names a feature that is not declared");
   assert.deepEqual(Object.keys(TEXTS.shows).filter((id) => !FEATURES.some((f) => f.id === id)), [], "words for a feature that is not declared");

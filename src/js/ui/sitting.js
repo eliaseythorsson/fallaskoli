@@ -290,7 +290,7 @@ export function createSitting(app) {
         const own = b.feature && SHOWS[b.feature] ? SHOWS[b.feature](c) : null;
         beats.push(...(own || [c.here ? { ...b, open: false } : b]));
       }
-      T.log.push({ moment, at: Date.now(), question: questionOpen(), here: !!c.here, scheduled: !!o.scheduled });
+      T.log.push({ moment, n: st.n, question: questionOpen(), here: !!c.here, scheduled: !!o.scheduled, beats: beats.length });
       if (beats.length) result = await app.guide.play(beats);
     } finally {
       /* Shown is shown, also when it was closed with ✕: nobody is asked twice. */

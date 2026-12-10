@@ -451,6 +451,8 @@ export const TEXTS = Object.freeze({
     },
     upprifjun: {
       due: { text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að það festist. Hér sérðu hve margt bíður upprifjunar; það kemur af sjálfu sér í lotunum þínum." },
+      /** Said during a session, where the header is not on the screen. */
+      later: { text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að það festist. Það kemur af sjálfu sér í lotunum þínum, og efst á skjánum sérðu hve margt bíður." },
     },
     dagsmarkmid: {
       goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} svör á dag og í dag eru komin {done}. Hvert strik er eitt svar." },
@@ -459,6 +461,8 @@ export const TEXTS = Object.freeze({
     villurnar_minar: {
       pattern: { nm: "Villumynstur", text: "Forritið tók eftir villu sem kemur aftur hjá þér: {pattern}. Það fylgist með henni og spyr oftar um hana þangað til hún lagast." },
       mine: { text: "Í Villunum mínum æfir þú einmitt það sem hefur farið úrskeiðis hjá þér. Það er fljótlegasta leiðin til að laga villu." },
+      /** At its place on the path, when no pattern is being followed yet. */
+      none: { text: "Forritið tekur eftir villum sem koma aftur og aftur hjá þér og spyr þá oftar um einmitt þær. Þegar það finnur slíka villu birtist hnappurinn Villurnar mínar á síðunni Æfa, og þar æfir þú hana sérstaklega." },
     },
     thrjar_i_rod: {
       here: { text: "Þessi villa hefur komið fyrir áður hjá þér. Hér býðst þér að svara strax þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
@@ -540,7 +544,7 @@ export const TEXTS = Object.freeze({
   closing: Object.freeze({
     title: "Námsleiðinni er lokið!",
     text: Object.freeze([
-      "Þú hefur lokið öllum {m} lotunum og kynnst öllum hlutum forritsins. Vel gert!",
+      "Þú hefur lokið öllum {m} lotunum. Vel gert!",
       "Héðan í frá bætast fleiri tegundir spurninga við, ein eða tvær í einu. Þær eru kynntar sem „Ný tegund í dag“.",
       "Leiðina alla og allar útskýringarnar finnur þú hvenær sem er í Leiðarvísinum.",
     ]),

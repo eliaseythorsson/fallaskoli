@@ -229,10 +229,10 @@ export function renderStats(app) {
   const active = Object.values(S.days).filter((x) => x.a > 0).length;
   const L = overallLevel(S.xp);
   $("tiles").innerHTML = `
-    <div class="tile"><span>Í dag</span><b>${d.c} / ${d.a}</b><small>${d.a ? Math.round(100 * d.c / d.a) : 0}% rétt · ${d.xp} XP · markmið ${S.goal}</small></div>
+    <div class="tile"><span>Í dag</span><b>${d.c} / ${d.a}</b><small>${d.a ? Math.round(100 * d.c / d.a) : 0}% rétt<span data-feature="xp"> · ${d.xp} XP</span><span data-feature="dagsmarkmid"> · markmið ${S.goal}</span></small></div>
     <div class="tile"><span>Alls</span><b>${acc}%</b><small>${S.totalCorrect} rétt af ${S.totalAnswers} · ${active} virkir dagar</small></div>
-    <div class="tile"><span>Vikur í röð</span><b>${weekStreak(S)}</b><small>${weekLine(weekProgress(S))} · margfaldari ×${dayMult(dayStreak(S)).toFixed(2)}</small></div>
-    <div class="tile"><span>Heildarstig</span><b>${L.level}</b><small>${overallRank(L.level)} · ${(L.need - L.into).toLocaleString("is-IS")} XP í næsta</small></div>`;
+    <div class="tile" data-feature="dagsmarkmid"><span>Vikur í röð</span><b>${weekStreak(S)}</b><small>${weekLine(weekProgress(S))} · margfaldari ×${dayMult(dayStreak(S)).toFixed(2)}</small></div>
+    <div class="tile" data-feature="xp"><span>Heildarstig</span><b>${L.level}</b><small>${overallRank(L.level)} · ${(L.need - L.into).toLocaleString("is-IS")} XP í næsta</small></div>`;
   const rows = lastDays(S, 30);
   $("chart1").innerHTML = activityChart(S, rows);
   $("chart2").innerHTML = xpChart(rows);

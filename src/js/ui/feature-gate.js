@@ -47,6 +47,10 @@ export function syncGates(app, root = typeof document !== "undefined" ? document
   };
   if (/** @type {any} */ (root).dataset && /** @type {any} */ (root).dataset.feature) set(root);
   root.querySelectorAll("[data-feature]").forEach(set);
+  /* The bar of tabs: with only Æfa to show there is nothing to choose
+     between, so no bar. */
+  const nav = typeof document !== "undefined" ? /** @type {?HTMLElement} */ (document.querySelector("nav.tabs")) : null;
+  if (nav) nav.hidden = !nav.querySelector("button[data-feature]:not([hidden])");
 }
 
 /** The explanation of these features is on the screen: their surfaces show.

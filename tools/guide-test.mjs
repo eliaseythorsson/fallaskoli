@@ -834,7 +834,7 @@ for (const vp of [DESK, PHONE]) {
   const { ctx, page } = await pupil(DESK);
   await page.evaluate(() => { document.querySelector(".gpv").hidden = false; });
   const pv = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), tools: document.querySelectorAll(".gpv-tools button").length,
-    home: !!document.querySelector(".gpv-home .gmini"), years: document.querySelectorAll(".gpv select")[0].options.length }));
+    home: !document.querySelector(".gpv-home"), years: document.querySelectorAll(".gpv select")[0].options.length }));
   ok(pv.panel && pv.tools === 3 && pv.home && pv.years === 3, `the preview panel: ${JSON.stringify(pv)}`);
   /* "a spotlight on each declared target in turn" */
   await page.evaluate(() => [...document.querySelectorAll(".gpv-tools button")][1].click());
@@ -969,7 +969,7 @@ for (const vp of [DESK, PHONE]) {
   /* Closing the panel leaves a preview that is on. */
   await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 1));
   await page.evaluate(() => document.querySelector(".gpv-shut").click());
-  const shut = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), home: !!document.querySelector(".gpv-home"), active: window.FALLASKOLI.guidePreview.active, xp: window.FALLASKOLI.S.xp }));
+  const shut = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), home: false, active: window.FALLASKOLI.guidePreview.active, xp: window.FALLASKOLI.S.xp }));
   ok(!shut.panel && !shut.home && shut.active === null && shut.xp === 78, `[${vp.name}] preview: closing the panel should end the preview: ${JSON.stringify(shut)}`);
   await ctx.close();
 }

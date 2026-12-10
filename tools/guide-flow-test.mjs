@@ -36,7 +36,9 @@ import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { htmlPath } from "../lib/version.mjs";
 import { sleep } from "./lib.mjs";
-import { TEXTS } from "../src/js/core/guide-tuning.js";
+import { TEXTS, LIMITS } from "../src/js/core/guide-tuning.js";
+import { FEATURES } from "../src/js/core/features.js";
+import { momentId } from "../src/js/core/guide.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const BUILT = process.argv[2] ? path.join(root, process.argv[2]) : htmlPath();
@@ -137,6 +139,21 @@ const beat = (page) => page.evaluate(() => {
 const waitBeat = (page, what) => waitFor(page, "document.querySelector('#guide [role=dialog]')", what);
 const waitNoBeat = (page) => waitFor(page, "!document.getElementById('guide')", "the player to put its beat away");
 const guideNext = (page) => click(page, "#guide .gnext");
+/** Press the main button of every beat that is up, one after the other;
+    returns their titles. `check(b, k)`: looked at before each is put away. */
+async function through(page, check = null, max = 12) {
+  const titles = [];
+  for (let k = 0; k < max; k++) {
+    const b = await beat(page);
+    if (!b) { await sleep(120); if (!(await beat(page))) break; continue; }
+    if (check) await check(b, titles.length);
+    if (SHOTS && through.vp) await shot(page, through.vp, `beat-${String(++through.k).padStart(3, "0")}-${b.title.replace(/[^A-Za-zÀ-ÿðþæöÐÞÆÖ]+/g, "-").slice(0, 30)}`);
+    titles.push(b.title);
+    await guideNext(page);
+    await sleep(160);
+  }
+  return titles;
+}
 /** The state of the guide, read off the program. */
 const state = (page) => page.evaluate(() => {
   const A = window.FALLASKOLI, S = A.S, g = S.guide;
@@ -241,8 +258,12 @@ async function playOut(page, right = () => true, limit = Infinity) {
 const L = TEXTS.labels, H = TEXTS.home, ST = TEXTS.sitting;
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 
+through.k = 0;
+through.vp = null;
+
 async function flow(vp, { poor }) {
   where = `[${vp.name}]`;
+  through.vp = vp;
   const { ctx, page } = await open(vp);
 
   /* ---- 1. the first run: welcome → year → map → Lota 1 ---- */
@@ -325,6 +346,8 @@ async function flow(vp, { poor }) {
     mini: (document.querySelector("#guidemap .gmini") || {}).textContent || "",
     note: (document.querySelector("#task .guidenote") || {}).textContent || "",
     topics: [...document.querySelectorAll("#task .topic")].map((x) => x.dataset.topic),
+    picker: (() => { const e = document.querySelector("#task .ownpick"); return !!e && e.getBoundingClientRect().height > 0; })(),
+    tabs: [...document.querySelectorAll("nav.tabs button")].filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.dataset.view),
     later: [...document.querySelectorAll("#task .laterlist li")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
     today: !!document.getElementById("todaystart"),
     wide: document.documentElement.scrollWidth > innerWidth + 1,
@@ -335,7 +358,8 @@ async function flow(vp, { poor }) {
   ok(h.main.includes(fill(H.go, { n: 1, m: M, what: "Nafnorð" })), `the main button names the sitting and its flokkur: ${h.main}`);
   ok(h.mini.includes(fill(L.sitting, { n: 1, m: M })), `the compact map is over it: ${h.mini}`);
   ok(/Settu orðið í rétt horf/.test(h.note), `the button's note says what is new: ${h.note}`);
-  ok(h.topics.length === 1 && h.topics[0] === "nafnord", `free practice offers only what is open: ${h.topics}`);
+  ok(!h.picker, "the picker is not on the screen before “Að velja lotu” has been explained");
+  ok(h.tabs.length === 0, `no tab is on the screen before the first has been explained: ${h.tabs}`);
   ok(!h.today, "Lota dagsins is not offered before the path opens it");
   ok(h.later.length >= 8 && h.later[0].includes("Lýsingarorð") && h.later[0].includes(fill(H.opens, { n: 4 })),
     `what is not open is named with the sitting that opens it: ${h.later[0]}`);
@@ -384,13 +408,15 @@ async function flow(vp, { poor }) {
     `…with the ring round the flokkur just practised, on the screen: ${JSON.stringify(lane)}`);
   ok(b.inside, "its explanation is inside the window");
   await shot(page, vp, "09-after-faernikort");
-  await guideNext(page);
+  const fkBeats = await through(page, (x) => ok(!!x.ring && x.inside, `“${x.title}”: a ring on the real screen, the words inside the window`));
+  ok(fkBeats.length === 3, `the Færnikort is shown in three beats: the flokkur, a ring of it, the tab (${fkBeats.join(" | ")})`);
   await waitFor(page, "document.getElementById('guidestart') && !document.getElementById('guide')", "the home screen after sitting 1");
   s = await state(page);
   ok(s.guide.told.includes("feature:faernikort"), "the moment is written down as explained");
   ok(s.view === "practice", "then back to the home screen");
   h = await home();
   ok(h.main.includes(fill(H.go, { n: 2, m: M, what: "Nafnorð" })), `the map has advanced: ${h.main}`);
+  ok(h.tabs.join() === "map,practice", `the Færnikort has its tab now, and no other has come: ${h.tabs}`);
   ok(/Síðustu lotur/.test(await text(page, "#task .runhist")) && (await text(page, "#task .runhist")).includes(ST.name), "the sitting has a name among the last sessions");
   await shot(page, vp, "10-home-lota-2");
 
@@ -414,7 +440,7 @@ async function flow(vp, { poor }) {
   await page.evaluate(() => window.FALLASKOLI.openView("practice"));
 
   /* ---- 7. the gate holds in free practice between sittings ---- */
-  await click(page, "#runstart");
+  await page.evaluate(() => window.FALLASKOLI.startChosen("nafnord", 10));
   await waitFor(page, "window.FALLASKOLI.run && window.FALLASKOLI.cur", "a free session");
   asked = await playOut(page, () => true, 3);
   ok(asked.every((t) => t === "fill"), `free practice between sittings asks only what is met: ${asked.join(" ")}`);
@@ -432,14 +458,16 @@ async function flow(vp, { poor }) {
   await click(page, "#guidestart");
   await waitBeat(page, "the moment before sitting 2");
   const before = [];
-  for (let k = 0; k < 4 && (b = await beat(page)) && b.kind === "spotlight"; k++) {
+  for (let k = 0; k < 8 && (b = await beat(page)) && b.kind === "spotlight"; k++) {
     before.push(b.title);
     ok(!!b.ring && b.inside, `“${b.title}” is a spotlight on the real screen, inside the window`);
     if (k === 0) await shot(page, vp, "12-before-tabs");
     await guideNext(page);
     await sleep(150);
   }
-  ok(before.join("|") === `${TEXTS.features.flipar.nm}|${TEXTS.features.lesefni.nm}`, `before sitting 2: ${before.join(", ")}`);
+  const TABS = TEXTS.shows.flipar;
+  ok(before.join("|") === ["intro", "practice", "lessons", "progress", "class", "settings"].map((k) => TABS[k].nm).join("|"),
+    `before sitting 2, a tour of the tabs: ${before.join(", ")}`);
   await waitFor(page, "document.querySelector('#guide [data-kind=card]')", "the offer of the Lesefni page");
   b = await beat(page);
   ok(b.title.startsWith("Lesefni:") && b.next === TEXTS.player.read && b.alt === TEXTS.player.skip, `the Lesefni page is offered, never forced: ${JSON.stringify(b)}`);
@@ -469,7 +497,14 @@ async function flow(vp, { poor }) {
   await waitFor(page, "document.querySelector('#task .summary')", "the summary of sitting 2");
   await closeBadges(page);
   await click(page, "#task .summary [data-next=guide]");
-  await waitFor(page, "document.getElementById('guidestart') && !document.getElementById('guide')", "home after sitting 2 (it has no moment after)");
+  /* Sitting 2 has no moment after it — so there is room for ONE that waited:
+     the badges won since the tabs were shown bring the explanation of Merki. */
+  await waitFor(page, "document.getElementById('guidestart')", "home after sitting 2");
+  await sleep(250);
+  const waited = await through(page, (x) => ok(x.inside, `“${x.title}”: inside the window`));
+  s = await state(page);
+  ok(waited.length <= 3 && (waited.length === 0 || s.guide.told.includes("feature:merki")), `at rest, at most one moment that waited: ${waited.join(" | ")}`);
+  await waitFor(page, "document.getElementById('guidestart') && !document.getElementById('guide')", "home after sitting 2 and what waited");
   ok((await home()).main.includes(fill(L.sitting, { n: 3, m: M })), "sitting 3 is next");
 
   /* ---- 9. sitting 3: no beat before; XP after, on the summary ---- */
@@ -482,13 +517,15 @@ async function flow(vp, { poor }) {
   await click(page, "#task .summary [data-next=guide]");
   await waitBeat(page, "the moment after sitting 3");
   b = await beat(page);
-  ok(b.title === TEXTS.features.xp.nm && b.kind === "spotlight" && !!b.ring, `XP is explained on the summary's own XP figure: ${JSON.stringify(b)}`);
+  ok(b.title === TEXTS.shows.xp.earned.nm && b.kind === "spotlight" && !!b.ring, `XP is explained on the summary's own XP figure: ${JSON.stringify(b)}`);
+  ok(/\d+ XP/.test(b.text), `…with the pupil's own number: ${b.text}`);
   await shot(page, vp, "16-after-xp");
-  await guideNext(page);
+  const xpBeats = await through(page, (x) => ok(!!x.ring && x.inside, `“${x.title}”: a ring on the real screen`));
+  ok(xpBeats.length === 3, `XP in three beats: earned, the total, the level (${xpBeats.join(" | ")})`);
   await waitFor(page, "document.getElementById('guidestart') && !document.getElementById('guide')", "home after sitting 3");
   h = await home();
   ok(h.main.includes(fill(H.go, { n: 4, m: M, what: "Lýsingarorð" })), `the next flokkur is next: ${h.main}`);
-  ok(h.topics.join() === "nafnord", "the picker still offers only the open flokkur");
+  ok(!h.picker, "the picker is still not on the screen");
   await shot(page, vp, "17-home-lota-4");
 
   /* ---- 10. sitting 4: “Beint í æfingu”; a new flokkur is placed near the first ---- */
@@ -509,13 +546,13 @@ async function flow(vp, { poor }) {
   await click(page, "#task .summary [data-next=guide]");
   await waitBeat(page, "the moment after sitting 4");
   b = await beat(page);
-  ok(b.title === TEXTS.features.thyngd.nm, `Þyngd is explained after the new flokkur's first sitting: ${b.title}`);
+  ok(b.title === TEXTS.features.thyngd.nm && !!b.ring, `Þyngd is explained after the new flokkur's first sitting: ${b.title}`);
   await shot(page, vp, "19-after-thyngd");
-  await guideNext(page);
+  await through(page);
   await waitFor(page, "document.getElementById('guidestart') && !document.getElementById('guide')", "home after sitting 4");
   h = await home();
   ok(h.main.includes(fill(L.sitting, { n: 5, m: M })), "sitting 5 is next");
-  ok(h.topics.join() === "nafnord,lysingarord", `the picker now offers the two open flokkar: ${h.topics}`);
+  ok(h.topics.join() === "nafnord,lysingarord" && !h.picker, `the picker would offer the two open flokkar, and is not on the screen yet: ${h.topics}`);
   ok(!h.later.some((x) => x.includes("Lýsingarorð")), "…and the one that opened no longer waits");
   s = await state(page);
   ok(s.guide.done.length === 5, `five types met in four sittings: ${s.guide.done}`);
@@ -591,7 +628,259 @@ async function before(vp) {
   await ctx.close();
 }
 
+
+/* ---------- the whole guided part (#283) ----------------------------------------------- */
+
+const SEEN = new Map();          // moment → the viewports it was looked at in
+
+/** Every feature with its gate, its target and its moment, for the page. */
+const FEATS = FEATURES.map((f) => ({ id: f.id, target: f.target, moment: momentId(f.id), start: !!f.start }));
+
+/** What of a feature that has NOT been explained is on the screen now:
+    its `data-feature` elements and its spotlight target. Empty: nothing. */
+const leaks = (page) => page.evaluate((feats) => {
+  const A = window.FALLASKOLI, g = A.S.guide;
+  if (!g || !g.on || g.open) return [];
+  const told = new Set(Object.keys(g.told));
+  const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+  const view = ["map", "practice", "lessons", "progress", "class", "settings"].find((v) => !document.getElementById("view-" + v).hidden);
+  const bad = [];
+  for (const f of feats) {
+    if (f.start || told.has(f.moment)) continue;
+    for (const el of document.querySelectorAll(`[data-feature="${f.id}"]`)) if (vis(el)) bad.push(`${f.id}: <${el.tagName.toLowerCase()} ${el.id ? "#" + el.id : "." + el.className}> on ${view}`);
+    /* The bar of tabs is on the screen from the first tab (the Færnikort's). */
+    if (f.target === "tabs") continue;
+    for (const el of document.querySelectorAll(`[data-guide="${f.target}"]`)) if (vis(el)) bad.push(`${f.id}: its target ${f.target} on ${view}`);
+  }
+  return bad;
+}, FEATS);
+
+/** Look at every tab that is on the screen, and come back to Æfa. */
+async function leaksEverywhere(page) {
+  const out = [...await leaks(page)];
+  const tabs = await page.evaluate(() => [...document.querySelectorAll("nav.tabs button")].filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.dataset.view));
+  for (const v of tabs.filter((x) => x !== "practice")) {
+    await page.evaluate((view) => window.FALLASKOLI.openView(view), v);
+    out.push(...await leaks(page));
+    /* Every pane of the fourth tab whose button is there. */
+    if (v === "progress") {
+      const panes = await page.evaluate(() => [...document.querySelectorAll("#panepick button")].filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.dataset.pane));
+      for (const p of panes) { await click(page, `#panepick button[data-pane="${p}"]`); out.push(...await leaks(page)); }
+    }
+  }
+  if (tabs.length) await page.evaluate(() => window.FALLASKOLI.openView("practice"));
+  return out;
+}
+
+/** One question answered by script (the session's own `finish` and `next`). */
+const scripted = (page, correct = true) => page.evaluate((c) => { const A = window.FALLASKOLI; A.finish({ correct: c }); A.next(); }, correct);
+
+/**
+ * A new pupil of year 8 through ALL the sittings of the path, answering by
+ * script, with what #283 promises held at every step.
+ */
+async function whole(vp) {
+  where = `[${vp.name} whole]`;
+  through.vp = vp;
+  const { ctx, page } = await open(vp);
+  const PD = TEXTS.practiceDuel, C = TEXTS.closing;
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  const M = await page.evaluate(() => document.querySelectorAll("#guide .gstop").length);
+  await guideNext(page);
+  await waitFor(page, "window.FALLASKOLI.run && window.FALLASKOLI.cur", "the first sitting");
+
+  const snap = () => page.evaluate(() => {
+    const A = window.FALLASKOLI, g = A.S.guide;
+    const d = document.querySelector("#guide [role=dialog]");
+    return {
+      beat: !!d, run: A.run ? { i: A.run.i, n: A.run.n, sitting: !!(A.run.guide && A.run.guide.kind === "sitting"), no: A.run.guide && A.run.guide.n } : null,
+      cur: A.cur ? { type: A.cur.type, typeId: A.cur.typeId, retrying: !!A.cur.retrying } : null,
+      duel: A.duelRun ? { practice: !!A.duelRun.practice, i: A.duelRun.i, n: A.duelRun.tasks.length } : null,
+      practiceDone: A.practiceDone || null,
+      summary: !!document.querySelector("#task .summary"), start: !!document.getElementById("guidestart"),
+      picker: !!document.querySelector("#task .runpick"), scrim: !!document.querySelector(".scrim"),
+      told: Object.keys(g.told), met: Object.keys(g.done).length, log: A.sitting.log(),
+      verdict: !!document.querySelector("#verdict .verdict:not(.neutral)"),
+    };
+  });
+
+  let retried = false, duelPlayed = false, closed = false, leaked = 0, sittings = 0, lastNo = 0, readOne = false;
+  const titles = [];
+  for (let step = 0; step < 1500 && !closed; step++) {
+    const s = await snap();
+    if (s.scrim) { await closeBadges(page); continue; }
+    if (s.beat) {
+      const b = await beat(page);
+      if (!b) continue;
+      /* The map is a page of its own that scrolls; everything else fits. */
+      if (b.kind !== "map" && !(await page.$("#guide [data-kind=map]"))) ok(b.inside, `“${b.title}”: its words are inside the window`);
+      titles.push(b.title);
+      await shot(page, vp, `beat-${String(titles.length).padStart(3, "0")}-${b.title.replace(/[^A-Za-zÀ-ÿðþæöÐÞÆÖ]+/g, "-").slice(0, 28)}`);
+      if (b.title === C.title) {
+        /* The end of the guide. */
+        ok(b.kind === "map" || (await page.$("#guide [data-kind=map]")), "the closing card is on the finished map");
+        ok(b.text.includes(C.text[1].slice(0, 40)), `it says that new types keep arriving: ${b.text.slice(0, 160)}`);
+        ok(b.text.includes("Leiðin á enda"), "…and names the one badge of Námsleiðin");
+        closed = true;
+      }
+      /* The Lesefni page is offered, never forced: straight into the practice.
+         The practice duel is offered: take it. */
+      if (b.alt === TEXTS.player.skip) await click(page, "#guide .galt");
+      else await guideNext(page);
+      await sleep(170);
+      continue;
+    }
+    if (s.duel) {
+      ok(s.duel.practice, "the only duel on the way is the practice duel");
+      if (!duelPlayed) {
+        duelPlayed = true;
+        const strip = await text(page, "#duelbar .drillstrip");
+        ok(strip.includes(PD.strip) && strip.includes(PD.rule), `the practice duel says it is practice: ${strip}`);
+        ok(s.duel.n === 5, `five questions: ${s.duel.n}`);
+        const types = await page.evaluate(() => { const A = window.FALLASKOLI; const met = new Set(Object.keys(A.S.guide.done).map((x) => x.slice(5))); return A.duelRun.tasks.map((t) => [t.typeId || t.type, met.has(t.typeId || t.type)]); });
+        ok(types.every(([, m]) => m), `it draws only on types the pupil has met: ${JSON.stringify(types)}`);
+        await shot(page, vp, "practice-duel-question");
+      }
+      await scripted(page, s.duel.i !== 1);
+      continue;
+    }
+    if (s.practiceDone) {
+      const d = s.practiceDone;
+      const strip = await text(page, "#practicedone");
+      ok(strip.includes(fill(PD.score, d)), `the practice duel's result is on the strip: ${strip}`);
+      ok(await page.evaluate(() => Object.keys(window.FALLASKOLI.S.duels || {}).length === 0 && !window.FALLASKOLI.duelSent), "it settled nothing and sent nothing");
+      await shot(page, vp, "practice-duel-result");
+      await click(page, "#practiceclose");
+      await sleep(60);
+      continue;
+    }
+    if (s.run && s.cur) {
+      if (s.run.sitting && s.run.no !== lastNo) { lastNo = s.run.no; sittings++; }
+      if (s.run.i === 1 || s.run.i === 6) {
+        const bad = await leaks(page);
+        if (bad.length) { leaked++; ok(false, `in a question of sitting ${lastNo}, unexplained on the screen: ${bad.slice(0, 4).join("; ")}`); }
+      }
+      /* Once: a written answer that is wrong, through the question's own
+         controls — the second try is explained right there, under the verdict. */
+      if (!retried && lastNo >= 2 && s.cur.type === "fill" && !s.verdict && s.run.i >= 4) {
+        retried = true;
+        await page.type("#ans", "xxrangt");
+        await click(page, "#check");
+        await waitFor(page, "document.querySelector('#guide [role=dialog]') || document.querySelector('#verdict .verdict')", "the verdict of a wrong answer");
+        await sleep(250);
+        const b = await beat(page);
+        ok(b && b.title === TEXTS.features.annad_taekifaeri.nm && !!b.ring, `Annað tækifæri is explained where it is offered, with a ring on the offer: ${JSON.stringify(b && b.title)}`);
+        ok(await shown(page, "#verdict .retry"), "…with the offer itself on the board");
+        continue;
+      }
+      if (s.cur.retrying) { await click(page, "#reveal"); await sleep(80); await onward(page); continue; }
+      await scripted(page, true);
+      continue;
+    }
+    if (s.summary) {
+      const bad = await leaks(page);
+      if (bad.length) { leaked++; ok(false, `on the summary of sitting ${lastNo}, unexplained on the screen: ${bad.slice(0, 4).join("; ")}`); }
+      const btn = await page.$("#task .summary [data-next=guide]");
+      await click(page, btn ? "#task .summary [data-next=guide]" : "#task .summary [data-next=pick]");
+      await sleep(200);
+      continue;
+    }
+    if (s.picker) {
+      await sleep(260);                                   // what waited comes now, if anything
+      if ((await snap()).beat) continue;
+      const bad = await leaksEverywhere(page);
+      if (bad.length) { leaked++; ok(false, `at home before sitting ${lastNo + 1}, unexplained on the screen: ${[...new Set(bad)].slice(0, 5).join("; ")}`); }
+      /* Once the tabs are there: a Lesefni page read to its end, which wins
+         a badge (the app's own `onRead`). Its window does not open — Merki
+         has not been explained — and back home the explanation is due. */
+      if (!readOne && lastNo >= 2) {
+        readOne = true;
+        const won = await page.evaluate(() => {
+          const A = window.FALLASKOLI;
+          const before = Object.keys(A.S.badges).length;
+          A.openView("lessons");
+          const link = document.querySelector("#lsnindex [data-lesson]");
+          const id = link ? link.dataset.lesson : null;
+          A.openView("practice");
+          if (id) { A.S.read[id] = true; A.onRead(id); }
+          return { won: Object.keys(A.S.badges).length - before, window: !!document.querySelector(".scrim"), pend: Object.keys(A.S.guide.pend || {}) };
+        });
+        ok(won.won >= 1 && !won.window, `a badge won before Merki is explained is kept, and its window does not open: ${JSON.stringify(won)}`);
+        ok(won.pend.includes("feature:merki"), `…and the explanation of Merki is in the queue: ${won.pend}`);
+      }
+      await page.evaluate(() => { const A = window.FALLASKOLI; if (!A.run && !A.duelRun) A.next(); });
+      await sleep(260);
+      if ((await snap()).beat) continue;
+      if (s.start) { await click(page, "#guidestart"); await sleep(200); continue; }
+      /* No next sitting and the closing has been shown. */
+      break;
+    }
+    await sleep(120);
+  }
+
+  /* ---- what the walk showed ---- */
+  const end = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    const st = A.sitting.journey ? true : false;
+    return { told: Object.keys(A.S.guide.told), log: A.sitting.log(), badges: Object.keys(A.S.badges || {}), journey: st,
+      home: !!document.getElementById("guidehome"), mini: !!document.querySelector("#task .gmini"),
+      fresh: (document.getElementById("newtoday") || {}).textContent || "", today: !!document.getElementById("todaystart"),
+      map: !!(A.sitting.journey && A.sitting.journey({ compact: true })) };
+  });
+  ok(sittings === M, `all ${M} sittings of the path were played (${sittings})`);
+  ok(closed, "the closing card came when the last sitting was done");
+  ok(leaked === 0, `nothing of a feature that was not yet explained was ever on the screen (${leaked} times something was)`);
+  ok(retried && duelPlayed, `the second try was explained in place (${retried}) and the practice duel was played (${duelPlayed})`);
+  /* Every feature with a place on the path is explained by the end. */
+  const path = FEATURES.filter((f) => !f.eventOnly).map((f) => momentId(f.id));
+  ok(path.every((m) => end.told.includes(m)), `every feature is explained by the end; missing: ${path.filter((m) => !end.told.includes(m)).join(", ")}`);
+  /* Never during a question; at most two a sitting. */
+  ok(end.log.every((e) => !e.question), `no moment was shown during a question: ${JSON.stringify(end.log.filter((e) => e.question))}`);
+  const per = {};
+  for (const e of end.log) {
+    /* A sitting's own moment belongs to that sitting; one that waited or was
+       asked for, to the sitting that was next when it was shown. */
+    const key = e.scheduled ? `own ${e.moment}` : `n${e.n}`;
+    per[key] = (per[key] || 0) + 1;
+  }
+  const most = Math.max(0, ...Object.entries(per).filter(([k]) => k.startsWith("n")).map(([, v]) => v));
+  ok(most <= LIMITS.momentsPerSitting - LIMITS.scheduledPerSitting, `at most one moment that waited or was asked for in a sitting, beside its own: ${JSON.stringify(per)}`);
+  ok(end.log.filter((e) => !e.scheduled).length >= 2, `events brought moments earlier than their place (${end.log.filter((e) => !e.scheduled).map((e) => e.moment)})`);
+  ok(end.badges.includes("namsleid"), "the badge for completing Námsleiðin is in the cabinet");
+  ok(!end.home && !end.mini, "the compact map has left the home screen");
+  ok(end.map, "…and the sitting hands the map to whoever holds it next (`journey`)");
+  ok(end.fresh.startsWith(TEXTS.newToday.line.split("{")[0]) && /„.+“/.test(end.fresh), `Ný tegund í dag announces the next types on the home screen: ${end.fresh}`);
+  await shot(page, vp, "home-after-the-guide");
+  /* …and over the session that carries them. */
+  if (end.today) {
+    /* As the button does, without the Orðakort that is due before a
+       session the pupil chooses (#15: it cannot be skipped, and is not what
+       this looks at). */
+    await page.evaluate(() => { const A = window.FALLASKOLI; A.startRun("dagsins", A.todayPlan().n); });
+    await waitFor(page, "window.FALLASKOLI.run && window.FALLASKOLI.cur", "Lota dagsins after the guide");
+    await sleep(200);
+    while (await beat(page)) { await guideNext(page); await sleep(150); }
+    const r = await page.evaluate(() => { const A = window.FALLASKOLI; return { g: A.run.guide, line: (document.querySelector("#runbar .newtoday") || {}).textContent || "", first: A.cur.typeId }; });
+    ok(r.g && r.g.kind === "today" && r.g.types.length > 0, `Lota dagsins carries the day's new types: ${JSON.stringify(r.g)}`);
+    ok(r.line.includes(TEXTS.newToday.line.split("{")[0]), `the session says so over its first question: ${r.line}`);
+    ok(r.g.types.includes(r.first), `…and the new type comes first (${r.first})`);
+    await shot(page, vp, "new-type-in-session");
+  } else ok(false, "Lota dagsins is on the home screen after the guide");
+  /* A reload in the middle of nothing: no welcome, no closing again. */
+  await page.evaluate(() => { const A = window.FALLASKOLI; A.run = null; A.cur = null; return A.save(true); });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction("window.FALLASKOLI && window.FALLASKOLI.sess && document.querySelector('#task .card')", { timeout: 20000 });
+  await sleep(500);
+  ok(!(await page.$("#guide")), "after a reload nothing of the guide comes again");
+  for (const t of titles) SEEN.set(t, [...(SEEN.get(t) || []), vp.name]);
+  await ctx.close();
+}
+
 try {
+  await whole(PHONE);
+  await whole(DESK);
   await flow(PHONE, { poor: true });
   await flow(DESK, { poor: false });
   await before(PHONE);
