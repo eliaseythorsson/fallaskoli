@@ -110,7 +110,7 @@ mac/            double-click helpers for the owner's Mac
 | `docs/WEBSITE.md`, `docs/HOSTING.md` | putting it online (Fly.io, kept up to date from `main`) |
 | `docs/CURRICULUM.md`, `docs/LESEFNI.md` | the program against the national curriculum, and the lesson pages |
 | `docs/DLD-PLAN.md`, `docs/DLD-RESEARCH.md` | vocabulary, comprehension and stories: the plan and its evidence |
-| `docs/adr/` | architecture decisions: one offline HTML file (0005), no packages on the server (0006), JSON files on one disk and their limits (0007), one server module (0008), and the word-knowledge, grading and privacy choices (0001–0004) |
+| `docs/adr/` | architecture decisions: one offline HTML file (0005), no packages on the server (0006), JSON files on one disk and their limits (0007), one server module (0008), Námsleiðin computed from the catalogue and the features (0009), and the word-knowledge, grading and privacy choices (0001–0004) |
 | `CHANGES.md` | what changed in each release |
 
 ## Efnið — the hand-written content
