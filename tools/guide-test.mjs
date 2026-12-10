@@ -180,9 +180,26 @@ async function wrongCase(page) {
    server (a team duel, a live round) the server's answer is stood in for
    and the program's own loader draws it. Each returns nothing; the keys are
    then looked for by the player itself (`guide.goTo`, `guide.find`). */
+/** The compact map of the preview's year and point, put where the home
+    screen has it (over the board): the player's own `mapElement`, with the
+    whole map behind it. The preview panel no longer draws one of its own —
+    the home screen of a pupil on the guide does (#283). */
+const mountMini = (page, year, done) => page.evaluate((y, d) => {
+  const A = window.FALLASKOLI, G = A.guidePreview;
+  G.set(y, d);
+  let box = document.getElementById("gt-mini");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "gt-mini";
+    const board = document.querySelector("#view-practice .blackboard");
+    board.parentNode.insertBefore(box, board);
+  }
+  box.replaceChildren(A.guide.mapElement(G.path, G.standing, { compact: true, onOpen: () => G.showMap() }));
+}, year, done);
+
 const REACH = {
   rest: toRest,
-  guide: toRest,   // the compact map of the preview stands over the board
+  async guide(page) { await toRest(page); await mountMini(page, 8, 4); },
   async due(page) {
     await toRest(page);
     await page.evaluate(() => {
@@ -348,13 +365,14 @@ for (const vp of [DESK, PHONE]) {
           attr: document.querySelectorAll(`[data-guide="${k}"]`).length };
       }, key);
       ok(found.there && found.tag,
-        `[${vp.name}] SPOTLIGHT TARGET "${key}" (${f ? `feature ${f.id}` : "a part of a question"}) is not on the screen — state "${when}": ${WHEN[when]}. ` +
+        `[${vp.name}] SPOTLIGHT TARGET "${key}" (${f ? `feature ${f.id}` : "a part of a question or a beat of an explanation"}) is not on the screen — state "${when}": ${WHEN[when]}. ` +
         (found.attr ? "An element carries data-guide but is hidden or empty." : `No element carries data-guide="${key}": the attribute was lost from ${TARGETS[key].built}.`));
       if (!found.there) continue;
       ok(found.where.view === TARGETS[key].view && found.where.here, `[${vp.name}] where("${key}") is wrong: ${JSON.stringify(found.where)}`);
       /* …and a spotlight on it is a ring round it and an explanation beside it. */
       /* A feature's words, or those of a part of a question ("question.hint"). */
-      const w = f ? TEXTS.features[f.id] : TEXTS.parts[key.split(".")[1]];
+      /* …or of a beat of a feature's own explanation (ui/guide-shows.js). */
+      const w = f ? TEXTS.features[f.id] : TEXTS.parts[key.split(".")[1]] || { nm: key, text: "Einn hluti af útskýringu: hringurinn á að setjast á þennan stað." };
       const m = await measureSpot(page, key, { title: w.nm, text: w.text });
       if (m.card || !m.ring || !m.tip || !m.el) {
         ok(false, `[${vp.name}] "${key}": the spotlight came as a card, or without ring or explanation: ${JSON.stringify(m)}`);
@@ -505,11 +523,11 @@ for (const vp of [DESK, PHONE, SMALL]) {
   });
   ok(still.transition.split(",").every((x) => parseFloat(x) === 0) && still.animation === "none" && still.calm && still.placed,
     `reduced motion: the ring should neither glide nor settle, and be in place at once: ${JSON.stringify(still)}`);
-  page.evaluate(() => { window.__b = window.FALLASKOLI.guide.spotlight("tab.settings", { title: "Stillingar", text: "Texti." }); });
+  page.evaluate(() => { window.__b = window.FALLASKOLI.guide.spotlight("tab.lessons", { title: "Lesefni", text: "Texti." }); });
   await page.evaluate(() => window.__a);
   /* No waiting: with no motion the ring is at the second element in the same frame. */
   const moved = await page.evaluate(() => {
-    const r = document.querySelector("#guide .gring").getBoundingClientRect(), e = document.querySelector('[data-guide="tab.settings"]').getBoundingClientRect();
+    const r = document.querySelector("#guide .gring").getBoundingClientRect(), e = document.querySelector('[data-guide="tab.lessons"]').getBoundingClientRect();
     return Math.abs(r.left - Math.max(4, e.left - 6)) <= 2 && Math.abs(r.top - Math.max(4, e.top - 6)) <= 2;
   });
   ok(moved, "reduced motion: the ring did not jump straight to the next target");
@@ -610,7 +628,7 @@ const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - 
 for (const vp of [DESK, PHONE, SMALL]) {
   const { ctx, page } = await pupil(vp);
   await toRest(page);
-  await page.evaluate(() => window.FALLASKOLI.guidePreview.set(8, 4));
+  await mountMini(page, 8, 4);
   const m = await page.evaluate(() => ({ m: window.FALLASKOLI.guidePreview.path.m }));
 
   /* compact: one line and a thin bar, a button that opens the whole map */
@@ -719,10 +737,10 @@ for (const vp of [DESK, PHONE, SMALL]) {
     `[${vp.name}] after the map closes the focus is not back on the compact map`);
 
   /* a new pupil, and a finished one */
-  await page.evaluate(() => window.FALLASKOLI.guidePreview.set(8, 0));
+  await mountMini(page, 8, 0);
   ok(await page.evaluate(() => document.querySelector(".gmini-line").textContent.includes("Lota 1 af") &&
       document.querySelector(".gmini .gbar i").getBoundingClientRect().width === 0), `[${vp.name}] a new pupil's compact map is not at "Lota 1" with an empty bar`);
-  await page.evaluate((mm) => window.FALLASKOLI.guidePreview.set(8, mm), m.m);
+  await mountMini(page, 8, m.m);
   page.evaluate(() => { window.FALLASKOLI.guidePreview.showMap(); });
   await page.waitForSelector("#guide .gmap");
   const fin = await page.evaluate(() => ({ line: document.querySelector("#guide .gmap-line").textContent, cur: document.querySelectorAll("#guide [aria-current]").length,
