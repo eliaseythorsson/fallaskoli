@@ -1,4 +1,4 @@
-# Keeps the website up to date by itself (docs/WEBSITE.md).
+# Keeps the website up to date by itself (docs/HOSTING.md §2.3).
 #
 # Every time `main` changes on GitHub — a merged pull request, or a push from
 # "mac/Update website.command" on the Mac — this first runs the guards that CI
@@ -11,7 +11,7 @@
 # (except on a disk no machine has ever used, which Fly cannot snapshot:
 # scripts/fly-snapshot.sh).
 #
-# Before the website exists (docs/WEBSITE.md steps 1–3) it runs only the guards
+# Before the website exists (docs/HOSTING.md §2.3) it runs only the guards
 # and stays green if they pass: it notices there is no FLY_API_TOKEN, or no app
 # yet, and says so. The guards run either way: a push straight to main is
 # never reviewed, and a file under server/data/ must turn it red at once.
@@ -46,7 +46,7 @@ jobs:
         id: token
         run: |
           if [ -z "$FLY_API_TOKEN" ]; then
-            echo "::notice title=Website not set up yet::There is no FLY_API_TOKEN secret, so nothing was deployed. See docs/WEBSITE.md."
+            echo "::notice title=Website not set up yet::There is no FLY_API_TOKEN secret, so nothing was deployed. See docs/HOSTING.md §2.3."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -65,7 +65,7 @@ jobs:
           if flyctl status -a "$APP" >/dev/null 2>&1; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice title=Website not set up yet::The Fly app '$APP' does not exist yet. Run the 'Set up website (once)' workflow first — docs/WEBSITE.md step 3."
+            echo "::notice title=Website not set up yet::The Fly app '$APP' does not exist yet. Run the 'Set up website (once)' workflow first — docs/HOSTING.md §2.3."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -85,7 +85,7 @@ jobs:
         if: steps.app.outputs.ok == 'true'
         # Fly also snapshots the disk once a day; this one is from the minute
         # before the new version starts, so a deploy that harms the data can be
-        # undone to exactly this point (docs/HOSTING.md, "Backups").
+        # undone to exactly this point (docs/HOSTING.md §3.1, §3.4).
         # It is kept as long as the daily ones (snapshot_retention in fly.toml).
         run: |
           APP="${{ steps.app.outputs.name }}"

@@ -2,7 +2,7 @@
 /* Fallaskóli — the web server.
  *
  * Run with:  node server/server.mjs
- * Configured through environment variables, see docs/HOSTING.md. Defaults: port
+ * Configured through environment variables, see docs/SERVER.md Part 2. Defaults: port
  * 8080, data in `server/data/` (or FALLASKOLI_DATA).
  *
  * ---------------------------------------------------------------------------
@@ -142,10 +142,11 @@ export function createApp({
    * This process never speaks TLS itself — it is plain http on 8080 always —
    * so the only evidence is what a reverse proxy says.
    *
-   *   - The proxy says https (Caddy in §2.7 sends X-Forwarded-Proto) -> `Secure`.
+   *   - The proxy says https (Caddy, docs/HOSTING.md §5.8, sends X-Forwarded-Proto) -> `Secure`.
    *   - No proxy header at all -> the browser is talking plain http to this
    *     port, where a `Secure` cookie is thrown away rather than protected.
-   *     Send it without. This is §1.5 on a laptop and §2.5 before the padlock.
+   *     Send it without. This is §1.5 on a laptop and docs/HOSTING.md §5.5
+   *     before the padlock.
    *
    * FALLASKOLI_INSECURE=1 turns it off everywhere, as before.
    * FALLASKOLI_FORCE_SECURE=1 forces it on, for a proxy that terminates TLS
@@ -2564,7 +2565,7 @@ if (isMain) {
     console.log(`  notendur: ${users.length}   Google: ${app.google.enabled ? "já" : "nei"}   gögn: ${dataDir}`);
     if (ranAs) console.log(`  keyrir sem notandi ${ranAs}, ekki root`);
     else if (typeof process.getuid === "function" && process.getuid() === 0)
-      console.log("  ATH: keyrir sem root. Settu FALLASKOLI_UID (sjá docs/HOSTING.md).");
+      console.log("  ATH: keyrir sem root. Settu FALLASKOLI_UID (sjá docs/SERVER.md).");
     if (!app.privacy.ready) {
       console.log("");
       console.log("  ATH: persónuverndaryfirlýsingin er ómerkt. Settu FALLASKOLI_CONTROLLER");

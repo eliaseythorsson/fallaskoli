@@ -463,7 +463,7 @@ test("plain http and no proxy: the cookie is NOT marked Secure", async () => {
 });
 
 test("the proxy says https: the cookie IS marked Secure", async () => {
-  /* This is Caddy in §2.7, which is where the flag has to be right. */
+  /* This is Caddy (docs/HOSTING.md §5.8), which is where the flag has to be right. */
   assert.equal(
     await secureCase({ env: {} }, { "X-Forwarded-Proto": "https" }), true);
   assert.equal(

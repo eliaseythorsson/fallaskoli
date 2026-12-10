@@ -37,7 +37,7 @@ logged in as all of them at once.
 home screen of a phone or a Chromebook and opens without a network. The build
 writes `dist/web/` for this: the same program as `index.html`, with a manifest,
 icons (the board's tally mark in chalk, drawn by `lib/pwa.mjs`) and a service
-worker (`src/sw.js`). Put that folder's contents on any web host;
+worker (`src/sw.js`). Put that folder's contents on any web host (`docs/HOSTING.md` §1);
 `server/server.mjs` serves the same files by itself. The worker caches the
 program and nothing else — never an answer from the server — and when a new
 version is published the page takes it by itself at a safe moment — the
@@ -58,13 +58,10 @@ come in, adjusts the difficulty of question types and cells by itself
 (`docs/SERVER.md` §4.3). Every route is in `docs/API.md`, and what each of
 these lets a teacher see is in `docs/PRIVACY.md` §1a–1d.
 
-For one child on several devices the second row is the simplest: put the file
-anywhere on the web and open the same link everywhere. Progress is then kept
-per device; **Stillingar og námsefni → Færa milli tækja** moves it between devices as
-a small JSON file. The server route adds accounts, a leaderboard within a group
-and progress that follows the child automatically and merges between devices.
-`docs/WEBSITE.md` puts it on Fly.io for a few dollars a month and keeps it updated from
-`main` by itself (`docs/HOSTING.md` is the manual way);
+The server route adds accounts, a leaderboard within a group and progress
+that follows the child automatically and merges between devices. Putting the
+program online — the file on any web host, or the server on Fly.io for a few
+dollars a month, kept updated from `main` by itself — is `docs/HOSTING.md`;
 `docs/PRIVACY.md` is what running it for other people's children asks of you.
 
 ## Building

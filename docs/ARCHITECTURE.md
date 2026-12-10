@@ -312,8 +312,10 @@ tools/                build, manifest, coverage, pack, ÍNO converter, tests in
                       the build) and audit/ (scripts that print what the app
                       generates so a person can read it, docs/CONTENT.md)
 tests/                node --test "tests/**/*.test.js"
-docs/                 HOSTING.md (Fly.io), PRIVACY.md (GDPR: the record, consent,
-                      requests, a breach), SERVER.md (your own machine), API.md,
+docs/                 HOSTING.md (putting it online: Fly.io, a static host, a
+                      machine of your own; backups, monitoring), PRIVACY.md (GDPR:
+                      the record, consent, requests, a breach), SERVER.md (the
+                      server: settings, data, what it does), API.md,
                       DEFINITIONS.md, LESEFNI.md, CURRICULUM.md (the app against the
                       aðalnámskrá and the textbooks; its tables are written by
                       tools/curriculum-doc.mjs), BUILDING.md, ARCHITECTURE.md

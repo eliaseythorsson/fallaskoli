@@ -1,7 +1,8 @@
-# Fallaskóli on Fly.io — docs/HOSTING.md walks through every line of this.
+# Fallaskóli on Fly.io — the guide is docs/HOSTING.md §2; every setting under
+# [env] is in docs/SERVER.md Part 2.
 #
 # The name on the first line becomes <name>.fly.dev. The GitHub workflow
-# "Set up website (once)" writes it here if you choose another (docs/WEBSITE.md).
+# "Set up website (once)" writes it here if you choose another (docs/HOSTING.md §2.3).
 
 app = "fallaskoli-elias"
 
