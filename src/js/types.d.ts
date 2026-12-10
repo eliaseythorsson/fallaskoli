@@ -257,6 +257,10 @@ export interface GuideRecord {
   told: Record<string, DayKey>;
   last: DayKey | null;            // the day of the last finished practice
   open: DayKey | null;            // the day the pupil opened everything
+  /** Moments an event asked for that wait to be shown (core/guide-queue.js). */
+  pend?: Record<string, DayKey>;
+  /** How many waiting moments the sitting with key `k` has shown. */
+  trig?: { k: string; n: number };
 }
 
 /** What a session carries for Námsleiðin (core/guide-record.js). */

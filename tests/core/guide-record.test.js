@@ -322,7 +322,7 @@ test("the catalogue and the order change in mid-guide: nothing is re-taught, the
     DECLARATIONS.order.find((o) => o.skill === "lysingarord")] };
   st = at(S, D0, d4);
   assert.equal(st.next.types.some((t) => met.includes(t)), false);
-  const skipped = st.path.sittings.filter((s) => s.n < st.n && s.types.some((t) => !met.includes(t)));
+  const skipped = st.path.sittings.filter((s) => s.n < st.next.sitting.n && s.types.some((t) => !met.includes(t)));
   assert.ok(skipped.length <= 2, `${skipped.length} sittings passed over by a move`);
 });
 

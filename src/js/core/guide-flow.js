@@ -31,7 +31,7 @@
    (core/skillmap.js imports this, and has a slice). */
 
 import { DECLARATIONS, fillText, stepId } from "./guide.js";
-import { TEXTS, QUESTION_PARTS } from "./guide-tuning.js";
+import { TEXTS, QUESTION_PARTS, SKILL_FEATURE } from "./guide-tuning.js";
 import { standing, guideOf, wasOffered } from "./guide-record.js";
 import { listText } from "./guide-map.js";
 import { catalogueEntry } from "./catalogue.js";
@@ -58,11 +58,31 @@ import { LESSONS } from "./lessons.js";
 const skillName = (/** @type {?string} */ id) => { const s = id ? skillById(id) : null; return s ? s.nm : id || ""; };
 const typeName = (/** @type {string} */ id) => (catalogueEntry(id) || {}).nm || id;
 
-/** The record as the map reads it (core/guide-map.js `mapModel`).
-    @param {?State} S @param {?Standing} [st] */
+/**
+ * The record as the map reads it (core/guide-map.js `mapModel`): every
+ * sitting behind the pupil done — whether each of its types was met there
+ * or has since joined Ný tegund í dag — and the next one next. `st`:
+ * core/guide-record.js `standing` of the same pupil; without it, the
+ * record's ids alone.
+ * @param {?State} S @param {?Standing} [st]
+ * @returns {{ doneSteps: Set<string>, doneMoments: Set<string>, nextSitting: ?number, m: ?number, numbers: ?Map<number, number> }}
+ */
 export function mapStanding(S, st = null) {
   const v = guideOf(S);
-  return { doneSteps: [...v.met].map(stepId), doneMoments: [...v.told], nextSitting: st && st.next ? st.n : null };
+  const doneSteps = new Set([...v.met].map(stepId)), doneMoments = new Set(v.told);
+  const sittings = st && st.path ? st.path.sittings : [];
+  if (st && st.path) {
+    /* Behind the pupil: what they read a number below their own on. */
+    const n = st.next ? st.no.get(st.next.sitting.id) || 0 : sittings.length + 1;
+    for (const s of sittings) {
+      if ((st.no.get(s.id) || 0) >= n) continue;
+      s.steps.forEach((id) => doneSteps.add(id));
+      for (const m of [s.before, s.after]) if (m) doneMoments.add(m);
+    }
+  }
+  /* The numbers the pupil reads, by the sitting's place on the path. */
+  const numbers = st && st.path ? new Map(sittings.map((s) => [s.n, st.no.get(s.id) || s.n])) : null;
+  return { doneSteps, doneMoments, nextSitting: st && st.next ? st.next.sitting.n : null, m: st && st.on ? st.m : null, numbers };
 }
 
 /**
@@ -176,8 +196,9 @@ export function laterSkills(st) {
        to open: it is on the main button, and nothing waits for it. */
     if (st.next && st.next.sitting.skill === s.skill) continue;
     const sk = skillById(s.skill);
-    out.push({ skill: s.skill, name: skillName(s.skill), ico: (sk && sk.ico) || "", n: s.n,
-      text: fillText(TEXTS.home.opens, { n: s.n }) });
+    const n = st.no.get(s.id) || s.n;
+    out.push({ skill: s.skill, name: skillName(s.skill), ico: (sk && sk.ico) || "", n,
+      text: fillText(TEXTS.home.opens, { n }) });
   }
   return out;
 }
@@ -247,6 +268,15 @@ export function skillmapGuide(S, P, today = null, d = DECLARATIONS) {
   const lanes = {};
   for (const l of laterSkills(st))
     lanes[l.skill] = { locked: true, n: l.n, text: fillText(TEXTS.skillmap.opens, { n: l.n }) };
+  /* A flokkur that opens with a feature (Námsorð, with Orðin mín). */
+  for (const [skill, feature] of Object.entries(SKILL_FEATURE)) {
+    if (!P.skill(skill) || st.features.has(feature)) continue;
+    const at = st.path.featureAt[feature];
+    const s = at ? st.path.sittings.find((x) => x.n === at) : null;
+    const n = s ? st.no.get(s.id) || s.n : null;
+    lanes[skill] = n ? { locked: true, n, text: fillText(TEXTS.skillmap.opens, { n }) }
+      : { locked: true, text: TEXTS.skillmap.laterSaid.replace(/\.$/, "") };
+  }
   /* A flokkur that has just opened: its first type was met today or yesterday. */
   const rec = guideOf(S).rec;
   if (today && rec) {

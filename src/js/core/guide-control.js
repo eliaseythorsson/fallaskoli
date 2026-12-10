@@ -56,7 +56,7 @@
    No day leaves the pupil's progress with it — not when they practised, not
    when anything was opened.
 
-   `mapStandingOf` is the step between the two halves of the guide: where
+   core/guide-flow.js `mapStanding` is the step between the two halves of the guide: where
    the pupil stands by the record (core/guide-record.js `standing`), in the
    shape the map is drawn from (core/guide-map.js).
 
@@ -79,6 +79,7 @@ import { blankState, fullPolicy } from "./state.js";
 import { markTypeSeen } from "./examples.js";
 import { TEXTS } from "./guide-tuning.js";
 import { mapModel } from "./guide-map.js";
+import { mapStanding } from "./guide-flow.js";
 import { fillText } from "./guide.js";
 import { guideOf, standing, startGuide, markSitting, markMet, markExplained } from "./guide-record.js";
 import { dayStr, isObj } from "./slicerules.js";
@@ -161,28 +162,6 @@ export function applyControl(was, action, { today, skill = null }) {
 /* ---------- the teacher's line -------------------------------------------------- */
 
 /**
- * Where the pupil stands by the record, in the shape the map is drawn from
- * (core/guide-map.js): every sitting behind the pupil done, the next one
- * next. `st`: core/guide-record.js `standing` of the same pupil.
- * @param {?State} S @param {import("./guide-record.js").Standing} st
- * @returns {{ doneSteps: Set<string>, doneMoments: Set<string>, nextSitting: ?number }}
- */
-export function mapStandingOf(S, st) {
-  const rec = S && isObj(S.guide) ? S.guide : null;
-  const doneSteps = new Set(Object.keys((rec && rec.done) || {}));
-  const doneMoments = new Set(Object.keys((rec && rec.told) || {}));
-  const sittings = st.path ? st.path.sittings : [];
-  const at = st.next ? sittings.indexOf(st.next.sitting) : sittings.length;
-  /* What lies before the next sitting is behind the pupil, whether every
-     type of it was met there or has since joined Ný tegund í dag. */
-  for (const s of sittings.slice(0, Math.max(0, at))) {
-    s.steps.forEach((id) => doneSteps.add(id));
-    for (const m of [s.before, s.after]) if (m) doneMoments.add(m);
-  }
-  return { doneSteps, doneMoments, nextSitting: st.next ? st.next.sitting.n : null };
-}
-
-/**
  * What a teacher or guardian is shown of one pupil; null without a record.
  * @param {?State} S  the pupil's progress, `S.allowed` being their ceiling
  *   with the decisions in it
@@ -204,19 +183,10 @@ export function pupilLine(S, P) {
   }
   const st = standing(S, P, null);
   const path = /** @type {import("./guide.js").Path} */ (st.path);
-  const model = mapModel(path, mapStandingOf(S, st));
+  const model = mapModel(path, mapStanding(S, st));
   /* A skill moved to the front is worth naming only while it is ahead. */
   const ahead = v.front.find((s) => path.sittings.some((x) => x.skill === s && x.types.some((t) => !v.met.has(t))));
-  /* "Lota n": the next sitting's number on the path — but when a skill was
-     moved to the front its sittings are the path's first, and a pupil six
-     sittings in would read as "Lota 1". So the number is where the pupil
-     stands on the path WITHOUT the move: it does not jump when a teacher
-     reorders, and it goes up by one with each sitting done. */
-  let n = st.n;
-  if (v.front.length && !st.finished) {
-    const plain = standing(/** @type {any} */ ({ ...S, allowed: { .../** @type {any} */ (S).allowed, guide: { back: v.back || undefined } } }), P, null);
-    n = Math.min(st.m, plain.finished ? st.m : plain.n);
-  }
+  const n = st.n;
   const line = st.finished ? model.line
     : [fillText(TEXTS.labels.sitting, { n, m: st.m }), model.nextText].filter(Boolean).join(" · ");
   return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null };

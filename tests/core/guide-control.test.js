@@ -17,8 +17,9 @@ import { hasSeenType } from "../../src/js/core/examples.js";
 import { guideOf, startGuide, markSitting, markExplained, openEverything, standing, metTypes }
   from "../../src/js/core/guide-record.js";
 import { planSitting } from "../../src/js/core/today.js";
-import { ACTIONS, FRONT_SKILLS, bypassOffered, cleanControl, applyControl, mapStandingOf, pupilLine,
+import { ACTIONS, FRONT_SKILLS, bypassOffered, cleanControl, applyControl, pupilLine,
   throwawayPupil, previewPoints } from "../../src/js/core/guide-control.js";
+import { mapStanding } from "../../src/js/core/guide-flow.js";
 import { dayPlus } from "../guide-sim.js";
 
 const D0 = "2027-01-04";
@@ -172,14 +173,26 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   walk(T, 1);
   assert.equal(pupilLine(T, fullPolicy(T)).n, 8);
   assert.match(l.line, new RegExp(`^Lota 7 af ${m} · Næst: \\S`));
-  assert.equal(l.line, mapModel(st.path, mapStandingOf(S, st)).line);
+  assert.equal(l.line, mapModel(st.path, mapStanding(S, st)).line);
 
   /* A flokkur moved to the front is what comes next, and is named while it is ahead. */
   deliver(S, { front: ["stafsetning"] });
   l = pupilLine(S, fullPolicy(S));
   assert.equal(l.front, "stafsetning");
-  assert.equal(l.line, `Lota 7 af ${m} · Næst: Stafsetning`, "six sittings in is not \"Lota 1\" because the path now begins elsewhere");
+  assert.equal(l.line, `Lota 7 af ${l.m} · Næst: Stafsetning`, "six sittings in is not \"Lota 1\" because the path now begins elsewhere");
   assert.equal(l.n, 7);
+  /* M does not shrink; it is the sittings done and those left on the path as it is now. */
+  const moved = standing(S, fullPolicy(S), null);
+  assert.ok(l.m >= m);
+  assert.equal(l.m, Math.max(m, 6 + moved.path.sittings.filter((x) => (moved.no.get(x.id) || 0) >= 7).length));
+  /* The pupil's own home screen and map say the same number (fixed at the
+     source: core/guide-record.js `standing`, core/guide-map.js `mapModel`). */
+  assert.equal(moved.n, 7);
+  assert.equal(mapModel(moved.path, mapStanding(S, moved)).label, `Lota 7 af ${l.m}`);
+  const stops = mapModel(moved.path, mapStanding(S, moved)).groups.flatMap((g) => g.stops);
+  assert.deepEqual(stops.map((x) => x.n), [...stops.map((x) => x.n)].sort((a, b) => a - b), "the road is in the pupil's order");
+  assert.equal(stops.find((x) => x.state === "next").n, 7);
+  assert.ok(stops.filter((x) => x.n < 7).every((x) => x.state === "done"));
   /* …and a sitting of the moved flokkur played moves the number on by one. */
   const S2 = JSON.parse(JSON.stringify(S));
   walk(S2, 1);
@@ -206,14 +219,14 @@ test("the map's standing agrees with the record's: a type that came late does no
   const st = standing(S, fullPolicy(S), null);
   assert.equal(st.n, 6);
   assert.ok(st.late.includes(second.types[0]));
-  const model = mapModel(st.path, mapStandingOf(S, st));
+  const model = mapModel(st.path, mapStanding(S, st));
   assert.equal(model.n, 6);
   assert.equal(model.done, 5);
   /* Finished by the record is finished on the map. */
   walk(S, 100);
   const end = standing(S, fullPolicy(S), null);
   assert.equal(end.finished, true);
-  assert.equal(mapModel(end.path, mapStandingOf(S, end)).finished, true);
+  assert.equal(mapModel(end.path, mapStanding(S, end)).finished, true);
 });
 
 /* ---------- the administrator's throwaway pupil ------------------------------------- */

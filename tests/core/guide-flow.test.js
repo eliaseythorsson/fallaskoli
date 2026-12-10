@@ -241,15 +241,25 @@ test("Færnikort: a flokkur that waits is locked with the sitting that opens it,
       assert.equal(c.on, true, `${c.id}: waiting is not switched off`);
       assert.deepEqual(c.guide, { locked: true, n: sit1.n, text: TEXTS.skillmap.opens.replace("{n}", sit1.n) }, c.id);
       for (const g of c.groups) for (const n of g.nodes) assert.ok(n.locked || !n.on || n.later, `${c.id}/${n.id}`);
+    } else if (c.id === "namsord") {
+      /* Námsorð has no question type of its own: it is the pupil's words,
+         and opens with Orðin mín — at the sitting that explains it (#283). */
+      const n = st.path.featureAt.ordin_min;
+      assert.ok(n > 1);
+      assert.deepEqual(c.guide, { locked: true, n, text: TEXTS.skillmap.opens.replace("{n}", n) }, c.id);
     } else {
-      /* Not on the path: a flokkur the year does not have (switched off),
-         or one with no question type of its own. Nothing is promised. */
+      /* Not on the path: a flokkur the year does not have (switched off).
+         Nothing is promised. */
       assert.equal(c.guide, null, c.id);
     }
   }
   const off = view.cats.filter((c) => !c.planned && !P(p).skill(c.id));
   assert.ok(off.length, "year 8 has flokkar switched off");
   assert.ok(off.every((c) => c.on === false && c.guide === null));
+  /* Once Orðin mín has been explained, Námsorð waits for nothing. */
+  const q = guidePupil(8);
+  markExplained(q.S, "ordin_min", q.day);
+  assert.equal(skillmapGuide(q.S, P(q), q.day).lanes.namsord, undefined);
   /* What waits comes after what is open, in the order it opens. */
   const locked = view.cats.filter((c) => c.guide && c.guide.locked).map((c) => c.guide.n);
   assert.deepEqual(locked, [...locked].sort((a, b) => a - b));
