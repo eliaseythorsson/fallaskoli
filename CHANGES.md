@@ -6,6 +6,46 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin 4: lotan í þremur þáttum og staðsetning í fyrstu lotu hvers flokks (#282, hluti af #278)
+- **Nú sér nýr nemandi Námsleiðina.** Fyrsta koman er: velkomin → bekkurinn → kortið yfir leiðina með
+  stuttri skýringu → „Byrja á lotu 1“. Engin byrjunarspurningalota lengur: nemandinn byrjar strax að læra.
+- **Heimaskjárinn (Æfa)** hjá nemanda á leiðinni: litla kortið, EINN aðalhnappur („Lota N af M: flokkur“) og
+  fyrir neðan frjáls æfing úr því sem er opið. Flokkar sem eru ekki opnir eru taldir upp með lotunni sem
+  opnar þá („opnast í lotu 4“), ekki faldir. Lota dagsins, Blandað, Ritun vikunnar og val á fjölda
+  spurninga birtast þegar leiðin hefur opnað þau.
+- **Lotan er þrír þættir** (`ui/sitting.js`, `core/guide-flow.js`):
+  - *Á undan*: útskýring lotunnar ef hún á eina (kastljós á raunverulegan stað á skjánum) og boð um
+    Lesefnissíðu flokksins: „Lesa fyrst“ opnar síðuna og lína á henni bíður með „Byrja æfinguna“;
+    „Beint í æfingu“ sleppir. Aldrei skylda.
+  - *Æfing*: nýju tegundirnar fyrst, hver með sýnidæmi (líka þótt nemandinn hafi séð það áður, ef hann
+    hætti í lotunni síðast). „Lota N af M“ stendur í línunni efst. Í allra fyrstu spurningunni er bent
+    einu sinni á hluta spurningar: sýnidæmið, Lesefni, vísbendingu, fánann og skýringuna.
+  - *Á eftir*: samantektin með einum hnappi, „Áfram“; svo útskýring þar sem árangurinn lenti (t.d.
+    Færnikortið með flokknum sem var æfður) og aftur heim, þar sem kortið sýnir næstu lotu.
+- Aðeins lota sem er kláruð færir nemandann áfram, sama hvernig gekk. Að hætta í miðri lotu gerir það ekki.
+- **Eftir 14 daga hlé** segir næsta lota vingjarnlega að hún sé upprifjun: ekkert nýtt og hún telst ekki skref.
+- **Staðsetning er hluti af leiðinni** (`core/placement.js`, `core/difficulty.js`): fyrsta lota hvers flokks
+  finnur þyngdina í honum. Fyrsti flokkurinn byrjar á þyngd bekkjarins (8.: 2, 9.: 2,5, 10.: 3), seinni
+  flokkar hálfu þrepi undir almennri þyngd nemandans. Í þeirri lotu hækkar þyngdin um heilt þrep við rétt
+  svar þar til fyrsta villan kemur, síðan um hálft upp og heilt niður; eftir lotuna tekur venjulega reglan
+  við. Sterkur nemandi er kominn hátt eftir eina lotu; veikum er ekki ýtt upp.
+- **Bekkjartillagan** kemur einu sinni, sem spjald, þegar fyrstu þrír flokkarnir eru búnir, og aðeins ef
+  svörin benda á annan bekk (sömu mörk og áður: almenn þyngd 4,5 / 6 og þrjú af hverjum fjórum rétt).
+- **Færnikort og kort kennarans**: flokkur sem er ekki opinn er læstur með „Opnast í lotu N“ (aldrei
+  „slökkt“, og ekkert er lofað um flokk sem bekkurinn hefur ekki); efnisatriði í opnum flokki sem
+  nemandinn hefur ekki kynnst segir „kemur seinna“; nýopnaður flokkur er merktur „Nýr flokkur“. Opnir
+  flokkar koma fyrst, svo þeir sem bíða í þeirri röð sem þeir opnast. Þjónninn þurfti enga breytingu.
+- **Gamla kynningin er farin**: `ui/tour.js`, byrjunarspurningalotan og skráin `S.tour` (ásamt
+  `tools/tour-test.mjs` og `tools/sim/placement.mjs`). Vistuð framvinda með gömlu skránni hleðst áfram;
+  skránni er sleppt. Nemandi með framvindu frá því áður fær enga leið og missir ekkert. „Sýna kynninguna
+  aftur“ í Stillingum er farið; Leiðarvísir (#284) kemur í staðinn.
+- Allir nýir textar eru í `TEXTS` í `core/guide-tuning.js` (drög fyrir eiganda), með „flokkur“ og án
+  talna eða flokkaheita: þau koma úr reiknuðu leiðinni. Textinn um dagsmarkmið segir nú „vikur í röð“
+  eins og hausinn telur.
+- Prófanir: `tests/core/placement.test.js`, `tests/core/guide-flow.test.js` og `tools/guide-flow-test.mjs`,
+  sem leiðir glænýjan nemanda í 8. bekk gegnum fyrstu komu og lotur 1–4 í alvöru vafra, í 390 og 1280 px.
+  Rofinn sem aðrar vafraprófanir nota til að sleppa fyrstu komunni heitir nú `FALLASKOLI_NO_GUIDE`.
+
 ### Námsleiðin: ákvörðunin skráð og orðin skilgreind (#286, hluti af #278)
 - `docs/adr/0009`: Námsleiðin er reiknuð út frá því sem spurningategundir, flokkar og eiginleikar
   segja um sig sjálf, ekki handskrifaður listi. Þar stendur líka hverju var hafnað og hvers vegna

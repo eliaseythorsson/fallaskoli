@@ -22,8 +22,8 @@ request (not on plain pushes), so: run the checks below on your own computer
 first, open the PR when the branch is finished, and push to it again only to fix
 what CI found. Batch small fixes into one PR. CI runs only a quick browser smoke test
 (`tools/smoke-test.mjs`: the page opens, a question comes, every tab opens);
-run the full browser checks, `tools/browser-test.mjs` (and `tour-test.mjs`,
-`guide-test.mjs`, `server-test.mjs` when you touch what they cover), locally.
+run the full browser checks, `tools/browser-test.mjs` (and `guide-test.mjs`,
+`guide-flow-test.mjs`, `server-test.mjs` when you touch what they cover), locally.
 An element that carries `data-guide="…"` is what a spotlight of Námsleiðin aims
 at (`src/js/ui/guide-targets.js`): when you move or rebuild one, keep the
 attribute on it; `npm test` and `tools/guide-test.mjs` name a key that is lost.

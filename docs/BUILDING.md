@@ -151,8 +151,9 @@ What the build does, in order:
    the HTML file (and `dist/web/`, the same program as a folder for a web
    host — see *Installing it* above) and `tools/review.mjs` writes the review
    page (`dist/review.html`, see docs/CONTENT.md), then `tools/browser-test.mjs`,
-   `tools/tour-test.mjs` (the guided first run), `tools/guide-test.mjs`
-   (Námsleiðin's player: every spotlight target is in the built page) and
+   `tools/guide-test.mjs` (Námsleiðin's player: every spotlight target is in
+   the built page), `tools/guide-flow-test.mjs` (a new pupil's first run and
+   first sittings) and
    `tools/server-test.mjs` drive it in a real Chromium.
 
 **Why `data/` holds both the bundle and what it is made of.** The app imports

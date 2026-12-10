@@ -121,11 +121,6 @@
       "count": 2
     }
   },
-  "src/js/ui/tour.js": {
-    "no-unsanitized/property": {
-      "count": 1
-    }
-  },
   "src/js/ui/verdict.js": {
     "no-unsanitized/method": {
       "count": 2

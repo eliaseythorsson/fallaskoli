@@ -135,7 +135,8 @@ src/js/ui/guide.js    Námsleiðin's player (#281): the one module that shows
                       ui/guide-targets.js; the elements carry
                       `data-guide="<key>"` where they are built.
                       `?guide=preview` after the address shows it all
-                      (ui/guide-preview.js); nothing else calls it yet, and
+                      (ui/guide-preview.js); ui/sitting.js plays a pupil's
+                      sittings through it, and
                       tools/guide-test.mjs holds it in a real browser
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
@@ -170,22 +171,35 @@ src/js/core/examples.js  the worked example on the first card of a type a
                       pupil has not met (the texts are in
                       src/js/content/examples.js, every form checked against BÍN
                       by tests/content/worked-examples.test.js), and `S.seenTypes`
-src/js/core/placement.js  the guided first run's rules: the
-                      placement round — 12–15 questions, one skill after
-                      another, one level that goes up after a right answer
-                      and down after a wrong one — the level it then writes
-                      for each skill (`setSkillLevel`, source "placement"),
-                      the year preset it suggests, and `S.tour`, the record
-                      that the first run is done or skipped. ui/tour.js
-                      draws it: the welcome and the year, the round (an
-                      ordinary session on the board), what it found, and
-                      a pointer at each of the six tabs (Skólastofan only
-                      for a pupil with a class), then the slim session
-                      line, the first Lota dagsins to its summary, and after
-                      it what changed, what was won and tomorrow (#152;
-                      `S.tour.after`); later, one pointer per feature the
-                      first time it is relevant (#153; `S.tour.pointers`).
-                      A pupil with no answers meets it once; Stillingar has "Sýna kynninguna aftur"
+src/js/core/placement.js  placement, folded into Námsleiðin (#282): there
+                      is no placement round. A skill's first guided sitting
+                      places it: where it starts (the year the pupil said,
+                      then the general level of the skills already placed),
+                      `beginPlacing`/`endPlacing` round the staircase that
+                      core/difficulty.js `bumpDiff` then moves that skill by
+                      (`placeStep`: a whole step up until the first miss,
+                      then half up and a whole step down), and the year
+                      offered once after the first three skills
+                      (`yearOffer`, the old thresholds). A saved state from
+                      before still carries a `tour` record: it is not a
+                      slice any more and is dropped on load
+src/js/core/guide-flow.js  what a sitting shows, worked out (#282):
+                      `sittingScript` (label, button, the moment before, the
+                      Lesefni page offered, the new types, the moment after,
+                      a refresher after a long break), `momentBeats`,
+                      `homeModel` (what waits, with the sitting that opens
+                      it), `skillmapGuide` (the Færnikort's "Opnast í lotu
+                      N" and "Nýr flokkur", the teacher's copy too)
+src/js/ui/sitting.js  Námsleiðin, played (#282): a new pupil's first run
+                      (welcome → year → the map → the first sitting) and the
+                      three beats of every sitting — before (the moment, the
+                      offer of the flokkur's Lesefni page), practice
+                      (`planSitting` + `startRun(TOPIC.GUIDE…)`, the parts
+                      of a question pointed at once), after (the summary,
+                      then the moment where the result landed). Everything
+                      it shows goes through the player; its words are TEXTS
+                      in core/guide-tuning.js. tools/guide-flow-test.mjs
+                      drives a new pupil through it in a real browser
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%
 src/js/core/curriculum.js  the curriculum map as data: the official

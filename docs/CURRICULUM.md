@@ -547,8 +547,8 @@ What a preset does not do, so nobody is surprised:
   the four of item 28.
 - **A new pupil is not on a preset.** A fresh account has the year-8
   categories with every question type on, as before; the editor then says
-  that no year is chosen. The guided first run (`core/placement.js`) decides
-  what a new pupil starts on.
+  that no year is chosen. A new pupil says their year in the welcome of
+  Námsleiðin (`ui/sitting.js`), which sets the preset.
 - **The switches stay.** A preset is a starting point. Change one switch and
   the editor says that no year is chosen.
 

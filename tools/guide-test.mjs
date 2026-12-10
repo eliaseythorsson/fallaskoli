@@ -94,7 +94,7 @@ async function pupil(vp, { reducedMotion = false, plain = false } = {}) {
   await page.setViewport(viewport);
   if (reducedMotion) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.evaluateOnNewDocument((seed, noTour) => {
-    if (noTour) window.FALLASKOLI_NO_TOUR = true;
+    if (noTour) window.FALLASKOLI_NO_GUIDE = true;
     let s = seed >>> 0;
     Math.random = () => {
       s = (s + 0x6D2B79F5) >>> 0;
@@ -239,6 +239,26 @@ const REACH = {
       try { await A.loadLive(); } finally { A.server = server; A.profile = profile; }
     });
   },
+  /* A question nobody has answered, of a type the pupil meets for the first
+     time: it has all four parts Námsleiðin points at — the worked example,
+     the link to Lesefni, the hint and the flag. */
+  async question(page) {
+    await toRest(page);
+    await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      delete A.S.seenTypes.fill;
+      A.startRun("nafnord", 10, null, { types: ["fill"], skills: ["nafnord"], review: false });
+    });
+    await page.waitForSelector("#task #ans", { timeout: 4000 });
+  },
+  /* …and the same question answered: its verdict is under it. */
+  async verdict(page) {
+    if (!(await page.$("#task #ans:not([disabled])"))) await REACH.question(page);
+    await page.type("#ans", await page.evaluate(() => window.FALLASKOLI.cur.answers[0]));
+    await page.evaluate(() => document.getElementById("check").click());
+    await page.waitForSelector("#verdict .verdict", { timeout: 4000 });
+    await closeBadges(page);
+  },
   async retry(page) {
     await toRest(page);
     if (!(await nounCloze(page))) { problems.push("could not draw a noun cloze: the states inside a session cannot be reached"); return; }
@@ -275,7 +295,7 @@ const REACH = {
 
 /** The order the states are visited in: those at rest first, a session last. */
 const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live",
-  "retry", "three", "hardword", "summary"];
+  "question", "verdict", "retry", "three", "hardword", "summary"];
 
 const KEYS = Object.keys(TARGETS);
 const featureOf = (key) => FEATURES.find((f) => f.target === key);
@@ -320,12 +340,14 @@ for (const vp of [DESK, PHONE]) {
           attr: document.querySelectorAll(`[data-guide="${k}"]`).length };
       }, key);
       ok(found.there && found.tag,
-        `[${vp.name}] SPOTLIGHT TARGET "${key}" (feature ${f ? f.id : "?"}) is not on the screen — state "${when}": ${WHEN[when]}. ` +
+        `[${vp.name}] SPOTLIGHT TARGET "${key}" (${f ? `feature ${f.id}` : "a part of a question"}) is not on the screen — state "${when}": ${WHEN[when]}. ` +
         (found.attr ? "An element carries data-guide but is hidden or empty." : `No element carries data-guide="${key}": the attribute was lost from ${TARGETS[key].built}.`));
       if (!found.there) continue;
       ok(found.where.view === TARGETS[key].view && found.where.here, `[${vp.name}] where("${key}") is wrong: ${JSON.stringify(found.where)}`);
       /* …and a spotlight on it is a ring round it and an explanation beside it. */
-      const m = await measureSpot(page, key, { title: TEXTS.features[f.id].nm, text: TEXTS.features[f.id].text });
+      /* A feature's words, or those of a part of a question ("question.hint"). */
+      const w = f ? TEXTS.features[f.id] : TEXTS.parts[key.split(".")[1]];
+      const m = await measureSpot(page, key, { title: w.nm, text: w.text });
       if (m.card || !m.ring || !m.tip || !m.el) {
         ok(false, `[${vp.name}] "${key}": the spotlight came as a card, or without ring or explanation: ${JSON.stringify(m)}`);
       } else {
@@ -824,19 +846,22 @@ for (const vp of [DESK, PHONE]) {
   await ctx.close();
 }
 {
-  /* A pupil's own page: the old first run still meets a new pupil, and nothing of the player shows. */
+  /* A page whose first run is switched off (as every test about something
+     else switches it): nothing of the player shows. What a new pupil meets
+     is held by tools/guide-flow-test.mjs. */
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   page.on("pageerror", (e) => problems.push(`[plain] pageerror: ${e.message}`));
   await page.setViewport({ width: 1280, height: 900 });
+  await page.evaluateOnNewDocument(() => { window.FALLASKOLI_NO_GUIDE = true; });
   await page.goto(FILE, { waitUntil: "domcontentloaded" });
   await page.waitForFunction("window.FALLASKOLI && window.FALLASKOLI.guide && document.querySelector('#task .card')", { timeout: 20000 });
   await sleep(200);
   const plain = await page.evaluate(() => ({ guide: !!document.getElementById("guide"), panel: !!document.querySelector(".gpv"),
-    mini: !!document.querySelector(".gmini, .gmap"), preview: window.FALLASKOLI.guidePreview, tour: !!document.getElementById("tour"),
+    mini: !!document.querySelector(".gmini, .gmap"), preview: window.FALLASKOLI.guidePreview, record: window.FALLASKOLI.S.guide,
     busy: window.FALLASKOLI.guide.busy() }));
   ok(!plain.guide && !plain.panel && !plain.mini && plain.preview === null && !plain.busy, `without ?guide=preview something of the player is on a pupil's page: ${JSON.stringify(plain)}`);
-  ok(plain.tour, "a new pupil is no longer met by the first run (it stays until the sitting replaces it)");
+  ok(plain.record === null, "with the first run switched off a new pupil was still put on the guide");
   await ctx.close();
 }
 

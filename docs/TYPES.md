@@ -97,6 +97,8 @@ The pure modules, where the shared shapes matter most:
 | `core/html.js` | `esc` and `pct`, shared by the app and the server (#180) |
 | `core/features.js`, `core/guide-tuning.js`, `core/guide.js` | Námsleiðin computed (#279): `Feature`, `Declarations`, `Sitting`, `Moment`, `Path` (JSDoc only) |
 | `core/guide-record.js` | Námsleiðin's record, standing and gate (#280): `GuideRecord`, `GuideRun` (types.d.ts), `Standing` (JSDoc) |
+| `core/guide-flow.js` | what a sitting shows, worked out (#282): `Beat`, `SittingScript` (JSDoc only) |
+| `core/placement.js` | a skill's first sitting places it; the year offered (#282): `Session.placing`, `GuideRun.place` (types.d.ts) |
 | `core/guide-map.js` | the map of the journey, worked out (#281): `Standing`, `MapStop`, `MapGroup`, `MapModel` (JSDoc only) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
@@ -160,7 +162,7 @@ what the server keeps around it. A module names them as
 
 - **`app.js`** and everything under **`ui/`** (the renderers, panels,
   session, duel, account, teacher, skill-map screens). These are held back
-  until the UI work in progress (the guided tour, L2 mode, the layout items)
+  until the UI work in progress (Námsleiðin, L2 mode, the layout items)
   has merged, so that type annotations do not become merge conflicts.
 - **The category files** under `tasks/` (`nafnord.js` … `setningagerd.js`,
   `cloze.js`, `tap.js`, `frames.js`, `recall.js`, `drill.js`, `review.js`, `next.js`,
