@@ -178,6 +178,8 @@ export interface State {
   mend: any;
   /** The guided first run (core/placement.js `cleanTour`). */
   tour: TourRecord | null;
+  /** The gradual introduction (core/intro.js): sessions finished, and `all: 1` once everything is open. */
+  intro: { n: number; all?: 1 } | null;
   /** One history per word (issue #8, core/wordknowledge.js). */
   wordKnowledge: WordKnowledge;
   /** The six words in learning and the words learned (issue #12, core/wordknowledge.js). */

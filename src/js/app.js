@@ -17,7 +17,8 @@
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "./core/lexicon.js";
 import { migrate, blankState, newSession, todayKey, badgeContext, settleDays,
-  noteQuestion, noteLogin, effectivePolicy, cleanWeekGoal } from "./core/state.js";
+  noteQuestion, noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
+import { openAll } from "./core/intro.js";
 import { applyDecay } from "./core/progress.js";
 import { badgesWait } from "./core/run.js";
 import { checkBadges, checkLogin, celebrate, noteAccidents } from "./core/badges.js";
@@ -199,7 +200,7 @@ const app = {
    * question passes through `next`, so the ranges follow a changed switch.
    */
   refreshRanges() {
-    if (this.sess) applyRanges(this.sess, levelRanges(effectivePolicy(this.S), TASKS, this.lex.sentences));
+    if (this.sess) applyRanges(this.sess, levelRanges(fullPolicy(this.S), TASKS, this.lex.sentences));
   },
 
   /** Draw the next question. Never leaves the child with a blank screen. */
@@ -463,6 +464,14 @@ function wireSettings() {
      once, so a pad under the open question comes or goes with the switch. */
   $("set-comfort").onchange = (e) => { app.S.settings.comfort = e.target.checked; app.save(true); applyComfort(app.S.settings); };
   $("set-keys").onchange = (e) => { app.S.settings.keypad = e.target.checked; app.save(true); wireKeys(); };
+  /* core/intro.js: everything open now, for whoever does not want to wait. */
+  $("intro-all").onclick = () => {
+    openAll(app.S);
+    app.reloadPolicy();
+    app.save(true);
+    renderSettings(app);
+    if (!app.run) app.next();
+  };
 
   /* No `confirm()`: a hosted page runs in a frame where dialogs are ignored.
      The button asks twice instead. */

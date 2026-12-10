@@ -17,7 +17,8 @@ import { vocabScore, weakWords, HEALTH, DRILL, STATUS_LABEL } from "../core/word
 import { $, esc, keypadOn, keypadEnv } from "./dom.js";
 import { renderPolicyEditor } from "./policyui.js";
 import { holidayName } from "../core/calendar.js";
-import { weekGoalOf } from "../core/state.js";
+import { weekGoalOf, fullPolicy } from "../core/state.js";
+import { introOf, introDone, introNext, introNextLine, INTRO_END } from "../core/intro.js";
 import { LICENSES } from "../../../data/licenses.js";
 import { renderL2Setting } from "./secondlang.js";
 
@@ -807,6 +808,7 @@ export function renderSettings(app) {
      it always does what it looks like it will. */
   $("set-keys").checked = keypadOn(S.settings, keypadEnv());
   renderL2Setting(app);                     // ui/secondlang.js
+  renderIntroSetting(app);
 
   S.policy ||= { skills: {}, types: {}, levels: {}, attrs: {}, safeVocab: null };
   const view = {
@@ -822,6 +824,23 @@ export function renderSettings(app) {
        question is drawn from the material that was just switched off. */
     onChange: () => { app.reloadPolicy(); app.save(); },
   });
+}
+
+/** "Efnið opnast smátt og smátt" (core/intro.js): where a new pupil is in
+    the introduction, and the button that opens everything at once — for a
+    pupil, parent or teacher who wants the whole program now. Hidden once
+    everything is open. */
+export function renderIntroSetting(app) {
+  const box = $("introset");
+  if (!box) return;
+  const rec = introOf(app.S);
+  box.hidden = introDone(app.S);
+  if (box.hidden) return;
+  const left = INTRO_END - rec.n;
+  $("intro-state").textContent = `Nýr nemandi kynnist forritinu einni stofu í einu: fyrst nafnorðum, ` +
+    `svo lýsingarorðum og sagnorðum og síðan hinu. Ný stofa eða nýjar tegundir spurninga opnast eftir ` +
+    `flestar lotur. Allt efnið verður opið eftir ${left} ${left % 10 === 1 && left % 100 !== 11 ? "lotu" : "lotur"} í viðbót ` +
+    `(${rec.n} af ${INTRO_END} búnar). ${introNextLine(introNext(app.S, fullPolicy(app.S)))}`;
 }
 
 /* ---------- data --------------------------------------------------------- */

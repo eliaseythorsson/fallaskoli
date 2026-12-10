@@ -62,7 +62,8 @@
 
 import { $, esc, setBadgeGate, queueBadges, openSheet, hideTip, whenBadgesDone } from "./dom.js";
 import { SKILLS, SKILL_IDS } from "../core/skills.js";
-import { effectivePolicy, chosenPolicy, todayKey } from "../core/state.js";
+import { effectivePolicy, fullPolicy, chosenPolicy, todayKey } from "../core/state.js";
+import { introGate, startIntro, PLACEMENT_REACH } from "../core/intro.js";
 import { PRESETS, applyPreset, presetOf, policyProblem, narrowPolicy } from "../core/policy.js";
 import { visitLevels, MIN, MAX } from "../core/difficulty.js";
 import { TASKS, nextTask, makeView, applyEffects } from "../tasks/index.js";
@@ -544,8 +545,13 @@ export function createTour(app) {
   /* ---- 2. the placement round ---- */
 
   /** The round as it would be asked now: its state and the types per skill. */
+  /* A new pupil's round asks the first rooms the introduction opens —
+     nouns, adjectives, verbs (core/intro.js PLACEMENT_REACH) — not one or
+     two questions on every category; the others get their level from it. */
+  const roundPolicy = () => introGate(fullPolicy(app.S), app.S, { reach: PLACEMENT_REACH });
+
   function planRound() {
-    const P = effectivePolicy(app.S);
+    const P = roundPolicy();
     const types = placementTypes(TASKS, P);
     app.refreshRanges();
     const st = startPlacement({ skills: Object.keys(types), ranges: app.sess.range, year: T.year });
@@ -596,7 +602,7 @@ export function createTour(app) {
          the round is over. */
       app.sess.diff[q.skill] = q.level;
       if (app.sess.warm) delete app.sess.warm[q.skill];
-      const policy = narrowPolicy(effectivePolicy(app.S), { skills: [q.skill], types: pl.types[q.skill] || [] });
+      const policy = narrowPolicy(roundPolicy(), { skills: [q.skill], types: pl.types[q.skill] || [] });
       const view = makeView({ S: app.S, sess: app.sess, policy, inRun: true });
       let b = null;
       for (let k = 0; k < 4 && !b; k++) b = nextTask(app.lex, view, rng);
@@ -657,7 +663,7 @@ export function createTour(app) {
        one ends, its levels are written and nothing more is shown. */
     const mine = T.phase === "placing";
     if (mine) T.phase = "card";
-    const P = effectivePolicy(S);
+    const P = fullPolicy(S);
     const result = placementResult(pl.st, {
       others: SKILL_IDS.filter((id) => P.skill(id)), ranges: app.sess.range,
     });
@@ -1391,7 +1397,16 @@ export function createTour(app) {
     T.phase = "card";
     quiet = true;
     setBadgeGate(hold);
-    if (!replay) { noteTour(app.S, "open", { day: todayKey() }); app.save(); }
+    /* A new pupil: the program opens one room at a time (core/intro.js). */
+    if (!replay) {
+      noteTour(app.S, "open", { day: todayKey() });
+      startIntro(app.S);
+      app.save();
+      /* The board under the card was drawn before the introduction began:
+         drawn again, it offers what the introduction has opened. */
+      app.reloadPolicy();
+      if (!app.run) app.next();
+    }
     app.openView("practice");
     /* From the top: "Sýna kynninguna aftur" is at the bottom of a long tab. */
     if (typeof window !== "undefined" && window.scrollY > 0) window.scrollTo(0, 0);

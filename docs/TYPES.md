@@ -91,6 +91,7 @@ The pure modules, where the shared shapes matter most:
 | `core/skillmap.js` | the curriculum nodes' standing (`Standing`), `S.byNode`, the teacher's copy |
 | `core/curriculum.js` | `NODES` as `Node[]`, the presets |
 | `core/today.js` | today's session plan |
+| `core/intro.js` | the gradual introduction of a new pupil: `INTRO_STEPS`, `introGate`, `S.intro` and its slice |
 | `core/run.js` | a practice session without its screen: the record (`Run`), its policy, counting an answer, the summary |
 | `core/structure.js` | what of a sentence is marked: `Structure`, `Part`, `Clause` (JSDoc only) |
 | `core/hint.js` | the structure hint on Setningafræði questions and its fading by þyngd: `Coding` (JSDoc only) |

@@ -728,7 +728,10 @@ for (const [vp, year] of [[PHONE, 8], [DESK, null]]) {
   /* Two right for every one wrong. */
   const asked = await playRound(page, vp, (i) => i % 3 !== 2);
   ok(asked.length >= MIN_QUESTIONS, `${W} only ${asked.length} questions were answered`);
-  ok(new Set(asked.map((a) => a.skill)).size >= 8, `${W} the round asked about ${new Set(asked.map((a) => a.skill)).size} skills only`);
+  /* A new pupil's round asks the first rooms of the introduction only —
+     nouns, adjectives, verbs (core/intro.js PLACEMENT_REACH). */
+  const roundSkills = [...new Set(asked.map((a) => a.skill))].sort().join(",");
+  ok(roundSkills === "lysingarord,nafnord,sagnord", `${W} the round asked about ${roundSkills}, not the first three rooms`);
 
   /* -- what it found -- */
   await waitCard(page, "Byrjunarstaðurinn er fundinn");
@@ -1007,6 +1010,8 @@ for (const how of ["click", "esc", "explain"]) {
     await sleep(250);
     const drawn = await page.evaluate(() => {
       const A = window.FALLASKOLI;
+      /* A Fornöfn session by its topic: past the introduction (core/intro.js). */
+      A.S.intro = { n: 18, all: 1 }; A.reloadPolicy();
       A.startRun("fornofn", 10);
       for (let i = 0; i < 600; i++) { if (A.cur && A.cur.type === "table") return A.cur.typeId; A.next(); }
       return null;
@@ -1018,6 +1023,53 @@ for (const how of ["click", "esc", "explain"]) {
         verdict: document.querySelector("#verdict")?.textContent.slice(0, 80) }));
       ok(v.right, `${W}: a table (${drawn}) answered right is not taken as right: ${v.verdict}`);
     }
+  } catch (e) {
+    problems.push(`${W}: ${e.message}`);
+  }
+  await ctx.close();
+}
+
+/* ============ 2g. the introduction: one room at a time (core/intro.js) ======== */
+
+/* A new pupil who skips the first run: Æfa offers Nafnorð alone and says
+   which room opens next; the second finished session opens Lýsingarorð and
+   its summary says so; "Opna allt efni núna" opens every category. */
+{
+  const vp = PHONE;
+  const W = `[${vp.name}] the introduction`;
+  const { ctx, page } = await pupil(vp);
+  try {
+    await page.waitForSelector("#tour .tourcard", { timeout: 8000 });
+    await sleep(300);
+    await click(page, "#tour [data-skip]");
+    await sleep(250);
+    const topicsNow = () => page.evaluate(() => [...document.querySelectorAll("#task .topic")].map((b) => b.dataset.topic));
+    let t = await topicsNow();
+    ok(t.join(",") === "nafnord", `${W}: Æfa offers ${t.join(",")}, not Nafnorð alone (${await page.evaluate(() => JSON.stringify(window.FALLASKOLI.S.intro))})`);
+    const line = await page.evaluate(() => document.querySelector("#task .intronote")?.textContent || "");
+    ok(/Lýsingarorð/.test(line), `${W}: no line saying Lýsingarorð opens next: "${line}"`);
+    let said = "";
+    for (let k = 0; k < 2; k++) {
+      await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.startRun("nafnord", 5); });
+      if (!await finishSession(page, `${W}, session ${k + 1}`)) break;
+      for (let j = 0; j < 20 && await page.$("#badgeok"); j++) { await click(page, "#badgeok"); await sleep(150); }
+      said = await page.evaluate(() => document.querySelector("#task .sumopened")?.textContent || "");
+    }
+    ok(/Ný stofa opnaðist: Lýsingarorð/.test(said), `${W}: the second summary does not open Lýsingarorð: "${said}"`);
+    await page.evaluate(() => { const A = window.FALLASKOLI; A.runDone = null; A.next(); });
+    await sleep(200);
+    t = await topicsNow();
+    ok(t.includes("lysingarord") && !t.includes("sagnord"), `${W}: after two sessions Æfa offers ${t.join(",")}`);
+    await page.evaluate(() => window.FALLASKOLI.openView("settings"));
+    await sleep(200);
+    ok(await page.evaluate(() => !document.getElementById("introset").hidden), `${W}: Stillingar has no "Opna allt efni núna"`);
+    await click(page, "#intro-all");
+    await sleep(200);
+    await page.evaluate(() => window.FALLASKOLI.openView("practice"));
+    await sleep(200);
+    t = await topicsNow();
+    ok(t.includes("sagnord") && t.includes("fornofn") && t.length >= 8, `${W}: "Opna allt" left Æfa with ${t.join(",")}`);
+    ok(await page.evaluate(() => !document.querySelector("#task .intronote")), `${W}: the line stays after everything opened`);
   } catch (e) {
     problems.push(`${W}: ${e.message}`);
   }

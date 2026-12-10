@@ -584,7 +584,7 @@ export function asksFor(copies) {
      merge already unions: the merge, the device's change over the server's. */
 export const COUNTED = ["xp", "bestLevel", "days", "cells", "skills", "badges", "bestRun", "totalAnswers",
   "totalCorrect", "counters", "drills", "drillDays", "diag", "review", "frames", "byType", "byNode", "mend",
-  "wordKnowledge", "learning", "wordCards"];
+  "wordKnowledge", "learning", "wordCards", "intro"];
 export const FOLLOWS = ["v", "profile", "goal", "run", "weekGoal", "multiSessionRun", "lastSessionSkills",
   "enabled", "policy", "allowed", "settings", "lastActive", "periods", "settled", "showcase", "title", "social",
   "read", "duels", "runs", "difficulty", "seenTypes", "mapBand", "tour"];

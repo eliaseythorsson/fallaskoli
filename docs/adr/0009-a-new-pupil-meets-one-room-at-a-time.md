@@ -1,0 +1,9 @@
+# A new pupil meets one room at a time
+
+A new pupil used to meet the whole program at once: sixteen categories and about a hundred question types, a new type with a worked example nearly every question for weeks, and a placement round that asked one or two questions on every category. The owner asked (December 2026) for the pupil to be led through the rooms instead — nafnorð, lýsingarorð, sagnorð, then the others — with new categories and question types opened over the first 15–20 sessions.
+
+We made the introduction a third layer of the curriculum policy (core/intro.js `introGate`): what the administrator allows AND what the pupil switched on AND what the introduction has opened. `effectivePolicy` applies it, so every place that chooses questions by itself — Lota dagsins, the picker, mixed sessions, reviews, error patterns — follows it without code of its own. It only ever takes away, and opens further steps rather than leave nothing to ask. It is counted in finished sessions (`S.intro.n`, five answers or more), not days or XP, because a session is what the pupil experiences as "another time". Eighteen sessions open everything.
+
+What it deliberately does not gate: a session asked for by name (a Lesefni page, a Færnikort node — the pupil chose it), an assignment (the teacher chose it), a duel (both sides must build the same questions from one seed), and the switches in Stillingar. The placement round asks the first three rooms only and the other categories get their level from it, as unasked categories always did.
+
+It begins only when a new learner's first run begins (`startIntro`). A pupil with progress from before, a teacher and an administrator have no record and nothing is held back, so no existing pupil loses anything. "Opna allt efni núna" in Stillingar ends it at once, for a pupil, parent or teacher who wants everything now.

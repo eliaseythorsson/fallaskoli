@@ -13,6 +13,7 @@
 import { todayKey, effectivePolicy, newSession, serverGradingNow } from "../core/state.js";
 import { applyEffects, planOpening, scheduleReask, nextQuestion, typeById, enabled, TASKS } from "../tasks/index.js";
 import { planToday } from "../core/today.js";
+import { noteIntroSession, openedLine } from "../core/intro.js";
 import { visitLevels } from "../core/difficulty.js";
 import { fillLearning, wordsInLearning, learningLevel, nextToLearn, owesCard, LEARNING_SIZE } from "../core/wordknowledge.js";
 import { cardDone, cardOf, saveCard, addToCard } from "../core/wordcard.js";
@@ -375,6 +376,9 @@ export function sessionControl() {
       }
       const report = RUN.reportOf(r, this.S, TASKS);
       const xp = RUN.writeRun(this.S, r, report, todayKey(), Date.now());
+      /* The introduction of a new pupil (core/intro.js): the session counts,
+         and may open a new room or new kinds of question. */
+      const opened = noteIntroSession(this.S, r);
       this.save();
       /* #147: Endalaus lota has no summary. One line says how it went, and
          the board goes back to the picker, where the session is now the
@@ -386,7 +390,7 @@ export function sessionControl() {
         /* #150: the words hard in it, offered the rescue drill at the picker. */
         this.offerRescue(r.rescue);
         this.next();
-        toast(RUN.endlessLine(r, xp));
+        toast(RUN.endlessLine(r, xp) + (opened ? ` · ${openedLine(opened)}` : ""));
         return;
       }
       /* The teacher gets the numbers — answered, graded, right — and
@@ -396,6 +400,7 @@ export function sessionControl() {
         ? this.sendAssignment({ id: r.assignment.id, i: r.i, j: r.j, c: r.c }) : null;
       this.runDone = RUN.summaryOf(r, report, xp, early || empty, Date.now());
       const done = this.runDone;
+      done.opened = opened;
       /* Owner feedback 6.14: badges won outside the session (a duel, a live
          round, a rescue drill) and held for a right answer open their windows
          over this summary. They are named apart, so a pupil does not take

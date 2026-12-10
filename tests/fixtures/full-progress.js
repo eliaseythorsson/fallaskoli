@@ -132,6 +132,7 @@ export function fullProgress() {
       rv: { "2026-11-19": 3, "2026-11-18": 4 },
     },
     tour: { st: "done", at: 1795300000000, d: "2026-11-16", placed: 1, year: 9 },
+    intro: { n: 9 },
     wordKnowledge: {
       "hugsa|so": { c: 1, w: 4, e: [
         ["2026-11-17", "verbslot", "w"], ["2026-11-17", "verbslot", "w"], ["2026-11-18", "tbl_so", "w"],

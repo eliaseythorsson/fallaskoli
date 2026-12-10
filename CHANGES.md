@@ -6,6 +6,21 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Nýr nemandi kynnist efninu einni stofu í einu
+- Nýr nemandi fær ekki lengur allt efnið í einu. Fyrstu tvær loturnar eru um nafnorð eingöngu (tvær
+  tegundir spurninga, svo beygingartafla), lýsingarorð opnast í þriðju lotu, sagnorð í fimmtu og síðan
+  fornöfn, fallstjórn, orðflokkagreining, orðaforði, lesskilningur, stafsetning, töluorð, óbeygjanleg orð,
+  málbeiting og frásögn, ein stofa í einu og fáar nýjar tegundir spurninga í senn. Eftir 18 lotur er
+  allt efni bekkjarins opið (`core/intro.js`, ADR 0009).
+- Lota telst með þegar svarað er minnst fimm spurningum; byrjunarspurningarnar teljast ekki.
+- Æfa segir hvaða stofa opnast næst og eftir hve margar lotur; samantekt lotu segir þegar ný stofa opnast.
+- Byrjunarspurningarnar spyrja nú aðeins um nafnorð, lýsingarorð og sagnorð (12 spurningar);
+  hinir flokkarnir fá þyngd sína út frá þeim eins og flokkar sem ekki var spurt um áður.
+- Stillingar: „Opna allt efni núna“ fyrir þann sem vill ekki bíða.
+- Ekki takmarkað: lota sem nemandi biður um með nafni (Lesefni, Færnikort), verkefni kennara og einvígi.
+- Nemendur sem eiga framvindu fyrir, kennarar og umsjónarmenn verða ekki varir við neitt: kynningin hefst
+  aðeins þegar nýr nemandi byrjar fyrstu yfirferðina.
+
 ### „Skrá út“ efst til hægri (#272)
 - Nafnið og hnappurinn „Skrá út“ eru nú efst í hægra horninu á hverjum skjá þegar notandi er
   innskráður á þjón. Hnappurinn í Stillingum er áfram; báðir gera það sama.

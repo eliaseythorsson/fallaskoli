@@ -12,6 +12,7 @@
 import { SKILL_IDS } from "./skills.js";
 import { skillHasTypes } from "./catalogue.js";
 import { createPolicy } from "./policy.js";
+import { introGate } from "./intro.js";
 import { serverGraderUp, serverReads } from "./servergrader.js";
 import { overallLevel, skillLevel, easeOf } from "./progress.js";
 import { visitLevels } from "./difficulty.js";
@@ -291,10 +292,17 @@ export const chosenPolicy = (S) => ({
   safeVocab: null,
 });
 
-/** Ceiling AND choice, ready to be asked questions. Server-graded types
-    also need the server's grader up for this visit (core/servergrader.js). */
-export const effectivePolicy = (S) =>
+/** Ceiling AND choice, ready to be asked questions — without the
+    introduction's gate: what the pupil's year and switches allow. For the
+    placement round's "others", and for what is promised to open next.
+    Server-graded types also need the server's grader up for this visit
+    (core/servergrader.js). */
+export const fullPolicy = (S) =>
   createPolicy(S.allowed || null, chosenPolicy(S), { serverGrader: serverGraderUp(), serverReads });
+
+/** Ceiling AND choice AND what the introduction has opened for a new pupil
+    (core/intro.js): what everything that chooses questions by itself asks. */
+export const effectivePolicy = (S) => introGate(fullPolicy(S), S);
 
 /** Can this pupil be asked a question the server reads, now? The
     administrator's switch for them AND a grader that is up and has not

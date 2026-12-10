@@ -12,7 +12,8 @@
 
 import { SKILLS, skillName, skillById } from "../core/skills.js";
 import { skillLevel } from "../core/progress.js";
-import { effectivePolicy } from "../core/state.js";
+import { effectivePolicy, fullPolicy } from "../core/state.js";
+import { introNext, introNextLine, openedLine } from "../core/intro.js";
 import { QUESTION_TYPES } from "../core/policy.js";
 import { TASKS } from "../tasks/index.js";
 import { lessonById } from "../core/lessons.js";
@@ -173,6 +174,9 @@ export function renderPicker(app) {
       <span class="topicds">${esc(ds)}</span>${flagFor(s)}</button>`;
   };
   const dueText = dueLine(dueNow(app.S));
+  /* A new pupil meets the program one room at a time (core/intro.js): the
+     line says which room opens next, and when. */
+  const introText = introNextLine(introNext(app.S, fullPolicy(app.S)));
   const recent = (app.S.runs || []).slice(-4).reverse();
   /* Today's session first, as the one primary button; it
      says what it holds. The categories stay below it for a pupil who wants
@@ -199,6 +203,7 @@ export function renderPicker(app) {
     </div>
     <div class="answer"><button type="button" class="${today ? "ghost" : "go"}" id="runstart">Byrja lotu →</button></div>
     </div>
+    ${introText ? `<p class="runnote intronote">🚪 ${esc(introText)}</p>` : ""}
     ${dueText ? `<p class="runnote">📚 ${esc(dueText)}.</p>` : ""}
     ${act.length ? `<p class="runnote">🔎 Villumynstur sem fylgst er með: ${act.map((p) =>
       `<b>${esc(p.nm)}</b> <span class="faint">(${p.misses} af síðustu ${p.seen})</span>`).join(", ")}.
@@ -523,6 +528,8 @@ export function renderSummary(app) {
       <div class="sumscore xp"><b>+${d.xp}</b><span>XP</span></div>
       <div class="sumscore"><b>${d.badges.length}</b><span>${d.badges.length === 1 ? "nýtt merki" : "ný merki"}</span></div>
     </div>
+    ${d.opened ? `<p class="sumopened">🚪 <b>${esc(openedLine(d.opened))}</b>${d.opened.all || d.opened.rooms.length
+      ? "" : " Þær koma í næstu lotum."}</p>` : ""}
     ${d.assignment ? `<p class="assignsent">${esc(assignmentSummary(d))}</p>` : ""}
     <div class="sumdots" aria-hidden="true">${d.items.map((it) => `<i class="${it.ok === true ? "ok" : it.ok === false ? "no" : "opt"}"></i>`).join("")}</div>
     ${d.badges.length ? `<div class="sumbadges">${d.badges.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join("")}</div>` : ""}
