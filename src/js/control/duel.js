@@ -190,7 +190,7 @@ export function duelControl() {
       this.next();
     },
 
-    /** The answer just judged, kept for the server (ui/render.js `conclude`).
+    /** The answer just judged, kept for the server (ui/answer-flow.js `conclude`).
         A copy: the renderers hand over their own live objects. */
     duelAnswer(task, response) {
       const run = this.duelRun;

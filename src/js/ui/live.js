@@ -19,7 +19,7 @@
    is right again with its first message.
 
    THE PUPIL'S CARD. The question is drawn by the ordinary renderer and
-   answered through the ordinary path (ui/render.js `conclude`), so the
+   answered through the ordinary path (ui/answer-flow.js `conclude`), so the
    answer counts as practice in the pupil's own state, as a duel's does. The
    answer itself goes to the server (`liveAnswer`), which grades it. The
    verdict the renderer draws is hidden until the question closes on every
@@ -424,7 +424,7 @@ function showQuestion(app, v) {
 
 /** The pupil's answer, judged on this device and sent to the server, which
     grades it again — its verdict is the one that counts. Called by
-    ui/render.js `conclude` before the verdict is drawn. */
+    ui/answer-flow.js `conclude` before the verdict is drawn. */
 export function liveAnswer(app, task, response) {
   const run = app.liveRun;
   if (!run || !task || !task.live || task.liveQ !== run.q || run.answered) return;

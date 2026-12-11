@@ -758,7 +758,7 @@ async function closeWindows(page) {
 
   /* Play. A question with one text box is answered through the box and the
      button, as a pupil does — that is the path that keeps the answer for the
-     server (ui/render.js `conclude`). The other kinds are answered through
+     server (ui/answer-flow.js `conclude`). The other kinds are answered through
      the same two calls `conclude` makes. */
   const play = (page, answers, right) => page.evaluate(async (answers, right) => {
     const app = window.FALLASKOLI;

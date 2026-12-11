@@ -149,7 +149,7 @@ export function serverAnswer(q, ui) {
 
 /**
  * A server-graded answer on the practice card, that `judge` sent to the
- * server. `done(j)` settles the final judgement (ui/render.js `conclude`)
+ * server. `done(j)` settles the final judgement (ui/answer-flow.js `conclude`)
  * and is called once.
  */
 export async function awaitServer(app, task, j, done) {

@@ -4,7 +4,8 @@
    pick among the nouns of the sentence and "Það kemur ekki fram". The builder
    is tasks/setningafraedi.js `whoDid`; the judge is core/answer.js
    `JUDGES.hver`. Same contract as ui/render.js: RENDER.hver draws, `submit`
-   collects the pick, has `judge` decide and hands the judgement to `conclude`.
+   collects the pick, has `judge` decide and hands the judgement to `answer`
+   (ui/answer-flow.js).
 
    The scaffold is the structure of the sentence (core/structure.js): frumlag,
    umsögn, andlag, forsetningarliður and the box round a tilvísunarsetning. It
@@ -19,7 +20,8 @@
    This file is on its own, and not in ui/render.js or ui/render-more.js, so
    that work on the other Setningafræði renderers (issue 26) does not meet it. */
 
-import { RENDER, whyBox, conclude, skillTag, PUNCT } from "./render.js";
+import { RENDER, skillTag, PUNCT } from "./render.js";
+import { answer, whyBox } from "./answer-flow.js";
 import { judge } from "../core/answer.js";
 import { structureHTML } from "./structure.js";
 import { codedHTML, hintButtonHTML, wireHint, endHint } from "./hint.js";
@@ -95,7 +97,7 @@ function submitHver(app) {
     b.removeAttribute("aria-pressed");
   });
   endHint();
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     t.done = true;
     /* the structure is shown with the explanation, whatever it was before */
     drawSentence(t);
