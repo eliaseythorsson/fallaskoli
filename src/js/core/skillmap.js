@@ -268,8 +268,8 @@ const bandNow = (S, skill) => Math.min(MAX, Math.max(MIN, Math.round(storedLevel
    in the ring. It only ever goes up, and when it does the map says so, once
    (ui/skillmap.js plays it): that is a `rise`, from the step last shown to
    the step now. A skill the map has never shown is taken as it is, without
-   a rise — a new pupil, a pupil from before 6.14, a placement round that
-   set the levels. */
+   a rise — a new pupil, a pupil from before 6.14, a flokkur's first sitting
+   on Námsleiðin that placed its level (core/placement.js). */
 
 /** The step a ring of this skill measures. @type {(S: State, skill: string) => number} */
 export function ringBand(S, skill) {

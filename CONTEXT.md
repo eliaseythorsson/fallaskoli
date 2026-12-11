@@ -29,7 +29,7 @@ One of the areas of practice on the Færnikort (Nafnorð, Setningagerð, Námsor
 _Avoid_: category, topic, subject, stofa (room)
 
 **Question type**:
-One kind of question, such as "put the noun in the right case"; it belongs to exactly one skill.
+One kind of question, such as "put the noun in the right case"; it belongs to one skill, and a few serve others besides (`anyOf` in `core/catalogue.js`: Greindu beygðu myndina serves lýsingarorð, sagnorð and nafnorð).
 _Avoid_: exercise, task type, item
 
 **Þyngd**:

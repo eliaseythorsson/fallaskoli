@@ -78,7 +78,7 @@
    sessions of nouns and none of verbs gets verbs. But a NEW pupil (fewer than
    NEW_PUPIL answers in all) gets the core skills first (CORE: nouns, verbs,
    adjectives, pronouns and case government), least practised among them
-   first. Without that, the placement round decided: its XP lands in the
+   first. Without that, the placement round of the time (before Námsleiðin) decided: its XP landed in the
    skills answered right, so "least practised" meant the skills the pupil had
    just missed or that are farthest from the core, and one new pupil's first
    session was three Töluorð, three Málbeiting, three Orðaforði, one Sagnorð
