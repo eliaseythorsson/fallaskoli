@@ -17,7 +17,7 @@ import { createApp } from "../../server/server.mjs";
 import { hashPassword, newId } from "../../server/auth.mjs";
 import { blankState, migrate, fullPolicy } from "../../src/js/core/state.js";
 import { guideOf, standing, openEverything } from "../../src/js/core/guide-record.js";
-import { throwawayPupil } from "../../src/js/core/guide-control.js";
+import { throwawayPupil, frontLands, FRONT_SKILLS } from "../../src/js/core/guide-control.js";
 import { TEXTS } from "../../src/js/core/guide-tuning.js";
 import { skillById } from "../../src/js/core/skills.js";
 import { utcDay } from "../../src/js/core/calendar.js";
@@ -128,8 +128,12 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
   assert.equal(by["Nýr"], null, "a pupil who never practised has no line");
   const S = onGuide(6), st = standing(S, fullPolicy(S), null);
   const next = skillById(st.next.sitting.skill).nm;
+  /* Where each flokkur would come if moved to the front now (review N4):
+     the pupil's own road, flokkar whose guided sittings are behind left out. */
+  const lands = Object.fromEntries(FRONT_SKILLS.map((k) => [k, frontLands(S, fullPolicy(S), k)]).filter(([, n]) => n));
+  assert.ok(Object.values(lands).every((n) => n >= 7) && lands.sagnord === 7, JSON.stringify(lands));
   assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Lota 7 af ${st.m} · Næst: ${next}`,
-    n: 7, m: st.m, finished: false, front: null });
+    n: 7, m: st.m, finished: false, front: null, lands });
   assert.equal(by.Bjarni.line, `Lota 1 af ${st.m} · Næst: Nafnorð`);
   assert.deepEqual(Object.keys(r.data.pupils[0]).sort(), ["guide", "id", "name"]);
   assert.doesNotMatch(r.text, /\d{4}-\d{2}-\d{2}/, "a day left the pupil's progress");
@@ -279,7 +283,7 @@ test("a teacher opens everything for a pupil, once; the pupil's progress is not 
   assert.deepEqual([r.status, r.data.changed], [200, 1]);
   assert.deepEqual((await userRec(U.bjarni.id)).guide, { open: TODAY });
   assert.deepEqual(r.data.pupils.find((p) => p.id === U.bjarni.id).guide, { on: false, opened: true, openedBy: "teacher",
-    line: TEXTS.control.teacher.openedTeacher, n: 0, m: 0, finished: true, front: null });
+    line: TEXTS.control.teacher.openedTeacher, n: 0, m: 0, finished: true, front: null, lands: {} });
   assert.equal(JSON.stringify((await app.store.stateRec(U.bjarni.id)).state.guide), stored);
   assert.deepEqual([(await trail()).length, (await trail()).at(-1).act, (await trail()).at(-1).target],
     [t0 + 1, "opnaði allt efni á Námsleiðinni", U.bjarni.id]);
