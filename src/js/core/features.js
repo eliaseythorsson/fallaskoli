@@ -125,10 +125,17 @@ const LIST = [
      become met as it asks them (review I5). */
   { id: "verkefni", beat: "before", needs: [], target: "practice.assign",
     event: "assignment.arrived", eventOnly: true },
-  /* The room of a group, explained with the duels: the leaderboard and the
-     group's goal are where a practice duel "does not count" (review I5). */
-  { id: "stigatafla", beat: "after", needs: [], target: "class.board", with: "einvigi" },
-  { id: "hopmarkmid", beat: "after", needs: [], target: "class.goal", with: "einvigi" },
+  /* The room of a group: the leaderboard and the group's weekly goal. Each
+     is explained the first time it is really on the pupil's screen — the
+     board on a server, the goal when the group has one — and not before
+     (review N1): with no server there is no board, and early on most groups
+     have no goal. Both after Einvígi, whose explanation points at them too
+     when they are there (ui/guide-shows.js); what was pointed at there is
+     explained by it, and its event then means nothing. */
+  { id: "stigatafla", beat: "after", needs: ["feature:einvigi"], target: "class.board",
+    event: "board.shown", eventOnly: true },
+  { id: "hopmarkmid", beat: "after", needs: ["feature:einvigi"], target: "class.goal",
+    event: "classgoal.shown", eventOnly: true },
 
   /* The word track. */
   { id: "ordin_min", beat: "before", needs: ["skill:ordaford"], target: "progress.words", gives: ["words"] },

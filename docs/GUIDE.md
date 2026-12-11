@@ -77,7 +77,7 @@ the path computed for them by the same rules.
 | 9 of 19 | Fornöfn og greinir (opens) (guided types done) | Þrjár í röð; Lesefni: Fornöfn og greinir | Fornafn í eyðu (`fn_eyda`); Fornafn í stað nafnorðs (`fn_stad`) |  |  |
 | 10 of 19 | Fallstjórn (opens) (guided types done) | Að velja lotu; Lesefni: Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Forsetning + nafnorð (`fs_fsno`) | `govern` |  |
 | 11 of 19 | Orðflokkagreining (opens) (guided types done) | Lesefni: Orðflokkagreining | Greindu orðið sem er merkt (`parse`); Smelltu á orðflokkinn (`gr_smella`) | `tap` | Merki |
-| 12 of 19 | Málbeiting (opens) (guided types done) | Lesefni: Málbeiting | Umritun (`umritun`) | `umritun` | Einvígi and Stigatafla and Markmið hópsins |
+| 12 of 19 | Málbeiting (opens) (guided types done) | Lesefni: Málbeiting | Umritun (`umritun`) | `umritun` | Einvígi |
 | 13 of 19 | Lesskilningur (opens) (guided types done) | Lesefni: Lesskilningur | Um hvað er textinn? (`les_adal`); Sögukortið (`les_kort`) | `sort` | Ritun vikunnar |
 | 14 of 19 | Stafsetning (opens) (guided types done) | Lesefni: Stafsetning | i eða y (`st_y`); n eða nn (`st_nn`) |  | Stillingar |
 | 15 of 19 | Orðaforði (opens) (guided types done) | Lesefni: Orðaforði | Merking orðs í setningu (`or_merking`); Samheiti og andheiti (`or_heiti`) |  | Endalaus lota |
@@ -130,7 +130,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 9 of 19 | Fornöfn og greinir (opens) (guided types done) | Þrjár í röð; Lesefni: Fornöfn og greinir | Fornafn í eyðu (`fn_eyda`); Fornafn í stað nafnorðs (`fn_stad`) |  |  |
 | 10 of 19 | Fallstjórn (opens) (guided types done) | Að velja lotu; Lesefni: Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Forsetning + nafnorð (`fs_fsno`) | `govern` |  |
 | 11 of 19 | Orðflokkagreining (opens) (guided types done) | Lesefni: Orðflokkagreining | Greindu orðið sem er merkt (`parse`); Smelltu á orðflokkinn (`gr_smella`) | `tap` | Merki |
-| 12 of 19 | Málbeiting (opens) (guided types done) | Lesefni: Málbeiting | Umritun (`umritun`) | `umritun` | Einvígi and Stigatafla and Markmið hópsins |
+| 12 of 19 | Málbeiting (opens) (guided types done) | Lesefni: Málbeiting | Umritun (`umritun`) | `umritun` | Einvígi |
 | 13 of 19 | Lesskilningur (opens) (guided types done) | Lesefni: Lesskilningur | Um hvað er textinn? (`les_adal`); Sögukortið (`les_kort`) | `sort` | Ritun vikunnar |
 | 14 of 19 | Stafsetning (opens) (guided types done) | Lesefni: Stafsetning | i eða y (`st_y`); n eða nn (`st_nn`) |  | Stillingar |
 | 15 of 19 | Orðaforði (opens) (guided types done) | Lesefni: Orðaforði | Merking orðs í setningu (`or_merking`); Samheiti og andheiti (`or_heiti`) |  | Endalaus lota |
@@ -192,7 +192,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 9 of 20 | Fornöfn og greinir (opens) (guided types done) | Þrjár í röð; Lesefni: Fornöfn og greinir | Fornafn í eyðu (`fn_eyda`); Fornafn í stað nafnorðs (`fn_stad`) |  |  |
 | 10 of 20 | Fallstjórn (opens) (guided types done) | Að velja lotu; Lesefni: Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Forsetning + nafnorð (`fs_fsno`) | `govern` |  |
 | 11 of 20 | Orðflokkagreining (opens) (guided types done) | Lesefni: Orðflokkagreining | Greindu orðið sem er merkt (`parse`); Smelltu á orðflokkinn (`gr_smella`) | `tap` | Merki |
-| 12 of 20 | Málbeiting (opens) (guided types done) | Lesefni: Málbeiting | Umritun (`umritun`) | `umritun` | Einvígi and Stigatafla and Markmið hópsins |
+| 12 of 20 | Málbeiting (opens) (guided types done) | Lesefni: Málbeiting | Umritun (`umritun`) | `umritun` | Einvígi |
 | 13 of 20 | Setningafræði (opens) (guided types done) | Lesefni: Setningafræði | Smelltu á rétta orðið (`syntax`); Hvaða setningarhluti? (`setn_hlut`) | `syntax` | Ritun vikunnar |
 | 14 of 20 | Lesskilningur (opens) (guided types done) | Lesefni: Lesskilningur | Um hvað er textinn? (`les_adal`); Sögukortið (`les_kort`) | `sort` | Stillingar |
 | 15 of 20 | Stafsetning (opens) (guided types done) | Lesefni: Stafsetning | i eða y (`st_y`); n eða nn (`st_nn`) |  | Endalaus lota |
@@ -271,8 +271,6 @@ the event first happens, if that is before its place on the path.
 | Að velja lotu | `lotuval` | 10 | before | `feature:lota_dagsins` |  | `practice.picker` |
 | Merki | `merki` | 11 | after | `feature:flipar` | `badge.won` | `progress.badges` |
 | Einvígi | `einvigi` | 12 | after | `feature:flipar`, `typesMet:3` | `challenge.incoming` | `class.duel` |
-| Stigatafla | `stigatafla` | with Einvígi | after |  |  | `class.board` |
-| Markmið hópsins | `hopmarkmid` | with Einvígi | after |  |  | `class.goal` |
 | Ritun vikunnar | `ritun_vikunnar` | 13 | after | `feature:flipar` |  | `practice.writing` |
 | Stillingar | `stillingar` | 14 | after | `feature:flipar` |  | `settings.material` |
 | Orðin mín | `ordin_min` | 15 | before | `skill:ordaford` |  | `progress.words` |
@@ -283,4 +281,6 @@ the event first happens, if that is before its place on the path.
 | Bekkjareinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
 | Lifandi umferð | `lifandi_umferd` | on its event only | before |  | `live.started` | `practice.live` |
 | Verkefni | `verkefni` | on its event only | before |  | `assignment.arrived` | `practice.assign` |
+| Stigatafla | `stigatafla` | on its event only | after | `feature:einvigi` | `board.shown` | `class.board` |
+| Markmið hópsins | `hopmarkmid` | on its event only | after | `feature:einvigi` | `classgoal.shown` | `class.goal` |
 <!-- guide:features:end -->

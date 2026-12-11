@@ -7,6 +7,17 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Eiginleiki telst útskýrður aðeins þegar útskýring hans var á skjánum** (`core/features.js`,
+  `ui/sitting.js` `showMoment`). Stigatafla og Markmið hópsins fylgdu áður Einvígi og opnuðust með því þótt
+  þau hefðu ekki sést (enginn þjónn; hópurinn ekki með markmið þá vikuna). Nú hefur hvort sinn atburð
+  (`board.shown`, `classgoal.shown`) og er útskýrt í fyrsta sinn sem það birtist nemandanum í
+  Skólastofunni, eftir Einvígi; útskýring Einvígis bendir áfram á þau þegar þau eru á skjánum og þá teljast
+  þau útskýrð með henni. Listinn „Bekkjarfélagar“ var hvergi útskýrður: nú er bent á hann í útskýringu
+  Einvígis (eða Merkja, ef þau koma á eftir) og hann er falinn þar til bæði eru útskýrð. Án þjóns segir
+  Skólastofan aðeins að einvígin komi seinna (`TEXTS.classroom.waitsAlone`). Vafrapróf: `classroom` í
+  `tools/guide-flow-test.mjs` (án þjóns; þjónn með markmiði; þjónn þar sem markmiðið kemur seinna).
+  Nemandi sem fékk Einvígi útskýrt fyrir þessa breytingu fær stigatöfluna og markmiðið útskýrð einu sinni
+  næst þegar hann opnar Skólastofuna.
 - **Þyngd spurningar sést ekki fyrr en Þyngd hefur verið útskýrð, líka í „Hver gerði?“** (`ui/hver.js`).
   Próf í `tests/ui/feature-gates.test.js` les allar skjáeiningar: hver staður sem prentar „þyngd N“
   spurningar ber hliðið `data-feature="thyngd"`, svo nýr teiknari getur ekki gleymt því.

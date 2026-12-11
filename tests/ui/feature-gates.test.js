@@ -135,3 +135,25 @@ test("Stillingar offers to put a pupil on the leaderboard only once Stigatafla i
   assert.ok(!on.includes("data-feature"), "a pupil already on the board always sees the way off it");
   assert.match(on, /id="ac-board" checked/);
 });
+
+/* Review N1: a feature is written down as explained only when its
+   explanation was really on the screen. The leaderboard (only on a server)
+   and the group's goal (only when the group has one) cannot ride along
+   with Einvígi: each has its own event, fired where it is drawn, and its own
+   show, so Leiðarvísir's "Sýna mér" can play it alone. */
+test("the leaderboard and the group's goal are explained only when they are drawn", async () => {
+  const { featureById } = await import("../../src/js/core/features.js");
+  for (const [id, event] of [["stigatafla", "board.shown"], ["hopmarkmid", "classgoal.shown"]]) {
+    const f = featureById(id);
+    assert.equal(f.with, undefined, `${id} is not explained with another feature`);
+    assert.equal(f.event, event);
+    assert.equal(f.eventOnly, true);
+    assert.deepEqual([...f.needs], ["feature:einvigi"], `${id} comes after Einvígi`);
+    assert.equal(HOW[id], "now", `${id} is explained where it is drawn`);
+    assert.ok(read("src/js/ui/panels.js").includes(`eventOK(app, "${event}")`), `${event} is reported where Skólastofan is drawn`);
+    assert.ok(new RegExp(`\\n    ${id}: \\(ctx\\) => \\[\\s*spot\\("${id}"`).test(SHOWS_SRC), `${id} has a show of its own`);
+  }
+  /* What another feature's beat inside a moment showed is explained by it,
+     and only what was reached (ui/sitting.js showMoment). */
+  assert.match(SITTING, /for \(const f of othersIn\(beats\.slice\(0, reached\), ids\)\) markExplained/);
+});

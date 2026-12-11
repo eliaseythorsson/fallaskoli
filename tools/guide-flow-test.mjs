@@ -1247,52 +1247,144 @@ async function noServer(vp) {
     on a server shows them (the practice duel's card last). */
 async function classroom(vp) {
   where = `[${vp.name} classroom]`;
-  const { ctx, page } = await open(vp);
-  await waitBeat(page, "the welcome");
-  await click(page, '#guide .gyear[data-year="8"]');
-  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
-  await page.keyboard.press("Escape");
-  await waitNoBeat(page);
+  const F = TEXTS.features, W = TEXTS.shows;
   const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
   const [one, two] = path.sittings;
-  await page.evaluate((steps, moments) => {
-    const A = window.FALLASKOLI, S = A.S, g = S.guide;
-    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
-    for (const m of moments) g.told[m] = day;
-    A.refresh(); A.next();
-  }, [...one.steps, ...two.steps], [...path.start, one.before, one.after, two.before, two.after].filter(Boolean));
-  await sleep(300);
-  await page.keyboard.press("Escape");
-  await page.evaluate(() => window.FALLASKOLI.openView("class"));
-  await sleep(200);
-  const leak = await closedShown(page);
-  ok(!leak.length, `Skólastofan shows nothing closed before the duels are explained: ${leak.join(", ")}`);
-  ok(!(await shown(page, '[data-guide="class.board"]')), "the leaderboard waits for its explanation");
-  ok((await shown(page, "#classwait")) && (await text(page, "#classwait")) === TEXTS.classroom.waits,
-    "…and one line says what will come, so the tab is not an empty page");
-  await shot(page, vp, "class-before-einvigi");
-  /* On a server, the duels' explanation shows the leaderboard and the goal. */
-  const beats = await page.evaluate(() => {
-    const A = window.FALLASKOLI;
-    const was = { server: A.server, goal: A.classGoal };
-    A.server = {};
-    A.classGoal = { goal: { kind: "rett", n: 500 }, progress: { kind: "rett", done: 120, target: 500 } };
-    try { return (A.sitting.shows("einvigi") || []).map((b) => ({ target: typeof b.target === "string" ? b.target : "fn", feature: b.feature, offer: b.offer || null })); }
-    finally { A.server = was.server; A.classGoal = was.goal; }
-  });
-  ok(beats.map((b) => b.feature).join() === "einvigi,stigatafla,hopmarkmid,einvigi" && beats[beats.length - 1].offer === "practice",
-    `on a server the duels' explanation shows the leaderboard and the goal, the practice duel last: ${JSON.stringify(beats)}`);
-  /* Explained: the leaderboard is there. */
-  await page.evaluate(() => {
-    const A = window.FALLASKOLI, d = new Date();
-    A.S.guide.told["feature:einvigi"] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    A.refresh(); A.openView("class");
-  });
-  await sleep(200);
-  ok(await shown(page, '[data-guide="class.board"]'), "once the duels are explained, the leaderboard is on the screen");
-  ok(!(await shown(page, "#classwait")), "…and the line that said it would come is gone");
-  await ctx.close();
+  const GOAL = { goal: { kind: "rett", n: 500 }, progress: { kind: "rett", done: 120, target: 500 } };
+  /** A new page, two sittings in: the welcome done, Merki explained or not,
+      and a stand-in server (with or without a goal for the group) or none. */
+  const start = async ({ server, goal = null, merki = false }) => {
+    const { ctx, page } = await open(vp);
+    await waitBeat(page, "the welcome");
+    await click(page, '#guide .gyear[data-year="8"]');
+    await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+    await page.keyboard.press("Escape");
+    await waitNoBeat(page);
+    await page.evaluate((steps, moments, server, goal) => {
+      const A = window.FALLASKOLI, S = A.S, g = S.guide;
+      const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+      for (const m of moments) g.told[m] = day;
+      g.told["feature:_parts"] = day; g.told["feature:_parts2"] = day;
+      if (server) {
+        A.server = { duels: async () => ({ duels: [] }), teamDuels: async () => ({ duels: [] }),
+          classGoal: async () => A.classGoal, assignments: async () => ({ assignments: [] }) };
+        A.duelLoadedAt = Date.now();
+        A.classGoal = goal;
+        A.roster = [{ id: "u2", name: "Bekkjarfélagi", badgeIds: ["first"] }];
+      }
+      A.refresh(); A.next();
+    }, [...one.steps, ...two.steps], [...path.start, one.before, one.after, two.before, two.after, ...(merki ? ["feature:merki"] : [])].filter(Boolean),
+    server, goal);
+    await sleep(300);
+    await page.keyboard.press("Escape");
+    return { ctx, page };
+  };
+  const told = (page) => page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.told));
+  /** The explanation of Einvígi, as its place on the path shows it, played
+      through; the practice duel it offers is declined. Its titles. */
+  const playEinvigi = async (page) => {
+    await page.evaluate(() => { window.FALLASKOLI.sitting.showMoment("feature:einvigi"); });
+    await waitBeat(page, "the explanation of Einvígi");
+    const titles = [];
+    for (let k = 0; k < 12; k++) {
+      const b = await beat(page);
+      if (!b) { await sleep(150); if (!(await beat(page))) break; continue; }
+      titles.push(b.title);
+      if (b.title === F.stigatafla.nm) ok(await shown(page, '[data-guide="class.board"]'), "the leaderboard is on the screen while it is pointed at");
+      if (b.title === F.hopmarkmid.nm) ok(await shown(page, '[data-guide="class.goal"]'), "the group's goal is on the screen while it is pointed at");
+      if (b.title === W.einvigi.roster.nm) ok(await shown(page, '[data-guide="class.roster"]'), "Bekkjarfélagar is on the screen while it is pointed at");
+      await click(page, b.alt && /æfingaeinvígi/i.test(b.title) ? "#guide .galt" : "#guide .gnext");
+      await sleep(160);
+    }
+    await waitNoBeat(page);
+    return titles;
+  };
+
+  /* 1. No server: before the duels are explained the room says only what
+        will come — the duels, and not a leaderboard or a goal there will
+        never be (review N6). */
+  {
+    const { ctx, page } = await start({ server: false });
+    await page.evaluate(() => window.FALLASKOLI.openView("class"));
+    await sleep(200);
+    const leak = await closedShown(page);
+    ok(!leak.length, `Skólastofan shows nothing closed before the duels are explained: ${leak.join(", ")}`);
+    ok(!(await shown(page, '[data-guide="class.board"]')), "the leaderboard waits for its explanation");
+    ok((await shown(page, "#classwait")) && (await text(page, "#classwait")) === TEXTS.classroom.waitsAlone,
+      "…and one line says what will come — with no server, only the duels");
+    await shot(page, vp, "class-before-einvigi");
+    const titles = await playEinvigi(page);
+    ok(!titles.includes(F.stigatafla.nm) && !titles.includes(F.hopmarkmid.nm),
+      `with no server the duels' explanation shows no leaderboard and no goal: ${titles.join(" > ")}`);
+    const t = await told(page);
+    ok(t.includes("feature:einvigi") && !t.includes("feature:stigatafla") && !t.includes("feature:hopmarkmid"),
+      `…and neither is written down as explained (review N1): ${t.filter((x) => /einvigi|stigatafla|hopmarkmid/.test(x))}`);
+    await page.evaluate(() => window.FALLASKOLI.openView("class"));
+    await sleep(200);
+    ok(!(await shown(page, '[data-guide="class.board"]')) && !(await shown(page, "#classwait")),
+      "the room has the duels, no leaderboard, and no line that something will come");
+    const leak2 = await closedShown(page);
+    ok(!leak2.length, `…and nothing closed: ${leak2.join(", ")}`);
+    await ctx.close();
+  }
+
+  /* 2. A server and a goal, Merki explained: the duels' explanation points
+        at the leaderboard, the goal and Bekkjarfélagar, and the leaderboard
+        and the goal are written down as explained by it. */
+  {
+    const { ctx, page } = await start({ server: true, goal: GOAL, merki: true });
+    await page.evaluate(() => window.FALLASKOLI.openView("class"));
+    await sleep(200);
+    ok((await text(page, "#classwait")) === TEXTS.classroom.waits, "on a server the line names the leaderboard and the goal");
+    ok(!(await shown(page, '[data-guide="class.roster"]')), "Bekkjarfélagar waits for the room's explanation");
+    const leak = await closedShown(page);
+    ok(!leak.length, `nothing closed before the duels are explained: ${leak.join(", ")}`);
+    const titles = await playEinvigi(page);
+    ok(titles.includes(F.stigatafla.nm) && titles.includes(F.hopmarkmid.nm) && titles.includes(W.einvigi.roster.nm)
+      && titles.indexOf(W.einvigi.practice.nm) === titles.length - 1,
+      `on a server the duels' explanation shows the leaderboard, the goal and Bekkjarfélagar, the practice duel last: ${titles.join(" > ")}`);
+    const t = await told(page);
+    ok(["feature:einvigi", "feature:stigatafla", "feature:hopmarkmid"].every((x) => t.includes(x)), "…and all three are written down");
+    await page.evaluate(() => window.FALLASKOLI.openView("class"));
+    await sleep(400);
+    ok(!(await beat(page)), "Skólastofan opened again explains nothing again");
+    ok(await shown(page, '[data-guide="class.board"]') && await shown(page, '[data-guide="class.goal"]') && await shown(page, '[data-guide="class.roster"]'),
+      "the leaderboard, the goal and Bekkjarfélagar are on the screen");
+    await shot(page, vp, "class-after-einvigi");
+    await ctx.close();
+  }
+
+  /* 3. A server, no goal when the duels are explained (the usual case early
+        on): the goal is not written down then; it is explained the first
+        time it is drawn, once, on its own card. */
+  {
+    const { ctx, page } = await start({ server: true, goal: null });
+    const titles = await playEinvigi(page);
+    ok(titles.includes(F.stigatafla.nm) && !titles.includes(F.hopmarkmid.nm) && !titles.includes(W.einvigi.roster.nm),
+      `no goal, Merki not explained: the leaderboard only: ${titles.join(" > ")}`);
+    let t = await told(page);
+    ok(t.includes("feature:stigatafla") && !t.includes("feature:hopmarkmid"), "the goal is not written down as explained");
+    await page.evaluate((goal) => { const A = window.FALLASKOLI; A.classGoal = goal; A.openView("class"); }, GOAL);
+    await waitBeat(page, "the explanation of the group's goal");
+    const b = await beat(page);
+    ok(b && b.kind === "spotlight" && b.title === F.hopmarkmid.nm && b.text === W.hopmarkmid.goal.text,
+      `the first goal drawn is explained there: ${JSON.stringify(b && [b.kind, b.title])}`);
+    ok(b && b.ring && await shown(page, '[data-guide="class.goal"]'), "…with the ring on the goal's card");
+    await shot(page, vp, "class-goal-explained");
+    await guideNext(page);
+    await waitNoBeat(page);
+    t = await told(page);
+    ok(t.includes("feature:hopmarkmid"), "…and written down");
+    await page.evaluate(() => window.FALLASKOLI.openView("practice"));
+    await page.evaluate(() => window.FALLASKOLI.openView("class"));
+    await sleep(400);
+    ok(!(await beat(page)), "drawn again, it is not explained again");
+    ok((await page.evaluate(() => window.FALLASKOLI.sitting.log().filter((e) => e.moment === "feature:hopmarkmid").length)) === 1, "…it was shown once");
+    const leak = await closedShown(page);
+    ok(!leak.length, `nothing closed on the screen: ${leak.join(", ")}`);
+    await ctx.close();
+  }
 }
 
 /* ---------- the year, offered once after the first three flokkar ------------------------ */

@@ -430,6 +430,8 @@ export const TEXTS = Object.freeze({
   /* Skólastofan before the room of the group is explained (with Einvígi). DRAFT. */
   classroom: Object.freeze({
     waits: "Stigataflan, einvígin og markmið hópsins koma hingað seinna á Námsleiðinni.",
+    /** Without a server: no board, no goal. */
+    waitsAlone: "Einvígin koma hingað seinna á Námsleiðinni.",
   }),
   skillmap: Object.freeze({
     opens: "Opnast í lotu {n}",
@@ -517,6 +519,8 @@ export const TEXTS = Object.freeze({
       "teamduel.started": "Opnast þegar kennarinn setur bekkjareinvígi af stað",
       "live.started": "Opnast þegar kennarinn setur lifandi umferð af stað",
       "assignment.arrived": "Opnast þegar kennarinn setur hópnum verkefni",
+      "board.shown": "Opnast í Skólastofunni eftir Einvígi, þegar forritið er tengt skólanum",
+      "classgoal.shown": "Opnast í Skólastofunni eftir Einvígi, þegar hópurinn hefur markmið",
       other: "Opnast þegar á þarf að halda",
     }),
     /** The state of a question type for a pupil on the guide. */
@@ -617,6 +621,9 @@ export const TEXTS = Object.freeze({
       /** Without a server there are no classmates to challenge (review M6). */
       roomAlone: { text: "Í einvígi keppir þú við bekkjarfélaga, en það er aðeins hægt þegar forritið er tengt skólanum þínum. Þá eru einvígin hér, í Skólastofunni." },
       practiceAlone: { nm: "Æfingaeinvígi", text: "Þú getur samt prófað æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með." },
+      /** Bekkjarfélagar: the badges the others in the group have won (review N1). */
+      roster: { nm: "Bekkjarfélagar", text: "Undir Bekkjarfélögum sérðu hvaða merki hinir í hópnum hafa unnið, sjaldgæfustu merkin fremst. Þar sést aðeins gælunafnið og merkin, ekkert annað." },
+      rosterAlone: { nm: "Bekkjarfélagar", text: "Hér sérðu hvaða merki bekkjarfélagar þínir hafa unnið, þegar forritið er tengt skólanum þínum." },
     },
     stigatafla: {
       board: { text: "Hér er stigatafla hópsins. Á henni eru þeir sem hafa valið að vera með, og hnapparnir fyrir ofan hana ráða hvað er talið." },

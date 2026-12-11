@@ -82,6 +82,9 @@ export const HOW = Object.freeze({
   erfid_ord: "place",
   lifandi_umferd: "now",
   verkefni: "now",
+  /* Explained where it is drawn, as it is drawn: Skólastofan is open. */
+  stigatafla: "now",
+  hopmarkmid: "now",
 });
 
 /** The feature an event belongs to, or null.

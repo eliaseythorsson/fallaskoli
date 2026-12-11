@@ -135,6 +135,7 @@ export const TARGETS = Object.freeze({
   "class.duel": { view: "class", when: "rest", built: "src/body.html" },
   "class.board": { view: "class", when: "rest", built: "src/body.html" },
   "class.goal": { view: "class", when: "classgoal", built: "src/js/ui/classgoal.js" },
+  "class.roster": { view: "class", when: "rest", built: "src/body.html" },
 
   /* Stillingar. */
   "settings.material": { view: "settings", when: "rest", built: "src/body.html" },

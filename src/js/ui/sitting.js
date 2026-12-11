@@ -80,7 +80,7 @@ import { featureOn, reveal, syncGates, watchGates } from "./feature-gate.js";
 import { createShows } from "./guide-shows.js";
 import { PRESETS, applyPreset, presetOf, policyProblem } from "../core/policy.js";
 import { TEXTS } from "../core/guide-tuning.js";
-import { fillText } from "../core/guide.js";
+import { fillText, momentId } from "../core/guide.js";
 import { standing, guideOf, startGuide, markExplained, wasOffered, noteOffered } from "../core/guide-record.js";
 import { sittingScript, momentBeats, partBeats, mapStanding, yearDue } from "../core/guide-flow.js";
 import { planSitting } from "../core/today.js";
@@ -323,18 +323,28 @@ export function createSitting(app) {
     };
     strips();
     let result = null;
+    /** @type {any[]} */ const beats = [];
+    /* Another feature's beat inside this moment (the leaderboard and the
+       group's goal in the explanation of Einvígi, when they are there):
+       on the screen while it plays, and explained once it has been shown —
+       only then (review N1). */
+    let hideMore = () => {};
     try {
-      /** @type {any[]} */ const beats = [];
       for (const b of momentBeats(st.path, moment)) {
         const own = b.feature && SHOWS[b.feature] ? SHOWS[b.feature](c) : null;
         beats.push(...(own || [c.here ? { ...b, open: false } : b]));
       }
-      T.log.push({ moment, n: st.n, question: questionOpen(), here: !!c.here, scheduled: !!o.scheduled, beats: beats.length });
+      hideMore = reveal(app, othersIn(beats, ids));
+      T.log.push({ moment, n: st.n, question: questionOpen(), here: !!c.here, scheduled: !!o.scheduled, beats: beats.length,
+        features: [...new Set(beats.map((b) => b.feature).filter(Boolean))] });
       if (beats.length) result = await app.guide.play(beats);
     } finally {
       /* Shown is shown, also when it was closed with ✕: nobody is asked twice. */
       noteShown(app.S, full(), moment, today(), { scheduled: !!o.scheduled, free: HOW[ids[0]] === "now" });
+      const reached = result ? result.results.length : 0;
+      for (const f of othersIn(beats.slice(0, reached), ids)) markExplained(app.S, f, today());
       delete T.ctx[moment];
+      hideMore();
       hide();
       strips();
       app.save();
@@ -343,6 +353,11 @@ export function createSitting(app) {
     }
     for (const id of ids) if (AFTER[id]) AFTER[id](result);
     return true;
+  }
+
+  /** The features of these beats that are not the moment's own (`ids`). */
+  function othersIn(beats, ids) {
+    return [...new Set(beats.map((b) => b.feature).filter((f) => f && !ids.includes(f) && momentId(f) === `feature:${f}`))];
   }
 
   /** Is a question on the board that has not been answered? */

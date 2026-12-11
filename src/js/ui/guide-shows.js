@@ -35,6 +35,7 @@ import { BADGES } from "../core/badges.js";
 import { PRACTICE_DUEL } from "../core/duel.js";
 import { storedLevel } from "../core/difficulty.js";
 import { classGoalHTML } from "./classgoal.js";
+import { featureOn } from "./feature-gate.js";
 
 const F = TEXTS.features, W = TEXTS.shows;
 
@@ -60,6 +61,11 @@ export function createShows(app, h) {
     if (b) b.click();
   };
   const lane = (skill, part) => () => (skill ? q(`#skillmap .smlane[data-skill="${skill}"] ${part}`) : null) || q(`#skillmap .smlane:not(.waits) ${part}`);
+
+  /* Bekkjarfélagar in Skólastofan: the badges the others in the group have
+     won (review N1). Explained in the words of Einvígi or of Merki,
+     whichever opens it second. */
+  const roster = (alone) => spot("einvigi", alone ? "rosterAlone" : "roster", "class.roster", {}, { open: false });
 
   /** @type {Record<string, (ctx: any) => ?any[]>} */
   const SHOWS = {
@@ -171,15 +177,23 @@ export function createShows(app, h) {
       return [
         { kind: "card", title: w.nm || F.merki.nm, text: w.text, extra: badge ? [badge] : [], feature: "merki" },
         spot("merki", "pane", "progress.badges", { n: owned.length }, { open: false, prepare: pane("progress", "badges") }),
+        /* The classmates' badges in Skólastofan come on the screen with
+           Merki when Einvígi was explained before it (see einvigi). */
+        ...(featureOn(app, "einvigi") && !ctx.here ? [{ ...roster(!app.server), prepare: view("class") }] : []),
       ];
     },
 
     /* Duels: the room, then the offer of a practice duel (AFTER below). */
     /* Without a server there are no classmates: other words, the same
-       practice duel (review M6). With one, the room of the group is
-       explained with them (review I5): the leaderboard, and the group's goal
-       when it has one — the practice duel's card, which leads somewhere,
-       stays last. */
+       practice duel (review M6). With one, what else of the room of the
+       group is on the screen is pointed at with them, each in its own words:
+       the leaderboard (on a server), the group's goal (when it has one this
+       week) — and the features those beats belong to are explained by them
+       (ui/sitting.js `showMoment`), only when they were really there (review
+       N1). The list of classmates' badges is pointed at when it is on the
+       screen, i.e. once Merki has been explained; if Merki comes later, its
+       own explanation points at the list. The practice duel's card, which
+       leads somewhere, stays last. */
     einvigi() {
       const alone = !app.server;
       const w = W.einvigi[alone ? "practiceAlone" : "practice"];
@@ -187,13 +201,22 @@ export function createShows(app, h) {
         spot("einvigi", alone ? "roomAlone" : "room", "class.duel", {}, { open: false, prepare: view("class") }),
         ...(alone ? [] : [spot("stigatafla", "board", "class.board", {}, { open: false })]),
         ...(alone || !classGoalHTML(app.classGoal) ? [] : [spot("hopmarkmid", "goal", "class.goal", {}, { open: false })]),
+        ...(featureOn(app, "merki") ? [roster(alone)] : []),
         { kind: "card", title: w.nm, text: fillText(w.text, { n: PRACTICE_DUEL.n }), feature: "einvigi", offer: "practice",
           next: TEXTS.practiceDuel.go, alt: TEXTS.practiceDuel.later, prepare: home },
       ];
     },
-    /* Explained with Einvígi, in its show above. */
-    stigatafla: () => [],
-    hopmarkmid: () => [],
+    /* The leaderboard, the first time it is drawn for the pupil (on a
+       server, after Einvígi): where it is. With the group's goal when that
+       is there too and not explained yet, so the two never wait for each
+       other. */
+    stigatafla: (ctx) => [
+      spot("stigatafla", "board", "class.board", {}, { open: false, ...(ctx.here ? {} : { prepare: view("class") }) }),
+      ...(app.server && classGoalHTML(app.classGoal) && !featureOn(app, "hopmarkmid")
+        ? [spot("hopmarkmid", "goal", "class.goal", {}, { open: false })] : []),
+    ],
+    /* The group's goal, the first time a goal is drawn for the pupil. */
+    hopmarkmid: (ctx) => [spot("hopmarkmid", "goal", "class.goal", {}, { open: false, ...(ctx.here ? {} : { prepare: view("class") }) })],
     lidaeinvigi: () => [spot("lidaeinvigi", "strip", "practice.teamduel", {}, { open: false, prepare: home })],
     lifandi_umferd: () => [spot("lifandi_umferd", "strip", "practice.live", {}, { open: false })],
     /* The assignment is on the board already (it is never held back): the

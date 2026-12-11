@@ -9,7 +9,7 @@ import { showcaseOf, togglePin, titleOf, titlesOf, titleText, medalOf, medalByTi
          holders, windowed, compare, feed, weekXp, weekKey, SHOWCASE_MAX } from "../core/social.js";
 import { weekGains, MEND_POINTS, MEND_RUN, REVIEWS_PER_DAY } from "../core/mending.js";
 import { crestOf } from "../core/profile.js";
-import { renderClassGoal } from "./classgoal.js";
+import { renderClassGoal, classGoalHTML } from "./classgoal.js";
 import { ALL_CLASSES } from "../core/marks.js";
 import { collectionByClass } from "../core/collection.js";
 import { wordsInLearning, wordsLearned } from "../core/wordknowledge.js";
@@ -20,7 +20,7 @@ import { holidayName } from "../core/calendar.js";
 import { weekGoalOf } from "../core/state.js";
 import { LICENSES } from "../../../data/licenses.js";
 import { renderL2Setting } from "./secondlang.js";
-import { featureOn } from "./feature-gate.js";
+import { featureOn, eventOK } from "./feature-gate.js";
 import { TEXTS } from "../core/guide-tuning.js";
 
 /* ---------- dates on badges --------------------------------------------- */
@@ -244,13 +244,23 @@ export function renderClass(app) {
      one line says it comes, so the tab is not an empty page. */
   const wait = $("classwait");
   if (wait) {
-    const closed = !featureOn(app, "stigatafla");
+    const closed = !featureOn(app, "einvigi");
     wait.hidden = !closed;
-    wait.textContent = closed ? TEXTS.classroom.waits : "";
+    /* Without a server there is no board and no goal to promise (review N6). */
+    wait.textContent = closed ? (app.server ? TEXTS.classroom.waits : TEXTS.classroom.waitsAlone) : "";
   }
   renderClassGoal(app);               // ui/classgoal.js
   renderLeaderboard(app);
   renderRoster(app);
+  /* Námsleiðin: the board and the group's goal are explained the first
+     time they are on the pupil's screen (review N1) — the board on a
+     server, the goal when the group has one. The answer is not needed:
+     their gates (data-feature) hide them until then. */
+  const room = $("view-class");
+  if (room && !room.hidden && app.server) {
+    eventOK(app, "board.shown");
+    if (classGoalHTML(app.classGoal)) eventOK(app, "classgoal.shown");
+  }
 }
 
 /** When the measured picture last moved, and when it will next be recorded. */
