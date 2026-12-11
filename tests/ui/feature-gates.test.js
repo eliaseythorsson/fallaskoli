@@ -104,3 +104,21 @@ test("a gate names only features that exist", () => {
     }
   assert.deepEqual(stray, []);
 });
+
+/* Þyngd is explained at its place on the path (review M2, N2): until then
+   no question says "þyngd N". Every renderer prints it the same way, as
+   `þyngd ${…lvl…}` inside a template; each such element must carry the
+   gate on the same line, so a new renderer cannot forget it. The one
+   exception is the review panel of reported errors (ui/reports.js), which
+   only an administrator or the keeper of the browser reads. */
+test("every question that prints its þyngd carries the gate of Þyngd", () => {
+  const NOT_A_PUPIL = new Set(["src/js/ui/reports.js"]);
+  const missing = [];
+  for (const f of [...dir("src/js/ui"), "src/body.html"]) {
+    if (NOT_A_PUPIL.has(f)) continue;
+    read(f).split("\n").forEach((line, i) => {
+      if (/þyngd \$\{[^}]*\blvl\b/.test(line) && !line.includes('data-feature="thyngd"')) missing.push(`${f}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(missing, [], "a question's þyngd printed without data-feature=\"thyngd\" on its element");
+});

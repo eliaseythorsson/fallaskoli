@@ -52,7 +52,7 @@ RENDER.hver = function (app) {
   t.picked = null;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>${esc(t.title)}</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>${esc(t.title)}</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence" id="hversent"></p>
     ${t.coding && t.coding.step === "shown" ? `<p class="gloss codednote">${SHOWN}</p>` : ""}
     <p class="gloss" id="hverq">${fmt("**" + t.question + "**")}</p>

@@ -6,6 +6,11 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin: önnur rýni 11. desember (#278)
+- **Þyngd spurningar sést ekki fyrr en Þyngd hefur verið útskýrð, líka í „Hver gerði?“** (`ui/hver.js`).
+  Próf í `tests/ui/feature-gates.test.js` les allar skjáeiningar: hver staður sem prentar „þyngd N“
+  spurningar ber hliðið `data-feature="thyngd"`, svo nýr teiknari getur ekki gleymt því.
+
 ### Námsleiðin: skráin og skjárinn saman eftir rýnina (#278)
 - **Kortið segir „Námsleiðinni er lokið“ aðeins þegar henni er lokið**: þegar fáir flokkar eru á og
   halinn er enn útskýrður í hvíld eftir síðustu lotuna segir kortið (og lína kennarans og Leiðarvísir)
