@@ -335,6 +335,7 @@ export interface Run {
   rescue?: string[];              // #150: words hard in it, offered a rescue drill after quit
   guide?: GuideRun | null;        // Námsleiðin: a sitting, or the day's new types (core/guide-record.js)
   introduced?: string[];          // …its new types already shown
+  introducing?: string | null;    // …the one the question on the screen introduces (`freshRule`)
   exampled?: string[];            // …a sitting's new types whose worked example has been shown (ui/render.js)
   newKinds?: number;              // …new kinds of met types shown (`freshRule`)
 }

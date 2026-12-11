@@ -151,7 +151,7 @@ What the build does, in order:
    `tools/guide-test.mjs` (Námsleiðin's player: every spotlight target is in
    the built page; the pupil's two-step "Opna allt efni núna" and the
    administrator's preview), `tools/guide-flow-test.mjs` (a new pupil's first
-   run and first sittings), `tools/leidarvisir-test.mjs` (Leiðarvísir: every
+   run and first sittings, and the whole path for years 8, 9 and 10), `tools/leidarvisir-test.mjs` (Leiðarvísir: every
    feature and question type is listed for every kind of pupil, and looking
    something up changes nothing) and
    `tools/server-test.mjs` drive it in a real Chromium.

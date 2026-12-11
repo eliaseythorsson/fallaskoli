@@ -900,7 +900,8 @@ export function firstQuestions(types, n, L = DECLARATIONS.limits) {
  *   admit(task)   may it be asked now? A "kind" only in a session with no
  *                 new type, and only LIMITS.newKindsPerSession of them.
  *   note(task, r) it is being shown: counted on the session record `r`
- *                 (`introduced`, `newKinds`)
+ *                 (`introduced`, `newKinds`); `introducing` is the type
+ *                 this very question introduces, or null (see `newTodayLeft`)
  * @param {?State} S @param {?Run} r @param {Declarations["limits"]} [L]
  */
 export function freshRule(S, r, L = DECLARATIONS.limits) {
@@ -918,10 +919,28 @@ export function freshRule(S, r, L = DECLARATIONS.limits) {
     /** @param {any} task @param {Run} run  the record after this question */
     note(task, run) {
       const k = kindOf(task, run);
+      run.introducing = k === "type" ? task.typeId : null;
       if (k === "type") run.introduced = [...(run.introduced || []), task.typeId];
       else if (k === "kind") run.newKinds = (run.newKinds || 0) + 1;
     },
   };
+}
+
+/**
+ * The new types a session carrying Ný tegund í dag still names in its line
+ * over the question (ui/session.js): those not introduced yet, AND the one
+ * the question on the screen is introducing. A type is counted as introduced
+ * when its first question is built, before it is drawn; without the second
+ * half the line named only the types still to come — never the one whose
+ * worked example was right under it — and a session with ONE new type (year
+ * 10's first, "Sterkt eða veikt nafnorð") never said it at all.
+ * @param {?Run} run @returns {string[]}
+ */
+export function newTodayLeft(run) {
+  const g = run && run.guide;
+  if (!g || g.kind !== "today") return [];
+  const had = run.introduced || [];
+  return g.types.filter((t) => !had.includes(t) || t === run.introducing);
 }
 
 /**

@@ -23,8 +23,15 @@
      * a pupil with progress from before the guide sees no guide, and a saved
        state with the old `tour` record loads.
 
+   And the whole path, every áfangi to the closing card and Ný tegund í dag
+   after it (`whole`), for a pupil of year 8 at both sizes, and of years 9
+   and 10 (`whole9`, `whole10`: year 10 has 20 áfangar, with Setningafræði
+   and Setningagerðir) at 1280 px; at 390 px too with `FLOW=all` or when
+   named (`FLOW=whole10`, or one size: `FLOW=whole10@390`).
+
    Run with:  node tools/guide-flow-test.mjs [path/to/file.html]
-   `BT_TRACE=1` prints every check; `FLOW=firstScreen,flow` runs only those parts. `GUIDE_SHOTS=/some/folder` saves a
+   `BT_TRACE=1` prints every check; `FLOW_TIMES=1` how long each part took;
+   `FLOW=firstScreen,flow` runs only those parts. `GUIDE_SHOTS=/some/folder` saves a
    picture of every screen of the flow at both sizes, to be looked at by a
    person: whether it is clear and good to look at is not something a check
    can say.
@@ -42,6 +49,7 @@ import { momentId, computePath } from "../src/js/core/guide.js";
 import { createPolicy, presetPolicy, sanitisePolicy } from "../src/js/core/policy.js";
 import { blankState, fullPolicy, todayKey } from "../src/js/core/state.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
+import { catalogueEntry } from "../src/js/core/catalogue.js";
 import { startGuide, standing } from "../src/js/core/guide-record.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -754,19 +762,37 @@ async function leaksEverywhere(page) {
 /** One question answered by script (the session's own `finish` and `next`). */
 const scripted = (page, correct = true) => page.evaluate((c) => { const A = window.FALLASKOLI; A.finish({ correct: c }); A.next(); }, correct);
 
+/** The flokkar of year 8's path: a flokkur outside it is one only a later
+    year has (year 10: Setningafræði, Setningagerðir). */
+const YEAR8_SKILLS = new Set(computePath(createPolicy(null, { ...presetPolicy(8) })).skills.map((x) => x.id));
+
 /**
- * A new pupil of year 8 through ALL the sittings of the path, answering by
- * script, with what #283 promises held at every step.
+ * A new pupil of a year (8, 9 or 10) through ALL the sittings of the path,
+ * answering by script, with what #283 promises held at every step. The
+ * year is chosen on the welcome, as a pupil chooses it; the path the walk
+ * expects is the one core/guide.js computes for that year's material.
  */
-async function whole(vp) {
+async function whole(vp, { year = 8 } = {}) {
+  /* Pictures and messages of another year are named for it ("1280-y10-…"). */
+  if (year !== 8) vp = { ...vp, name: `${vp.name}-y${year}` };
   where = `[${vp.name} whole]`;
   through.vp = vp;
   const { ctx, page } = await open(vp);
   const PD = TEXTS.practiceDuel, C = TEXTS.closing;
+  const want = computePath(createPolicy(null, { ...presetPolicy(year) }));
   await waitBeat(page, "the welcome");
-  await click(page, '#guide .gyear[data-year="8"]');
+  if (year !== 8) {
+    /* The welcome with the year about to be chosen: the button has the focus. */
+    await page.focus(`#guide .gyear[data-year="${year}"]`);
+    await shot(page, vp, "00-welcome-year");
+  }
+  await click(page, `#guide .gyear[data-year="${year}"]`);
   await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
   const M = await page.evaluate(() => document.querySelectorAll("#guide .gstop").length);
+  ok(M === want.m, `the map shows year ${year}'s path: ${M} áfangar, computed ${want.m}`);
+  const mat = await page.evaluate(() => { const S = window.FALLASKOLI.S; return { enabled: { ...S.enabled }, levels: S.policy && S.policy.levels ? { ...S.policy.levels } : {} }; });
+  ok(want.skills.every((x) => mat.enabled[x.id] !== false), `every flokkur of year ${year}'s path is switched on: ${JSON.stringify(mat.enabled)}`);
+  await shot(page, vp, "00-map");
   await guideNext(page);
   await waitFor(page, "window.FALLASKOLI.run && window.FALLASKOLI.cur", "the first sitting");
 
@@ -785,7 +811,8 @@ async function whole(vp) {
     };
   });
 
-  let retried = false, duelPlayed = false, closed = false, leaked = 0, sittings = 0, lastNo = 0, readOne = false;
+  let retried = false, duelPlayed = false, closed = false, leaked = 0, sittings = 0, lastNo = 0, readOne = false, midMap = false;
+  const shotSkills = new Set();
   const titles = [];
   for (let step = 0; step < 1500 && !closed; step++) {
     const s = await snap();
@@ -802,6 +829,8 @@ async function whole(vp) {
         ok(b.kind === "map" || (await page.$("#guide [data-kind=map]")), "the closing card is on the finished map");
         ok(b.text.includes(C.more.slice(0, 40)), `it says that new types keep arriving: ${b.text.slice(0, 160)}`);
         ok(b.text.includes("Leiðin á enda"), "…and names the one badge of Námsleiðin");
+        ok(b.text.includes(fill(C.text[0], { m: M })), `…and counts year ${year}'s ${M} áfangar: ${b.text.slice(0, 80)}`);
+        await shot(page, vp, "closing");
         closed = true;
       }
       /* The Lesefni page is offered, never forced: straight into the practice.
@@ -838,7 +867,20 @@ async function whole(vp) {
       continue;
     }
     if (s.run && s.cur) {
-      if (s.run.sitting && s.run.no !== lastNo) { lastNo = s.run.no; sittings++; }
+      if (s.run.sitting && s.run.no !== lastNo) {
+        lastNo = s.run.no; sittings++;
+        const sk = await page.evaluate(() => window.FALLASKOLI.run.guide.skill || null);
+        const planned = want.sittings[lastNo - 1];
+        ok(planned && sk === planned.skill, `áfangi ${lastNo} is the path's own: ${sk}, computed ${planned && planned.skill}`);
+        if (sk && !YEAR8_SKILLS.has(sk) && !shotSkills.has(sk)) {
+          shotSkills.add(sk);
+          await sleep(200);
+          await shot(page, vp, `new-flokkur-${lastNo}-${sk}`);
+          const types = await page.evaluate(() => window.FALLASKOLI.run.guide.types || []);
+          ok(planned && types.join() === planned.types.join(), `áfangi ${lastNo} (${sk}) brings its new types: ${types}`);
+          ok(await shown(page, "#task .workedex"), `áfangi ${lastNo} (${sk}): its new type opens with its worked example`);
+        }
+      }
       if (s.run.i === 1 || s.run.i === 6) {
         const bad = await leaks(page);
         if (bad.length) { leaked++; ok(false, `in a question of sitting ${lastNo}, unexplained on the screen: ${bad.slice(0, 4).join("; ")}`); }
@@ -894,6 +936,15 @@ async function whole(vp) {
       await page.evaluate(() => { const A = window.FALLASKOLI; if (!A.run && !A.duelRun) A.next(); });
       await sleep(260);
       if ((await snap()).beat) continue;
+      /* Halfway: the Færnikort as the pupil has it then (a picture only). */
+      if (SHOTS && !midMap && lastNo >= Math.floor(M / 2) && s.start) {
+        midMap = true;
+        await page.evaluate(() => window.FALLASKOLI.openView("map"));
+        await sleep(300);
+        await shot(page, vp, `faernikort-after-${lastNo}`);
+        await page.evaluate(() => window.FALLASKOLI.openView("practice"));
+        await sleep(200);
+      }
       if (s.start) { await click(page, "#guidestart"); await sleep(200); continue; }
       /* No next sitting and the closing has been shown. */
       break;
@@ -947,6 +998,11 @@ async function whole(vp) {
     ok(r.g && r.g.kind === "today" && r.g.types.length > 0, `Lota dagsins carries the day's new types: ${JSON.stringify(r.g)}`);
     ok(r.line.includes(TEXTS.newToday.line.split("{")[0]), `the session says so over its first question: ${r.line}`);
     ok(r.g.types.includes(r.first), `…and the new type comes first (${r.first})`);
+    /* …and the line names THAT type, the one whose worked example is under it
+       (it named only the types still to come, and nothing at all when the
+       day brought one: year 10's first, "Sterkt eða veikt nafnorð"). */
+    const nm = (catalogueEntry(r.first) || {}).nm;
+    ok(!!nm && r.line.includes(`„${nm}“`), `the line names the type on the screen, „${nm}“: ${r.line}`);
     await shot(page, vp, "new-type-in-session");
   } else ok(false, "Lota dagsins is on the home screen after the guide");
   /* A reload in the middle of nothing: no welcome, no closing again. */
@@ -1571,9 +1627,25 @@ async function teacherStarts(vp) {
   await ctx.close();
 }
 
-/* `FLOW=firstScreen,flow` runs only those parts (all when unset). */
-const ONLY = process.env.FLOW ? new Set(process.env.FLOW.split(",")) : null;
-const run = async (fn, ...a) => { if (!ONLY || ONLY.has(fn.name)) await fn(...a); };
+/* Years 9 and 10, the same whole walk (each a part of its own, so that
+   `FLOW=whole10` runs one year alone). */
+const whole9 = (vp) => whole(vp, { year: 9 });
+const whole10 = (vp) => whole(vp, { year: 10 });
+
+/* `FLOW=firstScreen,flow` runs only those parts (the default set when
+   unset; `FLOW=all` every part). Not in the default set: year 9 at 390 px
+   and year 10 at 390 px (`EXTRA`), each another whole walk. */
+const EXTRA = new Set(["whole9@390", "whole10@390"]);
+const ALL = process.env.FLOW === "all";
+const ONLY = process.env.FLOW && !ALL ? new Set(process.env.FLOW.split(",")) : null;
+const run = async (fn, vp, ...a) => {
+  const id = `${fn.name}@${vp.name}`;
+  if (ONLY ? ONLY.has(fn.name) || ONLY.has(id) : ALL || !EXTRA.has(id)) {
+    const t0 = Date.now();
+    await fn(vp, ...a);
+    if (process.env.FLOW_TIMES) console.error(`  ${id}: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  }
+};
 try {
   await run(firstScreen, PHONE);
   await run(firstScreen, DESK);
@@ -1592,6 +1664,10 @@ try {
   await run(yearOffer, DESK, { take: true });
   await run(whole, PHONE);
   await run(whole, DESK);
+  await run(whole9, DESK);
+  await run(whole10, DESK);
+  await run(whole9, PHONE);
+  await run(whole10, PHONE);
   await run(flow, PHONE, { poor: true });
   await run(flow, DESK, { poor: false });
   await run(before, PHONE);

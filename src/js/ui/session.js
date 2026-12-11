@@ -18,6 +18,7 @@ import { fillText } from "../core/guide.js";
 import { featureOn, eventOK } from "./feature-gate.js";
 import { homeModel, mapStanding } from "../core/guide-flow.js";
 import { listText } from "../core/guide-map.js";
+import { newTodayLeft } from "../core/guide-record.js";
 import { QUESTION_TYPES } from "../core/policy.js";
 import { TASKS } from "../tasks/index.js";
 import { lessonById } from "../core/lessons.js";
@@ -396,10 +397,9 @@ export function renderRunBar(app) {
   $("runstop").onclick = () => app.quitRun();
   /* Ný tegund í dag: said over the session that carries it, until the new
      types have all been introduced. */
-  const g = r.guide;
-  const left = g && g.kind === "today" ? g.types.filter((t) => !(r.introduced || []).includes(t)) : [];
+  const left = newTodayLeft(r);
   if (left.length) el.insertAdjacentHTML("beforeend",
-    `<p class="newtoday inrun" role="status"><b>${esc(newTodayText({ types: left, skill: g.skill }).line)}</b></p>`);
+    `<p class="newtoday inrun" role="status"><b>${esc(newTodayText({ types: left, skill: r.guide.skill }).line)}</b></p>`);
   if (app.cur && app.cur !== lastShown) {
     lastShown = app.cur;
     if (typeof window !== "undefined" && window.scrollY > 0) window.scrollTo(0, 0);
