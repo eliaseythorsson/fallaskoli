@@ -1089,6 +1089,15 @@ for (const vp of [DESK, PHONE]) {
   const bar = await page.evaluate(() => { const e = document.getElementById("duelbar"); return e && !e.hidden ? e.textContent : ""; });
   ok(!/skorar á þig/.test(bar), `[${vp.name}] preview: a classmate's challenge is on the screen before Einvígi is open: ${bar.trim().slice(0, 80)}`);
 
+  /* A point past the year and the first rounds of pointers: at rest nothing
+     comes that a pupil standing there has already had (the year again). */
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 12));
+  await toRest(page);
+  await sleep(700);
+  const quiet = await beatNow(page);
+  ok(!quiet, `[${vp.name}] preview at point 12: at rest something a pupil there has had already: ${JSON.stringify(quiet)}`);
+  await putAway(page);
+
   /* After the last sitting: the closing card at rest. */
   const m = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(8).m);
   await page.evaluate((n) => window.FALLASKOLI.guidePreview.enter(8, n), m);
@@ -1096,6 +1105,13 @@ for (const vp of [DESK, PHONE]) {
   ok(w.ok, `[${vp.name}] preview after the last sitting: no closing card (saw ${JSON.stringify(w.seen)})`);
   await sleep(400);                       // the card has faded in
   await shot(page, vp, "preview-closing");
+  await putAway(page);
+  /* A day of Ný tegund í dag: the closing has been shown; the day's line is on the home screen. */
+  await page.evaluate((n) => window.FALLASKOLI.guidePreview.enter(8, n), m + 2);
+  await toRest(page);
+  await sleep(700);
+  const day3 = { beat: await beatNow(page), line: await page.evaluate(() => (document.getElementById("newtoday") || {}).textContent || "") };
+  ok(!day3.beat && day3.line.length > 10, `[${vp.name}] preview on day 3 of Ný tegund í dag: ${JSON.stringify(day3)}`);
   await putAway(page);
   await page.evaluate(() => window.FALLASKOLI.guidePreview.leave());
   await ctx.close();
