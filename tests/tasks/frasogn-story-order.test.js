@@ -78,7 +78,9 @@ test("the three types are declared in merge order at the end of the catalogue, g
   assert.deepEqual(CATALOGUE_IDS.slice(at, at + 3), TYPES);
   for (const id of TYPES) {
     const c = catalogueEntry(id);
-    assert.deepEqual([c.skill, c.grader, c.recall, c.tags, c.bands], ["frasogn", "app", false, ["fras"], [1]], id);
+    /* fr_setning follows the band since #34 gave it more than `FEW` items */
+    assert.deepEqual([c.skill, c.grader, c.recall, c.tags, c.bands],
+      ["frasogn", "app", false, ["fras"], id === "fr_setning" ? [1, 3, 4, 5] : [1]], id);
   }
   assert.deepEqual(TYPES.map((id) => catalogueEntry(id).renderer), ["sort", "choice", "choice"]);
 });
@@ -139,7 +141,7 @@ test("fr_vantar: one part taken out of a story with all six; exactly that part i
 
 test("fr_setning: the sentence taken out, among sentences of other stories that stand alone", () => {
   const seen = new Set();
-  for (const t of buildFresh("fr_setning", 1, 800)) {
+  for (const t of [1, 2, 3, 4, 5, 6, 7].flatMap((b) => buildFresh("fr_setning", b, 800))) {
     seen.add(t.item);
     const tx = holdsItsStory(t);
     const gap = t.lines.findIndex((l) => l.gap);

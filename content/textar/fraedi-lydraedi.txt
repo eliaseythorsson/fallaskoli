@@ -1,0 +1,31 @@
+# Lýðræði á Íslandi — fræðitexti (ein löng efnisgrein). Aðalatriðið er
+# önnur setningin. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; þeir{þingmenn} … segja til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 5
+# tegund: fræðitexti
+# orð: þjóð, kjósandi, meirihluti, fjölmiðill
+
+[annað] Alþingi kom fyrst saman á Þingvöllum fyrir meira en þúsund árum og er eitt elsta þing í heimi.
+[aðalatriði] Í dag ríkir lýðræði á Íslandi, sem þýðir að þjóðin velur sjálf þá sem stjórna landinu.
+[smáatriði] Fjórða hvert ár er kosið til Alþingis, og þá mega allir íslenskir ríkisborgarar sem eru orðnir átján ára kjósa.
+[smáatriði] Kjósendur velja á milli flokka sem hafa ólíkar hugmyndir um það hvernig best sé að stjórna landinu.
+[smáatriði] Á Alþingi sitja sextíu og þrír þingmenn, og þeir{þingmenn} setja lögin sem allir í landinu þurfa að fara eftir.
+[smáatriði] Forseti Íslands er líka kosinn beint af þjóðinni, fjórða hvert ár.
+[smáatriði] Ríkisstjórnin þarf að hafa stuðning meirihluta þingmanna til að geta starfað.
+[smáatriði] Ef kjósendur eru ósáttir við stjórnina geta þeir{kjósendur} kosið aðra í næstu kosningum.
+[smáatriði] Fjölmiðlar skipta líka miklu máli, því að þeir{Fjölmiðlar} segja frá því sem stjórnmálamenn gera.
+[smáatriði] Í lýðræðisríki má hver sem er segja skoðun sína, líka þegar hún{skoðun} er önnur en skoðun stjórnarinnar.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Á Íslandi kýs þjóðin þá sem stjórna, og hún getur skipt þeim út í næstu kosningum.
+- [þröngt] Á Alþingi sitja sextíu og þrír þingmenn.
+- [vítt] Í heiminum eru mörg ólík lönd.
+- [rangt] Á Íslandi velur ríkisstjórnin sjálf hverjir sitja á Alþingi.
+! Textinn segir hvað lýðræði er og hvernig það virkar á Íslandi: kosningar, þingmenn, meirihluti, fjölmiðlar og frelsi til að segja skoðun sína. Fyrsta setningin, um sögu Alþingis, segir frá öðru.
+? [aðalatriði] Hvert er aðalatriði textans? | Á Íslandi velur þjóðin sjálf þá sem stjórna landinu. | Alþingi er eitt elsta þing í heimi. | Fjölmiðlar segja frá stjórnmálamönnum. | Allir eiga að kjósa sama flokkinn.
+! Önnur setningin segir aðalatriðið, og hinar setningarnar segja hvernig lýðræðið virkar. Saga Alþingis er áhugaverð, en hún er ekki það sem textinn fjallar um.

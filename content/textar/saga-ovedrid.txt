@@ -1,0 +1,39 @@
+# Óveðrið — saga í tveimur þáttum með öllum sex hlutum sögukortsins.
+# Samin af gervigreind fyrir mál #34. Guðrún og mamma Kára eru báðar í
+# kvenkyni eintölu, Kári og pabbi hans báðir í karlkyni. Ein eyða
+# (tengiorð) fyrir Frásögn (mál #36).
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: = 1. þáttur og
+# = 2. þáttur skipta sögunni í þætti, hver með sinn vanda, tilraun og útkomu;
+# [merki] fremst í hverri setningu er hluti sögukortsins; hans{Kári},
+# hún{Guðrún} … segja til hvers fornafnið vísar; _orð_ er eyða og ~ línurnar
+# undir henni segja hvers vegna rétta orðið passar og hin ekki.
+#
+# þyngd: 5
+# tegund: saga
+# orð: sífellt, hverfi, nágranni, auka
+
+= 1. þáttur
+[aðstæður] Eitt kvöld í janúar var varað við miklu óveðri um allt land.
+[aðstæður] Kári bjó með foreldrum sínum í litlu húsi rétt fyrir utan bæinn.
+[vandi] Þegar vindurinn jókst fór trampólínið í garðinum að lyftast upp.
+[tilraun] Kári og pabbi hans{Kári} fóru út og bundu það{trampólínið} fast við girðinguna með sterkum böndum.
+[útkoma] Trampólínið hreyfðist ekki eftir það, þó að vindurinn yrði sífellt sterkari.
+= 2. þáttur
+[vandi] _Síðan_ fór rafmagnið af öllu hverfinu um miðnætti.
+~ [tengiorð] *Síðan* segir hvað gerðist næst: fyrst bundu þeir trampólínið og seinna um kvöldið fór rafmagnið.
+~ Af því að | Á eftir *af því að* kemur frumlagið á undan sögninni: *af því að rafmagnið fór*. Hér kemur sögnin *fór* strax.
+~ En | Á eftir *en* kemur sögnin ekki strax: *en rafmagnið fór*, ekki *en fór rafmagnið*.
+[markmið] Mamma Kára vildi vita hvort Guðrún í næsta húsi væri í lagi, af því að hún{Guðrún} bjó ein.
+[tilraun] Kári og pabbi hans tóku vasaljós og gengu í rokinu yfir að húsinu hennar{Guðrún}.
+[útkoma] Þeir{Kári og pabbi} fundu Guðrúnu í dimmri stofunni og fylgdu henni{Guðrúnu} heim til sín.
+[útkoma] Þar hafði mamma kveikt á kertum, og þau sátu öll saman og spjölluðu þangað til rafmagnið kom aftur.
+[viðbrögð] Daginn eftir kom Guðrún með pönnukökur handa fjölskyldunni til að þakka fyrir sig.
+[tilfinning] Kári fann að það skiptir miklu máli að hugsa vel um nágrannana, ekki síst þegar eitthvað bjátar á.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Í óveðri bundu Kári og pabbi hans niður trampólínið, og þegar rafmagnið fór sóttu þeir gömlu konuna í næsta húsi.
+- [útkoma] Í óveðri fór rafmagnið, en Kári og pabbi hans fundu ekki gömlu konuna í næsta húsi.
+- [röð] Kári og pabbi hans sóttu gömlu konuna í næsta húsi, og síðan fór rafmagnið.
+- [viðbrögð] Kári og pabbi hans hjálpuðu gömlu konunni í óveðrinu, en hún var reið við þá daginn eftir.
+! Í fyrri þættinum lyftist trampólínið og Kári og pabbi hans binda það niður. Í seinni þættinum fer rafmagnið og þeir sækja Guðrúnu, sem býr ein. Daginn eftir þakkar hún fyrir sig. Rétta samantektin segir frá báðum þáttunum í réttri röð.

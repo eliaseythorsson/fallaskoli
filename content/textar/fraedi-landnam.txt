@@ -1,0 +1,25 @@
+# Landnám Íslands — fræðitexti (ein efnisgrein). Aðalatriðið stendur
+# aftast. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; Þeir{landnámsmennirnir} segir til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 3
+# tegund: fræðitexti
+# orð: heimild, einkum, íbúi
+
+[smáatriði] Fyrstu landnámsmennirnir komu til Íslands seint á níundu öld.
+[smáatriði] Þeir{landnámsmennirnir} komu einkum frá Noregi, en sumir komu frá Írlandi og Skotlandi.
+[smáatriði] Á skipunum fluttu þeir{landnámsmennirnir} með sér kindur, kýr og hesta.
+[annað] Nú á dögum búa flestir Íslendingar á höfuðborgarsvæðinu.
+[smáatriði] Í gömlum heimildum eru skráð nöfn mörg hundruð landnámsmanna.
+[aðalatriði] Fyrstu íbúar Íslands komu því siglandi yfir hafið frá öðrum löndum.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Fyrstu íbúar Íslands komu á skipum frá Noregi og fleiri löndum seint á níundu öld.
+- [þröngt] Landnámsmennirnir fluttu með sér kindur og kýr.
+- [vítt] Saga Íslands er löng og merkileg.
+- [rangt] Fyrstu íbúar Íslands komu flestir frá Írlandi og fluttu engin dýr með sér.
+! Textinn segir hvaðan, hvenær og hvernig fyrstu íbúarnir komu til Íslands. Setningin um höfuðborgarsvæðið segir frá því hvar fólk býr í dag og á ekki heima í samantekt.

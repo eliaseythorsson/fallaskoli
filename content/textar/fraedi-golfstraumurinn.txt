@@ -1,0 +1,31 @@
+# Golfstraumurinn — fræðitexti (ein löng efnisgrein). Aðalatriðið stendur
+# aftast. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; Hann{hafstraumur} segir til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 4
+# tegund: fræðitexti
+# orð: víða, sjaldan, hitastig, skilyrði
+
+[smáatriði] Ísland liggur langt í norðri, og víða á sömu slóðum eru vetur miklu kaldari en hér.
+[smáatriði] Í Kanada og Síberíu getur frostið til dæmis farið niður fyrir þrjátíu stig.
+[smáatriði] Í Reykjavík er meðalhitinn í janúar hins vegar oftast í kringum frostmark.
+[smáatriði] Sunnan og vestan við landið rennur þó hlýr hafstraumur sem kallast Golfstraumurinn.
+[smáatriði] Hann{hafstraumur} kemur alla leið sunnan úr hitabeltinu og flytur með sér hlýjan sjó.
+[smáatriði] Hitastig sjávarins í straumnum er hærra en hitastig sjávarins í kring.
+[smáatriði] Hitinn berst smám saman úr sjónum upp í loftið, og vestanvindar bera hlýja loftið svo inn yfir landið.
+[smáatriði] Þess vegna frýs sjórinn sjaldan við strendur landsins á veturna.
+[annað] Hafís getur samt stundum borist að norðurströndinni frá Grænlandi.
+[smáatriði] Í hlýja sjónum lifa líka margar tegundir af fiski sem Íslendingar hafa veitt í aldir.
+[smáatriði] Án straumsins væri landið líklega miklu kaldara og þakið meiri snjó.
+[aðalatriði] Golfstraumurinn skapar því miklu betri skilyrði til að búa á Íslandi en annars væru.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Hlýr hafstraumur gerir veðrið mildara og sjóinn ríkari við Ísland en hann væri annars.
+- [þröngt] Sjórinn við Ísland frýs sjaldan á veturna.
+- [vítt] Hafið hefur áhrif á veðrið á jörðinni.
+- [rangt] Golfstraumurinn kemur norðan frá Grænlandi og kælir landið.
+! Allur textinn segir hvernig Golfstraumurinn hlýjar landið og sjóinn, og síðasta setningin segir það beint. Setningin um hafísinn segir frá öðru.

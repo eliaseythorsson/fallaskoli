@@ -153,7 +153,15 @@ test("marks that do not point at the story stop with the file and the line", { s
 test("EX.textar: the episodes and what each wrong summary breaks reach the app", () => {
   const cake = EX.textar.find((t) => t.id === "saga-afmaeliskakan");
   assert.deepEqual(cake.s.map((s) => s.e), [1, 1, 1, 1, 1, 2, 2, 2, 2]);
-  assert.ok(EX.textar.filter((t) => t.id !== cake.id).every((t) => t.s.every((s) => !("e" in s))));
+  /* a text either has no episodes, or is a story of þyngd 3 or more whose
+     sentences all carry one, 1, 2 (, 3) in order (#34 added three more) */
+  for (const t of EX.textar) {
+    const eps = t.s.map((s) => s.e);
+    if (eps.every((e) => e === undefined)) continue;
+    assert.ok(t.k === "saga" && t.lvl >= 3, `${t.id}: episodes only in a story of þyngd 3+`);
+    assert.ok(eps.every((e, i) => e >= 1 && (i === 0 ? e === 1 : e === eps[i - 1] || e === eps[i - 1] + 1)), t.id);
+    assert.ok([2, 3].includes(eps[eps.length - 1]), `${t.id}: two or three episodes`);
+  }
   let n = 0;
   for (const tx of STORIES) for (const q of tx.q.filter((x) => x.k === "samantekt")) {
     n++;
@@ -229,8 +237,10 @@ test("les_kort: each sentence of the map to its part, the six parts with their i
     wrongIs(t, { picks: { ...right, 0: other } });
   }
   assert.ok(seen.has("les:saga-afmaeliskakan/kort/1") && seen.has("les:saga-afmaeliskakan/kort/2"));
-  /* nine stories, one of them in two episodes (#35 added two, #36 two more, #33 two) */
-  assert.equal(seen.size, 11, [...seen].join(", "));
+  /* every episode of every story (#34: twenty stories, five of them in two episodes) */
+  const episodes = STORIES.reduce((n, x) => n + new Set(x.s.map((s) => s.e || 0)).size, 0);
+  assert.equal(episodes, 25);
+  assert.equal(seen.size, episodes, [...seen].join(", "));
 });
 
 test("les_samantekt: the whole story, the summaries as written, why each wrong one breaks the map", () => {

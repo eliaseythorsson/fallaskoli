@@ -194,7 +194,8 @@ test("the first sittings of year 8, with free practice between: only what is met
 
 test("a door type can be reached: the þyngd's range is the full policy's, not the gate's (app.js refreshRanges)", () => {
   const p = guidePupil(8);
-  markMet(p.S, ["fr_rod", "fr_vantar", "fr_setning"], "sitting", p.day);
+  /* Not fr_setning: since #34's texts it follows the band (þyngd 1–5) by itself. */
+  markMet(p.S, ["fr_rod", "fr_vantar"], "sitting", p.day);
   const door = at(p).path.waiting.find((w) => w.skill === "frasogn");
   /* The types met in Frásögn all stand at þyngd 1: by them alone it would never move. */
   assert.ok(levelRanges(effectivePolicy(p.S), TASKS, lex.sentences).frasogn[1] < door.thyngd);

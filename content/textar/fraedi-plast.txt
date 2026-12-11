@@ -1,0 +1,25 @@
+# Plast í hafinu — fræðitexti (ein efnisgrein). Aðalatriðið er önnur
+# setningin. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; þeir{fiskar og fuglar} segir til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 3
+# tegund: fræðitexti
+# orð: vandamál, magn, rúmlega
+
+[smáatriði] Á hverju ári berst mikið magn af plasti út í hafið.
+[aðalatriði] Plast í hafinu er orðið alvarlegt vandamál fyrir dýrin sem þar lifa.
+[smáatriði] Bæði fiskar og fuglar gleypa oft plastið af því að þeir{fiskar og fuglar} halda að það{plastið} sé matur.
+[smáatriði] Sum dýr festast líka í gömlum netum og drukkna.
+[smáatriði] Plastið brotnar smám saman niður í örlitlar agnir sem dýrin éta líka.
+[annað] Plast var fyrst framleitt fyrir rúmlega einni öld.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Plastið sem berst út í hafið skaðar dýrin sem þar lifa.
+- [þröngt] Sum dýr festast í gömlum netum.
+- [vítt] Mörg dýr lifa í hafinu.
+- [rangt] Plastið í hafinu er gott fyrir fiskana af því að þeir geta borðað það.
+! Textinn segir að plast í hafinu sé vandamál fyrir dýrin og hvernig: þau gleypa það, festast í því og éta agnirnar. Setningin um það hvenær plast var fyrst búið til segir frá öðru.

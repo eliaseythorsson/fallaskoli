@@ -1,0 +1,25 @@
+# Tunglið og lífið á jörðinni — stuttur fræðitexti (ein efnisgrein).
+# Aðalatriðið er önnur setningin: sú fyrsta segir frá öðru. Saminn af
+# gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru, Það{Tunglið} segir til hvers fornafnið vísar. [kjarni] er
+# spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 2
+# tegund: fræðitexti
+# orð: sólarhringur, tvisvar, rata
+
+[annað] Menn gengu fyrst á tunglinu fyrir meira en fimmtíu árum.
+[aðalatriði] Tunglið skiptir miklu máli fyrir lífið á jörðinni.
+[smáatriði] Það{Tunglið} togar í hafið og veldur flóði og fjöru tvisvar á sólarhring.
+[smáatriði] Mörg dýr nota birtuna frá tunglinu til að rata á nóttunni.
+[smáatriði] Sumir kórallar hrygna aðeins þegar tunglið er fullt.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Tunglið hefur áhrif á hafið og á hegðun margra dýra á jörðinni.
+- [þröngt] Tunglið veldur flóði og fjöru.
+- [vítt] Í geimnum eru margir hnettir.
+- [rangt] Tunglið hefur engin áhrif á lífið á jörðinni.
+! Textinn segir hvernig tunglið hefur áhrif á lífið á jörðinni: á hafið og á dýrin. Fyrsta setningin, um menn á tunglinu, segir frá öðru.

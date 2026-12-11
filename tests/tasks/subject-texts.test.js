@@ -163,7 +163,8 @@ test("les_smaatridi: the main idea shown and not tappable; every [smáatriði] a
     assert.deepEqual(t.s.tok.map((x) => !!x.still), tx.s.map((_, j) => j === main));
     assert.deepEqual(t.targets, tx.s.flatMap((s, j) => (s.p === "smáatriði" ? [j] : [])));
     assert.ok(t.targets.length >= 2);
-    assert.match(t.question, /tvær|þrjár|fjórar/);
+    assert.match(t.question, /tvær|þrjár|fjórar|fimm|sex|sjö|átta|níu|tíu|ellefu|tólf/);
+    assert.doesNotMatch(t.question, /\d/, "the count as a word");
     assert.equal(judge(t, { sel: t.targets }).ok, true);
     const other = tx.s.findIndex((s) => s.p === "annað");
     assert.ok(other >= 0, "a sentence to leave out");

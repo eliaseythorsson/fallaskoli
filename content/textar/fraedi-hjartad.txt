@@ -1,0 +1,21 @@
+# Hjartað — mjög stuttur fræðitexti (þrjár setningar). Aðalatriðið stendur
+# fremst. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana. [kjarni]
+# er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 1
+# tegund: fræðitexti
+# orð: hluti
+
+[aðalatriði] Hjartað er vöðvi sem dælir blóði um allan líkamann.
+[smáatriði] Blóðið flytur súrefni til allra hluta líkamans.
+[smáatriði] Þegar við hlaupum fer hjartað að slá hraðar, því að þá þurfa vöðvarnir meira súrefni.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Hjartað dælir blóði um líkamann svo að allir hlutar hans fá súrefni.
+- [þröngt] Hjartað slær hraðar þegar við hlaupum.
+- [vítt] Líkaminn er gerður úr mörgum hlutum.
+- [rangt] Hjartað slær hægar þegar við hlaupum.
+! Textinn segir hvað hjartað gerir: það dælir blóði sem flytur súrefni um líkamann. Rétta svarið nær yfir allan textann, en ekki bara eina setningu.

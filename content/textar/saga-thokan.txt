@@ -1,0 +1,40 @@
+# Þokan á fjallinu — saga með öllum sex hlutum sögukortsins (einn þáttur).
+# Samin af gervigreind fyrir mál #34. Stefán og Arnar eru báðir í karlkyni
+# eintölu, svo að í „Til hvers vísar fornafnið?“ segir merkingin ein hvor
+# er átt við. Ein eyða (tengiorð) fyrir Frásögn (mál #36).
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [merki] fremst í
+# hverri setningu er hluti sögukortsins; honum{Arnar}, Hann{Stefán} … segja
+# til hvers fornafnið vísar; _orð_ er eyða og ~ línurnar undir henni segja
+# hvers vegna rétta orðið passar og hin ekki. ? [samantekt] hefur svörin
+# fyrir neðan: + rétt, - [hluti] röng og hlutinn sem hún brýtur.
+#
+# þyngd: 4
+# tegund: saga
+# orð: skyndilega, staddur, varla
+
+[aðstæður] Stefán og Arnar fóru saman í gönguferð á fjallið fyrir ofan bæinn einn laugardag í september.
+[markmið] Þeir{Stefán og Arnar} ætluðu upp á tindinn til að borða nestið sitt við vörðuna sem stendur þar.
+[aðstæður] Veðrið var gott þegar þeir lögðu af stað, og þeir sáu langt út á fjörðinn.
+[vandi] Skyndilega kom þoka niður fjallið, þegar þeir áttu stutt eftir upp á tindinn.
+[vandi] Á nokkrum mínútum sáu þeir varla nokkra metra fram fyrir sig, og stígurinn hvarf í grjótinu.
+[tilfinning] Arnar varð hræddur og vildi helst hlaupa beint niður.
+[tilraun] _En_ Stefán sagði honum{Arnar} að það væri hættulegt að ganga af stað án þess að sjá neitt.
+~ [tengiorð] *En* tengir andstæður: Arnar vildi hlaupa niður, en Stefán vildi það ekki.
+~ Þess vegna | Á eftir *þess vegna* kemur sögnin strax (*þess vegna sagði Stefán*). Hér kemur *Stefán* á undan sögninni.
+~ Síðan | Á eftir *síðan* kemur sögnin strax (*síðan sagði Stefán*). Hér kemur *Stefán* á undan sögninni.
+[tilraun] Hann{Stefán} tók upp símann sinn og opnaði kort sem sýndi hvar þeir voru staddir.
+[tilraun] Á kortinu sáu þeir í hvaða átt stígurinn lá, og þeir gengu hægt í þá átt.
+[útkoma] Eftir stutta stund fundu þeir stíginn aftur og gátu fylgt honum{stíginn} alla leið niður.
+[útkoma] Þegar þeir komu niður úr þokunni skein sólin aftur á bæinn.
+[viðbrögð] Þeir{Stefán og Arnar} borðuðu nestið sitt á bekk við kirkjuna og hlógu að því hvað þeir höfðu verið hræddir.
+[viðbrögð] Arnar sagði að næst ætlaði hann líka að hafa kort með sér.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Strákarnir lentu í þoku á fjallinu, en Stefán fann leiðina niður með kortinu í símanum.
+- [útkoma] Strákarnir lentu í þoku á fjallinu og þurftu að bíða þar alla nóttina.
+- [tilraun] Strákarnir lentu í þoku á fjallinu, en hlupu beint niður og komust heim.
+- [markmið] Strákarnir ætluðu að finna kirkjuna, en villtust í þokunni.
+! Strákarnir ætla upp á tindinn (markmið), en þoka skellur á (vandi). Stefán notar kortið í símanum (tilraun) og þeir finna stíginn niður (útkoma). Rétta samantektin fylgir þessu.
+? [aðalatriði] Um hvað er sagan? | Tveir strákar villast í þoku en finna leiðina niður með því að fara varlega og nota kort. | Tveir strákar borða nestið sitt við kirkjuna. | Það er alltaf hættulegt að ganga á fjöll.
+! Sagan segir frá vandanum í þokunni og hvernig strákarnir leystu hann. Nestið við kirkjuna er bara eitt smáatriði, og sagan segir ekki að fjallgöngur séu alltaf hættulegar.

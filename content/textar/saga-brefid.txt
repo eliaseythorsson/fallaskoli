@@ -1,0 +1,34 @@
+# Bréfið á háaloftinu — saga í tveimur þáttum með öllum sex hlutum
+# sögukortsins. Samin af gervigreind fyrir mál #34. Þórdís, Brynja og amma
+# eru allar í kvenkyni eintölu, svo að í „Til hvers vísar fornafnið?“
+# segir merkingin hver er átt við.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: = 1. þáttur og
+# = 2. þáttur skipta sögunni í þætti, hver með sinn vanda, tilraun og útkomu;
+# [merki] fremst í hverri setningu er hluti sögukortsins; þær{Þórdís og
+# Brynja}, hennar{amma} … segja til hvers fornafnið vísar.
+#
+# þyngd: 5
+# tegund: saga
+# orð: varðveita, kynslóð, komandi, faðir
+
+= 1. þáttur
+[aðstæður] Þórdís og Brynja voru að hjálpa ömmu sinni að taka til á háaloftinu.
+[kveikja] Í gömlum kassa fundu þær{Þórdís og Brynja} bréf sem hafði verið skrifað fyrir meira en áttatíu árum.
+[markmið] Þær{Þórdís og Brynja} langaði að vita hver hefði skrifað bréfið og til hvers.
+[vandi] En skriftin var svo gamaldags að þær gátu varla lesið eitt einasta orð.
+[tilraun] Þær fóru með bréfið niður í eldhús til ömmu sinnar, sem hafði lært þessa skrift þegar hún var lítil.
+[útkoma] Amma las bréfið upphátt og sagði að faðir hennar{amma} hefði skrifað það{bréfið} til móður hennar{amma} þegar hann var á sjó.
+= 2. þáttur
+[vandi] En síðasta blaðið vantaði, svo að enginn vissi hvernig bréfið endaði.
+[tilraun] Brynja fór aftur upp á háaloftið og leitaði í öllum kössunum.
+[útkoma] Að lokum fann hún{Brynja} blaðið inni í gamalli sálmabók.
+[viðbrögð] Amma táraðist þegar hún las síðustu línurnar, þar sem faðir hennar lofaði að koma heim fyrir jólin.
+[viðbrögð] Þær ákváðu saman að fara með bréfið á safn, þar sem það yrði varðveitt fyrir komandi kynslóðir.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Systurnar fundu gamalt bréf sem þær gátu ekki lesið, amma las það fyrir þær og Brynja fann blaðið sem vantaði.
+- [útkoma] Systurnar fundu gamalt bréf, en enginn gat lesið það og þær hentu því.
+- [röð] Brynja fann blaðið í sálmabókinni, og síðan fundu systurnar bréfið í kassanum.
+- [viðbrögð] Amma las bréfið fyrir systurnar, en henni fannst það leiðinlegt.
+! Í fyrri þættinum geta systurnar ekki lesið bréfið og amma les það fyrir þær. Í seinni þættinum vantar síðasta blaðið og Brynja finnur það. Amma verður hrærð og bréfið fer á safn. Rétta samantektin segir frá báðum þáttunum í réttri röð.

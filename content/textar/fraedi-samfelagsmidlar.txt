@@ -1,0 +1,31 @@
+# Samfélagsmiðlar og líðan — fræðitexti (ein löng efnisgrein).
+# Aðalatriðið er önnur setningin. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; þeim{farsímarnir} … segja til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 4
+# tegund: fræðitexti
+# orð: jákvæður, neikvæður, fullkominn, daglega
+
+[annað] Fyrstu farsímarnir voru stórir og þungir, og með þeim{farsímarnir} var bara hægt að hringja og senda stutt skilaboð.
+[aðalatriði] Nú á dögum nota flestir unglingar samfélagsmiðla daglega, og notkunin getur haft bæði jákvæð og neikvæð áhrif á líðan þeirra{unglingar}.
+[smáatriði] Á samfélagsmiðlum geta unglingar haldið sambandi við vini sína, jafnvel þá sem búa langt í burtu.
+[smáatriði] Þar geta þeir{unglingar} líka fundið aðra sem hafa sama áhugamál og þeir sjálfir.
+[smáatriði] Margir nota miðlana líka til að læra eitthvað nýtt, til dæmis að elda eða spila á hljóðfæri.
+[smáatriði] Á hinn bóginn sjá unglingar á miðlunum margar myndir þar sem lífið virðist vera fullkomið.
+[smáatriði] Sumum líður verr þegar þeir bera sig saman við þessar myndir.
+[smáatriði] Þeir sem eru lengi í símanum á kvöldin fá líka oft of lítinn svefn.
+[smáatriði] Tilkynningar sem birtast á skjánum geta auk þess truflað einbeitinguna við heimanámið.
+[smáatriði] Sumir unglingar verða meira að segja fyrir einelti á netinu, og það getur verið erfitt að komast undan því.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Samfélagsmiðlar geta bæði hjálpað unglingum og látið þeim líða verr.
+- [þröngt] Á samfélagsmiðlum geta unglingar haldið sambandi við vini sína.
+- [vítt] Tæknin hefur breytt lífi fólks.
+- [rangt] Samfélagsmiðlar hafa bara góð áhrif á líðan unglinga.
+! Textinn segir frá kostum samfélagsmiðla (samband við vini, áhugamál, að læra) og göllum þeirra (samanburður, minni svefn, truflun, einelti). Rétta svarið nær yfir hvort tveggja. Fyrsta setningin, um gömlu farsímana, segir frá öðru.
+? [aðalatriði] Hvert er aðalatriði textans? | Samfélagsmiðlar geta haft bæði góð og slæm áhrif á líðan unglinga. | Fyrstu farsímarnir voru stórir og þungir. | Unglingar sofa of lítið. | Unglingar eiga ekki að nota samfélagsmiðla.
+! Önnur setningin segir aðalatriðið, og hinar setningarnar segja frá góðu áhrifunum og þeim slæmu. Textinn segir hvergi að unglingar eigi ekki að nota miðlana.
