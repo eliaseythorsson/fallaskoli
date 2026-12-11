@@ -306,7 +306,7 @@ async function flow(vp, { poor }) {
   const M = await page.evaluate(() => window.FALLASKOLI.guide && document.querySelectorAll("#guide .gstop").length);
   ok(M > 10, `the map shows the sittings of the path (${M})`);
   ok(b.title === TEXTS.welcome.mapTitle && b.text.includes(TEXTS.features.namsleidin.text), "the map explains what Námsleiðin is");
-  ok(b.text.includes(`${M} lotur`), `the number of sittings in the text is the path's own (${M}): ${b.text}`);
+  ok(b.text.includes(`${M} áfangar`), `the number of sittings in the text is the path's own (${M}): ${b.text}`);
   ok(b.next === fill(TEXTS.welcome.start, { n: 1 }), `the map's button starts the first sitting: ${b.next}`);
   ok(await page.evaluate(() => window.FALLASKOLI.S.enabled.setningafraedi === false), "the year chosen set the pupil's material to year 8");
   await shot(page, vp, "02-map");
