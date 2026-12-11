@@ -69,8 +69,8 @@ function questionSentence(t) {
 }
 
 /** The sentence as it should read, the answer in bold. */
-const solvedSentence = (t, answer) =>
-  t.s && t.i >= 0 ? `<p>${sentenceHTML(t.s, t.i, `<b>${esc(answer)}</b>`)}</p>` : "";
+const solvedSentence = (t, word) =>
+  t.s && t.i >= 0 ? `<p>${sentenceHTML(t.s, t.i, `<b>${esc(word)}</b>`)}</p>` : "";
 
 /* ================= gap ================================================== */
 

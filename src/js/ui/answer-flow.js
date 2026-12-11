@@ -209,4 +209,6 @@ export function answer(app, t, j, draw, retry = null) {
   conclude(app, t, j, draw);
 }
 
-export { conclude, offerRetry, endRetry, say, SAME_AGAIN };
+/* `conclude`, `offerRetry` and `endRetry` stay inside: a renderer reaches
+   them only through `answer`, so none can skip the end of a second try. */
+export { say, SAME_AGAIN };

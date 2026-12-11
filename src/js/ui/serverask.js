@@ -18,7 +18,7 @@
  *
  * On the practice card (`awaitServer`) a renderer collects the answer and
  * calls `judge` as for any question; a server-graded task says
- * `pending: "server"`, and `conclude` (ui/render.js) hands it here instead of
+ * `pending: "server"`, and `conclude` (ui/answer-flow.js) hands it here instead of
  * settling it. The question the pupil has moved away from (skipped, the
  * session ended) while the server was reading is dropped when the reading
  * arrives: nothing is settled for it, as for any question left unanswered. */
@@ -164,7 +164,7 @@ export async function awaitServer(app, task, j, done) {
       },
       revise(html, keep) {
         $("verdict").innerHTML = `<div class="verdict neutral revise">${html}</div>`;
-        /* Beside the button, as "Sýna svarið" of a second try (ui/render.js). */
+        /* Beside the button, as "Sýna svarið" of a second try (ui/answer-flow.js). */
         const go = $("check");
         if (go && !$("keepanswer")) go.insertAdjacentHTML("afterend",
           `<button type="button" class="ghost" id="keepanswer">Halda svarinu</button>`);
