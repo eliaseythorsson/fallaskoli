@@ -629,6 +629,8 @@ export const TEXTS = Object.freeze({
     },
     lotuval: {
       topics: { text: "Hér velur þú flokk til að æfa. Flokkarnir sem þú hefur opnað eru í boði; hinir bætast við á Námsleiðinni." },
+      /** When every flokkur of the pupil's material is open (review N6). */
+      topicsAll: { text: "Hér velur þú flokk til að æfa. Allir flokkarnir í námsefninu þínu eru í boði." },
       sizes: { nm: "Fjöldi spurninga", text: "Hér velur þú hve löng lotan er: 10, 15 eða 20 spurningar. Smelltu svo á „Byrja lotu“." },
     },
     endalaus_lota: {
@@ -717,11 +719,15 @@ export const TEXTS = Object.freeze({
      the path. DRAFTS. */
   closing: Object.freeze({
     title: "Námsleiðinni er lokið!",
+    /** Paragraphs; `more` goes between the two only when something is
+        still to arrive as Ný tegund í dag (core/guide-flow.js `closingText`). */
     text: Object.freeze([
       "Þú hefur lokið öllum {m} lotunum. Vel gert!",
-      "Héðan í frá bætast fleiri tegundir spurninga við, ein eða tvær í einu. Þær eru kynntar sem „Ný tegund í dag“.",
       "Leiðina alla og allar útskýringarnar finnur þú hvenær sem er í Leiðarvísinum.",
     ]),
+    more: "Héðan í frá bætast fleiri tegundir spurninga við, ein eða tvær í einu. Þær eru kynntar sem „Ný tegund í dag“.",
+    /** …and when nothing is: every type of the pupil's material has come. */
+    all: "Nú hefur þú kynnst öllum tegundum spurninga í námsefninu þínu.",
     badge: "Þú fékkst merkið {badge}",
     next: "Halda áfram að æfa",
     /** Beside the header's button, right after the closing card (#284). */

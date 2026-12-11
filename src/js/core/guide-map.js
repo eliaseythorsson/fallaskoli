@@ -65,6 +65,8 @@ import { fillText } from "./guide.js";
  * @property {?number} [gone]  sittings the pupil did that are not on this path (a flokkur switched
  *           off, the year changed): counted as done, before the path's own
  * @property {?boolean} [finished]  the guided part is over, tail and all (see the head)
+ * @property {?number} [queue]  how many question types are still to arrive as Ný tegund í dag
+ *           (core/guide-record.js `standing().queue`); unknown: the path's rest counts
  */
 
 /** @typedef {"done"|"next"|"later"} StopState */
@@ -237,6 +239,10 @@ export function mapModel(path, standing) {
   const nextNo = next ? /** @type {number} */ (numberOf.get(next.n)) : null;
   const label = finished ? T.finished : next ? fillText(TEXTS.labels.sitting, { n: nextNo || 0, m })
     : fillText(T.allDone, { m });
+  /* Is anything still to arrive as Ný tegund í dag? The record knows
+     (`queue`: what is not met yet); without it, the path's rest. Said only
+     when it is so (review N6). */
+  const more = typeof st.queue === "number" ? st.queue > 0 : path.rest.length > 0;
   /* What is next, by name: the flokkur; for a sitting with features only,
      what it explains; after the last one, the next of what the tail still
      explains, then Ný tegund í dag if anything remains. */
@@ -248,7 +254,7 @@ export function mapModel(path, standing) {
     const stop = groups.flatMap((g) => g.stops).find((x) => x.at === next.n);
     what = next.skill ? (skillById(next.skill) || { nm: next.skill }).nm
       : stop && stop.features.length ? listText(stop.features.map((f) => f.name)) : "";
-  } else if (path.rest.length) what = TEXTS.labels.newToday;
+  } else if (more) what = TEXTS.labels.newToday;
   const nextText = what ? fillText(T.next, { what }) : "";
   return {
     title: TEXTS.labels.guide, m, done, n: nextNo, finished,
@@ -256,7 +262,7 @@ export function mapModel(path, standing) {
     progressText: fillText(T.progress, { done, m }),
     fraction: m ? done / m : 1,
     groups,
-    afterText: path.rest.length ? T.after : "",
+    afterText: more ? T.after : "",
   };
 }
 

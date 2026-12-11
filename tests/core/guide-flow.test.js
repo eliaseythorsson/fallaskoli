@@ -16,6 +16,8 @@ import { sittingScript, momentBeats, partBeats, homeModel, mapStanding, firstSki
   readingOf, laterSkills, lessonGuide, partsRound, quietBefore } from "../../src/js/core/guide-flow.js";
 import { throwawayPupil } from "../../src/js/core/guide-control.js";
 import { mapModel } from "../../src/js/core/guide-map.js";
+import { computePath, fillText } from "../../src/js/core/guide.js";
+import { createPolicy, presetPolicy } from "../../src/js/core/policy.js";
 import { planSitting } from "../../src/js/core/today.js";
 import { beginPlacing, endPlacing, yearOffer, START } from "../../src/js/core/placement.js";
 import { storedLevel, levelRanges, applyRanges, bumpDiff } from "../../src/js/core/difficulty.js";
@@ -426,4 +428,39 @@ test("no sitting has more than LIMITS.dialogsBeforeAnswer dialogs before its fir
   const old = await dialogsBefore(S, () => 2);
   assert.equal(old.n, 9);
   assert.ok(old.n > LIMITS.dialogsBeforeAnswer);
+});
+
+/* ---- review N6: no text promises what will not come ---- */
+
+test("the closing card, the picker and the map promise only what is really ahead (review N6)", async () => {
+  const { closingText, skillsToCome } = await import("../../src/js/core/guide-flow.js");
+  const { previewPoints } = await import("../../src/js/core/guide-control.js");
+  const C = TEXTS.closing;
+  /* The end of the guided part: types still to come as Ný tegund í dag. */
+  const pts = previewPoints(8);
+  const end = throwawayPupil(8, pts.m, DAY).S;
+  let st = standing(end, fullPolicy(end), DAY);
+  assert.ok(st.finished && st.queue.length > 0);
+  assert.deepEqual(closingText(st), [C.text[0].replace("{m}", String(st.m)), C.more, C.text[1]]);
+  let map = mapModel(st.path, mapStanding(end, st));
+  assert.equal(map.nextText, fillText(TEXTS.map.next, { what: TEXTS.labels.newToday }));
+  assert.equal(map.afterText, TEXTS.map.after);
+  assert.equal(skillsToCome(st), false, "every flokkur is open after the guided part");
+  /* Every day of Ný tegund í dag done: nothing is left to promise. */
+  const all = throwawayPupil(8, pts.max, DAY).S;
+  st = standing(all, fullPolicy(all), DAY);
+  assert.equal(st.queue.length, 0);
+  assert.deepEqual(closingText(st), [C.text[0].replace("{m}", String(st.m)), C.all, C.text[1]]);
+  map = mapModel(st.path, mapStanding(all, st));
+  assert.equal(map.nextText, "", `the map says nothing is next: ${map.line}`);
+  assert.equal(map.afterText, "");
+  /* Early on, flokkar are still to come: the picker may say so. */
+  const early = throwawayPupil(8, 3, DAY).S;
+  assert.equal(skillsToCome(standing(early, fullPolicy(early), DAY)), true);
+  /* The map names only Einvígi at its sitting: the leaderboard and the
+     group's goal come when they are drawn, so no pupil is promised them
+     there (with no server, they never come). */
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const stop = mapModel(path, null).groups.flatMap((g) => g.stops).find((x) => x.features.some((f) => f.id === "einvigi"));
+  assert.equal(stop.featuresText, fillText(TEXTS.map.features, { list: TEXTS.features.einvigi.nm }));
 });

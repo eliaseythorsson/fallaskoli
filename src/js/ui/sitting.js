@@ -82,7 +82,7 @@ import { PRESETS, applyPreset, presetOf, policyProblem } from "../core/policy.js
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText, momentId } from "../core/guide.js";
 import { standing, guideOf, startGuide, markExplained, wasOffered, noteOffered } from "../core/guide-record.js";
-import { sittingScript, momentBeats, partBeats, partsRound, mapStanding, yearDue } from "../core/guide-flow.js";
+import { sittingScript, momentBeats, partBeats, partsRound, closingText, mapStanding, yearDue } from "../core/guide-flow.js";
 import { planSitting } from "../core/today.js";
 import { isNewPupil, beginPlacing, endPlacing, yearOffer } from "../core/placement.js";
 import { TOPIC } from "../core/run.js";
@@ -588,7 +588,8 @@ export function createSitting(app) {
 
   /**
    * The end of the guide: a closing card on the finished map, the one badge
-   * of Námsleiðin, and the sentence that new types keep arriving.
+   * of Námsleiðin, and — when it is so — the sentence that new types keep
+   * arriving (core/guide-flow.js `closingText`).
    */
   async function closing() {
     const st = where();
@@ -602,7 +603,7 @@ export function createSitting(app) {
     const badge = won[0] ? [fillText(C.badge, { badge: `${won[0].ico} „${won[0].nm}“` })] : [];
     await app.guide.map({
       path: st.path, standing: mapStanding(app.S, st), title: C.title,
-      text: [...C.text.map((t) => fillText(t, { m: st.m })), ...badge], next: C.next,
+      text: [...closingText(st), ...badge], next: C.next,
     });
     /* …and where everything can be looked up from now on (#284). */
     if (app.guide.find("header.lookup")) await app.guide.spotlight("header.lookup", { title: TEXTS.lookup.title, text: C.lookup });

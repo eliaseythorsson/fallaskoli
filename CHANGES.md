@@ -7,6 +7,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Engir textar lofa því sem kemur ekki** (`core/guide-flow.js` `closingText`, `skillsToCome`;
+  `core/guide-map.js`). Lokaspjaldið segir að fleiri tegundir bætist við aðeins ef einhverjar eru eftir,
+  annars að nemandinn hafi kynnst öllum tegundum í námsefninu sínu (`TEXTS.closing.more`/`.all`).
+  Útskýringin á því að velja lotu segir „hinir bætast við á Námsleiðinni“ aðeins meðan einhver flokkur er
+  ólokinn (`TEXTS.shows.lotuval.topicsAll`). Kortið segir „Næst: Ný tegund í dag“ og „Eftir Námsleiðina
+  bætast fleiri tegundir við“ aðeins meðan eitthvað er eftir. Kortið og heimaskjárinn nefna ekki lengur
+  Stigatöflu og Markmið hópsins við Einvígi (þau eru útskýrð þegar þau birtast).
 - **Kennarinn fær að vita hvenær fluttur flokkur kemur í raun** (`core/guide-control.js` `frontLands`,
   `frontSays`). Spurningin „Færa flokk fremst“ lofaði „Hann verður næsta lota“, en flokkur bíður lotu ef
   hann bæri annars tvö ný svarsnið og fyrsta lota nemanda víkur aldrei. Nú reiknar þjónninn, eftir sömu

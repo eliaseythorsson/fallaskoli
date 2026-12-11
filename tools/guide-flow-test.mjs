@@ -40,7 +40,7 @@ import { TEXTS, LIMITS, QUESTION_PARTS } from "../src/js/core/guide-tuning.js";
 import { FEATURES } from "../src/js/core/features.js";
 import { momentId, computePath } from "../src/js/core/guide.js";
 import { createPolicy, presetPolicy, sanitisePolicy } from "../src/js/core/policy.js";
-import { blankState, fullPolicy } from "../src/js/core/state.js";
+import { blankState, fullPolicy, todayKey } from "../src/js/core/state.js";
 import { SKILL_IDS } from "../src/js/core/skills.js";
 import { startGuide, standing } from "../src/js/core/guide-record.js";
 
@@ -800,7 +800,7 @@ async function whole(vp) {
       if (b.title === C.title) {
         /* The end of the guide. */
         ok(b.kind === "map" || (await page.$("#guide [data-kind=map]")), "the closing card is on the finished map");
-        ok(b.text.includes(C.text[1].slice(0, 40)), `it says that new types keep arriving: ${b.text.slice(0, 160)}`);
+        ok(b.text.includes(C.more.slice(0, 40)), `it says that new types keep arriving: ${b.text.slice(0, 160)}`);
         ok(b.text.includes("Leiðin á enda"), "…and names the one badge of Námsleiðin");
         closed = true;
       }
@@ -1103,6 +1103,11 @@ async function narrowTail(vp) {
         const t = await told();
         ok(tail.every((m) => t.includes(m)), `day ${day}: the closing card comes only once the tail is explained; still to come: ${tail.filter((m) => !t.includes(m))}`);
         ok(b.kind === "map" || (await page.$("#guide [data-kind=map]")), "the closing card is on the finished map");
+        /* Review N6: it promises more types only if any are still to come. */
+        const Sx = await page.evaluate(() => JSON.parse(JSON.stringify(window.FALLASKOLI.S)));
+        const queue = standing(Sx, fullPolicy(Sx), todayKey()).queue.length;
+        ok(queue ? b.text.includes(C.more.slice(0, 40)) : !b.text.includes(C.more.slice(0, 40)) && b.text.includes(C.all),
+          `the closing card says what is really ahead (${queue} types to come): ${b.text.slice(0, 200)}`);
         await shot(page, vp, "tail-closing");
         closedAt = day;
       } else if (day === 1 && k === 0) await shot(page, vp, "tail-first-at-rest");

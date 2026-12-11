@@ -67,7 +67,7 @@ const typeName = (/** @type {string} */ id) => (catalogueEntry(id) || {}).nm || 
  * record's ids alone.
  * @param {?State} S @param {?Standing} [st]
  * @returns {{ doneSteps: Set<string>, doneMoments: Set<string>, nextSitting: ?number, m: ?number,
- *             numbers: ?Map<number, number>, gone: number, finished: ?boolean }}
+ *             numbers: ?Map<number, number>, gone: number, finished: ?boolean, queue: ?number }}
  */
 export function mapStanding(S, st = null) {
   const v = guideOf(S);
@@ -85,7 +85,8 @@ export function mapStanding(S, st = null) {
   return { doneSteps, doneMoments, nextSitting: st && st.next ? st.next.sitting.n : null, m: st && st.on ? st.m : null,
     numbers, gone: st && st.on ? st.gone : 0,
     /* The record's word: every sitting done is not the end while the tail is being explained. */
-    finished: st && st.on ? st.finished : null };
+    finished: st && st.on ? st.finished : null,
+    queue: st && st.on ? st.queue.length : null };
 }
 
 /**
@@ -119,6 +120,30 @@ export function partBeats(when, round = 1) {
     kind: /** @type {const} */ ("spotlight"), target: `question.${p.id}`,
     title: TEXTS.parts[p.id].nm, text: TEXTS.parts[p.id].text, part: p.id,
   }));
+}
+
+/**
+ * The paragraphs of the closing card (TEXTS.closing): that new types keep
+ * arriving only when some are still to arrive (`standing().queue`), else
+ * that every type of the pupil's material has come (review N6).
+ * @param {Standing} st @returns {string[]}
+ */
+export function closingText(st) {
+  const C = TEXTS.closing;
+  const [done, lookup] = C.text;
+  return [fillText(done, { m: st.m }), st.queue.length ? C.more : C.all, lookup];
+}
+
+/**
+ * Is a flokkur of the pupil's material still to open on the guide? (What the
+ * picker's explanation may promise, review N6.) No, once every skill of the
+ * road is open — or without a guide.
+ * @param {Standing} st
+ */
+export function skillsToCome(st) {
+  if (!st.on || !st.path || !st.skills) return false;
+  const open = st.skills;
+  return st.path.sittings.some((s) => s.skill && !open.has(s.skill));
 }
 
 /** A sitting with nothing before its practice: no moment and no Lesefni

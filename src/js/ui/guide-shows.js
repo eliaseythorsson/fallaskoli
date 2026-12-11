@@ -28,7 +28,9 @@
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText } from "../core/guide.js";
 import { overallLevel, skillLevel } from "../core/progress.js";
-import { todayKey, weekStreak } from "../core/state.js";
+import { todayKey, weekStreak, fullPolicy } from "../core/state.js";
+import { standing } from "../core/guide-record.js";
+import { skillsToCome } from "../core/guide-flow.js";
 import { activePatterns } from "../core/diagnosis.js";
 import { ENDLESS, endlessOpen } from "../core/run.js";
 import { BADGES } from "../core/badges.js";
@@ -151,8 +153,11 @@ export function createShows(app, h) {
     },
     blandad: () => [spot("blandad", "mixed", "practice.mixed", {}, { open: false })],
 
+    /* "The others come on the guide" only while some flokkur is still to
+       open (review N6). */
     lotuval: () => [
-      spot("lotuval", "topics", () => q("#task .topics"), {}, { open: false, prepare: home }),
+      spot("lotuval", skillsToCome(standing(app.S, fullPolicy(app.S), todayKey())) ? "topics" : "topicsAll",
+        () => q("#task .topics"), {}, { open: false, prepare: home }),
       spot("lotuval", "sizes", "practice.sizes", {}, { open: false }),
     ],
     endalaus_lota: () => [spot("endalaus_lota", endlessOpen(app.S) ? "open" : "locked", "practice.endless",
