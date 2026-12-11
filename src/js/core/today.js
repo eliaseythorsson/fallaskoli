@@ -98,7 +98,7 @@ import { activePatterns, focusTypes } from "./diagnosis.js";
 import { SKILLS, SKILL_IDS } from "./skills.js";
 import { QUESTION_TYPES } from "./policy.js";
 import { DECLARATIONS, askable as mayAsk } from "./guide.js";
-import { standing, guideGate, firstQuestions } from "./guide-record.js";
+import { guideGate, sittingGuide } from "./guide-record.js";
 
 /** The size of today's session. */
 export const TODAY_SIZE = 10;
@@ -231,25 +231,15 @@ export function planToday(S, P, now, { n = TODAY_SIZE, canType = null, newSkills
  *   null when the pupil has no sitting to do: no guide, or the guided part is over
  */
 export function planSitting(S, P, now, { n = undefined, d = DECLARATIONS } = {}) {
-  const st = standing(S, P, now, d);
-  if (!st.on || !st.next) return null;
-  const size = Math.max(1, Math.floor(n || d.limits.questionsPerSitting));
-  const types = st.away ? [] : st.next.types.slice();
-  const first = firstQuestions(types, size, d.limits).slice(0, size);
+  const s = sittingGuide(S, P, now, { n, d });
+  if (!s) return null;
+  const { first } = s.guide;
   /* The rest: what is met, and nothing else. */
   const met = guideGate(P, S, { d });
   const byId = new Map(d.catalogue.map((t) => [t.id, t]));
   const canType = (/** @type {string} */ id) => { const t = byId.get(id); return !!t && mayAsk(met, t); };
-  const rest = planToday(S, met, now, /** @type {any} */ ({ n: size - first.length, canType }));
-  return { ...rest, n: first.length + rest.n,
-    guide: { kind: "sitting", types, first, away: st.away, id: st.next.sitting.id, n: st.n, m: st.m,
-      skill: st.next.sitting.skill,
-      /* The skill's first sitting places it (core/placement.js): only when
-         the sitting is a step, and it still has something of the skill to ask. */
-      place: !st.away && st.next.sitting.opens && st.next.sitting.skill && types.length ? st.next.sitting.skill : null,
-      read: st.next.sitting.read || null,
-      /* The moment shown after the summary, where the result landed. */
-      after: st.away ? null : st.next.after } };
+  const rest = planToday(S, met, now, /** @type {any} */ ({ n: s.size - first.length, canType }));
+  return { ...rest, n: first.length + rest.n, guide: s.guide };
 }
 
 /**

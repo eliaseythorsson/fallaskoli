@@ -16,7 +16,7 @@
    are handed in. */
 
 import { effectivePolicy, fullPolicy, chosenPolicy } from "./state.js";
-import { guideGate, standing, firstQuestions } from "./guide-record.js";
+import { guideGate, todayGuide } from "./guide-record.js";
 import { createPolicy, narrowPolicy, openFor } from "./policy.js";
 import { serverGraderUp, serverReads } from "./servergrader.js";
 import { assignmentPolicy } from "./assignment.js";
@@ -227,7 +227,7 @@ export function typesPolicy(S, { skills, types, attrs }) {
  * Ný tegund í dag: the options of a session about to begin, with the next
  * group of new question types put into it (`opts.guide`) when it is one that
  * can carry them — Lota dagsins, Blandað, or a session on their own skill —
- * and the pupil is past the guided part (core/guide-record.js `standing`).
+ * and the pupil is past the guided part (core/guide-record.js `todayGuide`).
  * One group a session; no limit a day. Otherwise `opts` as it came. Not a
  * session on given types (a Lesefni page, a node of the Færnikort), not
  * Villurnar mínar, not an assignment.
@@ -238,9 +238,9 @@ export function typesPolicy(S, { skills, types, attrs }) {
 export function withGuide(S, topic, n, opts, today) {
   if (opts.guide || opts.types || opts.assignment || topic === TOPIC.MINE
     || topic === TOPIC.ASSIGNED || topic === TOPIC.GUIDE) return opts;
-  const due = standing(S, fullPolicy(S), today).today;
-  if (!due || !(topic === TOPIC.MIXED || topic === TOPIC.TODAY || topic === due.skill)) return opts;
-  return { ...opts, guide: { kind: "today", types: due.types.slice(), first: firstQuestions(due.types, n), skill: due.skill } };
+  const guide = todayGuide(S, fullPolicy(S), n, today);
+  if (!guide || !(topic === TOPIC.MIXED || topic === TOPIC.TODAY || topic === guide.skill)) return opts;
+  return { ...opts, guide };
 }
 
 /** The curriculum policy, narrowed to what this session is about.

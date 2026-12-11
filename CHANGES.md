@@ -11,6 +11,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   bekkjarfélagar, lok Námsleiðarinnar) og innskráningin spurðu hver með sínum hætti hvaða merki væru unnin og
   skrifuðu þau inn. Nú kalla allir á sama fallið; hvernig merkið er síðan sýnt er áfram mál hvers og eins.
   Sömu merki, sama röð, sömu gluggar.
+- **Námsleiðin hefur eitt viðmót gagnvart restinni af forritinu** (#307; `core/guide-record.js` `todayGuide`,
+  `sittingGuide`; ADR 0009 uppfært). `core/run.js` og `core/today.js` reiknuðu sjálf hlut leiðarinnar í lotu
+  (hvar nemandinn stendur, fyrstu spurningarnar). Nú gerir leiðin það og lotan ber það. Próf nefnir hverja
+  einingu utan leiðarinnar sem seilist fram hjá viðmótinu.
 - **Lok spurningar eru reiknuð á einum stað** (#305; `core/outcome.js` `questionOutcome`). Það sem svar þýðir
   eftir að það hefur verið dæmt (villumynstur og hvort mynstri er lokið, talning í lotunni, skref í einvígi eða
   björgunaræfingu, merki og hvaða merkjagluggar mega opnast) var hluti af `app.finish`, innan um teikninguna,
