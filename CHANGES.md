@@ -13,12 +13,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   sem síða kennarans sendir þegar „Færa flokk fremst“ er opnað fyrir einn nemanda eða hópinn; línan undir
   spurningunni uppfærist áfram þegar valinu er breytt. Lína kennarans eftir færslu („· Frásögn í áfanga 3“)
   reiknar aðeins flokk þess nemanda.
-- **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `server/privacy.mjs`, `docs/PRIVACY.md` §1a).
-  Tilkynningin segir nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni
-  („Áfangi 7 af 19 · Næst: Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt, geti sett hann aftur á
-  leiðina, fært einn flokk fremst eða opnað allt, en sjái ekkert af svörum hans eða því sem hann skrifar; og að
-  bekkjarfélaga sem skorar á nemanda áður en einvígin hafa opnast sé aðeins sagt að hann sé ekki kominn að
-  einvígjum enn. **`PRIVACY_VERSION` er óbreytt**: eigandinn les drögin og ákveður útgáfudaginn.
+- **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `docs/PRIVACY-namsleidin-draft.md`). Drög að
+  viðbót við tilkynninguna og `docs/PRIVACY.md`: hvað kennari eða forsjáraðili sér og gerir á Námsleiðinni og
+  hvað bekkjarfélaga er sagt. **Tilkynningin sjálf og `PRIVACY_VERSION` eru óbreytt** þar til eigandinn hefur
+  lesið drögin.
 - Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
   fyrirsögninni „Námsleiðinni er lokið“, svo að sama setningin standi ekki tvisvar.
 - **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja

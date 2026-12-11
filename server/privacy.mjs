@@ -158,7 +158,7 @@ export function privacyPage(cfg) {
      vikuna, og þín svör teljast með. Enginn sér hvað þú lagðir til.</p>
   <p>Kennari eða forsjáraðili hópsins þíns sér hvernig þér gengur í villumynstrum,
      verkefnum og bekkjareinvígjum, svo hann geti hjálpað þér — en aldrei það sem þú skrifar í svörin.
-     Hann getur líka skoðað færnikortið þitt og séð hvar þú stendur á Námsleiðinni.</p>
+     Hann getur líka skoðað færnikortið þitt.</p>
   <p>Textinn sem þú skrifar í Ritun vikunnar er aðeins sendur ef kennarinn hefur kveikt á
      yfirlestri, og aðeins geymdur ef kennarinn hefur líka kveikt á því að geyma hann.
      Það stendur á skjánum áður en þú sendir (sjá næsta kafla).</p>
@@ -263,9 +263,7 @@ ${WRITING_NOTICE}
       aðeins ef þú kveikir sérstaklega á þeim. Þú getur slökkt aftur hvenær sem er.
       Notendur í öðrum hópum sjá þig aldrei. Í lifandi umferð á skjávarpanum sést
       gælunafnið þitt aðeins ef þú ert á stigatöflunni; annars heitir þú þar „Leikmaður“
-      og númer. Ef bekkjarfélagi reynir að skora á þig í einvígi áður en einvígin hafa
-      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki komin(n) að
-      einvígjum enn.</li>
+      og númer.</li>
   <li><b>Allur hópurinn, ef kennarinn setur sameiginlegt markmið</b> — sér eina samtölu
       fyrir vikuna: hve mörg rétt svör hópurinn hefur gefið, eða hve margir hafa lokið
       tilteknum fjölda lota. Þín svör teljast með, líka þótt þú sért ekki á stigatöflunni,
@@ -283,10 +281,6 @@ ${WRITING_NOTICE}
       Þetta er til þess að hann geti séð hvað hópurinn þarf að æfa og hjálpað þér. Hann sér
       <b>ekki</b> það sem þú skrifar í svörin, því það er aldrei geymt, ekki hvaða orð
       fóru úrskeiðis hjá þér og ekki hvenær eða hve lengi þú æfir þig. Undir <i>Aðgangurinn minn</i> stendur hver það er.
-      Ef þú ert á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
-      „Áfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
-      Hann getur sett þig aftur á Námsleiðina, fært einn flokk fremst eða opnað allt efnið
-      fyrir þig. Þar sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.
       Forsjáraðilar í öðrum hópum sjá ekkert um þig.</li>
   <li><b>Umsjónarmaður</b> sér notendalistann og getur skoðað framvinduna þína ef
       þess þarf, til dæmis til að laga villu. Hann sér aldrei lykilorðið. Hann sér líka

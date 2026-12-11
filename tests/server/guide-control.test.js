@@ -451,19 +451,3 @@ test("lands: only with ?lands=, for one pupil of the group or all of it; same ri
     assert.ok([401, 403, 404].includes(r.status), String(r.status));
   }
 });
-
-/* ---------- the notice says it (the owner's D12; a draft for the owner to version) ---------- */
-
-test("the privacy notice and docs/PRIVACY.md say what a teacher sees and does on Námsleiðin, and what a classmate is told", async () => {
-  const { privacyPage, privacyConfig } = await import("../../server/privacy.mjs");
-  const page = privacyPage(privacyConfig({ FALLASKOLI_CONTROLLER: "X", FALLASKOLI_CONTACT: "x@x.is" })).replace(/\s+/g, " ");
-  assert.match(page, /hvar þú stendur á Námsleiðinni/);
-  assert.match(page, /Áfangi 7 af 19 · Næst: Fornöfn/);
-  assert.match(page, /sett þig aftur á Námsleiðina, fært einn flokk fremst eða opnað allt efnið/);
-  assert.match(page, /ekkert af svörunum þínum og ekkert sem þú skrifar/);
-  assert.match(page, /ekki komin\(n\) að einvígjum enn/);
-  const doc = (await fs.readFile(new URL("../../docs/PRIVACY.md", import.meta.url), "utf8")).replace(/\s+/g, " ");
-  assert.match(doc, /Where a pupil stands on Námsleiðin/);
-  assert.match(doc, /GET \/teacher\/guide/);
-  assert.match(doc, /has not come to duels yet/);
-});
