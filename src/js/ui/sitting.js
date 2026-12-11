@@ -73,8 +73,8 @@
    Every word a pupil reads here is TEXTS in core/guide-tuning.js. */
 
 import { $, setBadgeGate, queueBadges, whenBadgesDone, stopConfetti } from "./dom.js";
-import { todayKey, fullPolicy, chosenPolicy, badgeContext } from "../core/state.js";
-import { checkBadges } from "../core/badges.js";
+import { todayKey, fullPolicy, chosenPolicy } from "../core/state.js";
+import { awardBadges } from "../core/award.js";
 import { fire, noteShown, dueAtRest, restful, HOW } from "../core/guide-queue.js";
 import { featureOn, reveal, syncGates, watchGates } from "./feature-gate.js";
 import { createShows } from "./guide-shows.js";
@@ -595,9 +595,7 @@ export function createSitting(app) {
     const st = where();
     if (!closingDue(st)) return false;
     noteOffered(app.S, "closing", today());
-    const won = app.sess ? checkBadges({ ...badgeContext(app.S, app.sess), when: "guide", guideDone: true },
-      app.S.badges, app.sess.badgeAwards, undefined, (app.S.periods ||= {})) : [];
-    won.forEach((b) => app.awardBadge(b, today()));
+    const won = app.sess ? awardBadges(app.S, app.sess, app.run, { when: "guide", guideDone: true }, today()) : [];
     app.save();
     app.refresh();
     const badge = won[0] ? [fillText(C.badge, { badge: `${won[0].ico} „${won[0].nm}“` })] : [];

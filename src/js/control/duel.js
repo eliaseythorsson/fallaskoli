@@ -13,8 +13,8 @@
 
 import { DATA } from "../../../data/data_bundle.js";
 import { buildLexicon } from "../core/lexicon.js";
-import { blankState, newSession, todayKey, badgeContext, effectivePolicy, grantXp } from "../core/state.js";
-import { checkBadges } from "../core/badges.js";
+import { blankState, newSession, todayKey, effectivePolicy, grantXp } from "../core/state.js";
+import { awardBadges } from "../core/award.js";
 import { windowsFor } from "../core/rarity.js";
 import { lexHardness } from "../core/calibration.js";
 import { createPolicy } from "../core/policy.js";
@@ -84,12 +84,10 @@ export function duelControl() {
         this.duelNews = [...settled, ...this.duelNews].slice(0, 4);
         if (this.duelSent && settled.some((s) => s.view.id === this.duelSent.view.id)) this.duelSent = null;
         const totals = duelTotals(this.S);
-        const won = checkBadges(
-          { ...badgeContext(this.S, this.sess), when: "duel",
+        const won = awardBadges(this.S, this.sess, this.run,
+          { when: "duel",
             duel: { ...totals, perfect: settled.some((s) => s.perfect),
-                    tie: settled.some((s) => s.outcome === "t") } },
-          this.S.badges, this.sess.badgeAwards, undefined, (this.S.periods ||= {}));
-        won.forEach((b) => this.awardBadge(b, todayKey()));
+                    tie: settled.some((s) => s.outcome === "t") } }, todayKey());
         this.save();
         this.refresh();
         if (won.length) {

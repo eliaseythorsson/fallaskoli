@@ -43,6 +43,7 @@
     "src/js/core/slicerules.js",
     "src/js/core/days.js",
     "src/js/core/runlog.js",
+    "src/js/core/award.js",
     "src/js/core/frametally.js",
     "src/js/core/settings.js",
     "src/js/core/hint.js",
