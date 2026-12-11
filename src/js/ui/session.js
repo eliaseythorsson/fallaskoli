@@ -213,11 +213,15 @@ export function renderPicker(app) {
   const home = app.sitting ? homeModel(app.S, fullPolicy(app.S), todayKey()) : null;
   const sc = home && home.script;
   const H = TEXTS.home;
+  /* Every sitting done, but what a narrow ceiling left to explain (the
+     path's tail, core/guide.js) still comes at rest: the compact map stays,
+     with no button, and says so ("Öllum M lotum lokið · Næst: …"). */
+  const tailing = !!(home && home.on && !sc && !home.finished && home.standing.path);
   const guideBox = sc ? `<div class="guidehome${sc.away ? " away" : ""}" id="guidehome">
       <div id="guidemap"></div>
       <div class="answer"><button type="button" class="go guidego" id="guidestart"><span aria-hidden="true">${sc.ico || GUIDED.ico}</span> ${esc(sc.button)} →</button></div>
       ${sc.note ? `<p class="guidenote">${esc(sc.note)}</p>` : ""}
-    </div>` : "";
+    </div>` : tailing ? `<div class="guidehome" id="guidehome"><div id="guidemap"></div></div>` : "";
   const later = sc && home.later.length ? `<div class="laterbox">
       <p class="eyebrow"><span>${esc(H.later)}</span></p>
       <ul class="laterlist">${home.later.map((l) =>
@@ -312,11 +316,11 @@ export function renderPicker(app) {
   /* Námsleiðin's home: the compact map (a button to the whole map) and the
      next sitting's button. */
   const gs = $("guidestart");
-  if (gs && sc) {
+  if ((gs && sc) || tailing) {
     const st = home.standing;
     const whole = () => app.guide.map({ path: st.path, standing: mapStanding(app.S, st) });
     $("guidemap").append(app.guide.mapElement(st.path, mapStanding(app.S, st), { compact: true, onOpen: whole }));
-    gs.onclick = () => app.sitting.begin();
+    if (gs) gs.onclick = () => app.sitting.begin();
   }
   const first = el.querySelector(".assigngo.go") || gs || go || $("runstart");
   if (first) first.focus({ preventScroll: !!gs });

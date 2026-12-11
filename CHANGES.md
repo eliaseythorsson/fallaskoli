@@ -11,7 +11,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   halinn er enn útskýrður í hvíld eftir síðustu lotuna segir kortið (og lína kennarans og Leiðarvísir)
   „Öllum M lotum lokið · Næst: …“ og nefnir það sem kemur næst (`TEXTS.map.allDone`). Vafraprófið
   (`narrowTail` í `tools/guide-flow-test.mjs`) fer með tvo flokka á í gegnum halann: dagskammtur í
-  hvíld í réttri röð, ekkert lokað á skjánum, og lokaspjaldið aðeins þegar halinn er búinn.
+  hvíld í réttri röð, ekkert lokað á skjánum, og lokaspjaldið aðeins þegar halinn er búinn. Á meðan
+  stendur litla kortið áfram á heimaskjánum, án hnapps, og segir hvað kemur næst.
 - **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
   það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (lotur 1 og 2), boðið um bekk og
   lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.

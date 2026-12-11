@@ -1110,9 +1110,12 @@ async function narrowTail(vp) {
     const left = tail.filter((m) => !t.includes(m));
     const l = await label();
     if (left.length) {
+      const home = await page.evaluate(() => { const e = document.querySelector("#guidehome #guidemap"); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; });
+      ok(home.includes(fill(TEXTS.map.allDone, { m: path.m })) && !(await page.$("#guidestart")),
+        `day ${day}: the home screen keeps the compact map, with no sitting to start: ${home.slice(0, 100)}`);
       ok(l.includes(fill(TEXTS.map.allDone, { m: path.m })) && !l.includes(TEXTS.map.finished),
         `day ${day}: with ${left.length} of the tail still to explain the map says every Lota is done, not that the guide is over: ${l.slice(0, 120)}`);
-      if (day === 1) await shot(page, vp, "tail-home-day-1");
+      if (day === 1) { await page.evaluate(() => scrollTo(0, 0)); await shot(page, vp, "tail-home-day-1"); }
     }
     const bad = await closedShown(page);
     ok(!bad.length, `day ${day}: nothing closed on the screen: ${bad.join("; ")}`);
@@ -1122,6 +1125,9 @@ async function narrowTail(vp) {
   ok(tail.every((m) => shownTail.includes(m)), `every moment of the tail was shown at rest: missing ${tail.filter((m) => !shownTail.includes(m))}`);
   const end = await label();
   ok(end === "" || end.includes(TEXTS.map.finished), `after the closing the map says the guide is over: ${end.slice(0, 80)}`);
+  await page.evaluate(() => { const A = window.FALLASKOLI; A.guide.close(); A.openView("practice"); if (!A.run) A.next(); });
+  await sleep(300);
+  ok(!(await page.$("#guidehome")), "after the closing the compact map has left the home screen");
   await ctx.close();
 }
 
