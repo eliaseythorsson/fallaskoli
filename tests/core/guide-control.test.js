@@ -397,6 +397,9 @@ test("where a flokkur moved to the front comes is computed by the pupil's own ro
     "Frásögn kemur í næsta eða þarnæsta áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
   assert.equal(frontSays("frasogn", [g(2, { frasogn: 4 }), g(9, {})], { all: true }),
     "Frásögn kemur innan 3 áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu. Hjá 1 af 2 er flokkurinn þegar kominn.");
+  /* Before `lands` has arrived (it is asked for when the picker opens, D14): nothing is said yet. */
+  assert.equal(frontSays("frasogn", [g(2, undefined)]), "");
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 }), g(5, undefined)], { all: true }), "");
   /* The old promise is gone from the question. */
   assert.ok(!/verður næsti áfangi/.test(C.askFront) && !/verður næsti áfangi/.test(C.askFrontAll));
 });

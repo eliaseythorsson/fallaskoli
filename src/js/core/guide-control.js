@@ -262,7 +262,8 @@ export function frontLands(S, P, skill) {
  * the chosen flokkur will come (review N4): for one pupil "í áfanga N"; for the
  * whole group, how far off it is at the most. `pupils`: each pupil's `n`
  * (the next sitting) and `lands` (core/guide-control.js `frontLands` for
- * each flokkur, as the server sends it). "" when there is nothing to say.
+ * each flokkur, as the server sends it when asked: GET /teacher/guide?lands=).
+ * "" when there is nothing to say, or `lands` has not arrived yet.
  * @param {?string} skill  the flokkur chosen; none: the usual order
  * @param {Array<{ name?: string, guide: ?{ on: boolean, n: number, lands?: Record<string, number> } }>} pupils
  * @param {{ all?: boolean }} [o]
@@ -272,6 +273,8 @@ export function frontSays(skill, pupils, { all = false } = {}) {
   if (!skill) return T.frontNone;
   const on = pupils.filter((p) => p.guide && p.guide.on);
   if (!on.length) return "";
+  /* Not worked out yet (it is asked for when the picker opens, D14): nothing to say until it is. */
+  if (on.some((p) => !(p.guide && p.guide.lands))) return "";
   const what = skillName(skill);
   const at = on.map((p) => ({ p, k: p.guide && p.guide.lands && p.guide.lands[skill] ? p.guide.lands[skill] : null }));
   if (!all) {

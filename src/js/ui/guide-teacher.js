@@ -77,9 +77,12 @@ function skillPicker(chosen, label) {
  *           line: string, front: ?string, n: number, held?: boolean, lands?: Record<string, number> } }> }} data   what GET /teacher/guide answered
  * @param {(form: { pupil?: string, all?: true, action: string, skill?: ?string }) => void} act
  *   called when a decision has been confirmed
+ * @param {?(who: string) => Promise<any[]>} [landsOf]  where each flokkur would come if moved
+ *   to the front, asked for only when the picker opens (the owner's D14): `who` is a pupil id
+ *   or "all"; resolves to the pupils as GET /teacher/guide?lands= answers them
  * @returns {?HTMLElement}
  */
-export function teacherGuideView(data, act) {
+export function teacherGuideView(data, act, landsOf = null) {
   const rows = (data.pupils || []).filter((p) => p.guide);
   if (!rows.length) return null;
   const may = new Set(data.may || []);
@@ -103,7 +106,22 @@ export function teacherGuideView(data, act) {
       const who = form.all ? rows : rows.filter((p) => p.id === form.pupil);
       land.textContent = frontSays(pick.value || null, who, { all: !!form.all });
     };
-    if (pick) { pick.addEventListener("change", say); say(); }
+    if (pick) {
+      pick.addEventListener("change", say);
+      say();
+      /* Worked out on the server only now, for whom the question is about. */
+      const who = form.all ? "all" : form.pupil;
+      const missing = (form.all ? rows : rows.filter((p) => p.id === form.pupil)).some((p) => p.guide.on && !p.guide.lands);
+      if (landsOf && who && missing) {
+        landsOf(who).then((pupils) => {
+          for (const q of pupils || []) {
+            const row = rows.find((p) => p.id === q.id);
+            if (row && q.guide && q.guide.lands) row.guide.lands = q.guide.lands;
+          }
+          if (land && land.isConnected) say();
+        }).catch(() => {});
+      }
+    }
     host.replaceChildren(h("p", { class: "tgd-q", text }),
       h("div", { class: "tgd-answer" }, pick, yes, no), land);
     (pick || no).focus();
@@ -157,7 +175,7 @@ export async function drawTeacherGuide(app, group) {
         draw({ ...data, pupils: r.pupils });
         say(!r.changed ? T.unchanged : form.all ? fillText(T.changedAll, { n: r.changed }) : T.changed, "good");
       } catch (e) { say(e.message, "bad"); }
-    });
+    }, async (who) => (await app.server.teacherGuide(group, who)).pupils);
     box.replaceChildren(...(view ? [view] : []));
   };
   let data;

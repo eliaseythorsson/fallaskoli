@@ -134,7 +134,13 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
   const lands = Object.fromEntries(FRONT_SKILLS.map((k) => [k, frontLands(S, fullPolicy(S), k)]).filter(([, n]) => n));
   assert.ok(Object.values(lands).every((n) => n >= 7) && lands.sagnord === 7, JSON.stringify(lands));
   assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Áfangi 7 af ${st.m} · Næst: ${next}`,
-    n: 7, m: st.m, finished: false, front: null, held: false, lands });
+    n: 7, m: st.m, finished: false, front: null, held: false });
+  /* Where each flokkur would land is worked out only when asked for (the owner's D14). */
+  const one = await C.kennA("GET", `/teacher/guide?lands=${U.anna.id}`);
+  assert.equal(one.status, 200);
+  const byOne = Object.fromEntries(one.data.pupils.map((p) => [p.name, p.guide]));
+  assert.deepEqual(byOne.Anna.lands, lands);
+  assert.equal("lands" in byOne.Bjarni, false, "only the pupil asked for");
   assert.equal(by.Bjarni.line, `Áfangi 1 af ${st.m} · Næst: Nafnorð`);
   assert.deepEqual(Object.keys(r.data.pupils[0]).sort(), ["guide", "id", "name"]);
   assert.doesNotMatch(r.text, /\d{4}-\d{2}-\d{2}/, "a day left the pupil's progress");
@@ -284,7 +290,7 @@ test("a teacher opens everything for a pupil, once; the pupil's progress is not 
   assert.deepEqual([r.status, r.data.changed], [200, 1]);
   assert.deepEqual((await userRec(U.bjarni.id)).guide, { open: TODAY });
   assert.deepEqual(r.data.pupils.find((p) => p.id === U.bjarni.id).guide, { on: false, opened: true, openedBy: "teacher",
-    line: TEXTS.control.teacher.openedTeacher, n: 0, m: 0, finished: true, front: null, held: false, lands: {} });
+    line: TEXTS.control.teacher.openedTeacher, n: 0, m: 0, finished: true, front: null, held: false });
   assert.equal(JSON.stringify((await app.store.stateRec(U.bjarni.id)).state.guide), stored);
   assert.deepEqual([(await trail()).length, (await trail()).at(-1).act, (await trail()).at(-1).target],
     [t0 + 1, "opnaði allt efni á Námsleiðinni", U.bjarni.id]);
@@ -408,6 +414,42 @@ test("erasing the account erases the decision with it", async () => {
   await app.store.eraseUser(U.nyr.id);
   assert.equal(await userRec(U.nyr.id), undefined);
   assert.ok(!(await C.kennA("GET", "/teacher/guide")).data.pupils.some((p) => p.id === U.nyr.id));
+});
+
+/* ---------- where a flokkur would land, only when asked (the owner's D14) ---------- */
+
+test("lands: only with ?lands=, for one pupil of the group or all of it; same rights; a POST never works it out", async () => {
+  /* Not asked: no pupil carries it, and a POST's answer neither. */
+  let r = await C.kennA("GET", "/teacher/guide");
+  assert.ok(r.data.pupils.every((p) => !p.guide || !("lands" in p.guide)));
+  r = await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "front", skill: null });
+  assert.ok(r.data.pupils.every((p) => !p.guide || !("lands" in p.guide)));
+  /* The whole group: every pupil with a record; one opened has nothing to move. */
+  r = await C.kennA("GET", "/teacher/guide?lands=all");
+  assert.equal(r.status, 200);
+  for (const p of r.data.pupils.filter((x) => x.guide)) {
+    assert.ok("lands" in p.guide, p.name);
+    if (!p.guide.on) assert.deepEqual(p.guide.lands, {});
+  }
+  /* What it says is the pupil's own road. */
+  const bj = r.data.pupils.find((p) => p.id === U.bjarni.id);
+  const S = migrate((await app.store.stateRec(U.bjarni.id)).state);
+  S.allowed = (await C.bjarni("GET", "/policy")).data.policy;
+  const want = Object.fromEntries(FRONT_SKILLS.map((k) => [k, frontLands(S, fullPolicy(S), k)]).filter(([, n]) => n));
+  assert.deepEqual(bj.guide.lands, bj.guide.on ? want : {});
+  /* The administrator, for any group. */
+  r = await C.admin("GET", `/teacher/guide?group=${GB}&lands=${U.cecilia.id}`);
+  assert.equal(r.status, 200);
+  assert.ok(r.data.pupils[0].guide.lands);
+  /* Another group's pupil, an unknown id, a pupil not active: the same 404; nobody else gets anything. */
+  for (const id of [U.cecilia.id, "nobody", U.bidur.id, U.lokad.id]) {
+    r = await C.kennA("GET", `/teacher/guide?lands=${encodeURIComponent(id)}`);
+    assert.equal(r.status, 404, id);
+  }
+  for (const who of [C.kennB, C.anna, C.anon]) {
+    r = await who("GET", `/teacher/guide?group=${GA}&lands=all`);
+    assert.ok([401, 403, 404].includes(r.status), String(r.status));
+  }
 });
 
 /* ---------- the notice says it (the owner's D12; a draft for the owner to version) ---------- */

@@ -1052,6 +1052,9 @@ async function closeWindows(page) {
   /* "Færa flokk fremst" asks which, and "Hætta við" sends nothing. */
   const posts = [];
   T.page.on("request", (r) => { if (r.method() === "POST" && r.url().endsWith("/teacher/guide")) posts.push(r.postData()); });
+  /* Where a flokkur would land is asked for only when the picker opens (the owner's D14). */
+  const landAsks = [];
+  T.page.on("request", (r) => { if (r.method() === "GET" && /\/teacher\/guide\?.*lands=/.test(r.url())) landAsks.push(new URL(r.url()).searchParams.get("lands")); });
   const row = `#tc-guide .tgd-row[data-pupil="${leid.id}"]`;
   await T.page.click(`${row} [data-act="front"]`);
   await T.page.waitForSelector(`${row} .tgd-ask .tgd-pick`);
@@ -1065,7 +1068,10 @@ async function closeWindows(page) {
   await T.page.click(`${row} [data-act="front"]`);
   await T.page.select(`${row} .tgd-pick`, "stafsetning");
   /* Before anything is sent, the question says where it will come (review N4). */
+  /* It is worked out on the server only now that the picker is open (the owner's D14). */
+  await T.page.waitForFunction((sel) => (document.querySelector(sel + " .tgd-land") || {}).textContent, { timeout: 10000 }, row);
   const land = await T.page.$eval(`${row} .tgd-land`, (e) => e.textContent);
+  ok(landAsks.length >= 1 && landAsks.every((x) => x === leid.id), "where the flokkur lands was not asked for this pupil alone: " + JSON.stringify(landAsks));
   ok(land === "Stafsetning verður næsti áfangi hjá leid, áfangi 7.", "the question does not say where the flokkur will come: " + land);
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-front.png` });
   await T.page.click(`${row} .tgd-yes`);

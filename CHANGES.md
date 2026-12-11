@@ -7,6 +7,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Hvar flokkur lendir er reiknað aðeins þegar spurt er** (ákvörðun eiganda D14; `server/guidecontrol.mjs`).
+  `GET /teacher/guide` reiknaði fyrir hvern nemanda og hvern flokk hvar flokkurinn lenti ef hann væri færður
+  fremst, við hverja beiðni og hverja aðgerð. Nú gerist það aðeins með `?lands=<nemandi>` eða `?lands=all`,
+  sem síða kennarans sendir þegar „Færa flokk fremst“ er opnað fyrir einn nemanda eða hópinn; línan undir
+  spurningunni uppfærist áfram þegar valinu er breytt. Lína kennarans eftir færslu („· Frásögn í áfanga 3“)
+  reiknar aðeins flokk þess nemanda.
 - **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `server/privacy.mjs`, `docs/PRIVACY.md` §1a).
   Tilkynningin segir nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni
   („Áfangi 7 af 19 · Næst: Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt, geti sett hann aftur á

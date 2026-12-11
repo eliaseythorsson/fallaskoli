@@ -10,6 +10,13 @@
  *
  *   GET  /teacher/guide?group=g   one line per pupil of the group who is on
  *                                 Námsleiðin: where they stand
+ *        …&lands=ID | all         the same, and for that pupil (or every
+ *                                 pupil on the guide) where each flokkur
+ *                                 would come if moved to the front
+ *                                 (`lands`); asked only when the teacher
+ *                                 opens the "Færa flokk fremst" picker
+ *                                 (the owner's D14): working it out is a
+ *                                 road per flokkur per pupil
  *   POST /teacher/guide           { group?, pupil | all: true, action, skill? }
  *                                 action "back":  back on the guide
  *                                        "front": ONE flokkur moved to the
@@ -45,8 +52,10 @@
  * WHAT the teacher is shown of a pupil: the line of the pupil's own map
  * ("Áfangi 7 af 19 · Næst: Fornöfn", core/guide-control.js `pupilLine`),
  * whether everything is open and who opened it, the flokkur in front, and
- * for each flokkur the sitting it would come in if moved to the front
- * (`lands`, so the question can say "í áfanga N").
+ * — only when asked for (`lands=`) — for each flokkur the sitting it would
+ * come in if moved to the front (`lands`, so the question can say "í
+ * áfanga N"). The line itself names where the flokkur in front comes
+ * ("· Frásögn í áfanga 3"), which needs that one flokkur only.
  * No day, and nothing the pupil wrote. A pupil with no record of the guide
  * has `guide: null`: nothing is shown for them.
  *
@@ -94,8 +103,10 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
     return out;
   };
 
-  /** The pupils of a group, each with their line (null without a record). */
-  async function linesOf(/** @type {string} */ group) {
+  /** The pupils of a group, each with their line (null without a record).
+      `lands`: the pupil id whose `lands` to work out, "all" for everybody
+      on the guide, null (the default) for nobody. */
+  async function linesOf(/** @type {string} */ group, /** @type {?string} */ lands = null) {
     const out = [];
     /* Read once for the whole group, not once a pupil. */
     const policies = await store.policies();
@@ -109,8 +120,11 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
         S.allowed = await ceilingFor(u.id, { user: u, policies });
         const P = fullPolicy(S);
         const l = pupilLine(S, P);
-        if (l) guide = { on: l.on, opened: l.opened, openedBy: l.openedBy, line: l.line, n: l.n, m: l.m,
-          finished: l.finished, front: l.front, held: l.held, lands: l.on ? landsOf(S, P) : {} };
+        if (l) {
+          guide = { on: l.on, opened: l.opened, openedBy: l.openedBy, line: l.line, n: l.n, m: l.m,
+            finished: l.finished, front: l.front, held: l.held };
+          if (lands === "all" || lands === u.id) guide.lands = l.on ? landsOf(S, P) : {};
+        }
       }
       out.push({ id: u.id, name: u.name || u.username, guide });
     }
@@ -122,7 +136,12 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
     on("GET", "/teacher/guide", async (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ { url }) => {
       const t = await needTeacher(req, res, url.searchParams.get("group"));
       if (!t) return;
-      return json(res, 200, { group: { id: t.group, name: t.name }, may: mayDo(t.me), pupils: await linesOf(t.group) });
+      /* `lands`: one pupil of this group, or the whole group. An id that is
+         not an active learner here gets the same 404 as everywhere. */
+      const lands = url.searchParams.get("lands");
+      if (lands != null && lands !== "all" && !(await learnersOf(t.group)).some((/** @type {any} */ u) => u.id === lands))
+        return json(res, 404, { error: "Nemandinn er ekki í þessum hópi." });
+      return json(res, 200, { group: { id: t.group, name: t.name }, may: mayDo(t.me), pupils: await linesOf(t.group, lands) });
     });
 
     on("POST", "/teacher/guide", async (/** @type {any} */ req, /** @type {any} */ res) => {

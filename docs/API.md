@@ -379,6 +379,8 @@ POST   /teacher/assignments         { group?, target: { kind, id }, n, due, note
                                     -> { ok, assignment }   400 bad target/size/date/note · 409 12 open
 DELETE /teacher/assignments/:id     -> 204                  404 no such assignment
 GET    /teacher/guide               -> { group, may: [ action ], pupils: [ { id, name, guide } ] }
+       /teacher/guide?lands=ID|all  the same, with `guide.lands` for that pupil or every pupil
+                                    404 an id that is not an active learner of the group
 POST   /teacher/guide               { group?, pupil: ID | all: true, action, skill? }
                                     -> { ok, changed, pupils }   400 unknown action or flokkur, or not exactly
                                     one of pupil/all · 404 not an active learner of the group
@@ -410,7 +412,15 @@ with no record of Námsleiðin (nothing is shown for them), otherwise
 "Áfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
 holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
 `front` is the flokkur moved to the front while it is still ahead; `held` says a teacher or
-guardian has put the pupil back and it holds (the action `"free"` is offered for them). No day leaves the pupil's
+guardian has put the pupil back and it holds (the action `"free"` is offered for them). Only when
+asked with `lands=` (a pupil id of the group, or `all`) does a pupil's `guide` also carry `lands`:
+for each flokkur that can be moved, the number of the sitting ("Áfangi N") it would come in if
+moved to the front now, worked out on the pupil's own road (`core/guide-control.js`
+`frontLands`; a flokkur with nothing ahead is left out, `{}` for a pupil with everything open).
+It is a road per flokkur per pupil, so the teacher's page asks for it only when the "Færa flokk
+fremst" picker opens, for that pupil or the group; the plain GET and the POST never work it out.
+The line itself still says where the flokkur in front comes ("· Frásögn í áfanga 3"). Same
+rights as the plain GET. No day leaves the pupil's
 progress, and nothing they wrote. `may` is the actions the caller may take.
 
 `POST /teacher/guide` makes one decision for one pupil (`pupil`) or for every active learner of
