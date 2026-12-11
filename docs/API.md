@@ -442,7 +442,8 @@ before that day does not stand again by itself. The decision is kept on the pupi
 (days, and a list of one flokkur), never in a ceiling, and reaches the pupil's device **with the
 ceiling**: `GET /policy` and every stored state carry it as `policy.guide` / `allowed.guide`. A
 `guide` in a stored ceiling or in a state a device sends up is dropped. So a decision takes
-effect when the pupil next opens the program. `changed` is how many accounts the decision
+effect when the pupil next opens the program. The pupil's own export (`/account/export`) carries it
+as `account.guideByAdult` (`null` when nobody decided anything). `changed` is how many accounts the decision
 changed; the audit trail gets one line (for a whole group too) **only when `changed` is not 0**.
 The server has one role for the adult of a group, so a class's teacher and a family's guardian
 may take the same four actions.

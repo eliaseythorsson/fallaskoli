@@ -13,10 +13,21 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   sem síða kennarans sendir þegar „Færa flokk fremst“ er opnað fyrir einn nemanda eða hópinn; línan undir
   spurningunni uppfærist áfram þegar valinu er breytt. Lína kennarans eftir færslu („· Frásögn í áfanga 3“)
   reiknar aðeins flokk þess nemanda.
-- **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `docs/PRIVACY-namsleidin-draft.md`). Drög að
-  viðbót við tilkynninguna og `docs/PRIVACY.md`: hvað kennari eða forsjáraðili sér og gerir á Námsleiðinni og
-  hvað bekkjarfélaga er sagt. **Tilkynningin sjálf og `PRIVACY_VERSION` eru óbreytt** þar til eigandinn hefur
-  lesið drögin.
+- **Persónuvernd: Námsleiðin er komin í tilkynninguna** (ákvörðun eiganda D12; `server/privacy.mjs`,
+  `docs/PRIVACY.md` §1a og skrá vinnslunnar). Drögin eru felld inn og skjalinu með þeim eytt. Tilkynningin segir
+  nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni („Áfangi 7 af 19 · Næst:
+  Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt; að hann geti fært einn flokk fremst, opnað allt,
+  sett nemandann aftur á leiðina og síðar leyft honum að velja sjálfur aftur (fjórða aðgerðin vantaði í
+  drögin); að hann sjái ekkert af svörum nemandans eða því sem hann skrifar; og að bekkjarfélaga sem skorar á
+  nemanda sé aðeins sagt að hann sé ekki kominn að einvígjum enn, eða að þeir hafi ekki kynnst nógu mörgum sömu
+  tegundum spurninga. Undir „Hvað er geymt um þig?“ stendur nú líka það sem drögin sögðu ranglega að væri ekki
+  geymt: skrá nemandans yfir Námsleiðina í framvindunni (tegundir sem hann hefur kynnst, útskýringar sem hann
+  hefur séð, hvort hann opnaði allt, hvert með sínum degi) og ákvörðun fullorðins á notandanum.
+  `GET /account/export` skilar nú ákvörðuninni sem `account.guideByAdult`, svo að nemandinn fái allt sem er
+  geymt um hann. Próf í `tests/server/guide-control.test.js` heldur setningunum og útflutningnum.
+  **`PRIVACY_VERSION` er óbreytt**: eigandinn ákveður útgáfudaginn.
+- `docs/PRIVACY.md` §2 og §4 segja nú í nútíð að vikulega afritið sé geymt dulkóðað hjá Cloudflare R2 innan ESB:
+  það hefur gengið síðan 9. desember (#162). Áður stóð „once set up“.
 - Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
   fyrirsögninni „Námsleiðinni er lokið“, svo að sama setningin standi ekki tvisvar.
 - **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja

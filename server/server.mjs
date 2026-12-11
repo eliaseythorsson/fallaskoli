@@ -639,6 +639,9 @@ export function createApp({
         heldForReview: u.review || null,
         /* The teacher switched the second-language mode on. */
         secondLanguageByTeacher: u.l2 === true,
+        /* Námsleiðin (#285): what a teacher or guardian decided for them
+           (server/guidecontrol.mjs); null when nobody decided anything. */
+        guideByAdult: guideControl.controlOf(u),
       },
       curriculumCeiling: policies[u.id] || null,
       /* Texts they wrote that their teacher keeps (none unless the
