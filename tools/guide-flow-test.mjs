@@ -24,7 +24,7 @@
        state with the old `tour` record loads.
 
    Run with:  node tools/guide-flow-test.mjs [path/to/file.html]
-   `BT_TRACE=1` prints every check. `GUIDE_SHOTS=/some/folder` saves a
+   `BT_TRACE=1` prints every check; `FLOW=firstScreen,flow` runs only those parts. `GUIDE_SHOTS=/some/folder` saves a
    picture of every screen of the flow at both sizes, to be looked at by a
    person: whether it is clear and good to look at is not something a check
    can say.
@@ -36,7 +36,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { htmlPath } from "../lib/version.mjs";
 import { sleep } from "./lib.mjs";
-import { TEXTS, LIMITS } from "../src/js/core/guide-tuning.js";
+import { TEXTS, LIMITS, QUESTION_PARTS } from "../src/js/core/guide-tuning.js";
 import { FEATURES } from "../src/js/core/features.js";
 import { momentId, computePath } from "../src/js/core/guide.js";
 import { createPolicy, presetPolicy } from "../src/js/core/policy.js";
@@ -176,6 +176,24 @@ const closeBadges = async (page) => {
   }
 };
 
+/** Every `data-feature` surface on the screen (outside the player) whose
+    feature is not open for this pupil: what a new pupil must not see. A
+    feature is open when it starts open, or its moment (its leader's) is
+    written down as shown — core/guide-record.js `featureOpen`. */
+const MOMENT_OF = Object.fromEntries(FEATURES.map((f) => [f.id, f.start ? null : momentId(f.id, FEATURES)]));
+const closedShown = (page) => page.evaluate((MOMENT_OF) => {
+  const g = window.FALLASKOLI.S.guide;
+  if (!g || !g.on) return [];
+  const told = new Set(Object.keys(g.told || {}));
+  return [...document.querySelectorAll("[data-feature]")].filter((e) => {
+    if (e.closest("#guide")) return false;
+    const r = e.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0) || getComputedStyle(e).visibility === "hidden") return false;
+    const m = MOMENT_OF[e.dataset.feature];
+    return m !== null && !told.has(m || `feature:${e.dataset.feature}`);
+  }).map((e) => `${e.dataset.feature}:${(e.id || e.textContent.replace(/\s+/g, " ").trim()).slice(0, 30)}`);
+}, MOMENT_OF);
+
 /* ---------- answering -------------------------------------------------------------- */
 
 /** Answer the question on the board, right or wrong, through its own
@@ -276,6 +294,8 @@ async function flow(vp, { poor }) {
   let s = await state(page);
   ok(s.guide && s.guide.on && !s.guide.done.length, "startGuide was called as the welcome opened");
   ok(!s.run, "no placement round, no session, runs under the welcome");
+  let leak = await closedShown(page);
+  ok(!leak.length, `nothing closed is on the screen behind the welcome (review I1): ${leak.join(", ")}`);
   await shot(page, vp, "01-welcome");
   await click(page, '#guide .gyear[data-year="8"]');
   await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
@@ -298,6 +318,8 @@ async function flow(vp, { poor }) {
   const line = await page.$eval("#runbar .runline", (e) => e.getAttribute("aria-label"));
   ok(line.startsWith(fill(L.sitting, { n: 1, m: M })), `the session's line says “Lota 1 af ${M}”: ${line}`);
   ok(await shown(page, "#task .workedex"), "the new type opens with its worked example");
+  leak = await closedShown(page);
+  ok(!leak.length, `nothing closed is on the first question — no “þyngd N” before Þyngd is explained (review M2): ${leak.join(", ")}`);
   /* The parts of a question, pointed at once. */
   await waitBeat(page, "the pointers at the parts of a question");
   const parts = [];
@@ -309,7 +331,9 @@ async function flow(vp, { poor }) {
     await guideNext(page);
     await sleep(120);
   }
-  ok(parts[0] === TEXTS.parts.example.nm && parts.includes(TEXTS.parts.flag.nm), `the first question's parts are pointed at: ${parts.join(", ")}`);
+  const round = (r, when = "before") => QUESTION_PARTS.filter((x) => x.round === r && x.when === when).map((x) => TEXTS.parts[x.id].nm);
+  ok(parts.join("|") === round(1).join("|") && parts.length <= 2,
+    `the first question's parts are pointed at, no more than two before the first answer (review M1): ${parts.join(", ")}`);
   await waitNoBeat(page);
   const first = await answer(page, true);
   ok(first === "fill", `the sitting's new type comes first (${first})`);
@@ -437,6 +461,36 @@ async function flow(vp, { poor }) {
   ok(fk.fresh.length === 1 && fk.fresh[0] === "nafnord", `the flokkur that has just opened is marked new: ${fk.fresh}`);
   ok(fk.later.length > 0 && fk.later.every((x) => x === TEXTS.skillmap.later), "a node whose types are still to come says so");
   ok(fk.order[0] === "nafnord", "what is open comes first");
+  /* Þyngd is explained in sitting 4: until then the map says nothing of it (review M2). */
+  const th = await page.evaluate(() => {
+    const m = document.getElementById("skillmap");
+    const said = [m.innerText, ...[...m.querySelectorAll("[aria-label],[title]")].filter((e) => !e.closest("[hidden]")).map((e) => `${e.getAttribute("aria-label") || ""} ${e.getAttribute("title") || ""}`)].join(" ");
+    const node = m.querySelector('.smlane[data-skill="nafnord"] .smnode:not(.locked):not(.later)');
+    node.click();
+    const sheet = document.querySelector(".sheetmodal");
+    const panel = sheet ? sheet.innerText : "";
+    if (sheet) sheet.querySelector(".sheetx").click();
+    return { opened: !!sheet, map: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(said) || [""])[0], panel: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(panel) || [""])[0] };
+  });
+  ok(!th.map, `the Færnikort says nothing of þyngd before it is explained: “${th.map}”`);
+  ok(th.opened && !th.panel, `…nor does a node's panel: “${th.panel}” (opened: ${th.opened})`);
+  ok(!(await closedShown(page)).length, `nothing closed is on the Færnikort: ${(await closedShown(page)).join(", ")}`);
+  await page.keyboard.press("Escape");
+  /* A node of a year the pupil's material does not have, in a lane that
+     waits, promises no sitting (review M5). */
+  const offNode = await page.evaluate(async () => {
+    const b = document.querySelector("#skillmap .smlane.waits .smnode.off");
+    if (!b) return null;
+    b.click();
+    await new Promise((r) => setTimeout(r, 100));   // in the page
+    const sheet = document.querySelector(".sheetmodal");
+    const t = sheet ? sheet.innerText.replace(/\s+/g, " ") : "";
+    if (sheet) sheet.querySelector(".sheetx").click();
+    return { node: b.dataset.node, text: t };
+  });
+  ok(offNode && !/Opnast í lotu/.test(offNode.text) && /lokað í námsefninu/.test(offNode.text),
+    `an off-year node in a waiting lane says it is switched off, not when it opens: ${JSON.stringify(offNode)}`);
+  await page.keyboard.press("Escape");
   await shot(page, vp, "11-faernikort");
   await page.evaluate(() => window.FALLASKOLI.openView("practice"));
 
@@ -491,6 +545,18 @@ async function flow(vp, { poor }) {
   ok(s.guide.told.includes("feature:flipar"), "the moment before is written down");
   ok(!s.placing, "the flokkur's second sitting places nothing");
   ok(await shown(page, "#task .workedex"), "its new type opens with the worked example");
+  /* The rest of the parts of a question, on sitting 2's first question (review M1). */
+  await waitBeat(page, "the pointers of sitting 2's first question");
+  const parts2 = [];
+  for (let k = 0; k < 6 && (b = await beat(page)); k++) {
+    parts2.push(b.title);
+    ok(b.kind === "spotlight" && b.ring && b.inside, `“${b.title}” is a spotlight on a real element, inside the window`);
+    if (k === 0) await shot(page, vp, "15b-question-parts-lota-2");
+    await guideNext(page);
+    await sleep(120);
+  }
+  ok(parts2.join("|") === round(2).join("|"), `sitting 2's first question points at the rest of its parts: ${parts2.join(", ")}`);
+  await waitNoBeat(page);
   await shot(page, vp, "15-question-lota-2");
   asked = await playOut(page, (i) => !poor || i % 3 === 0);
   ok(asked[0] === "no_val" && asked.filter((t) => t === "no_val").length >= 3, `sitting 2's new type first: ${asked.join(" ")}`);
@@ -881,6 +947,170 @@ async function whole(vp) {
   await ctx.close();
 }
 
+/* ---------- the first screen: nothing closed behind the welcome (review I1) ----------- */
+
+/** A new pupil's first screen, and the screen left when the welcome is
+    closed with Esc or ×: no surface of a feature that is not open. */
+async function firstScreen(vp) {
+  for (const how of ["Escape", "close"]) {
+    where = `[${vp.name} first screen, ${how}]`;
+    const { ctx, page } = await open(vp);
+    await waitBeat(page, "the welcome");
+    let leak = await closedShown(page);
+    ok(!leak.length, `nothing closed is on the screen behind the welcome: ${leak.join(", ")}`);
+    ok(await page.evaluate(() => document.querySelector("nav.tabs").hidden), "the bar of tabs is not there behind the welcome");
+    if (how === "Escape") await page.keyboard.press("Escape");
+    else await click(page, "#guide .gclose");
+    await waitNoBeat(page);
+    await sleep(300);
+    leak = await closedShown(page);
+    ok(!leak.length, `nothing closed is on the screen after the welcome is closed: ${leak.join(", ")}`);
+    ok(await page.evaluate(() => document.querySelector("nav.tabs").hidden), "the bar of tabs stays away after the welcome is closed");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitBeat(page, "the welcome again after a reload");
+    leak = await closedShown(page);
+    ok(!leak.length, `nothing closed is on the screen after a reload: ${leak.join(", ")}`);
+    await ctx.close();
+  }
+}
+
+/* ---------- Lesefni's "Æfa þetta" waits for the page's types (review I4) ---------------- */
+
+/** A year-8 pupil one sitting in: "Æfa þetta" only on a page with a met
+    type, naming only those; elsewhere one line saying when it opens (or,
+    for a type the year never has, nothing); never while a session runs. */
+async function lesefni(vp) {
+  where = `[${vp.name} lesefni]`;
+  const { ctx, page } = await open(vp);
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const [one, two] = path.sittings;
+  await page.evaluate((steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    S.totalAnswers = 20; S.totalCorrect = 16;
+    A.refresh(); A.next();
+  }, [...one.steps, ...two.steps], [...path.start, one.before, one.after, two.before, two.after].filter(Boolean));
+  await sleep(300);
+  await page.keyboard.press("Escape");
+  const pageNow = (id) => page.evaluate((id) => {
+    window.FALLASKOLI.openView("lessons", id);
+    const b = document.getElementById("lsnbody");
+    return { buttons: b.querySelectorAll("[data-practice]").length, list: (b.querySelector("section.lsnpractice p") || {}).textContent || "",
+      later: (b.querySelector("[data-practice-later]") || {}).textContent || "" };
+  }, id);
+  const metNames = [...one.types, ...two.types];
+  const foll = await pageNow("foll");
+  ok(foll.buttons === 2, `a page with met types offers "Æfa þetta": ${JSON.stringify(foll)}`);
+  ok(!/Beygingartafla/.test(foll.list), `…and names only the met types (${metNames.join(", ")}), not tbl_no: ${foll.list}`);
+  const lo = await pageNow("samraemi");
+  const n = path.typeAt.lo_samr.n;
+  ok(lo.buttons === 0, `a page whose types are not met offers no "Æfa þetta": ${JSON.stringify(lo)}`);
+  ok(lo.later === TEXTS.lessons.opens.replace("{n}", n), `…but says when it opens (lota ${n}): ${JSON.stringify(lo.later)}`);
+  const off = await pageNow("samsettar-tidir");
+  ok(off.buttons === 0 && !off.later, `a page of a type year 8 never has says nothing of when: ${JSON.stringify(off)}`);
+  /* While a session runs, reading does not replace it. */
+  await page.evaluate(() => window.FALLASKOLI.startRun("nafnord", 10));
+  await sleep(300);
+  const mid = await pageNow("foll");
+  ok(mid.buttons === 0, `no "Æfa þetta" while a session is running: ${JSON.stringify(mid)}`);
+  await shot(page, vp, "lesefni-mid-session");
+  await page.evaluate(() => { window.FALLASKOLI.endRun(true); window.FALLASKOLI.runDone = null; });
+  await pageNow("samraemi");
+  await page.evaluate(() => document.querySelector("[data-practice-later]").scrollIntoView({ block: "center" }));
+  await shot(page, vp, "lesefni-opens-later");
+  await ctx.close();
+}
+
+/* ---------- without a server: nothing announced that cannot happen (review M6) ---------- */
+
+/** Opened from a file there is no server, so no classmates and no group:
+    the explanations of Einvígi and of Skólastofan say so, and the practice
+    duel is still offered. */
+async function noServer(vp) {
+  where = `[${vp.name} no server]`;
+  const { ctx, page } = await open(vp);
+  await waitBeat(page, "the welcome");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const said = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    const texts = (bs) => (bs || []).map((b) => b.text);
+    return { server: !!A.server, einvigi: texts(A.sitting.shows("einvigi")), flipar: texts(A.sitting.shows("flipar")),
+      offer: (A.sitting.shows("einvigi") || []).some((b) => b.offer === "practice") };
+  });
+  const W = TEXTS.shows;
+  ok(!said.server, "opened from a file, there is no server");
+  ok(said.einvigi[0] === W.einvigi.roomAlone.text && !said.einvigi.includes(W.einvigi.room.text),
+    `Einvígi does not promise classmates without a server: ${JSON.stringify(said.einvigi)}`);
+  ok(said.offer && said.einvigi.some((t) => t.startsWith(W.einvigi.practiceAlone.text.slice(0, 20))) && !said.einvigi.some((t) => /stigatöflu|hópsins/.test(t)),
+    `…the practice duel is still offered, with no word of a leaderboard or the group's goals: ${JSON.stringify(said.einvigi)}`);
+  ok(said.flipar.includes(W.flipar.classAlone.text) && !said.flipar.includes(W.flipar.class.text),
+    `Skólastofan does not announce a group without a server: ${JSON.stringify(said.flipar)}`);
+  await ctx.close();
+}
+
+/* ---------- Skólastofan: the leaderboard and the group's goal (review I5) ------------------ */
+
+/** Two sittings in, the tabs explained: Skólastofan is there, but its
+    leaderboard and the group's goal wait for the duels' explanation, which
+    on a server shows them (the practice duel's card last). */
+async function classroom(vp) {
+  where = `[${vp.name} classroom]`;
+  const { ctx, page } = await open(vp);
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const [one, two] = path.sittings;
+  await page.evaluate((steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    A.refresh(); A.next();
+  }, [...one.steps, ...two.steps], [...path.start, one.before, one.after, two.before, two.after].filter(Boolean));
+  await sleep(300);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.FALLASKOLI.openView("class"));
+  await sleep(200);
+  const leak = await closedShown(page);
+  ok(!leak.length, `Skólastofan shows nothing closed before the duels are explained: ${leak.join(", ")}`);
+  ok(!(await shown(page, '[data-guide="class.board"]')), "the leaderboard waits for its explanation");
+  ok((await shown(page, "#classwait")) && (await text(page, "#classwait")) === TEXTS.classroom.waits,
+    "…and one line says what will come, so the tab is not an empty page");
+  await shot(page, vp, "class-before-einvigi");
+  /* On a server, the duels' explanation shows the leaderboard and the goal. */
+  const beats = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    const was = { server: A.server, goal: A.classGoal };
+    A.server = {};
+    A.classGoal = { goal: { kind: "rett", n: 500 }, progress: { kind: "rett", done: 120, target: 500 } };
+    try { return (A.sitting.shows("einvigi") || []).map((b) => ({ target: typeof b.target === "string" ? b.target : "fn", feature: b.feature, offer: b.offer || null })); }
+    finally { A.server = was.server; A.classGoal = was.goal; }
+  });
+  ok(beats.map((b) => b.feature).join() === "einvigi,stigatafla,hopmarkmid,einvigi" && beats[beats.length - 1].offer === "practice",
+    `on a server the duels' explanation shows the leaderboard and the goal, the practice duel last: ${JSON.stringify(beats)}`);
+  /* Explained: the leaderboard is there. */
+  await page.evaluate(() => {
+    const A = window.FALLASKOLI, d = new Date();
+    A.S.guide.told["feature:einvigi"] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    A.refresh(); A.openView("class");
+  });
+  await sleep(200);
+  ok(await shown(page, '[data-guide="class.board"]'), "once the duels are explained, the leaderboard is on the screen");
+  ok(!(await shown(page, "#classwait")), "…and the line that said it would come is gone");
+  await ctx.close();
+}
+
 /* ---------- the year, offered once after the first three flokkar ------------------------ */
 
 /** A pupil who said year 8 and whose first three flokkar went very well is
@@ -1035,17 +1265,27 @@ async function teacherStarts(vp) {
   await ctx.close();
 }
 
+/* `FLOW=firstScreen,flow` runs only those parts (all when unset). */
+const ONLY = process.env.FLOW ? new Set(process.env.FLOW.split(",")) : null;
+const run = async (fn, ...a) => { if (!ONLY || ONLY.has(fn.name)) await fn(...a); };
 try {
-  await teacherStarts(PHONE);
-  await teacherStarts(DESK);
-  await yearOffer(PHONE, { take: false });
-  await yearOffer(DESK, { take: true });
-  await whole(PHONE);
-  await whole(DESK);
-  await flow(PHONE, { poor: true });
-  await flow(DESK, { poor: false });
-  await before(PHONE);
-  await before(DESK);
+  await run(firstScreen, PHONE);
+  await run(firstScreen, DESK);
+  await run(noServer, DESK);
+  await run(classroom, PHONE);
+  await run(classroom, DESK);
+  await run(lesefni, PHONE);
+  await run(lesefni, DESK);
+  await run(teacherStarts, PHONE);
+  await run(teacherStarts, DESK);
+  await run(yearOffer, PHONE, { take: false });
+  await run(yearOffer, DESK, { take: true });
+  await run(whole, PHONE);
+  await run(whole, DESK);
+  await run(flow, PHONE, { poor: true });
+  await run(flow, DESK, { poor: false });
+  await run(before, PHONE);
+  await run(before, DESK);
 } catch (e) {
   problems.push(`${where} the flow stopped: ${e && e.stack ? e.stack.split("\n").slice(0, 3).join(" | ") : e}`);
 }

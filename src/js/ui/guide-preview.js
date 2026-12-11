@@ -21,9 +21,13 @@
    (core/guide-control.js `throwawayPupil`, made with the record's own
    writers). Everything the program shows — the map, the gate, the picker,
    the labels of the Færnikort, the sitting itself — is what that pupil
-   would see, because it is all read from `app.S` like any pupil's.
-   "Spila lotuna" starts the sitting that is next (or, past the guided
-   part, a mixed session carrying the day's new types).
+   would see, because it is all read from `app.S` like any pupil's — and
+   the guide plays for it exactly as for a pupil (ui/sitting.js `guided`):
+   the welcome at point 0, the moments before and after, explanations
+   triggered by events, what waits for rest, the closing card, the gates.
+   Only saving is off. "Spila lotuna" starts the sitting that is next from
+   its first beat (or, past the guided part, a mixed session carrying the
+   day's new types).
 
    NOTHING OF IT IS SAVED. While the preview is on, `app.save` does nothing:
    no write to the browser's storage, none to the server, so nothing to
@@ -83,8 +87,9 @@ const YEARS = [8, 9, 10];
 export const previewAsked = () => typeof location !== "undefined" &&
   new URLSearchParams(location.search).get("guide") === "preview";
 
-/* The first run would cover the page of a pupil with nothing answered. */
-if (previewAsked()) /** @type {any} */ (window).FALLASKOLI_NO_GUIDE = true;
+/* The tester's own progress on a page opened with `?guide=preview` meets no
+   guide (its first run would cover the panel): ui/sitting.js `guided` asks
+   `previewAsked`. The throwaway pupil meets all of it. */
 
 /** The spotlights of every declared target, as beats for `guide.play`. */
 export function targetBeats() {
@@ -164,6 +169,9 @@ export function wireGuidePreview(app) {
     app.fillLearning();
     state.year = active.year; state.done = active.n;
     sync();
+    /* As for a pupil: a throwaway pupil at the very start is welcomed
+       (ui/sitting.js); what waits for rest is shown by the home screen. */
+    if (app.sitting) app.sitting.maybeStart({ askYear: true });
     return { ok: true, ...active, line: lineNow() };
   }
 
@@ -185,12 +193,20 @@ export function wireGuidePreview(app) {
     return mapModel(st.path, mapStanding(app.S, st)).line;
   }
 
-  /** Start what is next for the throwaway pupil. */
+  /** Start what is next for the throwaway pupil: the next sitting from its
+      first beat, as the home screen's main button starts it (the moment
+      before, the Lesefni offer, then the practice); past the guided part, a
+      mixed session carrying the day's new types. */
   function play() {
     if (!active) return false;
     const plan = planSitting(app.S, fullPolicy(app.S), todayKey());
     app.openView("practice");
-    if (plan) app.startRun(TOPIC.GUIDE, plan.n, null, { guide: plan.guide, plan });
+    if (plan && plan.guide && plan.guide.kind === "sitting" && app.sitting) {
+      guide.close();
+      app.run = null; app.runDone = null;
+      app.next();
+      app.sitting.begin();
+    } else if (plan) app.startRun(TOPIC.GUIDE, plan.n, null, { guide: plan.guide, plan });
     else app.startRun(TOPIC.MIXED, 10);
     return true;
   }

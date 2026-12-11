@@ -187,20 +187,23 @@ export const SKILL_FEATURE = Object.freeze({ namsord: "ordin_min" });
 
 /* ---------- the parts of a question -------------------------------------------
 
-   What the first question of the first sitting points at, once, in this
-   order: the worked example, the link to Lesefni, the hint and the flag
-   before the pupil answers, and the explanation under the verdict after. A
+   What the first question of a guided sitting points at, once each, in this
+   order: `before` the pupil answers, `after` under the verdict. `round` is
+   which sitting's first question: 1, the first sitting (the worked example
+   and the hint before, the explanation after); 2, the next sitting that has
+   a question (the link to Lesefni and the flag). Sitting 1 carries much, so
+   the rest waits a sitting (review M1): move a part between rounds here. A
    part the question does not have is passed over. The spotlight of each is
    the element that carries `data-guide="question.<id>"`
    (ui/guide-targets.js); its words are TEXTS.parts below. */
 
-/** @type {ReadonlyArray<{ id: string, when: "before"|"after" }>} */
+/** @type {ReadonlyArray<{ id: string, when: "before"|"after", round: 1|2 }>} */
 export const QUESTION_PARTS = Object.freeze([
-  { id: "example", when: "before" },
-  { id: "lesson", when: "before" },
-  { id: "hint", when: "before" },
-  { id: "flag", when: "before" },
-  { id: "explain", when: "after" },
+  { id: "example", when: "before", round: 1 },
+  { id: "hint", when: "before", round: 1 },
+  { id: "explain", when: "after", round: 1 },
+  { id: "lesson", when: "before", round: 2 },
+  { id: "flag", when: "before", round: 2 },
 ]);
 
 /* ---------- the words --------------------------------------------------------
@@ -276,7 +279,7 @@ export const TEXTS = Object.freeze({
         text: Object.freeze([
           "Gerðu þetta aðeins ef þú hefur notað Fallaskóla áður og þekkir forritið.",
           "Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu, án útskýringa.",
-          "Þú getur ekki hætt við þetta á eftir.",
+          "Þú getur ekki tekið þetta til baka.",
         ]),
         /** Added to the last paragraph only where there is a server: without
             one nobody can put the pupil back. */
@@ -385,7 +388,7 @@ export const TEXTS = Object.freeze({
   /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
   parts: Object.freeze({
     example: { nm: "Sýnidæmi",
-      text: "Þegar ný tegund spurningar kemur sérðu fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan." },
+      text: "Þegar ný tegund spurninga kemur sérðu fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan." },
     lesson: { nm: "Lesefni",
       text: "Þessi hnappur opnar síðuna í Lesefni sem útskýrir regluna á bak við spurninguna. Lotan bíður á meðan þú lest." },
     hint: { nm: "Vísbending",
@@ -413,6 +416,17 @@ export const TEXTS = Object.freeze({
   /* The Færnikort of a pupil on the guide, the teacher's copy too
      (core/guide-flow.js `skillmapGuide`, ui/skillmap.js). {n}: the sitting
      that opens the flokkur, from the pupil's computed path. DRAFTS. */
+  /* Lesefni's "Æfa þetta" before the page's question types are met (review
+     I4; core/guide-flow.js `lessonGuide`). {n}: the sitting that brings the
+     first of them. Said instead of the button. DRAFTS. */
+  lessons: Object.freeze({
+    opens: "„Æfa þetta“ opnast í lotu {n} á Námsleiðinni.",
+    later: "„Æfa þetta“ kemur seinna á Námsleiðinni.",
+  }),
+  /* Skólastofan before the room of the group is explained (with Einvígi). DRAFT. */
+  classroom: Object.freeze({
+    waits: "Stigataflan, einvígin og markmið hópsins koma hingað seinna á Námsleiðinni.",
+  }),
   skillmap: Object.freeze({
     opens: "Opnast í lotu {n}",
     later: "kemur seinna",
@@ -440,7 +454,7 @@ export const TEXTS = Object.freeze({
     none: "Ekkert fannst. Prófaðu annað orð.",
     /** The three sections, and the row of buttons that jumps to them. */
     jump: "Kaflar í Leiðarvísinum",
-    sections: Object.freeze({ app: "Forritið", types: "Spurningategundir", path: "Leiðin" }),
+    sections: Object.freeze({ app: "Forritið", types: "Tegundir spurninga", path: "Leiðin" }),
     appLead: "Hlutar forritsins, í sömu röð og Námsleiðin kynnir þá.",
     typesLead: "Allar tegundir spurninga sem þú getur fengið, flokkur fyrir flokk. Þú mátt skoða dæmi um hverja þeirra, líka þær sem eru ekki komnar.",
     pathLead: "Leiðin þín í gegnum Námsleiðina, lotu fyrir lotu.",
@@ -480,8 +494,9 @@ export const TEXTS = Object.freeze({
       due: "þegar eitthvað bíður upprifjunar",
       carddue: "þegar nýtt orð bíður",
       rescue: "þegar björgunaræfing býðst",
-      teamduel: "þegar liðaeinvígi er í gangi",
+      teamduel: "þegar bekkjareinvígi er í gangi",
       live: "þegar lifandi umferð er í gangi",
+      classgoal: "þegar hópurinn hefur markmið",
     }),
     /** The state of a feature for a pupil on the guide. */
     feature: Object.freeze({
@@ -494,7 +509,7 @@ export const TEXTS = Object.freeze({
     /** How a feature with no place on the path comes about, by its event
         (core/features.js `event`); `other` for an event with no line here. */
     events: Object.freeze({
-      "teamduel.started": "Opnast þegar kennarinn setur liðaeinvígi af stað",
+      "teamduel.started": "Opnast þegar kennarinn setur bekkjareinvígi af stað",
       "live.started": "Opnast þegar kennarinn setur lifandi umferð af stað",
       other: "Opnast þegar á þarf að halda",
     }),
@@ -524,26 +539,29 @@ export const TEXTS = Object.freeze({
   /** @type {Readonly<Record<string, Readonly<Record<string, { nm?: string, text: string }>>>>} */
   shows: Object.freeze({
     faernikort: {
-      lane: { text: "Hér er flokkurinn sem þú varst að æfa og þú ert á stigi {level} í honum. Stigið hækkar þegar þú æfir flokkinn." },
+      lane: { text: "Hér er flokkurinn sem þú varst að æfa og þú ert á stigi {level} í honum. Stigið í flokknum hækkar þegar þú æfir hann." },
       node: { nm: "Atriðin í flokknum",
-        text: "Hver hringur er eitt atriði í flokknum og fyllist eftir því sem þú svarar rétt. Smelltu á hring til að skoða atriðið eða æfa það." },
+        text: "Hver hringur er eitt atriði í flokknum og fyllist eftir því sem þú svarar rétt. Smelltu á hring til að skoða atriðið eða æfa það. Efst á kortinu er talið hve mörg atriði eru á hverju stigi, og undir „Hvað merkja táknin?“ er hvert tákn útskýrt." },
       tab: { text: "Færnikortið er alltaf hér, í fyrsta flipanum. Þar sérðu hvar þú stendur í hverjum flokki." },
     },
     flipar: {
       intro: { nm: "Fliparnir", text: "Með flipunum ferðu á milli hluta forritsins. Lítum á þá, einn í einu." },
-      practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsta lota á Námsleiðinni bíður þín alltaf efst." },
+      practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsta lota á Námsleiðinni bíður þín alltaf efst, og neðst sérðu síðustu loturnar þínar." },
       lessons: { nm: "Lesefni", text: "Stuttar síður sem útskýra efnið með dæmum. Þú getur lesið þær hvenær sem er." },
       progress: { nm: "Framvinda", text: "Hér sérðu hvað þú hefur æft og hvernig þér gengur frá degi til dags." },
-      class: { nm: "Skólastofan", text: "Hér er hópurinn þinn, ef kennari hefur sett þig í hóp." },
+      class: { nm: "Skólastofan", text: "Hér er hópurinn þinn." },
+      /** Without a server there is no group (review M6). */
+      classAlone: { nm: "Skólastofan", text: "Hér er Skólastofan. Þegar forritið er tengt skólanum þínum sérðu hópinn þinn hér." },
       settings: { nm: "Stillingar", text: "Hér stillir þú forritið, til dæmis stærra letur og íslensku stafina á skjánum." },
     },
     xp: {
       earned: { nm: "XP", text: "Þú fékkst {xp} XP í þessari lotu. XP færðu fyrir rétt svör, og meira fyrir erfiðari spurningar." },
       total: { nm: "XP alls", text: "Efst á skjánum sérðu allt XP sem þú hefur safnað: nú {total}. Við hliðina sérðu hve mörg svör voru rétt í dag og hve mörg rétt í röð." },
-      level: { nm: "Stig", text: "Þegar XP safnast upp hækkar stigið þitt. Þú ert á stigi {level} og það vantar {left} XP í stig {next}." },
+      level: { nm: "Heildarstig", text: "Allt XP þitt saman gefur heildarstigið, sem sést hér efst. Þú ert á stigi {level} alls og það vantar {left} XP í stig {next}." },
     },
     thyngd: {
       band: { text: "Í þessum flokki er þyngdin þín núna {band}. Þyngdin ræður hversu erfiðar spurningar þú færð: hún hækkar þegar vel gengur og lækkar þegar illa gengur, svo að efnið sé hvorki of létt né of erfitt." },
+      header: { text: "Hér efst sérðu þyngd spurningarinnar sem þú ert að svara: því fleiri strik, því þyngri spurning." },
     },
     annad_taekifaeri: {
       here: { text: "Svarið var ekki alveg rétt, svo að þú færð að reyna einu sinni enn. Lestu regluna og breyttu svarinu. Rétt svar í annarri tilraun gefur hálft XP." },
@@ -554,8 +572,8 @@ export const TEXTS = Object.freeze({
       later: { text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að það festist. Það kemur af sjálfu sér í lotunum þínum, og efst á skjánum sérðu hve margt bíður." },
     },
     dagsmarkmid: {
-      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} svör á dag og í dag eru komin {done}. Hvert strik er eitt svar." },
-      weeks: { nm: "Vikur í röð", text: "Vika telst með þegar þú nærð dagsmarkmiðinu {days} daga í vikunni. Hér sérðu hve margar vikur í röð það hefur tekist. Betra er að æfa lítið og oft en mikið og sjaldan." },
+      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} svör á dag og í dag eru komin {done}. Hvert strik er eitt svar, upp að markmiðinu." },
+      weeks: { nm: "Vikur í röð", text: "Vika telst með þegar þú nærð dagsmarkmiðinu {days} daga í vikunni. Hér sérðu hve margar vikur í röð það hefur tekist. Það er betra að æfa lítið og oft en mikið og sjaldan." },
     },
     villurnar_minar: {
       pattern: { nm: "Villumynstur", text: "Forritið tók eftir villu sem kemur aftur hjá þér: {pattern}. Það fylgist með henni og spyr oftar um hana þangað til hún lagast." },
@@ -569,7 +587,7 @@ export const TEXTS = Object.freeze({
       later: { text: "Þegar sama villan kemur aftur hjá þér býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
     },
     lota_dagsins: {
-      today: { text: "Á hverjum degi velur forritið {n} spurningar handa þér: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Lota dagsins er góð leið til að halda öllu við." },
+      today: { text: "Á hverjum degi velur forritið {n} spurningar handa þér: upprifjun og það sem þarf að æfa betur. Lota dagsins er góð leið til að halda öllu við." },
     },
     blandad: {
       mixed: { text: "Ef þú velur Blandað koma spurningar úr öllum flokkunum sem þú hefur opnað, í bland." },
@@ -580,16 +598,25 @@ export const TEXTS = Object.freeze({
     },
     endalaus_lota: {
       open: { text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
-      locked: { text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Hún opnast þegar þú nærð stigi {level}." },
+      locked: { text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Hún opnast þegar heildarstigið þitt nær {level}." },
     },
     merki: {
       won: { nm: "Þú vannst merki!", text: "Merki færðu fyrir það sem þú afrekar: fyrstu skrefin, þrautseigju, góðan árangur og margt fleira. Héðan í frá birtist hvert nýtt merki á skjánum þegar þú vinnur það." },
       none: { text: "Merki færðu fyrir það sem þú afrekar: fyrstu skrefin, þrautseigju, góðan árangur og margt fleira. Hvert nýtt merki birtist á skjánum þegar þú vinnur það." },
-      pane: { nm: "Merkin þín", text: "Öll merkin sem þú hefur unnið eru hér, undir Merki og framvinda. Þú ert með {n}. Merki sem þú átt eftir sjást líka, svo að þú vitir að hverju má stefna." },
+      pane: { nm: "Merkin þín", text: "Öll merkin sem þú hefur unnið eru hér, undir Merki og framvinda. Þú ert með {n}. Merki sem þú átt eftir sjást líka, svo að þú vitir að hverju má stefna. Á nemendaskírteininu velur þú þér titil og hvaða merki eru á hillunni." },
     },
     einvigi: {
       room: { text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar úr því sem þið hafið bæði lært og sá vinnur sem svarar fleirum rétt. Einvígin eru hér, í Skólastofunni." },
       practice: { nm: "Æfingaeinvígi", text: "Prófaðu fyrst æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með, hvorki á stigatöflu né í markmiðum hópsins." },
+      /** Without a server there are no classmates to challenge (review M6). */
+      roomAlone: { text: "Í einvígi keppir þú við bekkjarfélaga, en það er aðeins hægt þegar forritið er tengt skólanum þínum. Þá eru einvígin hér, í Skólastofunni." },
+      practiceAlone: { nm: "Æfingaeinvígi", text: "Þú getur samt prófað æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með." },
+    },
+    stigatafla: {
+      board: { text: "Hér er stigatafla hópsins. Á henni eru þeir sem hafa valið að vera með, og hnapparnir fyrir ofan hana ráða hvað er talið." },
+    },
+    hopmarkmid: {
+      goal: { text: "Þetta er markmið hópsins í þessari viku. Svör ykkar allra telja saman og enginn sér hvað hver lagði til." },
     },
     lidaeinvigi: {
       strip: { text: "Kennarinn hefur sett af stað bekkjareinvígi: tvö lið keppa og meðaltal liðsins gildir, svo öll svör telja. Smelltu á „Spila núna“ þegar þú vilt svara þínum spurningum." },
@@ -603,6 +630,7 @@ export const TEXTS = Object.freeze({
     stillingar: {
       material: { nm: "Námsefni", text: "Hér sérðu hvaða námsefni er kveikt á og getur breytt því." },
       goal: { nm: "Markmiðin þín", text: "Hér breytir þú dagsmarkmiðinu og því hve marga daga í viku þú stefnir á að æfa." },
+      transfer: { nm: "Færa milli tækja", text: "Hér getur þú flutt framvinduna þína í annað tæki, til dæmis úr tölvu í síma." },
     },
     ordin_min: {
       pane: { nm: "Orðasafn", text: "Undir Orðasafni eru orðin þín: þau sem þú ert að læra og þau sem þú hefur rekist á." },
@@ -679,7 +707,7 @@ export const TEXTS = Object.freeze({
     stillingar: { nm: "Stillingar",
       text: "Í Stillingum ræður þú meðal annars dagsmarkmiðinu og hvaða efni er kveikt á." },
     xp: { nm: "XP og stig",
-      text: "Þú færð XP fyrir rétt svör. Þegar XP safnast upp hækkar stigið þitt í flokknum." },
+      text: "Þú færð XP fyrir rétt svör. XP hækkar stigið þitt í flokknum sem þú æfir og heildarstigið þitt efst á skjánum." },
     thyngd: { nm: "Þyngd",
       text: "Þyngdin segir hversu erfiðar spurningarnar í flokknum eru. Hún hækkar þegar vel gengur og lækkar þegar illa gengur." },
     /* The header counts WEEKS in a row ("Vikur í röð": weeks in which the
@@ -697,7 +725,7 @@ export const TEXTS = Object.freeze({
     thrjar_i_rod: { nm: "Þrjár í röð",
       text: "Þegar sama villan kemur aftur býðst þér að svara þremur spurningum í röð um hana. Þú ræður hvort þú þiggur það." },
     lota_dagsins: { nm: "Lota dagsins",
-      text: "Í Lotu dagsins eru spurningar valdar fyrir þig á hverjum degi: upprifjun, það sem þarf að æfa betur og eitthvað nýtt." },
+      text: "Í Lotu dagsins eru spurningar valdar fyrir þig á hverjum degi: upprifjun, það sem þarf að æfa betur og, eftir Námsleiðina, eitthvað nýtt." },
     blandad: { nm: "Blandað",
       text: "Ef þú velur Blandað koma spurningar úr öllum flokkunum sem þú hefur opnað." },
     lotuval: { nm: "Að velja lotu",
@@ -713,6 +741,10 @@ export const TEXTS = Object.freeze({
       text: "Kennarinn getur sett af stað lifandi umferð þar sem allur hópurinn svarar sömu spurningunum á sama tíma." },
     ritun_vikunnar: { nm: "Ritun vikunnar",
       text: "Í Ritun vikunnar skrifar þú nokkrar setningar og færð yfirlestur á þær." },
+    stigatafla: { nm: "Stigatafla",
+      text: "Á stigatöflunni í Skólastofunni sérðu hvernig þeim gengur sem hafa valið að vera með á henni í hópnum þínum." },
+    hopmarkmid: { nm: "Markmið hópsins",
+      text: "Kennarinn getur sett hópnum markmið fyrir vikuna sem þið náið saman. Þegar því er náð fá allir í hópnum merki." },
     ordin_min: { nm: "Orðin mín",
       text: "Orðin mín eru orð sem þú ert að læra sérstaklega vel. Þau koma oftar fyrir í spurningunum þangað til þú kannt þau." },
     ordakort: { nm: "Orðakort",

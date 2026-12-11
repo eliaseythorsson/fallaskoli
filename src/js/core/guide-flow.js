@@ -107,11 +107,12 @@ export function momentBeats(path, moment, d = DECLARATIONS) {
 }
 
 /**
- * The pointers at the parts of a question, before the answer or after it.
- * @param {"before"|"after"} when @returns {Beat[]}
+ * The pointers at the parts of a question, before the answer or after it,
+ * of one round (core/guide-tuning.js QUESTION_PARTS).
+ * @param {"before"|"after"} when @param {number} [round] @returns {Beat[]}
  */
-export function partBeats(when) {
-  return QUESTION_PARTS.filter((p) => p.when === when && TEXTS.parts[p.id]).map((p) => ({
+export function partBeats(when, round = 1) {
+  return QUESTION_PARTS.filter((p) => p.when === when && (p.round || 1) === round && TEXTS.parts[p.id]).map((p) => ({
     kind: /** @type {const} */ ("spotlight"), target: `question.${p.id}`,
     title: TEXTS.parts[p.id].nm, text: TEXTS.parts[p.id].text, part: p.id,
   }));
@@ -303,4 +304,43 @@ export function skillmapGuide(S, P, today = null, d = DECLARATIONS) {
     },
     laterText: TEXTS.skillmap.later, laterSaid: TEXTS.skillmap.laterSaid,
   };
+}
+
+/**
+ * "Æfa þetta" on a Lesefni page, for a pupil on the guide (review I4; spec
+ * §5: reading is always open, practising waits). `types`: the page's
+ * question types (core/lessons.js `lessonPractice`). Null when the guide
+ * holds nothing back (no record, or everything opened): the page offers
+ * all of them, as before. Otherwise:
+ *   met   the page's types the pupil has met — the button is offered, and
+ *         names only these;
+ *   n     with none met: the sitting ("Lota N", the number the pupil reads)
+ *         that brings the first of them, if one on the path ahead does;
+ *   text  with none met: the one line said instead of the button
+ *         (TEXTS.lessons), or null when the pupil's material never has any
+ *         of them — then nothing is said.
+ * @param {?State} S @param {GuidePolicy} P  the FULL policy
+ * @param {?string} today @param {readonly string[]} types
+ * @param {Declarations} [d]
+ * @returns {?{ met: string[], n: ?number, text: ?string }}
+ */
+export function lessonGuide(S, P, today, types, d = DECLARATIONS) {
+  const st = standing(S, P, today, d);
+  if (!st.on || !st.path || !st.met) return null;
+  const mine = (types || []).filter((t) => P.type(t));
+  const met = mine.filter((t) => /** @type {Set<string>} */ (st.met).has(t));
+  if (met.length) return { met, n: null, text: null };
+  if (!mine.length) return { met, n: null, text: null };
+  const path = st.path;
+  /* The first sitting ahead that brings one of them, numbered as the pupil
+     reads it (a teacher's reordering included: `standing().no`). */
+  const ahead = path.sittings.filter((s) => s.types.some((t) => mine.includes(t)))
+    .map((s) => st.no.get(s.id) || s.n)
+    .filter((n) => n >= st.n);
+  if (ahead.length) {
+    const n = Math.min(...ahead);
+    return { met, n, text: fillText(TEXTS.lessons.opens, { n }) };
+  }
+  /* Later: Ný tegund í dag, or a þyngd that opens it. */
+  return { met, n: null, text: TEXTS.lessons.later };
 }

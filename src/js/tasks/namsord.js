@@ -13,7 +13,7 @@
 
    Until then the skill has no types (core/catalogue.js `skillHasTypes`):
    it is on the Færnikort and in the presets, and nothing plans a question of
-   it — not Lota dagsins, the picker, a duel or the placement round. */
+   it — not Lota dagsins, the picker, a duel or a sitting of Námsleiðin. */
 
 /** @type {Record<string, import("../types").Builder>} */
 export const BUILDERS = {};

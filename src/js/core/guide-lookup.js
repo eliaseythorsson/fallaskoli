@@ -26,7 +26,7 @@
                (TEXTS.features), where it lives (the tab and pane of its
                spotlight target) and whether it may be shown ("Sýna mér":
                only a feature that is open for the pupil).
-     skills    "Spurningategundir": every question type the pupil's policy
+     skills    "Tegundir spurninga": every question type the pupil's policy
                allows exactly once, by flokkur in the guide's order, with
                its name and one-line description from the catalogue
                (`nm`, `ds`) and when it comes. Every one has an example to
@@ -229,7 +229,7 @@ export function lookupModel(S, P, today = null, { targets = null, d = DECLARATIO
     addGroup(`feature:${lead}`, [lead, ...d.features.filter((x) => x.with === lead).map((x) => x.id)]);
   }
 
-  /* ---- Spurningategundir ---- */
+  /* ---- Tegundir spurninga ---- */
   const home = homes(path);
   const met = held && st.met ? st.met : null;
   const queued = new Set(st.queue);

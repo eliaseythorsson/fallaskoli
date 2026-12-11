@@ -41,6 +41,42 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - Þjónninn les notendur og stefnur einu sinni þegar kennari sækir línur hóps, ekki einu sinni á hvern
   nemanda (`ceilingFor`).
 
+### Námsleiðin: lagfæringar á skjánum eftir óháða rýni (#278)
+- **Fyrsti skjár nýs nemanda er lokaður**: hliðin eru stillt um leið og leiðin hefst, áður en
+  velkomin-spjaldið birtist, svo flipar, XP, stig, þyngd og markmið sjást hvorki á bak við það né eftir
+  að því er lokað með ✕ eða Esc.
+- **Forskoðunin sýnir það sem nemandi sér**: prufunemandi stjórnandans (og `?guide=preview`) fær leiðina
+  nákvæmlega eins og nemandi, aðeins vistun er slökkt: velkomin-spjaldið á upphafsreit, útskýringar sem
+  atburðir kveikja, það sem bíður hvíldar, lokaspjaldið, og hliðin (áskorun bekkjarfélaga sést ekki fyrr
+  en Einvígi er opið). „Spila lotuna“ byrjar lotuna á fyrsta takti hennar.
+- **Lokaspjaldið kemur strax**: nemandi sem hafði lokið öllum lotunum fékk það ekki við hleðslu þegar
+  ekkert bekkjarboð var til að sýna; boð um bekk sem ekkert sýnir heldur því ekki lengur aftur.
+- **„Æfa þetta“ í Lesefni bíður eftir flokknum**: hnappurinn birtist aðeins þegar nemandinn hefur kynnst
+  tegund síðunnar og nefnir aðeins þær; annars segir ein lína hvenær hann opnast („opnast í lotu N“, úr
+  reiknuðu leiðinni), og ekkert fyrir efni sem bekkurinn hefur ekki. Hann er ekki í boði meðan lota er í
+  gangi eða bíður eftir lestri, og hlekkurinn í spurningu fer beint á síðuna (`core/guide-flow.js`
+  `lessonGuide`; nýir textar `TEXTS.lessons`).
+- **Þyngd sést ekki fyrr en hún hefur verið útskýrð**: „þyngd N“ í haus spurninga, talan í hringjum
+  Færnikortsins, „á þyngd N“ í línum þess og spjöldum, hækkun þyngdar og lína skýringanna um töluna í
+  hringnum bíða útskýringarinnar. Útskýringin bendir nú líka á þyngdarmælinn efst á skjánum.
+- **Efni annars bekkjar lofar engu**: hnútur sem er utan námsefnis nemandans, í flokki sem bíður, segir
+  ekki lengur „Opnast í lotu N“ heldur að hann sé lokaður í námsefninu.
+- **Án þjóns er engu lofað sem getur ekki gerst**: útskýringar Einvígis og Skólastofunnar segja, þegar
+  forritið er ekki tengt skóla, að bekkjarfélagar og hópur komi aðeins með tengingu; æfingaeinvígið er
+  áfram í boði.
+- **Léttari fyrsta lota**: fyrir fyrsta svarið er aðeins bent á sýnidæmið og vísbendinguna; hlekkurinn í
+  Lesefni og fáninn koma á fyrstu spurningu næstu lotu (`QUESTION_PARTS` í `core/guide-tuning.js`, `round`).
+- **Stigatafla og markmið hópsins eru eiginleikar**: báðir lýstir í `core/features.js`, útskýrðir með
+  Einvígi (á þjóni; æfingaeinvígið síðast) og faldir fram að því. Færnikortið segir nú frá teljurunum og
+  skýringum táknanna, Merki frá titlinum, Stillingar frá „Færa milli tækja“ og Æfa frá síðustu lotunum.
+  Þangað til segir ein lína í Skólastofunni að stigataflan, einvígin og markmið hópsins komi seinna.
+- **Tölur og nöfn í textunum eru prófuð**: „10, 15 eða 20“, „sex orð“ og „þremur“ eru bundin föstunum sem
+  þau lýsa, og nöfn flipanna í textum Námsleiðarinnar við `src/body.html` (`tests/ui/guide-texts.test.js`).
+- **Textar leiðréttir**: „stig“ segir nú hvort átt er við stigið í flokknum eða heildarstigið;
+  „bekkjareinvígi“ alls staðar (ekki „liðaeinvígi“); „tegund spurninga“ í einni mynd; „Hvert strik er eitt
+  svar, upp að markmiðinu“; Lota dagsins lofar ekki „einhverju nýju“ á Námsleiðinni; „Þú getur ekki tekið
+  þetta til baka“; „Það er betra að æfa lítið og oft …“.
+
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
   degi en yfirborð hans (flipi, teljari í haus, borði, boð, gluggi) er falið þar til útskýringin hefur

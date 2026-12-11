@@ -21,7 +21,8 @@
    page in the middle of it is on the guide all the same, and is welcomed
    again until the map has been shown. There is no placement round. A pupil
    with progress from before the guide existed has no record and meets none
-   of this; nor does a teacher or an administrator.
+   of this; nor does a teacher or an administrator — except as the throwaway
+   pupil of the preview, who meets all of it, as a pupil would (`guided`).
 
    ---- a sitting, three beats ---------------------------------------------------
 
@@ -33,8 +34,9 @@
                the practice, "Beint í æfingu" starts it. Never forced.
      practice  `planSitting` + `startRun(TOPIC.GUIDE …)`. The flokkur's first
                sitting places it (`beginPlacing`). On the very first question
-               the parts of a question are pointed at, once
-               (core/guide-tuning.js QUESTION_PARTS).
+               some parts of a question are pointed at, once, and the rest on
+               the first question of the next sitting (core/guide-tuning.js
+               QUESTION_PARTS, "feature:_parts" and "feature:_parts2").
      after     the summary, with one button: "Áfram". Then the sitting's
                `after` moment, shown where the result landed, and back to
                the home screen, where the map shows the next stop.
@@ -89,11 +91,13 @@ import { renderSettings } from "./panels.js";
 import { markQuestionParts } from "./render.js";
 import { renderDuelBar } from "./duel.js";
 import { renderLiveBar } from "./live.js";
+import { previewAsked } from "./guide-preview.js";
 
 const W = TEXTS.welcome, ST = TEXTS.sitting, Y = TEXTS.year, C = TEXTS.closing;
 
-/** A test that is about something else switches the first run off
-    (tools/browser-test.mjs and others; ui/guide-preview.js for its own page). */
+/** A test that is about something else switches the guide off
+    (tools/browser-test.mjs and others). For tests only: the administrator's
+    preview does NOT use it (review I3) — see `guided` below. */
 const switchedOff = () => typeof window !== "undefined" && !!(/** @type {any} */ (window).FALLASKOLI_NO_GUIDE);
 
 /** The year the pupil's own switches are set to, or null. */
@@ -121,8 +125,8 @@ export function createSitting(app) {
        welcoming  the first run is on the screen (badge windows wait)
        starting   a sitting's before-beat is being played
        reading    { id }: the pupil is reading the Lesefni page a sitting offered
-       parts      "before" | "after" | null: the pointers at the parts of a
-                  question still to show in this session */
+       parts      { at: "before" | "after", round } | null: the pointers at
+                  the parts of a question still to show in this session */
   /*   here       the moment being explained where its element is (an event)
        ctx        what an event said of its moment, kept until it is shown
        shown      how many moments each stretch has shown: for the tests */
@@ -132,6 +136,17 @@ export function createSitting(app) {
   const full = () => fullPolicy(app.S);
   const where = () => standing(app.S, full(), today());
   const isPupil = () => !app.profile || !app.profile.role || app.profile.role === "learner";
+  /** A throwaway pupil of the administrator's preview is on (ui/guide-preview.js). */
+  const previewing = () => !!(app.guidePreview && app.guidePreview.active);
+  /**
+   * Does the guide play for whoever the program holds? For a pupil, yes; for
+   * the throwaway pupil of the preview, yes, exactly as for a pupil (only
+   * saving is off, in ui/guide-preview.js) — whoever the tester is. Not for
+   * a teacher's or an administrator's own progress, nor for the tester's own
+   * progress on a page opened with `?guide=preview` (its first run would
+   * cover the panel), nor under the tests' switch.
+   */
+  const guided = () => !switchedOff() && !!app.guide && (previewing() || (isPupil() && !previewAsked()));
   const atRest = () => !app.run && !app.drill && !app.duelRun && !app.liveRun && !app.streak && !app.cardOpen;
 
   /* While the first run is on the screen no badge window opens over it; the
@@ -174,7 +189,7 @@ export function createSitting(app) {
 
   /** Should the first run open by itself? */
   function welcomeDue() {
-    if (switchedOff() || !isPupil() || !app.guide) return false;
+    if (!guided()) return false;
     const v = guideOf(app.S);
     if (!v.exists) return isNewPupil(app.S);
     if (!v.on || v.met.size) return false;
@@ -219,17 +234,27 @@ export function createSitting(app) {
     return [el("h3", { class: "gask", id: "gyear-ask", text: W.ask }), group];
   }
 
-  /** welcome → the year → the map → the first sitting. */
-  async function welcome() {
+  /**
+   * welcome → the year → the map → the first sitting.
+   * @param {{ askYear?: boolean }} [o]  askYear: welcome and ask the year
+   *   even when one is set (the preview's throwaway pupil at point 0 has
+   *   the year the tester chose, and is to see what a new pupil sees)
+   */
+  async function welcome(o = {}) {
     if (T.welcoming) return;
     T.welcoming = true;
     try {
       if (startGuide(app.S, today())) app.save();
+      /* From this moment the guide holds back what is not explained yet:
+         the gates were put in step at start-up, when there was no record
+         and so nothing to hold back (review I1). Before the welcome is
+         painted, so nothing closed shows behind it or after it is closed. */
+      app.refresh();
       app.openView("practice");
       if (atRest()) app.next();                           // the home screen of a pupil on the guide, under the card
       /* 1. The welcome and the year. A year already set (the page was
          closed after it was chosen) is not asked for again. */
-      if (yearOf(app.S) == null) {
+      if (yearOf(app.S) == null || o.askYear) {
         let picked;
         const r = await app.guide.card({
           title: W.title, text: W.text, next: false, eyebrow: " ",
@@ -257,9 +282,9 @@ export function createSitting(app) {
   }
 
   /** At start-up and after "Núllstilla allt": welcome whoever is new. */
-  function maybeStart() {
+  function maybeStart(o = {}) {
     if (!welcomeDue()) return false;
-    welcome();
+    welcome(o);
     return true;
   }
 
@@ -336,7 +361,7 @@ export function createSitting(app) {
    * @param {string} name @param {object} [ctx]
    */
   function event(name, ctx) {
-    if (switchedOff() || !isPupil() || !app.guide || !app.S) return "open";
+    if (!guided() || !app.S) return "open";
     const rec = app.S.guide;
     const had = rec && rec.pend ? Object.keys(rec.pend).length : 0;
     const r = fire(app.S, full(), name, today());
@@ -442,25 +467,30 @@ export function createSitting(app) {
       app.refreshRanges();
       beginPlacing(app.S, app.sess, g.place, { year: yearOf(app.S) });
     }
-    if (!g.away && !wasOffered(app.S, "parts")) T.parts = "before";
+    if (g.away) return;
+    /* Round 1 on the first sitting's first question; round 2 on the first
+       question of a later sitting (core/guide-tuning.js QUESTION_PARTS). */
+    if (!wasOffered(app.S, "parts")) T.parts = { at: "before", round: 1 };
+    else if (!wasOffered(app.S, "parts2") && Number(g.n) > 1) T.parts = { at: "before", round: 2 };
   }
 
   /** A question of the session is on the board. */
   function questionShown() {
-    if (T.parts !== "before" || !app.run || !app.run.guide) return;
-    T.parts = "after";
-    const beats = partBeats("before").filter((b) => app.guide.find(b.target));
+    if (!T.parts || T.parts.at !== "before" || !app.run || !app.run.guide) return;
+    T.parts = { ...T.parts, at: "after" };
+    const beats = partBeats("before", T.parts.round).filter((b) => app.guide.find(b.target));
     if (beats.length) app.guide.play(beats.map((b) => ({ ...b, open: false })));
   }
 
   /** A question has ended: its verdict is under it. */
   function questionEnded() {
     markQuestionParts();
-    if (T.parts !== "after" || !app.run || !app.run.guide) return;
+    if (!T.parts || T.parts.at !== "after" || !app.run || !app.run.guide) return;
+    const round = T.parts.round;
     T.parts = null;
-    noteOffered(app.S, "parts", today());
+    noteOffered(app.S, round === 1 ? "parts" : "parts2", today());
     app.save();
-    const beats = partBeats("after").filter((b) => app.guide.find(b.target));
+    const beats = partBeats("after", round).filter((b) => app.guide.find(b.target));
     if (beats.length) app.guide.play(beats.map((b) => ({ ...b, open: false })));
   }
 
@@ -570,7 +600,7 @@ export function createSitting(app) {
    * `dueAtRest`); else the year if it is due; else the closing of the guide.
    */
   function rest() {
-    if (switchedOff() || !isPupil() || !app.guide || !app.S || !restful(momentNow())) return;
+    if (!guided() || !app.S || !restful(momentNow())) return;
     const st = where();
     if (!st.on || !st.path) return;
     const due = dueAtRest(app.S, full(), today());
@@ -585,8 +615,14 @@ export function createSitting(app) {
         if (!restful(momentNow())) return;
         T.starting = true;
         if (due) shown = await showMoment(due);
-        else if (year) shown = await maybeYear();
-        else shown = await closing();
+        else {
+          /* The year is asked once; with nothing to offer that was the once
+             and nothing was shown, so the closing is not kept waiting for
+             the next time the home screen is drawn (review: a pupil with
+             every sitting done got no closing card at load). */
+          if (year) shown = await maybeYear();
+          if (!shown) shown = await closing();
+        }
       } finally { T.starting = false; }
       /* Back home, drawn with what has just opened — unless what was shown
          led somewhere (the practice duel). */

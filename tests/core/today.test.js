@@ -221,7 +221,7 @@ test("S6: a blank pupil's ten new questions are the five core skills, two each, 
   }
 });
 
-test("S6: after the placement round, the skills the pupil missed do not take the whole session (the reviewer's seed 4242)", () => {
+test("S6: after a placement (the old round, kept as a seed), the skills the pupil missed do not take the whole session (the reviewer's seed 4242)", () => {
   /* XP where the round's answers were right, none in Töluorð, Málbeiting and
      Orðaforði: the old plan gave those three, three questions each. */
   const S = pupil();

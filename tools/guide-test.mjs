@@ -264,6 +264,21 @@ const REACH = {
       try { await A.loadLive(); } finally { A.server = server; A.profile = profile; }
     });
   },
+  /* The group's goal this week, as the server sends it (GET /classgoal),
+     drawn by Skólastofan's own renderer. */
+  async classgoal(page) {
+    await toRest(page);
+    await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      const was = A.server;
+      /* Every call of the stand-in server answers nothing. */
+      A.server = new Proxy({}, { get: () => async () => ({}) });
+      A.classGoal = { goal: { kind: "rett", n: 500 }, progress: { kind: "rett", done: 120, target: 500 } };
+      /* The goal is drawn first (ui/panels.js `renderClass`); the room of
+         duels drawn after it needs more of a server than this stands in for. */
+      try { A.openView("class"); } catch { /* the duel room, not the goal */ } finally { A.server = was; }
+    });
+  },
   /* A question nobody has answered, of a type the pupil meets for the first
      time: it has all four parts Námsleiðin points at — the worked example,
      the link to Lesefni, the hint and the flag. */
@@ -319,7 +334,7 @@ const REACH = {
 };
 
 /** The order the states are visited in: those at rest first, a session last. */
-const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live",
+const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live", "classgoal",
   "question", "verdict", "retry", "three", "hardword", "summary"];
 
 const KEYS = Object.keys(TARGETS);
@@ -938,9 +953,18 @@ for (const vp of [DESK, PHONE]) {
   await page.evaluate(() => scrollTo(0, 0));
   await shot(page, vp, "preview-on");
 
-  /* The sitting that is next can be played: its new types first. */
+  /* The sitting that is next can be played, from its first beat as a pupil
+     has it (the moment before, the Lesefni offer), then its new types first. */
   await page.click(".gpv-play");
+  const beforeBeats = [];
+  for (let k = 0; k < 40 && !(await page.evaluate(() => !!(window.FALLASKOLI.run && window.FALLASKOLI.cur))); k++) {
+    const t = await page.evaluate(() => { const d = document.querySelector("#guide [role=dialog]"); return d ? (d.querySelector("h2") || {}).textContent || "?" : null; });
+    if (t) { if (!beforeBeats.includes(t)) beforeBeats.push(t); await page.evaluate(() => { const b = document.querySelector("#guide .galt") || document.querySelector("#guide .gnext"); if (b) b.click(); }); }
+    await sleep(200);
+  }
   await page.waitForFunction("window.FALLASKOLI.run && window.FALLASKOLI.cur", { timeout: 10000 });
+  ok(beforeBeats.includes(TEXTS.features.annad_taekifaeri.nm),
+    `[${vp.name}] preview: "Spila lotuna" did not play sitting 5's moment before (Annað tækifæri): ${JSON.stringify(beforeBeats)}`);
   const run = await page.evaluate(() => { const A = window.FALLASKOLI; return { topic: A.run.topic, n: A.run.guide && A.run.guide.n, kind: A.run.guide && A.run.guide.kind,
     types: A.run.guide ? A.run.guide.types : [], cur: A.cur.typeId }; });
   ok(run.topic === "leid" && run.kind === "sitting" && run.n === 5 && run.types.length >= 1 && run.types.includes(run.cur),
@@ -989,6 +1013,91 @@ for (const vp of [DESK, PHONE]) {
   await page.evaluate(() => document.querySelector(".gpv-shut").click());
   const shut = await page.evaluate(() => ({ panel: !!document.querySelector(".gpv"), home: false, active: window.FALLASKOLI.guidePreview.active, xp: window.FALLASKOLI.S.xp }));
   ok(!shut.panel && !shut.home && shut.active === null && shut.xp === 78, `[${vp.name}] preview: closing the panel should end the preview: ${JSON.stringify(shut)}`);
+  await ctx.close();
+}
+
+/* ============ 7b. the preview shows what a pupil sees (review I3) ============
+   The throwaway pupil meets the guide exactly as a pupil does: the welcome
+   at point 0, an explanation fired by an event, a classmate's challenge
+   held back until Einvígi is open, the closing card after the last sitting.
+   Only saving is off (section 7). */
+
+/** What the player shows now: { kind, title } or null. */
+const beatNow = (page) => page.evaluate(() => {
+  const d = document.querySelector("#guide [role=dialog]");
+  if (!d) return null;
+  const h = d.querySelector("h2");
+  return { kind: d.classList.contains("gtip") ? "spotlight" : d.dataset.kind || "card", title: h ? h.textContent.trim() : "" };
+});
+/** Wait for a beat whose title is `title`, pressing on through others. */
+async function waitTitle(page, title, ms = 8000) {
+  const end = Date.now() + ms;
+  const seen = [];
+  while (Date.now() < end) {
+    const b = await beatNow(page);
+    if (b && b.title === title) return { ok: true, seen };
+    if (b && !seen.includes(b.title)) seen.push(b.title);
+    await sleep(120);
+  }
+  return { ok: false, seen };
+}
+const putAway = async (page) => { for (let i = 0; i < 20 && (await beatNow(page)); i++) { await page.keyboard.press("Escape"); await sleep(150); } };
+
+for (const vp of [DESK, PHONE]) {
+  const { ctx, page } = await pupil(vp);
+  await toRest(page);
+  ok(!(await beatNow(page)), `[${vp.name}] preview: the tester's own page is welcomed: the panel would be covered`);
+
+  /* Point 0: the welcome, as a new pupil has it. */
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 0));
+  let w = await waitTitle(page, TEXTS.welcome.title);
+  ok(w.ok, `[${vp.name}] preview at point 0: the welcome does not play (saw ${JSON.stringify(w.seen)})`);
+  await sleep(400);                       // the card has faded in
+  await shot(page, vp, "preview-welcome");
+  await putAway(page);
+
+  /* An event fires its explanation: a wrong case in sitting 4 is the first
+     Annað tækifæri. */
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 3));
+  await putAway(page);
+  await toRest(page);
+  const told0 = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.told));
+  ok(!told0.includes("feature:annad_taekifaeri"), `[${vp.name}] preview: Annað tækifæri is already explained at point 3`);
+  ok(await nounCloze(page), `[${vp.name}] preview: no noun cloze could be put on the board`);
+  await wrongCase(page);
+  w = await waitTitle(page, TEXTS.features.annad_taekifaeri.nm);
+  ok(w.ok, `[${vp.name}] preview: the first second try does not fire its explanation (saw ${JSON.stringify(w.seen)})`);
+  await putAway(page);
+  ok((await page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.told))).includes("feature:annad_taekifaeri"),
+    `[${vp.name}] preview: the explanation fired by the event is not written down`);
+
+  /* A classmate's challenge before Einvígi is open: kept underneath, not shown. */
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 1));
+  await putAway(page);
+  await toRest(page);
+  await page.evaluate(async () => {
+    const A = window.FALLASKOLI;
+    const was = A.server;
+    A.server = {
+      duels: async () => ({ duels: [{ id: "d1", status: "open", mine: null, n: 10, topic: "nafnord", challenger: false,
+        opponent: { id: "u2", name: "Anna" }, deadline: Date.now() + 86400000, handicap: { mine: 0, theirs: 0 } }] }),
+      teamDuels: async () => ({ duels: [] }),
+    };
+    try { await A.loadDuels(); } finally { A.server = was; }
+  });
+  await sleep(400);
+  const bar = await page.evaluate(() => { const e = document.getElementById("duelbar"); return e && !e.hidden ? e.textContent : ""; });
+  ok(!/skorar á þig/.test(bar), `[${vp.name}] preview: a classmate's challenge is on the screen before Einvígi is open: ${bar.trim().slice(0, 80)}`);
+
+  /* After the last sitting: the closing card at rest. */
+  const m = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(8).m);
+  await page.evaluate((n) => window.FALLASKOLI.guidePreview.enter(8, n), m);
+  w = await waitTitle(page, TEXTS.closing.title);
+  ok(w.ok, `[${vp.name}] preview after the last sitting: no closing card (saw ${JSON.stringify(w.seen)})`);
+  await sleep(400);                       // the card has faded in
+  await shot(page, vp, "preview-closing");
+  await putAway(page);
+  await page.evaluate(() => window.FALLASKOLI.guidePreview.leave());
   await ctx.close();
 }
 
