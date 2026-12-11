@@ -295,6 +295,24 @@ export function renderShareCard(app) {
   };
 }
 
+/**
+ * The two choices of who sees what (Aðgangurinn minn). Námsleiðin: the way
+ * ONTO the leaderboard is Stigatafla's surface, so until Stigatafla has been
+ * explained it is not offered (review N9) — a pupil on the board before the
+ * board was explained could win "Framúrakstur" for a table they had never
+ * been shown. The way OFF it is a privacy right and is never held back: a
+ * pupil who is on the board sees the choices whatever the guide says.
+ * @param {{ board?: boolean, minutes?: boolean }} share
+ */
+export function shareChoicesHTML(share) {
+  return `<div class="filters"${share.board ? "" : ' data-feature="stigatafla"'}>
+      <label><input type="checkbox" id="ac-board"${share.board ? " checked" : ""}> Sýna mig á stigatöflunni og hjá
+        bekkjarfélögum í hópnum mínum (gælunafn, stig, XP, merki og titill)</label>
+      <label><input type="checkbox" id="ac-minutes"${share.minutes ? " checked" : ""}${share.board ? "" : " disabled"}>
+        Sýna líka hve margar mínútur ég hef æft mig</label>
+    </div>`;
+}
+
 /* ---------- my own account ------------------------------------------------
  *
  * The rights in the privacy notice, as controls: see it all, correct the
@@ -340,12 +358,7 @@ export async function renderAccount(app) {
       </div>
     </div>
 
-    <div class="filters">
-      <label><input type="checkbox" id="ac-board"${share.board ? " checked" : ""}> Sýna mig á stigatöflunni og hjá
-        bekkjarfélögum í hópnum mínum (gælunafn, stig, XP, merki og titill)</label>
-      <label><input type="checkbox" id="ac-minutes"${share.minutes ? " checked" : ""}${share.board ? "" : " disabled"}>
-        Sýna líka hve margar mínútur ég hef æft mig</label>
-    </div>
+    ${shareChoicesHTML(share)}
 
     ${counting ? `<div class="filters">
       <label><input type="checkbox" id="ac-stats"${counted ? " checked" : ""}> Telja svörin mín með í

@@ -122,3 +122,16 @@ test("every question that prints its þyngd carries the gate of Þyngd", () => {
   }
   assert.deepEqual(missing, [], "a question's þyngd printed without data-feature=\"thyngd\" on its element");
 });
+
+/* The way onto the leaderboard is Stigatafla's surface (review N9): not
+   offered in Stillingar until the board has been explained. The way off it
+   is a privacy right and is never held back. */
+test("Stillingar offers to put a pupil on the leaderboard only once Stigatafla is explained, and always lets one off", async () => {
+  const { shareChoicesHTML } = await import("../../src/js/ui/account.js");
+  const off = shareChoicesHTML({ board: false, minutes: false });
+  assert.match(off, /^<div class="filters" data-feature="stigatafla">/, "the choice to join the board is gated by stigatafla");
+  assert.match(off, /id="ac-board"/);
+  const on = shareChoicesHTML({ board: true, minutes: false });
+  assert.ok(!on.includes("data-feature"), "a pupil already on the board always sees the way off it");
+  assert.match(on, /id="ac-board" checked/);
+});
