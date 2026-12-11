@@ -293,3 +293,30 @@ test("a throwaway pupil past the last sitting: a day of Ný tegund í dag for ea
   assert.equal(throwawayPupil(8, 0, "today"), null);
   assert.equal(throwawayPupil(8, -3, D0).n, 0);
 });
+
+test("a throwaway pupil has been offered what a pupil at that point was offered, and nothing of the point itself", async () => {
+  const { wasOffered } = await import("../../src/js/core/guide-record.js");
+  const { yearDue } = await import("../../src/js/core/guide-flow.js");
+  const pts = previewPoints(8);
+  const offered = (t) => ["parts", "parts2", "year", "closing"].filter((w) => wasOffered(t.S, w));
+  assert.deepEqual(offered(throwawayPupil(8, 0, D0)), [], "point 0: the welcome and nothing else is ahead");
+  assert.deepEqual(offered(throwawayPupil(8, 1, D0)), ["parts"], "the first round of the parts in sitting 1");
+  assert.deepEqual(offered(throwawayPupil(8, 2, D0)), ["parts", "parts2"], "the second in sitting 2");
+  /* The year: due at rest at the first point where the first three flokkar
+     are done — shown there, and never again at a later point. */
+  let due = null;
+  for (let n = 1; n <= pts.m; n++) {
+    const t = throwawayPupil(8, n, D0);
+    const st = standing(t.S, fullPolicy(t.S), D0);
+    if (yearDue(t.S, st)) { due = n; break; }
+    if (wasOffered(t.S, "year")) assert.fail(`the year was offered before it was due (point ${n})`);
+  }
+  assert.ok(due && due < pts.m, "the year comes due on the path");
+  for (const n of [due + 1, pts.m]) {
+    const t = throwawayPupil(8, n, D0);
+    assert.ok(wasOffered(t.S, "year"), `point ${n}: the year would be offered again`);
+  }
+  /* The closing: at rest after the last sitting, not before; past it, it has been shown. */
+  assert.ok(!wasOffered(throwawayPupil(8, pts.m, D0).S, "closing"), "point m: the closing is still to come");
+  assert.ok(wasOffered(throwawayPupil(8, pts.m + 1, D0).S, "closing"), "a day of Ný tegund í dag: the closing was shown");
+});

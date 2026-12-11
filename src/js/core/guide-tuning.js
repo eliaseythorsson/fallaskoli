@@ -243,6 +243,10 @@ export const TEXTS = Object.freeze({
     progress: "{done} af {m} lotum lokið",
     /** The whole guided part is done. */
     finished: "Námsleiðinni er lokið",
+    /** Every sitting is done, but some of the program is still to be
+        explained, at rest, a little each day (a narrow ceiling: core/guide.js
+        `tail`); "Næst:" then names it. */
+    allDone: "Öllum {m} lotum lokið",
     /** Under the road: what happens after the last stop. */
     after: "Eftir Námsleiðina bætast fleiri tegundir spurninga við, ein eða tvær í einu.",
     /** The heading of stops that belong to no flokkur (features only). */

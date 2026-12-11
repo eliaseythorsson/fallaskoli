@@ -27,6 +27,13 @@
                   whoever keeps the record knows better than "the first one
                   not done" (a teacher moved a skill to the front). Ignored
                   when that sitting is done or is not on the path.
+     finished     (optional) the record's word on whether the guided part is
+                  over (core/guide-record.js `standing().finished`). Every
+                  sitting done is not yet the end while the path's `tail` (what
+                  a narrow ceiling leaves to explain at rest) is not
+                  explained: the map then says "Öllum M lotum lokið · Næst: …",
+                  and "Námsleiðinni er lokið" only once it is. Without it, the
+                  tail's moments among `doneMoments` decide.
 
    A sitting is DONE when all its steps are done; a sitting with no step
    (features only) when its moments are. The record (core/guide-record.js
@@ -57,6 +64,7 @@ import { fillText } from "./guide.js";
  * @property {?number} [m]   the M of "Lota N af M", when it is more than the path's own
  * @property {?number} [gone]  sittings the pupil did that are not on this path (a flokkur switched
  *           off, the year changed): counted as done, before the path's own
+ * @property {?boolean} [finished]  the guided part is over, tail and all (see the head)
  */
 
 /** @typedef {"done"|"next"|"later"} StopState */
@@ -98,8 +106,9 @@ import { fillText } from "./guide.js";
  * @property {number} m            sittings on the path
  * @property {number} done         sittings done
  * @property {?number} n           the next sitting's number; null when all are done
- * @property {boolean} finished
- * @property {string} label        "Lota 3 af 19", or "Námsleiðinni er lokið"
+ * @property {boolean} finished     every sitting done and the tail explained
+ * @property {string} label        "Lota 3 af 19", "Öllum 19 lotum lokið" (the tail is still
+ *                                 being explained), or "Námsleiðinni er lokið"
  * @property {string} nextText     "Næst: Lýsingarorð", or ""
  * @property {string} line         label and nextText as one line
  * @property {string} progressText "2 af 19 lotum lokið"
@@ -222,13 +231,20 @@ export function mapModel(path, standing) {
   const gone = Number.isInteger(st.gone) ? /** @type {number} */ (st.gone) : 0;
   done += gone;
   const m = Math.max(path.sittings.length + gone, Number.isInteger(st.m) ? /** @type {number} */ (st.m) : 0);
-  const finished = !next;
+  /* After the last sitting, what of the tail is still to be explained. */
+  const left = next ? [] : (path.tail || []).filter((id) => !moments.has(id));
+  const finished = !next && (typeof st.finished === "boolean" ? st.finished : !left.length);
   const nextNo = next ? /** @type {number} */ (numberOf.get(next.n)) : null;
-  const label = finished ? T.finished : fillText(TEXTS.labels.sitting, { n: nextNo || 0, m });
+  const label = finished ? T.finished : next ? fillText(TEXTS.labels.sitting, { n: nextNo || 0, m })
+    : fillText(T.allDone, { m });
   /* What is next, by name: the flokkur; for a sitting with features only,
-     what it explains; after the last one, Ný tegund í dag if anything remains. */
+     what it explains; after the last one, what the tail still explains,
+     then Ný tegund í dag if anything remains. */
   let what = "";
-  if (next) {
+  if (!next && !finished && left.length) {
+    what = listText(left.flatMap((id) => { const x = momentOf.get(id); return x ? x.features : [id.replace(/^feature:/, "")]; })
+      .map(featureName));
+  } else if (next) {
     const stop = groups.flatMap((g) => g.stops).find((x) => x.at === next.n);
     what = next.skill ? (skillById(next.skill) || { nm: next.skill }).nm
       : stop && stop.features.length ? listText(stop.features.map((f) => f.name)) : "";

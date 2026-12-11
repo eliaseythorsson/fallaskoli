@@ -66,7 +66,7 @@ const typeName = (/** @type {string} */ id) => (catalogueEntry(id) || {}).nm || 
  * record's ids alone.
  * @param {?State} S @param {?Standing} [st]
  * @returns {{ doneSteps: Set<string>, doneMoments: Set<string>, nextSitting: ?number, m: ?number,
- *             numbers: ?Map<number, number>, gone: number }}
+ *             numbers: ?Map<number, number>, gone: number, finished: ?boolean }}
  */
 export function mapStanding(S, st = null) {
   const v = guideOf(S);
@@ -82,7 +82,9 @@ export function mapStanding(S, st = null) {
   }
   const numbers = st && st.path ? new Map(sittings.map((s) => [s.n, s.n])) : null;
   return { doneSteps, doneMoments, nextSitting: st && st.next ? st.next.sitting.n : null, m: st && st.on ? st.m : null,
-    numbers, gone: st && st.on ? st.gone : 0 };
+    numbers, gone: st && st.on ? st.gone : 0,
+    /* The record's word: every sitting done is not the end while the tail is being explained. */
+    finished: st && st.on ? st.finished : null };
 }
 
 /**

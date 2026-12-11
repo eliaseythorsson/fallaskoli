@@ -79,9 +79,9 @@ import { blankState, fullPolicy } from "./state.js";
 import { markTypeSeen } from "./examples.js";
 import { TEXTS } from "./guide-tuning.js";
 import { mapModel } from "./guide-map.js";
-import { mapStanding } from "./guide-flow.js";
+import { mapStanding, yearDue } from "./guide-flow.js";
 import { fillText } from "./guide.js";
-import { guideOf, standing, startGuide, markSitting, markMet, markExplained } from "./guide-record.js";
+import { guideOf, standing, startGuide, markSitting, markMet, markExplained, noteOffered } from "./guide-record.js";
 import { dayStr, isObj } from "./slicerules.js";
 
 /** @typedef {import("../types").State} State */
@@ -216,6 +216,12 @@ const MAX_DAYS = 80;
  *
  * The types met are also marked as shown (core/examples.js), as playing
  * them would: only what is new at this point opens with its worked example.
+ * What the screens offer once is marked as offered at the points the pupil
+ * has passed, as a pupil's own screens would have: the pointers at the
+ * parts of a question (two rounds, in sittings 1 and 2), the year (at rest
+ * once the first three flokkar are done) and the closing card (at rest
+ * after the guided part). So the point the preview stands on shows exactly
+ * what a pupil standing there sees, and nothing they saw before.
  *
  * @param {number} year 8, 9 or 10
  * @param {number} n    0 … `previewPoints(year).max`; more is the last point
@@ -247,10 +253,18 @@ export function throwawayPupil(year, n, today) {
       const d = dayOf(done);
       const st = standing(S, P, d);
       m = st.m;
+      /* At rest before this step, as the home screen shows it (ui/sitting.js
+         `rest`): what waits, the year, the closing. */
+      for (const id of st.owed) markExplained(S, id, d);
+      if (yearDue(S, st)) noteOffered(S, "year", d);
+      if (st.finished) noteOffered(S, "closing", d);
       /** @type {string[]} */ let met;
       if (st.next) {
-        for (const id of [...st.owed, st.next.before, st.next.after]) if (id) markExplained(S, id, d);
+        for (const id of [st.next.before, st.next.after]) if (id) markExplained(S, id, d);
         met = markSitting(S, st.next.types, d);
+        /* The pointers at the parts of a question: round 1 on the first
+           sitting, round 2 on the next (ui/sitting.js `runStarted`). */
+        noteOffered(S, done === 0 ? "parts" : "parts2", d);
       } else if (st.today && st.today.types.length && extra < MAX_DAYS) {
         met = markMet(S, st.today.types, "today", d);
         extra++;

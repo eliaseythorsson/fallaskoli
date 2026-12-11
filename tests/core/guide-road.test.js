@@ -237,6 +237,15 @@ test("a narrow ceiling (review M7): every Lota practises; the features left are 
      what it has room for, oldest first, each once its needs are met. */
   let st = at(p);
   assert.deepEqual([st.next, st.finished, st.n, st.m], [null, false, st0.m, st0.m], "the tail is still to come");
+  /* The map, Leiðarvísir's map and the teacher's line say so too: every Lota
+     done, what is still to be explained next — not "Námsleiðinni er lokið". */
+  const { TEXTS } = await import("../../src/js/core/guide-tuning.js");
+  const during = mapModel(st.path, mapStanding(p.S, st));
+  assert.equal(during.finished, false);
+  assert.equal(during.label, `Öllum ${st0.m} lotum lokið`);
+  const firstLeft = st.path.moments.find((x) => x.id === tail.find((m) => !p.S.guide.told[m]));
+  assert.ok(during.nextText.startsWith("Næst: ") && during.nextText.includes(TEXTS.features[firstLeft.feature].nm), during.nextText);
+  assert.ok(!pupilLine(p.S, fullPolicy(p.S)).line.includes(TEXTS.map.finished), "the teacher's line says finished during the tail");
   const shown = [];
   for (let day = 0; day < 30 && !at(p).finished; day++) {
     p.day = dayPlus(D0, day + 1);
@@ -254,4 +263,6 @@ test("a narrow ceiling (review M7): every Lota practises; the features left are 
   for (const m of tail) assert.ok(p.S.guide.told[m], `${m} never shown`);
   assert.ok(shown.length > 0, "the tail went on after the last sitting");
   assert.deepEqual([st.n, st.m], [st0.m, st0.m], "the tail is counted in no Lota");
+  const after = mapModel(st.path, mapStanding(p.S, st));
+  assert.deepEqual([after.finished, after.label], [true, TEXTS.map.finished]);
 });

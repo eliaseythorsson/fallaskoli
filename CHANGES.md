@@ -6,6 +6,17 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin: skráin og skjárinn saman eftir rýnina (#278)
+- **Kortið segir „Námsleiðinni er lokið“ aðeins þegar henni er lokið**: þegar fáir flokkar eru á og
+  halinn er enn útskýrður í hvíld eftir síðustu lotuna segir kortið (og lína kennarans og Leiðarvísir)
+  „Öllum M lotum lokið · Næst: …“ og nefnir það sem eftir er (`TEXTS.map.allDone`).
+- **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
+  það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (lotur 1 og 2), boðið um bekk og
+  lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.
+- Próf (`tests/core/guide-numbers.test.js`) heldur öllum skjám við sama númer á hverri lotu þegar kennari
+  færir flokka: hnappurinn á heimaskjánum, „opnast í lotu N“ þar og í Færnikortinu, Lesefni,
+  Leiðarvísir, kortið og lína kennarans.
+
 ### Námsleiðin: skráin eftir rýnina 10. desember (#278)
 - **Engu sleppt þegar leiðin breytist undir nemandanum** (`core/guide-record.js`). Lota er að baki
   nemandanum þá og því aðeins að allar nýjar tegundir hennar séu kynntar; engin talning ræður því lengur.
