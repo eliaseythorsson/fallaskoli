@@ -16,6 +16,11 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   en Einvígi er opið). „Spila lotuna“ byrjar lotuna á fyrsta takti hennar.
 - **Lokaspjaldið kemur strax**: nemandi sem hafði lokið öllum lotunum fékk það ekki við hleðslu þegar
   ekkert bekkjarboð var til að sýna; boð um bekk sem ekkert sýnir heldur því ekki lengur aftur.
+- **„Æfa þetta“ í Lesefni bíður eftir flokknum**: hnappurinn birtist aðeins þegar nemandinn hefur kynnst
+  tegund síðunnar og nefnir aðeins þær; annars segir ein lína hvenær hann opnast („opnast í lotu N“, úr
+  reiknuðu leiðinni), og ekkert fyrir efni sem bekkurinn hefur ekki. Hann er ekki í boði meðan lota er í
+  gangi eða bíður eftir lestri, og hlekkurinn í spurningu fer beint á síðuna (`core/guide-flow.js`
+  `lessonGuide`; nýir textar `TEXTS.lessons`).
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

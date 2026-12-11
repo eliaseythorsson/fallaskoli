@@ -13,7 +13,7 @@ import { FEATURES } from "../../src/js/core/features.js";
 import { SKILLS } from "../../src/js/core/skills.js";
 import { standing, markExplained, wasOffered, noteOffered, offerId, guideOf, cleanRecord, mergeRecords } from "../../src/js/core/guide-record.js";
 import { sittingScript, momentBeats, partBeats, homeModel, mapStanding, firstSkillsDone, yearDue, skillmapGuide,
-  readingOf, laterSkills } from "../../src/js/core/guide-flow.js";
+  readingOf, laterSkills, lessonGuide } from "../../src/js/core/guide-flow.js";
 import { mapModel } from "../../src/js/core/guide-map.js";
 import { planSitting } from "../../src/js/core/today.js";
 import { beginPlacing, endPlacing, yearOffer, START } from "../../src/js/core/placement.js";
@@ -326,4 +326,27 @@ test("a sitting marks nothing but through the record: the session object is not 
   assert.equal(s.placing, undefined);
   markExplained(p.S, "namsleidin", p.day);
   assert.equal(script(p).before, null);
+});
+
+test("Lesefni's \"Æfa þetta\" waits for the page's types (review I4)", () => {
+  const p = guidePupil(8);
+  const path = standing(p.S, P(p), p.day).path;
+  const g0 = (types) => lessonGuide(p.S, P(p), p.day, types);
+  /* Before anything is met: the sitting that brings it, by its number. */
+  const first = path.sittings[0].types[0];
+  assert.deepEqual(g0([first]), { met: [], n: 1, text: TEXTS.lessons.opens.replace("{n}", "1") });
+  play(p);
+  /* Met: offered, naming only what is met. */
+  const later = path.typeAt.lo_samr.n;
+  assert.deepEqual(g0([first, "tbl_no"]).met, [first]);
+  assert.equal(g0([first]).text, null);
+  assert.deepEqual(g0(["lo_samr"]), { met: [], n: later, text: TEXTS.lessons.opens.replace("{n}", String(later)) });
+  /* A type of a year the pupil's material never has: nothing is said. */
+  assert.ok(!P(p).type("so_tid"), "so_tid is not year 8's");
+  assert.deepEqual(g0(["so_tid"]), { met: [], n: null, text: null });
+  /* A type that arrives after the guided part: later, with no number. */
+  const rest = path.rest[0].types[0];
+  assert.deepEqual(g0([rest]), { met: [], n: null, text: TEXTS.lessons.later });
+  /* No guide: nothing held back. */
+  assert.equal(lessonGuide(blankState(), fullPolicy(blankState()), p.day, [first]), null);
 });

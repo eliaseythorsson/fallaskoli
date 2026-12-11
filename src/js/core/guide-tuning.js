@@ -409,6 +409,13 @@ export const TEXTS = Object.freeze({
   /* The Færnikort of a pupil on the guide, the teacher's copy too
      (core/guide-flow.js `skillmapGuide`, ui/skillmap.js). {n}: the sitting
      that opens the flokkur, from the pupil's computed path. DRAFTS. */
+  /* Lesefni's "Æfa þetta" before the page's question types are met (review
+     I4; core/guide-flow.js `lessonGuide`). {n}: the sitting that brings the
+     first of them. Said instead of the button. DRAFTS. */
+  lessons: Object.freeze({
+    opens: "„Æfa þetta“ opnast í lotu {n} á Námsleiðinni.",
+    later: "„Æfa þetta“ kemur seinna á Námsleiðinni.",
+  }),
   skillmap: Object.freeze({
     opens: "Opnast í lotu {n}",
     later: "kemur seinna",

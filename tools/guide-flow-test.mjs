@@ -928,6 +928,60 @@ async function firstScreen(vp) {
   }
 }
 
+/* ---------- Lesefni's "Æfa þetta" waits for the page's types (review I4) ---------------- */
+
+/** A year-8 pupil one sitting in: "Æfa þetta" only on a page with a met
+    type, naming only those; elsewhere one line saying when it opens (or,
+    for a type the year never has, nothing); never while a session runs. */
+async function lesefni(vp) {
+  where = `[${vp.name} lesefni]`;
+  const { ctx, page } = await open(vp);
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const [one, two] = path.sittings;
+  await page.evaluate((steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    S.totalAnswers = 20; S.totalCorrect = 16;
+    A.refresh(); A.next();
+  }, [...one.steps, ...two.steps], [...path.start, one.before, one.after, two.before, two.after].filter(Boolean));
+  await sleep(300);
+  await page.keyboard.press("Escape");
+  const pageNow = (id) => page.evaluate((id) => {
+    window.FALLASKOLI.openView("lessons", id);
+    const b = document.getElementById("lsnbody");
+    return { buttons: b.querySelectorAll("[data-practice]").length, list: (b.querySelector("section.lsnpractice p") || {}).textContent || "",
+      later: (b.querySelector("[data-practice-later]") || {}).textContent || "" };
+  }, id);
+  const metNames = [...one.types, ...two.types];
+  const foll = await pageNow("foll");
+  ok(foll.buttons === 2, `a page with met types offers "Æfa þetta": ${JSON.stringify(foll)}`);
+  ok(!/Beygingartafla/.test(foll.list), `…and names only the met types (${metNames.join(", ")}), not tbl_no: ${foll.list}`);
+  const lo = await pageNow("samraemi");
+  const n = path.typeAt.lo_samr.n;
+  ok(lo.buttons === 0, `a page whose types are not met offers no "Æfa þetta": ${JSON.stringify(lo)}`);
+  ok(lo.later === TEXTS.lessons.opens.replace("{n}", n), `…but says when it opens (lota ${n}): ${JSON.stringify(lo.later)}`);
+  const off = await pageNow("samsettar-tidir");
+  ok(off.buttons === 0 && !off.later, `a page of a type year 8 never has says nothing of when: ${JSON.stringify(off)}`);
+  /* While a session runs, reading does not replace it. */
+  await page.evaluate(() => window.FALLASKOLI.startRun("nafnord", 10));
+  await sleep(300);
+  const mid = await pageNow("foll");
+  ok(mid.buttons === 0, `no "Æfa þetta" while a session is running: ${JSON.stringify(mid)}`);
+  await shot(page, vp, "lesefni-mid-session");
+  await page.evaluate(() => { window.FALLASKOLI.endRun(true); window.FALLASKOLI.runDone = null; });
+  await pageNow("samraemi");
+  await page.evaluate(() => document.querySelector("[data-practice-later]").scrollIntoView({ block: "center" }));
+  await shot(page, vp, "lesefni-opens-later");
+  await ctx.close();
+}
+
 /* ---------- the year, offered once after the first three flokkar ------------------------ */
 
 /** A pupil who said year 8 and whose first three flokkar went very well is
@@ -1088,6 +1142,8 @@ const run = async (fn, ...a) => { if (!ONLY || ONLY.has(fn.name)) await fn(...a)
 try {
   await run(firstScreen, PHONE);
   await run(firstScreen, DESK);
+  await run(lesefni, PHONE);
+  await run(lesefni, DESK);
   await run(teacherStarts, PHONE);
   await run(teacherStarts, DESK);
   await run(yearOffer, PHONE, { take: false });
