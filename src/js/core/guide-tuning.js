@@ -537,7 +537,9 @@ export const TEXTS = Object.freeze({
       practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsta lota á Námsleiðinni bíður þín alltaf efst." },
       lessons: { nm: "Lesefni", text: "Stuttar síður sem útskýra efnið með dæmum. Þú getur lesið þær hvenær sem er." },
       progress: { nm: "Framvinda", text: "Hér sérðu hvað þú hefur æft og hvernig þér gengur frá degi til dags." },
-      class: { nm: "Skólastofan", text: "Hér er hópurinn þinn, ef kennari hefur sett þig í hóp." },
+      class: { nm: "Skólastofan", text: "Hér er hópurinn þinn." },
+      /** Without a server there is no group (review M6). */
+      classAlone: { nm: "Skólastofan", text: "Hér er Skólastofan. Þegar forritið er tengt skólanum þínum sérðu hópinn þinn hér." },
       settings: { nm: "Stillingar", text: "Hér stillir þú forritið, til dæmis stærra letur og íslensku stafina á skjánum." },
     },
     xp: {
@@ -594,6 +596,9 @@ export const TEXTS = Object.freeze({
     einvigi: {
       room: { text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar úr því sem þið hafið bæði lært og sá vinnur sem svarar fleirum rétt. Einvígin eru hér, í Skólastofunni." },
       practice: { nm: "Æfingaeinvígi", text: "Prófaðu fyrst æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með, hvorki á stigatöflu né í markmiðum hópsins." },
+      /** Without a server there are no classmates to challenge (review M6). */
+      roomAlone: { text: "Í einvígi keppir þú við bekkjarfélaga, en það er aðeins hægt þegar forritið er tengt skólanum þínum. Þá eru einvígin hér, í Skólastofunni." },
+      practiceAlone: { nm: "Æfingaeinvígi", text: "Þú getur samt prófað æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með." },
     },
     lidaeinvigi: {
       strip: { text: "Kennarinn hefur sett af stað bekkjareinvígi: tvö lið keppa og meðaltal liðsins gildir, svo öll svör telja. Smelltu á „Spila núna“ þegar þú vilt svara þínum spurningum." },

@@ -1014,6 +1014,34 @@ async function lesefni(vp) {
   await ctx.close();
 }
 
+/* ---------- without a server: nothing announced that cannot happen (review M6) ---------- */
+
+/** Opened from a file there is no server, so no classmates and no group:
+    the explanations of Einvígi and of Skólastofan say so, and the practice
+    duel is still offered. */
+async function noServer(vp) {
+  where = `[${vp.name} no server]`;
+  const { ctx, page } = await open(vp);
+  await waitBeat(page, "the welcome");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const said = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    const texts = (bs) => (bs || []).map((b) => b.text);
+    return { server: !!A.server, einvigi: texts(A.sitting.shows("einvigi")), flipar: texts(A.sitting.shows("flipar")),
+      offer: (A.sitting.shows("einvigi") || []).some((b) => b.offer === "practice") };
+  });
+  const W = TEXTS.shows;
+  ok(!said.server, "opened from a file, there is no server");
+  ok(said.einvigi[0] === W.einvigi.roomAlone.text && !said.einvigi.includes(W.einvigi.room.text),
+    `Einvígi does not promise classmates without a server: ${JSON.stringify(said.einvigi)}`);
+  ok(said.offer && said.einvigi.some((t) => t.startsWith(W.einvigi.practiceAlone.text.slice(0, 20))) && !said.einvigi.some((t) => /stigatöflu|hópsins/.test(t)),
+    `…the practice duel is still offered, with no word of a leaderboard or the group's goals: ${JSON.stringify(said.einvigi)}`);
+  ok(said.flipar.includes(W.flipar.classAlone.text) && !said.flipar.includes(W.flipar.class.text),
+    `Skólastofan does not announce a group without a server: ${JSON.stringify(said.flipar)}`);
+  await ctx.close();
+}
+
 /* ---------- the year, offered once after the first three flokkar ------------------------ */
 
 /** A pupil who said year 8 and whose first three flokkar went very well is
@@ -1174,6 +1202,7 @@ const run = async (fn, ...a) => { if (!ONLY || ONLY.has(fn.name)) await fn(...a)
 try {
   await run(firstScreen, PHONE);
   await run(firstScreen, DESK);
+  await run(noServer, DESK);
   await run(lesefni, PHONE);
   await run(lesefni, DESK);
   await run(teacherStarts, PHONE);

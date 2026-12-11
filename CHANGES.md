@@ -26,6 +26,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   hringnum bíða útskýringarinnar. Útskýringin bendir nú líka á þyngdarmælinn efst á skjánum.
 - **Efni annars bekkjar lofar engu**: hnútur sem er utan námsefnis nemandans, í flokki sem bíður, segir
   ekki lengur „Opnast í lotu N“ heldur að hann sé lokaður í námsefninu.
+- **Án þjóns er engu lofað sem getur ekki gerst**: útskýringar Einvígis og Skólastofunnar segja, þegar
+  forritið er ekki tengt skóla, að bekkjarfélagar og hópur komi aðeins með tengingu; æfingaeinvígið er
+  áfram í boði.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

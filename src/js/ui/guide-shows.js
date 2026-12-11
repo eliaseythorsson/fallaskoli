@@ -80,7 +80,8 @@ export function createShows(app, h) {
     flipar() {
       const tab = (v) => () => q(`nav.tabs button[data-view="${v}"]`);
       return [spot("flipar", "intro", "tabs", {}, { open: false, prepare: home }),
-        ...["practice", "lessons", "progress", "class", "settings"].map((v) => spot("flipar", v, tab(v), {}, { open: false }))];
+        ...["practice", "lessons", "progress", "class", "settings"].map((v) =>
+          spot("flipar", v === "class" && !app.server ? "classAlone" : v, tab(v), {}, { open: false }))];
     },
     lesefni: () => [],
 
@@ -173,10 +174,13 @@ export function createShows(app, h) {
     },
 
     /* Duels: the room, then the offer of a practice duel (AFTER below). */
+    /* Without a server there are no classmates: other words, the same
+       practice duel (review M6). */
     einvigi() {
-      const w = W.einvigi.practice;
+      const alone = !app.server;
+      const w = W.einvigi[alone ? "practiceAlone" : "practice"];
       return [
-        spot("einvigi", "room", "class.duel", {}, { open: false, prepare: view("class") }),
+        spot("einvigi", alone ? "roomAlone" : "room", "class.duel", {}, { open: false, prepare: view("class") }),
         { kind: "card", title: w.nm, text: fillText(w.text, { n: PRACTICE_DUEL.n }), feature: "einvigi", offer: "practice",
           next: TEXTS.practiceDuel.go, alt: TEXTS.practiceDuel.later, prepare: home },
       ];

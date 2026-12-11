@@ -76,7 +76,12 @@ test("every feature has an explanation: its words, a show of its own, and words 
       assert.ok(b.text && b.text.length > 20, `TEXTS.shows.${f.id}.${k}`);
       assert.ok(SHOWS_SRC.includes(`"${k}"`) || SHOWS_SRC.includes(`.${f.id}.${k}.`), `TEXTS.shows.${f.id}.${k}: no beat uses it`);
     }
-    assert.ok(Object.keys(s).length <= 3 || f.id === "flipar", `${f.id}: at most three ways of saying it (the tabs have one a tab)`);
+    /* A form said only without a server ("…Alone", review M6) is the other
+       form of its pair, not another way of saying it. */
+    const ways = Object.keys(s).filter((k) => !/Alone$/.test(k));
+    for (const k of Object.keys(s).filter((x) => /Alone$/.test(x)))
+      assert.ok(ways.includes(k.replace(/Alone$/, "")), `TEXTS.shows.${f.id}.${k}: said without a server instead of what? (no "${k.replace(/Alone$/, "")}")`);
+    assert.ok(ways.length <= 3 || f.id === "flipar", `${f.id}: at most three ways of saying it (the tabs have one a tab)`);
   }
   assert.deepEqual([...SHOWN].sort(), FEATURES.map((f) => f.id).sort(), "SHOWN names a feature that is not declared");
   assert.deepEqual(Object.keys(TEXTS.shows).filter((id) => !FEATURES.some((f) => f.id === id)), [], "words for a feature that is not declared");
