@@ -165,7 +165,10 @@ test("a new pupil stands before sitting 1; every sitting done moves them one on,
   assert.deepEqual([st.finished, st.next, st.n, st.m], [true, null, path.m, path.m]);
   assert.deepEqual(sorted(st.met), sorted(path.sittings.flatMap((s) => s.types)));
   assert.deepEqual(st.owed, []);
-  assert.deepEqual(st.late, []);
+  /* Nothing is ever late (docs/adr/0009, review N7): no such list, and a
+     day's group comes from behind a door or from the path's rest. */
+  assert.ok(!("late" in st), "the standing has no list of late types");
+  assert.ok(["door", "rest"].includes(st.today.from), st.today.from);
   assert.deepEqual(st.today.types, path.rest[0].types, "then the rest, a group at a time");
   assert.deepEqual(st.queue, path.rest.flatMap((g) => g.types));
   /* The skills open are those with a met type. */
@@ -234,7 +237,6 @@ test("a change of year in mid-guide: done stays done, and what year 10 puts behi
      and every type of year 10's sittings comes in one of them. */
   const k = st.path.sittings.indexOf(st.next.sitting);
   assert.deepEqual(st.path.sittings.slice(0, k).flatMap((s) => s.types).filter((t) => !met.includes(t)), []);
-  assert.deepEqual(st.late, []);
   assert.equal(st.n, before.n, "and the pupil reads the number they did");
   /* And back to year 8: where they were. */
   S.allowed = sanitisePolicy(presetPolicy(8));
@@ -259,7 +261,6 @@ test("a switch turned off and on in mid-guide (review I5): the pupil stays where
   st = at(S);
   assert.equal(st.n, before.n + 1);
   assert.equal(st.next.types.some((t) => [...met, ...more].includes(t)), false);
-  assert.deepEqual(st.late, []);
   /* A single type switched off: it is simply not in the path. */
   S.policy.types[st.next.types[0]] = false;
   const without = at(S);
@@ -309,7 +310,6 @@ test("the catalogue and the order change in mid-guide: nothing is re-taught, not
   let st = at(S, D0, d1);
   assert.equal(st.path.typeAt.ny_tegund.where, "sitting");
   assert.deepEqual(st.next.types, ["ny_tegund"], "its sitting comes next");
-  assert.deepEqual(st.late, []);
   assert.equal(st.queue.includes("ny_tegund"), false);
   assert.deepEqual(sorted(st.met), sorted(met));
   const S1 = JSON.parse(JSON.stringify(S));
@@ -324,7 +324,6 @@ test("the catalogue and the order change in mid-guide: nothing is re-taught, not
   const d2 = { ...DECLARATIONS, order };
   st = at(S, D0, d2);
   assert.deepEqual(sorted(st.met), sorted(met));
-  assert.deepEqual(st.late, []);
   assert.equal(st.next.types.some((t) => met.includes(t)), false, "nothing re-taught");
   const S2 = JSON.parse(JSON.stringify(S));
   const taught = lead(S2, d2);
@@ -340,7 +339,6 @@ test("the catalogue and the order change in mid-guide: nothing is re-taught, not
   /* Nafnorð's guided types are now others: the one that has come into them
      is taught next, in a sitting, rather than after the whole guide. */
   assert.deepEqual(st.next.types, ["no_beyging"]);
-  assert.deepEqual(st.late, []);
 
   /* 4. A flokkur the pupil did moves far down the order: it does not carry
         them past anything between. */

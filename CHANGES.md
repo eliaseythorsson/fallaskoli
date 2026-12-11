@@ -7,6 +7,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Frávikið frá forskriftinni er skráð í ADR 0009**: leiðsagnartegund sem færist á leiðinni er kennd í
+  næstu lotu, með sýnidæmum, Lesefni og stöðumati; engu er frestað í „Ný tegund í dag“ sem „of seint“
+  (forskrift #278 §7 sagði það, en það sleppti kjarnategundum). Ónotaða gildið `late` er farið úr
+  stöðunni (`standing()`) og tögunum; engin skrá geymir það, svo eldri skrár lesast óbreyttar.
 - **Eiginleiki telst útskýrður aðeins þegar útskýring hans var á skjánum** (`core/features.js`,
   `ui/sitting.js` `showMoment`). Stigatafla og Markmið hópsins fylgdu áður Einvígi og opnuðust með því þótt
   þau hefðu ekki sést (enginn þjónn; hópurinn ekki með markmið þá vikuna). Nú hefur hvort sinn atburð

@@ -175,7 +175,6 @@ test("a moment whose place has passed unexplained opens soon; a sitting with a t
   delete S.guide.done[`type:${behind.types[0]}`];
   st = standing(S, fullPolicy(S), DAY);
   assert.equal(st.next.sitting.id, behind.id);
-  assert.deepEqual(st.late, []);
   const m = model(S);
   g = m.features.find((x) => x.moment === behind.after);
   assert.deepEqual([g.state, g.n], ["sitting", st.n]);

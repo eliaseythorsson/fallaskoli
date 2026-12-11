@@ -108,10 +108,11 @@
        next, as a normal sitting with its worked examples, its Lesefni offer
        and its placement. A type that has left the guided part altogether
        (its flokkur's `guided` count shrank) is in the path's `rest` and
-       comes as Ný tegund í dag in its place there, like any other. `late`
-       stays in the shape and is always empty. (This departs on purpose from
-       spec #278 §7, "what would have come earlier joins Ný tegund í dag":
-       the review of 10 Dec found that it skipped core types.)
+       comes as Ný tegund í dag in its place there, like any other. Nothing
+       is "late", and the standing has no such list. (This departs on purpose
+       from spec #278 §7, "what would have come earlier joins Ný tegund í
+       dag": the review of 10 Dec found that it skipped core types. Recorded
+       in docs/adr/0009.)
      - OWED: the moments not explained of the start, of the sittings behind,
        and — once every sitting is behind — of the path's `tail`, in the
        road's order; but only those whose needs are met as the pupil stands
@@ -708,9 +709,8 @@ export function lastPractice(S, today) {
  * @property {Set<string>} features  the features open (ids)
  * @property {string[]} owed     moments whose place on the road has passed, not explained,
  *           whose needs are met now; oldest first
- * @property {string[]} late     always empty (see the head); kept for the shape
  * @property {string[]} queue    everything still to arrive as Ný tegund í dag, in order
- * @property {?{ types: string[], steps: string[], skill: string, from: "door"|"late"|"rest" }} today
+ * @property {?{ types: string[], steps: string[], skill: string, from: "door"|"rest" }} today
  *           the group of Ný tegund í dag due now, or null: the guided part
  *           is not over, nothing is left, or the day has had its share
  */
@@ -728,7 +728,7 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   const all = new Set(d.features.map((f) => f.id));
   if (!v.on) {
     return { exists: v.exists, on: false, opened: v.opened, path: null, n: 0, m: 0, gone: 0, next: null, finished: true,
-      no: new Map(), away: false, last: lastPractice(S, today), met: null, skills: null, features: all, owed: [], late: [],
+      no: new Map(), away: false, last: lastPractice(S, today), met: null, skills: null, features: all, owed: [],
       queue: [], today: null };
   }
   const rec = /** @type {GuideRecord} */ (v.rec);
@@ -812,7 +812,7 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
     exists: true, on: true, opened: false, path,
     n: sitting ? done + 1 : m, m, gone, no: new Map(path.sittings.map((s) => [s.id, s.n])), next, finished,
     away: !!next && !!today && !!last && v.met.size > 0 && daysApart(last, today) >= L.daysAway,
-    last, met: v.met, skills, features, owed, late: [], queue, today: due,
+    last, met: v.met, skills, features, owed, queue, today: due,
   };
 }
 

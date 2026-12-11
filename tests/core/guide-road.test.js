@@ -84,7 +84,9 @@ function lead(p, label, change = () => false) {
     }
     const st = at(p);
     const where = `${label}, Lota ${st.n} af ${st.m}`;
-    assert.deepEqual(st.late, [], `${where}: types late`);
+    /* Nothing late: no type of a guided sitting is left to Ný tegund í dag. */
+    const guided = new Set(st.path.sittings.flatMap((x) => x.types));
+    assert.deepEqual(st.queue.filter((t) => guided.has(t)), [], `${where}: a guided type left to Ný tegund í dag`);
     if (prev && !changed) assert.equal(st.m, prev.m, `${where}: M changed (was ${prev.m}) with the policy unchanged`);
     if (!st.next) { assert.equal(st.n, st.m, `${where}: after the last sitting`); break; }
     if (prev) assert.equal(st.n, prev.n + 1, `${where}: N did not go up by one (was ${prev.n})`);

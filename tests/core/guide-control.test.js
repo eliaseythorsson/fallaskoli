@@ -219,7 +219,6 @@ test("the map's standing agrees with the record's: a sitting with a type not met
   delete S.guide.done[second.steps[0]];
   const st = standing(S, fullPolicy(S), null);
   assert.deepEqual([st.n, st.m], [5, computePath(fullPolicy(S)).m]);
-  assert.deepEqual(st.late, []);
   assert.equal(st.next.sitting.id, second.id);
   assert.deepEqual(st.next.types, [second.types[0]]);
   const model = mapModel(st.path, mapStanding(S, st));
