@@ -175,7 +175,7 @@ The tag starts `.github/workflows/release.yml` (the tag push does not deploy
 anything). It refuses the release if the tag is not `v` + the `version` in
 `package.json` of the tagged commit, then runs every test (the `slow()` ones
 too), builds, and creates the GitHub release named after the tag, with the
-notes "See CHANGES.md.", and attaches three files: `fallaskoli-vX.Y.html`, the
+notes "See CHANGES.md.", and attaches three files: `dist/fallaskoli-vX.Y.html`, the
 source zip from `tools/pack.mjs` (`fallaskoli-vX.Y-src.zip`) and the web folder
 (`fallaskoli-vX.Y-vefur.zip`); the file names carry only the first two parts of
 the version. If it fails, nothing is released: fix it on main by PR, delete the
