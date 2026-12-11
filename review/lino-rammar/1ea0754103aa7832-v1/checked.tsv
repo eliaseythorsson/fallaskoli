@@ -1,0 +1,155 @@
+# Sjálfsprófun á LÍNO-2-pörum: keyrsla 1ea0754103aa7832-v1 (tools/lino-frames/check.mjs, mál #22)
+#
+# Hvert par úr candidates.tsv, útfyllt með mynd orðsins úr BÍN, og hvað varð um það.
+# Enginn á að breyta þessari skrá; dómar eigandans fara í yfirferd.tsv.
+#
+# Dálkar: orð, kyn, rammi, mynd (BÍN-mark eyðunnar), setning (útfyllt), vél (já / nei:
+# þáttar Greynir setninguna eins og rammann, án athugasemda frá parse_guard?), vél: rök,
+# Fable (já / nei; autt = ekki spurt), Fable: rök (á ensku), staða, Opus: rök (á ensku), keyrsla
+#
+# staða:  samþykkt = bæði líkönin sögðu já og enginn les parið
+#         úrtak = bæði sögðu já; parið er í úrtakinu sem eigandinn les
+#         ósammála = Opus sagði já en Fable nei; eigandinn sker úr
+#         vél hafnar = setningin stenst ekki þáttunina; parið fer ekki lengra
+#         óathugað = svar Fable vantar eða er gallað; keyrðu check.mjs aftur
+#
+orð	kyn	rammi	mynd	setning	vél	vél: rök	Fable	Fable: rök	staða	Opus: rök	keyrsla
+hluti	kk	Ég fann lykilinn aftur.	ÞFETgr	Ég fann hlutann aftur.	já				óathugað	found a missing piece again	1ea0754103aa7832-v1
+hluti	kk	Ég fann símann undir rúminu.	ÞFETgr	Ég fann hlutann undir rúminu.	já				óathugað	a missing piece under the bed	1ea0754103aa7832-v1
+breyting	kvk	Þetta gerðist allt vegna bílsins.	EFETgr	Þetta gerðist allt vegna breytingarinnar.	já				óathugað	a change can cause events	1ea0754103aa7832-v1
+breyting	kvk	Þetta gerðist allt vegna bílanna.	EFFTgr	Þetta gerðist allt vegna breytinganna.	já				óathugað	changes can cause events	1ea0754103aa7832-v1
+breyting	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði breytinguna fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a change	1ea0754103aa7832-v1
+einstaklingur	kk	Hamingjan skiptir mestu máli.	NFETgr	Einstaklingurinn skiptir mestu máli.	já				óathugað	the individual matters most	1ea0754103aa7832-v1
+starf	hk	Skólinn byrjar á morgun.	NFETgr	Starfið byrjar á morgun.	já				óathugað	a new job starts tomorrow	1ea0754103aa7832-v1
+meðferð	kvk	Skólinn byrjar á morgun.	NFETgr	Meðferðin byrjar á morgun.	já				óathugað	treatment starts tomorrow	1ea0754103aa7832-v1
+heimild	kvk	Við bíðum eftir svari frá skólanum.	ÞGFET	Við bíðum eftir heimild frá skólanum.	já				óathugað	waiting for permission from school	1ea0754103aa7832-v1
+hugmynd	kvk	Bókin er skemmtileg.	NFETgr	Hugmyndin er skemmtileg.	já				óathugað	an idea can be fun	1ea0754103aa7832-v1
+hugmynd	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði hugmyndina fyrir bekknum í rólegheitum.	já				óathugað	teacher explains the idea	1ea0754103aa7832-v1
+hlutverk	hk	Ég ætla að læra lagið.	ÞFETgr	Ég ætla að læra hlutverkið.	já				óathugað	an actor learns a role	1ea0754103aa7832-v1
+þjóð	kvk	Þetta er saga um vináttu.	ÞFET	Þetta er saga um þjóð.	já				óathugað	a story about a nation	1ea0754103aa7832-v1
+svið	hk	Blómið er fallegt.	NFETgr	Sviðið er fallegt.	já				óathugað	a stage can be beautiful	1ea0754103aa7832-v1
+svið	hk	Húsið er stórt.	NFETgr	Sviðið er stórt.	já				óathugað	a stage is big	1ea0754103aa7832-v1
+svið	hk	Húsið er minna en ég hélt.	NFETgr	Sviðið er minna en ég hélt.	já				óathugað	a stage smaller than expected	1ea0754103aa7832-v1
+mat	hk	Bókin kom mér á óvart.	NFETgr	Matið kom mér á óvart.	já				óathugað	an assessment can surprise	1ea0754103aa7832-v1
+tillaga	kvk	Ég hef lesið bókina.	ÞFETgr	Ég hef lesið tillöguna.	já				óathugað	one has read the proposal	1ea0754103aa7832-v1
+tillaga	kvk	Stelpan las söguna upphátt.	ÞFETgr	Stelpan las tillöguna upphátt.	já				óathugað	a girl reads a proposal aloud	1ea0754103aa7832-v1
+tillaga	kvk	Ef ég væri þú myndi ég lesa bókina aftur.	ÞFETgr	Ef ég væri þú myndi ég lesa tillöguna aftur.	já				óathugað	advice to reread the proposal	1ea0754103aa7832-v1
+samningur	kk	Mamma les blaðið núna.	ÞFETgr	Mamma les samninginn núna.	já				óathugað	mother reads the contract	1ea0754103aa7832-v1
+samningur	kk	Ég hef lesið bókina.	ÞFETgr	Ég hef lesið samninginn.	já				óathugað	one has read the contract	1ea0754103aa7832-v1
+samningur	kk	Þú mátt lesa bókina núna.	ÞFETgr	Þú mátt lesa samninginn núna.	já				óathugað	one may read the contract	1ea0754103aa7832-v1
+samningur	kk	Ef ég væri þú myndi ég lesa bókina aftur.	ÞFETgr	Ef ég væri þú myndi ég lesa samninginn aftur.	já				óathugað	advice to reread the contract	1ea0754103aa7832-v1
+þróun	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði þróunina fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a development	1ea0754103aa7832-v1
+svæði	hk	Blómið er fallegt.	NFETgr	Svæðið er fallegt.	já				óathugað	an area can be beautiful	1ea0754103aa7832-v1
+svæði	hk	Húsið er stórt.	NFETgr	Svæðið er stórt.	já				óathugað	an area is big	1ea0754103aa7832-v1
+svæði	hk	Ég sá fjallið úr bílnum.	ÞFETgr	Ég sá svæðið úr bílnum.	já				óathugað	an area seen from a car	1ea0754103aa7832-v1
+upphaf	hk	Ég man daginn vel.	ÞFETgr	Ég man upphafið vel.	já				óathugað	one remembers the beginning	1ea0754103aa7832-v1
+tilvik	hk	Við töluðum um ferðina.	ÞFETgr	Við töluðum um tilvikið.	já				óathugað	people talk about an incident	1ea0754103aa7832-v1
+tilvik	hk	Við ræddum hugmyndina lengi.	ÞFETgr	Við ræddum tilvikið lengi.	já				óathugað	an incident discussed at length	1ea0754103aa7832-v1
+atriði	hk	Ég man daginn vel.	ÞFETgr	Ég man atriðið vel.	já				óathugað	one remembers a scene	1ea0754103aa7832-v1
+atriði	hk	Ég ætla að læra lagið.	ÞFETgr	Ég ætla að læra atriðið.	já				óathugað	learning a scene for a show	1ea0754103aa7832-v1
+atriði	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði atriðið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a point	1ea0754103aa7832-v1
+atriði	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði atriðið aftur svo allir skildu það.	já				óathugað	teacher explains a point again	1ea0754103aa7832-v1
+tilfelli	hk	Við töluðum um ferðina.	ÞFETgr	Við töluðum um tilfellið.	já				óathugað	people talk about a case	1ea0754103aa7832-v1
+tilfelli	hk	Við ræddum hugmyndina lengi.	ÞFETgr	Við ræddum tilfellið lengi.	já				óathugað	a case discussed at length	1ea0754103aa7832-v1
+greining	kvk	Bókin kom mér á óvart.	NFETgr	Greiningin kom mér á óvart.	já				óathugað	an analysis can surprise	1ea0754103aa7832-v1
+greining	kvk	Kennarinn spurði mig um bókina í tímanum.	ÞFETgr	Kennarinn spurði mig um greininguna í tímanum.	já				óathugað	teacher asks about the analysis	1ea0754103aa7832-v1
+greining	kvk	Kennarinn spurði hvort við hefðum lokið verkefninu.	ÞGFETgr	Kennarinn spurði hvort við hefðum lokið greiningunni.	já				óathugað	finishing an analysis	1ea0754103aa7832-v1
+greining	kvk	Ég ætla að klára verkefnið áður en ég fer út.	ÞFETgr	Ég ætla að klára greininguna áður en ég fer út.	já				óathugað	finishing an analysis	1ea0754103aa7832-v1
+greining	kvk	Kennarinn sagði að ritgerðin mætti vera lengri.	NFETgr	Kennarinn sagði að greiningin mætti vera lengri.	já				óathugað	an analysis could be longer	1ea0754103aa7832-v1
+greining	kvk	Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.	ÞGFETgr	Ég spurði kennarann hvort ég mætti skila greiningunni seinna en hinir.	já				óathugað	handing in an analysis late	1ea0754103aa7832-v1
+greining	kvk	Mamma sagði að við ættum að klára verkefnið áður en við horfðum á myndina.	ÞFETgr	Mamma sagði að við ættum að klára greininguna áður en við horfðum á myndina.	já				óathugað	finishing an analysis	1ea0754103aa7832-v1
+samhengi	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði samhengið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains the context	1ea0754103aa7832-v1
+samhengi	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði samhengið aftur svo allir skildu það.	já				óathugað	teacher explains the context again	1ea0754103aa7832-v1
+merking	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði merkinguna fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a meaning	1ea0754103aa7832-v1
+tafla	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði töfluna fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a table	1ea0754103aa7832-v1
+vandamál	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði vandamálið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a problem	1ea0754103aa7832-v1
+vandamál	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði vandamálið aftur svo allir skildu það.	já				óathugað	teacher explains a problem again	1ea0754103aa7832-v1
+umfjöllun	kvk	Ég hef lesið bókina.	ÞFETgr	Ég hef lesið umfjöllunina.	já				óathugað	one has read the review	1ea0754103aa7832-v1
+umfjöllun	kvk	Við töluðum um ferðina.	ÞFETgr	Við töluðum um umfjöllunina.	já				óathugað	people talk about the coverage	1ea0754103aa7832-v1
+umfjöllun	kvk	Bókin kom mér á óvart.	NFETgr	Umfjöllunin kom mér á óvart.	já				óathugað	coverage can surprise	1ea0754103aa7832-v1
+umfjöllun	kvk	Kennarinn sagði að ritgerðin mætti vera lengri.	NFETgr	Kennarinn sagði að umfjöllunin mætti vera lengri.	já				óathugað	a review could be longer	1ea0754103aa7832-v1
+umfjöllun	kvk	Kennarinn spurði hvort einhver hefði lesið kaflann.	ÞFETgr	Kennarinn spurði hvort einhver hefði lesið umfjöllunina.	já				óathugað	has anyone read the review	1ea0754103aa7832-v1
+umfjöllun	kvk	Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.	ÞFET	Kennarinn sagði að við ættum að skrifa umfjöllun um bók sem við höfum lesið.	já				óathugað	writing a review of a book	1ea0754103aa7832-v1
+móðir	kvk	Þetta er saga um vináttu.	ÞFET	Þetta er saga um móður.	já				óathugað	a story about a mother	1ea0754103aa7832-v1
+faðir	kk	Þetta er saga um vináttu.	ÞFET	Þetta er saga um föður.	já				óathugað	a story about a father	1ea0754103aa7832-v1
+frásögn	kvk	Ég man daginn vel.	ÞFETgr	Ég man frásögnina vel.	já				óathugað	one remembers a narrative well	1ea0754103aa7832-v1
+athugasemd	kvk	Ég hef lesið bókina.	ÞFETgr	Ég hef lesið athugasemdina.	já				óathugað	one has read the comment	1ea0754103aa7832-v1
+athugasemd	kvk	Þetta gerðist allt vegna bílsins.	EFETgr	Þetta gerðist allt vegna athugasemdarinnar.	já				óathugað	a comment can cause events	1ea0754103aa7832-v1
+athugasemd	kvk	Ef ég væri þú myndi ég lesa bókina aftur.	ÞFETgr	Ef ég væri þú myndi ég lesa athugasemdina aftur.	já				óathugað	advice to reread a comment	1ea0754103aa7832-v1
+skilgreining	kvk	Stelpan las söguna upphátt.	ÞFETgr	Stelpan las skilgreininguna upphátt.	já				óathugað	a girl reads a definition aloud	1ea0754103aa7832-v1
+skilgreining	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði skilgreininguna fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a definition	1ea0754103aa7832-v1
+skilgreining	kvk	Ef ég væri þú myndi ég lesa bókina aftur.	ÞFETgr	Ef ég væri þú myndi ég lesa skilgreininguna aftur.	já				óathugað	advice to reread the definition	1ea0754103aa7832-v1
+persóna	kvk	Bókin er skemmtileg.	NFETgr	Persónan er skemmtileg.	já				óathugað	a character can be fun	1ea0754103aa7832-v1
+persóna	kvk	Við töluðum um ferðina.	ÞFETgr	Við töluðum um persónuna.	já				óathugað	people talk about a character	1ea0754103aa7832-v1
+persóna	kvk	Við ræddum hugmyndirnar í tímanum.	ÞFFTgr	Við ræddum persónurnar í tímanum.	já				óathugað	characters discussed in class	1ea0754103aa7832-v1
+persóna	kvk	Ég teiknaði mynd af hestinum.	ÞGFETgr	Ég teiknaði mynd af persónunni.	já				óathugað	one draws the character	1ea0754103aa7832-v1
+persóna	kvk	Við ræddum hugmyndina lengi.	ÞFETgr	Við ræddum persónuna lengi.	já				óathugað	a character discussed at length	1ea0754103aa7832-v1
+persóna	kvk	Ég man ekki eftir myndinni.	ÞGFETgr	Ég man ekki eftir persónunni.	já				óathugað	one may not remember a character	1ea0754103aa7832-v1
+persóna	kvk	Kennarinn spurði mig um bókina í tímanum.	ÞFETgr	Kennarinn spurði mig um persónuna í tímanum.	já				óathugað	teacher asks about the character	1ea0754103aa7832-v1
+heiti	hk	Ég gleymdi alveg bókinni.	ÞGFETgr	Ég gleymdi alveg heitinu.	já				óathugað	one can forget a name	1ea0754103aa7832-v1
+heiti	hk	Ég man ekki eftir myndinni.	ÞGFETgr	Ég man ekki eftir heitinu.	já				óathugað	one may not remember a name	1ea0754103aa7832-v1
+heiti	hk	Kennarinn spurði mig um bókina í tímanum.	ÞFETgr	Kennarinn spurði mig um heitið í tímanum.	nei	„heitið“ er lesið sem „heit“ (nafnorð), ekki sem nafnorðið „heiti“			vél hafnar	teacher asks about the name	1ea0754103aa7832-v1
+áætlun	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði áætlunina fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a plan	1ea0754103aa7832-v1
+áætlun	kvk	Ég ætla að klára verkefnið áður en ég fer út.	ÞFETgr	Ég ætla að klára áætlunina áður en ég fer út.	já				óathugað	finishing a plan	1ea0754103aa7832-v1
+lýsing	kvk	Stelpan las söguna upphátt.	ÞFETgr	Stelpan las lýsinguna upphátt.	já				óathugað	a girl reads a description aloud	1ea0754103aa7832-v1
+lýsing	kvk	Þótt bókin væri löng las ég hana til enda.	NFETgr	Þótt lýsingin væri löng las ég hana til enda.	já				óathugað	a long description read to the end	1ea0754103aa7832-v1
+lýsing	kvk	Ég ætla að klára verkefnið áður en ég fer út.	ÞFETgr	Ég ætla að klára lýsinguna áður en ég fer út.	já				óathugað	finishing a description	1ea0754103aa7832-v1
+lýsing	kvk	Kennarinn sagði að ritgerðin mætti vera lengri.	NFETgr	Kennarinn sagði að lýsingin mætti vera lengri.	já				óathugað	a description could be longer	1ea0754103aa7832-v1
+lýsing	kvk	Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.	ÞGFETgr	Ég spurði kennarann hvort ég mætti skila lýsingunni seinna en hinir.	já				óathugað	handing in a description late	1ea0754103aa7832-v1
+skráning	kvk	Skólinn byrjar á morgun.	NFETgr	Skráningin byrjar á morgun.	já				óathugað	registration starts tomorrow	1ea0754103aa7832-v1
+skráning	kvk	Kennarinn spurði hvort við hefðum lokið verkefninu.	ÞGFETgr	Kennarinn spurði hvort við hefðum lokið skráningunni.	já				óathugað	finishing the registration	1ea0754103aa7832-v1
+skráning	kvk	Ég ætla að klára verkefnið áður en ég fer út.	ÞFETgr	Ég ætla að klára skráninguna áður en ég fer út.	já				óathugað	finishing the registration	1ea0754103aa7832-v1
+aðstoð	kvk	Við komumst ekki af án vatns.	EFET	Við komumst ekki af án aðstoðar.	já				óathugað	cannot manage without help	1ea0754103aa7832-v1
+aðstoð	kvk	Við bíðum eftir svari frá skólanum.	ÞGFET	Við bíðum eftir aðstoð frá skólanum.	já				óathugað	waiting for help from school	1ea0754103aa7832-v1
+samvinna	kvk	Við komumst ekki af án vatns.	EFET	Við komumst ekki af án samvinnu.	já				óathugað	cannot manage without cooperation	1ea0754103aa7832-v1
+viðbragð	hk	Bókin kom mér á óvart.	NFETgr	Viðbragðið kom mér á óvart.	já				óathugað	a reaction can surprise	1ea0754103aa7832-v1
+orsök	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði orsökina fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a cause	1ea0754103aa7832-v1
+merki	hk	Húsið er hvítt.	NFETgr	Merkið er hvítt.	já				óathugað	a sign can be white	1ea0754103aa7832-v1
+merki	hk	Ég teiknaði mynd af hesti.	ÞGFET	Ég teiknaði mynd af merki.	já				óathugað	one draws a sign	1ea0754103aa7832-v1
+merki	hk	Ég sá hönd á myndinni.	ÞFET	Ég sá merki á myndinni.	já				óathugað	a sign seen in a picture	1ea0754103aa7832-v1
+merki	hk	Ég sá höndina á myndinni.	ÞFETgr	Ég sá merkið á myndinni.	já				óathugað	a sign seen in a picture	1ea0754103aa7832-v1
+viðfangsefni	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði viðfangsefnið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a topic	1ea0754103aa7832-v1
+viðfangsefni	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði viðfangsefnið aftur svo allir skildu það.	já				óathugað	teacher explains a topic again	1ea0754103aa7832-v1
+stúlka	kvk	Þetta er saga um vináttu.	ÞFET	Þetta er saga um stúlku.	já				óathugað	a story about a girl	1ea0754103aa7832-v1
+ályktun	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði ályktunina fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a conclusion	1ea0754103aa7832-v1
+mæling	kvk	Bókin kom mér á óvart.	NFETgr	Mælingin kom mér á óvart.	já				óathugað	a measurement can surprise	1ea0754103aa7832-v1
+mæling	kvk	Kennarinn spurði hvort við hefðum lokið verkefninu.	ÞGFETgr	Kennarinn spurði hvort við hefðum lokið mælingunni.	já				óathugað	finishing a measurement	1ea0754103aa7832-v1
+mæling	kvk	Ég ætla að klára verkefnið áður en ég fer út.	ÞFETgr	Ég ætla að klára mælinguna áður en ég fer út.	já				óathugað	finishing a measurement	1ea0754103aa7832-v1
+viðbót	kvk	Bókin kom mér á óvart.	NFETgr	Viðbótin kom mér á óvart.	já				óathugað	an addition can surprise	1ea0754103aa7832-v1
+yfirborð	hk	Húsið er hvítt.	NFETgr	Yfirborðið er hvítt.	já				óathugað	a surface can be white	1ea0754103aa7832-v1
+skipulag	hk	Við komumst ekki af án vatns.	EFET	Við komumst ekki af án skipulags.	já				óathugað	cannot manage without organisation	1ea0754103aa7832-v1
+fyrirbæri	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði fyrirbærið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a phenomenon	1ea0754103aa7832-v1
+fyrirbæri	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði fyrirbærið aftur svo allir skildu það.	já				óathugað	teacher explains a phenomenon again	1ea0754103aa7832-v1
+samþykki	hk	Við bíðum eftir svari frá skólanum.	ÞGFET	Við bíðum eftir samþykki frá skólanum.	já				óathugað	waiting for consent from school	1ea0754103aa7832-v1
+ferli	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði ferlið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a process	1ea0754103aa7832-v1
+ferli	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði ferlið aftur svo allir skildu það.	já				óathugað	teacher explains a process again	1ea0754103aa7832-v1
+magn	hk	Bókin kom mér á óvart.	NFETgr	Magnið kom mér á óvart.	já				óathugað	an amount can surprise	1ea0754103aa7832-v1
+tækni	kvk	Við komumst ekki af án vatns.	EFET	Við komumst ekki af án tækni.	já				óathugað	cannot manage without technology	1ea0754103aa7832-v1
+tækni	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði tæknina fyrir bekknum í rólegheitum.	já				óathugað	teacher explains a technique	1ea0754103aa7832-v1
+skáld	hk	Þetta er saga um vináttu.	ÞFET	Þetta er saga um skáld.	já				óathugað	a story about a poet	1ea0754103aa7832-v1
+hegðun	kvk	Við töluðum um ferðina.	ÞFETgr	Við töluðum um hegðunina.	já				óathugað	people talk about behaviour	1ea0754103aa7832-v1
+hegðun	kvk	Bókin kom mér á óvart.	NFETgr	Hegðunin kom mér á óvart.	já				óathugað	behaviour can surprise	1ea0754103aa7832-v1
+hegðun	kvk	Við ræddum hugmyndina lengi.	ÞFETgr	Við ræddum hegðunina lengi.	já				óathugað	behaviour discussed at length	1ea0754103aa7832-v1
+hegðun	kvk	Við ræddum vandamálið lengi í gærkvöldi.	ÞFETgr	Við ræddum hegðunina lengi í gærkvöldi.	já				óathugað	behaviour discussed at length	1ea0754103aa7832-v1
+framhald	hk	Ég hlakka til sumarsins.	EFETgr	Ég hlakka til framhaldsins.	já				óathugað	looking forward to a sequel	1ea0754103aa7832-v1
+hækkun	kvk	Við töluðum um ferðina.	ÞFETgr	Við töluðum um hækkunina.	já				óathugað	people talk about a price rise	1ea0754103aa7832-v1
+hækkun	kvk	Bókin kom mér á óvart.	NFETgr	Hækkunin kom mér á óvart.	já				óathugað	a rise can surprise	1ea0754103aa7832-v1
+lengd	kvk	Bókin kom mér á óvart.	NFETgr	Lengdin kom mér á óvart.	já				óathugað	a length can surprise	1ea0754103aa7832-v1
+gagnrýni	kvk	Ég hef lesið bókina.	ÞFETgr	Ég hef lesið gagnrýnina.	já				óathugað	one has read the review	1ea0754103aa7832-v1
+gagnrýni	kvk	Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.	ÞFET	Kennarinn sagði að við ættum að skrifa gagnrýni um bók sem við höfum lesið.	já				óathugað	writing a review of a book	1ea0754103aa7832-v1
+manneskja	kvk	Þarna úti stendur kona.	NFET	Þarna úti stendur manneskja.	já				óathugað	a person standing outside	1ea0754103aa7832-v1
+manneskja	kvk	Þarna er hestur.	NFET	Þarna er manneskja.	já				óathugað	there is a person	1ea0754103aa7832-v1
+manneskja	kvk	Ég teiknaði mynd af hesti.	ÞGFET	Ég teiknaði mynd af manneskju.	já				óathugað	one draws a person	1ea0754103aa7832-v1
+manneskja	kvk	Ég sá hönd á myndinni.	ÞFET	Ég sá manneskju á myndinni.	já				óathugað	a person seen in a picture	1ea0754103aa7832-v1
+byrjun	kvk	Bókin er skemmtileg.	NFETgr	Byrjunin er skemmtileg.	já				óathugað	a beginning can be fun	1ea0754103aa7832-v1
+byrjun	kvk	Ég man daginn vel.	ÞFETgr	Ég man byrjunina vel.	já				óathugað	one remembers the beginning	1ea0754103aa7832-v1
+fræðsla	kvk	Skólinn byrjar á morgun.	NFETgr	Fræðslan byrjar á morgun.	já				óathugað	a series of talks starts tomorrow	1ea0754103aa7832-v1
+fræðsla	kvk	Bókin er skemmtileg.	NFETgr	Fræðslan er skemmtileg.	já				óathugað	a talk can be fun	1ea0754103aa7832-v1
+námskeið	hk	Kennarinn spurði hvort við hefðum lokið verkefninu.	ÞGFETgr	Kennarinn spurði hvort við hefðum lokið námskeiðinu.	já				óathugað	teacher asks if a course is finished	1ea0754103aa7832-v1
+orðalag	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	ÞFETgr	Kennarinn útskýrði orðalagið fyrir bekknum í rólegheitum.	já				óathugað	teacher explains the wording	1ea0754103aa7832-v1
+orðalag	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	ÞFETgr	Kennarinn útskýrði orðalagið aftur svo allir skildu það.	já				óathugað	teacher explains the wording again	1ea0754103aa7832-v1
+atvik	hk	Ég man daginn vel.	ÞFETgr	Ég man atvikið vel.	já				óathugað	one remembers an incident	1ea0754103aa7832-v1
+atvik	hk	Ferðin tafðist vegna bílsins.	EFETgr	Ferðin tafðist vegna atviksins.	já				óathugað	an incident delays a trip	1ea0754103aa7832-v1
+atvik	hk	Ferðin féll niður vegna veðursins.	EFETgr	Ferðin féll niður vegna atviksins.	já				óathugað	an incident cancels a trip	1ea0754103aa7832-v1
+handrit	hk	Þetta er saga bæjarins.	EFETgr	Þetta er saga handritsins.	já				óathugað	the history of a manuscript	1ea0754103aa7832-v1
+handrit	hk	Þetta er saga bæjanna.	EFFTgr	Þetta er saga handritanna.	já				óathugað	the history of manuscripts	1ea0754103aa7832-v1

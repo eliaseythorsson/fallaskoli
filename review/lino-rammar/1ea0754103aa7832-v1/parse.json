@@ -1,0 +1,1114 @@
+[
+ {
+  "frame": "Ég fann lykilinn aftur.",
+  "text": "Ég fann hlutann aftur.",
+  "lemma": "hluti",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég fann símann undir rúminu.",
+  "text": "Ég fann hlutann undir rúminu.",
+  "lemma": "hluti",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta gerðist allt vegna bílsins.",
+  "text": "Þetta gerðist allt vegna breytingarinnar.",
+  "lemma": "breyting",
+  "mark": "EFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta gerðist allt vegna bílanna.",
+  "text": "Þetta gerðist allt vegna breytinganna.",
+  "lemma": "breyting",
+  "mark": "EFFTgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði breytinguna fyrir bekknum í rólegheitum.",
+  "lemma": "breyting",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Hamingjan skiptir mestu máli.",
+  "text": "Einstaklingurinn skiptir mestu máli.",
+  "lemma": "einstaklingur",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Skólinn byrjar á morgun.",
+  "text": "Starfið byrjar á morgun.",
+  "lemma": "starf",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Skólinn byrjar á morgun.",
+  "text": "Meðferðin byrjar á morgun.",
+  "lemma": "meðferð",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við bíðum eftir svari frá skólanum.",
+  "text": "Við bíðum eftir heimild frá skólanum.",
+  "lemma": "heimild",
+  "mark": "ÞGFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin er skemmtileg.",
+  "text": "Hugmyndin er skemmtileg.",
+  "lemma": "hugmynd",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði hugmyndina fyrir bekknum í rólegheitum.",
+  "lemma": "hugmynd",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að læra lagið.",
+  "text": "Ég ætla að læra hlutverkið.",
+  "lemma": "hlutverk",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga um vináttu.",
+  "text": "Þetta er saga um þjóð.",
+  "lemma": "þjóð",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Blómið er fallegt.",
+  "text": "Sviðið er fallegt.",
+  "lemma": "svið",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Húsið er stórt.",
+  "text": "Sviðið er stórt.",
+  "lemma": "svið",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Húsið er minna en ég hélt.",
+  "text": "Sviðið er minna en ég hélt.",
+  "lemma": "svið",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Matið kom mér á óvart.",
+  "lemma": "mat",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég hef lesið bókina.",
+  "text": "Ég hef lesið tillöguna.",
+  "lemma": "tillaga",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Stelpan las söguna upphátt.",
+  "text": "Stelpan las tillöguna upphátt.",
+  "lemma": "tillaga",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ef ég væri þú myndi ég lesa bókina aftur.",
+  "text": "Ef ég væri þú myndi ég lesa tillöguna aftur.",
+  "lemma": "tillaga",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Mamma les blaðið núna.",
+  "text": "Mamma les samninginn núna.",
+  "lemma": "samningur",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég hef lesið bókina.",
+  "text": "Ég hef lesið samninginn.",
+  "lemma": "samningur",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þú mátt lesa bókina núna.",
+  "text": "Þú mátt lesa samninginn núna.",
+  "lemma": "samningur",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ef ég væri þú myndi ég lesa bókina aftur.",
+  "text": "Ef ég væri þú myndi ég lesa samninginn aftur.",
+  "lemma": "samningur",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði þróunina fyrir bekknum í rólegheitum.",
+  "lemma": "þróun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Blómið er fallegt.",
+  "text": "Svæðið er fallegt.",
+  "lemma": "svæði",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Húsið er stórt.",
+  "text": "Svæðið er stórt.",
+  "lemma": "svæði",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég sá fjallið úr bílnum.",
+  "text": "Ég sá svæðið úr bílnum.",
+  "lemma": "svæði",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man daginn vel.",
+  "text": "Ég man upphafið vel.",
+  "lemma": "upphaf",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við töluðum um ferðina.",
+  "text": "Við töluðum um tilvikið.",
+  "lemma": "tilvik",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við ræddum hugmyndina lengi.",
+  "text": "Við ræddum tilvikið lengi.",
+  "lemma": "tilvik",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man daginn vel.",
+  "text": "Ég man atriðið vel.",
+  "lemma": "atriði",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að læra lagið.",
+  "text": "Ég ætla að læra atriðið.",
+  "lemma": "atriði",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði atriðið fyrir bekknum í rólegheitum.",
+  "lemma": "atriði",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði atriðið aftur svo allir skildu það.",
+  "lemma": "atriði",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við töluðum um ferðina.",
+  "text": "Við töluðum um tilfellið.",
+  "lemma": "tilfelli",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við ræddum hugmyndina lengi.",
+  "text": "Við ræddum tilfellið lengi.",
+  "lemma": "tilfelli",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Greiningin kom mér á óvart.",
+  "lemma": "greining",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði mig um bókina í tímanum.",
+  "text": "Kennarinn spurði mig um greininguna í tímanum.",
+  "lemma": "greining",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
+  "text": "Kennarinn spurði hvort við hefðum lokið greiningunni.",
+  "lemma": "greining",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að klára verkefnið áður en ég fer út.",
+  "text": "Ég ætla að klára greininguna áður en ég fer út.",
+  "lemma": "greining",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn sagði að ritgerðin mætti vera lengri.",
+  "text": "Kennarinn sagði að greiningin mætti vera lengri.",
+  "lemma": "greining",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.",
+  "text": "Ég spurði kennarann hvort ég mætti skila greiningunni seinna en hinir.",
+  "lemma": "greining",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Mamma sagði að við ættum að klára verkefnið áður en við horfðum á myndina.",
+  "text": "Mamma sagði að við ættum að klára greininguna áður en við horfðum á myndina.",
+  "lemma": "greining",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði samhengið fyrir bekknum í rólegheitum.",
+  "lemma": "samhengi",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði samhengið aftur svo allir skildu það.",
+  "lemma": "samhengi",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði merkinguna fyrir bekknum í rólegheitum.",
+  "lemma": "merking",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði töfluna fyrir bekknum í rólegheitum.",
+  "lemma": "tafla",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði vandamálið fyrir bekknum í rólegheitum.",
+  "lemma": "vandamál",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði vandamálið aftur svo allir skildu það.",
+  "lemma": "vandamál",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég hef lesið bókina.",
+  "text": "Ég hef lesið umfjöllunina.",
+  "lemma": "umfjöllun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við töluðum um ferðina.",
+  "text": "Við töluðum um umfjöllunina.",
+  "lemma": "umfjöllun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Umfjöllunin kom mér á óvart.",
+  "lemma": "umfjöllun",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn sagði að ritgerðin mætti vera lengri.",
+  "text": "Kennarinn sagði að umfjöllunin mætti vera lengri.",
+  "lemma": "umfjöllun",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði hvort einhver hefði lesið kaflann.",
+  "text": "Kennarinn spurði hvort einhver hefði lesið umfjöllunina.",
+  "lemma": "umfjöllun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.",
+  "text": "Kennarinn sagði að við ættum að skrifa umfjöllun um bók sem við höfum lesið.",
+  "lemma": "umfjöllun",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga um vináttu.",
+  "text": "Þetta er saga um móður.",
+  "lemma": "móðir",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga um vináttu.",
+  "text": "Þetta er saga um föður.",
+  "lemma": "faðir",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man daginn vel.",
+  "text": "Ég man frásögnina vel.",
+  "lemma": "frásögn",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég hef lesið bókina.",
+  "text": "Ég hef lesið athugasemdina.",
+  "lemma": "athugasemd",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta gerðist allt vegna bílsins.",
+  "text": "Þetta gerðist allt vegna athugasemdarinnar.",
+  "lemma": "athugasemd",
+  "mark": "EFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ef ég væri þú myndi ég lesa bókina aftur.",
+  "text": "Ef ég væri þú myndi ég lesa athugasemdina aftur.",
+  "lemma": "athugasemd",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Stelpan las söguna upphátt.",
+  "text": "Stelpan las skilgreininguna upphátt.",
+  "lemma": "skilgreining",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði skilgreininguna fyrir bekknum í rólegheitum.",
+  "lemma": "skilgreining",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ef ég væri þú myndi ég lesa bókina aftur.",
+  "text": "Ef ég væri þú myndi ég lesa skilgreininguna aftur.",
+  "lemma": "skilgreining",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin er skemmtileg.",
+  "text": "Persónan er skemmtileg.",
+  "lemma": "persóna",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við töluðum um ferðina.",
+  "text": "Við töluðum um persónuna.",
+  "lemma": "persóna",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við ræddum hugmyndirnar í tímanum.",
+  "text": "Við ræddum persónurnar í tímanum.",
+  "lemma": "persóna",
+  "mark": "ÞFFTgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég teiknaði mynd af hestinum.",
+  "text": "Ég teiknaði mynd af persónunni.",
+  "lemma": "persóna",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við ræddum hugmyndina lengi.",
+  "text": "Við ræddum persónuna lengi.",
+  "lemma": "persóna",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man ekki eftir myndinni.",
+  "text": "Ég man ekki eftir persónunni.",
+  "lemma": "persóna",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði mig um bókina í tímanum.",
+  "text": "Kennarinn spurði mig um persónuna í tímanum.",
+  "lemma": "persóna",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég gleymdi alveg bókinni.",
+  "text": "Ég gleymdi alveg heitinu.",
+  "lemma": "heiti",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man ekki eftir myndinni.",
+  "text": "Ég man ekki eftir heitinu.",
+  "lemma": "heiti",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði mig um bókina í tímanum.",
+  "text": "Kennarinn spurði mig um heitið í tímanum.",
+  "lemma": "heiti",
+  "mark": "ÞFETgr",
+  "ok": false,
+  "why": "„heitið“ er lesið sem „heit“ (nafnorð), ekki sem nafnorðið „heiti“"
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði áætlunina fyrir bekknum í rólegheitum.",
+  "lemma": "áætlun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að klára verkefnið áður en ég fer út.",
+  "text": "Ég ætla að klára áætlunina áður en ég fer út.",
+  "lemma": "áætlun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Stelpan las söguna upphátt.",
+  "text": "Stelpan las lýsinguna upphátt.",
+  "lemma": "lýsing",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þótt bókin væri löng las ég hana til enda.",
+  "text": "Þótt lýsingin væri löng las ég hana til enda.",
+  "lemma": "lýsing",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að klára verkefnið áður en ég fer út.",
+  "text": "Ég ætla að klára lýsinguna áður en ég fer út.",
+  "lemma": "lýsing",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn sagði að ritgerðin mætti vera lengri.",
+  "text": "Kennarinn sagði að lýsingin mætti vera lengri.",
+  "lemma": "lýsing",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.",
+  "text": "Ég spurði kennarann hvort ég mætti skila lýsingunni seinna en hinir.",
+  "lemma": "lýsing",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Skólinn byrjar á morgun.",
+  "text": "Skráningin byrjar á morgun.",
+  "lemma": "skráning",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
+  "text": "Kennarinn spurði hvort við hefðum lokið skráningunni.",
+  "lemma": "skráning",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að klára verkefnið áður en ég fer út.",
+  "text": "Ég ætla að klára skráninguna áður en ég fer út.",
+  "lemma": "skráning",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við komumst ekki af án vatns.",
+  "text": "Við komumst ekki af án aðstoðar.",
+  "lemma": "aðstoð",
+  "mark": "EFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við bíðum eftir svari frá skólanum.",
+  "text": "Við bíðum eftir aðstoð frá skólanum.",
+  "lemma": "aðstoð",
+  "mark": "ÞGFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við komumst ekki af án vatns.",
+  "text": "Við komumst ekki af án samvinnu.",
+  "lemma": "samvinna",
+  "mark": "EFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Viðbragðið kom mér á óvart.",
+  "lemma": "viðbragð",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði orsökina fyrir bekknum í rólegheitum.",
+  "lemma": "orsök",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Húsið er hvítt.",
+  "text": "Merkið er hvítt.",
+  "lemma": "merki",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég teiknaði mynd af hesti.",
+  "text": "Ég teiknaði mynd af merki.",
+  "lemma": "merki",
+  "mark": "ÞGFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég sá hönd á myndinni.",
+  "text": "Ég sá merki á myndinni.",
+  "lemma": "merki",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég sá höndina á myndinni.",
+  "text": "Ég sá merkið á myndinni.",
+  "lemma": "merki",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði viðfangsefnið fyrir bekknum í rólegheitum.",
+  "lemma": "viðfangsefni",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði viðfangsefnið aftur svo allir skildu það.",
+  "lemma": "viðfangsefni",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga um vináttu.",
+  "text": "Þetta er saga um stúlku.",
+  "lemma": "stúlka",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði ályktunina fyrir bekknum í rólegheitum.",
+  "lemma": "ályktun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Mælingin kom mér á óvart.",
+  "lemma": "mæling",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
+  "text": "Kennarinn spurði hvort við hefðum lokið mælingunni.",
+  "lemma": "mæling",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég ætla að klára verkefnið áður en ég fer út.",
+  "text": "Ég ætla að klára mælinguna áður en ég fer út.",
+  "lemma": "mæling",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Viðbótin kom mér á óvart.",
+  "lemma": "viðbót",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Húsið er hvítt.",
+  "text": "Yfirborðið er hvítt.",
+  "lemma": "yfirborð",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við komumst ekki af án vatns.",
+  "text": "Við komumst ekki af án skipulags.",
+  "lemma": "skipulag",
+  "mark": "EFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði fyrirbærið fyrir bekknum í rólegheitum.",
+  "lemma": "fyrirbæri",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði fyrirbærið aftur svo allir skildu það.",
+  "lemma": "fyrirbæri",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við bíðum eftir svari frá skólanum.",
+  "text": "Við bíðum eftir samþykki frá skólanum.",
+  "lemma": "samþykki",
+  "mark": "ÞGFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði ferlið fyrir bekknum í rólegheitum.",
+  "lemma": "ferli",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði ferlið aftur svo allir skildu það.",
+  "lemma": "ferli",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Magnið kom mér á óvart.",
+  "lemma": "magn",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við komumst ekki af án vatns.",
+  "text": "Við komumst ekki af án tækni.",
+  "lemma": "tækni",
+  "mark": "EFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði tæknina fyrir bekknum í rólegheitum.",
+  "lemma": "tækni",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga um vináttu.",
+  "text": "Þetta er saga um skáld.",
+  "lemma": "skáld",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við töluðum um ferðina.",
+  "text": "Við töluðum um hegðunina.",
+  "lemma": "hegðun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Hegðunin kom mér á óvart.",
+  "lemma": "hegðun",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við ræddum hugmyndina lengi.",
+  "text": "Við ræddum hegðunina lengi.",
+  "lemma": "hegðun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við ræddum vandamálið lengi í gærkvöldi.",
+  "text": "Við ræddum hegðunina lengi í gærkvöldi.",
+  "lemma": "hegðun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég hlakka til sumarsins.",
+  "text": "Ég hlakka til framhaldsins.",
+  "lemma": "framhald",
+  "mark": "EFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Við töluðum um ferðina.",
+  "text": "Við töluðum um hækkunina.",
+  "lemma": "hækkun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Hækkunin kom mér á óvart.",
+  "lemma": "hækkun",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin kom mér á óvart.",
+  "text": "Lengdin kom mér á óvart.",
+  "lemma": "lengd",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég hef lesið bókina.",
+  "text": "Ég hef lesið gagnrýnina.",
+  "lemma": "gagnrýni",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.",
+  "text": "Kennarinn sagði að við ættum að skrifa gagnrýni um bók sem við höfum lesið.",
+  "lemma": "gagnrýni",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þarna úti stendur kona.",
+  "text": "Þarna úti stendur manneskja.",
+  "lemma": "manneskja",
+  "mark": "NFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þarna er hestur.",
+  "text": "Þarna er manneskja.",
+  "lemma": "manneskja",
+  "mark": "NFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég teiknaði mynd af hesti.",
+  "text": "Ég teiknaði mynd af manneskju.",
+  "lemma": "manneskja",
+  "mark": "ÞGFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég sá hönd á myndinni.",
+  "text": "Ég sá manneskju á myndinni.",
+  "lemma": "manneskja",
+  "mark": "ÞFET",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin er skemmtileg.",
+  "text": "Byrjunin er skemmtileg.",
+  "lemma": "byrjun",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man daginn vel.",
+  "text": "Ég man byrjunina vel.",
+  "lemma": "byrjun",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Skólinn byrjar á morgun.",
+  "text": "Fræðslan byrjar á morgun.",
+  "lemma": "fræðsla",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Bókin er skemmtileg.",
+  "text": "Fræðslan er skemmtileg.",
+  "lemma": "fræðsla",
+  "mark": "NFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
+  "text": "Kennarinn spurði hvort við hefðum lokið námskeiðinu.",
+  "lemma": "námskeið",
+  "mark": "ÞGFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.",
+  "text": "Kennarinn útskýrði orðalagið fyrir bekknum í rólegheitum.",
+  "lemma": "orðalag",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Kennarinn útskýrði dæmið aftur svo allir skildu það.",
+  "text": "Kennarinn útskýrði orðalagið aftur svo allir skildu það.",
+  "lemma": "orðalag",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ég man daginn vel.",
+  "text": "Ég man atvikið vel.",
+  "lemma": "atvik",
+  "mark": "ÞFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ferðin tafðist vegna bílsins.",
+  "text": "Ferðin tafðist vegna atviksins.",
+  "lemma": "atvik",
+  "mark": "EFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Ferðin féll niður vegna veðursins.",
+  "text": "Ferðin féll niður vegna atviksins.",
+  "lemma": "atvik",
+  "mark": "EFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga bæjarins.",
+  "text": "Þetta er saga handritsins.",
+  "lemma": "handrit",
+  "mark": "EFETgr",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "frame": "Þetta er saga bæjanna.",
+  "text": "Þetta er saga handritanna.",
+  "lemma": "handrit",
+  "mark": "EFFTgr",
+  "ok": true,
+  "why": ""
+ }
+]

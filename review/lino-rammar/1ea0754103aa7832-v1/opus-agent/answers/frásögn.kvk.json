@@ -1,0 +1,26 @@
+{
+ "_fake": "Written by Claude Opus 5.5 in a Claude Code agent session for issue #24 (2026-12-08), NOT an answer from the Messages API: no ANTHROPIC_API_KEY was available, so the agent read the same prompt (prefix.txt + the user turn below) and answered it itself. usage is zero because no call was made. Read with: node tools/lino-frames/run.mjs --fake <this folder>.",
+ "user": "Noun: frásögn (feminine)\nDefinition: munnleg eða skrifleg lýsing á raunverulegum eða skálduðum atburðum\nFrames its grammar allows (228): 1-4, 6-7, 9-14, 16, 18, 22-23, 27, 30-31, 35, 37, 39, 42, 44, 47-48, 52-55, 57, 64-72, 75, 77-79, 83, 85-87, 89, 93-97, 102-105, 109-113, 115-117, 121-124, 126-129, 131-132, 135-138, 140-148, 152-153, 161-165, 167, 172-174, 177, 180-183, 185-188, 190, 192-198, 203, 206-212, 214-215, 217-219, 221, 223, 226-230, 235, 237-238, 240-243, 245, 247, 251-253, 256, 258, 262, 265-268, 271-273, 276-283, 285, 287-291, 295-296, 299-300, 302-304, 308-315, 319, 325-326, 329-332, 334, 336, 339-340, 343-344, 347-351, 354, 364-365, 368, 371, 376, 379, 381-383, 387-390, 392, 395, 397, 399, 409, 412-413, 415",
+ "id": "agent_057",
+ "type": "message",
+ "role": "assistant",
+ "model": "claude-opus-5-5",
+ "content": [
+  {
+   "type": "text",
+   "text": "{\"frames\":[{\"n\":71,\"why\":\"one remembers a narrative well\"}]}"
+  }
+ ],
+ "stop_reason": "end_turn",
+ "stop_sequence": null,
+ "usage": {
+  "input_tokens": 0,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cache_creation": {
+   "ephemeral_5m_input_tokens": 0,
+   "ephemeral_1h_input_tokens": 0
+  },
+  "output_tokens": 0
+ }
+}

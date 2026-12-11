@@ -6,6 +6,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### LÍNO-2: fyrsta lotan, 300 algengustu orðin, tilbúin til yfirferðar (#24)
+- Fyrri umferðin (merking orðs í ramma) var gerð fyrir 151 nafnorð í LÍNO-sætum 1–300: 139 pör, þar
+  af standast 138 þáttun Greynis og parse_guard (`review/lino-rammar/1ea0754103aa7832-v1/`).
+  Enginn API-lykill var til, svo Claude Opus 5.5 svaraði fyrirmælunum sjálft í Claude Code-lotu;
+  hvert svar segir það (`opus-agent/answers/`). Önnur skoðun Fable 5.2, úrtakið, viðbótarsetningarnar
+  (#23) og yfirferð eigandans eru eftir. Engin gögn breytast fyrr en eigandinn hefur samþykkt.
+
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`
   `newTodayLeft`, `ui/session.js`). Tegund var talin kynnt um leið og fyrsta spurning hennar var búin til,
