@@ -25,7 +25,7 @@
    the guide plays for it exactly as for a pupil (ui/sitting.js `guided`):
    the welcome at point 0, the moments before and after, explanations
    triggered by events, what waits for rest, the closing card, the gates.
-   Only saving is off. "Spila lotuna" starts the sitting that is next from
+   Only saving is off. "Spila það sem er næst" starts the sitting that is next from
    its first beat (or, past the guided part, a mixed session carrying the
    day's new types).
 
@@ -274,7 +274,9 @@ export function wireGuidePreview(app) {
       enterBtn.disabled = false;
       if (!r.ok) status.textContent = WHY[r.why] || "Þetta gekk ekki.";
     }, "go gpv-enter");
-    playBtn = btn("Spila lotuna", play, "ghost gpv-play");
+    /* One label for both things it starts: the next áfangi, or past the
+       guided part a lota (the owner's D8: never "lotu" for an áfangi). */
+    playBtn = btn("Spila það sem er næst", play, "ghost gpv-play");
     leaveBtn = btn("Hætta forskoðun", leave, "ghost gpv-leave");
     /* Folded, the panel is a small chip in the corner — its name and the
        button that unfolds it — so that a phone's screen is the pupil's

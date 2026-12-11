@@ -314,7 +314,7 @@ async function flow(vp, { poor }) {
   const M = await page.evaluate(() => window.FALLASKOLI.guide && document.querySelectorAll("#guide .gstop").length);
   ok(M > 10, `the map shows the sittings of the path (${M})`);
   ok(b.title === TEXTS.welcome.mapTitle && b.text.includes(TEXTS.features.namsleidin.text), "the map explains what Námsleiðin is");
-  ok(b.text.includes(`${M} áfangar`), `the number of sittings in the text is the path's own (${M}): ${b.text}`);
+  ok(b.text.includes(`${M} áfanga `), `the number of sittings in the text is the path's own (${M}): ${b.text}`);
   ok(b.next === fill(TEXTS.welcome.start, { n: 1 }), `the map's button starts the first sitting: ${b.next}`);
   ok(await page.evaluate(() => window.FALLASKOLI.S.enabled.setningafraedi === false), "the year chosen set the pupil's material to year 8");
   await shot(page, vp, "02-map");
@@ -1197,9 +1197,9 @@ async function narrowTail(vp) {
     const l = await label();
     if (left.length) {
       const home = await page.evaluate(() => { const e = document.querySelector("#guidehome #guidemap"); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; });
-      ok(home.includes(fill(TEXTS.map.allDone, { m: path.m })) && !(await page.$("#guidestart")),
+      ok(home.includes(fill(path.m % 10 === 1 && path.m % 100 !== 11 ? TEXTS.map.allDoneOne : TEXTS.map.allDone, { m: path.m })) && !(await page.$("#guidestart")),
         `day ${day}: the home screen keeps the compact map, with no sitting to start: ${home.slice(0, 100)}`);
-      ok(l.includes(fill(TEXTS.map.allDone, { m: path.m })) && !l.includes(TEXTS.map.finished),
+      ok(l.includes(fill(path.m % 10 === 1 && path.m % 100 !== 11 ? TEXTS.map.allDoneOne : TEXTS.map.allDone, { m: path.m })) && !l.includes(TEXTS.map.finished),
         `day ${day}: with ${left.length} of the tail still to explain the map says every Lota is done, not that the guide is over: ${l.slice(0, 120)}`);
       if (day === 1) { await page.evaluate(() => scrollTo(0, 0)); await shot(page, vp, "tail-home-day-1"); }
     }

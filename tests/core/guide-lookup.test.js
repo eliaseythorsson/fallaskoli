@@ -156,7 +156,7 @@ test("mid-guide: what is behind is open or met, what is ahead says its sitting, 
       assert.equal(t.state === "met", t.met, t.id);
       if (t.state === "sitting") assert.ok(t.n >= st.n, t.id);
     }
-    assert.ok(s.countText.includes(`${s.met} af ${s.total} komnar`), s.countText);
+    assert.ok(s.countText.includes(`${s.met} af ${s.total} ${s.met % 10 === 1 && s.met % 100 !== 11 ? "komin" : "komnar"}`), s.countText);
   }
   assert.ok(m.skills.some((s) => s.met > 0) && m.skills.some((s) => s.met === 0));
 });
@@ -341,8 +341,9 @@ test("the search: names, explanations, places and the flokkur's name; folded let
   assert.deepEqual(none.counts, { features: 0, types: 0 });
   assert.equal(foundText(none), L.none);
   assert.equal(none.map, m.map);
-  assert.match(foundText(duel), /^\d+ niðurstöður$|^1 niðurstaða$/);
+  assert.match(foundText(duel), /^\d+ niðurstöður$|^\d*1 niðurstaða$/);
   const c = filterLookup(m, "einvígi").counts;
-  assert.equal(foundText(duel), c.features + c.types === 1 ? L.foundOne : `${c.features + c.types} niðurstöður`);
+  const nc = c.features + c.types;
+  assert.equal(foundText(duel), `${nc} ${nc % 10 === 1 && nc % 100 !== 11 ? "niðurstaða" : "niðurstöður"}`);
   assert.equal(fold("  Þyngd  Æfa ÖRÐ é "), "thyngd aefa ord e");
 });
