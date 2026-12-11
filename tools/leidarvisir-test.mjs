@@ -290,7 +290,7 @@ for (const vp of [PHONE, DESK]) {
       clear: !document.querySelector(".lv-clear").hidden, path: !!document.getElementById("lv-path") }));
     ok(s1.features.includes("einvigi") && s1.features.includes("lidaeinvigi") && !s1.features.includes("xp") && s1.features.length < 8,
       `${tag} search "einvígi": ${s1.features.join(",")}`);
-    ok(/^\d+ niðurstöður$|^1 niðurstaða$/.test(s1.found) && s1.clear, `${tag} search: "${s1.found}", clear ${s1.clear}`);
+    ok(/^\d+ niðurstöður$|^\d*1 niðurstaða$/.test(s1.found) && s1.clear, `${tag} search: "${s1.found}", clear ${s1.clear}`);
     await shot(page, vp, "4-search");
     await page.evaluate(() => { const i = document.getElementById("lv-q"); i.value = "lysingarord"; i.dispatchEvent(new Event("input", { bubbles: true })); });
     const s2 = await page.evaluate(() => ({ skills: [...document.querySelectorAll("#lookup .lv-skill")].map((x) => x.dataset.skill),
@@ -392,7 +392,7 @@ for (const vp of [PHONE, DESK]) {
     ok(st.types.every((t) => t.dom.state === t.text && t.dom.btn), `${tag} mid-guide: a type's state on the page is not the model's, or it has no "Sýna dæmi"`);
     ok(st.types.some((t) => t.state === "met") && st.types.some((t) => t.state === "sitting" && /^Kemur í áfanga \d+$/.test(t.text)) &&
       st.types.some((t) => t.state === "today") && st.types.some((t) => t.state === "door"), `${tag} mid-guide: the states of a type are not all there`);
-    ok(st.counts.every((c) => /komnar$/.test(c)), `${tag} mid-guide: a flokkur's line does not say how many have come: ${st.counts[0]}`);
+    ok(st.counts.every((c) => /(komnar|komin)$/.test(c)), `${tag} mid-guide: a flokkur's line does not say how many have come: ${st.counts[0]}`);
     const chip = await pairs(page, [".lv-state.is-open", ".lv-state.is-later"]);
     for (const [sel, p] of Object.entries(chip)) ok(p && contrast(p[0], p[1]) >= 4.5, `${tag} contrast ${sel}: ${p ? contrast(p[0], p[1]).toFixed(2) : "none"}:1`);
 

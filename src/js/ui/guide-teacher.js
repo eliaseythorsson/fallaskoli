@@ -38,7 +38,7 @@
 
 import { $ } from "./dom.js";
 import { TEXTS } from "../core/guide-tuning.js";
-import { fillText } from "../core/guide.js";
+import { fillText, fillCount } from "../core/guide.js";
 import { FRONT_SKILLS, skillName, frontSays } from "../core/guide-control.js";
 
 const T = TEXTS.control.teacher;
@@ -173,7 +173,7 @@ export async function drawTeacherGuide(app, group) {
       try {
         const r = await app.server.setTeacherGuide({ group, ...form });
         draw({ ...data, pupils: r.pupils });
-        say(!r.changed ? T.unchanged : form.all ? fillText(T.changedAll, { n: r.changed }) : T.changed, "good");
+        say(!r.changed ? T.unchanged : form.all ? fillCount(r.changed, T.changedAllOne, T.changedAll, { n: r.changed }) : T.changed, "good");
       } catch (e) { say(e.message, "bad"); }
     }, async (who) => (await app.server.teacherGuide(group, who)).pupils);
     box.replaceChildren(...(view ? [view] : []));

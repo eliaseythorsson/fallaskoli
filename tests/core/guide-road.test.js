@@ -244,7 +244,7 @@ test("a narrow ceiling (review M7): every Lota practises; the features left are 
   const { TEXTS } = await import("../../src/js/core/guide-tuning.js");
   const during = mapModel(st.path, mapStanding(p.S, st));
   assert.equal(during.finished, false);
-  assert.equal(during.label, `Öllum ${st0.m} áföngum lokið`);
+  assert.equal(during.label, `Öllum ${st0.m} ${st0.m % 10 === 1 && st0.m % 100 !== 11 ? "áfanga" : "áföngum"} lokið`);
   const firstLeft = st.path.moments.find((x) => x.id === tail.find((m) => !p.S.guide.told[m]));
   assert.ok(during.nextText.startsWith("Næst: ") && during.nextText.includes(TEXTS.features[firstLeft.feature].nm), during.nextText);
   assert.ok(!pupilLine(p.S, fullPolicy(p.S)).line.includes(TEXTS.map.finished), "the teacher's line says finished during the tail");

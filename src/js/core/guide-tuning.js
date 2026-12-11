@@ -258,14 +258,17 @@ export const TEXTS = Object.freeze({
     features: "Nýtt í forritinu: {list}",
     /** The last word of a list: "A, B og C". */
     and: "og",
-    /** The progress bar, for a screen reader. */
+    /** The progress bar, for a screen reader. `progressOne` when {m} takes
+        the singular (1, 21, 31: core/guide.js `takesSingular`). */
     progress: "{done} af {m} áföngum lokið",
+    progressOne: "{done} af {m} áfanga lokið",
     /** The whole guided part is done. */
     finished: "Námsleiðinni er lokið",
     /** Every sitting is done, but some of the program is still to be
         explained, at rest, a little each day (a narrow ceiling: core/guide.js
         `tail`); "Næst:" then names it. */
     allDone: "Öllum {m} áföngum lokið",
+    allDoneOne: "Öllum {m} áfanga lokið",
     /** Under the road: what happens after the last stop. */
     after: "Eftir Námsleiðina bætast fleiri tegundir spurninga við, ein eða tvær í einu.",
     /** The heading of stops that belong to no flokkur (features only). */
@@ -343,7 +346,7 @@ export const TEXTS = Object.freeze({
           never displaces a pupil's very first sitting. */
       frontNext: "{skill} verður næsti áfangi hjá {name}, áfangi {n}.",
       frontLater: "{skill} kemur í áfanga {n} hjá {name}, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
-      frontDone: "Flokkurinn {skill} er þegar kominn hjá {name}, svo engu breytist.",
+      frontDone: "Flokkurinn {skill} er þegar kominn hjá {name}, svo að ekkert breytist.",
       frontNone: "Flokkarnir koma þá í venjulegri röð.",
       frontAllNext: "{skill} verður næsti áfangi hjá hverjum nemanda.",
       frontAllSoon: "{skill} kemur í næsta eða þarnæsta áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
@@ -363,6 +366,8 @@ export const TEXTS = Object.freeze({
       /** What happened. */
       changed: "Breytingin er vistuð.",
       changedAll: "Breytingin er vistuð hjá {n} nemendum.",
+      /** …when {n} takes the singular (1, 21, 31: core/guide.js `takesSingular`). */
+      changedAllOne: "Breytingin er vistuð hjá {n} nemanda.",
       unchanged: "Engu þurfti að breyta.",
     }),
   }),
@@ -390,7 +395,7 @@ export const TEXTS = Object.freeze({
     unknown: "Ég veit það ekki",
     mapTitle: "Leiðin þín",
     /** After the feature's own explanation (features.namsleidin.text). */
-    mapText: "Á leiðinni eru {m} áfangar og þú byrjar á flokknum {what}. Þú ræður hraðanum: taktu einn áfanga í einu eða fleiri sama daginn.",
+    mapText: "Leiðin skiptist í {m} áfanga og þú byrjar á flokknum {what}. Þú ræður hraðanum: taktu einn áfanga í einu eða fleiri sama daginn.",
     start: "Byrja á áfanga {n}",
   }),
   /* The home screen (Æfa) of a pupil on the guide (ui/session.js). DRAFTS. */
@@ -499,7 +504,8 @@ export const TEXTS = Object.freeze({
     search: "Leita í Leiðarvísinum",
     searchHint: "t.d. einvígi eða lýsingarorð",
     clear: "Hreinsa leit",
-    foundOne: "1 niðurstaða",
+    /** `foundOne` when {n} takes the singular (1, 21, 31: core/guide.js `takesSingular`). */
+    foundOne: "{n} niðurstaða",
     found: "{n} niðurstöður",
     none: "Ekkert fannst. Prófaðu annað orð.",
     /** The three sections, and the row of buttons that jumps to them. */
@@ -580,6 +586,8 @@ export const TEXTS = Object.freeze({
     countOne: "1 tegund",
     count: "{n} tegundir",
     countMet: "{k} af {n} komnar",
+    /** …when {k} takes the singular ("1 af 5 komin"). */
+    countMetOne: "{k} af {n} komin",
     openAll: "Opna alla flokka",
     closeAll: "Loka öllum flokkum",
   }),
@@ -626,7 +634,7 @@ export const TEXTS = Object.freeze({
       later: { text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að það festist. Það kemur af sjálfu sér í lotunum þínum, og efst á skjánum sérðu hve margt bíður." },
     },
     dagsmarkmid: {
-      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} svör á dag og í dag eru komin {done}. Hvert strik er eitt svar, upp að markmiðinu." },
+      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt, svör á dag: {goal}. Svör í dag: {done}. Hvert strik er eitt svar, upp að markmiðinu." },
       weeks: { nm: "Vikur í röð", text: "Vika telst með þegar þú nærð dagsmarkmiðinu {days} daga í vikunni. Hér sérðu hve margar vikur í röð það hefur tekist. Það er betra að æfa lítið og oft en mikið og sjaldan." },
     },
     villurnar_minar: {
@@ -744,6 +752,8 @@ export const TEXTS = Object.freeze({
       "Þú hefur lokið öllum {m} áföngunum. Vel gert!",
       "Leiðina alla og allar útskýringarnar finnur þú hvenær sem er í Leiðarvísinum.",
     ]),
+    /** The first paragraph when {m} takes the singular (1, 21, 31). */
+    doneOne: "Þú hefur lokið öllum {m} áfanganum. Vel gert!",
     more: "Héðan í frá bætast fleiri tegundir spurninga við, ein eða tvær í einu. Þær eru kynntar sem „Ný tegund í dag“.",
     /** …and when nothing is: every type of the pupil's material has come. */
     all: "Nú hefur þú kynnst öllum tegundum spurninga í námsefninu þínu.",
@@ -801,7 +811,7 @@ export const TEXTS = Object.freeze({
     endalaus_lota: { nm: "Endalaus lota",
       text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
     einvigi: { nm: "Einvígi",
-      text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar og sá vinnur sem svarar fleirum rétt. Fyrsta einvígið er æfing á móti tölvunni." },
+      text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar og sá vinnur sem svarar fleirum rétt. Fyrst geturðu prófað æfingaeinvígi á móti tölvunni." },
     /* The app's own name for a team duel (ui/duel.js, ui/teamduel.js). */
     lidaeinvigi: { nm: "Bekkjareinvígi",
       text: "Kennarinn getur sett af stað bekkjareinvígi þar sem tvö lið keppa. Öll svör telja fyrir liðið." },

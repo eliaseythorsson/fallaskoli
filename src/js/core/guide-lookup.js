@@ -49,7 +49,7 @@
    Must not import core/state.js (the caller passes the FULL policy,
    core/state.js `fullPolicy`, as everything on the guide does). */
 
-import { DECLARATIONS, computePath, askable, fillText } from "./guide.js";
+import { DECLARATIONS, computePath, askable, fillText, fillCount } from "./guide.js";
 import { TEXTS } from "./guide-tuning.js";
 import { guideOf, standing, pathFor } from "./guide-record.js";
 import { mapStanding } from "./guide-flow.js";
@@ -272,7 +272,7 @@ export function lookupModel(S, P, today = null, { targets = null, d = DECLARATIO
     const count = total === 1 ? T.countOne : fillText(T.count, { n: total });
     skills.push({
       skill: id, name: sk ? sk.nm : id, ico: (sk && sk.ico) || "", total, met: k,
-      countText: met ? `${count} · ${fillText(T.countMet, { k, n: total })}` : count,
+      countText: met ? `${count} · ${fillCount(k, T.countMetOne, T.countMet, { k, n: total })}` : count,
       types,
     });
   }
@@ -327,9 +327,9 @@ export function filterLookup(model, query) {
   };
 }
 
-/** "1 niðurstaða", "12 niðurstöður", or that nothing was found.
+/** "1 niðurstaða", "12 niðurstöður", "21 niðurstaða", or that nothing was found.
     @param {LookupModel} filtered */
 export function foundText(filtered) {
   const n = filtered.counts.features + filtered.counts.types;
-  return n === 0 ? T.none : n === 1 ? T.foundOne : fillText(T.found, { n });
+  return n === 0 ? T.none : fillCount(n, T.foundOne, T.found, { n });
 }

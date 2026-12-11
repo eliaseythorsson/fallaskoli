@@ -14,6 +14,22 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **„Skrá út“ liggur ekki lengur yfir Leiðarvísi á síma** (#329). Röð nafnsins efst er nú jafn há og hnappurinn, svo
   undirtitillinn og Leiðarvísir byrja fyrir neðan hann.
 
+### Námsleiðin: augljósar villur í textunum lagaðar
+Aðeins það sem var rangt eða ósatt; stíllinn bíður yfirlestrar eigandans.
+- **Tölur sem enda á 1 fá eintölu** (`core/guide.js` `takesSingular`, `fillCount`). Ný form í
+  `TEXTS`: `map.progressOne` („6 af 21 áfanga lokið“), `map.allDoneOne`, `closing.doneOne`
+  („öllum 21 áfanganum“), `control.teacher.changedAllOne` („hjá 1 nemanda“), `lookup.countMetOne`
+  („1 af 5 komin“); `lookup.foundOne` er nú „{n} niðurstaða“ og gildir líka fyrir 21, 31 … Leið
+  getur verið einn áfangi (þröngt þak) eða 21 (áfangar sem hurfu af leiðinni).
+- „Á leiðinni eru {m} áfangar“ → „Leiðin skiptist í {m} áfanga“, sem stenst fyrir allar tölur.
+- Dagsmarkmið: „… er {goal} svör á dag og í dag eru komin {done}“ → „Dagsmarkmiðið þitt, svör á
+  dag: {goal}. Svör í dag: {done}.“ (dagsmarkmiðið getur verið hvaða tala sem er frá 1 upp í 499).
+- Einvígi: „Fyrsta einvígið er æfing á móti tölvunni“ var ekki satt (æfingin er boðin, ekki skylda)
+  → „Fyrst geturðu prófað æfingaeinvígi á móti tölvunni.“
+- Kennarinn: „svo engu breytist“ → „svo að ekkert breytist“.
+- Forskoðun stjórnanda: „Spila lotuna“ → „Spila það sem er næst“ (hnappurinn spilar næsta áfanga á
+  Námsleiðinni en venjulega lotu eftir hana).
+
 ### Kóðarýni 12. desember (#315)
 - **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
   gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.

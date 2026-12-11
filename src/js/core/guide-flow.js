@@ -31,7 +31,7 @@
    Pure: no DOM, no clock, no random numbers. Must not import core/state.js
    (core/skillmap.js imports this, and has a slice). */
 
-import { DECLARATIONS, fillText, stepId } from "./guide.js";
+import { DECLARATIONS, fillText, fillCount, stepId } from "./guide.js";
 import { TEXTS, QUESTION_PARTS, SKILL_FEATURE } from "./guide-tuning.js";
 import { standing, guideOf, wasOffered } from "./guide-record.js";
 import { listText } from "./guide-map.js";
@@ -131,7 +131,7 @@ export function partBeats(when, round = 1) {
 export function closingText(st) {
   const C = TEXTS.closing;
   const [done, lookup] = C.text;
-  return [fillText(done, { m: st.m }), st.queue.length ? C.more : C.all, lookup];
+  return [fillCount(st.m, C.doneOne, done, { m: st.m }), st.queue.length ? C.more : C.all, lookup];
 }
 
 /**
