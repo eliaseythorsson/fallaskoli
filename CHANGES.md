@@ -6,6 +6,21 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Tuttugu nýir textar í Lesskilningi og Frásögn (#34)
+- 20 nýir textar í `content/textar/`, tíu sögur og tíu fræðitextar, fjórir á hverri þyngd
+  frá 1 upp í 5 (áður voru engir textar á þyngd 4 og 5). Hver ber 1–4 LÍNO-2-orð við sitt
+  hæfi, með merkjum sögukortsins eða aðalatriðis og smáatriða, vísunum fornafna og spurningum
+  (aðalatriði, samantekt, kjarni). Fjórar sögur hafa eyðu fyrir Frásögn (tengiorð eða
+  hugarástand), og sjö sögur tvær persónur af sama kyni fyrir „Til hvers vísar fornafnið?“.
+- Samdir af gervigreind og ekki lesnir af móðurmálshafa: hver texti hefur athugasemd í
+  `content/REVIEW-NOTES.md` og er merktur „þarf að athuga“ á yfirlitssíðunni.
+- Með textum á þyngd 1–5 fylgja *Um hvað er textinn?*, *Hvar er vandinn?*, *Til hvers vísar
+  fornafnið?* og *Hvaða setning vantar?* nú þyngd nemandans (þrepin mæld af
+  `tests/tasks/registry.test.js`). Þess vegna skiptir staða nemandans nú máli í Lesskilningi og
+  Frásögn: fyrsta lota flokksins á Námsleiðinni metur hana eins og í öðrum flokkum. Án yfirlestrar
+  á þjóni nær þyngd í Frásögn nú upp í 5.
+- *Hvað styður aðalatriðið?* skrifar fjölda smáatriða með bókstöfum upp í tólf (átta, níu …).
+
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`
   `newTodayLeft`, `ui/session.js`). Tegund var talin kynnt um leið og fyrsta spurning hennar var búin til,

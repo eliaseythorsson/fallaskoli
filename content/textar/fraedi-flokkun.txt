@@ -1,0 +1,21 @@
+# Að flokka rusl — mjög stuttur fræðitexti (þrjár setningar). Aðalatriðið
+# stendur aftast. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana. [kjarni]
+# er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 1
+# tegund: fræðitexti
+# orð: flokka
+
+[smáatriði] Þegar ruslið er flokkað er hægt að nota plastið og pappírinn aftur.
+[smáatriði] Þá þarf líka að grafa minna rusl í jörðina.
+[aðalatriði] Það er því gott fyrir náttúruna að flokka ruslið heima.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Það er gott fyrir náttúruna að flokka rusl, því að þá er hægt að nota það aftur.
+- [þröngt] Það er hægt að nota pappír aftur.
+- [vítt] Við eigum að hugsa vel um jörðina.
+- [rangt] Það skiptir engu máli fyrir náttúruna hvort ruslið er flokkað.
+! Síðasta setningin segir aðalatriðið: það er gott að flokka rusl. Hinar setningarnar segja hvers vegna. Rétta svarið segir hvort tveggja.

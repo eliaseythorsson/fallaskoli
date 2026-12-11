@@ -1,0 +1,30 @@
+# Krían — fræðitexti (ein löng efnisgrein). Aðalatriðið er önnur
+# setningin. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; hún{Krían} segir til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 5
+# tegund: fræðitexti
+# orð: vega, vegalengd, ævi, þrisvar
+
+[smáatriði] Krían er lítill og léttur fugl sem vegur ekki nema hundrað grömm.
+[aðalatriði] Samt flýgur enginn fugl sem vitað er um lengra á hverju ári en krían.
+[smáatriði] Á vorin verpir krían á norðurslóðum, meðal annars á Íslandi.
+[smáatriði] Þegar ungarnir eru orðnir fleygir á haustin flýgur hún{krían} alla leið suður að ísnum við suðurskautið.
+[smáatriði] Þar er sumar þegar vetur er á norðurhveli jarðar, svo að krían fær tvö sumur á hverju ári.
+[smáatriði] Vegalengdin sem krían flýgur fram og til baka getur verið um sjötíu þúsund kílómetrar.
+[smáatriði] Hún{Krían} kemur svo aftur til Íslands í maí, oft á svipuðum tíma ár eftir ár.
+[smáatriði] Krían getur orðið meira en þrjátíu ára gömul.
+[smáatriði] Á langri ævi getur hún{Krían} flogið jafnlangt og þrisvar til tunglsins og til baka.
+[smáatriði] Á leiðinni nær hún{Krían} sér í æti með því að stinga sér eftir smáfiski í sjónum.
+[annað] Margir á Íslandi þekkja kríuna vegna þess að hún{kríuna} ræðst á fólk sem kemur of nálægt hreiðrinu hennar.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Krían er lítill fugl sem flýgur á hverju ári frá norðurslóðum að suðurskautinu og til baka.
+- [þröngt] Krían vegur um hundrað grömm.
+- [vítt] Margir fuglar fljúga til heitari landa á veturna.
+- [rangt] Krían er á Íslandi allt árið og flýgur aldrei langt.
+! Allur textinn segir frá ferðum kríunnar: hvert hún flýgur, hversu langt og hvernig hún fer að því. Setningin um það að krían ráðist á fólk segir frá öðru.

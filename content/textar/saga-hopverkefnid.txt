@@ -1,0 +1,26 @@
+# Hópverkefnið — saga um tvær stelpur (einn þáttur). Samin af gervigreind
+# fyrir mál #34. Báðar stelpurnar eru í kvenkyni eintölu, svo að í
+# „Til hvers vísar fornafnið?“ segir merkingin ein hvor er átt við.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [merki] fremst í
+# hverri setningu er hluti sögukortsins, Hún{Hildur} og þeim{Hildur og Katrín}
+# segja til hvers fornafnið vísar. ? [samantekt] hefur svörin fyrir neðan:
+# + rétt, - [hluti] röng og hlutinn sem hún brýtur, ! skýringin.
+#
+# þyngd: 2
+# tegund: saga
+# orð: hlutverk, samvinna
+
+[aðstæður] Hildur og Katrín áttu að gera saman hópverkefni um eldfjöll.
+[vandi] En Katrín varð veik rétt áður en þær{Hildur og Katrín} áttu að skila verkefninu.
+[markmið] Hildur vildi samt ljúka verkefninu á réttum tíma.
+[tilraun] Hún{Hildur} hringdi í Katrínu og þær skiptu með sér hlutverkum.
+[útkoma] Katrín skrifaði textann heima og Hildur teiknaði myndirnar.
+[viðbrögð] Kennarinn hrósaði þeim{Hildur og Katrín} fyrir góða samvinnu.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Katrín varð veik rétt fyrir skil, en þær Hildur skiptu með sér verkum og kláruðu verkefnið.
+- [útkoma] Katrín varð veik og þær náðu ekki að klára verkefnið.
+- [tilraun] Katrín varð veik, svo að Hildur gerði allt verkefnið ein.
+- [röð] Hildur og Katrín skiptu með sér verkum, og svo varð Katrín veik.
+! Katrín verður veik (vandi), stelpurnar skipta með sér hlutverkum í síma (tilraun) og klára verkefnið saman (útkoma). Rétta samantektin fylgir þessu í réttri röð.

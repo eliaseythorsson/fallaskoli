@@ -1,0 +1,34 @@
+# Útilegan — saga í tveimur þáttum. Samin af gervigreind fyrir mál #34.
+# Í öðrum þætti er eyða (tengiorð) fyrir Frásögn (mál #36).
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: = 1. þáttur og
+# = 2. þáttur skipta sögunni í þætti, hver með sinn vanda, tilraun og útkomu;
+# [merki] fremst í hverri setningu er hluti sögukortsins; það{Tjaldið} og
+# hennar{Marta} segja til hvers fornafnið vísar; _orð_ er eyða og ~ línurnar
+# undir henni segja hvers vegna rétta orðið passar og hin ekki.
+# ? [samantekt] hefur svörin fyrir neðan: + rétt, - [hluti] röng.
+#
+# þyngd: 3
+# tegund: saga
+# orð: svolítið, burt, skrýtinn
+
+= 1. þáttur
+[aðstæður] Marta fór í útilegu með foreldrum sínum um sumarið.
+[vandi] Þegar þau ætluðu að tjalda kom í ljós að ein súlan í tjaldinu var brotin.
+[tilraun] Marta fékk þá hugmynd að líma súluna saman með límbandi.
+[útkoma] Tjaldið stóð, þó að það{Tjaldið} hallaði svolítið.
+= 2. þáttur
+[vandi] _En_ um nóttina fór að rigna og vatn lak inn í tjaldið.
+~ [tengiorð] *En* tengir andstæður: tjaldið stóð, en svo kom nýr vandi.
+~ Þess vegna | Á eftir *þess vegna* kemur sögnin strax (*þess vegna fór*). Og það fór ekki að rigna af því að tjaldið hallaði.
+~ Síðan | Á eftir *síðan* kemur sögnin strax (*síðan fór að rigna*). Hér kemur *um nóttina* á undan sögninni.
+[tilraun] Pabbi hennar{Marta} gróf litla rás í kringum tjaldið svo að vatnið rynni burt.
+[útkoma] Eftir það hélst tjaldið þurrt.
+[viðbrögð] Um morguninn hlógu þau öll að því hvað nóttin hafði verið skrýtin.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Súlan í tjaldinu var brotin og svo lak inn um nóttina, en Marta og pabbi hennar björguðu hvoru tveggja.
+- [röð] Það lak inn í tjaldið um nóttina, og um morguninn sá Marta að súlan var brotin.
+- [útkoma] Súlan í tjaldinu var brotin og fjölskyldan þurfti að sofa í bílnum.
+- [viðbrögð] Marta og pabbi hennar björguðu tjaldinu, en allir voru reiðir um morguninn.
+! Í fyrri þættinum er súlan brotin og Marta límir hana. Í seinni þættinum lekur inn og pabbi hennar grefur rás. Um morguninn hlæja þau að öllu saman. Rétta samantektin segir frá báðum þáttunum í réttri röð.

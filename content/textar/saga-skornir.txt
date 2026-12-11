@@ -1,0 +1,17 @@
+# Skórnir hans Bergs — stutt saga (þrjár setningar). Samin af gervigreind
+# fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [merki] fremst í
+# hverri setningu er hluti sögukortsins, Hann{Bergur} segir til hvers
+# fornafnið vísar, ? er spurning (rétta svarið fremst) og ! skýringin.
+#
+# þyngd: 1
+# tegund: saga
+# orð: mikilvægur
+
+[vandi] Bergur fann ekki fótboltaskóna sína rétt fyrir mikilvægan leik.
+[tilraun] Hann{Bergur} fékk lánaða skó hjá stóra bróður sínum.
+[útkoma] Skórnir voru aðeins of stórir, en Bergur skoraði samt í leiknum.
+
+? [aðalatriði] Um hvað er sagan? | Bergur fann ekki skóna sína, en fékk lánaða skó og spilaði leikinn. | Bergur á stóran bróður sem æfir fótbolta. | Bergur missti af leiknum af því að hann átti enga skó.
+! Vandinn er að Bergur finnur ekki skóna sína. Hann fær lánaða skó hjá bróður sínum og getur spilað leikinn.

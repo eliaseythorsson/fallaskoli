@@ -1,0 +1,39 @@
+# Borðtennisborðið — saga í tveimur þáttum. Samin af gervigreind fyrir mál
+# #34. Lilja og Sólveig eru báðar í kvenkyni eintölu. Ein eyða (orð um
+# hugarástand) fyrir Frásögn (mál #36).
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: = 1. þáttur og
+# = 2. þáttur skipta sögunni í þætti, hver með sinn vanda, tilraun og útkomu;
+# [merki] fremst í hverri setningu er hluti sögukortsins; hún{Lilja},
+# þær{Lilja og Sólveig} … segja til hvers fornafnið vísar; _orð_ er eyða og
+# ~ línurnar undir henni segja hvers vegna rétta orðið passar og hin ekki.
+#
+# þyngd: 4
+# tegund: saga
+# orð: tillaga, safna
+
+= 1. þáttur
+[aðstæður] Lilja og Sólveig sátu báðar í nemendaráði skólans.
+[aðstæður] Í frímínútum höfðu nemendur ekkert að gera inni, og margir sátu bara í símanum.
+[markmið] Lilja vildi að skólinn keypti borðtennisborð sem nemendur gætu notað í frímínútum.
+[vandi] Skólastjórinn sagði að hugmyndin væri góð en skólinn ætti ekki peninga fyrir borðinu.
+[tilraun] Þá kom Sólveig með þá tillögu að nemendurnir söfnuðu sjálfir fyrir helmingnum af verðinu.
+[útkoma] Skólastjórinn samþykkti það og lofaði að skólinn borgaði hinn helminginn.
+= 2. þáttur
+[aðstæður] Nemendaráðið ákvað að selja kökur í anddyri skólans einn laugardag.
+[vandi] En á laugardeginum var hellirigning og mjög fáir komu til að kaupa kökur.
+[tilfinning] Lilja var _svekkt_, af því að hún{Lilja} hafði sjálf bakað þrjár kökur.
+~ [hugarástand] *Svekkt* passar: fáir komu og kökurnar hennar seldust ekki. Sá sem er svekktur er leiður af því að eitthvað fór verr en hann vonaði.
+~ glöð | Fáir komu og kökurnar seldust ekki. Það gerir engan glaðan sem hefur bakað þrjár kökur.
+~ fegin | Sá sem er feginn er glaður af því að eitthvað slæmt er búið. Hér var vandinn ekki búinn: kökurnar voru enn óseldar.
+[tilraun] Sólveig stakk upp á því að þær{Lilja og Sólveig} seldu afganginn á foreldrafundi í vikunni á eftir.
+[útkoma] Á fundinum seldust allar kökurnar, og nemendaráðið náði að safna nógu miklu.
+[viðbrögð] Mánuði síðar var borðtennisborðið komið inn á gang, og í hverjum frímínútum var löng röð við það{borðtennisborðið}.
+[viðbrögð] Lilja og Sólveig voru stoltar af því sem þær höfðu gert saman.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Skólinn átti ekki fyrir borðtennisborði, svo að nemendaráðið seldi kökur, fyrst í rigningu og svo á foreldrafundi, og safnaði nógu miklu.
+- [útkoma] Nemendaráðið seldi kökur til að safna fyrir borðinu, en náði aldrei að safna nógu miklu.
+- [vandi] Skólinn átti nóga peninga, og nemendaráðið seldi kökur til að halda veislu.
+- [röð] Borðtennisborðið kom fyrst, og svo seldi nemendaráðið kökur til að borga það.
+! Í fyrri þættinum á skólinn ekki fyrir borðinu og Sólveig leggur til að nemendurnir safni. Í seinni þættinum fer kökusalan illa í rigningunni, en á foreldrafundinum seljast kökurnar. Rétta samantektin segir frá báðum þáttunum í réttri röð.

@@ -744,6 +744,201 @@ upptalningu (gr. 29.3). Upphrópunarmerki er hvergi rétt svar, því að gr. 30
 aldrei skylda. Í spurningunum er skrifað *Ert þú* og *Kemur þú* þar sem unglingur skrifar *Ertu* og *Kemurðu*.
 <!-- #247:end -->
 
+<!-- #34:start -->
+## Fyrstu tuttugu textarnir: almennt (#34)
+Skrá: `content/textar/saga-nestid.txt`, `content/textar/saga-skornir.txt`, `content/textar/fraedi-hjartad.txt`, `content/textar/fraedi-flokkun.txt`, `content/textar/saga-hopverkefnid.txt`, `content/textar/saga-kynningin.txt`, `content/textar/fraedi-eldgos.txt`, `content/textar/fraedi-tunglid.txt`, `content/textar/saga-utilegan.txt`, `content/textar/saga-amma-og-siminn.txt`, `content/textar/fraedi-plast.txt`, `content/textar/fraedi-landnam.txt`, `content/textar/saga-thokan.txt`, `content/textar/saga-nemendarad.txt`, `content/textar/fraedi-samfelagsmidlar.txt`, `content/textar/fraedi-golfstraumurinn.txt`, `content/textar/saga-ovedrid.txt`, `content/textar/saga-brefid.txt`, `content/textar/fraedi-lydraedi.txt`, `content/textar/fraedi-krian.txt`
+Úr: data/34-first-20-texts (verk #34)
+
+Tuttugu nýir textar, tíu sögur og tíu fræðitextar, fjórir á hverri þyngd frá 1 upp
+í 5. Textarnir, spurningarnar, skýringarnar og eyðurnar eru samin af gervigreind
+(Claude), sem er ekki móðurmálshafi, og enginn móðurmálshafi hefur lesið þau.
+Greynir greinir hverja setningu og BÍN þekkir hvert orð, en það segir ekkert um
+hvort málið er eðlilegt. Sumar setningar voru umorðaðar bara af því að Greynir
+greindi upphaflegu gerðina rangt (t.d. *slær* sem nafnorð, *á* sem sögn), svo að
+orðalagið er stundum stirðara en það þyrfti að vera.
+
+Við hvern texta þarf að athuga:
+
+1. Er málið eðlilegt fyrir nemendur í 8.–10. bekk, og passar lengdin og efnið við þyngdina?
+2. Segir hvert merki satt: er [vandi] vandinn, [aðalatriði] aðalatriðið, og styður hvert [smáatriði] það?
+3. Er hvert fornafn með vísun ótvírætt (sérstaklega þar sem tvær persónur eru af sama kyni)?
+4. Er rétt svar eitt rétt og hvert rangt svar örugglega rangt?
+5. Eru staðreyndirnar í fræðitextunum réttar?
+
+LÍNO-2-orðin í `# orð:` voru valin eftir reglu forritsins um orð í námi
+(`hardReach` í core/difficulty.js): orð með erfiðleikastig `irr` hæst sama og
+þyngd textans, og algengari orð í léttari textum.
+
+## Nestið (þyngd 1)
+Leita: `Ása fékk þá hugmynd að deila samlokunni sinni með honum.`
+Úr: data/34-first-20-texts (verk #34)
+
+*skildi nestið sitt eftir heima*, *deila samlokunni sinni með honum* og *fékk hálfa samloku*: eðlilegt? Nöfnin Óli og
+Ása eru líka í öðrum atriðum forritsins; það skiptir varla máli.
+
+## Skórnir hans Bergs (þyngd 1)
+Leita: `Bergur fann ekki fótboltaskóna sína rétt fyrir mikilvægan leik.`
+Úr: data/34-first-20-texts (verk #34)
+
+Segja unglingar *fótboltaskór* eða *takkaskór*? *skoraði samt í leiknum* (án
+*mark*): eðlilegt?
+
+## Hjartað (þyngd 1)
+Leita: `Hjartað er vöðvi sem dælir blóði um allan líkamann.`
+Úr: data/34-first-20-texts (verk #34)
+
+*Þegar við hlaupum fer hjartað að slá hraðar*: valið af því að Greynir greindi
+*Hjartað slær hraðar* rangt. *til allra hluta líkamans* ber LÍNO-orðið *hluti*; er
+það eðlilegt, eða ætti að standa *um allan líkamann*?
+
+## Að flokka rusl (þyngd 1)
+Leita: `Það er því gott fyrir náttúruna að flokka ruslið heima.`
+Úr: data/34-first-20-texts (verk #34)
+
+*Þá þarf líka að grafa minna rusl í jörðina*: rétt mynd af urðun, og nógu einföld?
+
+## Hópverkefnið (þyngd 2)
+Leita: `Hildur og Katrín áttu að gera saman hópverkefni um eldfjöll.`
+Úr: data/34-first-20-texts (verk #34)
+
+*skiptu með sér hlutverkum* (LÍNO-orðið *hlutverk*): segja unglingar það um
+hópverkefni, eða *skiptu með sér verkum*? *Hún hringdi í Katrínu*: *Hún* vísar til
+Hildar, og það sést af því að hún hringir í Katrínu. Ein röng samantekt er [röð]:
+að þær skipti fyrst með sér verkum og svo verði Katrín veik.
+
+## Kynningin (þyngd 2)
+Leita: `Jakob átti að halda kynningu um hvali fyrir bekkinn sinn.`
+Úr: data/34-first-20-texts (verk #34)
+
+*halda kynningu*, *kvíðinn og hræddur um að gleyma*, *útskýra hlutina betur* og
+*stoltur af sjálfum sér eftir tímann*: eðlilegt? Er *fyrirlestur* betra orð en
+*kynning* hér?
+
+## Eldgos á Íslandi (þyngd 2)
+Leita: `Eldgos eru algeng á Íslandi af því að landið liggur á mörkum tveggja jarðfleka.`
+Úr: data/34-first-20-texts (verk #34)
+
+Staðreyndir: *tvö til þrjú eldgos á hverjum áratug* (meðaltal síðustu alda, eftir
+því sem höfundurinn best veit) og *um það bil tvo sentímetra á ári*. Er *jarðfleki*
+orðið sem kennt er í skólum, eða *fleki*? *kvika kemst um upp á yfirborðið*: eðlileg
+orðaröð?
+
+## Tunglið og lífið á jörðinni (þyngd 2)
+Leita: `Tunglið skiptir miklu máli fyrir lífið á jörðinni.`
+Úr: data/34-first-20-texts (verk #34)
+
+*Það togar í hafið og veldur flóði og fjöru tvisvar á sólarhring* og *Sumir
+kórallar hrygna aðeins þegar tunglið er fullt*: réttar og skiljanlegar staðreyndir?
+*Menn gengu fyrst á tunglinu fyrir meira en fimmtíu árum* (1969) er [annað].
+
+## Útilegan (þyngd 3)
+Leita: `Marta fór í útilegu með foreldrum sínum um sumarið.`, `_En_ um nóttina fór að rigna`
+Úr: data/34-first-20-texts (verk #34)
+
+Eyðan *En um nóttina fór að rigna*: röngu kostirnir *Þess vegna* og *Síðan* falla
+á orðaröð (sögnin kemur ekki strax). Gæti einhver varið *Síðan um nóttina fór að
+rigna*? *líma súluna saman með límbandi*, *grafa rás í kringum tjaldið*, *hlógu þau öll
+að því hvað nóttin hafði verið skrýtin*: eðlilegt?
+
+## Amma og nýi síminn (þyngd 3)
+Leita: `Mamma Ragnars gaf ömmu hans nýjan síma í afmælisgjöf.`, `Hún vildi geta talað við barnabörnin sín og séð þau um leið.`
+Úr: data/34-first-20-texts (verk #34)
+
+*Hún vildi geta talað við barnabörnin sín*: *Hún* vísar til ömmu, og hitt orðið sem
+nemandinn getur smellt á er *Mamma*. Bara *barnabörnin* segir hvor það er. Er það
+nógu skýrt, eða of tvírætt? *þau sáu hvort annað í símanum* (myndsímtal): eðlilegt?
+
+## Plast í hafinu (þyngd 3)
+Leita: `Plast í hafinu er orðið alvarlegt vandamál fyrir dýrin sem þar lifa.`
+Úr: data/34-first-20-texts (verk #34)
+
+*Bæði fiskar og fuglar gleypa oft plastið*: *Bæði* og *oft* standa þar af því að
+Greynir greindi *Fiskar og fuglar gleypa plastið* sem sagnir. *örlitlar agnir sem
+dýrin éta líka* og *Plast var fyrst framleitt fyrir rúmlega einni öld*: eðlilegt?
+
+## Landnám Íslands (þyngd 3)
+Leita: `Fyrstu íbúar Íslands komu því siglandi yfir hafið frá öðrum löndum.`
+Úr: data/34-first-20-texts (verk #34)
+
+*komu því siglandi yfir hafið* og *eru skráð nöfn mörg hundruð landnámsmanna*:
+eðlilegt? Á *frá Írlandi og Skotlandi* að vera *frá Bretlandseyjum*?
+
+## Þokan á fjallinu (þyngd 4)
+Leita: `Stefán og Arnar fóru saman í gönguferð á fjallið fyrir ofan bæinn einn laugardag í september.`, `_En_ Stefán sagði honum`
+Úr: data/34-first-20-texts (verk #34)
+
+Eyðan *En Stefán sagði honum*: *Þess vegna* og *Síðan* falla á orðaröð. *En* stendur
+fremst í setningu á eftir *Arnar varð hræddur og vildi helst hlaupa beint niður*:
+er það eðlilegt? *Skyndilega kom þoka niður fjallið, þegar …*: orðaröðin var valin
+svo að Greynir greindi *skyndilega* sem atviksorð. Stefán og Arnar eru báðir í
+karlkyni: *sagði honum* (Arnar) og *Hann tók upp símann sinn* (Stefán) eiga að vera
+ótvíræð.
+
+## Borðtennisborðið (þyngd 4)
+Leita: `Lilja og Sólveig sátu báðar í nemendaráði skólans.`, `Lilja var _svekkt_`
+Úr: data/34-first-20-texts (verk #34)
+
+Eyðan *Lilja var svekkt*: röngu kostirnir *glöð* og *fegin*. Er *fegin* örugglega
+rangt? *kom Sólveig með þá tillögu að nemendurnir söfnuðu sjálfir fyrir helmingnum
+af verðinu* og *í hverjum frímínútum var löng röð við það*: eðlilegt?
+
+## Samfélagsmiðlar og líðan (þyngd 4)
+Leita: `Nú á dögum nota flestir unglingar samfélagsmiðla daglega, og notkunin getur haft bæði jákvæð og neikvæð áhrif á líðan þeirra.`
+Úr: data/34-first-20-texts (verk #34)
+
+Viðkvæmt efni (samanburður, svefn, einelti): er tónninn hlutlaus og hæfir hann
+nemendum? *Þar geta þeir líka fundið aðra*: *þeir* vísar til *unglingar*; er það í
+lagi þegar átt er við stelpur og stráka? *meira að segja fyrir einelti* og *komast
+undan því*: eðlilegt?
+
+## Golfstraumurinn (þyngd 4)
+Leita: `Golfstraumurinn skapar því miklu betri skilyrði til að búa á Íslandi en annars væru.`
+Úr: data/34-first-20-texts (verk #34)
+
+Staðreyndir: *meðalhitinn í janúar oftast í kringum frostmark* í Reykjavík, *frostið
+getur farið niður fyrir þrjátíu stig* í Kanada og Síberíu, og að vestanvindar beri
+hlýja loftið inn yfir landið. *Án straumsins væri landið líklega miklu kaldara og
+þakið meiri snjó*: eðlilegt? Er „Golfstraumurinn“ rétta heitið á straumnum við
+Ísland, eða ætti að tala um *Irmingerstrauminn* / *Norður-Atlantshafsstrauminn*?
+
+## Óveðrið (þyngd 5)
+Leita: `Eitt kvöld í janúar var varað við miklu óveðri um allt land.`, `_Síðan_ fór rafmagnið`
+Úr: data/34-first-20-texts (verk #34)
+
+Eyðan *Síðan fór rafmagnið af öllu hverfinu um miðnætti*: *Af því að* og *En* falla á
+orðaröð. *af því að hún bjó ein*: *hún* vísar til Guðrúnar, hitt orðið er *Mamma*.
+*gengu í rokinu yfir að húsinu hennar*, *ekki síst þegar eitthvað bjátar á* og
+*fylgdu henni heim til sín*: eðlilegt?
+
+## Bréfið á háaloftinu (þyngd 5)
+Leita: `Þórdís og Brynja voru að hjálpa ömmu sinni að taka til á háaloftinu.`
+Úr: data/34-first-20-texts (verk #34)
+
+*faðir hennar hefði skrifað það til móður hennar*: *hennar* vísar til ömmu, en
+Þórdís og Brynja eru líka í kvenkyni; aðeins aldur bréfsins segir hver er átt við.
+Er það of erfitt, líka á þyngd 5? *Þær langaði að vita hver hefði skrifað bréfið og
+til hvers*, *Amma táraðist* og *varðveitt fyrir komandi kynslóðir*: eðlilegt?
+
+## Lýðræði á Íslandi (þyngd 5)
+Leita: `Í dag ríkir lýðræði á Íslandi, sem þýðir að þjóðin velur sjálf þá sem stjórna landinu.`
+Úr: data/34-first-20-texts (verk #34)
+
+Staðreyndir: sextíu og þrír þingmenn, kosið fjórða hvert ár (oftar ef þing er rofið),
+kosningaréttur við átján ára aldur, forsetinn kosinn fjórða hvert ár. Er *Fjórða hvert
+ár er kosið* of einföldun? *Í lýðræðisríki má hver sem er segja skoðun sína*: valið af
+því að Greynir greindi *hafa allir rétt á* rangt.
+
+## Krían (þyngd 5)
+Leita: `Samt flýgur enginn fugl sem vitað er um lengra á hverju ári en krían.`
+Úr: data/34-first-20-texts (verk #34)
+
+Staðreyndir: um hundrað grömm, um sjötíu þúsund kílómetrar á ári, meira en þrjátíu
+ára gömul, *jafnlangt og þrisvar til tunglsins og til baka* á ævinni, kemur til
+Íslands í maí. Höfundurinn hefur þetta úr minni og er ekki viss um tölurnar. *Á
+langri ævi getur hún flogið jafnlangt og þrisvar til tunglsins og til baka*:
+eðlilegt?
+<!-- #34:end -->
+
 # Utan síðunnar
 
 Texti sem er ekki á yfirlitssíðunni. Skráin er nefnd við hvert atriði.

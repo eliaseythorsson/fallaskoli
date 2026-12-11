@@ -1,0 +1,16 @@
+# Nestið — stutt saga (þrjár setningar). Samin af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [merki] fremst í
+# hverri setningu er hluti sögukortsins, honum{Óli} segir til hvers
+# fornafnið vísar, ? er spurning (rétta svarið fremst) og ! skýringin.
+#
+# þyngd: 1
+# tegund: saga
+# orð: hugmynd
+
+[vandi] Óli skildi nestið sitt eftir heima og var svangur í hádeginu.
+[tilraun] Ása fékk þá hugmynd að deila samlokunni sinni með honum{Óli}.
+[útkoma] Óli fékk hálfa samloku og var ekki lengur svangur.
+
+? [aðalatriði] Um hvað er sagan? | Óli gleymdi nestinu, en Ása deildi samlokunni sinni með honum. | Óli borðar alltaf mikið í hádeginu. | Ása gleymdi nestinu sínu heima.
+! Vandinn er að Óli gleymdi nestinu. Ása fær hugmynd og deilir samlokunni með honum, og þá er hann ekki lengur svangur.

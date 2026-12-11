@@ -245,8 +245,11 @@ function pickItem(view, rng, items, cell) {
     : pick(itemsForBand(view, "lesskilningur", items, (y) => y.key, FEW), rng) || null;
 }
 
-const ORDINAL_DAT = ["fyrstu", "annarri", "þriðju", "fjórðu", "fimmtu", "sjöttu", "sjöundu", "áttundu", "níundu"];
-const COUNT_FEM = { 2: "tvær", 3: "þrjár", 4: "fjórar" };
+/* As far as a text of þyngd 4–5 goes (#34: up to twelve sentences) */
+const ORDINAL_DAT = ["fyrstu", "annarri", "þriðju", "fjórðu", "fimmtu", "sjöttu", "sjöundu", "áttundu", "níundu",
+  "tíundu", "elleftu", "tólftu"];
+const COUNT_FEM = { 2: "tvær", 3: "þrjár", 4: "fjórar", 5: "fimm", 6: "sex", 7: "sjö", 8: "átta", 9: "níu",
+  10: "tíu", 11: "ellefu", 12: "tólf" };
 
 /** Which sentence is the main idea? The whole text, each sentence a button.
     @param {any} lex @param {View} view @param {() => number} rng */

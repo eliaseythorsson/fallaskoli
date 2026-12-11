@@ -105,9 +105,10 @@ test("only for a switched-on pupil: hidden without server grading", () => {
     assert.equal(enabled(createPolicy({ serverGrading: true }, { ...presetPolicy(8) }), typeById(id)), false,
       `${id}: switched on, but no grader up`);
   }
-  /* Without the switch Frásögn's level stops where steps 1–3 stop; with it,
-     the doors can be reached. */
-  assert.equal(levelRanges(policy(false), TASKS, [])[`frasogn`][1], 3);
+  /* Without the switch Frásögn's level stops where steps 1–3 stop (þyngd 5
+     since #34's stories gave fr_setning steps up to 5); with it, the doors
+     can be reached. */
+  assert.equal(levelRanges(policy(false), TASKS, [])[`frasogn`][1], 5);
   assert.equal(levelRanges(policy(true), TASKS, [])[`frasogn`][1], 6);
 });
 

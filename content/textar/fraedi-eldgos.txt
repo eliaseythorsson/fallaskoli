@@ -1,0 +1,24 @@
+# Eldgos á Íslandi — stuttur fræðitexti (ein efnisgrein). Aðalatriðið er
+# önnur setningin. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru. [kjarni] er spurning um bestu samantektina: + rétt,
+# - [þröngt], [vítt], [rangt]. ! er skýringin.
+#
+# þyngd: 2
+# tegund: fræðitexti
+# orð: áhrif, yfirborð
+
+[smáatriði] Á Íslandi verða að meðaltali tvö til þrjú eldgos á hverjum áratug.
+[aðalatriði] Eldgos eru algeng á Íslandi af því að landið liggur á mörkum tveggja jarðfleka.
+[smáatriði] Flekarnir færast hægt í sundur, um það bil tvo sentímetra á ári.
+[smáatriði] Við það myndast sprungur sem kvika kemst um upp á yfirborðið.
+[annað] Eldgos geta haft slæm áhrif á flugsamgöngur til og frá landinu.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Eldgos eru algeng á Íslandi af því að landið er á mörkum fleka sem færast í sundur.
+- [þröngt] Flekarnir færast um tvo sentímetra á ári.
+- [vítt] Á jörðinni eru mörg eldfjöll.
+- [rangt] Eldgos eru sjaldgæf á Íslandi af því að flekarnir standa kyrrir.
+! Textinn segir að eldgos séu algeng á Íslandi og hvers vegna. Setningin um flugið segir frá öðru og á ekki heima í samantekt.

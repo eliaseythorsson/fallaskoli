@@ -520,15 +520,15 @@ const LIST = [
     bands: [1, 3, 4] },
   /* les_adal (issue #30): the first question type on the texts of
      content/textar/ — what a short story or subject text is mainly about,
-     on a question written with the text. Three texts so far, so it does not
-     follow the band yet (tasks/lesskilningur.js); when there are more than
-     four, tests/tasks/registry.test.js will ask for the bands here. */
+     on a question written with the text. Since #34 (texts at þyngd 1–5) it
+     follows the band; the steps are those tests/tasks/registry.test.js
+     measured. */
   { id: "les_adal", skill: "lesskilningur",
     nm: "Um hvað er textinn?",
     ds: "Lestu stutta sögu eða fræðitexta og veldu aðalatriðið",
     renderer: "choice", weight: 6, recall: false, grader: "app",
     tags: ["les"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   /* #37 (DLD-PLAN §6): the explanation in the pupil's own words, read by
      the server against the ÍNO definition. Only for a pupil whose
      administrator switched server grading on, on a server whose grader is
@@ -541,14 +541,15 @@ const LIST = [
     tags: [],
     bands: [1] },
   /* #31: the story map — MAIN's six parts (content/sogukort/sogukort.tsv, tasks/texts.js) and their
-     icons (ui/storyicons.js), marked in the text files. Few stories yet, so
-     none follows the band (tasks/lesskilningur.js `FEW`). */
+     icons (ui/storyicons.js), marked in the text files. Below
+     tasks/lesskilningur.js `FEW` items a type does not follow the band;
+     since #34's stories les_hluti has more, and its steps are measured. */
   { id: "les_hluti", skill: "lesskilningur",
     nm: "Hvar er vandinn?",
     ds: "Í hvaða setningu sögunnar kemur vandinn eða markmiðið fram?",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["sogukort"],
-    bands: [1] },
+    bands: [1, 3, 4] },
   { id: "les_kort", skill: "lesskilningur",
     nm: "Sögukortið",
     ds: "Hver setning sögunnar á sinn stað í sögukortinu: aðstæður, vandi, markmið, tilraun, útkoma, viðbrögð",
@@ -591,8 +592,9 @@ const LIST = [
   /* #35 (DLD-PLAN §5): Frásögn, steps 1 and 2 — order a story, find the
      part or the sentence that is missing. The stories of content/textar/,
      graded from their story-map marks; every question holds one whole
-     story and shows it, with the icons, once answered. Six stories, so none
-     follows the band (tasks/frasogn.js `FEW`). */
+     story and shows it, with the icons, once answered. Below tasks/frasogn.js
+     `FEW` items a type does not follow the band; since #34's stories
+     fr_setning has more, and its steps are measured. */
   { id: "fr_rod", skill: "frasogn",
     nm: "Raðaðu sögunni",
     ds: "Setningar stuttrar sögu í rangri röð: gefðu hverri sitt númer",
@@ -610,7 +612,7 @@ const LIST = [
     ds: "Veldu setninguna sem á heima í eyðunni í sögunni",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["fras"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   /* les_setning, les_smaatridi, les_kjarni (issue #32): subject texts —
      the main-idea sentence, the details that support it, the best gist of
      four (tasks/lesskilningur.js). Few texts yet, so the band is not
@@ -670,13 +672,14 @@ const LIST = [
      text — the answer from the referent mark of the file, the other options
      from the build (pipeline/pronoun_options.py). From þyngd 2 of the TEXT
      every option agrees with the pronoun, so meaning decides; the text's
-     þyngd, not the band, says which (tasks/lesskilningur.js `SAME_FROM`). */
+     þyngd, not the band, says which (tasks/lesskilningur.js `SAME_FROM`).
+     Since #34 there are enough pronouns for it to follow the band too. */
   { id: "les_visun", skill: "lesskilningur",
     nm: "Til hvers vísar fornafnið?",
     ds: "Smelltu á orðið sem fornafn eins og hann, hún eða þau vísar til í texta",
     renderer: "tap", weight: 4, recall: false, grader: "app",
     tags: ["visun"],
-    bands: [1] },
+    bands: [1, 4] },
   /* #40 (DLD-PLAN §5, §6): Frásögn, steps 4–6 — the pupil writes, and the
      server reads it against the story map (server/rubric-frasogn.mjs): one
      part into a model story, a new story on a model's frame, their own

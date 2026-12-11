@@ -104,7 +104,7 @@ test("EX.textar: every reference's other words stand before the pronoun, the sam
 
 /* ---------- the type ------------------------------------------------------- */
 
-const built = buildFresh("les_visun", 1, 600);
+const built = [1, 2, 3, 4, 5, 6, 7].flatMap((b) => buildFresh("les_visun", b, 600));   /* every band: it follows the band since #34 */
 
 test("les_visun: the answer is the marked referent; the other options follow the text's þyngd", () => {
   assert.ok(built.length > 100);
@@ -159,7 +159,7 @@ test("les_visun is declared at the end of the catalogue, with its node, pattern,
   assert.equal(CATALOGUE_IDS.indexOf("les_visun"), CATALOGUE_IDS.indexOf("les_saga_eigin") + 1);
   const c = catalogueEntry("les_visun");
   assert.deepEqual([c.skill, c.renderer, c.grader, c.recall, c.tags, c.bands],
-    ["lesskilningur", "tap", "app", false, ["visun"], [1]]);
+    ["lesskilningur", "tap", "app", false, ["visun"], [1, 4]]);   // follows the band since #34
   assert.deepEqual(nodeById("les-visun").types, ["les_visun"]);
   assert.deepEqual(patternById("visun").types, ["les_visun"]);
   assert.ok(EXAMPLES.les_visun);

@@ -1,0 +1,26 @@
+# Kynningin — saga með öllum sex hlutum sögukortsins nema markmiði (einn
+# þáttur). Samin af gervigreind fyrir mál #34. Jakob og bróðir hans eru
+# báðir í karlkyni eintölu.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [merki] fremst í
+# hverri setningu er hluti sögukortsins, Hann{Jakob} og hans{Jakob} segja
+# til hvers fornafnið vísar. ? [samantekt] hefur svörin fyrir neðan:
+# + rétt, - [hluti] röng og hlutinn sem hún brýtur, ! skýringin.
+#
+# þyngd: 2
+# tegund: saga
+# orð: útskýra
+
+[aðstæður] Jakob átti að halda kynningu um hvali fyrir bekkinn sinn.
+[vandi] Hann{Jakob} var kvíðinn og hræddur um að gleyma því sem hann ætlaði að segja.
+[tilraun] Kvöldið áður æfði Jakob sig fyrir framan litla bróður sinn.
+[tilraun] Bróðir hans{Jakob} spurði margra spurninga, svo að Jakob þurfti að útskýra hlutina betur.
+[útkoma] Daginn eftir gekk kynningin mjög vel.
+[viðbrögð] Jakob var stoltur af sjálfum sér eftir tímann.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Jakob var kvíðinn fyrir kynningunni, en hann æfði sig fyrir framan bróður sinn og hún gekk vel.
+- [útkoma] Jakob æfði sig fyrir framan bróður sinn, en gleymdi samt öllu í kynningunni.
+- [vandi] Jakob var veikur og gat ekki haldið kynninguna.
+- [viðbrögð] Jakob æfði sig og kynningin gekk vel, en hann var óánægður með hana.
+! Jakob er kvíðinn (vandi), æfir sig fyrir framan bróður sinn (tilraun), kynningin gengur vel (útkoma) og hann er stoltur (viðbrögð). Rétta samantektin fylgir þessu.
