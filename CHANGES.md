@@ -11,6 +11,11 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   bekkjarfélagar, lok Námsleiðarinnar) og innskráningin spurðu hver með sínum hætti hvaða merki væru unnin og
   skrifuðu þau inn. Nú kalla allir á sama fallið; hvernig merkið er síðan sýnt er áfram mál hvers og eins.
   Sömu merki, sama röð, sömu gluggar.
+- **Lok spurningar eru reiknuð á einum stað** (#305; `core/outcome.js` `questionOutcome`). Það sem svar þýðir
+  eftir að það hefur verið dæmt (villumynstur og hvort mynstri er lokið, talning í lotunni, skref í einvígi eða
+  björgunaræfingu, merki og hvaða merkjagluggar mega opnast) var hluti af `app.finish`, innan um teikninguna,
+  og varð aðeins prófað í vafra. Nú er það eitt fall sem breytir stöðunni og skilar því sem á að sýna; `finish`
+  teiknar aðeins. `settle` tekur daginn frá þeim sem kallar á það. Sama röð, sama niðurstaða.
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`

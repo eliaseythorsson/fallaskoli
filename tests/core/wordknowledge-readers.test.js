@@ -7,7 +7,7 @@
    the builders, Math.random and the clock all fixed, so a run is the same on
    every machine and every day. Then the drill controller (control/drill.js)
    looks for words to offer after each answer, as the app does, and rescues
-   the first two words it offers through `drillAnswered`, so the rescue ledger,
+   the first two words it offers through `drillTurn` (core/outcome.js), so the rescue ledger,
    the rescued and kept-afloat counts and the drill-day count are read too.
 
    The pupils practise a FIXED set of question types (TYPES below; every
@@ -44,6 +44,8 @@ const { rightResponse, wrongResponse } = await import("../helpers.js");
 const { DATA } = await import("../../data/data_bundle.js");
 const { buildLexicon } = await import("../../src/js/core/lexicon.js");
 const { drillControl } = await import("../../src/js/control/drill.js");
+const { drillTurn } = await import("../../src/js/core/outcome.js");
+const { todayKey } = await import("../../src/js/core/state.js");
 const { startDrill, weakWords, vocabScore, rescueCount } =
   await import("../../src/js/core/wordhealth.js");
 const { collectionSummary, collectionByClass } = await import("../../src/js/core/collection.js");
@@ -92,9 +94,8 @@ function pupil(ability, seed) {
     app.drill = { ...startDrill(key, rec(S, key)), entry: lex.lookup(lemma, cls), turn: 0 };
     app.cur = { drill: true, word: key };
     let done = null;
-    while (!done) done = app.drillAnswered(coin() < 0.5);
-    const { lemma: _, ...kept } = done;
-    rescues.push(kept);
+    while (!done) done = drillTurn(S, app.drill, app.cur, coin() < 0.5, todayKey());
+    rescues.push(done);
   }
   return { S, offers, rescues };
 }

@@ -79,6 +79,7 @@ The pure modules, where the shared shapes matter most:
 | `core/settings.js` | the `settings` slice |
 | `core/runlog.js` | the `runs` slice, the log of practice sessions |
 | `core/award.js` | awarding badges: `awardBadges`, `writeBadge` |
+| `core/outcome.js` | the end of a question: `questionOutcome` (`Outcome`) |
 | `core/frametally.js` | the `frames` slice, `cleanFrames` |
 | `core/answer.js` | `judge`, `judgeRetry`, `judgeBonus`, `settle`, and the effects |
 | `core/review.js` | the review queue: `ReviewEntry`, `noteReview`, `dueEntries`, `dayOf` |
