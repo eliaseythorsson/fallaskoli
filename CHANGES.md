@@ -7,6 +7,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `server/privacy.mjs`, `docs/PRIVACY.md` §1a).
+  Tilkynningin segir nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni
+  („Áfangi 7 af 19 · Næst: Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt, geti sett hann aftur á
+  leiðina, fært einn flokk fremst eða opnað allt, en sjái ekkert af svörum hans eða því sem hann skrifar; og að
+  bekkjarfélaga sem skorar á nemanda áður en einvígin hafa opnast sé aðeins sagt að hann sé ekki kominn að
+  einvígjum enn. **`PRIVACY_VERSION` er óbreytt**: eigandinn les drögin og ákveður útgáfudaginn.
 - Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
   fyrirsögninni „Námsleiðinni er lokið“, svo að sama setningin standi ekki tvisvar.
 - **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja
