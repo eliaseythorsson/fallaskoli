@@ -862,22 +862,26 @@ test("a whole session can be played without a screen", () => {
  * 5. The renderers no longer grade
  * ====================================================================== */
 
-test("ui/render.js and ui/render-more.js grade nothing and record nothing themselves", () => {
-  for (const file of ["render.js", "render-more.js"]) {
+test("ui/render.js, ui/render-more.js and ui/hver.js grade nothing and record nothing themselves", () => {
+  for (const file of ["render.js", "render-more.js", "hver.js"]) {
     const src = readFileSync(new URL(`../../src/js/ui/${file}`, import.meta.url), "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "");           // comments may name them
     for (const call of ["record(", "bumpDiff(", "tallyAnswer(", "gradeForm(", "gradeHunt(",
       "gradeWorkshop(", "gradeTransform(", "verdictOf(", "computeXp(", "easeFor("])
       assert.ok(!src.includes(call), `${file} still calls ${call}`);
-    /* Every submit handler ends in the one shared path. */
+    /* Every submit handler ends in the one shared path (ui/answer-flow.js
+       `answer`), with its drawing as a function of its own or inline. */
     const handlers = src.match(/^function submit\w+\(app\)/gm) || [];
-    /* `conclude(app, t, j, draw)` when the drawing is a function of
-       its own (the second try draws the same answer). */
-    const concluded = src.replace(/function offerRetry[\s\S]*?\n}\n/, "")
-      .match(/^ {2}conclude\(app, t, \w+, (\(\) => \{|draw\);)/gm) || [];
-    assert.ok(handlers.length >= 4, file);
-    assert.equal(concluded.length, handlers.length, `${file}: a submit handler does not end in conclude()`);
-    assert.ok(!/app\.finish\(/.test(src.replace(/function conclude[\s\S]*?\n}\n/, "")),
-      `${file}: app.finish is called outside conclude()`);
+    const answered = src.match(/^ {2}answer\(app, t, \w+, (\(\) => \{|draw[,)])/gm) || [];
+    assert.ok(handlers.length >= (file === "hver.js" ? 1 : 4), file);
+    assert.equal(answered.length, handlers.length, `${file}: a submit handler does not end in answer()`);
+    assert.ok(!/\b(conclude|offerRetry|endRetry)\(/.test(src), `${file}: goes round ui/answer-flow.js \`answer\``);
+    assert.ok(!/app\.finish\(|\bsettle\(app/.test(src.replace(/const send = \(\) => \{[\s\S]*?\n {2}\};\n/, "")),
+      `${file}: settles or ends a question outside ui/answer-flow.js`);
   }
+  /* …where app.finish is called once, by `conclude`. */
+  const flow = readFileSync(new URL("../../src/js/ui/answer-flow.js", import.meta.url), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal((flow.match(/app\.finish\(/g) || []).length, 1);
+  assert.ok(!/app\.finish\(/.test(flow.replace(/function conclude[\s\S]*?\n}\n/, "")), "app.finish outside conclude()");
 });

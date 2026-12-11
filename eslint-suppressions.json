@@ -9,6 +9,14 @@
       "count": 21
     }
   },
+  "src/js/ui/answer-flow.js": {
+    "no-unsanitized/method": {
+      "count": 2
+    },
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
   "src/js/ui/classgoal.js": {
     "no-unsanitized/property": {
       "count": 1
@@ -77,10 +85,10 @@
   },
   "src/js/ui/render.js": {
     "no-unsanitized/method": {
-      "count": 7
+      "count": 5
     },
     "no-unsanitized/property": {
-      "count": 46
+      "count": 42
     }
   },
   "src/js/ui/reports.js": {

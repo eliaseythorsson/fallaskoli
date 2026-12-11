@@ -16,6 +16,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   björgunaræfingu, merki og hvaða merkjagluggar mega opnast) var hluti af `app.finish`, innan um teikninguna,
   og varð aðeins prófað í vafra. Nú er það eitt fall sem breytir stöðunni og skilar því sem á að sýna; `finish`
   teiknar aðeins. `settle` tekur daginn frá þeim sem kallar á það. Sama röð, sama niðurstaða.
+- **Ein leið svars frá dómi** (#306; `ui/answer-flow.js` `answer`). Hver af fimmtán innsendingum í
+  `ui/render.js`, `ui/render-more.js` og `ui/hver.js` endurtók sjálf röðina „lok annarrar tilraunar, annarri
+  tilraun boðið, eða spurningu lokið“. Nú kalla þær á eitt fall. Leiðirnar tvær sem fara framhjá (lok annarrar
+  tilraunar og bónussetningin) eru óbreyttar og útskýrðar þar.
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`

@@ -285,7 +285,7 @@ const app = {
     this.save();
     this.refresh();
     renderDrillBar(this);
-    /* A wrong written answer may be tried once more (ui/render.js
+    /* A wrong written answer may be tried once more (ui/answer-flow.js
        `offerRetry`); the box stays open and Áfram waits for the reveal. */
     const rearm = this.cur && this.cur.retrying ? () => {} : armNext(this);
     /* Námsleiðin: on the first question of the first sitting the last

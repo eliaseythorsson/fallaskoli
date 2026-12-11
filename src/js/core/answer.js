@@ -15,7 +15,7 @@
  *                                  simulation can play whole sessions.
  *
  * A renderer now only collects the response, calls `judge`, hands the result
- * to the one shared path (`conclude` in ui/render.js → `settle` here →
+ * to the one shared path (`answer` in ui/answer-flow.js → `settle` here →
  * `app.finish`) and draws it.
  *
  * The grading rules themselves are NOT here and are not copied here: a

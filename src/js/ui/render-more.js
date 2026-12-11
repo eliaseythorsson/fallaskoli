@@ -4,12 +4,12 @@
 
    Same contract as ui/render.js: RENDER.x draws; submitX collects the
    response, has core/answer.js `judge` it, and hands the judgement to
-   `conclude`, which settles it and ends in app.finish. Nothing is graded or
-   recorded here. */
+   ui/answer-flow.js `answer`, which settles it and ends in app.finish.
+   Nothing is graded or recorded here. */
 
-import { RENDER, sentenceHTML, wordHTML, whyBox, conclude, enterToSubmit, skillTag, slipNote,
-         nearNote, multLine, PUNCT, offerRetry, endRetry, say, SAME_AGAIN, judgeTry, noteTry,
-         compareHTML, retryRightHTML, RETRY_STILL_MISS } from "./render.js";
+import { RENDER, sentenceHTML, wordHTML, enterToSubmit, skillTag, slipNote,
+         nearNote, multLine, PUNCT, noteTry, compareHTML, retryRightHTML, RETRY_STILL_MISS } from "./render.js";
+import { answer, whyBox, say, SAME_AGAIN, judgeTry } from "./answer-flow.js";
 import { judge, judgeBonus, settle, bonusVerdict, BONUS_XP } from "../core/answer.js";
 import { $, esc, fmt, wireKeys, cheer, CHEERS_OK, CHEERS_NO, freshEnter } from "./dom.js";
 import { codedOn, codedHTML, hintButtonHTML, shownNoteHTML, wireHint, endHint } from "./hint.js";
@@ -69,8 +69,8 @@ function questionSentence(t) {
 }
 
 /** The sentence as it should read, the answer in bold. */
-const solvedSentence = (t, answer) =>
-  t.s && t.i >= 0 ? `<p>${sentenceHTML(t.s, t.i, `<b>${esc(answer)}</b>`)}</p>` : "";
+const solvedSentence = (t, word) =>
+  t.s && t.i >= 0 ? `<p>${sentenceHTML(t.s, t.i, `<b>${esc(word)}</b>`)}</p>` : "";
 
 /* ================= gap ================================================== */
 
@@ -120,18 +120,16 @@ function submitGap(app) {
   }
   noteTry(t, j, val);
   const draw = () => drawGap(app, t, j, val);
-  if (t.retrying) return endRetry(app, t, j, draw);
   /* The tip behind the hint button (word formation: the affix) is
      opened with the rule: the pupil is trying again with help in view. */
   /* `retryWhy` (tasks/recall.js): the *af hverju* line names the word that
      was to be recalled, so the second try is shown this instead — the first
      letter, or nothing when it was there already. */
-  if (offerRetry(app, t, j, {
-    response, note: nearNote(j.detail.v), inputs: [$("ans")], lock: [$("hint")], reveal: draw,
+  answer(app, t, j, draw, {
+    response, note: nearNote(j.detail.v), inputs: [$("ans")], lock: [$("hint")],
     ...(t.retryWhy !== undefined ? { why: t.retryWhy, label: "vísbending" } : {}),
     onMiss: () => { if ($("tip")) $("tip").hidden = false; },
-  })) return;
-  conclude(app, t, j, draw);
+  });
 }
 
 /* `plain` — tvær buxur for tvennar buxur: the one mistake this question
@@ -260,7 +258,7 @@ function submitChoice(app) {
       : sentenceHTML(h.s, h.i, `<b>${esc(h.answer)}</b>`);
     return `<p>${got === h.answer ? "✓" : "✗"} ${line}</p>${whyBox(h.why)}`;
   }).join("");
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     ${t.second ? pairBody()
@@ -343,7 +341,7 @@ function submitKenni(app) {
   const gen = t.gen.map(esc).join(" / ");
   const said = t.askGen && !formOk
     ? `<p>Þú skrifaðir <span class="forms">til ${esc(j.detail.typed)}</span>. Rétt er <span class="forms">til ${gen}</span>.</p>` : "";
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? (v && v.slip ? v.klass : "ok") : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : !kindOk ? "Ekki alveg" : "Beygingin rétt, eignarfallið ekki"}</h3>
     <p><span class="forms">til ${gen}</span> · beygingin er <b>${esc(t.answer)}</b>.</p>
@@ -427,16 +425,14 @@ function submitSlots(app) {
   if (j.ok === false)
     (t.tries ||= []).push(j.detail.items.filter((x) => !x.ok).map((x) => x.typed).join(" · "));
   const draw = () => drawSlots(app, t, j, ins);
-  if (t.retrying) return endRetry(app, t, j, draw);
   /* A second try (the boðháttur only: `retryAllowed`). The wrong box takes the
      focus; which box was wrong is not marked, as no answer is. */
   const items = j.detail.items;
   const near = items.map((it) => it.v).find((v) => v && v.near) || null;
-  if (offerRetry(app, t, j, {
-    response, note: nearNote(near), reveal: draw,
+  answer(app, t, j, draw, {
+    response, note: nearNote(near),
     inputs: [...ins.filter((_, k) => !items[k].ok), ...ins.filter((_, k) => items[k].ok)],
-  })) return;
-  conclude(app, t, j, draw);
+  });
 }
 
 function drawSlots(app, t, j, ins) {
@@ -552,7 +548,7 @@ function submitTap(app) {
   /* `readtext` (#32): each token is a sentence — listed one to a line. */
   const sents = (js) => `<ul class="exlist">${js.map((j) => `<li>${esc(t.s.tok[j].w)}</li>`).join("")}</ul>`;
   if (t.readtext) {
-    conclude(app, t, jd, () => {
+    answer(app, t, jd, () => {
       $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p><b>${esc(what)}:</b></p>${sents(t.targets)}
@@ -563,7 +559,7 @@ function submitTap(app) {
     });
     return;
   }
-  conclude(app, t, jd, () => {
+  answer(app, t, jd, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p>${t.whole ? `${esc(what.charAt(0).toUpperCase() + what.slice(1))}: ${words(t.targets)}.`
@@ -640,7 +636,7 @@ function submitSort(app) {
       b.removeAttribute("aria-pressed");
     });
   });
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : `${good} af ${t.items.length} rétt`}</h3>
     ${wrong.length ? `<ul class="exlist">${wrong.map((x) => `<li><span class="forms">${esc(x.it.w)}</span> er <b>${t.icons ? storyPartHTML(x.it.cls) : esc(x.it.cls)}</b>, ekki ${t.icons ? storyPartHTML(x.said) : esc(x.said)}.</li>`).join("")}</ul>` : ""}
@@ -679,7 +675,7 @@ function bonusBox(app, t) {
       $("bonusverdict").innerHTML = `<p class="streakline">${fmt(j.detail.why)}</p>`;
       return;
     }
-    /* Not a question, so no `conclude`: the question above has ended. */
+    /* Not a question, so not `answer` (ui/answer-flow.js): the question above has ended. */
     settle(app.S, app.sess, t, j);
     const xp = j.xp;
     ta.disabled = true;
