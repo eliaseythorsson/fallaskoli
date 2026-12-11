@@ -21,11 +21,13 @@ test("docs/GUIDE.md shows the path the code computes", () => {
   for (const m of Object.values(MARKERS)) assert.ok(doc.includes(m.start) && doc.includes(m.end));
 });
 
+/* The tests below read what the document is MADE of (tools/guide-doc.mjs),
+   not the file: a stale file is the first test's business alone, so that
+   tuning the guide fails nothing but that one until the file is rewritten. */
 test("the document has every sitting and every type of years 8, 9 and 10, and every feature", () => {
   for (const y of [8, 9, 10]) {
     const path = computePath(yearPolicy(y));
     const section = yearSection(y);
-    assert.ok(doc.includes(section));
     assert.ok(section.includes(`${path.m} of ${path.m}`), `year ${y}: the last sitting`);
     for (const id of Object.keys(path.typeAt)) assert.ok(section.includes("`" + id + "`"), `year ${y}: ${id}`);
   }
@@ -41,9 +43,10 @@ test("a stale document is noticed", () => {
 /** The days of Ný tegund í dag of a year, as the document lists them: the
     type ids of each row, in order. */
 function daysInDoc(year) {
-  const at = doc.indexOf(`#### ${year}. bekkur: Ný tegund í dag`);
+  const text = yearSection(year);
+  const at = text.indexOf(`#### ${year}. bekkur: Ný tegund í dag`);
   assert.ok(at >= 0, `year ${year}: no table of Ný tegund í dag`);
-  const rows = doc.slice(at).split("\n").slice(1);
+  const rows = text.slice(at).split("\n").slice(1);
   const out = [];
   for (const line of rows) {
     if (line.startsWith("#") || line.startsWith("<!--")) break;

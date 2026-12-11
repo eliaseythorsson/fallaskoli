@@ -147,8 +147,11 @@ for (const year of [8, 9, 10])
 test("the first sittings of year 8, with free practice between: only what is met, the new type first", () => {
   const p = lead(8, { sittings: 6 });
   const sittings = p.log.filter((o) => o.topic === TOPIC.GUIDE);
-  assert.deepEqual(sittings.map((o) => o.guide.types.length), [1, 1, 1, 2, 2, 1]);
-  assert.deepEqual(sittings[0].types, Array(10).fill("fill"), "sitting 1 is its one type");
+  /* The sittings are the computed path's, in its order. */
+  const path = standing(p.S, fullPolicy(p.S), p.day).path;
+  assert.deepEqual(sittings.map((o) => o.guide.types), path.sittings.slice(0, 6).map((s) => s.types));
+  assert.equal(sittings[0].guide.types.length, LIMITS.newTypesFirstSitting);
+  assert.deepEqual(sittings[0].types, Array(LIMITS.questionsPerSitting).fill(path.sittings[0].types[0]), "sitting 1 is its one type");
   /* Each new type opened with its worked example, once. */
   for (const o of sittings) assert.deepEqual(o.examples.map(([t]) => t), o.guide.types);
   assert.ok(p.log.filter((o) => o.topic !== TOPIC.GUIDE).length >= 10);

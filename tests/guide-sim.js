@@ -26,6 +26,7 @@ import { firstMeeting, markTypeSeen, exampleKind } from "../src/js/core/examples
 import { startGuide, standing, noteSession, markExplained, metTypes } from "../src/js/core/guide-record.js";
 import { CATALOGUE } from "../src/js/core/catalogue.js";
 import { askable } from "../src/js/core/guide.js";
+import { LIMITS } from "../src/js/core/guide-tuning.js";
 import { practise } from "./helpers.js";
 import { giveWords } from "./learner.js";
 
@@ -65,8 +66,10 @@ export function nextDay(p, k = 1) {
  * shown), layouts (answer layouts not met before), noted (`noteSession`),
  * tasks, run }.
  */
-export function session(p, topic, { n = 10, opts = {}, limit = Infinity, answer = () => true } = {}) {
+export function session(p, topic, { n = undefined, opts = {}, limit = Infinity, answer = () => true } = {}) {
   const { S } = p;
+  /* A sitting is as long as the tuning file says; another session, ten. */
+  if (n === undefined) n = topic === TOPIC.GUIDE ? LIMITS.questionsPerSitting : 10;
   const before = new Set(metTypes(S) || []);
   let plan = null;
   if (topic === TOPIC.GUIDE) {

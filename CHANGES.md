@@ -32,6 +32,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   bekk), og próf ber dagana sem hermdur nemandi fær saman við töfluna.
 - Athugasemdin við `LIMITS.answersToCount` segir nú það sem 14 daga reglan gerir: hvert svar á fyrri degi
   telst æfing, hvers kyns sem er; á deginum sjálfum þarf lotu sem er leikin svo langt.
+- **Stilling er stillingaskráin og `docs/GUIDE.md`, ekkert annað.** Prófin sem negldu núverandi gildi í
+  `ORDER` og `LIMITS` lesa nú `LIMITS` og útreiknuðu leiðina. Eftir standa reglur eigandans sjálfs, hver
+  með skilaboðum sem segja að þetta sé regla eigandans og hvar henni er breytt: nafnorð, lýsingarorð og
+  sagnorð fyrst; ein ný tegund í fyrstu lotu; Lota dagsins þegar þrír flokkar eru búnir; 15–50 lotur. Sé
+  tveimur síðari flokkum víxlað í `ORDER` eða `newTypesPerSitting` breytt fellur aðeins prófið á að
+  `docs/GUIDE.md` sé nýtt.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

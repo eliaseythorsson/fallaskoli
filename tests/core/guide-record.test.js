@@ -25,6 +25,7 @@ import { planSitting } from "../../src/js/core/today.js";
 import { TOPIC, newRun, runPolicy, withGuide, typesPolicy } from "../../src/js/core/run.js";
 import { assignmentPolicy } from "../../src/js/core/assignment.js";
 import { needsMet } from "../../src/js/core/guide-queue.js";
+import { maxOf } from "../../src/js/core/mix.js";
 import { dayPlus } from "../guide-sim.js";
 
 const D0 = "2027-01-04";
@@ -395,15 +396,16 @@ test("an assignment: asked under its own policy, and what it asked is met — a 
 
 test("a sitting half met through an assignment teaches only the other half", () => {
   const S = pupil(8);
-  walk(S, 3);
+  /* On to the first sitting with more than one new type. */
+  for (let k = 0; k < 20 && at(S).next.types.length < 2; k++) walk(S, 1);
   const st0 = at(S);
-  assert.equal(st0.next.types.length, 2);
+  assert.ok(st0.next.types.length >= 2);
   markAssigned(S, [st0.next.types[0]], D0);
   const st = at(S);
-  assert.equal(st.n, st0.n);
-  assert.deepEqual(st.next.types, [st0.next.types[1]]);
+  assert.deepEqual([st.n, st.m], [st0.n, st0.m]);
+  assert.deepEqual(st.next.types, st0.next.types.slice(1));
   const plan = planSitting(S, fullPolicy(S), D0);
-  assert.deepEqual(plan.guide.types, [st0.next.types[1]]);
+  assert.deepEqual(plan.guide.types, st0.next.types.slice(1));
 });
 
 test("Ný tegund í dag: a door type whose þyngd is reached comes first; the day has its share and no more", () => {
@@ -469,21 +471,21 @@ test("the 14-day rule counts from ANY practice, not from the last sitting (revie
   for (const k of [4, 8, 12, 16, 20]) busy.days[day(k)] = { a: 10, c: 8, xp: 80, ms: 0, nw: 0, sk: {}, g: 10, lg: 1, wg: 4 };
   assert.equal(lastPractice(busy, day(22)), day(20));
   assert.equal(at(busy, day(22)).away, false);
-  assert.equal(at(busy, day(34)).away, true, "fourteen days after the last of them");
+  assert.equal(at(busy, day(20 + LIMITS.daysAway)).away, true, "LIMITS.daysAway after the last of them");
   /* `S.lastActive` is written at the one place every answer passes
      (core/state.js `record`): the day of a duel, a drill, a live round, anything. */
   const duel = JSON.parse(JSON.stringify(S));
   duel.lastActive = day(15);
   assert.equal(at(duel, day(20)).away, false);
-  assert.equal(at(duel, day(29)).away, true);
+  assert.equal(at(duel, day(15 + LIMITS.daysAway)).away, true);
 
   /* One answer on an earlier day is practice of a kind (review M14: the
      comment on LIMITS.answersToCount says so now). */
   const one = JSON.parse(JSON.stringify(S));
   one.days[day(10)] = { a: 1, c: 0, xp: 0, ms: 0, nw: 0, sk: {}, g: 10, lg: 1, wg: 4 };
   assert.ok(LIMITS.answersToCount > 1);
-  assert.equal(at(one, day(20)).away, false);
-  assert.equal(at(one, day(24)).away, true);
+  assert.equal(at(one, day(10 + LIMITS.daysAway - 1)).away, false);
+  assert.equal(at(one, day(10 + LIMITS.daysAway)).away, true);
   /* A day the program was only opened on is not practice. */
   const idle = JSON.parse(JSON.stringify(S));
   idle.days[day(10)] = { a: 0, c: 0, xp: 0, ms: 0, nw: 0, sk: {}, g: 10, lg: 1, wg: 4 };
@@ -657,21 +659,25 @@ test("the free-text meaning question is never met: it follows its skill", () => 
 
 test("a sitting is planned: its new types first and in a row, the rest from what is met", () => {
   const S = pupil(8);
-  assert.deepEqual(firstQuestions(["a"], 10), ["a", "a", "a", "a"]);
-  assert.deepEqual(firstQuestions(["a", "b"], 10), ["a", "a", "a", "b", "b", "b"]);
-  assert.deepEqual(firstQuestions(["tbl_no"], 10), ["tbl_no", "tbl_no", "tbl_no"], "a table has the mix rule's three of ten");
-  assert.deepEqual(firstQuestions([], 10), []);
+  const N = LIMITS.questionsPerSitting, alone = Math.min(LIMITS.askNewAlone, maxOf("fill", N)),
+    each = Math.min(LIMITS.askNewEach, maxOf("fill", N));
+  assert.deepEqual(firstQuestions(["fill"], N), Array(alone).fill("fill"));
+  assert.deepEqual(firstQuestions(["fill", "verb"], N), [...Array(each).fill("fill"), ...Array(each).fill("verb")]);
+  assert.deepEqual(firstQuestions(["tbl_no"], N), Array(Math.min(LIMITS.askNewAlone, maxOf("tbl_no", N))).fill("tbl_no"),
+    "a table, no more than the mix rule lets it have");
+  assert.deepEqual(firstQuestions([], N), []);
   /* Sitting 1. */
   let plan = planSitting(S, fullPolicy(S), D0);
-  assert.deepEqual(plan.guide, { kind: "sitting", types: ["fill"], first: ["fill", "fill", "fill", "fill"], away: false,
-    id: at(S).next.sitting.id, n: 1, m: at(S).m, skill: "nafnord",
+  const one = at(S).next;
+  assert.deepEqual(plan.guide, { kind: "sitting", types: one.types, first: firstQuestions(one.types, N), away: false,
+    id: one.sitting.id, n: 1, m: at(S).m, skill: "nafnord",
     /* #282: the flokkur's first sitting places it; no Lesefni page is offered before Lesefni is explained;
        the moment after is the path's. */
-    place: "nafnord", read: null, after: at(S).next.after });
-  assert.equal(plan.n, LIMITS.questionsPerSitting);
-  assert.equal(plan.slots.length, plan.n - 4);
-  /* A later one, with two types and reviews due: the reviews are in the plan, after the new types. */
-  walk(S, 3);
+    place: "nafnord", read: null, after: one.after });
+  assert.equal(plan.n, N);
+  assert.equal(plan.slots.length, plan.n - plan.guide.first.length);
+  /* A later one, with two types or more and reviews due: the reviews are in the plan, after the new types. */
+  for (let k = 0; k < 20 && at(S).next.types.length < 2; k++) walk(S, 1);
   S.review.items.push({ k: "f:mynd|ÞGFETgr|hestur|kk", t: "fill", sk: "nafnord", p: null, c: "ÞGFETgr", w: "hestur|kk",
     i: null, s: 1, due: D0, add: "2027-01-02", last: "2027-01-03", l: 1, ok: 0 });
   S.review.items.push({ k: "c:st_y|x", t: "st_y", sk: "stafsetning", p: null, c: "x", w: null,
@@ -679,17 +685,19 @@ test("a sitting is planned: its new types first and in a row, the rest from what
   plan = planSitting(S, fullPolicy(S), D0);
   const st = at(S);
   assert.deepEqual(plan.guide.types, st.next.types);
-  assert.deepEqual(plan.guide.first, [0, 0, 0, 1, 1, 1].map((k) => st.next.types[k]));
-  assert.deepEqual(plan.reviews, ["f:mynd|ÞGFETgr|hestur|kk"], "a review of a type not met is not in it");
+  assert.deepEqual(plan.guide.first, firstQuestions(st.next.types, N));
+  assert.ok(!plan.reviews.includes("c:st_y|x"), "a review of a type not met is not in it");
+  /* (With the questions the new types leave over: LIMITS decide how many.) */
+  if (plan.slots.length >= 2) assert.deepEqual(plan.reviews, ["f:mynd|ÞGFETgr|hestur|kk"], "the review that is due is");
   assert.equal(plan.guide.first.length + plan.slots.length, plan.n);
   const run = newRun(S, TOPIC.GUIDE, plan.n, null, { guide: plan.guide }, plan, () => { throw new Error("no opening"); }, 0);
-  assert.deepEqual([run.n, run.topic, run.endless, run.review], [10, "leid", false, plan.reviews]);
+  assert.deepEqual([run.n, run.topic, run.endless, run.review], [N, "leid", false, plan.reviews]);
   assert.notEqual(run.guide.first, plan.guide.first, "the record has its own copy");
   /* Only played to the end does it count; a poor result counts all the same. */
   const played = (i, o) => noteSession(S, { ...run, i, c: 0, items: st.next.types.map((type) => ({ type })) }, D0, o);
-  assert.deepEqual(played(9, { early: true }).met, []);
+  assert.deepEqual(played(N - 1, { early: true }).met, []);
   assert.equal(at(S).n, st.n);
-  assert.deepEqual(played(10), { kind: "sitting", away: false, met: st.next.types, missed: [] });
+  assert.deepEqual(played(N), { kind: "sitting", away: false, met: st.next.types, missed: [] });
   assert.equal(at(S).n, st.n + 1);
   assert.equal(S.guide.last, D0);
   /* No sitting once the guided part is over. */

@@ -74,7 +74,9 @@ test("every question type has its guide data: a rank in its skill, and needs tha
 });
 
 test("every skill has a rank: nafnorð 1, lýsingarorð 2, sagnorð 3, then the others", () => {
-  assert.deepEqual(ORDER.slice(0, 3).map((o) => o.skill), ["nafnord", "lysingarord", "sagnord"]);
+  assert.deepEqual(ORDER.slice(0, 3).map((o) => o.skill), ["nafnord", "lysingarord", "sagnord"],
+    "the owner's rule: nafnorð, then lýsingarorð, then sagnorð come first. The order of the others is ORDER's " +
+    "in core/guide-tuning.js, free to tune; change these three, and this line, only on the owner's word");
   assert.deepEqual([skillRank("nafnord"), skillRank("lysingarord"), skillRank("sagnord")], [1, 2, 3]);
   for (const s of SKILL_IDS) assert.ok(skillRank(s) >= 1, `${s} has no rank`);
   assert.equal(new Set(SKILL_IDS.map((s) => skillRank(s))).size, SKILL_IDS.length);
@@ -140,11 +142,14 @@ test("every feature is declared once, with a beat, a target and its words", () =
     "lifandi_umferd", "ritun_vikunnar", "stillingar", "lesefni", "ordin_min", "ordakort", "bjorgun", "erfid_ord",
     "endalaus_lota", "namsleidin"]) assert.ok(featureById(id), id);
   assert.equal(featureById("ekki-til"), null);
-  /* The limits the owner decided. */
-  assert.deepEqual(LIMITS, { newTypesFirstSitting: 1, newTypesPerSitting: 2, newLayoutsPerSitting: 1,
-    newKindsPerSession: 1, scheduledPerSitting: 1, momentsPerSitting: 2, questionsPerSitting: 10, daysAway: 14,
-    /* #280: how a sitting asks its new types, and what counts as a practice. */
-    askNewAlone: 4, askNewEach: 3, answersToCount: 5 });
+  /* The limits are the tuning file's to set (guideFaults holds them to whole
+     numbers); one is the owner's own rule. */
+  assert.equal(LIMITS.newTypesFirstSitting, 1,
+    "the owner's rule: the very first sitting brings ONE new question type. Change LIMITS.newTypesFirstSitting " +
+    "in core/guide-tuning.js, and this line, only on the owner's word");
+  assert.deepEqual(Object.keys(LIMITS).sort(), ["answersToCount", "askNewAlone", "askNewEach", "daysAway", "momentsPerSitting",
+    "newKindsPerSession", "newLayoutsPerSitting", "newTypesFirstSitting", "newTypesPerSitting", "questionsPerSitting",
+    "scheduledPerSitting"], "a limit added or taken away: the guide reads each of these by name");
   assert.equal(fillText(TEXTS.labels.sitting, { n: 3, m: PATHS["year 8"].m }), `Lota 3 af ${PATHS["year 8"].m}`);
   assert.equal(fillText("{x} {y}", { x: 1 }), "1 {y}");
 });
@@ -306,13 +311,15 @@ function lastGuided(path) {
 test("years 8, 9 and 10: every sitting has something new, every skill opens on the path, between 15 and 50 sittings", () => {
   for (const y of YEARS) {
     const path = PATHS[y];
-    assert.ok(path.m >= 15 && path.m <= 50, `${y}: ${path.m} sittings`);
-    for (const s of path.sittings) assert.ok(s.types.length >= 1 && s.types.length <= 2, `${y} ${s.id}`);
+    assert.ok(path.m >= 15 && path.m <= 50,
+      `${y}: ${path.m} sittings — the owner's goal is roughly 15 to 50 (spec #278); tune ORDER or LIMITS in core/guide-tuning.js`);
+    for (const s of path.sittings) assert.ok(s.types.length >= 1 && s.types.length <= LIMITS.newTypesPerSitting, `${y} ${s.id}`);
     for (const s of path.skills) assert.ok(s.sitting !== null, `${y}: ${s.id} never opens on the path`);
-    assert.deepEqual(path.skills.slice(0, 3).map((s) => s.id), ["nafnord", "lysingarord", "sagnord"]);
-    assert.deepEqual(path.sittings[0].types, ["fill"]);
+    assert.deepEqual(path.skills.slice(0, 3).map((s) => s.id), ["nafnord", "lysingarord", "sagnord"],
+      `${y}: the owner's rule — nafnorð, lýsingarorð, sagnorð first (ORDER in core/guide-tuning.js)`);
+    /* The first sitting: one type, nafnorð's first as ORDER ranks it. */
+    assert.deepEqual(path.sittings[0].types, ORDER[0].types.slice(0, LIMITS.newTypesFirstSitting));
     assert.deepEqual(path.start, ["feature:namsleidin"]);
-    assert.equal(path.sittings[0].after, "feature:faernikort");
   }
   /* Year 8 has no Setningafræði and no Setningagerðir; year 10 has both. */
   const ids = (y) => PATHS[y].skills.map((s) => s.id);

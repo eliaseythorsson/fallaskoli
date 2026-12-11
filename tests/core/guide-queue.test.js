@@ -89,18 +89,27 @@ test("once its needs are met the event queues the moment; it is shown at rest, o
   assert.equal(dueAtRest(S, P(S), D0), null);
 });
 
-test("at most LIMITS.momentsPerSitting in a sitting: the scheduled one and one that waited; the rest wait, oldest first", () => {
-  assert.equal(LIMITS.momentsPerSitting - LIMITS.scheduledPerSitting, 1, "the test is written for one waiting moment a sitting");
+/** What a sitting may show besides its own moment. */
+const ROOM = LIMITS.momentsPerSitting - LIMITS.scheduledPerSitting;
+/** Moments shown outside the sitting's own, to use up its room. */
+const useRoom = (S, n, day = D0) => ["feature:merki", "feature:einvigi", "feature:bjorgun", "feature:ritun_vikunnar"]
+  .slice(0, n).forEach((m) => noteShown(S, P(S), m, day));
+
+test("at most LIMITS.momentsPerSitting in a sitting: the scheduled one and those that waited; the rest wait, oldest first", () => {
+  const events = [["badge.won", D0, "feature:merki"], ["pattern.first", "2027-01-05", "feature:villurnar_minar"],
+    ["teamduel.started", "2027-01-06", "feature:lidaeinvigi"]];
+  assert.ok(ROOM >= 1 && ROOM < events.length, "the test fires one event more than a sitting has room for");
+  const fired = events.slice(0, ROOM + 1);
   const S = pupil(8);
   walk(S, 2);
-  fire(S, P(S), "pattern.first", "2027-01-05");
-  fire(S, P(S), "badge.won", D0);
-  assert.deepEqual(waiting(S, at(S)), ["feature:merki", "feature:villurnar_minar"], "by the day of the event");
-  assert.equal(budget(S, at(S), D0), 1);
-  noteShown(S, P(S), dueAtRest(S, P(S), D0), D0);
+  for (const [e, day] of [...fired].reverse()) fire(S, P(S), e, day);
+  assert.deepEqual(waiting(S, at(S)), fired.map((x) => x[2]), "by the day of the event");
+  assert.equal(budget(S, at(S), D0), ROOM);
+  for (let k = 0; k < ROOM; k++) noteShown(S, P(S), dueAtRest(S, P(S), D0), D0);
   assert.equal(budget(S, at(S), D0), 0);
-  assert.equal(dueAtRest(S, P(S), D0), null, "the second waits for the next sitting");
-  assert.deepEqual(waiting(S, at(S)), ["feature:villurnar_minar"]);
+  assert.equal(dueAtRest(S, P(S), D0), null, "the last waits for the next sitting");
+  const last = fired[ROOM][2];
+  assert.deepEqual(waiting(S, at(S)), [last]);
   /* The sitting's own moment is not counted against it … */
   const before = at(S);
   for (const m of [before.next.before, before.next.after]) if (m) noteShown(S, P(S), m, D0, { scheduled: true });
@@ -108,8 +117,8 @@ test("at most LIMITS.momentsPerSitting in a sitting: the scheduled one and one t
   /* … and the next sitting has room again. */
   markSitting(S, before.next.types, D0);
   assert.notEqual(sittingKey(at(S), D0), sittingKey(before, D0));
-  assert.equal(budget(S, at(S), D0), 1);
-  assert.equal(dueAtRest(S, P(S), D0), "feature:villurnar_minar");
+  assert.equal(budget(S, at(S), D0), ROOM);
+  assert.equal(dueAtRest(S, P(S), D0), last);
 });
 
 test("a moment whose place on the path has passed unshown waits before anything an event asked for", () => {
@@ -136,6 +145,7 @@ test("a feature explained where its element is: shown now if the sitting has roo
   assert.equal(featureOpen(S, "annad_taekifaeri"), true);
   assert.equal(featureOpen(S, "upprifjun"), true, "explained together");
   /* The room is used: another place-feature stays silent in this sitting. */
+  useRoom(S, ROOM - 1);
   markExplained(S, "feature:villurnar_minar", D0);
   assert.equal(needsMet(at(S), "thrjar_i_rod"), true);
   assert.equal(fire(S, P(S), "threeinrow.offered", D0).state, "silent");
@@ -146,12 +156,13 @@ test("a feature explained where its element is: shown now if the sitting has roo
 test("what a teacher started is explained at once and counts against nothing", () => {
   const S = pupil(8);
   noteShown(S, P(S), "feature:annad_taekifaeri", D0);              // the sitting's room is used
+  useRoom(S, ROOM - 1);
   assert.equal(budget(S, at(S), D0), 0);
   const r = fire(S, P(S), "live.started", D0);
   assert.equal(r.state, "show");
   noteShown(S, P(S), r.moment, D0, { free: true });
   assert.equal(featureOpen(S, "lifandi_umferd"), true);
-  assert.deepEqual(S.guide.trig, { k: sittingKey(at(S), D0), n: 1 });
+  assert.deepEqual(S.guide.trig, { k: sittingKey(at(S), D0), n: ROOM });
   /* A team duel can wait: it is queued. */
   assert.equal(fire(S, P(S), "teamduel.started", D0).state, "queued");
 });
@@ -201,7 +212,7 @@ test("the queue is saved with the record, survives a reload and merges across de
   assert.deepEqual(back.trig, saved.trig);
   /* A reload: the same thing is due, and the room is still used. */
   const R = pupil(8); R.guide = back;
-  assert.equal(budget(R, at(R), D0), 0);
+  assert.equal(budget(R, at(R), D0), ROOM - 1);
   assert.deepEqual(waiting(R, at(R)), ["feature:merki"]);
 
   /* Another device asked for it earlier, and for something else. */
