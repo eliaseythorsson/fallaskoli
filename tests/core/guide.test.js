@@ -238,6 +238,18 @@ for (const [name, path] of Object.entries(PATHS)) {
       assert.equal(m.event, L.event || null);
       if (L.start) { assert.equal(at, 0); assert.equal(m.at, "start"); assert.ok(path.start.includes(m.id)); continue; }
       if (L.eventOnly) { assert.equal(at, null); assert.equal(m.at, "event"); continue; }
+      if (m.at === "tail") {
+        /* The types ran out first (review M7): explained at rest after the
+           last sitting, after every feature it needs. */
+        assert.equal(at, null);
+        const k = path.tail.indexOf(m.id);
+        assert.ok(k >= 0, `${f.id}: in no tail`);
+        for (const need of L.needs.filter((x) => x.startsWith("feature:"))) {
+          const o = path.moments.find((x) => x.features.includes(need.slice(8)));
+          assert.ok(o.at === "start" || o.at === "sitting" || (o.at === "tail" && path.tail.indexOf(o.id) < k), `${f.id} before ${need}`);
+        }
+        continue;
+      }
       assert.ok(at >= 1 && at <= path.m, `${f.id} is not on the path`);
       assert.equal(m.at, "sitting");
       assert.equal(path.sittings[at - 1][L.beat], m.id);
@@ -263,7 +275,7 @@ for (const [name, path] of Object.entries(PATHS)) {
     }
     /* The end: the last sitting is there because a skill or a feature needed it. */
     const last = path.sittings[path.m - 1];
-    if (last) assert.ok(last.before || last.after || last.closes);
+    if (last) assert.ok(last.before || last.after || last.closes || path.tail.length);
     /* A Lesefni page is offered once per skill, in a sitting of that skill,
        and never before Lesefni has been explained. */
     const read = path.sittings.filter((s) => s.read);
@@ -324,7 +336,7 @@ test("a rule is a condition: Lota dagsins and Blandað open when the first three
   assert.equal(b.featureAt.lota_dagsins, b.skills[2].done);
   /* A pupil with fewer than three skills is not kept waiting for a third. */
   for (const name of ["only Stafsetning", "only Orðaforði and Frásögn", "two types"])
-    assert.ok(PATHS[name].featureAt.lota_dagsins >= 1, name);
+    assert.ok(PATHS[name].featureAt.lota_dagsins >= 1 || PATHS[name].tail.includes("feature:lota_dagsins"), name);
 });
 
 test("or_eyda waits for Orðin mín, in every year; `meaning` is never placed", () => {
@@ -340,16 +352,35 @@ test("or_eyda waits for Orðin mín, in every year; `meaning` is never placed", 
   }
 });
 
-test("a narrow ceiling: its own short path, every feature still explained, in sittings with nothing new once the types run out", () => {
+test("a narrow ceiling: its own short path; every sitting practises, and the features left when the types run out are the tail (review M7)", () => {
+  for (const [name, path] of Object.entries(PATHS)) {
+    assert.ok(path.sittings.every((s) => s.types.length > 0 && s.skill), `${name}: a sitting with nothing to practise`);
+    assert.equal(path.m, path.sittings.length);
+    /* Every feature with a place is placed once: in a sitting or in the tail. */
+    assert.deepEqual(path.unplaced, { features: [], types: [] }, name);
+    for (const m of path.tail) {
+      const x = path.moments.find((y) => y.id === m);
+      assert.deepEqual([x.at, x.sitting], ["tail", null], `${name}: ${m}`);
+      assert.ok(!path.sittings.some((s) => s.before === m || s.after === m));
+    }
+    /* A tail only when the types ran out: nothing is left for Ný tegund í dag
+       but what a tail feature opened (the pupil's words). */
+    if (path.tail.length) for (const g of path.rest) for (const t of g.types)
+      assert.ok((CATALOGUE.find((c) => c.id === t).needs || []).length, `${name}: ${t} could have had a sitting`);
+  }
   const path = PATHS["only Stafsetning"];
   assert.deepEqual(path.skills.map((s) => s.id), ["stafsetning"]);
-  assert.ok(path.sittings.some((s) => !s.types.length && !s.skill), "no sitting without a new type");
-  assert.ok(path.sittings.every((s) => s.types.length || s.before || s.after));
-  /* Orðin mín needs Orðaforði to be open — for a pupil who has it. */
-  assert.ok(path.featureAt.ordin_min >= 1);
+  assert.ok(path.tail.length > 0, "with one flokkur the types run out before the features");
+  assert.deepEqual(path.tail.map((m) => path.moments.findIndex((x) => x.id === m)),
+    path.tail.map((_, k) => path.moments.length - path.moments.filter((x) => x.at === "event" || x.at === "unplaced").length - path.tail.length + k),
+    "the tail stands after every sitting's moments, in its own order");
+  assert.equal(path.featureAt.ordin_min, null, "Orðin mín needs Orðaforði to be open — here it comes in the tail");
+  assert.ok(path.tail.includes("feature:ordin_min"));
   assert.equal(path.rest.length, 0);
+  /* The full years never run out of types: no tail. */
+  for (const y of ["year 8", "year 9", "year 10"]) assert.deepEqual(PATHS[y].tail, [], y);
   const two = PATHS["two types"];
-  assert.deepEqual(two.sittings.filter((s) => s.types.length).map((s) => s.types), [["fill"], ["verb"]]);
+  assert.deepEqual(two.sittings.map((s) => s.types), [["fill"], ["verb"]]);
   /* revform is ranked under Sagnorð; with Sagnorð off it is taught with its own skill. */
   const noVerbs = computePath(only(["lysingarord"]));
   assert.equal([...noVerbs.sittings, ...noVerbs.rest].find((g) => g.types.includes("revform")).skill, "lysingarord");

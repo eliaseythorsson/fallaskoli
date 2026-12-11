@@ -187,7 +187,8 @@ export function pupilLine(S, P) {
   /* A skill moved to the front is worth naming only while it is ahead. */
   const ahead = v.front.find((s) => path.sittings.some((x) => x.skill === s && x.types.some((t) => !v.met.has(t))));
   const n = st.n;
-  const line = st.finished ? model.line
+  /* After the last sitting (the tail of a narrow ceiling may still be explained): the map's line. */
+  const line = !st.next ? model.line
     : [fillText(TEXTS.labels.sitting, { n, m: st.m }), model.nextText].filter(Boolean).join(" · ");
   return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null };
 }

@@ -57,8 +57,10 @@ function flokkarDone(st) {
 function showing(p, moment, where) {
   const st = at(p);
   assert.ok(needsMet(st, moment, p.d), `${where}: ${moment} shown with its needs not met`);
+  /* (A pupil with fewer flokkar than three: once all of them are done.) */
+  const flokkar = new Set(st.path.sittings.map((s) => s.skill).filter(Boolean)).size;
   if (moment === "feature:lota_dagsins")
-    assert.ok(flokkarDone(st) >= 3, `${where}: Lota dagsins shown with ${flokkarDone(st)} flokkar done (the owner's rule: three)`);
+    assert.ok(flokkarDone(st) >= Math.min(3, flokkar), `${where}: Lota dagsins shown with ${flokkarDone(st)} flokkar done (the owner's rule: three)`);
 }
 
 /**
@@ -217,4 +219,39 @@ test("every met flokkur switched off (review M8): Lota goes on, and free practic
   const s = sitting(p);
   assert.deepEqual(s.noted.met, st.next.types);
   assert.equal(standing(p.S, fullPolicy(p.S), p.day).n, st.n + 1);
+});
+
+test("a narrow ceiling (review M7): every Lota practises; the features left are shown at rest after the last one, a day's share at a time", async () => {
+  const { LIMITS } = await import("../../src/js/core/guide-tuning.js");
+  const { dayPlus } = await import("../guide-sim.js");
+  const p = pupil(8);
+  for (const id of SKILL_IDS) p.S.enabled[id] = id === "nafnord" || id === "stafsetning";
+  const st0 = at(p);
+  const tail = st0.path.tail;
+  assert.ok(tail.length > 2, "two flokkar run out of types before the features");
+  assert.equal(st0.m, st0.path.sittings.length);
+  assert.ok(st0.path.sittings.every((s) => s.types.length), "no Lota without questions");
+  const seen = lead(p, "two flokkar");
+  assert.equal(seen.length, st0.m);
+  /* After the last sitting: not finished while the tail waits; each day shows
+     what it has room for, oldest first, each once its needs are met. */
+  let st = at(p);
+  assert.deepEqual([st.next, st.finished, st.n, st.m], [null, false, st0.m, st0.m], "the tail is still to come");
+  const shown = [];
+  for (let day = 0; day < 30 && !at(p).finished; day++) {
+    p.day = dayPlus(D0, day + 1);
+    const P = fullPolicy(p.S);
+    let k = 0;
+    for (let m = dueAtRest(p.S, P, p.day); m; m = dueAtRest(p.S, P, p.day), k++) {
+      showing(p, m, `day ${day + 1}`);
+      noteShown(p.S, P, m, p.day);
+      shown.push(m);
+    }
+    assert.ok(k <= LIMITS.momentsPerSitting, `day ${day + 1}: ${k} moments`);
+  }
+  st = at(p);
+  assert.equal(st.finished, true);
+  for (const m of tail) assert.ok(p.S.guide.told[m], `${m} never shown`);
+  assert.ok(shown.length > 0, "the tail went on after the last sitting");
+  assert.deepEqual([st.n, st.m], [st0.m, st0.m], "the tail is counted in no Lota");
 });

@@ -199,7 +199,7 @@ export function lookupModel(S, P, today = null, { targets = null, d = DECLARATIO
     else if (held && typeof at === "number" && at > 0 && at >= nextN) {
       state = "sitting"; n = at;
       stateText = fillText(lead.event ? T.feature.sittingOrEvent : T.feature.sitting, { n });
-    } else if (held && typeof at === "number") { state = "soon"; stateText = T.feature.soon; }
+    } else if (held && (typeof at === "number" || path.tail.includes(moment))) { state = "soon"; stateText = T.feature.soon; }
     else if (held && lead.event) {
       /** @type {Record<string, string>} */ const ev = T.events;
       state = "event"; stateText = ev[lead.event] || ev.other;

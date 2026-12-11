@@ -36,9 +36,13 @@
 
    The guided part runs skill by skill until each has had its `guided` types,
    and then on — one sitting from each skill in turn — until every feature
-   that has a place on the path has been explained. If the types run out
-   first (a ceiling that leaves three of them), the remaining features come
-   in sittings with nothing new. `m` is the number of sittings.
+   that has a place on the path has been explained. Every sitting has a new
+   type: a sitting is a practice, never one explanation alone. If the types
+   run out first (a ceiling that leaves a few of them), the guided part ends
+   there, and the features left are the TAIL: explained one after another,
+   each once its needs are met, at rest after the last sitting (as moments
+   whose place has passed are, core/guide-queue.js), and counted in no
+   "Lota". `m` is the number of sittings.
 
    REST: what remains after the guided part, in the order it arrives as
    Ný tegund í dag — groups made by the same rules as a sitting, one from
@@ -113,8 +117,9 @@ import { LIMITS, ORDER, FEATURE_ORDER, TEXTS } from "./guide-tuning.js";
  * @property {string} feature       the leading feature
  * @property {string[]} features    every feature it explains, the leading one first
  * @property {"before"|"after"} beat
- * @property {"start"|"sitting"|"event"|"unplaced"} at  when it comes: before the first
- *           sitting, in a sitting, only when its event happens, or never (a fault)
+ * @property {"start"|"sitting"|"tail"|"event"|"unplaced"} at  when it comes: before the first
+ *           sitting, in a sitting, at rest after the last sitting (`tail`), only when its
+ *           event happens, or never (a fault)
  * @property {?number} sitting      the sitting's number; 0 for "start"; else null
  * @property {?string} event        what triggers it earlier, if anything
  */
@@ -139,6 +144,8 @@ import { LIMITS, ORDER, FEATURE_ORDER, TEXTS } from "./guide-tuning.js";
  * @property {Sitting[]} sittings   the guided part
  * @property {number} m             how many sittings it has ("Lota n af m")
  * @property {string[]} start       the moments shown before the first sitting
+ * @property {string[]} tail        the moments still to explain when the types have run out,
+ *           in order: shown at rest after the last sitting, not sittings (see the head)
  * @property {Moment[]} moments     every moment, in the order of the path
  * @property {RestGroup[]} rest     Ný tegund í dag, in order
  * @property {{ type: string, skill: string, thyngd: number }[]} waiting
@@ -556,9 +563,23 @@ export function computePath(P, d = DECLARATIONS) {
   };
   while (pending.length) {
     const g = nextGroup();
-    const s = g ? sit(g.skill, g.got, false) : sit(null, { types: [], layouts: [] }, false);
-    /* Nothing new and nothing explained: what is left can never come. */
-    if (!g && !s.before && !s.after) { sittings.pop(); break; }
+    if (!g) break;
+    sit(g.skill, g.got, false);
+  }
+
+  /* -- 2b. the types have run out: the TAIL --------------------------------------- */
+  /** @type {string[]} */ const tail = [];
+  const atEnd = { open, opened, done, met: Infinity };
+  for (let more = true; more;) {
+    more = false;
+    for (const f of pending) {
+      if (!(f.needs || []).every((need) => needMet(need, atEnd))) continue;
+      pending.splice(pending.indexOf(f), 1);
+      for (const x of groupOf(f)) { open.add(x.id); for (const g of x.gives || []) gains.add(g); }
+      tail.push(momentId(f.id, d.features));
+      more = true;
+      break;
+    }
   }
 
   /* -- 3. the rest: Ný tegund í dag -------------------------------------------------- */
@@ -579,19 +600,22 @@ export function computePath(P, d = DECLARATIONS) {
   /** @type {Moment[]} */
   const moments = leaders.map((f) => {
     const n = featureSitting.get(f.id);
+    const id = momentId(f.id, d.features);
     return {
-      id: momentId(f.id, d.features), feature: f.id, features: groupOf(f).map((x) => x.id), beat: f.beat,
-      at: /** @type {Moment["at"]} */ (f.start ? "start" : n !== undefined ? "sitting" : f.eventOnly ? "event" : "unplaced"),
+      id, feature: f.id, features: groupOf(f).map((x) => x.id), beat: f.beat,
+      at: /** @type {Moment["at"]} */ (f.start ? "start" : n !== undefined ? "sitting" : tail.includes(id) ? "tail"
+        : f.eventOnly ? "event" : "unplaced"),
       sitting: n !== undefined ? n : null, event: f.event || null,
     };
   });
-  const when = (/** @type {Moment} */ x) => (x.sitting === null ? Infinity : x.sitting + (x.beat === "after" ? 0.5 : 0));
+  const when = (/** @type {Moment} */ x) => (x.sitting !== null ? x.sitting + (x.beat === "after" ? 0.5 : 0)
+    : x.at === "tail" ? sittings.length + 1 + tail.indexOf(x.id) : Infinity);
   moments.sort((a, b) => (when(a) === when(b) ? 0 : when(a) < when(b) ? -1 : 1));
   /** @type {Record<string, ?number>} */ const featureAt = {};
   for (const f of d.features) featureAt[f.id] = featureSitting.has(f.id) ? /** @type {number} */ (featureSitting.get(f.id)) : null;
 
   return {
-    sittings, m: sittings.length, start, moments, rest, waiting, never,
+    sittings, m: sittings.length, start, tail, moments, rest, waiting, never,
     skills: inPlay.map((id) => ({ id, sitting: firstAt.get(id) ?? null, done: doneAt.get(id) ?? null })),
     typeAt, featureAt,
     unplaced: { features: pending.map((f) => f.id), types: stuck },

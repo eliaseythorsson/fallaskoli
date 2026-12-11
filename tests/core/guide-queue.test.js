@@ -185,8 +185,9 @@ test("after the guided part a day is the stretch the count belongs to", () => {
   assert.equal(fire(S, P(S), "teamduel.started", D0).state, "queued");
   assert.equal(fire(S, P(S), "live.started", D0).state, "show");
   noteShown(S, P(S), "feature:lidaeinvigi", D0);
-  assert.equal(budget(S, at(S), D0), 0);
-  assert.equal(budget(S, at(S, "2027-01-05"), "2027-01-05"), 1);
+  /* Nothing is scheduled after the last sitting: a day has room for all of LIMITS.momentsPerSitting. */
+  assert.equal(budget(S, at(S), D0), LIMITS.momentsPerSitting - 1);
+  assert.equal(budget(S, at(S, "2027-01-05"), "2027-01-05"), LIMITS.momentsPerSitting);
 });
 
 test("the queue is saved with the record, survives a reload and merges across devices", () => {

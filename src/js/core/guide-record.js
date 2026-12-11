@@ -771,7 +771,7 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   const owe = (/** @type {?string} */ m) => { if (m && !owed.includes(m) && fits(m)) owed.push(m); };
   base.start.forEach(owe);
   for (const s of path.sittings.slice(0, behind.length)) { owe(s.before); owe(s.after); }
-  const tail = /** @type {string[]} */ (/** @type {any} */ (base).tail || []);
+  const tail = base.tail || [];
   if (!sitting) tail.forEach(owe);
   const finished = !sitting && tail.every(told);
 

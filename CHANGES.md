@@ -22,6 +22,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   teljast áfram þótt flokkur þeirra sé ekki lengur á leiðinni), og frjáls æfing spyr einskis sem nemandinn
   hefur ekki kynnst: næsti flokkur stendur opinn svo heimaskjárinn haldi lotunni sinni, en tegundir hans
   koma aðeins í lotunni sjálfri.
+- **Engin lota án spurninga** (`core/guide.js`): þegar fáir flokkar eru á og tegundirnar þrýtur áður en
+  allir eiginleikar hafa verið útskýrðir lýkur leiðsögninni þar, og það sem eftir er („halinn“) er útskýrt
+  í hvíld eftir síðustu lotuna, þegar þarfir hvers eru uppfylltar, mest `momentsPerSitting` á dag, og
+  telst ekki sem „Lota“. Áður voru það allt að tíu „lotur“ með einni útskýringu hver.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

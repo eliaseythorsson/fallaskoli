@@ -28,6 +28,9 @@ tests fail while this file is out of date.
 - A skill gets its `guided` types, then the next skill begins. When every skill has had them, the sittings go on,
   one from each skill in turn, until every feature with a place on the path has been explained. That is the end
   of the guided part; the number of sittings is the M of "Lota N af M".
+- Every sitting has a new question type. If the types run out before the features (a narrow ceiling), the guided
+  part ends there and the features left are explained one after another at rest after the last sitting (the
+  path's tail), up to `momentsPerSitting` a day, in no "Lota".
 - A sitting carries the first feature of `FEATURE_ORDER` that has not been explained and whose needs are met
   there, in its own beat: before the practice or after it. The order is a priority, not a timetable.
 - What remains arrives as Ný tegund í dag, in groups made by the same rules.

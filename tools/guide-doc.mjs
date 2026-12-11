@@ -59,8 +59,12 @@ export function yearSection(year) {
     : "Nothing remains.";
   const lines = [
     `### ${year}. bekkur: ${path.m} sittings, then ${path.rest.length} days of Ný tegund í dag`,
-    "", sittings, "", `#### ${year}. bekkur: Ný tegund í dag`, "", rest,
+    "", sittings,
   ];
+  if (path.tail.length)
+    lines.push("", "The types ran out first; explained at rest after the last sitting: " +
+      path.tail.map((id) => momentCell(path, id)).join("; ") + ".");
+  lines.push("", `#### ${year}. bekkur: Ný tegund í dag`, "", rest);
   if (path.waiting.length)
     lines.push("", "Behind a door, arriving when the pupil's þyngd reaches it: " +
       path.waiting.map((w) => `${typeCell(w.type)} at þyngd ${w.thyngd} in ${skillName(w.skill)}`).join("; ") + ".");

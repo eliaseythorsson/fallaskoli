@@ -35,7 +35,9 @@
 
    A SITTING, for the count, is the stretch in which one guided sitting is
    next: from the end of the one before to the end of this one. After the
-   guided part it is a day. The count is `S.guide.trig` = { k, n }: the key
+   last sitting it is a day, and as nothing is scheduled in it, a day may
+   show LIMITS.momentsPerSitting of what waits (the path's `tail` among it,
+   when the types ran out before the features did: core/guide.js). The count is `S.guide.trig` = { k, n }: the key
    of the stretch and how many have been shown in it. The key is made of the
    next sitting's id, which may change when the path does; then the count
    starts again, and that is all that happens.
@@ -111,7 +113,8 @@ export const sittingKey = (st, today) => (st.next ? `s:${st.next.sitting.id}` : 
  */
 export function budget(S, st, today, d = DECLARATIONS) {
   if (!st.on) return 0;
-  const room = Math.max(0, d.limits.momentsPerSitting - d.limits.scheduledPerSitting);
+  /* After the guided part nothing is scheduled: the day may show them all. */
+  const room = st.next ? Math.max(0, d.limits.momentsPerSitting - d.limits.scheduledPerSitting) : d.limits.momentsPerSitting;
   const rec = S && isObj(S.guide) ? /** @type {GuideRecord} */ (S.guide) : null;
   const t = rec && rec.trig;
   return t && t.k === sittingKey(st, today) ? Math.max(0, room - t.n) : room;
