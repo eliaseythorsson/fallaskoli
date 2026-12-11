@@ -9,7 +9,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ### Endurskipulagning á kóðanum, ekkert breytist fyrir nemanda (#303)
 - **Merki eru veitt á einum stað** (#304; `core/award.js` `awardBadges`). Fimm staðir (svar, Lesefni, einvígi,
   bekkjarfélagar, lok Námsleiðarinnar) og innskráningin spurðu hver með sínum hætti hvaða merki væru unnin og
-  skrifuðu þau inn. Nú kalla allir á sama fallið; hvernig merkið er síðan sýnt er áfram hvers og eins.
+  skrifuðu þau inn. Nú kalla allir á sama fallið; hvernig merkið er síðan sýnt er áfram mál hvers og eins.
   Sömu merki, sama röð, sömu gluggar.
 
 ### Námsleiðin: önnur rýni 11. desember (#278)

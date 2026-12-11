@@ -29,19 +29,25 @@ test("the same as checking and writing by hand, for every moment that awards", (
   /* What the five callers did before there was one function: the context
      with `when` laid over it, checkBadges with the period ledger, a dated
      write each. Same state in, same badges and same state out. */
-  for (const extra of [
-    { when: "read", read: 1, readTotal: 40 },
-    { when: "guide", guideDone: true },
-    { when: "login" },
-    { when: "duel", duel: { played: 1, won: 1, perfect: true, tie: false } },
-    { when: "answer", correct: true, skill: "nafnord" },
+  /* Each case wins something, so that the comparison is never of two
+     empty lists: a first Lesefni page, the guide's end, fifty right answers
+     (an answer has no `when`). The login's badges need weeks of visits on a
+     fixed date, which `awardBadges` does not take; `{ when: "login" }` is
+     what `checkLogin` added, and tests/core/day-streaks.test.js holds those. */
+  for (const [extra, prime] of [
+    [{ when: "read", read: 1, readTotal: 40 }, null],
+    [{ when: "guide", guideDone: true }, null],
+    [{ correct: true, skill: "nafnord" }, (S) => { S.totalCorrect = 50; }],
   ]) {
-    const S0 = blankState(), sess0 = newSession(S0);
+    const S0 = blankState();
+    if (prime) prime(S0);
+    const sess0 = newSession(S0);
     const S1 = clone(S0), sess1 = clone(sess0), run1 = { badges: [] };
     const S2 = clone(S0), sess2 = clone(sess0), run2 = { badges: [] };
     const won1 = awardBadges(S1, sess1, run1, extra, "2026-12-11");
     const by = checkBadges({ ...badgeContext(S2, sess2), ...extra }, S2.badges, sess2.badgeAwards, undefined, (S2.periods ||= {}));
     by.forEach((b) => writeBadge(S2, run2, b, "2026-12-11"));
+    assert.ok(won1.length > 0, `${extra.when || "answer"} wins something`);
     assert.deepEqual(won1.map((b) => b.id), by.map((b) => b.id), extra.when);
     assert.deepEqual(S1, S2, extra.when);
     assert.deepEqual(sess1.badgeAwards, sess2.badgeAwards, extra.when);
