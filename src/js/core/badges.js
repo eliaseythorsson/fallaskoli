@@ -471,7 +471,7 @@ export function buildBadges() {
   secret("s_taflaefter", "🧮", "Tvær heilar töflur", "Tvær heilar beygingartöflur í röð",
     0.40, (c) => c.tableRun === 2);
   /* Winnable only against a server with enough users to measure — see
-     `foundRareWord()` in app.js. */
+     `foundRareWord` in core/outcome.js. */
   secret("s_wordoftheday", "🎁", "Orð dagsins", "Orð sem enginn annar hefur hitt á",
     0.12, (c) => c.foundRareWord === true);
 

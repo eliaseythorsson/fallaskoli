@@ -1514,8 +1514,10 @@ export const firstSaid = (response) =>
  *
  * Changes `S` and `sess`, and nothing else — no DOM, no storage. `ms` is the
  * time the answer took (the renderer's clock; a simulation passes what it
- * likes); `today` is the day the answer is written on (the clock's, unless a
- * test or a simulation fixes it). Returns what `app.finish` is to be told
+ * likes); `today` is the day the review queue, word knowledge and
+ * `lastActive` are written on (the clock's, unless a test or a simulation
+ * fixes it). The day's own record (`S.days`, `record`) still takes the clock's
+ * day. Returns what `app.finish` is to be told
  * (core/outcome.js `questionOutcome` takes it from there), or null for a
  * result that does not end a question (`pending`, the bonus sentence).
  *

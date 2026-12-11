@@ -11,6 +11,8 @@ import { judge, settle } from "../../src/js/core/answer.js";
 import { newRun, TOPIC, ENDLESS } from "../../src/js/core/run.js";
 import { startDrill } from "../../src/js/core/wordhealth.js";
 import { questionOutcome, foundRareWord } from "../../src/js/core/outcome.js";
+import { startGuide } from "../../src/js/core/guide-record.js";
+import { MIN_USERS } from "../../src/js/core/rarity.js";
 import { show, rightResponse, wrongResponse, seededRng } from "../helpers.js";
 
 const lex = buildLexicon(DATA);
@@ -113,8 +115,9 @@ test("a duel: one question further, and the last one says so", () => {
   assert.deepEqual([o2.duelStep, o2.duelOver, duel.i, duel.c, duel.marks], [true, true, 2, 1, [1, 0]]);
 });
 
-test("a rescue drill passed: settled with its XP before the badges read the XP, and a day with practice", () => {
+test("a rescue drill passed: settled with its XP, and a day with practice for Námsleiðin", () => {
   const p = pupil();
+  startGuide(p.S, "2026-12-01");
   const drill = startDrill("hestur|kk", null);
   let o = null;
   for (let k = 0; k < 10 && !drill.done; k++) {
@@ -125,6 +128,7 @@ test("a rescue drill passed: settled with its XP before the badges read the XP, 
   }
   assert.ok(drill.done && drill.passed, "five right in a row pass a drill");
   assert.ok(o && o.drill && o.drill.passed, "the answer that ended it carries the settled drill");
+  assert.equal(p.S.guide.last, DAY, "the drill made the day a day with practice");
 });
 
 test("the day given is the day written", () => {
@@ -137,6 +141,10 @@ test("the day given is the day written", () => {
 });
 
 test("a rare word is found only when rarity is measurable", () => {
+  const many = { qualified: MIN_USERS, words: { "kona|kvk": 3 } };
   assert.equal(foundRareWord(null, { word: "hestur|kk" }), false);
-  assert.equal(foundRareWord({}, null), false);
+  assert.equal(foundRareWord({ qualified: MIN_USERS - 1, words: {} }, { word: "hestur|kk" }), false);
+  assert.equal(foundRareWord(many, null), false);
+  assert.equal(foundRareWord(many, { word: "hestur|kk" }), true, "nobody else has met it");
+  assert.equal(foundRareWord(many, { word: "kona|kvk" }), false);
 });
