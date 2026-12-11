@@ -10,6 +10,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Fyrsti skjár nýs nemanda er lokaður**: hliðin eru stillt um leið og leiðin hefst, áður en
   velkomin-spjaldið birtist, svo flipar, XP, stig, þyngd og markmið sjást hvorki á bak við það né eftir
   að því er lokað með ✕ eða Esc.
+- **Forskoðunin sýnir það sem nemandi sér**: prufunemandi stjórnandans (og `?guide=preview`) fær leiðina
+  nákvæmlega eins og nemandi, aðeins vistun er slökkt: velkomin-spjaldið á upphafsreit, útskýringar sem
+  atburðir kveikja, það sem bíður hvíldar, lokaspjaldið, og hliðin (áskorun bekkjarfélaga sést ekki fyrr
+  en Einvígi er opið). „Spila lotuna“ byrjar lotuna á fyrsta takti hennar.
+- **Lokaspjaldið kemur strax**: nemandi sem hafði lokið öllum lotunum fékk það ekki við hleðslu þegar
+  ekkert bekkjarboð var til að sýna; boð um bekk sem ekkert sýnir heldur því ekki lengur aftur.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
