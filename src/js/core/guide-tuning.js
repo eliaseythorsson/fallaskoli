@@ -320,8 +320,23 @@ export const TEXTS = Object.freeze({
       noFront: "Enginn (venjuleg röð)",
       pick: "Flokkur",
       /** Each control asks before it does anything. */
-      askFront: "Hvaða flokkur á að koma næst hjá {name}? Hann verður næsta lota og hinir flokkarnir færast aftar.",
-      askFrontAll: "Hvaða flokkur á að koma næst hjá öllum í hópnum? Hann verður næsta lota hjá hverjum nemanda og hinir flokkarnir færast aftar.",
+      askFront: "Hvaða flokkur á að koma næst hjá {name}? Hinir flokkarnir færast aftar.",
+      askFrontAll: "Hvaða flokkur á að koma næst hjá öllum í hópnum? Hinir flokkarnir færast aftar.",
+      /** Under the question, for the flokkur chosen: where it will really
+          come (core/guide-control.js `frontSays`, review N4). A move waits a
+          sitting rather than bring two new answer layouts at once, and
+          never displaces a pupil's very first sitting. */
+      frontNext: "{skill} verður næsta lota hjá {name}, lota {n}.",
+      frontLater: "{skill} kemur í lotu {n} hjá {name}, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontDone: "Flokkurinn {skill} er þegar kominn hjá {name}, svo engu breytist.",
+      frontNone: "Flokkarnir koma þá í venjulegri röð.",
+      frontAllNext: "{skill} verður næsta lota hjá hverjum nemanda.",
+      frontAllSoon: "{skill} kemur í næstu eða þarnæstu lotu hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontAllWithin: "{skill} kemur innan {k} lotna hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontAllDone: "Hjá {d} af {all} er flokkurinn þegar kominn.",
+      /** In the teacher's line, after the move, when the flokkur in front is
+          not the next sitting: "Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3". */
+      frontAt: "{skill} í lotu {n}",
       askBack: "Setja {name} aftur á Námsleiðina? Það sem nemandinn hefur lokið helst, en efnið sem er ekki komið að lokast aftur.",
       askOpen: "Opna allt efni fyrir {name}? Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu. Þú getur sett nemandann aftur á Námsleiðina seinna.",
       yesFront: "Já, færa fremst",

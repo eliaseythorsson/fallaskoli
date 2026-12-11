@@ -7,6 +7,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Kennarinn fær að vita hvenær fluttur flokkur kemur í raun** (`core/guide-control.js` `frontLands`,
+  `frontSays`). Spurningin „Færa flokk fremst“ lofaði „Hann verður næsta lota“, en flokkur bíður lotu ef
+  hann bæri annars tvö ný svarsnið og fyrsta lota nemanda víkur aldrei. Nú reiknar þjónninn, eftir sömu
+  leið og tæki nemandans, í hvaða lotu hver flokkur lendir, og undir spurningunni stendur það áður en
+  nokkuð er sent: „Frásögn kemur í lotu 3 hjá …“ (eða „verður næsta lota“); fyrir allan hópinn „í næstu eða
+  þarnæstu lotu hjá hverjum nemanda“. Eftir færsluna segir lína kennarans það líka:
+  „Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3“.
 - **Lota 2 er ekki lengur þyngst**: seinni umferð bendinganna á hluta spurningar (hlekkurinn í Lesefni og
   flaggið) kemur á fyrstu spurningu fyrstu lotu á eftir lotu 1 sem hefur ekkert á undan æfingunni, hvorki
   útskýringu né boð um Lesefni (`core/guide-flow.js` `partsRound`, reiknað af leiðinni; í 8. bekk lota 3).

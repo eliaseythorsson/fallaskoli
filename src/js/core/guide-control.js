@@ -187,10 +187,83 @@ export function pupilLine(S, P) {
   /* A skill moved to the front is worth naming only while it is ahead. */
   const ahead = v.front.find((s) => path.sittings.some((x) => x.skill === s && x.types.some((t) => !v.met.has(t))));
   const n = st.n;
+  /* The flokkur in front, when it is not what comes next: where it does come
+     (review N4) — a move waits a sitting rather than bring two new answer
+     layouts at once, and never displaces the first sitting. */
+  const lands = ahead ? landsAt(st, ahead) : null;
+  const at = ahead && lands && st.next && st.next.sitting.skill !== ahead
+    ? fillText(T.frontAt, { skill: skillName(ahead), n: lands }) : "";
   /* After the last sitting (the tail of a narrow ceiling may still be explained): the map's line. */
   const line = !st.next ? model.line
-    : [fillText(TEXTS.labels.sitting, { n, m: st.m }), model.nextText].filter(Boolean).join(" · ");
+    : [fillText(TEXTS.labels.sitting, { n, m: st.m }), model.nextText, at].filter(Boolean).join(" · ");
   return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null };
+}
+
+/** The number ("Lota N") of the first sitting of `skill` still ahead on the
+    road of this standing, or null. @param {any} st @param {string} skill */
+function landsAt(st, skill) {
+  const s = st.path ? st.path.sittings.find((/** @type {any} */ x) => x.skill === skill && x.types.some((/** @type {string} */ t) => !st.met.has(t))) : null;
+  return s ? s.n : null;
+}
+
+/**
+ * Where a flokkur would come for this pupil if a teacher moved it to the
+ * front now (in place of any flokkur there): the number of the sitting —
+ * "Lota N", as the pupil reads it — of its first sitting still ahead. The
+ * record's own road works it out (core/guide-record.js `standing`), so
+ * this is exactly what the move does: usually the next sitting, but a
+ * sitting later when coming next would bring two new answer layouts, and
+ * never before the pupil's very first sitting. Null: the guide is not on
+ * for the pupil, or the flokkur's guided sittings are all behind them (a
+ * move changes nothing).
+ * @param {?State} S @param {GuidePolicy} P  the pupil's FULL policy
+ * @param {string} skill
+ * @returns {?number}
+ */
+export function frontLands(S, P, skill) {
+  const v = guideOf(S);
+  if (!S || !v.on || !FRONT_SKILLS.includes(skill)) return null;
+  const allowed = { ...(S.allowed || {}), guide: { .../** @type {any} */ ((S.allowed && S.allowed.guide) || {}), front: [skill] } };
+  const st = standing(/** @type {State} */ ({ ...S, allowed }), P, null);
+  if (!st.next || !st.path || !st.met) return null;
+  /* A flokkur whose guided sittings are all behind is not moved
+     (core/guide-record.js, the road): nothing would change. */
+  const mine = st.path.sittings.filter((x) => x.skill === skill);
+  const close = mine.findIndex((x) => x.closes);
+  const met = st.met;
+  if ((close >= 0 ? mine.slice(0, close + 1) : mine).every((x) => x.types.every((t) => met.has(t)))) return null;
+  return landsAt(st, skill);
+}
+
+/**
+ * What a teacher is told, under the question "Færa flokk fremst", of where
+ * the chosen flokkur will come (review N4): for one pupil "í lotu N"; for the
+ * whole group, how far off it is at the most. `pupils`: each pupil's `n`
+ * (the next sitting) and `lands` (core/guide-control.js `frontLands` for
+ * each flokkur, as the server sends it). "" when there is nothing to say.
+ * @param {?string} skill  the flokkur chosen; none: the usual order
+ * @param {Array<{ name?: string, guide: ?{ on: boolean, n: number, lands?: Record<string, number> } }>} pupils
+ * @param {{ all?: boolean }} [o]
+ */
+export function frontSays(skill, pupils, { all = false } = {}) {
+  const T = TEXTS.control.teacher;
+  if (!skill) return T.frontNone;
+  const on = pupils.filter((p) => p.guide && p.guide.on);
+  if (!on.length) return "";
+  const what = skillName(skill);
+  const at = on.map((p) => ({ p, k: p.guide && p.guide.lands && p.guide.lands[skill] ? p.guide.lands[skill] : null }));
+  if (!all) {
+    const { p, k } = at[0];
+    const name = p.name || "";
+    if (!k) return fillText(T.frontDone, { skill: what, name });
+    return fillText(k === /** @type {any} */ (p.guide).n ? T.frontNext : T.frontLater, { skill: what, name, n: k });
+  }
+  const ahead = at.filter((x) => x.k);
+  const done = at.length - ahead.length;
+  const most = ahead.reduce((m, x) => Math.max(m, /** @type {number} */ (x.k) - /** @type {any} */ (x.p.guide).n), 0);
+  const head = !ahead.length ? "" : fillText(most === 0 ? T.frontAllNext : most === 1 ? T.frontAllSoon : T.frontAllWithin,
+    { skill: what, k: most + 1 });
+  return [head, done ? fillText(T.frontAllDone, { skill: what, d: done, all: at.length }) : ""].filter(Boolean).join(" ");
 }
 
 /** A skill's name, for a sentence. @param {?string} id */

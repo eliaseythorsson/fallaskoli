@@ -37,7 +37,9 @@
  *
  * WHAT the teacher is shown of a pupil: the line of the pupil's own map
  * ("Lota 7 af 19 · Næst: Fornöfn", core/guide-control.js `pupilLine`),
- * whether everything is open and who opened it, and the flokkur in front.
+ * whether everything is open and who opened it, the flokkur in front, and
+ * for each flokkur the sitting it would come in if moved to the front
+ * (`lands`, so the question can say "í lotu N").
  * No day, and nothing the pupil wrote. A pupil with no record of the guide
  * has `guide: null`: nothing is shown for them.
  *
@@ -45,7 +47,7 @@
  * changed what is kept: a second press writes nothing and audits nothing.
  */
 
-import { ACTIONS, cleanControl, applyControl, pupilLine, skillName } from "../src/js/core/guide-control.js";
+import { ACTIONS, FRONT_SKILLS, cleanControl, applyControl, pupilLine, skillName, frontLands } from "../src/js/core/guide-control.js";
 import { migrate, fullPolicy } from "../src/js/core/state.js";
 import { byName } from "../src/js/core/classview.js";
 import { utcDay } from "../src/js/core/calendar.js";
@@ -74,6 +76,16 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
   const learnersOf = async (/** @type {string} */ group) => (await store.users()).filter((/** @type {any} */ u) =>
     u.role === "learner" && u.status === "active" && groupOf(u) === group);
 
+  /** Where each flokkur would come for the pupil if moved to the front now
+      ("Lota N"; core/guide-control.js `frontLands`), so that the teacher's
+      question can say it before anything is sent (review N4). A flokkur with
+      nothing ahead is left out. @param {any} S @param {any} P */
+  const landsOf = (S, P) => {
+    /** @type {Record<string, number>} */ const out = {};
+    for (const skill of FRONT_SKILLS) { const n = frontLands(S, P, skill); if (n) out[skill] = n; }
+    return out;
+  };
+
   /** The pupils of a group, each with their line (null without a record). */
   async function linesOf(/** @type {string} */ group) {
     const out = [];
@@ -87,9 +99,10 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
         /* The ceiling as the pupil's device will next get it, not as the
            stored state last cached it. */
         S.allowed = await ceilingFor(u.id, { user: u, policies });
-        const l = pupilLine(S, fullPolicy(S));
+        const P = fullPolicy(S);
+        const l = pupilLine(S, P);
         if (l) guide = { on: l.on, opened: l.opened, openedBy: l.openedBy, line: l.line, n: l.n, m: l.m,
-          finished: l.finished, front: l.front };
+          finished: l.finished, front: l.front, lands: l.on ? landsOf(S, P) : {} };
       }
       out.push({ id: u.id, name: u.name || u.username, guide });
     }

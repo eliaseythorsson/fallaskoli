@@ -320,3 +320,48 @@ test("a throwaway pupil has been offered what a pupil at that point was offered,
   assert.ok(!wasOffered(throwawayPupil(8, pts.m, D0).S, "closing"), "point m: the closing is still to come");
   assert.ok(wasOffered(throwawayPupil(8, pts.m + 1, D0).S, "closing"), "a day of Ný tegund í dag: the closing was shown");
 });
+
+/* ---- review N4: the teacher is told where a moved flokkur really comes ---- */
+
+test("where a flokkur moved to the front comes is computed by the pupil's own road, and the teacher is told it", async () => {
+  const { frontLands, frontSays } = await import("../../src/js/core/guide-control.js");
+  const C = TEXTS.control.teacher;
+  /* After sitting 1 of year 8, Frásögn would bring a second new answer
+     layout in sitting 2: it comes in sitting 3. Nafnorð is next anyway. */
+  const one = throwawayPupil(8, 1, D0).S;
+  const P = fullPolicy(one);
+  assert.equal(frontLands(one, P, "frasogn"), 3);
+  assert.equal(frontLands(one, P, "nafnord"), 2);
+  /* What the move then does is exactly that. */
+  const moved = { ...one, allowed: { ...one.allowed, guide: { front: ["frasogn"] } } };
+  const st = standing(moved, fullPolicy(moved), null);
+  assert.equal(st.path.sittings.find((s) => s.skill === "frasogn").n, 3);
+  assert.equal(st.next.sitting.skill, "nafnord");
+  /* The teacher's line after the move says it. */
+  assert.equal(pupilLine(moved, fullPolicy(moved)).line, "Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3");
+  /* A pupil's very first sitting is never displaced: before it, everything
+     else lands in sitting 2 at the earliest. */
+  const zero = throwawayPupil(8, 0, D0).S;
+  assert.ok(FRONT_SKILLS.every((s) => { const n = frontLands(zero, fullPolicy(zero), s); return n === null || n >= (s === "nafnord" ? 1 : 2); }));
+  /* A flokkur whose guided sittings are behind is not moved: null. */
+  const six = throwawayPupil(8, 6, D0).S;
+  assert.equal(frontLands(six, fullPolicy(six), "nafnord"), null);
+  /* No record, or everything open: nothing to say. */
+  assert.equal(frontLands(blankState(), fullPolicy(blankState()), "frasogn"), null);
+
+  /* The question's line, for one pupil and for the group. */
+  const g = (n, lands) => ({ name: "Ari", guide: { on: true, n, lands } });
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 })]), "Frásögn kemur í lotu 3 hjá Ari, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
+  assert.equal(frontSays("nafnord", [g(2, { nafnord: 2 })]), "Nafnorð verður næsta lota hjá Ari, lota 2.");
+  assert.equal(frontSays("nafnord", [g(7, {})]), fillTextOf(C.frontDone, { skill: "Nafnorð", name: "Ari" }));
+  assert.equal(frontSays(null, [g(2, {})]), C.frontNone);
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 2 }), g(5, { frasogn: 5 })], { all: true }), "Frásögn verður næsta lota hjá hverjum nemanda.");
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 }), g(5, { frasogn: 5 })], { all: true }),
+    "Frásögn kemur í næstu eða þarnæstu lotu hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 4 }), g(9, {})], { all: true }),
+    "Frásögn kemur innan 3 lotna hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu. Hjá 1 af 2 er flokkurinn þegar kominn.");
+  /* The old promise is gone from the question. */
+  assert.ok(!/verður næsta lota/.test(C.askFront) && !/verður næsta lota/.test(C.askFrontAll));
+});
+
+function fillTextOf(t, v) { return t.replace(/\{(\w+)\}/g, (_, k) => String(v[k])); }

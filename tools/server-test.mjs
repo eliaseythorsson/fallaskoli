@@ -1064,6 +1064,9 @@ async function closeWindows(page) {
   ok(posts.length === 0 && (await rows())[0].ask === 0 && !(await app.store.users()).find((u) => u.id === leid.id).guide, "\"Hætta við\" sent or kept something");
   await T.page.click(`${row} [data-act="front"]`);
   await T.page.select(`${row} .tgd-pick`, "stafsetning");
+  /* Before anything is sent, the question says where it will come (review N4). */
+  const land = await T.page.$eval(`${row} .tgd-land`, (e) => e.textContent);
+  ok(land === "Stafsetning verður næsta lota hjá leid, lota 7.", "the question does not say where the flokkur will come: " + land);
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-front.png` });
   await T.page.click(`${row} .tgd-yes`);
   await T.page.waitForFunction((sel) => !!document.querySelector(sel + " .tgd-front"), { timeout: 10000 }, row);

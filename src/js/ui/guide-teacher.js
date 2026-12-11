@@ -4,8 +4,11 @@
    Næst: Sagnorð", the line of the pupil's own map — and beside it what a
    teacher or guardian can decide for that pupil:
 
-     Færa flokk fremst            one flokkur becomes the next sitting (for
-                                  one pupil, or for the whole group at once)
+     Færa flokk fremst            one flokkur comes next, as soon as it can
+                                  (for one pupil, or for the whole group at
+                                  once); the question says in which sitting
+                                  ("í lotu N", core/guide-control.js
+                                  `frontSays`), before anything is sent
      Opna allt                    everything open for a pupil who does not
                                   need the guide
      Setja aftur á Námsleiðina    for a pupil for whom everything is open,
@@ -31,7 +34,7 @@
 import { $ } from "./dom.js";
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText } from "../core/guide.js";
-import { FRONT_SKILLS, skillName } from "../core/guide-control.js";
+import { FRONT_SKILLS, skillName, frontSays } from "../core/guide-control.js";
 
 const T = TEXTS.control.teacher;
 
@@ -66,7 +69,7 @@ function skillPicker(chosen, label) {
  * The section, as an element; null when no pupil of the group has a record.
  *
  * @param {{ may?: string[], pupils: Array<{ id: string, name: string, guide: ?{ on: boolean, opened: boolean,
- *           line: string, front: ?string } }> }} data   what GET /teacher/guide answered
+ *           line: string, front: ?string, n: number, lands?: Record<string, number> } }> }} data   what GET /teacher/guide answered
  * @param {(form: { pupil?: string, all?: true, action: string, skill?: ?string }) => void} act
  *   called when a decision has been confirmed
  * @returns {?HTMLElement}
@@ -87,8 +90,17 @@ export function teacherGuideView(data, act) {
     const yes = h("button", { type: "button", class: "go small tgd-yes", text: YES[action],
       onclick: () => { close(); act({ ...form, action, ...(pick ? { skill: pick.value || null } : {}) }); } });
     const no = h("button", { type: "button", class: "ghost small tgd-no", text: T.cancel, onclick: close });
+    /* Where the flokkur chosen will really come, said before anything is
+       sent (review N4), and again whenever the choice changes. */
+    const land = pick ? h("p", { class: "sub tgd-land", "aria-live": "polite" }) : null;
+    const say = () => {
+      if (!pick || !land) return;
+      const who = form.all ? rows : rows.filter((p) => p.id === form.pupil);
+      land.textContent = frontSays(pick.value || null, who, { all: !!form.all });
+    };
+    if (pick) { pick.addEventListener("change", say); say(); }
     host.replaceChildren(h("p", { class: "tgd-q", text }),
-      h("div", { class: "tgd-answer" }, pick, yes, no));
+      h("div", { class: "tgd-answer" }, pick, yes, no), land);
     (pick || no).focus();
   };
 
