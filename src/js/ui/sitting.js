@@ -34,8 +34,9 @@
                the practice, "Beint í æfingu" starts it. Never forced.
      practice  `planSitting` + `startRun(TOPIC.GUIDE …)`. The flokkur's first
                sitting places it (`beginPlacing`). On the very first question
-               the parts of a question are pointed at, once
-               (core/guide-tuning.js QUESTION_PARTS).
+               some parts of a question are pointed at, once, and the rest on
+               the first question of the next sitting (core/guide-tuning.js
+               QUESTION_PARTS, "feature:_parts" and "feature:_parts2").
      after     the summary, with one button: "Áfram". Then the sitting's
                `after` moment, shown where the result landed, and back to
                the home screen, where the map shows the next stop.
@@ -124,8 +125,8 @@ export function createSitting(app) {
        welcoming  the first run is on the screen (badge windows wait)
        starting   a sitting's before-beat is being played
        reading    { id }: the pupil is reading the Lesefni page a sitting offered
-       parts      "before" | "after" | null: the pointers at the parts of a
-                  question still to show in this session */
+       parts      { at: "before" | "after", round } | null: the pointers at
+                  the parts of a question still to show in this session */
   /*   here       the moment being explained where its element is (an event)
        ctx        what an event said of its moment, kept until it is shown
        shown      how many moments each stretch has shown: for the tests */
@@ -466,25 +467,30 @@ export function createSitting(app) {
       app.refreshRanges();
       beginPlacing(app.S, app.sess, g.place, { year: yearOf(app.S) });
     }
-    if (!g.away && !wasOffered(app.S, "parts")) T.parts = "before";
+    if (g.away) return;
+    /* Round 1 on the first sitting's first question; round 2 on the first
+       question of a later sitting (core/guide-tuning.js QUESTION_PARTS). */
+    if (!wasOffered(app.S, "parts")) T.parts = { at: "before", round: 1 };
+    else if (!wasOffered(app.S, "parts2") && Number(g.n) > 1) T.parts = { at: "before", round: 2 };
   }
 
   /** A question of the session is on the board. */
   function questionShown() {
-    if (T.parts !== "before" || !app.run || !app.run.guide) return;
-    T.parts = "after";
-    const beats = partBeats("before").filter((b) => app.guide.find(b.target));
+    if (!T.parts || T.parts.at !== "before" || !app.run || !app.run.guide) return;
+    T.parts = { ...T.parts, at: "after" };
+    const beats = partBeats("before", T.parts.round).filter((b) => app.guide.find(b.target));
     if (beats.length) app.guide.play(beats.map((b) => ({ ...b, open: false })));
   }
 
   /** A question has ended: its verdict is under it. */
   function questionEnded() {
     markQuestionParts();
-    if (T.parts !== "after" || !app.run || !app.run.guide) return;
+    if (!T.parts || T.parts.at !== "after" || !app.run || !app.run.guide) return;
+    const round = T.parts.round;
     T.parts = null;
-    noteOffered(app.S, "parts", today());
+    noteOffered(app.S, round === 1 ? "parts" : "parts2", today());
     app.save();
-    const beats = partBeats("after").filter((b) => app.guide.find(b.target));
+    const beats = partBeats("after", round).filter((b) => app.guide.find(b.target));
     if (beats.length) app.guide.play(beats.map((b) => ({ ...b, open: false })));
   }
 

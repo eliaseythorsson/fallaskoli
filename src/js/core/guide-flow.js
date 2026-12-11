@@ -107,11 +107,12 @@ export function momentBeats(path, moment, d = DECLARATIONS) {
 }
 
 /**
- * The pointers at the parts of a question, before the answer or after it.
- * @param {"before"|"after"} when @returns {Beat[]}
+ * The pointers at the parts of a question, before the answer or after it,
+ * of one round (core/guide-tuning.js QUESTION_PARTS).
+ * @param {"before"|"after"} when @param {number} [round] @returns {Beat[]}
  */
-export function partBeats(when) {
-  return QUESTION_PARTS.filter((p) => p.when === when && TEXTS.parts[p.id]).map((p) => ({
+export function partBeats(when, round = 1) {
+  return QUESTION_PARTS.filter((p) => p.when === when && (p.round || 1) === round && TEXTS.parts[p.id]).map((p) => ({
     kind: /** @type {const} */ ("spotlight"), target: `question.${p.id}`,
     title: TEXTS.parts[p.id].nm, text: TEXTS.parts[p.id].text, part: p.id,
   }));

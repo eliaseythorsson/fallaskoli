@@ -157,8 +157,14 @@ test("a moment's beats are the feature's own words and target; question parts li
     });
   }
   assert.deepEqual(momentBeats(path, null), []);
-  assert.deepEqual(partBeats("before").map((b) => b.target), QUESTION_PARTS.filter((x) => x.when === "before").map((x) => `question.${x.id}`));
+  assert.deepEqual(partBeats("before").map((b) => b.target), QUESTION_PARTS.filter((x) => x.when === "before" && x.round === 1).map((x) => `question.${x.id}`));
   assert.deepEqual(partBeats("after").map((b) => b.part), ["explain"]);
+  /* Sitting 1 carries much: at most two pointers before its first answer,
+     the rest on the first question of the next sitting (review M1). */
+  assert.ok(partBeats("before", 1).length <= 2, `sitting 1: ${partBeats("before", 1).map((b) => b.part)}`);
+  assert.deepEqual(partBeats("before", 2).map((b) => b.part), ["lesson", "flag"]);
+  assert.deepEqual(partBeats("after", 2), []);
+  assert.deepEqual(QUESTION_PARTS.map((x) => x.id).sort(), Object.keys(TEXTS.parts).sort(), "every part is pointed at in some round");
 });
 
 test("the home screen: what is not open yet is named with the sitting that opens it", () => {

@@ -183,20 +183,23 @@ export const SKILL_FEATURE = Object.freeze({ namsord: "ordin_min" });
 
 /* ---------- the parts of a question -------------------------------------------
 
-   What the first question of the first sitting points at, once, in this
-   order: the worked example, the link to Lesefni, the hint and the flag
-   before the pupil answers, and the explanation under the verdict after. A
+   What the first question of a guided sitting points at, once each, in this
+   order: `before` the pupil answers, `after` under the verdict. `round` is
+   which sitting's first question: 1, the first sitting (the worked example
+   and the hint before, the explanation after); 2, the next sitting that has
+   a question (the link to Lesefni and the flag). Sitting 1 carries much, so
+   the rest waits a sitting (review M1): move a part between rounds here. A
    part the question does not have is passed over. The spotlight of each is
    the element that carries `data-guide="question.<id>"`
    (ui/guide-targets.js); its words are TEXTS.parts below. */
 
-/** @type {ReadonlyArray<{ id: string, when: "before"|"after" }>} */
+/** @type {ReadonlyArray<{ id: string, when: "before"|"after", round: 1|2 }>} */
 export const QUESTION_PARTS = Object.freeze([
-  { id: "example", when: "before" },
-  { id: "lesson", when: "before" },
-  { id: "hint", when: "before" },
-  { id: "flag", when: "before" },
-  { id: "explain", when: "after" },
+  { id: "example", when: "before", round: 1 },
+  { id: "hint", when: "before", round: 1 },
+  { id: "explain", when: "after", round: 1 },
+  { id: "lesson", when: "before", round: 2 },
+  { id: "flag", when: "before", round: 2 },
 ]);
 
 /* ---------- the words --------------------------------------------------------

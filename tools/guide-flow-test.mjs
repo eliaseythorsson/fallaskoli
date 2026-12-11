@@ -36,7 +36,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { htmlPath } from "../lib/version.mjs";
 import { sleep } from "./lib.mjs";
-import { TEXTS, LIMITS } from "../src/js/core/guide-tuning.js";
+import { TEXTS, LIMITS, QUESTION_PARTS } from "../src/js/core/guide-tuning.js";
 import { FEATURES } from "../src/js/core/features.js";
 import { momentId, computePath } from "../src/js/core/guide.js";
 import { createPolicy, presetPolicy } from "../src/js/core/policy.js";
@@ -331,7 +331,9 @@ async function flow(vp, { poor }) {
     await guideNext(page);
     await sleep(120);
   }
-  ok(parts[0] === TEXTS.parts.example.nm && parts.includes(TEXTS.parts.flag.nm), `the first question's parts are pointed at: ${parts.join(", ")}`);
+  const round = (r, when = "before") => QUESTION_PARTS.filter((x) => x.round === r && x.when === when).map((x) => TEXTS.parts[x.id].nm);
+  ok(parts.join("|") === round(1).join("|") && parts.length <= 2,
+    `the first question's parts are pointed at, no more than two before the first answer (review M1): ${parts.join(", ")}`);
   await waitNoBeat(page);
   const first = await answer(page, true);
   ok(first === "fill", `the sitting's new type comes first (${first})`);
@@ -543,6 +545,18 @@ async function flow(vp, { poor }) {
   ok(s.guide.told.includes("feature:flipar"), "the moment before is written down");
   ok(!s.placing, "the flokkur's second sitting places nothing");
   ok(await shown(page, "#task .workedex"), "its new type opens with the worked example");
+  /* The rest of the parts of a question, on sitting 2's first question (review M1). */
+  await waitBeat(page, "the pointers of sitting 2's first question");
+  const parts2 = [];
+  for (let k = 0; k < 6 && (b = await beat(page)); k++) {
+    parts2.push(b.title);
+    ok(b.kind === "spotlight" && b.ring && b.inside, `“${b.title}” is a spotlight on a real element, inside the window`);
+    if (k === 0) await shot(page, vp, "15b-question-parts-lota-2");
+    await guideNext(page);
+    await sleep(120);
+  }
+  ok(parts2.join("|") === round(2).join("|"), `sitting 2's first question points at the rest of its parts: ${parts2.join(", ")}`);
+  await waitNoBeat(page);
   await shot(page, vp, "15-question-lota-2");
   asked = await playOut(page, (i) => !poor || i % 3 === 0);
   ok(asked[0] === "no_val" && asked.filter((t) => t === "no_val").length >= 3, `sitting 2's new type first: ${asked.join(" ")}`);

@@ -29,6 +29,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Án þjóns er engu lofað sem getur ekki gerst**: útskýringar Einvígis og Skólastofunnar segja, þegar
   forritið er ekki tengt skóla, að bekkjarfélagar og hópur komi aðeins með tengingu; æfingaeinvígið er
   áfram í boði.
+- **Léttari fyrsta lota**: fyrir fyrsta svarið er aðeins bent á sýnidæmið og vísbendinguna; hlekkurinn í
+  Lesefni og fáninn koma á fyrstu spurningu næstu lotu (`QUESTION_PARTS` í `core/guide-tuning.js`, `round`).
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
