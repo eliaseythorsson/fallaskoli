@@ -300,7 +300,8 @@ test("a throwaway pupil has been offered what a pupil at that point was offered,
   const offered = (t) => ["parts", "parts2", "year", "closing"].filter((w) => wasOffered(t.S, w));
   assert.deepEqual(offered(throwawayPupil(8, 0, D0)), [], "point 0: the welcome and nothing else is ahead");
   assert.deepEqual(offered(throwawayPupil(8, 1, D0)), ["parts"], "the first round of the parts in sitting 1");
-  assert.deepEqual(offered(throwawayPupil(8, 2, D0)), ["parts", "parts2"], "the second in sitting 2");
+  assert.deepEqual(offered(throwawayPupil(8, 2, D0)), ["parts"], "sitting 2 has the tour of the tabs: no pointers (review N3)");
+  assert.deepEqual(offered(throwawayPupil(8, 3, D0)), ["parts", "parts2"], "the second round in sitting 3, the first with nothing before it");
   /* The year: due at rest at the first point where the first three flokkar
      are done — shown there, and never again at a later point. */
   let due = null;

@@ -14,6 +14,7 @@
      momentBeats     one teaching moment as the player's beats: a spotlight
                      per feature, from the feature's own words and target
      partBeats       the pointers at the parts of a question
+     partsRound      which round of them the next sitting's first question shows
      homeModel       the home screen of a pupil on the guide: the script, and
                      the flokkar that are not open yet with the sitting that
                      opens each
@@ -118,6 +119,33 @@ export function partBeats(when, round = 1) {
     kind: /** @type {const} */ ("spotlight"), target: `question.${p.id}`,
     title: TEXTS.parts[p.id].nm, text: TEXTS.parts[p.id].text, part: p.id,
   }));
+}
+
+/** A sitting with nothing before its practice: no moment and no Lesefni
+    page offered (as the path made it). @param {import("./guide.js").Sitting} s */
+export const quietBefore = (s) => !s.before && !s.read;
+
+/**
+ * Which round of pointers at the parts of a question (core/guide-tuning.js
+ * QUESTION_PARTS) the first question of the next sitting shows: 1, 2, or 0
+ * for none. Round 1 comes in the first sitting the pupil plays; round 2 in
+ * the first sitting after it that has nothing before its practice
+ * (`quietBefore`) — so that no sitting carries both a before-beat and
+ * pointers (review N3: in year 8 that is sitting 3, not 2, which already has
+ * the tour of the tabs and a Lesefni offer). If no such sitting is left on
+ * the pupil's road, the next one takes it. Worked out from the road, never
+ * from a sitting number. Each round is offered once (`wasOffered`).
+ * @param {?State} S @param {Standing} st
+ * @returns {0|1|2}
+ */
+export function partsRound(S, st) {
+  if (!st.on || !st.next || !st.path || st.away) return 0;
+  if (!wasOffered(S, "parts")) return 1;
+  /* Not in the sitting that had round 1 (played again before it was done). */
+  if (wasOffered(S, "parts2") || st.n <= 1) return 0;
+  const road = st.path.sittings, here = st.next.sitting;
+  if (quietBefore(here)) return 2;
+  return road.slice(road.indexOf(here) + 1).some(quietBefore) ? 0 : 2;
 }
 
 /** The Lesefni page a sitting offers for a skill: the skill's first page.

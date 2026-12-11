@@ -337,6 +337,7 @@ async function flow(vp, { poor }) {
   const round = (r, when = "before") => QUESTION_PARTS.filter((x) => x.round === r && x.when === when).map((x) => TEXTS.parts[x.id].nm);
   ok(parts.join("|") === round(1).join("|") && parts.length <= 2,
     `the first question's parts are pointed at, no more than two before the first answer (review M1): ${parts.join(", ")}`);
+  ok(2 + parts.length <= LIMITS.dialogsBeforeAnswer, `sitting 1: the welcome, the map and ${parts.length} pointers before the first answer (review N3)`);
   await waitNoBeat(page);
   const first = await answer(page, true);
   ok(first === "fill", `the sitting's new type comes first (${first})`);
@@ -548,18 +549,13 @@ async function flow(vp, { poor }) {
   ok(s.guide.told.includes("feature:flipar"), "the moment before is written down");
   ok(!s.placing, "the flokkur's second sitting places nothing");
   ok(await shown(page, "#task .workedex"), "its new type opens with the worked example");
-  /* The rest of the parts of a question, on sitting 2's first question (review M1). */
-  await waitBeat(page, "the pointers of sitting 2's first question");
-  const parts2 = [];
-  for (let k = 0; k < 6 && (b = await beat(page)); k++) {
-    parts2.push(b.title);
-    ok(b.kind === "spotlight" && b.ring && b.inside, `“${b.title}” is a spotlight on a real element, inside the window`);
-    if (k === 0) await shot(page, vp, "15b-question-parts-lota-2");
-    await guideNext(page);
-    await sleep(120);
-  }
-  ok(parts2.join("|") === round(2).join("|"), `sitting 2's first question points at the rest of its parts: ${parts2.join(", ")}`);
-  await waitNoBeat(page);
+  /* Sitting 2 has had the tour of the tabs and the Lesefni offer: the rest
+     of the parts of a question wait for a sitting with nothing before it
+     (review N3). */
+  await sleep(500);
+  ok(!(await beat(page)), "no pointers on sitting 2's first question: it has had its tour");
+  ok(before.length + 1 <= LIMITS.dialogsBeforeAnswer,
+    `sitting 2: ${before.length + 1} dialogs before the first answer, at most ${LIMITS.dialogsBeforeAnswer} (review N3: it was 9)`);
   await shot(page, vp, "15-question-lota-2");
   asked = await playOut(page, (i) => !poor || i % 3 === 0);
   ok(asked[0] === "no_val" && asked.filter((t) => t === "no_val").length >= 3, `sitting 2's new type first: ${asked.join(" ")}`);
@@ -577,9 +573,22 @@ async function flow(vp, { poor }) {
   await waitFor(page, "document.getElementById('guidestart') && !document.getElementById('guide')", "home after sitting 2 and what waited");
   ok((await home()).main.includes(fill(L.sitting, { n: 3, m: M })), "sitting 3 is next");
 
-  /* ---- 9. sitting 3: no beat before; XP after, on the summary ---- */
+  /* ---- 9. sitting 3: no beat before, so the rest of the parts of a
+     question on its first question (review N3); XP after, on the summary ---- */
   await click(page, "#guidestart");
   await waitFor(page, "window.FALLASKOLI.run && window.FALLASKOLI.cur", "sitting 3 (nothing before it)");
+  await waitBeat(page, "the pointers of sitting 3's first question");
+  const parts2 = [];
+  for (let k = 0; k < 6 && (b = await beat(page)); k++) {
+    parts2.push(b.title);
+    ok(b.kind === "spotlight" && b.ring && b.inside, `“${b.title}” is a spotlight on a real element, inside the window`);
+    if (k === 0) await shot(page, vp, "15b-question-parts-lota-3");
+    await guideNext(page);
+    await sleep(120);
+  }
+  ok(parts2.join("|") === round(2).join("|"), `sitting 3's first question points at the rest of its parts: ${parts2.join(", ")}`);
+  ok(parts2.length <= LIMITS.dialogsBeforeAnswer, `sitting 3: ${parts2.length} dialogs before the first answer`);
+  await waitNoBeat(page);
   asked = await playOut(page, (i) => !poor || i % 2 === 0);
   ok(asked[0] === "tbl_no", `sitting 3's new type first: ${asked.join(" ")}`);
   await waitFor(page, "document.querySelector('#task .summary')", "the summary of sitting 3");

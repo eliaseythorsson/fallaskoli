@@ -13,7 +13,8 @@ import { FEATURES } from "../../src/js/core/features.js";
 import { SKILLS } from "../../src/js/core/skills.js";
 import { standing, markExplained, wasOffered, noteOffered, offerId, guideOf, cleanRecord, mergeRecords } from "../../src/js/core/guide-record.js";
 import { sittingScript, momentBeats, partBeats, homeModel, mapStanding, firstSkillsDone, yearDue, skillmapGuide,
-  readingOf, laterSkills, lessonGuide } from "../../src/js/core/guide-flow.js";
+  readingOf, laterSkills, lessonGuide, partsRound, quietBefore } from "../../src/js/core/guide-flow.js";
+import { throwawayPupil } from "../../src/js/core/guide-control.js";
 import { mapModel } from "../../src/js/core/guide-map.js";
 import { planSitting } from "../../src/js/core/today.js";
 import { beginPlacing, endPlacing, yearOffer, START } from "../../src/js/core/placement.js";
@@ -355,4 +356,74 @@ test("Lesefni's \"Æfa þetta\" waits for the page's types (review I4)", () => {
   assert.deepEqual(g0([rest]), { met: [], n: null, text: TEXTS.lessons.later });
   /* No guide: nothing held back. */
   assert.equal(lessonGuide(blankState(), fullPolicy(blankState()), p.day, [first]), null);
+});
+
+/* ---- review N3: how much comes before the first answer of a sitting ---- */
+
+const DAY = "2026-12-11";
+/** The welcome before sitting 1 (ui/sitting.js `welcome`): the card that
+    asks the year, then the map. tools/guide-flow-test.mjs counts it on the
+    real screen. */
+const WELCOME = 2;
+
+/** The dialogs before the first answer of the next sitting of the pupil in
+    `S`, as ui/sitting.js plays them: the moment before (each feature's own
+    show, ui/guide-shows.js, or the generic beat), the Lesefni offer, and the
+    pointers of the round of `round(S, st)`. */
+async function dialogsBefore(S, round = partsRound) {
+  const { createShows } = await import("../../src/js/ui/guide-shows.js");
+  const app = { S, server: null, classGoal: null, openView() {}, todayPlan: () => null, runDone: null, drillOffer: null };
+  const { SHOWS } = createShows(app, { home() {} });
+  const st = standing(S, fullPolicy(S), DAY);
+  const sc = sittingScript(S, fullPolicy(S), DAY);
+  let n = sc.n === 1 ? WELCOME : 0;
+  if (sc.before) for (const b of momentBeats(st.path, sc.before)) {
+    const own = b.feature && SHOWS[b.feature] ? SHOWS[b.feature]({ skill: sc.skill }) : null;
+    n += (own || [b]).length;
+  }
+  if (sc.read) n += 1;
+  const r = round(S, st);
+  if (r) n += partBeats("before", r).length;
+  return { n, sitting: sc.n, round: r };
+}
+
+test("the second round of pointers comes in the first later sitting with nothing before it (review N3)", () => {
+  for (const year of [8, 9, 10]) {
+    const all = throwawayPupil(year, 0, DAY);
+    const path = standing(all.S, fullPolicy(all.S), DAY).path;
+    const second = path.sittings.findIndex((s, i) => i > 0 && quietBefore(s)) + 1;
+    assert.ok(second > 1, `year ${year}: a quiet sitting after the first`);
+    for (let k = 0; k < Math.min(path.m, second + 2); k++) {
+      const { S } = throwawayPupil(year, k, DAY);
+      const st = standing(S, fullPolicy(S), DAY);
+      const want = k === 0 ? 1 : k + 1 === second ? 2 : 0;
+      assert.equal(partsRound(S, st), want, `year ${year}, sitting ${k + 1}`);
+    }
+    if (year === 8) assert.equal(second, 3, "in year 8 it is sitting 3: sitting 2 has the tour of the tabs");
+    /* Sitting 1 played again before it is done (left midway): round 1 was
+       offered in it, and round 2 does not come there. */
+    const again = throwawayPupil(year, 0, DAY).S;
+    noteOffered(again, "parts", DAY);
+    assert.equal(partsRound(again, standing(again, fullPolicy(again), DAY)), 0, `year ${year}: not on sitting 1 again`);
+  }
+});
+
+test("no sitting has more than LIMITS.dialogsBeforeAnswer dialogs before its first answer (review N3)", async () => {
+  for (const year of [8, 9, 10]) {
+    const { m } = throwawayPupil(year, 0, DAY);
+    const counts = [];
+    for (let k = 0; k < m; k++) {
+      const { S } = throwawayPupil(year, k, DAY);
+      const c = await dialogsBefore(S);
+      counts.push(c.n);
+      assert.ok(c.n <= LIMITS.dialogsBeforeAnswer, `year ${year}, sitting ${c.sitting}: ${c.n} dialogs before the first answer (round ${c.round})`);
+    }
+    if (year === 8) assert.deepEqual(counts.slice(0, 3), [4, 7, 2], "year 8: the welcome and two pointers; the tabs and Lesefni; two pointers");
+  }
+  /* The regression: with the second round on sitting 2 (before the fix),
+     sitting 2 of year 8 had nine. */
+  const { S } = throwawayPupil(8, 1, DAY);
+  const old = await dialogsBefore(S, () => 2);
+  assert.equal(old.n, 9);
+  assert.ok(old.n > LIMITS.dialogsBeforeAnswer);
 });

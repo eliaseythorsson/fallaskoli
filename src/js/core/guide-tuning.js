@@ -50,6 +50,13 @@ export const LIMITS = Object.freeze({
       long break does not end the break before its refresher
       (core/guide-record.js `lastPractice`). */
   answersToCount: 5,
+  /** The most dialogs a pupil goes through before the first answer of any
+      sitting: the moment before it, the Lesefni offer and the pointers at
+      the parts of a question (in sitting 1, the welcome and the map). The
+      tour of the tabs alone is six, so seven; it was nine in sitting 2
+      before review N3. Held by tests/core/guide-flow.test.js and
+      tools/guide-flow-test.mjs; not used by the path itself. */
+  dialogsBeforeAnswer: 7,
 });
 
 /* ---------- the order of skills and question types -------------------------
@@ -190,9 +197,12 @@ export const SKILL_FEATURE = Object.freeze({ namsord: "ordin_min" });
    What the first question of a guided sitting points at, once each, in this
    order: `before` the pupil answers, `after` under the verdict. `round` is
    which sitting's first question: 1, the first sitting (the worked example
-   and the hint before, the explanation after); 2, the next sitting that has
-   a question (the link to Lesefni and the flag). Sitting 1 carries much, so
-   the rest waits a sitting (review M1): move a part between rounds here. A
+   and the hint before, the explanation after); 2, the first later sitting
+   with nothing before its practice — no moment, no Lesefni offer (the link
+   to Lesefni and the flag; core/guide-flow.js `partsRound`, worked out from
+   the path: in year 8 sitting 3). Sitting 1 carries much, and sitting 2
+   has the tour of the tabs, so the rest waits (reviews M1, N3): move a part
+   between rounds here. LIMITS.dialogsBeforeAnswer holds the sum. A
    part the question does not have is passed over. The spotlight of each is
    the element that carries `data-guide="question.<id>"`
    (ui/guide-targets.js); its words are TEXTS.parts below. */

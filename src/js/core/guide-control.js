@@ -79,7 +79,7 @@ import { blankState, fullPolicy } from "./state.js";
 import { markTypeSeen } from "./examples.js";
 import { TEXTS } from "./guide-tuning.js";
 import { mapModel } from "./guide-map.js";
-import { mapStanding, yearDue } from "./guide-flow.js";
+import { mapStanding, yearDue, partsRound } from "./guide-flow.js";
 import { fillText } from "./guide.js";
 import { guideOf, standing, startGuide, markSitting, markMet, markExplained, noteOffered } from "./guide-record.js";
 import { dayStr, isObj } from "./slicerules.js";
@@ -218,7 +218,8 @@ const MAX_DAYS = 80;
  * them would: only what is new at this point opens with its worked example.
  * What the screens offer once is marked as offered at the points the pupil
  * has passed, as a pupil's own screens would have: the pointers at the
- * parts of a question (two rounds, in sittings 1 and 2), the year (at rest
+ * parts of a question (two rounds: sitting 1, and the first later sitting
+ * with nothing before its practice), the year (at rest
  * once the first three flokkar are done) and the closing card (at rest
  * after the guided part). So the point the preview stands on shows exactly
  * what a pupil standing there sees, and nothing they saw before.
@@ -261,10 +262,11 @@ export function throwawayPupil(year, n, today) {
       /** @type {string[]} */ let met;
       if (st.next) {
         for (const id of [st.next.before, st.next.after]) if (id) markExplained(S, id, d);
+        /* The pointers at the parts of a question, in the sittings that
+           show them (core/guide-flow.js `partsRound`, ui/sitting.js `runStarted`). */
+        const round = partsRound(S, st);
+        if (round) noteOffered(S, round === 1 ? "parts" : "parts2", d);
         met = markSitting(S, st.next.types, d);
-        /* The pointers at the parts of a question: round 1 on the first
-           sitting, round 2 on the next (ui/sitting.js `runStarted`). */
-        noteOffered(S, done === 0 ? "parts" : "parts2", d);
       } else if (st.today && st.today.types.length && extra < MAX_DAYS) {
         met = markMet(S, st.today.types, "today", d);
         extra++;

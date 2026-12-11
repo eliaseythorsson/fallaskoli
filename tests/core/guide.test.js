@@ -147,7 +147,7 @@ test("every feature is declared once, with a beat, a target and its words", () =
   assert.equal(LIMITS.newTypesFirstSitting, 1,
     "the owner's rule: the very first sitting brings ONE new question type. Change LIMITS.newTypesFirstSitting " +
     "in core/guide-tuning.js, and this line, only on the owner's word");
-  assert.deepEqual(Object.keys(LIMITS).sort(), ["answersToCount", "askNewAlone", "askNewEach", "daysAway", "momentsPerSitting",
+  assert.deepEqual(Object.keys(LIMITS).sort(), ["answersToCount", "askNewAlone", "askNewEach", "daysAway", "dialogsBeforeAnswer", "momentsPerSitting",
     "newKindsPerSession", "newLayoutsPerSitting", "newTypesFirstSitting", "newTypesPerSitting", "questionsPerSitting",
     "scheduledPerSitting"], "a limit added or taken away: the guide reads each of these by name");
   assert.equal(fillText(TEXTS.labels.sitting, { n: 3, m: PATHS["year 8"].m }), `Lota 3 af ${PATHS["year 8"].m}`);

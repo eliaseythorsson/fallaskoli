@@ -82,7 +82,7 @@ import { PRESETS, applyPreset, presetOf, policyProblem } from "../core/policy.js
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText, momentId } from "../core/guide.js";
 import { standing, guideOf, startGuide, markExplained, wasOffered, noteOffered } from "../core/guide-record.js";
-import { sittingScript, momentBeats, partBeats, mapStanding, yearDue } from "../core/guide-flow.js";
+import { sittingScript, momentBeats, partBeats, partsRound, mapStanding, yearDue } from "../core/guide-flow.js";
 import { planSitting } from "../core/today.js";
 import { isNewPupil, beginPlacing, endPlacing, yearOffer } from "../core/placement.js";
 import { TOPIC } from "../core/run.js";
@@ -484,9 +484,10 @@ export function createSitting(app) {
     }
     if (g.away) return;
     /* Round 1 on the first sitting's first question; round 2 on the first
-       question of a later sitting (core/guide-tuning.js QUESTION_PARTS). */
-    if (!wasOffered(app.S, "parts")) T.parts = { at: "before", round: 1 };
-    else if (!wasOffered(app.S, "parts2") && Number(g.n) > 1) T.parts = { at: "before", round: 2 };
+       question of the first later sitting with nothing before its practice
+       (core/guide-flow.js `partsRound`, core/guide-tuning.js QUESTION_PARTS). */
+    const round = partsRound(app.S, where());
+    if (round) T.parts = { at: "before", round };
   }
 
   /** A question of the session is on the board. */

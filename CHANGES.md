@@ -7,6 +7,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Lota 2 er ekki lengur þyngst**: seinni umferð bendinganna á hluta spurningar (hlekkurinn í Lesefni og
+  flaggið) kemur á fyrstu spurningu fyrstu lotu á eftir lotu 1 sem hefur ekkert á undan æfingunni, hvorki
+  útskýringu né boð um Lesefni (`core/guide-flow.js` `partsRound`, reiknað af leiðinni; í 8. bekk lota 3).
+  Áður voru níu gluggar á undan fyrsta svari í lotu 2 (sex flipar, Lesefni og tvær bendingar), nú sjö. Nýtt
+  mark í `LIMITS` (`dialogsBeforeAnswer`, 7) og próf sem telja glugga fyrir fyrsta svar í hverri lotu,
+  bæði reiknað fyrir 8., 9. og 10. bekk (`tests/core/guide-flow.test.js`) og á skjánum
+  (`tools/guide-flow-test.mjs`).
 - **Frávikið frá forskriftinni er skráð í ADR 0009**: leiðsagnartegund sem færist á leiðinni er kennd í
   næstu lotu, með sýnidæmum, Lesefni og stöðumati; engu er frestað í „Ný tegund í dag“ sem „of seint“
   (forskrift #278 §7 sagði það, en það sleppti kjarnategundum). Ónotaða gildið `late` er farið úr
@@ -34,7 +41,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   hvíld í réttri röð, ekkert lokað á skjánum, og lokaspjaldið aðeins þegar halinn er búinn. Á meðan
   stendur litla kortið áfram á heimaskjánum, án hnapps, og segir hvað kemur næst.
 - **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
-  það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (lotur 1 og 2), boðið um bekk og
+  það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (í lotu 1 og í fyrstu lotu þar á eftir sem hefur ekkert á undan æfingunni), boðið um bekk og
   lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.
 - **Verkefni eru eiginleiki** (`verkefni` í `core/features.js`, aðeins á atburði): fyrsta verkefnið frá
   kennaranum er útskýrt um leið og það kemur, á reitnum sjálfum efst á síðunni Æfa (eins og lifandi

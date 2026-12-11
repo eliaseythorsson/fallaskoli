@@ -53,6 +53,7 @@ The limits:
 | `askNewAlone` | 4 |
 | `askNewEach` | 3 |
 | `answersToCount` | 5 |
+| `dialogsBeforeAnswer` | 7 |
 <!-- guide:limits:end -->
 
 ## The path, by year
