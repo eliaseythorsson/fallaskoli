@@ -28,6 +28,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   Nemandi í 8., 9. og 10. bekk spilar hvern áfanga með raunverulegu vali spurninga. Eftir hvert skref á
   nemandi forskoðunarinnar á sama stað að hafa hitt sömu tegundir og sjá sama næsta áfanga og sama „Áfangi N af M“.
   Þeim ber saman í dag; prófið segir til ef þær fara að víkja hvor frá annarri.
+- **Viðmót staðsetningar er nefnt** (#303; `core/placement.js`). Forritið notar fjögur föll úr einingunni;
+  hin eru innri skref hennar, prófuð hvert fyrir sig. Próf heldur forritinu við fjögur, og endurútflutningur
+  á stiganum úr `core/difficulty.js` er farinn.
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`

@@ -6,10 +6,11 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { blankState, newSession } from "../../src/js/core/state.js";
-import { bumpDiff, storedLevel, levelRecord, setSkillLevel, nextLevel, MIN, MAX } from "../../src/js/core/difficulty.js";
+import { bumpDiff, storedLevel, levelRecord, setSkillLevel, nextLevel, MIN, MAX, FAST, UP, DOWN, placeStep } from "../../src/js/core/difficulty.js";
 import {
-  FAST, UP, DOWN, START, START_UNKNOWN, BELOW, MIN_ANSWERS, placeStep, placeStart, generalLevel, isPlaced,
+  START, START_UNKNOWN, BELOW, MIN_ANSWERS, placeStart, generalLevel, isPlaced,
   beginPlacing, endPlacing, evidenceOf, suggestYear, yearOffer, yearOfLevel, YEAR_FROM, YEAR_SHARE, isNewPupil,
 } from "../../src/js/core/placement.js";
 
@@ -201,4 +202,20 @@ test("a new pupil is one who has answered nothing", () => {
   T.days = { "2026-12-01": { a: 2 } };
   assert.equal(isNewPupil(T), false);
   assert.ok(MAX > MIN);
+});
+
+test("the app reaches placement through four names; the rest are this module's inner steps", () => {
+  const APP = new Set(["isNewPupil", "beginPlacing", "endPlacing", "yearOffer"]);
+  const root = new URL("../../", import.meta.url);
+  const walk = (dir) => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(`${dir}${e.name}/`) : /\.m?js$/.test(e.name) ? [`${dir}${e.name}`] : []);
+  const past = [];
+  for (const rel of [...walk("src/js/"), ...walk("server/").filter((f) => !f.startsWith("server/data/"))]) {
+    if (rel === "src/js/core/placement.js") continue;
+    const src = readFileSync(new URL(rel, root), "utf8");
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'][^"']*placement\.js["']/g))
+      for (const name of m[1].split(",").map((x) => x.trim().split(/\s+as\s+/)[0]).filter(Boolean))
+        if (!APP.has(name)) past.push(`${rel}: ${name}`);
+  }
+  assert.deepEqual(past, []);
 });
