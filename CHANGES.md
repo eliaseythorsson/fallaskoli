@@ -7,6 +7,14 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Ný tegund í dag: einn hópur í hverri lotu, ekki á hverjum degi** (ákvörðun eiganda D4;
+  `core/guide-record.js` `standing`). Eftir Námsleiðina færir hver lokin lota sem getur borið nýjar
+  tegundir (Lota dagsins, Blandað eða lota í flokki tegundanna, a.m.k. `LIMITS.answersToCount` svör) næsta
+  hóp, og næsta lota getur fært þann næsta, án hámarks á dag. Áfram einn hópur í lotu, aldrei tveir; reglan
+  um nýjar gerðir og tegundir á bak við þyngd fyrst halda sér. Línan „Ný tegund í dag: …“ nefnir nú
+  hópinn sem næsta lota færir. `docs/GUIDE.md` telur „sessions of Ný tegund í dag after the guide“
+  (20/29/35 fyrir 8./9./10. bekk), og prófin láta nemanda taka þrjár slíkar lotur sama dag og fá þrjá hópa.
+  Forskoðun umsjónarmanns segir „Ný tegund í dag, 2. hópur af N“ í stað „dagur 2 af N“.
 - Smáatriði: litla kortið á heimaskjánum styttir ekki lengur „Næst: …“ í „Næst: Einv…“ á mjóum skjá; á síma
   er heiti þess („Námsleiðin“) aðeins lesið upp og það sem kemur næst fer heilt í næstu línu ef það kemst
   ekki fyrir. Móttökutextinn nefnir ekki „þyngd“ áður en hún er útskýrð (próf í

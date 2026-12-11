@@ -64,7 +64,7 @@
 
    `throwawayPupil(year, n, today)` is a whole new state for a pupil of that
    year who has done the first `n` sittings — or, past the last sitting, so
-   many days of Ný tegund í dag — made with the record's own writers, as
+   many sessions of Ný tegund í dag — made with the record's own writers, as
    the screens will make it: each sitting's moments explained, its practice
    played to the end. `previewPoints(year)` says how far `n` can go.
    ui/guide-preview.js puts such a pupil in the program's hands without
@@ -277,15 +277,16 @@ function daysBefore(day, k) {
   return new Date(t).toISOString().slice(0, 10);
 }
 
-/** The most days of Ný tegund í dag a preview walks through. */
+/** The most sessions of Ný tegund í dag a preview walks through. */
 const MAX_DAYS = 80;
 
 /**
  * A new pupil of a year who has done `n` steps of Námsleiðin: the first `n`
- * guided sittings, and past the last of them one day of Ný tegund í dag for
- * each step more. Every skill is switched on and the year is the ceiling,
- * as docs/GUIDE.md computes the path. The steps are dated on the days
- * before `today`, one a day, so that today has had no share of anything.
+ * guided sittings, and past the last of them one session of Ný tegund í dag
+ * (one group) for each step more. Every skill is switched on and the year
+ * is the ceiling, as docs/GUIDE.md computes the path. The steps are dated on
+ * the days before `today`, one a day (a day is no limit any more: it only
+ * keeps the record looking like a pupil's).
  *
  * The types met are also marked as shown (core/examples.js), as playing
  * them would: only what is new at this point opens with its worked example.
@@ -304,8 +305,8 @@ const MAX_DAYS = 80;
  *   S      the state
  *   n      the steps done (as asked, held to 0 … max)
  *   m      the guided sittings on this pupil's path
- *   extra  the days of Ný tegund í dag done (n − m, or 0)
- *   max    the last point there is: m and every day of Ný tegund í dag
+ *   extra  the sessions of Ný tegund í dag done (n − m, or 0)
+ *   max    the last point there is: m and every session of Ný tegund í dag
  *   — or null for an unknown year or no day
  */
 export function throwawayPupil(year, n, today) {
@@ -358,7 +359,7 @@ export function throwawayPupil(year, n, today) {
 
 /**
  * How far a preview of a year can go: `m` guided sittings, then `extra`
- * days of Ný tegund í dag; `max` is their sum. Null for an unknown year.
+ * sessions of Ný tegund í dag; `max` is their sum. Null for an unknown year.
  * @param {number} year @returns {?{ m: number, extra: number, max: number }}
  */
 export function previewPoints(year) {

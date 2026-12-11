@@ -224,11 +224,11 @@ export function typesPolicy(S, { skills, types, attrs }) {
 }
 
 /**
- * Ný tegund í dag: the options of a session about to begin, with the day's
- * new question types put into it (`opts.guide`) when it is one that can
- * carry them — Lota dagsins, Blandað, or a session on their own skill; the
- * pupil is past the guided part; and the day has not had its share
- * (core/guide-record.js `standing`). Otherwise `opts` as it came. Not a
+ * Ný tegund í dag: the options of a session about to begin, with the next
+ * group of new question types put into it (`opts.guide`) when it is one that
+ * can carry them — Lota dagsins, Blandað, or a session on their own skill —
+ * and the pupil is past the guided part (core/guide-record.js `standing`).
+ * One group a session; no limit a day. Otherwise `opts` as it came. Not a
  * session on given types (a Lesefni page, a node of the Færnikort), not
  * Villurnar mínar, not an assignment.
  * @template {{types?: any, assignment?: any, guide?: any}} T

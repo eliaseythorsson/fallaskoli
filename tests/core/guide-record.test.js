@@ -406,7 +406,7 @@ test("a sitting half met through an assignment teaches only the other half", () 
   assert.deepEqual(plan.guide.types, st0.next.types.slice(1));
 });
 
-test("Ný tegund í dag: a door type whose þyngd is reached comes first; the day has its share and no more", () => {
+test("Ný tegund í dag: a door type whose þyngd is reached comes first; one group a session, none a day (owner's D4)", () => {
   const S = pupil(8);
   walk(S, 40);
   let st = at(S);
@@ -418,17 +418,20 @@ test("Ný tegund í dag: a door type whose þyngd is reached comes first; the da
   st = at(S);
   assert.deepEqual(st.today, { types: ["fr_tengiord", "fr_innra"], steps: ["type:fr_tengiord", "type:fr_innra"], skill: "frasogn", from: "door" });
   assert.deepEqual(st.queue.slice(0, 2), ["fr_tengiord", "fr_innra"]);
-  /* The day's share: one group (review M3). Once a type has been met as Ný
-     tegund í dag today, nothing more comes today — not even the rest of the
-     group; it comes tomorrow, never topped up from the next group. */
+  /* One group a SESSION, with no limit a day (the owner, 11 Dec): once a
+     type has been met as Ný tegund í dag, the next session — the same day —
+     brings what remains of the group, never topped up from the next one. */
   markMet(S, ["fr_tengiord"], "today", D0);
-  assert.equal(at(S).today, null, "today has had its share");
-  st = at(S, dayPlus(D0, 1));
-  assert.deepEqual([st.today.types, st.today.from], [["fr_innra"], "door"], "what remains of the group, the next day");
-  markMet(S, ["fr_innra"], "today", dayPlus(D0, 1));
-  assert.equal(at(S, dayPlus(D0, 1)).today, null);
-  assert.equal(at(S, dayPlus(D0, 2)).today.types.length <= LIMITS.newTypesPerSitting, true);
-  assert.equal(at(S, dayPlus(D0, 2)).today.from, "rest");
+  st = at(S);
+  assert.deepEqual([st.today.types, st.today.from], [["fr_innra"], "door"], "what remains of the group, the same day");
+  markMet(S, ["fr_innra"], "today", D0);
+  st = at(S);
+  assert.ok(st.today, "the same day, the next group is due");
+  assert.equal(st.today.from, "rest");
+  assert.ok(st.today.types.length <= LIMITS.newTypesPerSitting);
+  assert.deepEqual(at(S, null).today, st.today, "the group does not depend on the day");
+  markMet(S, st.today.types, "today", D0);
+  assert.notDeepEqual(at(S).today && at(S).today.types, st.today.types, "and the one after it, still the same day");
   /* A session that can carry the day's types gets them; one that cannot does not. */
   const day = dayPlus(D0, 2), due = at(S, day).today;
   const mixed = withGuide(S, TOPIC.MIXED, 10, {}, day);
@@ -446,8 +449,8 @@ test("Ný tegund í dag: a door type whose þyngd is reached comes first; the da
   assert.deepEqual(noteSession(S, run(LIMITS.answersToCount - 1), day, { early: true }).met, []);
   assert.deepEqual(noteSession(S, run(LIMITS.answersToCount), day, { early: true }).met, due.types);
   assert.equal(S.guide.done[stepId(due.types[0])].by, "today");
-  /* To the end of the queue: everything the year allows is met, and the gate has nothing left to hold. */
-  for (let k = 3; k < 200 && at(S, dayPlus(D0, k)).today; k++) markMet(S, at(S, dayPlus(D0, k)).today.types, "today", dayPlus(D0, k));
+  /* To the end of the queue, all on one day: everything the year allows is met, and the gate has nothing left to hold. */
+  for (let k = 0; k < 200 && at(S, day).today; k++) markMet(S, at(S, day).today.types, "today", day);
   assert.deepEqual(at(S, dayPlus(D0, 300)).queue, []);
   assert.equal(answers(effectivePolicy(S)), answers(fullPolicy(S)));
 });

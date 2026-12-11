@@ -40,9 +40,9 @@ test("a stale document is noticed", () => {
   assert.notEqual(fill(stale), stale);
 });
 
-/** The days of Ný tegund í dag of a year, as the document lists them: the
-    type ids of each row, in order. */
-function daysInDoc(year) {
+/** The groups of Ný tegund í dag of a year, as the document lists them, one
+    a session after the guide: the type ids of each row, in order. */
+function groupsInDoc(year) {
   const text = yearSection(year);
   const at = text.indexOf(`#### ${year}. bekkur: Ný tegund í dag`);
   assert.ok(at >= 0, `year ${year}: no table of Ný tegund í dag`);
@@ -51,13 +51,13 @@ function daysInDoc(year) {
   for (const line of rows) {
     if (line.startsWith("#") || line.startsWith("<!--")) break;
     const m = /^\| (\d+) \|/.exec(line);
-    /* | day | flokkur | new question types | new answer layout |: the third cell. */
+    /* | session | flokkur | new question types | new answer layout |: the third cell. */
     if (m) out.push([...line.split(" | ")[2].matchAll(/`([A-Za-z0-9_]+)`/g)].map((x) => x[1]));
   }
   return out;
 }
 
-test("the days of Ný tegund í dag a pupil gets are the document's days, one row a day (review M3)", slowEnough, async () => {
+test("the groups of Ný tegund í dag a pupil gets are the document's rows, one a session (review M3, the owner's D4)", slowEnough, async () => {
   const { guidePupil, nextDay, session } = await import("../guide-sim.js");
   const { standing, markSitting, markExplained } = await import("../../src/js/core/guide-record.js");
   const { fullPolicy } = await import("../../src/js/core/state.js");
@@ -65,7 +65,7 @@ test("the days of Ný tegund í dag a pupil gets are the document's days, one ro
   const { CATALOGUE } = await import("../../src/js/core/catalogue.js");
   const layoutOf = new Map(CATALOGUE.map((t) => [t.id, t.renderer]));
   for (const year of [8, 9, 10]) {
-    const want = daysInDoc(year);
+    const want = groupsInDoc(year);
     for (const id of want.flat()) assert.ok(layoutOf.has(id), `year ${year}: ${id} in the document is no question type`);
     assert.equal(want.length, computePath(yearPolicy(year)).rest.length, `year ${year}: the heading's count`);
     const p = guidePupil(year, "2027-01-04", 300 + year);
@@ -74,18 +74,16 @@ test("the days of Ný tegund í dag a pupil gets are the document's days, one ro
       for (const m of [...st.owed, st.next.before, st.next.after]) if (m) markExplained(p.S, m, p.day);
       markSitting(p.S, st.next.types, p.day);
     }
-    /* Then a day at a time, Blandað twice a day, through the real chooser. */
+    /* Then through the real chooser: Lota dagsins and Blandað, three
+       sessions a day — each session one row, however many in a day. */
     const got = [];
-    for (let k = 0; k < 80; k++) {
+    for (let k = 0; k < 80 && standing(p.S, fullPolicy(p.S), p.day).queue.length; k++) {
       nextDay(p);
-      const today = [];
-      for (const _ of [1, 2]) {
-        const out = session(p, TOPIC.MIXED);
-        if (out.noted && out.noted.kind === "today") today.push(...out.noted.met);
+      for (const topic of [TOPIC.TODAY, TOPIC.MIXED, TOPIC.MIXED]) {
+        const out = session(p, topic);
+        if (out.noted && out.noted.kind === "today") got.push(out.noted.met);
       }
-      if (today.length) got.push(today);
-      if (!standing(p.S, fullPolicy(p.S), p.day).queue.length) break;
     }
-    assert.deepEqual(got, want, `year ${year}: the days the pupil got`);
+    assert.deepEqual(got, want, `year ${year}: the groups the pupil got`);
   }
 });

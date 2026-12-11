@@ -83,7 +83,7 @@ The pupil has been introduced to it: in a sitting, as Ný tegund í dag, or thro
 _Avoid_: unlocked, opened, seen (a word is seen-not-judged in a word entry)
 
 **Ný tegund í dag**:
-How the question types that remain after the guided part of Námsleiðin arrive: one or two at a time.
+How the question types that remain after the guided part of Námsleiðin arrive: one group (one or two types) with each finished session that can carry it (Lota dagsins, Blandað, or a session on the group's own skill, played to `answersToCount` answers). There is no limit a day; the name stays though a pupil may meet several groups in one day.
 _Avoid_: trickle, drip
 
 **Leiðarvísir**:

@@ -15,7 +15,8 @@
      - worked examples: one for each new type and no other in such a session;
        in any other session at most LIMITS.newKindsPerSession (a new kind of
        a met type);
-     - Ný tegund í dag keeps to its share a day.
+     - Ný tegund í dag brings one group a session that can carry it, and no
+       more; a day has no share of its own (the owner's D4, 11 Dec).
 
    tests/guide-sim.js plays the sessions as the session controller does.
    The pure parts are tests/core/guide-record.test.js. */
@@ -123,10 +124,18 @@ function lead(year, { sittings = Infinity, days = 120 } = {}) {
     nextDay(p);
     if (d === 3) for (const w of at(p).path.waiting) setSkillLevel(p.S, w.skill, w.thyngd, { now: 0 });
     const met = at(p).met.size;
-    for (const out of freePractice(p, d)) hold(out, `year ${year}, day ${d} after the guide`);
+    const outs = freePractice(p, d);
+    for (const out of outs) hold(out, `year ${year}, day ${d} after the guide`);
     const arrived = at(p).met.size - met;
     assert.ok(arrived >= 1, `year ${year}, day ${d}: nothing arrived`);
-    assert.ok(arrived <= LIMITS.newTypesPerSitting, `year ${year}, day ${d}: ${arrived} new types in one day`);
+    /* One group a session that carries it, and only such a session brings any. */
+    for (const out of outs) {
+      const got = out.noted && out.noted.kind === "today" ? out.noted.met : [];
+      assert.ok(got.length <= LIMITS.newTypesPerSitting, `year ${year}, day ${d}: ${got.length} new types in one session`);
+      if (got.length) assert.ok(out.guide && out.guide.kind === "today", `year ${year}, day ${d}: met outside a session carrying them`);
+    }
+    assert.equal(arrived, outs.reduce((k, o) => k + (o.noted && o.noted.kind === "today" ? o.noted.met.length : 0), 0),
+      `year ${year}, day ${d}: a type met outside Ný tegund í dag`);
   }
   assert.deepEqual(at(p).queue, [], `year ${year}: still waiting after ${d} days`);
   /* Everything the year allows inside a session has been met, and shown. */
@@ -164,6 +173,61 @@ test("a door type can be reached: the þyngd's range is the full policy's, not t
   /* The types met in Frásögn all stand at þyngd 1: by them alone it would never move. */
   assert.ok(levelRanges(effectivePolicy(p.S), TASKS, lex.sentences).frasogn[1] < door.thyngd);
   assert.ok(levelRanges(fullPolicy(p.S), TASKS, lex.sentences).frasogn[1] >= door.thyngd);
+});
+
+/* ---------- Ný tegund í dag: one group a session (the owner's D4) ------------------------------ */
+
+/** A pupil of a year just past the guided part (every sitting played, its moments explained). */
+function pastTheGuide(year, seed) {
+  const p = guidePupil(year, "2027-01-04", seed);
+  for (let st = at(p); st.next; st = at(p)) {
+    for (const m of [...st.owed, st.next.before, st.next.after]) if (m) markExplained(p.S, m, p.day);
+    markMet(p.S, st.next.types, "sitting", p.day);
+  }
+  nextDay(p);
+  return p;
+}
+
+test("Ný tegund í dag after the guide: three sessions that can carry it, on one day, meet three groups", () => {
+  const p = pastTheGuide(8, 811);
+  assert.equal(at(p).finished, true);
+  const groups = at(p).path.rest.map((g) => g.types);
+  const got = [];
+  for (const topic of [TOPIC.MIXED, TOPIC.TODAY, TOPIC.MIXED]) {
+    const due = at(p).today;
+    assert.ok(due, "a group is due before each session");
+    const out = session(p, topic);
+    hold(out, `${topic}, the same day`);
+    assert.equal(out.noted.kind, "today");
+    assert.deepEqual(out.noted.met, due.types, "the session met exactly the group it carried");
+    got.push(out.noted.met);
+  }
+  assert.deepEqual(got, groups.slice(0, 3), "the first three groups of the path, in order, on one day");
+  assert.equal(new Set(p.log.map((o) => o.day)).size, 1, "all on one day");
+  /* The home screen's line now names the group the NEXT session will bring. */
+  assert.deepEqual(at(p).today.types, groups[3]);
+});
+
+test("Ný tegund í dag: a session that cannot carry the group, or is left too early, brings none", () => {
+  const p = pastTheGuide(9, 911);
+  const due = at(p).today;
+  assert.ok(due);
+  const before = new Set(at(p).met);
+  const other = [...at(p).skills].find((s) => s !== due.skill && s !== "namsord");
+  /* A session on another flokkur cannot carry it. */
+  let out = session(p, other);
+  assert.ok(!out.guide, "no group on another flokkur");
+  assert.equal(out.noted.kind, null);
+  /* Villurnar mínar cannot either. */
+  out = session(p, TOPIC.MINE);
+  if (out) assert.ok(!out.guide, "no group in Villurnar mínar");
+  /* Blandað left before LIMITS.answersToCount answers: the group stays due. */
+  out = session(p, TOPIC.MIXED, { limit: LIMITS.answersToCount - 1 });
+  assert.equal(out.guide.kind, "today");
+  assert.deepEqual(out.noted.met, []);
+  for (const o of p.log) hold(o, `${o.topic}, not carrying it`);
+  assert.deepEqual(new Set(at(p).met), before, "nothing was met");
+  assert.deepEqual(at(p).today, due, "the same group is still due");
 });
 
 /* ---------- the mix rule with few types met ------------------------------------------------ */

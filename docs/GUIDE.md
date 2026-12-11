@@ -33,9 +33,11 @@ tests fail while this file is out of date.
   path's tail), up to `momentsPerSitting` a day, in no "Lota".
 - A sitting carries the first feature of `FEATURE_ORDER` that has not been explained and whose needs are met
   there, in its own beat: before the practice or after it. The order is a priority, not a timetable.
-- What remains arrives as Ný tegund í dag, in groups made by the same rules: one group a day, exactly one row of
-  the tables below (never topped up from the next row), after any type behind a door whose þyngd the pupil has
-  reached.
+- What remains arrives as Ný tegund í dag, in groups made by the same rules: one group a session, exactly one row
+  of the tables below (never topped up from the next row), after any type behind a door whose þyngd the pupil has
+  reached. Each finished session that can carry a group (Lota dagsins, Blandað, or a session on the group's own
+  flokkur, played to `answersToCount` answers) brings the next one; there is no limit a day, so a pupil who plays
+  three such sessions in a day meets three groups.
 
 The limits:
 
@@ -63,7 +65,7 @@ grading. A pupil with a narrower ceiling, other switches or server grading gets
 the path computed for them by the same rules.
 
 <!-- guide:years:start -->
-### 8. bekkur: 19 sittings, then 20 days of Ný tegund í dag
+### 8. bekkur: 19 sittings, then 20 sessions of Ný tegund í dag after the guide
 
 | Lota | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
@@ -89,7 +91,7 @@ the path computed for them by the same rules.
 
 #### 8. bekkur: Ný tegund í dag
 
-| Day | Skill (flokkur) | New question types | New answer layout |
+| Session | Skill (flokkur) | New question types | New answer layout |
 | --- | --- | --- | --- |
 | 1 | Fornöfn og greinir | Beygingartafla — fornöfn (`tbl_fn`); Hvers konar fornafn? (`fn_flokkar`) |  |
 | 2 | Fallstjórn | Sögn stýrir falli (`fs_sogn`); Hreyfing eða kyrrstaða (`fs_hreyf`) |  |
@@ -116,7 +118,7 @@ Behind a door, arriving when the pupil's þyngd reaches it: Tengiorð í sögu (
 
 Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
-### 9. bekkur: 19 sittings, then 29 days of Ný tegund í dag
+### 9. bekkur: 19 sittings, then 29 sessions of Ný tegund í dag after the guide
 
 | Lota | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
@@ -142,7 +144,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
 #### 9. bekkur: Ný tegund í dag
 
-| Day | Skill (flokkur) | New question types | New answer layout |
+| Session | Skill (flokkur) | New question types | New answer layout |
 | --- | --- | --- | --- |
 | 1 | Sagnorð | Í hvaða tíð er sögnin? (`so_tid`); Germynd, miðmynd eða þolmynd? (`so_mynd`) |  |
 | 2 | Fornöfn og greinir | Beygingartafla — fornöfn (`tbl_fn`); Hvers konar fornafn? (`fn_flokkar`) |  |
@@ -178,7 +180,7 @@ Behind a door, arriving when the pupil's þyngd reaches it: Tengiorð í sögu (
 
 Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
-### 10. bekkur: 20 sittings, then 35 days of Ný tegund í dag
+### 10. bekkur: 20 sittings, then 35 sessions of Ný tegund í dag after the guide
 
 | Lota | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
@@ -205,7 +207,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
 #### 10. bekkur: Ný tegund í dag
 
-| Day | Skill (flokkur) | New question types | New answer layout |
+| Session | Skill (flokkur) | New question types | New answer layout |
 | --- | --- | --- | --- |
 | 1 | Nafnorð | Sterkt eða veikt nafnorð (`no_beyging`) | `kenni` |
 | 2 | Sagnorð | Í hvaða tíð er sögnin? (`so_tid`); Germynd, miðmynd eða þolmynd? (`so_mynd`) |  |

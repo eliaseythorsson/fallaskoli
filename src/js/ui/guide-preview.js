@@ -14,7 +14,7 @@
    ---- a throwaway pupil at any point of any year ------------------------------
 
    Choose a year (8, 9, 10) and a point — a sitting of the guided part, or
-   past the last one a day of Ný tegund í dag — and press "Setja
+   past the last one a session of Ný tegund í dag — and press "Setja
    prufunemanda hér". The program is then in the hands of a THROWAWAY pupil
    who stands exactly there: a new pupil of that year whose record says the
    sittings before that point were played and their moments explained
@@ -49,7 +49,7 @@
        app.guidePreview.open() / .close()    // the panel
 
    `n` is the number of steps DONE: 0 … m−1 puts the pupil before sitting
-   n+1; m is the end of the guided part; m+k is k days of Ný tegund í dag
+   n+1; m is the end of the guided part; m+k is k sessions of Ný tegund í dag
    later; max is when nothing is left to arrive.
 
    ---- the player's tools, as before (#281) -------------------------------------
@@ -104,7 +104,7 @@ export function targetBeats() {
 export function pointLabel(n, { m, max }) {
   if (n < m) return `Lota ${n + 1} af ${m}`;
   if (n >= max) return "Allt komið (ekkert nýtt eftir)";
-  return `Ný tegund í dag, dagur ${n - m + 1} af ${max - m}`;
+  return `Ný tegund í dag, ${n - m + 1}. hópur af ${max - m}`;
 }
 
 /**

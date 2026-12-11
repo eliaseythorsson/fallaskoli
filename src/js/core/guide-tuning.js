@@ -20,7 +20,8 @@
 export const LIMITS = Object.freeze({
   /** New question types in the very first sitting. */
   newTypesFirstSitting: 1,
-  /** New question types in any other sitting, and in a day of Ný tegund í dag. */
+  /** New question types in any other sitting, and in one group of Ný tegund
+      í dag (one group a session after the guide, no limit a day). */
   newTypesPerSitting: 2,
   /** New answer layouts (a `renderer` the pupil has not met) in one sitting. */
   newLayoutsPerSitting: 1,
@@ -42,8 +43,9 @@ export const LIMITS = Object.freeze({
   /** … and how often each of them when it has several. The first of each
       opens with the worked example; all of them come before anything else. */
   askNewEach: 3,
-  /** Ný tegund í dag: a session carries the day's new types only when it is
-      played this far. For `daysAway` (the owner's rule: so many days with
+  /** Ný tegund í dag: a session (Lota dagsins, Blandað, or one on the
+      group's own flokkur) brings its group only when it is played this far;
+      each such session brings the next group, however many in a day. For `daysAway` (the owner's rule: so many days with
       no practice of any kind) any answer on an earlier day counts, a duel's
       or a drill's too; on the day itself it takes a session played this far
       (or a sitting played to the end), so that a question or two after a
@@ -735,7 +737,9 @@ export const TEXTS = Object.freeze({
   }),
   /* Ný tegund í dag, after the guide: one calm line on the home screen and
      over the session that carries it (ui/session.js). {list}: the names of
-     the day's new question types; {skill}: their flokkur. DRAFTS. */
+     the new question types the NEXT session that can carry them brings (one
+     group a session, no limit a day); {skill}: their flokkur. The name "Ný
+     tegund í dag" stays. DRAFTS. */
   newToday: Object.freeze({
     line: "Ný tegund í dag: {list}",
     how: "Hún kemur í næstu lotu sem þú tekur í Lotu dagsins, í Blönduðu eða í flokknum {skill}.",

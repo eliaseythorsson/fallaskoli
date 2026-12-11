@@ -124,14 +124,19 @@
      - The guided part is FINISHED when no sitting is ahead and the tail is
        explained.
 
-   Ný tegund í dag, after the guided part: ONE GROUP A DAY. The types
-   behind a door whose þyngd the pupil has reached come first (as many as
-   a sitting may bring: one skill, LIMITS.newTypesPerSitting, one new
-   answer layout); otherwise what remains of the path's next `rest` group —
-   so a day is exactly a day of docs/GUIDE.md. A day on which any type was
-   met this way has had its share: a group is never topped up from the next
-   (that split the pairs the path keeps together, and could bring two new
-   answer layouts in one day).
+   Ný tegund í dag, after the guided part: ONE GROUP A SESSION. Each
+   finished session that can carry it (core/run.js `withGuide`: Lota
+   dagsins, Blandað, or a session on the group's own flokkur, played to
+   LIMITS.answersToCount answers) brings the group due when it began, and
+   the next session may bring the next one — the same day or any other:
+   there is no share a day (the owner, 11 Dec 2026; it was one group a
+   day). The types behind a door whose þyngd the pupil has reached come
+   first (as many as a sitting may bring: one skill,
+   LIMITS.newTypesPerSitting, one new answer layout); otherwise what remains
+   of the path's next `rest` group — so a session is exactly a row of
+   docs/GUIDE.md. A group is never topped up from the next (that split the
+   pairs the path keeps together, and could bring two new answer layouts
+   in one session).
 
    AWAY (the 14-day rule): LIMITS.daysAway days or more since the last day
    with practice of any kind — an answer anywhere in the program
@@ -711,15 +716,15 @@ export function lastPractice(S, today) {
  *           whose needs are met now; oldest first
  * @property {string[]} queue    everything still to arrive as Ný tegund í dag, in order
  * @property {?{ types: string[], steps: string[], skill: string, from: "door"|"rest" }} today
- *           the group of Ný tegund í dag due now, or null: the guided part
- *           is not over, nothing is left, or the day has had its share
+ *           the group of Ný tegund í dag the next session that can carry it
+ *           brings, or null: the guided part is not over, or nothing is left
  */
 
 /**
  * Where the pupil stands on the path as it is today. See the head.
  * @param {?State} S
  * @param {GuidePolicy} P   the FULL policy (core/state.js `fullPolicy`)
- * @param {?string} [today] "YYYY-MM-DD"; without it nobody is away and the day has had no share
+ * @param {?string} [today] "YYYY-MM-DD"; without it nobody is away
  * @param {Declarations} [d]
  * @returns {Standing}
  */
@@ -731,7 +736,6 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
       no: new Map(), away: false, last: lastPractice(S, today), met: null, skills: null, features: all, owed: [],
       queue: [], today: null };
   }
-  const rec = /** @type {GuideRecord} */ (v.rec);
   const base = pathFor(S, P, d);
   const { home, taught } = homesOf(base);
   const L = d.limits;
@@ -786,8 +790,7 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   const rest = path.rest.map((g) => g.types.filter((t) => !isMet(t))).filter((g) => g.length);
   const queue = [...doors, ...rest.flat()];
   /** @type {Standing["today"]} */ let due = null;
-  const had = !today || Object.values(rec.done).some((x) => x.by === "today" && x.d === today);
-  if (finished && queue.length && !had) {
+  if (finished && queue.length) {
     const from = doors.length ? "door" : "rest";
     const pool = doors.length ? doors : rest[0];
     /* One skill, no more types and no more new answer layouts than a sitting may have. */

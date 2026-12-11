@@ -1,6 +1,7 @@
 /* Writes the computed path of Námsleiðin into docs/GUIDE.md, between marker
  * comments: the sittings for years 8, 9 and 10 as tables, what remains as
- * Ný tegund í dag, and the features with their needs. Everything in the
+ * Ný tegund í dag (one group a session after the guide), and the features
+ * with their needs. Everything in the
  * tables comes from `computePath` (src/js/core/guide.js), so a change to a
  * question type, a feature or src/js/core/guide-tuning.js shows as a diff of
  * that document.
@@ -42,7 +43,8 @@ function momentCell(path, id) {
   return m ? m.features.map(featureName).join(" and ") : id;
 }
 
-/** One year: its sittings, then what remains. */
+/** One year: its sittings, then what remains — one row for each session
+    after the guide that brings a group (core/guide-record.js `standing`). */
 export function yearSection(year) {
   const path = computePath(yearPolicy(year));
   const sittings = table(
@@ -54,11 +56,11 @@ export function yearSection(year) {
         s.read ? `Lesefni: ${skillName(s.read)}` : ""].filter(Boolean).join("; "),
       typesCell(s.types), s.layouts.map((x) => `\`${x}\``).join(", "), momentCell(path, s.after)]));
   const rest = path.rest.length
-    ? table(["Day", "Skill (flokkur)", "New question types", "New answer layout"],
+    ? table(["Session", "Skill (flokkur)", "New question types", "New answer layout"],
       path.rest.map((g, k) => [k + 1, skillName(g.skill), typesCell(g.types), g.layouts.map((x) => `\`${x}\``).join(", ")]))
     : "Nothing remains.";
   const lines = [
-    `### ${year}. bekkur: ${path.m} sittings, then ${path.rest.length} days of Ný tegund í dag`,
+    `### ${year}. bekkur: ${path.m} sittings, then ${path.rest.length} sessions of Ný tegund í dag after the guide`,
     "", sittings,
   ];
   if (path.tail.length)

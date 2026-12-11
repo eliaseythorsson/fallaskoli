@@ -961,7 +961,7 @@ for (const vp of [DESK, PHONE]) {
   const pts = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(8));
   await page.select(".gpv select[aria-label='Bekkur']", "8");
   const opts = await page.evaluate(() => [...document.querySelector(".gpv-point").options].map((o) => o.textContent));
-  ok(opts.length === pts.max + 1 && opts[0] === `Lota 1 af ${pts.m}` && opts[pts.m] === `Ný tegund í dag, dagur 1 af ${pts.extra}` && /Allt komið/.test(opts[pts.max]),
+  ok(opts.length === pts.max + 1 && opts[0] === `Lota 1 af ${pts.m}` && opts[pts.m] === `Ný tegund í dag, 1. hópur af ${pts.extra}` && /Allt komið/.test(opts[pts.max]),
     `[${vp.name}] preview: the points of year 8 are not 0…${pts.max}: ${opts.length}, "${opts[0]}", "${opts[pts.m]}", "${opts[pts.max]}"`);
   await page.select(".gpv-point", "4");
   await shot(page, vp, "preview-panel");
@@ -1012,7 +1012,7 @@ for (const vp of [DESK, PHONE]) {
   const p9 = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(9));
   const moved = await page.evaluate(async (n) => { const A = window.FALLASKOLI; const r = await A.guidePreview.enter(9, n);
     return { r, run: !!A.run, status: document.querySelector(".gpv-status").textContent }; }, p9.m + 1);
-  ok(moved.r.ok && moved.r.year === 9 && moved.r.extra === 1 && !moved.run && moved.status.includes("9. bekkur") && moved.status.includes("Ný tegund í dag, dagur 2"),
+  ok(moved.r.ok && moved.r.year === 9 && moved.r.extra === 1 && !moved.run && moved.status.includes("9. bekkur") && moved.status.includes("Ný tegund í dag, 2. hópur"),
     `[${vp.name}] preview: moving to a day of Ný tegund í dag: ${JSON.stringify(moved)}`);
   await page.click(".gpv-play");
   await page.waitForFunction("window.FALLASKOLI.run && window.FALLASKOLI.cur", { timeout: 10000 });

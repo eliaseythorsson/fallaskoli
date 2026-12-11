@@ -263,19 +263,19 @@ test("a throwaway pupil stands exactly where asked: sittings done, types met and
   }
 });
 
-test("a throwaway pupil past the last sitting: a day of Ný tegund í dag for each step, and today's share untouched", () => {
+test("a throwaway pupil past the last sitting: a session of Ný tegund í dag for each step, and the next group due", () => {
   const pts = previewPoints(8);
   const end = throwawayPupil(8, pts.m, D0);
   let st = standing(end.S, fullPolicy(end.S), D0);
   assert.equal(st.finished, true);
-  assert.ok(st.today && st.today.types.length >= 1, "the first day of Ný tegund í dag is due");
+  assert.ok(st.today && st.today.types.length >= 1, "the first group of Ný tegund í dag is due");
   const first = st.today.types;
 
   const one = throwawayPupil(8, pts.m + 1, D0);
   assert.deepEqual([one.n, one.extra], [pts.m + 1, 1]);
   st = standing(one.S, fullPolicy(one.S), D0);
   for (const ty of first) assert.ok(st.met.has(ty));
-  assert.ok(st.today, "today has had no share: the next group is due");
+  assert.ok(st.today, "the next group is due");
   assert.ok(!st.today.types.some((ty) => first.includes(ty)));
 
   /* The last point, and anything beyond it: nothing left to arrive. */
