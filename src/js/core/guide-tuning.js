@@ -544,8 +544,8 @@ export const TEXTS = Object.freeze({
       "teamduel.started": "Opnast þegar kennarinn setur bekkjareinvígi af stað",
       "live.started": "Opnast þegar kennarinn setur lifandi umferð af stað",
       "assignment.arrived": "Opnast þegar kennarinn setur hópnum verkefni",
-      "board.shown": "Opnast í Skólastofunni eftir Einvígi, þegar forritið er tengt skólanum",
-      "classgoal.shown": "Opnast í Skólastofunni eftir Einvígi, þegar hópurinn hefur markmið",
+      "board.shown": "Opnast í Skólastofunni eftir Einvígi",
+      "classgoal.shown": "Opnast þegar hópurinn fær markmið",
       other: "Opnast þegar á þarf að halda",
     }),
     /** The state of a question type for a pupil on the guide. */
