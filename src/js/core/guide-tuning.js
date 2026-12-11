@@ -419,6 +419,10 @@ export const TEXTS = Object.freeze({
     opens: "„Æfa þetta“ opnast í lotu {n} á Námsleiðinni.",
     later: "„Æfa þetta“ kemur seinna á Námsleiðinni.",
   }),
+  /* Skólastofan before the room of the group is explained (with Einvígi). DRAFT. */
+  classroom: Object.freeze({
+    waits: "Stigataflan, einvígin og markmið hópsins koma hingað seinna á Námsleiðinni.",
+  }),
   skillmap: Object.freeze({
     opens: "Opnast í lotu {n}",
     later: "kemur seinna",

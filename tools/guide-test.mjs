@@ -1052,6 +1052,7 @@ for (const vp of [DESK, PHONE]) {
   await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(8, 0));
   let w = await waitTitle(page, TEXTS.welcome.title);
   ok(w.ok, `[${vp.name}] preview at point 0: the welcome does not play (saw ${JSON.stringify(w.seen)})`);
+  await sleep(400);                       // the card has faded in
   await shot(page, vp, "preview-welcome");
   await putAway(page);
 
@@ -1093,6 +1094,7 @@ for (const vp of [DESK, PHONE]) {
   await page.evaluate((n) => window.FALLASKOLI.guidePreview.enter(8, n), m);
   w = await waitTitle(page, TEXTS.closing.title);
   ok(w.ok, `[${vp.name}] preview after the last sitting: no closing card (saw ${JSON.stringify(w.seen)})`);
+  await sleep(400);                       // the card has faded in
   await shot(page, vp, "preview-closing");
   await putAway(page);
   await page.evaluate(() => window.FALLASKOLI.guidePreview.leave());

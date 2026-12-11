@@ -34,6 +34,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Stigatafla og markmið hópsins eru eiginleikar**: báðir lýstir í `core/features.js`, útskýrðir með
   Einvígi (á þjóni; æfingaeinvígið síðast) og faldir fram að því. Færnikortið segir nú frá teljurunum og
   skýringum táknanna, Merki frá titlinum, Stillingar frá „Færa milli tækja“ og Æfa frá síðustu lotunum.
+  Þangað til segir ein lína í Skólastofunni að stigataflan, einvígin og markmið hópsins komi seinna.
 - **Tölur og nöfn í textunum eru prófuð**: „10, 15 eða 20“, „sex orð“ og „þremur“ eru bundin föstunum sem
   þau lýsa, og nöfn flipanna í textum Námsleiðarinnar við `src/body.html` (`tests/ui/guide-texts.test.js`).
 - **Textar leiðréttir**: „stig“ segir nú hvort átt er við stigið í flokknum eða heildarstigið;

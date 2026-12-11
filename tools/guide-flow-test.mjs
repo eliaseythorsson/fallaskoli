@@ -482,7 +482,7 @@ async function flow(vp, { poor }) {
     const b = document.querySelector("#skillmap .smlane.waits .smnode.off");
     if (!b) return null;
     b.click();
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 100));   // in the page
     const sheet = document.querySelector(".sheetmodal");
     const t = sheet ? sheet.innerText.replace(/\s+/g, " ") : "";
     if (sheet) sheet.querySelector(".sheetx").click();
@@ -1085,6 +1085,8 @@ async function classroom(vp) {
   const leak = await closedShown(page);
   ok(!leak.length, `Skólastofan shows nothing closed before the duels are explained: ${leak.join(", ")}`);
   ok(!(await shown(page, '[data-guide="class.board"]')), "the leaderboard waits for its explanation");
+  ok((await shown(page, "#classwait")) && (await text(page, "#classwait")) === TEXTS.classroom.waits,
+    "…and one line says what will come, so the tab is not an empty page");
   await shot(page, vp, "class-before-einvigi");
   /* On a server, the duels' explanation shows the leaderboard and the goal. */
   const beats = await page.evaluate(() => {
@@ -1105,6 +1107,7 @@ async function classroom(vp) {
   });
   await sleep(200);
   ok(await shown(page, '[data-guide="class.board"]'), "once the duels are explained, the leaderboard is on the screen");
+  ok(!(await shown(page, "#classwait")), "…and the line that said it would come is gone");
   await ctx.close();
 }
 

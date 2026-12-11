@@ -20,6 +20,8 @@ import { holidayName } from "../core/calendar.js";
 import { weekGoalOf } from "../core/state.js";
 import { LICENSES } from "../../../data/licenses.js";
 import { renderL2Setting } from "./secondlang.js";
+import { featureOn } from "./feature-gate.js";
+import { TEXTS } from "../core/guide-tuning.js";
 
 /* ---------- dates on badges --------------------------------------------- */
 
@@ -238,6 +240,14 @@ export function renderBadges(app) {
 /** Skólastofan: the board and the people. Drawn when that tab is opened and
     again when the server's picture arrives (app.js `redrawOpenView`). */
 export function renderClass(app) {
+  /* Námsleiðin: until the room of the group is explained (with Einvígi),
+     one line says it comes, so the tab is not an empty page. */
+  const wait = $("classwait");
+  if (wait) {
+    const closed = !featureOn(app, "stigatafla");
+    wait.hidden = !closed;
+    wait.textContent = closed ? TEXTS.classroom.waits : "";
+  }
   renderClassGoal(app);               // ui/classgoal.js
   renderLeaderboard(app);
   renderRoster(app);
