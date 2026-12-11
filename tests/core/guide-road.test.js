@@ -197,3 +197,24 @@ for (const [from, to, after] of [[8, 10, 7], [10, 8, 14]]) {
     lead(p, `year ${from} → ${to}`);
   });
 }
+
+test("every met flokkur switched off (review M8): Lota goes on, and free practice asks nothing the pupil has not met", async () => {
+  const { guidePupil, sitting, session } = await import("../guide-sim.js");
+  const { TOPIC } = await import("../../src/js/core/run.js");
+  const p = guidePupil(8, D0, 278);
+  for (let k = 0; k < 3; k++) sitting(p);
+  const before = standing(p.S, fullPolicy(p.S), p.day);
+  p.S.enabled.nafnord = false;
+  const st = standing(p.S, fullPolicy(p.S), p.day);
+  assert.equal(st.n, before.n, `Lota ${st.n} af ${st.m}`);
+  const met = new Set(st.met);
+  for (const topic of [TOPIC.MIXED, TOPIC.TODAY, st.next.sitting.skill]) {
+    const out = session(p, topic);
+    const unmet = out.types.filter((t) => !met.has(t));
+    assert.deepEqual(unmet, [], `${topic}: asked ${unmet.join(", ")}`);
+  }
+  /* The sitting asks its own, and is one step. */
+  const s = sitting(p);
+  assert.deepEqual(s.noted.met, st.next.types);
+  assert.equal(standing(p.S, fullPolicy(p.S), p.day).n, st.n + 1);
+});

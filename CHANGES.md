@@ -18,6 +18,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   nema árgangur eða rofar breytist; síðasta lotan er „Lota M af M“. Kortið, heimaskjárinn og lína
   kennarans lesa sömu tölur. Útskýring er aldrei sýnd fyrr en það sem hún þarfnast er komið, hvaðan sem
   hún kemur: Lota dagsins og Blandað aðeins þegar þrír flokkar eru búnir.
+- **Allir kynntir flokkar teknir af**: „Lota N“ heldur áfram þaðan sem hún var (lotur sem nemandinn tók
+  teljast áfram þótt flokkur þeirra sé ekki lengur á leiðinni), og frjáls æfing spyr einskis sem nemandinn
+  hefur ekki kynnst: næsti flokkur stendur opinn svo heimaskjárinn haldi lotunni sinni, en tegundir hans
+  koma aðeins í lotunni sjálfri.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

@@ -595,16 +595,41 @@ test("the gate: met types only, the skills they belong to, and a session's own n
   assert.equal(pathFor(S, fullPolicy(S)), pathFor(S, fullPolicy(S)));
 });
 
-test("the gate is never empty: with nothing met that can be asked, what comes next is let through", () => {
+test("the gate is never empty: before the first sitting its types, after that the next flokkur but no unmet type (review M8)", () => {
   const S = pupil(8);
   let P = effectivePolicy(S);
   assert.deepEqual(CATALOGUE.filter((t) => askable(P, t)).map((t) => t.id), ["fill"], "before the first sitting: its type");
   walk(S, 3);
+  const before = at(S);
   /* Every skill met so far switched off. */
   S.enabled.nafnord = false;
+  const st = at(S);
+  /* The label goes on from where it was: the sittings done are done. */
+  assert.equal(st.n, before.n, `Lota ${st.n} af ${st.m}, not Lota 1`);
+  assert.equal(st.gone, 3);
+  assert.ok(st.m >= st.n);
+  /* Free practice has the next sitting's flokkur — so the home screen keeps
+     its sitting — and nothing in it to ask: no type the pupil has not met. */
   P = effectivePolicy(S);
-  const next = at(S).next.types;
-  assert.deepEqual(sorted(CATALOGUE.filter((t) => askable(P, t)).map((t) => t.id)), sorted(next));
+  assert.deepEqual(CATALOGUE.filter((t) => askable(P, t)).map((t) => t.id), []);
+  assert.equal(P.skill(st.next.sitting.skill), true);
+  /* The sitting itself asks its types. */
+  const plan = planSitting(S, fullPolicy(S), D0);
+  assert.deepEqual(plan.guide.types, st.next.types);
+  assert.equal(guideGate(fullPolicy(S), S, { also: plan.guide.types }).type(st.next.types[0]), true);
+  /* Played: on by one. */
+  const played = walk(S, 1);
+  assert.equal(at(S).n, before.n + 1);
+  /* Nafnorð back on: counted again on the path as it now is. The sitting
+     just played was the first of Lýsingarorð's on the path without Nafnorð
+     (one type); on the whole path it is half of one, which comes next with
+     its other half: N is recounted, never below where the pupil stood. */
+  S.enabled.nafnord = true;
+  const back = at(S);
+  assert.equal(back.gone, 0);
+  assert.ok(back.n >= before.n);
+  assert.ok(back.next.sitting.types.includes(played[0]) || back.next.types.every((t) => !played.includes(t)));
+  assert.equal(back.next.types.some((t) => played.includes(t)), false, "nothing re-taught");
 });
 
 test("the free-text meaning question is never met: it follows its skill", () => {

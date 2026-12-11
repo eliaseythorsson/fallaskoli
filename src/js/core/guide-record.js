@@ -142,9 +142,14 @@
    assignment and a live round (core/assignment.js and core/live.js make
    their own policies), and a duel.
 
-   If nothing met can be asked (before the first sitting, or after a switch
-   that turned every met type off), the next sitting's types are let
-   through: the program is never empty.
+   Never empty. If nothing met can be asked:
+     - before the first sitting (nothing met at all), the first sitting's
+       types are let through, so that the home screen has something;
+     - after that (a switch turned every met type off), only the next
+       sitting's flokkur is open, so that the home screen and its sitting
+       stay — but none of its types: free practice (the flokkur, Blandað,
+       Lota dagsins) has nothing to ask and ends at once, and never meets a
+       type outside a sitting. The sitting itself asks them (`also`).
 
    With everything opened (`open`, not overridden) the gate, the limits and
    `featureOpen` all step aside at once.
@@ -833,13 +838,14 @@ export function guideGate(P, S, { also = [], full = P, d = DECLARATIONS } = {}) 
   const cat = typesOf(d);
   const open = new Set([...v.met, ...also]);
   const can = (/** @type {string} */ id) => { const t = cat.get(id); return !!t && askable(P, t); };
-  /* Never empty: with nothing met that can be asked, what comes next. */
-  if (![...open].some(can))
-    for (const s of path.sittings) {
-      s.types.forEach((t) => open.add(t));
-      if (s.types.some(can)) break;
-    }
+  /* Never empty: with nothing met that can be asked, what comes next — its
+     types before the first sitting, its flokkur alone after that. */
   const skills = new Set();
+  if (![...open].some(can)) {
+    const next = roadOf(v, path, d).ahead.find((s) => s.types.some(can));
+    if (next && !v.met.size) next.types.forEach((t) => open.add(t));
+    else if (next && next.skill) skills.add(next.skill);
+  }
   for (const t of open) { const h = home.get(t); if (h) skills.add(h); }
   /* A type never asked inside a session (the free-text meaning question)
      is never met either: it follows its skill. */
