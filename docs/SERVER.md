@@ -1,4 +1,12 @@
-# Putting Fallaskóli on a web server
+# The Fallaskóli server
+
+This is the reference for the server itself: trying it on your own computer,
+its settings, where it keeps its data, what it does by itself, and what is true
+about its security. **Putting it on the internet** — on Fly.io, on a machine of
+your own, or the single file on any web host without a server — and backups,
+restoring and keeping an eye on it are in **`docs/HOSTING.md`**. What you are
+responsible for towards the families is in `docs/PRIVACY.md`; every route the
+server answers is in `docs/API.md`.
 
 This document is written for somebody who **does not write code**. It is not a
 code snippet with commentary around it — it is a sequence of steps. Each step
@@ -7,25 +15,16 @@ says what you type, what you should see, and what to do if you do not see it.
 You do not need to understand anything that happens underneath. You need to be
 able to copy a line, paste it, and read the answer.
 
-**Time:** part one (on your own computer) takes ten minutes. Part two (on the
-internet) takes about an hour the first time.
+**Time:** part one (on your own computer) takes ten minutes.
 
 ---
 
-> **v6.3 — read this first.** Part 1 below (trying it on your own computer) is
-> current. For putting it on the internet, **`docs/HOSTING.md` replaces Part
-> 2**: it uses Fly.io, which runs the program for you, so there is no machine to
-> rent, patch or back up. Part 2 is kept for anybody who prefers their own
-> machine, and has been corrected: the service no longer runs as root, and the
-> data lives outside the program folder so an upgrade cannot forget it.
-> What you are responsible for towards the families is in `docs/PRIVACY.md`.
+## Part 0 — what the server adds, in one sentence
 
-## Part 0 — what you are about to do, in one sentence
-
-Today your son opens a file on his computer. After this he opens a **URL**, logs
-in with a username, and his progress lives on a machine that is always running —
-so it follows him between phone and computer and is not lost if the browser
-storage is cleared.
+Without it a pupil opens a file. With it they open a **URL**, log in with a
+username, and their progress lives on a machine that is always running — so it
+follows them between phone and computer and is not lost if the browser storage
+is cleared.
 
 Three things come with it that were not possible before: a **leaderboard**,
 **badge rarity** (which needs more than one user to exist at all) and your
@@ -140,7 +139,7 @@ Two kinds of line come out, for two readers:
 - **The lines in braces** are the log, one JSON record per event
   (`server/log.mjs`), for `fly logs` and `grep`: `start`, `stop`, `error`,
   `crash` and the rest. They hold no names, usernames or progress, and
-  `docs/WEBSITE.md` (*Reading the log*) says what each `evt` means. A program
+  `docs/HOSTING.md` §4.2 (*Reading the log*) says what each `evt` means. A program
   that watches the server should read only these; the Icelandic lines may
   change wording.
 
@@ -176,8 +175,8 @@ open to whoever finds the URL.
 
 ### 1.7 Move across the progress that already exists
 
-If he has already practised in the old file, this happens **automatically** the
-first time he logs in **in the same browser he practised in**: the progress moves
+If the pupil has already practised in the file, this happens **automatically**
+the first time they log in **in the same browser they practised in**: the progress moves
 up to the server and the local copy is left untouched.
 
 If it is a different browser or a different computer: open the old file there, go
@@ -191,298 +190,148 @@ there is little to move.
 
 ---
 
-## Part 2 — onto the internet
-
-It now works on your computer. For it to work from his phone, from school and at
-his grandmother's, three things are needed: a **machine that is always running**,
-a **name** and a **certificate** (that is the `https` padlock).
-
-### 2.1 Choose a machine
-
-The cheapest option is enough several times over. Fallaskóli uses under 100 MB of
-memory and writes a few kilobytes a day. For a family or a class, the **smallest
-VPS on offer** (5 dollars a month, 1 GB of memory) is far more than enough.
-
-Names that work: Hetzner, DigitalOcean, Vultr, Linode, 1984 Hosting (Icelandic).
-Choose **Ubuntu 24.04** when asked about an operating system. Choose a machine in
-Europe — the response is quicker and the data stays inside GDPR.
-
-Two more choices on that page matter, and both are easy to get wrong, because
-the wrong answer is usually the cheaper one:
-
-- **Processor: choose Intel or AMD — not ARM.** Hosts now also sell ARM
-  machines (Hetzner calls them CAX; elsewhere they say "Ampere" or "Arm64")
-  and they cost a euro or two less. The Icelandic grammar libraries the build
-  needs are published ready-made for Intel and AMD only. On ARM the build has
-  to compile them itself, which takes a long time and often fails.
-- **Do not pick an older Ubuntu or Debian.** 24.04 is right. Debian 12 also
-  works. Debian 11 and Ubuntu 20.04 carry a Python that is too old, and
-  `./scripts/build.sh` in 2.4 will stop and say so.
-
-You get an **IP address** by email, something like `203.0.113.45`. Keep it.
-
-### 2.2 Get onto the machine
-
-```
-ssh root@203.0.113.45
-```
-
-(with your own IP address). The first time it asks whether you trust the machine
-— answer `yes`. **You should see** a command line ending in `#`. You are in.
-
-### 2.3 Install Node and Python
-
-The program runs on Node. The build that produces it also needs Python — the
-Icelandic word forms and the grammar checking are done there. Ubuntu has Python
-already, but not the part that installs libraries, so ask for that too.
-
-Paste these in order:
-
-```
-apt update && apt install -y nodejs npm git python3 python3-pip
-node --version
-python3 --version
-```
-
-**You should see** two version numbers: Node **22 or higher**, and Python
-**3.10 or higher**.
-
-If Node is lower:
-
-```
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt install -y nodejs
-```
-
-If Python is lower than 3.10, the machine is running an operating system older
-than the one asked for in 2.1. The simplest cure is to throw the machine away
-and make a new one with Ubuntu 24.04 — you have not put anything on it yet.
-
-### 2.4 Get the program there
-
-The easiest way is to copy across the zip file you were given. On **your own
-computer**, in a new command window:
-
-```
-scp fallaskoli-v<version>-src.zip root@203.0.113.45:/opt/   # the zip you were given
-```
-
-Then, back on the machine:
-
-```
-cd /opt && apt install -y unzip && unzip fallaskoli-v<version>-src.zip
-mv fallaskoli-v<version> fallaskoli && cd fallaskoli && ./scripts/build.sh
-```
-
-The build takes a few minutes. **You should see** `built dist/fallaskoli-v<version>.html`.
-
-### 2.5 Create the accounts and try it
-
-```
-node server/admin.mjs nyr <your-name> --umsjon
-node server/server.mjs
-```
-
-Open `http://203.0.113.45:8080` in a browser. **You should see** the login. Do
-not admit anybody yet — the padlock is still to come.
-
-Stop it with `Ctrl` + `C`.
-
-### 2.6 Make it start by itself
-
-Right now the server only runs while the command window is open. That needs
-fixing — otherwise the program goes dark when you close your laptop, and again
-every time the machine restarts.
-
-First a user for it to run as, and a folder for the data that is **not** inside
-the program folder — so that an upgrade replaces the program and cannot touch
-the data:
-
-```
-useradd --system --home /var/lib/fallaskoli --create-home fallaskoli
-chmod 700 /var/lib/fallaskoli
-```
-
-Then create the file with **this single command** (paste everything from `cat`
-to the line that says only END), with your own name and address in the two
-lines that have them:
-
-```
-cat > /etc/systemd/system/fallaskoli.service <<'END'
-[Unit]
-Description=Fallaskoli
-After=network.target
-
-[Service]
-WorkingDirectory=/opt/fallaskoli
-ExecStart=/usr/bin/node server/server.mjs
-Environment=PORT=8080
-Environment=FALLASKOLI_DATA=/var/lib/fallaskoli
-Environment=FALLASKOLI_TRUST_PROXY=1
-Environment="FALLASKOLI_CONTROLLER=Your Name"
-Environment=FALLASKOLI_CONTACT=you@example.is
-Restart=always
-User=fallaskoli
-NoNewPrivileges=true
-ProtectSystem=strict
-ReadWritePaths=/var/lib/fallaskoli
-PrivateTmp=true
-
-[Install]
-WantedBy=multi-user.target
-END
-```
-
-(`/opt/fallaskoli` is the folder from 2.4, renamed from `fallaskoli-v<version>` so the
-name does not change with every version. Run the admin tool as the same user
-and with the same data folder:
-`sudo -u fallaskoli FALLASKOLI_DATA=/var/lib/fallaskoli node server/admin.mjs listi`.)
-
-`FALLASKOLI_TRUST_PROXY=1` tells the server that Caddy (2.8) stands in front of
-it, so the login limit counts each visitor's own address — the last entry of
-`X-Forwarded-For`, the one Caddy adds — and not Caddy's, which is the same for
-everybody. Leave the line out if nothing stands in front of the server: then a
-visitor could type that header themselves. (On Fly.io the value is `fly`;
-fly.toml sets it.)
-
-Then:
-
-```
-systemctl enable --now fallaskoli
-systemctl status fallaskoli
-```
-
-**You should see** the words `active (running)` in green. Press `q` to get out.
-
-From here on the server starts on every reboot and restarts itself if it falls
-over.
-
-### 2.7 The name
-
-An IP address works but cannot be remembered, and it is not enough for `https`.
-Buy a domain (`isnic.is` for `.is`, `namecheap.com` for `.com` — 1,500-3,000 ISK
-a year).
-
-In the domain's control panel you create one record:
-
-| Field | Value |
-|---|---|
-| Type | `A` |
-| Name | `@` (or `fallaskoli`) |
-| Value | your IP address |
-
-It takes anything from a few minutes to a few hours to take effect. Check with
-`ping fallaskoli.is` — **you should see** your IP address in the answer.
-
-### 2.8 The padlock (https) — and this one is not optional
-
-Without `https` the children's passwords travel across the internet **unlocked**.
-This must not be skipped, and fortunately it has become easy and free.
-
-```
-apt install -y caddy
-```
-
-```
-cat > /etc/caddy/Caddyfile <<'EOF'
-fallaskoli.is {
-    reverse_proxy localhost:8080
-}
-EOF
-```
-
-(put your own domain in place of `fallaskoli.is`). Then:
-
-```
-systemctl restart caddy
-```
-
-Caddy fetches the certificate itself, installs it itself and renews it itself
-every three months without you doing anything.
-
-Open `https://fallaskoli.is`. **You should see** a padlock in the address bar and
-the login. Then you are done.
-
-> **Why Caddy and not nginx:** nginx requires you to set up `certbot`, understand
-> what `server_name` means and fix the configuration when the certificate
-> expires. Caddy is three lines and never forgets to renew.
-
-### 2.9 Backups
-
-All the data — users, progress, badges, the data set — is in **one folder**:
-`/var/lib/fallaskoli`. That is deliberate: a backup plan you can actually carry
-out is one that says "copy a folder".
-
-The copy that should leave the machine is the **encrypted** one: on the admin
-page, **Umsjón → Öryggisafrit**, choose a passphrase and download. Do it once a
-month, keep the passphrase somewhere other than the file, and delete copies
-older than 30 days (they still contain people who have since deleted their
-accounts). To read one back in:
-
-```
-systemctl stop fallaskoli
-sudo -u fallaskoli FALLASKOLI_DATA=/var/lib/fallaskoli FALLASKOLI_BACKUP_KEY='your passphrase' node /opt/fallaskoli/server/backup.mjs lesa afrit.json
-systemctl start fallaskoli
-```
-
-A daily copy on the machine itself protects against mistakes (not against the
-machine disappearing), kept for 30 days and readable only by root:
-
-```
-(crontab -l 2>/dev/null; echo "0 3 * * * umask 077; tar czf /root/fallaskoli-\$(date +\%F).tgz /var/lib/fallaskoli && find /root -name 'fallaskoli-*.tgz' -mtime +30 -delete") | crontab -
-```
-
----
-
-## Part 3 — Google login (optional)
+## Part 2 — settings
+
+The server is set up with **environment variables**: named values it reads
+when it starts. Every one is optional except the first two. Where you write
+them depends on where the server runs:
+
+- **On Fly.io:** under `[env]` in `fly.toml`, then deploy. A secret (a key or a
+  passphrase) never goes in `fly.toml` or any other file: `fly secrets set
+  NAME=…` (`docs/HOSTING.md` §2).
+- **On a machine of your own:** an `Environment=` line each in the service file
+  (`docs/HOSTING.md` §5.6), then `systemctl daemon-reload && systemctl restart fallaskoli`.
+- **On your own computer:** before the command, for example
+  `FALLASKOLI_OPEN_REGISTRATION=1 node server/server.mjs`.
+
+The server reads them only when it starts: restart it after a change.
+
+| Name | What it does | Default |
+|---|---|---|
+| `FALLASKOLI_CONTROLLER` | Who is responsible, in the privacy notice | — (required) |
+| `FALLASKOLI_CONTACT` | How to reach them | — (required) |
+| `FALLASKOLI_HOSTING` | The sentence about hosting in the notice | generic |
+| `FALLASKOLI_INACTIVE_MONTHS` | An account unused this long is erased | 18 |
+| `FALLASKOLI_PENDING_DAYS` | An unanswered request for access is erased | 30 |
+| `FALLASKOLI_BACKUP_DAYS` | What the notice says about backups; keep equal to `snapshot_retention` in `fly.toml` (and to the repository variable of the same name, `docs/HOSTING.md` §3.2) | 30 |
+| `FALLASKOLI_BACKUP_KEY` | The passphrase `node server/backup.mjs` encrypts and reads backups with (Part 3). A secret: `fly secrets set`, never in a file | — |
+| `FALLASKOLI_OPEN_REGISTRATION` | `1` lets anybody ask for an account without an invitation; they wait for you | off |
+| `FALLASKOLI_CALIBRATION` | `0` switches off the anonymous counting of answers and the weekly adjustment of difficulty; `strict` counts only consent given to the notice that describes it (§4.3) | on |
+| `FALLASKOLI_SAMPLES` | `0` forbids the sample of wrong answers a teacher can otherwise switch on for their group (§4.3) | allowed |
+| `FALLASKOLI_WRITING`, `FALLASKOLI_WRITING_PYTHON`, `FALLASKOLI_WRITING_WORKER`, `FALLASKOLI_WRITING_TIMEOUT_MS` | The writing check (§4.6) | see §4.6 |
+| `PORT` | The port the server answers on | `8080` |
+| `FALLASKOLI_HOST` | The network address the server listens on. Unset: every address. `127.0.0.1`: this computer only, which is what `scripts/test-together.sh` uses behind a tunnel so nobody can go around it | every address |
+| `FALLASKOLI_FORCE_SECURE` | `1` marks the login cookie `Secure` on every answer. Only for a proxy that ends https but sends no forwarding header (`X-Forwarded-Proto`, `Forwarded` or `X-Forwarded-Ssl`); Caddy, nginx and Fly all send one, and then the server works it out by itself | off |
+| `FALLASKOLI_INSECURE` | `1` sends the login cookie without `Secure`, even over https. A safety switch turned off: right only on a laptop. The start-up log warns while it is set | off |
+| `FALLASKOLI_ORIGIN_CHECK` | `0` stops the server refusing writing requests that come from another site (the second lock beside `SameSite=Lax`). A safety switch turned off: right only for a test tool that sends a foreign `Origin`. The start-up log warns while it is set | on |
+| `FALLASKOLI_DATA` | Where the data lives (Part 3) | `server/data/` in the program folder; `/data` in the container |
+| `FALLASKOLI_TRUST_PROXY` | Believe the proxy about the visitor's address: `fly` (Fly-Client-IP, which Fly's edge sets), `1` (one proxy such as Caddy or nginx: the last X-Forwarded-For entry). Unset, the headers are ignored | `fly` in fly.toml; unset in the container |
+| `FALLASKOLI_UID` | The user the server becomes after starting (`FALLASKOLI_GID`, its group, is the same number unless set) | `1000` in the container |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google login (2.1). Secrets: `fly secrets set`, not `[env]`. Not recommended for children — see `docs/PRIVACY.md` §4 | off |
+| `ANTHROPIC_API_KEY` | Claude reads explanations in a pupil's own words, for pupils the administrator switches on one by one (#37). A secret: `fly secrets set ANTHROPIC_API_KEY=…`, never in `[env]` or a file. **Read `docs/PRIVACY.md` §1h first** (zero data retention, the notice, the processor) | off |
+| `FALLASKOLI_CLAUDE_MODEL` | `opus` (Claude Opus 5.5) or `fable` (Claude Fable 5.2, which cannot be used under zero data retention) | `opus` |
+| `FALLASKOLI_CLAUDE_EFFORT` | `low`, `medium` or `high` | `low` |
+
+### 2.1 Google login (optional)
 
 A username and password are enough. If you want Google as well:
 
 1. Go to `https://console.cloud.google.com` and create a project.
 2. **APIs & Services -> Credentials -> Create OAuth client ID -> Web application.**
-3. Under *Authorized redirect URIs* type exactly:
+3. Under *Authorized redirect URIs* type exactly your own address followed by
+   `/auth/google/callback`, for example
    `https://fallaskoli.is/auth/google/callback`
 4. You get a **Client ID** and a **Client secret**.
-5. Add them to the service file (`/etc/systemd/system/fallaskoli.service`), under
-   `Environment=PORT=8080`:
+5. Give them to the server as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+   On Fly.io:
 
-```
-Environment=GOOGLE_CLIENT_ID=<what you were given>
-Environment=GOOGLE_CLIENT_SECRET=<the other thing you were given>
-```
+   ```
+   fly secrets set GOOGLE_CLIENT_ID=<what you were given> GOOGLE_CLIENT_SECRET=<the other thing you were given>
+   ```
 
-6. `systemctl daemon-reload && systemctl restart fallaskoli`
+   On a machine of your own, add them to the service file
+   (`/etc/systemd/system/fallaskoli.service`), under `Environment=PORT=8080`:
+
+   ```
+   Environment=GOOGLE_CLIENT_ID=<what you were given>
+   Environment=GOOGLE_CLIENT_SECRET=<the other thing you were given>
+   ```
+
+6. On a machine of your own: `systemctl daemon-reload && systemctl restart fallaskoli`.
+   (`fly secrets set` restarts the server by itself.)
 
 Google login **also** yields `pending` — you admit people as before. If this is
 not configured, the program says so plainly instead of breaking.
 
 ---
 
-## Part 4 — running it day to day
+## Part 3 — the data
 
-| What you want | What you type |
-|---|---|
-| See whether everything is fine | open `https://fallaskoli.is/health` in a browser |
-| Restart | `systemctl restart fallaskoli` |
-| See what happened | `journalctl -u fallaskoli -n 50` |
-| A new user, an invitation, a new password, a group | **Stillingar og námsefni → Umsjón** in the program |
-| Admit, block, take off the leaderboard, erase | the same place, under *Meira* on each row |
-| Install the dictionary | Umsjón -> *Hlaða upp skrá* |
-| Upgrade to a new version | §5 below |
+All the data — users, progress, badges, the data set — is in **one folder**,
+the one `FALLASKOLI_DATA` names: `server/data/` on your own computer, `/data`
+(the disk) on Fly.io, `/var/lib/fallaskoli` on a machine of your own set up as
+in `docs/HOSTING.md` §5. That is deliberate: a backup plan you can actually
+carry out is one that says "copy a folder". On Fly.io and on a machine of your
+own it is kept outside the program folder, so a new version replaces the
+program and does not touch the data.
 
-(`/heilsa` still answers as well — it was the original name of the health check
-and anything already pointed at it keeps working.)
+A plain copy of that folder is every child's progress and every password hash,
+unprotected. The copy that should **leave the machine** is the encrypted one:
+one file, encrypted with a passphrase you choose (AES-256-GCM). Two ways to
+make one:
+
+- on the admin page, **Umsjón → Öryggisafrit**: choose a passphrase and download;
+- on the machine, with the passphrase in `FALLASKOLI_BACKUP_KEY`:
+
+  ```
+  node server/backup.mjs taka <file>      make a backup
+  node server/backup.mjs lesa <file>      restore one (replaces the data)
+  ```
+
+  Stop the server before `lesa`, or restart it straight after.
+
+How often, where the copies are kept, how long, and restoring on each kind of
+host (and why the restart matters): `docs/HOSTING.md` §3.
+
+And one thing that should be reassuring: **the data is in one folder.** If
+everything else goes wrong — the machine, the domain, the upgrade — that folder
+(or one encrypted backup of it) is all you need to start again somewhere else.
+
+---
+
+## Part 4 — what the server does
+
+What the server does for the people using it and by itself, and where each
+thing is switched on or off.
 
 ### 4.1 The admin page
 
 It is the **Umsjón** section of **Stillingar og námsefni** and **only you can see it**. It holds:
 
-- **The data set** — one button. You choose the JSON file once and it goes up
+- **The data set** — one button, *Hlaða upp skrá*. You choose the JSON file once and it goes up
   whole. After that every word definition comes from there and the program
   **never** sends a request per word. The status shows what is installed, when,
   and how many definitions.
 - **Users** — everyone, with a status. *Hleypa inn* (admit), *Útiloka* (block),
   *Fela úr stigatöflu* (hide from the leaderboard). Blocking takes nothing away
   from the progress; it waits intact.
+
+| What you want | Where |
+|---|---|
+| Let a family in | *Boðskóðar* → make a code, give it to the **parent** |
+| Make an account yourself | *Notendur* → *Nýr notandi* |
+| A forgotten password | *Notendur* → *Meira* → *Nýtt lykilorð* |
+| Admit, block, take off the leaderboard, erase | *Notendur*, under *Meira* on each row |
+| Keep classes or families apart | *Hópar*, then move people under *Meira* |
+| "What do you hold about my child?" | *Meira* → *Sækja gögn* |
+| "Delete my child" | *Meira* → *Eyða alveg* |
+| A backup | *Öryggisafrit* (Part 3) |
+| Who did what | *Atburðaskrá* |
+
+Make a **second administrator** (create a user, then *Meira* → *Hlutverk* →
+*umsjón*) for somebody you trust, or for yourself with a different password
+kept somewhere else. Two is the maximum, and one is one lost password away from
+needing the command line again (1.4, or `docs/HOSTING.md` §6 on a hosted server).
 
 You cannot lock yourself out or remove your own administrator rights — the server
 refuses. Otherwise nobody could get in to undo it.
@@ -521,7 +370,7 @@ That account then has a part of its own at the top of **Skólastofan**:
 never written to disk, so **restarting the server, or deploying a new version,
 ends every round that is running** — the teacher simply starts a new one. Do
 upgrades outside lessons. The screens follow the round over a long-lived
-connection (*server-sent events*). Caddy (§2.8) passes these on as they come,
+connection (*server-sent events*). Caddy (`docs/HOSTING.md` §5.8) passes these on as they come,
 and so does Fly.io; nginx does too, because the server sends
 `X-Accel-Buffering: no`. If you put some other proxy in front, it must not
 buffer `text/event-stream` responses. One round of 30 pupils is about 35 open
@@ -635,8 +484,9 @@ as `tests/fixtures/wrong-answers.json` it becomes part of the test suite.
 same few minutes** with every answer saved in well under a second; around 500
 it starts to make pupils wait, and at 1,000 at once it fails. Only pupils
 practising *at the same time* count — a school of 1,000 whose classes practise
-in different lessons is a few hundred at once. **On Fly.io give the machine
-1 GB of memory** before more than about 150 pupils use it at once (below).
+in different lessons is a few hundred at once. Memory runs out before the
+processor does (below); what that means for the size of the machine is in
+`docs/HOSTING.md` §2.1.
 
 **How it was measured.** `node tools/load-test.mjs` (the method is written at
 the top of that file) starts the real server on a fresh temporary data folder,
@@ -690,12 +540,11 @@ operations. Disk is not the problem: a state is rewritten in place, so the
 data folder grows by the size of the states (≈ 40 KB per pupil after a few
 months; 1,000 pupils ≈ 40 MB), not by the number of answers.
 
-**Memory is the limit on Fly.io before the processor is.** The server holds
+**Memory is the limit before the processor is.** The server holds
 every pupil's state in memory along with what it works out from them (the
 board, rarity): about 250 MB for the program and its vocabulary, and roughly
-0.7–1 MB more per pupil practising. `fly.toml` gives the machine 512 MB, which
-is enough for a family or two classes (≈ 150 at once). For more, set
-`memory = "1gb"` under `[[vm]]` and deploy (about 2 USD a month more).
+0.7–1 MB more per pupil practising. The writing check's worker (§4.6) comes on
+top of that.
 
 **When the limit comes near, in this order:**
 
@@ -799,7 +648,7 @@ How it runs, so you know what to expect from the machine:
   remark on correct text and the rule that drops it, and how many Villuveiðar
   errors are caught at the word. Run it after moving `reynir-correct`, and
   read the change like the build's parse-diff (`tests/tools/greynir-corpus.test.js`
-  fails until it is accepted). On a small VPS give the machine 1 GB.
+  fails until it is accepted).
 - Every text has a strict limit: 600 characters, 8 seconds. A text that takes
   longer gets "tók of langan tíma", and the worker is killed and started
   again for the next one, so one odd text cannot hold up the class. At most
@@ -825,17 +674,12 @@ Settings (environment variables, all optional):
 | `FALLASKOLI_WRITING_WORKER` | `server/greynir_worker.py` | the worker script |
 | `FALLASKOLI_WRITING_TIMEOUT_MS` | `8000` | per text, at most 60000 |
 
-**On Fly.io (or any container host)** the default image is Debian slim with
-Node only, without Python: Python and GreynirCorrect add several hundred MB,
-and the checker holds 300 to 400 MB of memory when it runs. The Dockerfile has a
-second target with them:
-
-```
-fly deploy --build-target greynir
-```
-
-and give the machine at least 1 GB (`fly scale memory 1024`). Without the
-target everything else works, and the weekly task is offered unchecked.
+**In a container** (Fly.io, or any container host) the default image is
+Debian slim with Node only, without Python: Python and GreynirCorrect add
+several hundred MB. The Dockerfile has a second target with them, `greynir`,
+and that is the one `fly.toml` builds; what it asks of the machine is in
+`docs/HOSTING.md` §2.1. Without the target everything else works, and the
+weekly task is offered unchecked.
 
 That target is pinned like the build container (`docker/build.Dockerfile`): the same
 exact Python and Node images on x86_64, and the Python packages installed by
@@ -847,24 +691,11 @@ together (the hashes come from `pip download`, as the file says);
 
 ---
 
-## Part 5 — upgrading to a new version
+## Part 5 — upgrading from an older version
 
-On Fly: `./scripts/build.sh`, then `fly deploy --ha=false` (`docs/HOSTING.md`).
-
-On your own machine, with the service file from 2.6:
-
-```
-systemctl stop fallaskoli
-cd /opt && unzip -o fallaskoli-v<version>-src.zip
-rm -rf /opt/fallaskoli && mv /opt/fallaskoli-v<version> /opt/fallaskoli
-cd /opt/fallaskoli && ./scripts/build.sh
-systemctl start fallaskoli
-```
-
-The data is in `/var/lib/fallaskoli` and is not touched. (Coming from an older
-setup where it was in `server/data` inside the program folder: copy that
-folder's contents to `/var/lib/fallaskoli` once, before the `rm`, and run
-`chown -R fallaskoli: /var/lib/fallaskoli`.)
+How to put a new version online — on Fly.io or on a machine of your own — is
+in `docs/HOSTING.md` (§2.6 and §5.10). A new version does not touch the data
+(Part 3). What changes for the people using it, by version:
 
 **Coming to v6.14:** a guardian now sees the error patterns and assignment
 results of the learners in their own group (§4.2). The privacy notice has a new
@@ -917,21 +748,19 @@ So that you know what you are putting on the internet, without varnish:
 
 | What you see | What it means |
 |---|---|
-| `Forritsskráin fannst ekki` | `./scripts/build.sh` was not run in this folder |
-| The page does not load | `systemctl status fallaskoli` — is it `active (running)`? |
-| `502 Bad Gateway` | Caddy is running but the server is not. `systemctl restart fallaskoli` |
-| No padlock in the address bar | The domain does not point at the machine yet. Wait and try `ping` |
+| `Forritsskráin fannst ekki` | `./scripts/build.sh` was not run in this folder (or, for an image, before `fly deploy`), or the version in `package.json` has no matching `fallaskoli-v….html` |
 | `Beðið eftir samþykki` | Correct behaviour — admit them under **Umsjón → Notendur** (*Hleypa inn*) |
+| `Hér þarf boðskóða` | Correct: nobody registers without an invitation |
+| A user is missing from the leaderboard | In order: they have not switched themselves on (*Aðgangurinn minn*); they are in another group; you took them off; or the row says *í yfirferð* — the server saw a number practice does not produce, and waits for you (*Meira* → *Ljúka yfirferð*) |
 | The login clears itself and nothing happens, no error | The password was right — the browser threw away the login cookie because the server marked it "https only" while you are on plain `http`. Safari does this; Chrome does not. Fixed in `server/server.mjs`: stop the server with `Ctrl` + `C` and start it again. If it persists, try the same login in Chrome to confirm that is what you are looking at |
-| The child cannot see his progress | Did he log into the right account? See 1.7 |
+| A pupil cannot see their progress | Did they log into the right account? See 1.7 |
 | The projector says *Tengist…* and nothing moves, or the pupils' screens lag a question behind | Something between the browser and the server holds the live round's events back. Caddy and Fly.io do not; another proxy must not buffer `text/event-stream` (4.2) |
 | A live round vanished in the middle of a lesson | The server was restarted (a deploy, a crash, the machine slept). Rounds live in memory only: start a new one |
 | `command not found: node` | Node is not installed, or the window was opened before it was |
 | `permission denied: ./scripts/build.sh` | The file lost its right to run (this happens when it is downloaded). Type `chmod +x scripts/build.sh` once, then try again |
 | `pip: command not found` | An old copy of `scripts/build.sh`. The one in this folder no longer uses that command |
-| `Could not find a version that satisfies the requirement reynir==...` | Python is too old, **not** a broken version number. See 1.2 (your computer) or 2.3 (the server). Do not change `requirements/build.txt` |
+| `Could not find a version that satisfies the requirement reynir==...` | Python is too old, **not** a broken version number. See 1.2 (your computer) or `docs/HOSTING.md` §5.3 (a machine of your own). Do not change `requirements/build.txt` |
 | `This build needs Python 3.10 or newer` | The same thing, said properly. Install a current Python and open a **new** command window |
 
-And one thing that should be reassuring: **the data is in one folder.** If
-everything else goes wrong — the machine, the domain, the upgrade — that folder
-(or one encrypted backup of it) is all you need to start again somewhere else.
+What goes wrong with the hosting — Fly.io, a deploy, the machine, the padlock —
+is in `docs/HOSTING.md` §6.

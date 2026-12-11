@@ -148,13 +148,13 @@ git push && git push --tags      # → GitHub builds it and attaches the HTML
 ```
 
 The website deploys itself: every change to `main` is tested and, if the tests
-pass, sent to Fly.io by `.github/workflows/deploy.yml` (`docs/WEBSITE.md`). So
+pass, sent to Fly.io by `.github/workflows/deploy.yml` (`docs/HOSTING.md` §2.3). So
 merging a PR into `main` puts it online — another reason `main` must always be
 releasable. What runs online is always a commit that exists in git.
 
 The owner works from `~/Projects/fallaskoli` and syncs it with GitHub by
 double-clicking `mac/Update website.command`: it brings GitHub's changes down,
-and sends the owner's up as a pull request like anyone else's (`docs/WEBSITE.md`).
+and sends the owner's up as a pull request like anyone else's (`docs/HOSTING.md` §7).
 `main` is protected: only a pull request with green CI reaches it. The owner can
 bypass that in an emergency, and nobody else can.
 

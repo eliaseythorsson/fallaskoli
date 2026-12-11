@@ -1,5 +1,5 @@
 # A weekly encrypted backup outside Fly.io, in a private Cloudflare R2 bucket
-# (issue #158; set up once by the owner, docs/WEBSITE.md "Backup outside Fly").
+# (issue #158; set up once by the owner, docs/HOSTING.md §3.2).
 #
 # Fly keeps daily snapshots of the data disk, but in the same Fly account. This
 # keeps a copy somewhere else, so losing that account does not lose the data:
@@ -72,7 +72,7 @@ jobs:
             [ -n "$value" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "::notice title=Backup not set up yet::Missing secret(s):$missing. Nothing was backed up. See docs/WEBSITE.md, \"Backup outside Fly\"."
+            echo "::notice title=Backup not set up yet::Missing secret(s):$missing. Nothing was backed up. See docs/HOSTING.md §3.2."
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -106,7 +106,7 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           flyctl ssh console -a "$APP" -C "sh -c 'umask 077; rm -f $REMOTE_FILE; node server/backup.mjs taka $REMOTE_FILE >/dev/null'" \
-            || { echo "::error title=No backup::The server could not make the backup (is FALLASKOLI_BACKUP_KEY set with fly secrets set? docs/WEBSITE.md)"; exit 1; }
+            || { echo "::error title=No backup::The server could not make the backup (is FALLASKOLI_BACKUP_KEY set with fly secrets set? docs/HOSTING.md §3.2)"; exit 1; }
 
       - name: Fetch it, without printing it
         if: steps.setup.outputs.ok == 'true'

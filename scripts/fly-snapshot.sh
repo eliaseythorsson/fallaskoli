@@ -10,8 +10,8 @@
 #      ("unable to perform backup against uninitialized volume"). Nothing on
 #      it can be lost: it is empty, or it was made from a snapshot that is
 #      still there. So deploy.yml goes on without a snapshot (#270). This happens only on a brand-new disk: a first setup that
-#      stopped half-way, or a new disk made from a snapshot (docs/WEBSITE.md,
-#      "Restoring", case 1).
+#      stopped half-way, or a new disk made from a snapshot (docs/HOSTING.md
+#      §3.4, Case 1).
 #   1  anything else went wrong: no snapshot, so no deploy.
 #
 # Only that one message, from a command that failed, lets the deploy through.
@@ -32,7 +32,7 @@ if [ "$status" -eq 0 ]; then
   exit 0
 fi
 if grep -qF -- "$UNINITIALIZED" <<<"$out"; then
-  echo "::notice title=No snapshot: the disk has never been used::Fly cannot snapshot $vol because no machine has mounted it yet, so nothing on it can be lost (it is empty, or made from a snapshot). Deploying without a snapshot (docs/WEBSITE.md, \"If something goes wrong\")."
+  echo "::notice title=No snapshot: the disk has never been used::Fly cannot snapshot $vol because no machine has mounted it yet, so nothing on it can be lost (it is empty, or made from a snapshot). Deploying without a snapshot (docs/HOSTING.md, \"If something goes wrong\")."
   exit 3
 fi
 echo "::error title=No snapshot, no deploy::Fly could not take a snapshot of $vol (flyctl exit status $status; its message is above). The website keeps the previous version."

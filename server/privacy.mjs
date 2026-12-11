@@ -8,7 +8,7 @@
  * cannot promise one thing while the retention sweep does another.
  *
  * Who runs this server is not something the program can know. It is told, in
- * three environment variables (docs/HOSTING.md):
+ * three environment variables (docs/SERVER.md Part 2):
  *
  *   FALLASKOLI_CONTROLLER   the person responsible, by name
  *   FALLASKOLI_CONTACT      how to reach them (an email address)
