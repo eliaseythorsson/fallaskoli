@@ -7,6 +7,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
+  fyrirsögninni „Námsleiðinni er lokið“, svo að sama setningin standi ekki tvisvar.
 - **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja
   æfingu. Nú heitir skref á Námsleiðinni **áfangi**: „Áfangi 3 af 19“, „Opnast í áfanga 4“, „Á leiðinni eru
   {m} áfangar“, „Byrja á áfanga 1“, „Áfanga 3 af 19 lokið“, „Hætt í áfanga 3 af 19“, „Öllum 19 áföngum

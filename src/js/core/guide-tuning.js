@@ -737,7 +737,7 @@ export const TEXTS = Object.freeze({
   /* The end of the guide (ui/sitting.js `closing`). {m}: the sittings of
      the path. DRAFTS. */
   closing: Object.freeze({
-    title: "Námsleiðinni er lokið!",
+    title: "Til hamingju!",
     /** Paragraphs; `more` goes between the two only when something is
         still to arrive as Ný tegund í dag (core/guide-flow.js `closingText`). */
     text: Object.freeze([

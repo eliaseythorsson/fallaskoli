@@ -94,3 +94,9 @@ test("a guided sitting is an „áfangi“, a practice session a „lota“: nev
   for (const [at, s] of strings(TEXTS))
     assert.doesNotMatch(s, /\b[Ll]ot(a|u|ur|um|na) \{[nmk]\}|\{m\} lot/, `TEXTS.${at}: ${s}`);
 });
+
+test("the closing card says „Til hamingju!“; the map below it keeps its own heading (the owner's D10)", () => {
+  assert.equal(TEXTS.closing.title, "Til hamingju!");
+  assert.equal(TEXTS.map.finished, "Námsleiðinni er lokið");
+  assert.notEqual(TEXTS.closing.title.replace(/!$/, ""), TEXTS.map.finished, "the card and the map would say the same twice");
+});
