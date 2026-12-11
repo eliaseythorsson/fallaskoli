@@ -33,7 +33,9 @@ tests fail while this file is out of date.
   path's tail), up to `momentsPerSitting` a day, in no "Lota".
 - A sitting carries the first feature of `FEATURE_ORDER` that has not been explained and whose needs are met
   there, in its own beat: before the practice or after it. The order is a priority, not a timetable.
-- What remains arrives as Ný tegund í dag, in groups made by the same rules.
+- What remains arrives as Ný tegund í dag, in groups made by the same rules: one group a day, exactly one row of
+  the tables below (never topped up from the next row), after any type behind a door whose þyngd the pupil has
+  reached.
 
 The limits:
 

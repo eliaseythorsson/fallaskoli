@@ -418,16 +418,19 @@ test("Ný tegund í dag: a door type whose þyngd is reached comes first; the da
   st = at(S);
   assert.deepEqual(st.today, { types: ["fr_tengiord", "fr_innra"], steps: ["type:fr_tengiord", "type:fr_innra"], skill: "frasogn", from: "door" });
   assert.deepEqual(st.queue.slice(0, 2), ["fr_tengiord", "fr_innra"]);
-  /* The day's share (LIMITS.newTypesPerSitting). */
+  /* The day's share: one group (review M3). Once a type has been met as Ný
+     tegund í dag today, nothing more comes today — not even the rest of the
+     group; it comes tomorrow, never topped up from the next group. */
   markMet(S, ["fr_tengiord"], "today", D0);
-  st = at(S);
-  assert.deepEqual(st.today.types, ["fr_innra"], "one more today");
-  markMet(S, ["fr_innra"], "today", D0);
   assert.equal(at(S).today, null, "today has had its share");
-  assert.equal(at(S, dayPlus(D0, 1)).today.types.length <= LIMITS.newTypesPerSitting, true);
-  assert.equal(at(S, dayPlus(D0, 1)).today.from, "rest");
+  st = at(S, dayPlus(D0, 1));
+  assert.deepEqual([st.today.types, st.today.from], [["fr_innra"], "door"], "what remains of the group, the next day");
+  markMet(S, ["fr_innra"], "today", dayPlus(D0, 1));
+  assert.equal(at(S, dayPlus(D0, 1)).today, null);
+  assert.equal(at(S, dayPlus(D0, 2)).today.types.length <= LIMITS.newTypesPerSitting, true);
+  assert.equal(at(S, dayPlus(D0, 2)).today.from, "rest");
   /* A session that can carry the day's types gets them; one that cannot does not. */
-  const day = dayPlus(D0, 1), due = at(S, day).today;
+  const day = dayPlus(D0, 2), due = at(S, day).today;
   const mixed = withGuide(S, TOPIC.MIXED, 10, {}, day);
   assert.deepEqual(mixed.guide, { kind: "today", types: due.types, first: firstQuestions(due.types, 10), skill: due.skill });
   assert.ok(withGuide(S, TOPIC.TODAY, 10, {}, day).guide);
@@ -444,7 +447,7 @@ test("Ný tegund í dag: a door type whose þyngd is reached comes first; the da
   assert.deepEqual(noteSession(S, run(LIMITS.answersToCount), day, { early: true }).met, due.types);
   assert.equal(S.guide.done[stepId(due.types[0])].by, "today");
   /* To the end of the queue: everything the year allows is met, and the gate has nothing left to hold. */
-  for (let k = 2; k < 200 && at(S, dayPlus(D0, k)).today; k++) markMet(S, at(S, dayPlus(D0, k)).today.types, "today", dayPlus(D0, k));
+  for (let k = 3; k < 200 && at(S, dayPlus(D0, k)).today; k++) markMet(S, at(S, dayPlus(D0, k)).today.types, "today", dayPlus(D0, k));
   assert.deepEqual(at(S, dayPlus(D0, 300)).queue, []);
   assert.equal(answers(effectivePolicy(S)), answers(fullPolicy(S)));
 });

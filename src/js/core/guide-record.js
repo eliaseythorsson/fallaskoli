@@ -123,9 +123,14 @@
      - The guided part is FINISHED when no sitting is ahead and the tail is
        explained.
 
-   Ný tegund í dag, after the guided part: types behind a door whose þyngd
-   the pupil has reached, then the late ones, then the path's `rest`, one
-   group of at most LIMITS.newTypesPerSitting a day.
+   Ný tegund í dag, after the guided part: ONE GROUP A DAY. The types
+   behind a door whose þyngd the pupil has reached come first (as many as
+   a sitting may bring: one skill, LIMITS.newTypesPerSitting, one new
+   answer layout); otherwise what remains of the path's next `rest` group —
+   so a day is exactly a day of docs/GUIDE.md. A day on which any type was
+   met this way has had its share: a group is never topped up from the next
+   (that split the pairs the path keeps together, and could bring two new
+   answer layouts in one day).
 
    AWAY (the 14-day rule): LIMITS.daysAway days or more since the last day
    with practice of any kind — an answer anywhere in the program
@@ -781,28 +786,25 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   const rest = path.rest.map((g) => g.types.filter((t) => !isMet(t))).filter((g) => g.length);
   const queue = [...doors, ...rest.flat()];
   /** @type {Standing["today"]} */ let due = null;
-  if (finished && queue.length) {
-    const had = today ? Object.values(rec.done).filter((x) => x.by === "today" && x.d === today).length : L.newTypesPerSitting;
-    const room = L.newTypesPerSitting - had;
+  const had = !today || Object.values(rec.done).some((x) => x.by === "today" && x.d === today);
+  if (finished && queue.length && !had) {
     const from = doors.length ? "door" : "rest";
     const pool = doors.length ? doors : rest[0];
-    if (room > 0) {
-      /* One skill, and no more new answer layouts than a sitting may have. */
-      const cat = typesOf(d);
-      const layouts = new Set([...v.met].map((t) => cat.get(t)).filter(Boolean).map((t) => /** @type {any} */ (t).renderer));
-      const skill = /** @type {string} */ (home.get(pool[0]));
-      const types = [], novel = new Set();
-      for (const t of pool) {
-        if (types.length >= room) break;
-        if (home.get(t) !== skill) break;
-        const r = (cat.get(t) || { renderer: "" }).renderer;
-        const isNew = !layouts.has(r) && !novel.has(r);
-        if (isNew && novel.size >= L.newLayoutsPerSitting) break;
-        if (isNew) novel.add(r);
-        types.push(t);
-      }
-      due = { types, steps: types.map(stepId), skill, from };
+    /* One skill, no more types and no more new answer layouts than a sitting may have. */
+    const cat = typesOf(d);
+    const layouts = new Set([...v.met].map((t) => cat.get(t)).filter(Boolean).map((t) => /** @type {any} */ (t).renderer));
+    const skill = /** @type {string} */ (home.get(pool[0]));
+    const types = [], novel = new Set();
+    for (const t of pool) {
+      if (types.length >= L.newTypesPerSitting) break;
+      if (home.get(t) !== skill) break;
+      const r = (cat.get(t) || { renderer: "" }).renderer;
+      const isNew = !layouts.has(r) && !novel.has(r);
+      if (isNew && novel.size >= L.newLayoutsPerSitting) break;
+      if (isNew) novel.add(r);
+      types.push(t);
     }
+    due = { types, steps: types.map(stepId), skill, from };
   }
 
   const last = lastPractice(S, today);

@@ -26,6 +26,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   allir eiginleikar hafa verið útskýrðir lýkur leiðsögninni þar, og það sem eftir er („halinn“) er útskýrt
   í hvíld eftir síðustu lotuna, þegar þarfir hvers eru uppfylltar, mest `momentsPerSitting` á dag, og
   telst ekki sem „Lota“. Áður voru það allt að tíu „lotur“ með einni útskýringu hver.
+- **Ný tegund í dag er einn hópur á dag**, nákvæmlega ein lína í `docs/GUIDE.md`; dagurinn er ekki lengur
+  fylltur upp með tegund úr næsta hópi (það klauf pörin sem leiðin heldur saman og gat fært tvö ný
+  svarsnið sama daginn). Dagarnir verða því jafnmargir og skjalið segir (20, 29 og 35 í 8., 9. og 10.
+  bekk), og próf ber dagana sem hermdur nemandi fær saman við töfluna.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

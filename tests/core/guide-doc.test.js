@@ -10,6 +10,9 @@ import { fill, MARKERS, yearSection, featureTable, yearPolicy } from "../../tool
 import { computePath } from "../../src/js/core/guide.js";
 import { FEATURES } from "../../src/js/core/features.js";
 
+/** A test that plays whole sessions: a generous timeout. */
+const slowEnough = { timeout: 300000 };
+
 const doc = readFileSync(new URL("../../docs/GUIDE.md", import.meta.url), "utf8");
 
 test("docs/GUIDE.md shows the path the code computes", () => {
@@ -33,4 +36,53 @@ test("a stale document is noticed", () => {
   const stale = doc.replace(/\| 1 of \d+ \|/, "| 1 of 99 |");
   assert.notEqual(stale, doc);
   assert.notEqual(fill(stale), stale);
+});
+
+/** The days of Ný tegund í dag of a year, as the document lists them: the
+    type ids of each row, in order. */
+function daysInDoc(year) {
+  const at = doc.indexOf(`#### ${year}. bekkur: Ný tegund í dag`);
+  assert.ok(at >= 0, `year ${year}: no table of Ný tegund í dag`);
+  const rows = doc.slice(at).split("\n").slice(1);
+  const out = [];
+  for (const line of rows) {
+    if (line.startsWith("#") || line.startsWith("<!--")) break;
+    const m = /^\| (\d+) \|/.exec(line);
+    /* | day | flokkur | new question types | new answer layout |: the third cell. */
+    if (m) out.push([...line.split(" | ")[2].matchAll(/`([A-Za-z0-9_]+)`/g)].map((x) => x[1]));
+  }
+  return out;
+}
+
+test("the days of Ný tegund í dag a pupil gets are the document's days, one row a day (review M3)", slowEnough, async () => {
+  const { guidePupil, nextDay, session } = await import("../guide-sim.js");
+  const { standing, markSitting, markExplained } = await import("../../src/js/core/guide-record.js");
+  const { fullPolicy } = await import("../../src/js/core/state.js");
+  const { TOPIC } = await import("../../src/js/core/run.js");
+  const { CATALOGUE } = await import("../../src/js/core/catalogue.js");
+  const layoutOf = new Map(CATALOGUE.map((t) => [t.id, t.renderer]));
+  for (const year of [8, 9, 10]) {
+    const want = daysInDoc(year);
+    for (const id of want.flat()) assert.ok(layoutOf.has(id), `year ${year}: ${id} in the document is no question type`);
+    assert.equal(want.length, computePath(yearPolicy(year)).rest.length, `year ${year}: the heading's count`);
+    const p = guidePupil(year, "2027-01-04", 300 + year);
+    /* The guided part. */
+    for (let st = standing(p.S, fullPolicy(p.S), p.day); st.next; st = standing(p.S, fullPolicy(p.S), p.day)) {
+      for (const m of [...st.owed, st.next.before, st.next.after]) if (m) markExplained(p.S, m, p.day);
+      markSitting(p.S, st.next.types, p.day);
+    }
+    /* Then a day at a time, Blandað twice a day, through the real chooser. */
+    const got = [];
+    for (let k = 0; k < 80; k++) {
+      nextDay(p);
+      const today = [];
+      for (const _ of [1, 2]) {
+        const out = session(p, TOPIC.MIXED);
+        if (out.noted && out.noted.kind === "today") today.push(...out.noted.met);
+      }
+      if (today.length) got.push(today);
+      if (!standing(p.S, fullPolicy(p.S), p.day).queue.length) break;
+    }
+    assert.deepEqual(got, want, `year ${year}: the days the pupil got`);
+  }
 });
