@@ -220,6 +220,10 @@ The server reads them only when it starts: restart it after a change.
 | `FALLASKOLI_SAMPLES` | `0` forbids the sample of wrong answers a teacher can otherwise switch on for their group (§4.3) | allowed |
 | `FALLASKOLI_WRITING`, `FALLASKOLI_WRITING_PYTHON`, `FALLASKOLI_WRITING_WORKER`, `FALLASKOLI_WRITING_TIMEOUT_MS` | The writing check (§4.6) | see §4.6 |
 | `PORT` | The port the server answers on | `8080` |
+| `FALLASKOLI_HOST` | The network address the server listens on. Unset: every address. `127.0.0.1`: this computer only, which is what `scripts/test-together.sh` uses behind a tunnel so nobody can go around it | every address |
+| `FALLASKOLI_FORCE_SECURE` | `1` marks the login cookie `Secure` on every answer. Only for a proxy that ends https but sends no forwarding header (`X-Forwarded-Proto`, `Forwarded` or `X-Forwarded-Ssl`); Caddy, nginx and Fly all send one, and then the server works it out by itself | off |
+| `FALLASKOLI_INSECURE` | `1` sends the login cookie without `Secure`, even over https. A safety switch turned off: right only on a laptop. The start-up log warns while it is set | off |
+| `FALLASKOLI_ORIGIN_CHECK` | `0` stops the server refusing writing requests that come from another site (the second lock beside `SameSite=Lax`). A safety switch turned off: right only for a test tool that sends a foreign `Origin`. The start-up log warns while it is set | on |
 | `FALLASKOLI_DATA` | Where the data lives (Part 3) | `server/data/` in the program folder; `/data` in the container |
 | `FALLASKOLI_TRUST_PROXY` | Believe the proxy about the visitor's address: `fly` (Fly-Client-IP, which Fly's edge sets), `1` (one proxy such as Caddy or nginx: the last X-Forwarded-For entry). Unset, the headers are ignored | `fly` in fly.toml; unset in the container |
 | `FALLASKOLI_UID` | The user the server becomes after starting (`FALLASKOLI_GID`, its group, is the same number unless set) | `1000` in the container |
