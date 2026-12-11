@@ -24,6 +24,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Þyngd sést ekki fyrr en hún hefur verið útskýrð**: „þyngd N“ í haus spurninga, talan í hringjum
   Færnikortsins, „á þyngd N“ í línum þess og spjöldum, hækkun þyngdar og lína skýringanna um töluna í
   hringnum bíða útskýringarinnar. Útskýringin bendir nú líka á þyngdarmælinn efst á skjánum.
+- **Efni annars bekkjar lofar engu**: hnútur sem er utan námsefnis nemandans, í flokki sem bíður, segir
+  ekki lengur „Opnast í lotu N“ heldur að hann sé lokaður í námsefninu.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

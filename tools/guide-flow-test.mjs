@@ -465,15 +465,29 @@ async function flow(vp, { poor }) {
     const said = [m.innerText, ...[...m.querySelectorAll("[aria-label],[title]")].filter((e) => !e.closest("[hidden]")).map((e) => `${e.getAttribute("aria-label") || ""} ${e.getAttribute("title") || ""}`)].join(" ");
     const node = m.querySelector('.smlane[data-skill="nafnord"] .smnode:not(.locked):not(.later)');
     node.click();
-    const sheet = document.querySelector(".sheet");
-    const panel = sheet ? sheet.innerText : "(no panel)";
-    const close = sheet && sheet.querySelector("button.x, .sheetclose, [aria-label='Loka']");
-    if (close) close.click(); else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    return { map: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(said) || [""])[0], panel: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(panel) || [""])[0] };
+    const sheet = document.querySelector(".sheetmodal");
+    const panel = sheet ? sheet.innerText : "";
+    if (sheet) sheet.querySelector(".sheetx").click();
+    return { opened: !!sheet, map: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(said) || [""])[0], panel: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(panel) || [""])[0] };
   });
   ok(!th.map, `the Færnikort says nothing of þyngd before it is explained: “${th.map}”`);
-  ok(!th.panel, `…nor does a node's panel: “${th.panel}”`);
+  ok(th.opened && !th.panel, `…nor does a node's panel: “${th.panel}” (opened: ${th.opened})`);
   ok(!(await closedShown(page)).length, `nothing closed is on the Færnikort: ${(await closedShown(page)).join(", ")}`);
+  await page.keyboard.press("Escape");
+  /* A node of a year the pupil's material does not have, in a lane that
+     waits, promises no sitting (review M5). */
+  const offNode = await page.evaluate(async () => {
+    const b = document.querySelector("#skillmap .smlane.waits .smnode.off");
+    if (!b) return null;
+    b.click();
+    await new Promise((r) => setTimeout(r, 100));
+    const sheet = document.querySelector(".sheetmodal");
+    const t = sheet ? sheet.innerText.replace(/\s+/g, " ") : "";
+    if (sheet) sheet.querySelector(".sheetx").click();
+    return { node: b.dataset.node, text: t };
+  });
+  ok(offNode && !/Opnast í lotu/.test(offNode.text) && /lokað í námsefninu/.test(offNode.text),
+    `an off-year node in a waiting lane says it is switched off, not when it opens: ${JSON.stringify(offNode)}`);
   await page.keyboard.press("Escape");
   await shot(page, vp, "11-faernikort");
   await page.evaluate(() => window.FALLASKOLI.openView("practice"));

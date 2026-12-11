@@ -413,9 +413,12 @@ export function openNode(ctx, id) {
     if (!featureOn(app, "thyngd")) d = { ...d, mastery: noBand(d.mastery) };
     const mine = mapOf(app.S, now, effectivePolicy(app.S));
     cat = catOf(mine, id);
-    /* Námsleiðin: not open yet is not "switched off". */
+    /* Námsleiðin: not open yet is not "switched off" — and switched off
+       (a year the pupil's material does not have) is not "opens in sitting
+       N", even in a lane that waits (review M5). */
     const st = standingIn(mine, id);
-    wait = cat && cat.guide && cat.guide.locked ? `${cat.guide.text}.` : st && st.later ? G.laterSaid : null;
+    wait = st && st.on === false ? null
+      : cat && cat.guide && cat.guide.locked ? `${cat.guide.text}.` : st && st.later ? G.laterSaid : null;
     canPractise = !wait && !!(app.canPractiseNode && app.canPractiseNode(id));
     drill = new Set(weakWords(app.S, app.lex).filter((w) => w.drillable).map((w) => w.key));
   }
