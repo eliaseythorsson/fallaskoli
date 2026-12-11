@@ -209,7 +209,7 @@ function legendHTML({ teacher, wide = true }) {
     <li class="smlegmarks"><span class="smlegrings" aria-hidden="true">${LEGEND_MARKS.map((k) => ringSVG(k, 20)).join("")}</span>
       <span><b>Hringurinn</b> fyllist eftir því sem ${teacher ? "nemandinn nær" : "þú nærð"} betra valdi á efninu:
         ${LEGEND_MARKS.map((k) => LABELS[k].toLowerCase()).join(" → ")}</span></li>
-    <li><span aria-hidden="true">${ringSVG(3, 20, 3)}</span>
+    <li data-feature="thyngd"><span aria-hidden="true">${ringSVG(3, 20, 3)}</span>
       <span><b>Talan í hringnum</b> er þyngdin sem hringurinn mælir. Þegar ${teacher ? "nemandinn hækkar" : "þú hækkar"} um þyngd
         mælir hann svörin á nýju þyngdinni — þá getur hann tæmst og fyllist aftur með æfingu</span></li>
     ${teacher ? "" : `<li><span class="smlegword" aria-hidden="true">í gær</span>
@@ -410,6 +410,7 @@ export function openNode(ctx, id) {
   } else {
     const now = Date.now();
     d = nodeDetail(node, app.S, now);
+    if (!featureOn(app, "thyngd")) d = { ...d, mastery: noBand(d.mastery) };
     const mine = mapOf(app.S, now, effectivePolicy(app.S));
     cat = catOf(mine, id);
     /* Námsleiðin: not open yet is not "switched off". */
@@ -452,6 +453,17 @@ function wireMap(el, ctx) {
   };
 }
 
+/* Námsleiðin: until Þyngd has been explained, the map says nothing of it —
+   no number in a ring, no "á þyngd N" in a line, no rise from one þyngd to
+   the next (review M2). The lane's own þyngd chip is gated where it is
+   drawn (`data-feature="thyngd"`). */
+const noBand = (m) => (m && m.band ? { ...m, band: 0 } : m);
+/** The map as drawn for a pupil to whom Þyngd is not open yet. */
+function withoutThyngd(view) {
+  return { ...view, cats: view.cats.map((c) => ({ ...c, mastery: noBand(c.mastery), rise: null,
+    groups: c.groups.map((g) => ({ ...g, nodes: g.nodes.map((n) => ({ ...n, mastery: noBand(n.mastery), before: undefined })) })) })) };
+}
+
 /** Framvinda: the pupil's own map, and under it the patterns of no node. */
 export function renderSkillMap(app) {
   const el = $("skillmap");
@@ -460,7 +472,8 @@ export function renderSkillMap(app) {
   /* A skill the map has never shown is written down as it is: the first
      look is not a rise (a new pupil, a pupil from before 6.14). */
   if (noteMapShown(app.S)) app.save();
-  const view = mapOf(app.S, Date.now(), effectivePolicy(app.S));
+  const all = mapOf(app.S, Date.now(), effectivePolicy(app.S));
+  const view = featureOn(app, "thyngd") ? all : withoutThyngd(all);
   el.innerHTML = mapHTML(view, { wide: isWide() });
   wireMap(el, { app });
   playRises(el, app);

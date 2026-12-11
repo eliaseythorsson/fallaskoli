@@ -565,7 +565,7 @@ RENDER.fill = function (app) {
     : esc(n.o);
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(s, i, '<span class="blank">?</span>')}</p>
     ${t.lead ? `<p class="gloss">${fmt(t.lead)}</p>` : ""}
     <div class="prompt-row">
@@ -756,7 +756,7 @@ RENDER.verbslot = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(t.s, t.i, '<span class="blank">?</span>')}</p>
     <div class="prompt-row">
       <div class="lemma-box">
@@ -1466,7 +1466,7 @@ RENDER.clause = function (app) {
 
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Hvers konar setning er undirstrikaði hlutinn?</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Hvers konar setning er undirstrikaði hlutinn?</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${marked}</p>
     <p class="gloss">Aðalsetning getur staðið ein og sér. Aukasetning er liður í annarri setningu.
       Nafnháttarsetning er mynduð með sögn í nafnhætti.</p>
@@ -1598,7 +1598,7 @@ RENDER.villur = function (app) {
   const n = t.hunt.errors;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Villuveiðar</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Villuveiðar</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     ${huntTextHTML(t)}
     <p class="gloss">${huntHint(t, n)}</p>
     <div id="huntedits" class="huntedits"></div>
@@ -1676,7 +1676,7 @@ RENDER.smidja = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Setningasmiðja</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Setningasmiðja</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <div class="wcards">${t.cards.map((c) => cardHTML(c)).join('<span class="wdash">–</span>')}</div>
     <p class="gloss">Búðu til eina setningu úr orðunum, í þessari röð. Beygðu hvert orð svo það passi
       í setninguna. Tíð sagnarinnar og tala nafnorðanna standa á spjöldunum; fallið finnur þú sjálf(ur).</p>
@@ -1760,7 +1760,7 @@ RENDER.umritun = function (app) {
   }).join("");
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>${esc(t.title || "Umritun · " + (TRANSFORM_NAME[t.kind] || ""))}</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>${esc(t.title || "Umritun · " + (TRANSFORM_NAME[t.kind] || ""))}</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${shown}</p>
     <p class="gloss">${fmt(t.instruction)}</p>
     <div class="answer">

@@ -95,10 +95,14 @@ export function createShows(app, h) {
       ];
     },
 
-    /* Þyngd: the flokkur's own, on the Færnikort. */
+    /* Þyngd: the flokkur's own, on the Færnikort, then the header's meter. */
     thyngd(ctx) {
       const band = ctx.skill ? Math.round(storedLevel(app.S, ctx.skill)) : null;
-      return [spot("thyngd", "band", lane(ctx.skill, ".smband"), { band: band || 1 }, { prepare: view("map"), open: false })];
+      return [
+        spot("thyngd", "band", lane(ctx.skill, ".smband"), { band: band || 1 }, { prepare: view("map"), open: false }),
+        /* …and the meter in the header, which shows it in every question. */
+        spot("thyngd", "header", "header.thyngd", {}, { open: false }),
+      ];
     },
 
     /* The second try, under the verdict that offers it; at its place on the

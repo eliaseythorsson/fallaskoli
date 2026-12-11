@@ -86,6 +86,7 @@ export const TARGETS = Object.freeze({
   "header.weeks": { view: null, when: "rest", built: "src/body.html" },
   "header.level": { view: null, when: "rest", built: "src/body.html" },
   "header.due": { view: null, when: "due", built: "src/body.html" },
+  "header.thyngd": { view: null, when: "rest", built: "src/body.html" },
 
   /* Færnikort. */
   "map.thyngd": { view: "map", when: "thyngd", built: "src/js/ui/skillmap.js" },

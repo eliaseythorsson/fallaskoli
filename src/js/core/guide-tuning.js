@@ -547,6 +547,7 @@ export const TEXTS = Object.freeze({
     },
     thyngd: {
       band: { text: "Í þessum flokki er þyngdin þín núna {band}. Þyngdin ræður hversu erfiðar spurningar þú færð: hún hækkar þegar vel gengur og lækkar þegar illa gengur, svo að efnið sé hvorki of létt né of erfitt." },
+      header: { text: "Hér efst sérðu þyngd spurningarinnar sem þú ert að svara: því fleiri strik, því þyngri spurning." },
     },
     annad_taekifaeri: {
       here: { text: "Svarið var ekki alveg rétt, svo að þú færð að reyna einu sinni enn. Lestu regluna og breyttu svarinu. Rétt svar í annarri tilraun gefur hálft XP." },

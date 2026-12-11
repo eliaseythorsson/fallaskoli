@@ -318,6 +318,8 @@ async function flow(vp, { poor }) {
   const line = await page.$eval("#runbar .runline", (e) => e.getAttribute("aria-label"));
   ok(line.startsWith(fill(L.sitting, { n: 1, m: M })), `the session's line says “Lota 1 af ${M}”: ${line}`);
   ok(await shown(page, "#task .workedex"), "the new type opens with its worked example");
+  leak = await closedShown(page);
+  ok(!leak.length, `nothing closed is on the first question — no “þyngd N” before Þyngd is explained (review M2): ${leak.join(", ")}`);
   /* The parts of a question, pointed at once. */
   await waitBeat(page, "the pointers at the parts of a question");
   const parts = [];
@@ -457,6 +459,22 @@ async function flow(vp, { poor }) {
   ok(fk.fresh.length === 1 && fk.fresh[0] === "nafnord", `the flokkur that has just opened is marked new: ${fk.fresh}`);
   ok(fk.later.length > 0 && fk.later.every((x) => x === TEXTS.skillmap.later), "a node whose types are still to come says so");
   ok(fk.order[0] === "nafnord", "what is open comes first");
+  /* Þyngd is explained in sitting 4: until then the map says nothing of it (review M2). */
+  const th = await page.evaluate(() => {
+    const m = document.getElementById("skillmap");
+    const said = [m.innerText, ...[...m.querySelectorAll("[aria-label],[title]")].filter((e) => !e.closest("[hidden]")).map((e) => `${e.getAttribute("aria-label") || ""} ${e.getAttribute("title") || ""}`)].join(" ");
+    const node = m.querySelector('.smlane[data-skill="nafnord"] .smnode:not(.locked):not(.later)');
+    node.click();
+    const sheet = document.querySelector(".sheet");
+    const panel = sheet ? sheet.innerText : "(no panel)";
+    const close = sheet && sheet.querySelector("button.x, .sheetclose, [aria-label='Loka']");
+    if (close) close.click(); else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    return { map: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(said) || [""])[0], panel: (/[^.]{0,30}þyngd[^.]{0,30}/i.exec(panel) || [""])[0] };
+  });
+  ok(!th.map, `the Færnikort says nothing of þyngd before it is explained: “${th.map}”`);
+  ok(!th.panel, `…nor does a node's panel: “${th.panel}”`);
+  ok(!(await closedShown(page)).length, `nothing closed is on the Færnikort: ${(await closedShown(page)).join(", ")}`);
+  await page.keyboard.press("Escape");
   await shot(page, vp, "11-faernikort");
   await page.evaluate(() => window.FALLASKOLI.openView("practice"));
 
