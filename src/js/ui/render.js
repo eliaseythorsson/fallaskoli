@@ -946,7 +946,7 @@ function submitSyntax(app) {
   /* "Frumlag er …" — a sentence begins with a capital, also when its first
      word is a term with a glossary link. */
   const roleName = t.askRole.charAt(0).toUpperCase() + t.askRole.slice(1);
-  const answer = `<p>${fmt(roleName)} er <span class="forms">${
+  const answerLine = `<p>${fmt(roleName)} er <span class="forms">${
     good.map((k) => esc(t.s.tok[k].w)).join(", ")}</span>.</p>`;
 
   answer(app, t, j, () => {
@@ -957,13 +957,13 @@ function submitSyntax(app) {
       <h3>Þetta orð er ekki metið</h3>
       <p>Um hlutverk orðsins <span class="forms">${esc(t.s.tok[t.picked].w)}</span> í þessari
         málsgrein má deila, svo svarið telst hvorki rétt né rangt.</p>
-      ${answer}
+      ${answerLine}
       <p class="streakline">Enter fyrir næstu.</p></div>`;
       return;
     }
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
-    ${answer}
+    ${answerLine}
     ${whyBox(structureNote(t.s), "bygging")}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
   });

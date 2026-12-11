@@ -111,7 +111,7 @@ export const TARGETS = Object.freeze({
   "practice.assign": { view: "practice", when: "assign", built: "src/js/ui/session.js" },
 
   /* Æfa: inside a session. */
-  "question.retry": { view: "practice", when: "retry", built: "src/js/ui/render.js" },
+  "question.retry": { view: "practice", when: "retry", built: "src/js/ui/answer-flow.js" },
   "question.three": { view: "practice", when: "three", built: "src/js/ui/session.js" },
   "question.hardword": { view: "practice", when: "hardword", built: "src/js/ui/session.js" },
   "summary.xp": { view: "practice", when: "summary", built: "src/js/ui/session.js" },
