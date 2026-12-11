@@ -238,12 +238,12 @@ export function mapModel(path, standing) {
   const label = finished ? T.finished : next ? fillText(TEXTS.labels.sitting, { n: nextNo || 0, m })
     : fillText(T.allDone, { m });
   /* What is next, by name: the flokkur; for a sitting with features only,
-     what it explains; after the last one, what the tail still explains,
-     then Ný tegund í dag if anything remains. */
+     what it explains; after the last one, the next of what the tail still
+     explains, then Ný tegund í dag if anything remains. */
   let what = "";
   if (!next && !finished && left.length) {
-    what = listText(left.flatMap((id) => { const x = momentOf.get(id); return x ? x.features : [id.replace(/^feature:/, "")]; })
-      .map(featureName));
+    const x = momentOf.get(left[0]);
+    what = listText((x ? x.features : [left[0].replace(/^feature:/, "")]).map(featureName));
   } else if (next) {
     const stop = groups.flatMap((g) => g.stops).find((x) => x.at === next.n);
     what = next.skill ? (skillById(next.skill) || { nm: next.skill }).nm

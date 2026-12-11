@@ -9,7 +9,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ### Námsleiðin: skráin og skjárinn saman eftir rýnina (#278)
 - **Kortið segir „Námsleiðinni er lokið“ aðeins þegar henni er lokið**: þegar fáir flokkar eru á og
   halinn er enn útskýrður í hvíld eftir síðustu lotuna segir kortið (og lína kennarans og Leiðarvísir)
-  „Öllum M lotum lokið · Næst: …“ og nefnir það sem eftir er (`TEXTS.map.allDone`).
+  „Öllum M lotum lokið · Næst: …“ og nefnir það sem kemur næst (`TEXTS.map.allDone`). Vafraprófið
+  (`narrowTail` í `tools/guide-flow-test.mjs`) fer með tvo flokka á í gegnum halann: dagskammtur í
+  hvíld í réttri röð, ekkert lokað á skjánum, og lokaspjaldið aðeins þegar halinn er búinn.
 - **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
   það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (lotur 1 og 2), boðið um bekk og
   lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.

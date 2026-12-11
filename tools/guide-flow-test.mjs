@@ -39,7 +39,10 @@ import { sleep } from "./lib.mjs";
 import { TEXTS, LIMITS, QUESTION_PARTS } from "../src/js/core/guide-tuning.js";
 import { FEATURES } from "../src/js/core/features.js";
 import { momentId, computePath } from "../src/js/core/guide.js";
-import { createPolicy, presetPolicy } from "../src/js/core/policy.js";
+import { createPolicy, presetPolicy, sanitisePolicy } from "../src/js/core/policy.js";
+import { blankState, fullPolicy } from "../src/js/core/state.js";
+import { SKILL_IDS } from "../src/js/core/skills.js";
+import { startGuide, standing } from "../src/js/core/guide-record.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const BUILT = process.argv[2] ? path.join(root, process.argv[2]) : htmlPath();
@@ -947,6 +950,93 @@ async function whole(vp) {
   await ctx.close();
 }
 
+/* ---------- a narrow ceiling: the tail, then the closing (review M7) --------------------- */
+
+/** Two flokkar on: the types run out before the features do. After the last
+    sitting the features left (the path's `tail`) are explained at rest, a
+    day's share at a time, in order; the map says every Lota is done and
+    names what is left, not "Námsleiðinni er lokið"; the closing card comes
+    only once the tail is explained. A new day is made by forgetting the
+    day's count of moments shown (`S.guide.trig`), as tomorrow would. */
+async function narrowTail(vp) {
+  where = `[${vp.name} tail]`;
+  through.vp = vp;
+  const { ctx, page } = await open(vp);
+  const C = TEXTS.closing, PD = TEXTS.practiceDuel;
+  const ON = ["nafnord", "stafsetning"];
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  /* The same pupil worked out here: their path, their tail. */
+  const S0 = blankState();
+  SKILL_IDS.forEach((id) => { S0.enabled[id] = ON.includes(id); });
+  S0.allowed = sanitisePolicy(presetPolicy(8));
+  startGuide(S0, "2027-01-04");
+  const path = standing(S0, fullPolicy(S0), "2027-01-04").path;
+  const tail = path.tail;
+  ok(tail.length > LIMITS.momentsPerSitting, `two flokkar leave a tail longer than a day's share (${tail.length})`);
+  await page.evaluate((on, steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    for (const id of Object.keys(S.enabled)) S.enabled[id] = on.includes(id);
+    const d = new Date(Date.now() - 86400000);
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    g.told["feature:_parts"] = day; g.told["feature:_parts2"] = day; g.told["feature:_year"] = day;
+    S.totalAnswers = 90; S.totalCorrect = 70;
+    A.refresh();
+  }, ON, path.sittings.flatMap((x) => x.steps), [...path.start, ...path.sittings.flatMap((x) => [x.before, x.after])].filter(Boolean));
+  const told = () => page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.told));
+  const label = () => page.evaluate(() => {
+    const el = window.FALLASKOLI.sitting.journey({ compact: true });
+    return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+  });
+  let closedAt = -1, shownTail = [];
+  for (let day = 1; day <= 10 && closedAt < 0; day++) {
+    const before = (await page.evaluate(() => window.FALLASKOLI.sitting.log().length));
+    await page.evaluate(() => { const A = window.FALLASKOLI; delete A.S.guide.trig; A.openView("practice"); if (!A.run) A.next(); });
+    await sleep(400);
+    for (let k = 0; k < 30; k++) {
+      if (await page.$(".scrim")) { await closeBadges(page); continue; }
+      const b = await beat(page);
+      if (!b) { await sleep(300); if (!(await beat(page))) break; continue; }
+      if (b.title === C.title) {
+        const t = await told();
+        ok(tail.every((m) => t.includes(m)), `day ${day}: the closing card comes only once the tail is explained; still to come: ${tail.filter((m) => !t.includes(m))}`);
+        ok(b.kind === "map" || (await page.$("#guide [data-kind=map]")), "the closing card is on the finished map");
+        await shot(page, vp, "tail-closing");
+        closedAt = day;
+      } else if (day === 1 && k === 0) await shot(page, vp, "tail-first-at-rest");
+      /* The practice duel of Einvígi is offered: not now. */
+      if (b.alt && b.next === PD.go) await click(page, "#guide .galt");
+      else await guideNext(page);
+      await sleep(180);
+    }
+    const log = await page.evaluate(() => window.FALLASKOLI.sitting.log());
+    const today = log.slice(before).filter((e) => !e.scheduled);
+    ok(today.length <= LIMITS.momentsPerSitting, `day ${day}: ${today.length} moments at rest (at most ${LIMITS.momentsPerSitting})`);
+    shownTail.push(...today.map((e) => e.moment).filter((m) => tail.includes(m)));
+    const t = await told();
+    const left = tail.filter((m) => !t.includes(m));
+    const l = await label();
+    if (left.length) {
+      ok(l.includes(fill(TEXTS.map.allDone, { m: path.m })) && !l.includes(TEXTS.map.finished),
+        `day ${day}: with ${left.length} of the tail still to explain the map says every Lota is done, not that the guide is over: ${l.slice(0, 120)}`);
+      if (day === 1) await shot(page, vp, "tail-home-day-1");
+    }
+    const bad = await closedShown(page);
+    ok(!bad.length, `day ${day}: nothing closed on the screen: ${bad.join("; ")}`);
+  }
+  ok(closedAt > 1, `the tail took more than one day, and the closing came at its end (day ${closedAt})`);
+  ok(JSON.stringify(shownTail) === JSON.stringify(tail.filter((m) => shownTail.includes(m))), `the tail came in its order: ${shownTail}`);
+  ok(tail.every((m) => shownTail.includes(m)), `every moment of the tail was shown at rest: missing ${tail.filter((m) => !shownTail.includes(m))}`);
+  const end = await label();
+  ok(end === "" || end.includes(TEXTS.map.finished), `after the closing the map says the guide is over: ${end.slice(0, 80)}`);
+  await ctx.close();
+}
+
 /* ---------- the first screen: nothing closed behind the welcome (review I1) ----------- */
 
 /** A new pupil's first screen, and the screen left when the welcome is
@@ -1276,6 +1366,8 @@ try {
   await run(classroom, DESK);
   await run(lesefni, PHONE);
   await run(lesefni, DESK);
+  await run(narrowTail, PHONE);
+  await run(narrowTail, DESK);
   await run(teacherStarts, PHONE);
   await run(teacherStarts, DESK);
   await run(yearOffer, PHONE, { take: false });
