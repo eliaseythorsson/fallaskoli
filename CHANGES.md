@@ -23,7 +23,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Námsleiðin hefur eitt viðmót gagnvart restinni af forritinu** (#307; `core/guide-record.js` `todayGuide`,
   `sittingGuide`; ADR 0009 uppfært). `core/run.js` og `core/today.js` reiknuðu sjálf hlut leiðarinnar í lotu
   (hvar nemandinn stendur, fyrstu spurningarnar). Nú gerir leiðin það og lotan ber það. Próf nefnir hverja
-  einingu utan leiðarinnar sem seilist fram hjá viðmótinu.
+  einingu utan leiðarinnar sem seilist framhjá viðmótinu.
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`

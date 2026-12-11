@@ -3,7 +3,9 @@
    session's part in the guide and its end, practice done, the types met.
    Everything else in core/guide-record.js — where the pupil stands, the
    path, the marks — belongs to the guide's own modules. This test names
-   any other module that reaches past the interface. */
+   any other module that reaches past the interface. `tools/` is not
+   walked: its one user, tools/guide-flow-test.mjs, is a harness of the
+   guide itself. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -31,7 +33,7 @@ const INTERFACE = new Set([
 /** The guide's own modules: they may use all of the record. */
 const GUIDE = (rel) =>
   /^src\/js\/core\/guide[\w-]*\.js$/.test(rel) || /^src\/js\/ui\/guide[\w-]*\.js$/.test(rel) ||
-  ["src/js/ui/sitting.js", "src/js/ui/feature-gate.js", "src/js/ui/leidarvisir.js"].includes(rel);
+  rel === "src/js/ui/sitting.js";
 
 function walk(dir, out = []) {
   for (const e of readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
@@ -53,6 +55,8 @@ test("outside the guide, only the guide's interface is imported from core/guide-
         if (!INTERFACE.has(name)) past.push(`${rel}: ${name}`);
     }
     if (/import\s*\*\s*as\s+\w+\s+from\s*["'][^"']*guide-record\.js["']/.test(src)) past.push(`${rel}: import *`);
+    if (/\bimport\(\s*["'][^"']*guide-record\.js["']\s*\)(?!\.\w)/.test(src)) past.push(`${rel}: import()`);
+    if (/export\s*(\*|\{[^}]*\})\s*from\s*["'][^"']*guide-record\.js["']/.test(src)) past.push(`${rel}: export … from`);
   }
   assert.ok(users >= 10, "the walk found the modules that use the guide");
   assert.deepEqual(past, [], "reach the guide through its interface (docs/adr/0009), or move the code into the guide");
