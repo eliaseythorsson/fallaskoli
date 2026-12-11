@@ -54,7 +54,7 @@ test("the map counts its áfangar in the right number: 19, 21 (sittings gone), 1
 });
 
 test("„Öllum {m} áföngum lokið“ and the closing card's first paragraph take the singular for 1 and 21", () => {
-  const M = TEXTS.map, C = TEXTS.closing;
+  const M = TEXTS.map;
   assert.equal(fillCount(19, M.allDoneOne, M.allDone, { m: 19 }), "Öllum 19 áföngum lokið");
   assert.equal(fillCount(21, M.allDoneOne, M.allDone, { m: 21 }), "Öllum 21 áfanga lokið");
   assert.equal(closingText({ m: 19, queue: [] })[0], "Þú hefur lokið öllum 19 áföngunum. Vel gert!");
