@@ -30,6 +30,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   fylltur upp með tegund úr næsta hópi (það klauf pörin sem leiðin heldur saman og gat fært tvö ný
   svarsnið sama daginn). Dagarnir verða því jafnmargir og skjalið segir (20, 29 og 35 í 8., 9. og 10.
   bekk), og próf ber dagana sem hermdur nemandi fær saman við töfluna.
+- Athugasemdin við `LIMITS.answersToCount` segir nú það sem 14 daga reglan gerir: hvert svar á fyrri degi
+  telst æfing, hvers kyns sem er; á deginum sjálfum þarf lotu sem er leikin svo langt.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

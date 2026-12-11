@@ -477,6 +477,13 @@ test("the 14-day rule counts from ANY practice, not from the last sitting (revie
   assert.equal(at(duel, day(20)).away, false);
   assert.equal(at(duel, day(29)).away, true);
 
+  /* One answer on an earlier day is practice of a kind (review M14: the
+     comment on LIMITS.answersToCount says so now). */
+  const one = JSON.parse(JSON.stringify(S));
+  one.days[day(10)] = { a: 1, c: 0, xp: 0, ms: 0, nw: 0, sk: {}, g: 10, lg: 1, wg: 4 };
+  assert.ok(LIMITS.answersToCount > 1);
+  assert.equal(at(one, day(20)).away, false);
+  assert.equal(at(one, day(24)).away, true);
   /* A day the program was only opened on is not practice. */
   const idle = JSON.parse(JSON.stringify(S));
   idle.days[day(10)] = { a: 0, c: 0, xp: 0, ms: 0, nw: 0, sk: {}, g: 10, lg: 1, wg: 4 };

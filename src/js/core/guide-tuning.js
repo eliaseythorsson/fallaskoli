@@ -43,8 +43,12 @@ export const LIMITS = Object.freeze({
       opens with the worked example; all of them come before anything else. */
   askNewEach: 3,
   /** Ný tegund í dag: a session carries the day's new types only when it is
-      played this far, and a day counts as practised (for `daysAway`) only
-      when a session in it was. */
+      played this far. For `daysAway` (the owner's rule: so many days with
+      no practice of any kind) any answer on an earlier day counts, a duel's
+      or a drill's too; on the day itself it takes a session played this far
+      (or a sitting played to the end), so that a question or two after a
+      long break does not end the break before its refresher
+      (core/guide-record.js `lastPractice`). */
   answersToCount: 5,
 });
 
