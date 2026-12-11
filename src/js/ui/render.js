@@ -53,7 +53,7 @@ const examples = new WeakMap();
 
 function exampleHTML(ex) {
   return `<details class="workedex" open>
-    <summary>Ný tegund spurningar: svona er hún leyst</summary>
+    <summary>Ný tegund spurninga: svona er hún leyst</summary>
     <p class="wq">${fmt(ex.q, { gloss: false })}</p>
     <p class="wa"><b>Svar:</b> ${fmt(ex.a, { gloss: false })}</p>
     <p class="wh"><b>Svona:</b> ${fmt(ex.how, { gloss: false })}</p>

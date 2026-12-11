@@ -36,6 +36,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   skýringum táknanna, Merki frá titlinum, Stillingar frá „Færa milli tækja“ og Æfa frá síðustu lotunum.
 - **Tölur og nöfn í textunum eru prófuð**: „10, 15 eða 20“, „sex orð“ og „þremur“ eru bundin föstunum sem
   þau lýsa, og nöfn flipanna í textum Námsleiðarinnar við `src/body.html` (`tests/ui/guide-texts.test.js`).
+- **Textar leiðréttir**: „stig“ segir nú hvort átt er við stigið í flokknum eða heildarstigið;
+  „bekkjareinvígi“ alls staðar (ekki „liðaeinvígi“); „tegund spurninga“ í einni mynd; „Hvert strik er eitt
+  svar, upp að markmiðinu“; Lota dagsins lofar ekki „einhverju nýju“ á Námsleiðinni; „Þú getur ekki tekið
+  þetta til baka“; „Það er betra að æfa lítið og oft …“.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

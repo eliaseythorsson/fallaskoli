@@ -275,7 +275,7 @@ export const TEXTS = Object.freeze({
         text: Object.freeze([
           "Gerðu þetta aðeins ef þú hefur notað Fallaskóla áður og þekkir forritið.",
           "Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu, án útskýringa.",
-          "Þú getur ekki hætt við þetta á eftir.",
+          "Þú getur ekki tekið þetta til baka.",
         ]),
         /** Added to the last paragraph only where there is a server: without
             one nobody can put the pupil back. */
@@ -384,7 +384,7 @@ export const TEXTS = Object.freeze({
   /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
   parts: Object.freeze({
     example: { nm: "Sýnidæmi",
-      text: "Þegar ný tegund spurningar kemur sérðu fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan." },
+      text: "Þegar ný tegund spurninga kemur sérðu fyrst dæmi sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir neðan." },
     lesson: { nm: "Lesefni",
       text: "Þessi hnappur opnar síðuna í Lesefni sem útskýrir regluna á bak við spurninguna. Lotan bíður á meðan þú lest." },
     hint: { nm: "Vísbending",
@@ -446,7 +446,7 @@ export const TEXTS = Object.freeze({
     none: "Ekkert fannst. Prófaðu annað orð.",
     /** The three sections, and the row of buttons that jumps to them. */
     jump: "Kaflar í Leiðarvísinum",
-    sections: Object.freeze({ app: "Forritið", types: "Spurningategundir", path: "Leiðin" }),
+    sections: Object.freeze({ app: "Forritið", types: "Tegundir spurninga", path: "Leiðin" }),
     appLead: "Hlutar forritsins, í sömu röð og Námsleiðin kynnir þá.",
     typesLead: "Allar tegundir spurninga sem þú getur fengið, flokkur fyrir flokk. Þú mátt skoða dæmi um hverja þeirra, líka þær sem eru ekki komnar.",
     pathLead: "Leiðin þín í gegnum Námsleiðina, lotu fyrir lotu.",
@@ -486,7 +486,7 @@ export const TEXTS = Object.freeze({
       due: "þegar eitthvað bíður upprifjunar",
       carddue: "þegar nýtt orð bíður",
       rescue: "þegar björgunaræfing býðst",
-      teamduel: "þegar liðaeinvígi er í gangi",
+      teamduel: "þegar bekkjareinvígi er í gangi",
       live: "þegar lifandi umferð er í gangi",
       classgoal: "þegar hópurinn hefur markmið",
     }),
@@ -501,7 +501,7 @@ export const TEXTS = Object.freeze({
     /** How a feature with no place on the path comes about, by its event
         (core/features.js `event`); `other` for an event with no line here. */
     events: Object.freeze({
-      "teamduel.started": "Opnast þegar kennarinn setur liðaeinvígi af stað",
+      "teamduel.started": "Opnast þegar kennarinn setur bekkjareinvígi af stað",
       "live.started": "Opnast þegar kennarinn setur lifandi umferð af stað",
       other: "Opnast þegar á þarf að halda",
     }),
@@ -531,7 +531,7 @@ export const TEXTS = Object.freeze({
   /** @type {Readonly<Record<string, Readonly<Record<string, { nm?: string, text: string }>>>>} */
   shows: Object.freeze({
     faernikort: {
-      lane: { text: "Hér er flokkurinn sem þú varst að æfa og þú ert á stigi {level} í honum. Stigið hækkar þegar þú æfir flokkinn." },
+      lane: { text: "Hér er flokkurinn sem þú varst að æfa og þú ert á stigi {level} í honum. Stigið í flokknum hækkar þegar þú æfir hann." },
       node: { nm: "Atriðin í flokknum",
         text: "Hver hringur er eitt atriði í flokknum og fyllist eftir því sem þú svarar rétt. Smelltu á hring til að skoða atriðið eða æfa það. Efst á kortinu er talið hve mörg atriði eru á hverju stigi, og undir „Hvað merkja táknin?“ er hvert tákn útskýrt." },
       tab: { text: "Færnikortið er alltaf hér, í fyrsta flipanum. Þar sérðu hvar þú stendur í hverjum flokki." },
@@ -549,7 +549,7 @@ export const TEXTS = Object.freeze({
     xp: {
       earned: { nm: "XP", text: "Þú fékkst {xp} XP í þessari lotu. XP færðu fyrir rétt svör, og meira fyrir erfiðari spurningar." },
       total: { nm: "XP alls", text: "Efst á skjánum sérðu allt XP sem þú hefur safnað: nú {total}. Við hliðina sérðu hve mörg svör voru rétt í dag og hve mörg rétt í röð." },
-      level: { nm: "Stig", text: "Þegar XP safnast upp hækkar stigið þitt. Þú ert á stigi {level} og það vantar {left} XP í stig {next}." },
+      level: { nm: "Heildarstig", text: "Allt XP þitt saman gefur heildarstigið, sem sést hér efst. Þú ert á stigi {level} alls og það vantar {left} XP í stig {next}." },
     },
     thyngd: {
       band: { text: "Í þessum flokki er þyngdin þín núna {band}. Þyngdin ræður hversu erfiðar spurningar þú færð: hún hækkar þegar vel gengur og lækkar þegar illa gengur, svo að efnið sé hvorki of létt né of erfitt." },
@@ -564,8 +564,8 @@ export const TEXTS = Object.freeze({
       later: { text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að það festist. Það kemur af sjálfu sér í lotunum þínum, og efst á skjánum sérðu hve margt bíður." },
     },
     dagsmarkmid: {
-      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} svör á dag og í dag eru komin {done}. Hvert strik er eitt svar." },
-      weeks: { nm: "Vikur í röð", text: "Vika telst með þegar þú nærð dagsmarkmiðinu {days} daga í vikunni. Hér sérðu hve margar vikur í röð það hefur tekist. Betra er að æfa lítið og oft en mikið og sjaldan." },
+      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} svör á dag og í dag eru komin {done}. Hvert strik er eitt svar, upp að markmiðinu." },
+      weeks: { nm: "Vikur í röð", text: "Vika telst með þegar þú nærð dagsmarkmiðinu {days} daga í vikunni. Hér sérðu hve margar vikur í röð það hefur tekist. Það er betra að æfa lítið og oft en mikið og sjaldan." },
     },
     villurnar_minar: {
       pattern: { nm: "Villumynstur", text: "Forritið tók eftir villu sem kemur aftur hjá þér: {pattern}. Það fylgist með henni og spyr oftar um hana þangað til hún lagast." },
@@ -579,7 +579,7 @@ export const TEXTS = Object.freeze({
       later: { text: "Þegar sama villan kemur aftur hjá þér býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
     },
     lota_dagsins: {
-      today: { text: "Á hverjum degi velur forritið {n} spurningar handa þér: upprifjun, það sem þarf að æfa betur og eitthvað nýtt. Lota dagsins er góð leið til að halda öllu við." },
+      today: { text: "Á hverjum degi velur forritið {n} spurningar handa þér: upprifjun og það sem þarf að æfa betur. Lota dagsins er góð leið til að halda öllu við." },
     },
     blandad: {
       mixed: { text: "Ef þú velur Blandað koma spurningar úr öllum flokkunum sem þú hefur opnað, í bland." },
@@ -590,7 +590,7 @@ export const TEXTS = Object.freeze({
     },
     endalaus_lota: {
       open: { text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
-      locked: { text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Hún opnast þegar þú nærð stigi {level}." },
+      locked: { text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Hún opnast þegar heildarstigið þitt nær {level}." },
     },
     merki: {
       won: { nm: "Þú vannst merki!", text: "Merki færðu fyrir það sem þú afrekar: fyrstu skrefin, þrautseigju, góðan árangur og margt fleira. Héðan í frá birtist hvert nýtt merki á skjánum þegar þú vinnur það." },
@@ -699,7 +699,7 @@ export const TEXTS = Object.freeze({
     stillingar: { nm: "Stillingar",
       text: "Í Stillingum ræður þú meðal annars dagsmarkmiðinu og hvaða efni er kveikt á." },
     xp: { nm: "XP og stig",
-      text: "Þú færð XP fyrir rétt svör. Þegar XP safnast upp hækkar stigið þitt í flokknum." },
+      text: "Þú færð XP fyrir rétt svör. XP hækkar stigið þitt í flokknum sem þú æfir og heildarstigið þitt efst á skjánum." },
     thyngd: { nm: "Þyngd",
       text: "Þyngdin segir hversu erfiðar spurningarnar í flokknum eru. Hún hækkar þegar vel gengur og lækkar þegar illa gengur." },
     /* The header counts WEEKS in a row ("Vikur í röð": weeks in which the
@@ -717,7 +717,7 @@ export const TEXTS = Object.freeze({
     thrjar_i_rod: { nm: "Þrjár í röð",
       text: "Þegar sama villan kemur aftur býðst þér að svara þremur spurningum í röð um hana. Þú ræður hvort þú þiggur það." },
     lota_dagsins: { nm: "Lota dagsins",
-      text: "Í Lotu dagsins eru spurningar valdar fyrir þig á hverjum degi: upprifjun, það sem þarf að æfa betur og eitthvað nýtt." },
+      text: "Í Lotu dagsins eru spurningar valdar fyrir þig á hverjum degi: upprifjun, það sem þarf að æfa betur og, eftir Námsleiðina, eitthvað nýtt." },
     blandad: { nm: "Blandað",
       text: "Ef þú velur Blandað koma spurningar úr öllum flokkunum sem þú hefur opnað." },
     lotuval: { nm: "Að velja lotu",
