@@ -125,7 +125,10 @@ test("flyctl's GitHub action is pinned to a commit", () => {
 
 test("a deploy takes a snapshot of the data first, and stops if it fails", () => {
   const deploy = read(".github/workflows/deploy.yml");
-  const snap = deploy.indexOf("flyctl volumes snapshots create");
+  /* The snapshot is asked for by scripts/fly-snapshot.sh (#270); which of its
+   * failures stop the deploy is tested in tests/build/ci-guards.test.js. */
+  assert.match(read("scripts/fly-snapshot.sh"), /flyctl volumes snapshots create/);
+  const snap = deploy.indexOf("scripts/fly-snapshot.sh \"$vol\"");
   const send = deploy.indexOf("flyctl deploy");
   assert.ok(snap > 0 && send > snap, "the snapshot comes before flyctl deploy");
   assert.doesNotMatch(deploy.slice(snap, send), /continue-on-error/);

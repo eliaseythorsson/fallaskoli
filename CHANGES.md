@@ -319,6 +319,35 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   nemandans er sýndur og `throwawayPupil`. Prófað í `tests/core/guide-control.test.js`,
   `tests/server/guide-control.test.js`, `tools/guide-test.mjs` og `tools/server-test.mjs`.
 
+### Ein leiðbeining um að setja Fallaskóla á netið (#175, hluti af #170)
+- `docs/HOSTING.md` er nú eina leiðbeiningin um að koma Fallaskóla á netið: skráin ein á hvaða
+  vefhýsingu sem er (§1), þjónninn á Fly.io með vinnuflæðunum eða í höndunum (§2), afrit og
+  endurheimt (§3, með skýrri athugasemd um að endurheimtin hafi ekki enn verið æfð, #164), vöktun
+  með `/health`, UptimeRobot og annálnum (§4), eigin vél með systemd og Caddy (§5), bilanaleit (§6)
+  og loks kafli eigandans sjálfs, vefurinn fallaskoli-elias og leiðin frá Makkanum (§7).
+- `docs/WEBSITE.md` er horfin; efni hennar er í §2.3, §3, §4.2 og §7. `docs/SERVER.md` lýsir nú
+  þjóninum einum: að prófa hann á eigin tölvu, allar stillingar í einni töflu (Part 2), gögnin og
+  dulkóðuðu afritin (Part 3) og hvað hann gerir (Part 4); eigin vél fluttist í `docs/HOSTING.md` §5.
+- Úreltar tölur leiðréttar: `docs/SERVER.md` §4.4 sagði enn að `fly.toml` gæfi vélinni 512 MB
+  (hún hefur 1 GB) og §2.1 að forritið notaði undir 100 MB. Leiðbeiningin um eigin vél bjó áður
+  umsjónaraðganginn til í möppu sem þjónustan les ekki; nú er hann búinn til í
+  `/var/lib/fallaskoli` (§5.6).
+- Ný lína í bilanaleit: ef skyndimyndaskref *Deploy website* stöðvast á „unable to perform backup
+  against uninitialized volume“ hefur engin vél tengt diskinn enn; *Set up website (once)* aftur
+  (það tekur enga skyndimynd) kemst framhjá því.
+- Allar tilvísanir uppfærðar: README, CONTRIBUTING, `fly.toml`, vinnuflæðin, `mac/*.command`,
+  athugasemdir í `server/` og prófum, `docs/PRIVACY.md`, `docs/BUILDING.md`, `docs/ARCHITECTURE.md`.
+
+### Vefsíðan: uppfærsla stöðvast ekki á diski sem hefur aldrei verið notaður (#270)
+- Fly getur ekki tekið afrit (snapshot) af gagnadiski sem engin vél hefur tengt enn, til dæmis eftir
+  fyrstu uppsetningu sem stöðvaðist í miðju eða á nýjum diski eftir endurheimt. *Deploy website*
+  stöðvaðist þá. Nú segir það frá því og heldur áfram, því ekkert á slíkum diski getur glatast: hann er tómur
+  eða gerður úr afriti sem er enn til.
+  Allar aðrar villur í afritinu stöðva uppfærsluna eins og áður.
+- Afritið er tekið með `scripts/fly-snapshot.sh`; `tests/build/ci-guards.test.js` keyrir það og
+  skrefið í `deploy.yml` með gervi-`flyctl` og staðfestir að aðeins þessi eina villa sleppur í gegn.
+  `docs/HOSTING.md` nefnir þetta í §6 („If something goes wrong“) og §3.4 (endurheimt, tilvik 1).
+
 ### Námsleiðin: ákvörðunin skráð og orðin skilgreind (#286, hluti af #278)
 - `docs/adr/0009`: Námsleiðin er reiknuð út frá því sem spurningategundir, flokkar og eiginleikar
   segja um sig sjálf, ekki handskrifaður listi. Þar stendur líka hverju var hafnað og hvers vegna

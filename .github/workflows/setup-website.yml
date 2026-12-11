@@ -1,12 +1,12 @@
-# Puts Fallaskóli on the internet for the first time (docs/WEBSITE.md step 3).
+# Puts Fallaskóli on the internet for the first time (docs/HOSTING.md §2.3).
 #
 # Run it from GitHub: Actions → "Set up website (once)" → Run workflow.
-# It does everything docs/HOSTING.md steps 3–5 do by hand:
+# It does everything docs/HOSTING.md §2.4 steps 3–5 do by hand:
 #   1. creates the app on Fly.io (if it is not there yet),
 #   2. creates its disk, where the accounts and progress are kept,
 #   3. builds the program and sends it up,
 #   4. creates your administrator account, with the password you chose and
-#      saved as the GitHub secret ADMIN_PASSWORD (docs/WEBSITE.md step 2).
+#      saved as the GitHub secret ADMIN_PASSWORD (docs/HOSTING.md §2.3 step 3).
 # The password is never printed: this log is public. It goes to the server on
 # standard input, not on a command line.
 # Running it again is safe: whatever already exists is left alone, and no
@@ -51,11 +51,11 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           if [ -z "$FLY_API_TOKEN" ]; then
-            echo "::error title=No Fly.io key::Add the secret FLY_API_TOKEN first (docs/WEBSITE.md step 2), then run this again."
+            echo "::error title=No Fly.io key::Add the secret FLY_API_TOKEN first (docs/HOSTING.md §2.3 step 3), then run this again."
             exit 1
           fi
           if [ -z "$ADMIN_PASSWORD" ]; then
-            echo "::error title=No administrator password::Add the secret ADMIN_PASSWORD first (docs/WEBSITE.md step 2), then run this again."
+            echo "::error title=No administrator password::Add the secret ADMIN_PASSWORD first (docs/HOSTING.md §2.3 step 3), then run this again."
             exit 1
           fi
           case "$APP" in
@@ -77,7 +77,7 @@ jobs:
             import { passwordProblem } from "./server/auth.mjs";
             const problem = passwordProblem(process.env.ADMIN_PASSWORD);
             if (problem) {
-              console.log("::error title=The password in ADMIN_PASSWORD is too weak::" + problem + " Change the secret (docs/WEBSITE.md step 2), then run this again.");
+              console.log("::error title=The password in ADMIN_PASSWORD is too weak::" + problem + " Change the secret (docs/HOSTING.md §2.3 step 3), then run this again.");
               process.exit(1);
             }'
 
@@ -179,6 +179,6 @@ jobs:
               echo "Accounts already existed, so no new administrator was made."
             fi
             echo ""
-            echo "Next: replace the secret FLY_API_TOKEN with a deploy token for this app only (docs/WEBSITE.md step 3)."
+            echo "Next: replace the secret FLY_API_TOKEN with a deploy token for this app only (docs/HOSTING.md §2.3 step 5)."
             echo "From now on the website updates itself whenever main changes (workflow **Deploy website**)."
           } >> "$GITHUB_STEP_SUMMARY"

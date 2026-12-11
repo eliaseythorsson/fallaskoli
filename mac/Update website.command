@@ -35,7 +35,7 @@ if [ "$branch" != "main" ]; then
     bold "Switching this folder back to main (it was on '$branch')"
     git switch -q main || stop "Could not switch to main."
   else
-    stop "This folder is on the branch '$branch' (not main) and has unsaved changes. Nothing was changed. To bring them to main, follow docs/WEBSITE.md, \"If Update website stops\": in Terminal, in this folder, type  n=\$(git stash list | wc -l); git stash push -u -m update-website && [ \"\$(git stash list | wc -l)\" -gt \"\$n\" ] && git switch main && git stash pop  — then double-click this again."
+    stop "This folder is on the branch '$branch' (not main) and has unsaved changes. Nothing was changed. To bring them to main, follow docs/HOSTING.md §7.2, \"If Update website stops\": in Terminal, in this folder, type  n=\$(git stash list | wc -l); git stash push -u -m update-website && [ \"\$(git stash list | wc -l)\" -gt \"\$n\" ] && git switch main && git stash pop  — then double-click this again."
   fi
 fi
 
@@ -88,7 +88,7 @@ if [ -f "$PENDING" ]; then
         git reset -q --hard origin/main
       elif ! git rebase -q --onto origin/main "$pending_sha" main; then
         git rebase --abort >/dev/null 2>&1
-        stop "Your newest changes and the ones on GitHub touch the same lines. Nothing was lost and nothing was sent. Follow docs/WEBSITE.md, \"If Update website stops\"."
+        stop "Your newest changes and the ones on GitHub touch the same lines. Nothing was lost and nothing was sent. Follow docs/HOSTING.md §7.2, \"If Update website stops\"."
       fi
       green "  your last pull request ($pending_branch) is merged"
       rm -f "$PENDING"; pending_branch="" ;;
@@ -104,7 +104,7 @@ if [ -f "$PENDING" ]; then
 fi
 if ! git pull -q --rebase origin main; then
   git rebase --abort >/dev/null 2>&1
-  stop "Your changes and the ones on GitHub touch the same lines. Nothing was lost and nothing was sent. To merge them, type  git pull --rebase origin main  in Terminal in this folder and follow docs/WEBSITE.md, \"If Update website stops\"."
+  stop "Your changes and the ones on GitHub touch the same lines. Nothing was lost and nothing was sent. To merge them, type  git pull --rebase origin main  in Terminal in this folder and follow docs/HOSTING.md §7.2, \"If Update website stops\"."
 fi
 green "  this folder now has everything that is on GitHub"
 
@@ -141,7 +141,7 @@ fi
 
 branch_name="${pending_branch:-mac/$(date +%Y-%m-%d-%H%M)}"
 git push -q --force-with-lease origin "main:refs/heads/$branch_name" \
-  || stop "Could not send to GitHub. If it asked for a password: run  gh auth login  in Terminal once (see docs/WEBSITE.md), then try again."
+  || stop "Could not send to GitHub. If it asked for a password: run  gh auth login  in Terminal once (see docs/HOSTING.md §7.1), then try again."
 echo "$branch_name $(git rev-parse main)" > "$PENDING"
 green "  sent to the branch $branch_name"
 

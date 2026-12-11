@@ -12,6 +12,8 @@
  *   - Every action from outside the repository is pinned to a commit, with its
  *     version in a comment; every workflow says what its token may do.
  *   - Every stage of both Dockerfiles is on the pinned images, by digest.
+ *   - #270: the snapshot before a deploy lets through only Fly's refusal to
+ *     snapshot a disk that has never been used; any other failure stops it.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -221,4 +223,102 @@ test("the ignore files carry no dead lines", () => {
     assert.ok(j < di.length && di[j].trim() !== "", `.dockerignore:${k + 1}: a comment with nothing under it`);
     k = j;
   }
+});
+
+/* #270 — the snapshot before a deploy. Fly cannot snapshot a disk no machine
+ * has mounted yet ("uninitialized volume": a first setup that stopped half-way,
+ * or a new disk from a restore), and such a disk holds nothing to protect, so
+ * that one message lets the deploy go on. Every other failure still stops it.
+ * flyctl is a stub here: it says what FAKE_CREATE_OUT says and exits with
+ * FAKE_CREATE_STATUS, and writes each call to FAKE_LOG. */
+const UNINIT = "Error: failed to snapshot vol_test123: invalid_argument: unable to perform backup against uninitialized volume";
+
+function withFakeFly(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fallaskoli-fly-"));
+  const log = path.join(dir, "calls.log");
+  fs.writeFileSync(path.join(dir, "flyctl"), `#!/usr/bin/env bash
+echo "$*" >> "$FAKE_LOG"
+case "$1 $2 $3" in
+  "volumes list "*) echo '[{"name":"fallaskoli_data","id":"vol_test123"}]';;
+  "volumes snapshots create") printf '%s\\n' "$FAKE_CREATE_OUT"; exit "$FAKE_CREATE_STATUS";;
+  "volumes snapshots list") echo '[{"created_at":"9999-01-01T00:00:00Z","status":"created"}]';;
+  *) echo "unexpected: $*" >&2; exit 99;;
+esac
+`, { mode: 0o755 });
+  const run = (cmd, args, out, status) => {
+    fs.rmSync(log, { force: true });
+    const r = spawnSync(cmd, args, {
+      cwd: ROOT, encoding: "utf8",
+      env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, FAKE_LOG: log,
+        FAKE_CREATE_OUT: out, FAKE_CREATE_STATUS: String(status), FLY_API_TOKEN: "fake-secret-token" },
+    });
+    const calls = fs.existsSync(log) ? fs.readFileSync(log, "utf8") : "";
+    return { ...r, calls, all: r.stdout + r.stderr };
+  };
+  try { return fn(run); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test("the snapshot script lets through only Fly's 'uninitialized volume' refusal", (t) => {
+  if (spawnSync("bash", ["--version"]).status !== 0) return t.skip("no bash here");
+  withFakeFly((run) => {
+    const snap = (out, status) => run("bash", ["scripts/fly-snapshot.sh", "vol_test123", "fallaskoli-test"], out, status);
+
+    const ok = snap("Scheduled to snapshot volume vol_test123", 0);
+    assert.equal(ok.status, 0, ok.all);
+    assert.match(ok.calls, /^volumes snapshots create vol_test123 -a fallaskoli-test$/m);
+
+    const fresh = snap(UNINIT, 1);
+    assert.equal(fresh.status, 3, fresh.all);
+    assert.match(fresh.stdout, /^::notice title=No snapshot: the disk has never been used::/m);
+    assert.match(fresh.stdout, /uninitialized volume/, "Fly's own words are in the log");
+
+    for (const [out, status] of [
+      ["Error: failed to snapshot vol_test123: unauthorized", 1],
+      ["Error: volume vol_test123 not found", 1],
+      ["Error: could not reach api.fly.io: connection reset", 2],
+      ["Error: uninitialized", 1],                                 // a near miss is not the message
+      ["", 1],                                                      // nothing said at all
+    ]) {
+      const bad = snap(out, status);
+      assert.equal(bad.status, 1, `${JSON.stringify(out)}: ${bad.all}`);
+      assert.match(bad.stdout, /^::error title=No snapshot, no deploy::/m);
+      assert.doesNotMatch(bad.all, /fake-secret-token/);
+    }
+    /* The message alone, from a command that succeeded, changes nothing. */
+    assert.equal(snap(UNINIT, 0).status, 0);
+    assert.doesNotMatch(fresh.all + ok.all, /fake-secret-token/);
+  });
+});
+
+test("deploy.yml's snapshot step, run as GitHub runs it, deploys on a fresh disk and stops on any other failure", (t) => {
+  for (const [cmd, args] of [["bash", ["--version"]], ["jq", ["--version"]], ["date", ["-u", "-d", "-1 minute"]]])
+    if (spawnSync(cmd, args).status !== 0) return t.skip(`needs ${cmd} ${args.join(" ")} (GNU date, jq) as on the runner`);
+  const block = steps(read(".github/workflows/deploy.yml")).find((b) => /name: A snapshot of the data disk/.test(b));
+  assert.ok(block, "deploy.yml has the snapshot step");
+  assert.doesNotMatch(block, /continue-on-error/);
+  assert.doesNotMatch(block, /^\s*flyctl volumes snapshots create/m, "the create goes through scripts/fly-snapshot.sh");
+  const lines = block.split("\n");
+  const at = lines.findIndex((l) => /^\s*run: \|\s*$/.test(l));
+  const body = lines.slice(at + 1);
+  const indent = /^\s*/.exec(body.find((l) => l.trim()))[0].length;
+  const script = body.map((l) => l.slice(indent)).join("\n")
+    .replaceAll("${{ steps.app.outputs.name }}", "fallaskoli-test");
+  withFakeFly((run) => {
+    /* GitHub runs a step's `run:` with `bash -e {0}` when it names no shell. */
+    const step = (out, status) => run("bash", ["-e", "-c", script], out, status);
+
+    const ok = step("Scheduled", 0);
+    assert.equal(ok.status, 0, ok.all);
+    assert.match(ok.stdout, /Snapshot of vol_test123 made\./);
+
+    const fresh = step(UNINIT, 1);
+    assert.equal(fresh.status, 0, fresh.all);
+    assert.match(fresh.stdout, /::notice title=No snapshot: the disk has never been used::/);
+    assert.doesNotMatch(fresh.calls, /snapshots list/, "no waiting for a snapshot that was never asked for");
+
+    const bad = step("Error: failed to snapshot vol_test123: unauthorized", 1);
+    assert.equal(bad.status, 1, bad.all);
+    assert.match(bad.stdout, /::error title=No snapshot, no deploy::/);
+    assert.doesNotMatch(bad.calls, /snapshots list/);
+  });
 });

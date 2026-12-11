@@ -105,9 +105,9 @@ mac/            double-click helpers for the owner's Mac
 | `docs/BUILDING.md` | running it, testing with several people, installing it as an app, every build stage |
 | `docs/ARCHITECTURE.md` | where everything lives, the data model, the parse guard, why a word has its status |
 | `docs/CONTENT.md` | the hand-written content: format, editing, adding sentences, texts, the review page |
-| `docs/SERVER.md`, `docs/API.md` | the optional server and every route |
+| `docs/SERVER.md`, `docs/API.md` | the optional server (its settings, data and what it does) and every route |
 | `docs/PRIVACY.md` | what running it for other people's children asks of you |
-| `docs/WEBSITE.md`, `docs/HOSTING.md` | putting it online (Fly.io, kept up to date from `main`) |
+| `docs/HOSTING.md` | putting it online: Fly.io (kept up to date from `main`), any static host, a machine of your own; backup, restore and monitoring |
 | `docs/CURRICULUM.md`, `docs/LESEFNI.md` | the program against the national curriculum, and the lesson pages |
 | `docs/GUIDE.md` | Námsleiðin as the program computes it: the sittings for years 8–10, generated |
 | `docs/DLD-PLAN.md`, `docs/DLD-RESEARCH.md` | vocabulary, comprehension and stories: the plan and its evidence |

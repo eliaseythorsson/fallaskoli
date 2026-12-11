@@ -16,7 +16,7 @@ It is not legal advice. For a real question, Persónuvernd answers them:
 
 ## 0. Before the first invitation
 
-- [ ] `FALLASKOLI_CONTROLLER` and `FALLASKOLI_CONTACT` are set (`docs/HOSTING.md` §2);
+- [ ] `FALLASKOLI_CONTROLLER` and `FALLASKOLI_CONTACT` are set (`docs/HOSTING.md` §2.2);
       `/health` says `"privacy":true`.
 - [ ] You have read `/personuvernd` on your own server, and every sentence is
       true for you. It is written in Icelandic for a teenager — **have a second
@@ -555,7 +555,7 @@ never be later than the notice that is live (a test holds it).
 | Who | For what | What you do |
 |---|---|---|
 | **Fly.io, Inc.** | Runs the server and holds the disk | Sign their Data Processing Agreement: Fly dashboard → your organisation → *Compliance* / documents. Keep the PDF. |
-| **Cloudflare, Inc.** — once the weekly backup is set up (`docs/WEBSITE.md`, "Backup outside Fly") | Stores the weekly backup in a private R2 bucket in the EU jurisdiction. The file is encrypted on the server (AES-256-GCM, a passphrase only you and the server have) before it leaves; Cloudflare and GitHub only ever hold the encrypted file. At most 29 days old: the run deletes older ones, and the bucket's lifecycle rule deletes any after 28 days | Their Customer Data Processing Addendum (<https://www.cloudflare.com/cloudflare-customer-dpa/>) is part of the self-serve terms; save a copy with your papers. |
+| **Cloudflare, Inc.** — once the weekly backup is set up (`docs/HOSTING.md` §3.2) | Stores the weekly backup in a private R2 bucket in the EU jurisdiction. The file is encrypted on the server (AES-256-GCM, a passphrase only you and the server have) before it leaves; Cloudflare and GitHub only ever hold the encrypted file. At most 29 days old: the run deletes older ones, and the bucket's lifecycle rule deletes any after 28 days | Their Customer Data Processing Addendum (<https://www.cloudflare.com/cloudflare-customer-dpa/>) is part of the self-serve terms; save a copy with your papers. |
 | Your domain registrar (if you use your own domain) | DNS only; sees no user data | Nothing |
 | **Anthropic** — only if you set `ANTHROPIC_API_KEY` (§1h) | Claude reads what pupils you switched on wrote in their own words (explanation, own sentence, related words, a text's main idea, a story's summary), names stripped | Zero data retention for the key's organisation, their DPA, a paragraph in the notice — §1h, before the first pupil |
 
