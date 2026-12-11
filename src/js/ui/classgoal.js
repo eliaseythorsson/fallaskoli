@@ -21,7 +21,7 @@ export function classGoalHTML(status) {
     <p class="sub">Kennarinn setti hópnum markmið sem þið náið saman. Allir leggja sitt af mörkum og
       enginn sér hvað hver lagði til. Þegar markmiðinu er náð fá allir í hópnum merkið
       <b>Saman í mark</b>. Talan byrjar á núlli á mánudegi.</p>
-    <div class="goalcard${p.met ? " met" : ""}">
+    <div class="goalcard${p.met ? " met" : ""}" data-guide="class.goal">
       <p class="goalwhat"><b>${esc(what)}</b>${p.met ? " — náð! 🎯" : ""}</p>
       <div class="goalbar" role="progressbar" aria-label="${esc(what)}"
         aria-valuemin="0" aria-valuemax="${p.target}" aria-valuenow="${Math.min(p.done, p.target)}"><i

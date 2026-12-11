@@ -34,6 +34,7 @@ import { ENDLESS, endlessOpen } from "../core/run.js";
 import { BADGES } from "../core/badges.js";
 import { PRACTICE_DUEL } from "../core/duel.js";
 import { storedLevel } from "../core/difficulty.js";
+import { classGoalHTML } from "./classgoal.js";
 
 const F = TEXTS.features, W = TEXTS.shows;
 
@@ -175,16 +176,24 @@ export function createShows(app, h) {
 
     /* Duels: the room, then the offer of a practice duel (AFTER below). */
     /* Without a server there are no classmates: other words, the same
-       practice duel (review M6). */
+       practice duel (review M6). With one, the room of the group is
+       explained with them (review I5): the leaderboard, and the group's goal
+       when it has one — the practice duel's card, which leads somewhere,
+       stays last. */
     einvigi() {
       const alone = !app.server;
       const w = W.einvigi[alone ? "practiceAlone" : "practice"];
       return [
         spot("einvigi", alone ? "roomAlone" : "room", "class.duel", {}, { open: false, prepare: view("class") }),
+        ...(alone ? [] : [spot("stigatafla", "board", "class.board", {}, { open: false })]),
+        ...(alone || !classGoalHTML(app.classGoal) ? [] : [spot("hopmarkmid", "goal", "class.goal", {}, { open: false })]),
         { kind: "card", title: w.nm, text: fillText(w.text, { n: PRACTICE_DUEL.n }), feature: "einvigi", offer: "practice",
           next: TEXTS.practiceDuel.go, alt: TEXTS.practiceDuel.later, prepare: home },
       ];
     },
+    /* Explained with Einvígi, in its show above. */
+    stigatafla: () => [],
+    hopmarkmid: () => [],
     lidaeinvigi: () => [spot("lidaeinvigi", "strip", "practice.teamduel", {}, { open: false, prepare: home })],
     lifandi_umferd: () => [spot("lifandi_umferd", "strip", "practice.live", {}, { open: false })],
     ritun_vikunnar: () => [spot("ritun_vikunnar", "offer", "practice.writing", {}, { open: false, prepare: home })],
@@ -192,6 +201,7 @@ export function createShows(app, h) {
     stillingar: () => [
       spot("stillingar", "material", () => q("#view-settings [data-guide='settings.material'] .sec"), {}, { open: false, prepare: view("settings") }),
       ...(q("[data-guide='settings.goal']") ? [spot("stillingar", "goal", "settings.goal", {}, { open: false })] : []),
+      spot("stillingar", "transfer", "settings.transfer", {}, { open: false }),
     ],
 
     /* The words: the pane, and the six in learning. */
@@ -225,5 +235,5 @@ export function createShows(app, h) {
 /** The feature ids that have a show of their own (for the tests). */
 export const SHOWN = Object.freeze(["namsleidin", "faernikort", "flipar", "lesefni", "xp", "thyngd", "annad_taekifaeri",
   "upprifjun", "dagsmarkmid", "villurnar_minar", "thrjar_i_rod", "lota_dagsins", "blandad", "lotuval", "endalaus_lota",
-  "merki", "einvigi", "lidaeinvigi", "lifandi_umferd", "ritun_vikunnar", "stillingar", "ordin_min", "ordakort", "bjorgun",
+  "merki", "einvigi", "stigatafla", "hopmarkmid", "lidaeinvigi", "lifandi_umferd", "ritun_vikunnar", "stillingar", "ordin_min", "ordakort", "bjorgun",
   "erfid_ord"]);

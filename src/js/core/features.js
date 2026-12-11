@@ -119,6 +119,10 @@ const LIST = [
   { id: "lifandi_umferd", beat: "before", needs: [], target: "practice.live",
     event: "live.started", eventOnly: true },
   { id: "ritun_vikunnar", beat: "after", needs: ["feature:flipar"], target: "practice.writing" },
+  /* The room of a group, explained with the duels: the leaderboard and the
+     group's goal are where a practice duel "does not count" (review I5). */
+  { id: "stigatafla", beat: "after", needs: [], target: "class.board", with: "einvigi" },
+  { id: "hopmarkmid", beat: "after", needs: [], target: "class.goal", with: "einvigi" },
 
   /* The word track. */
   { id: "ordin_min", beat: "before", needs: ["skill:ordaford"], target: "progress.words", gives: ["words"] },

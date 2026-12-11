@@ -488,6 +488,7 @@ export const TEXTS = Object.freeze({
       rescue: "þegar björgunaræfing býðst",
       teamduel: "þegar liðaeinvígi er í gangi",
       live: "þegar lifandi umferð er í gangi",
+      classgoal: "þegar hópurinn hefur markmið",
     }),
     /** The state of a feature for a pupil on the guide. */
     feature: Object.freeze({
@@ -532,12 +533,12 @@ export const TEXTS = Object.freeze({
     faernikort: {
       lane: { text: "Hér er flokkurinn sem þú varst að æfa og þú ert á stigi {level} í honum. Stigið hækkar þegar þú æfir flokkinn." },
       node: { nm: "Atriðin í flokknum",
-        text: "Hver hringur er eitt atriði í flokknum og fyllist eftir því sem þú svarar rétt. Smelltu á hring til að skoða atriðið eða æfa það." },
+        text: "Hver hringur er eitt atriði í flokknum og fyllist eftir því sem þú svarar rétt. Smelltu á hring til að skoða atriðið eða æfa það. Efst á kortinu er talið hve mörg atriði eru á hverju stigi, og undir „Hvað merkja táknin?“ er hvert tákn útskýrt." },
       tab: { text: "Færnikortið er alltaf hér, í fyrsta flipanum. Þar sérðu hvar þú stendur í hverjum flokki." },
     },
     flipar: {
       intro: { nm: "Fliparnir", text: "Með flipunum ferðu á milli hluta forritsins. Lítum á þá, einn í einu." },
-      practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsta lota á Námsleiðinni bíður þín alltaf efst." },
+      practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsta lota á Námsleiðinni bíður þín alltaf efst, og neðst sérðu síðustu loturnar þínar." },
       lessons: { nm: "Lesefni", text: "Stuttar síður sem útskýra efnið með dæmum. Þú getur lesið þær hvenær sem er." },
       progress: { nm: "Framvinda", text: "Hér sérðu hvað þú hefur æft og hvernig þér gengur frá degi til dags." },
       class: { nm: "Skólastofan", text: "Hér er hópurinn þinn." },
@@ -594,7 +595,7 @@ export const TEXTS = Object.freeze({
     merki: {
       won: { nm: "Þú vannst merki!", text: "Merki færðu fyrir það sem þú afrekar: fyrstu skrefin, þrautseigju, góðan árangur og margt fleira. Héðan í frá birtist hvert nýtt merki á skjánum þegar þú vinnur það." },
       none: { text: "Merki færðu fyrir það sem þú afrekar: fyrstu skrefin, þrautseigju, góðan árangur og margt fleira. Hvert nýtt merki birtist á skjánum þegar þú vinnur það." },
-      pane: { nm: "Merkin þín", text: "Öll merkin sem þú hefur unnið eru hér, undir Merki og framvinda. Þú ert með {n}. Merki sem þú átt eftir sjást líka, svo að þú vitir að hverju má stefna." },
+      pane: { nm: "Merkin þín", text: "Öll merkin sem þú hefur unnið eru hér, undir Merki og framvinda. Þú ert með {n}. Merki sem þú átt eftir sjást líka, svo að þú vitir að hverju má stefna. Á nemendaskírteininu velur þú þér titil og hvaða merki eru á hillunni." },
     },
     einvigi: {
       room: { text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar úr því sem þið hafið bæði lært og sá vinnur sem svarar fleirum rétt. Einvígin eru hér, í Skólastofunni." },
@@ -602,6 +603,12 @@ export const TEXTS = Object.freeze({
       /** Without a server there are no classmates to challenge (review M6). */
       roomAlone: { text: "Í einvígi keppir þú við bekkjarfélaga, en það er aðeins hægt þegar forritið er tengt skólanum þínum. Þá eru einvígin hér, í Skólastofunni." },
       practiceAlone: { nm: "Æfingaeinvígi", text: "Þú getur samt prófað æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með." },
+    },
+    stigatafla: {
+      board: { text: "Hér er stigatafla hópsins. Á henni eru þeir sem hafa valið að vera með, og hnapparnir fyrir ofan hana ráða hvað er talið." },
+    },
+    hopmarkmid: {
+      goal: { text: "Þetta er markmið hópsins í þessari viku. Svör ykkar allra telja saman og enginn sér hvað hver lagði til." },
     },
     lidaeinvigi: {
       strip: { text: "Kennarinn hefur sett af stað bekkjareinvígi: tvö lið keppa og meðaltal liðsins gildir, svo öll svör telja. Smelltu á „Spila núna“ þegar þú vilt svara þínum spurningum." },
@@ -615,6 +622,7 @@ export const TEXTS = Object.freeze({
     stillingar: {
       material: { nm: "Námsefni", text: "Hér sérðu hvaða námsefni er kveikt á og getur breytt því." },
       goal: { nm: "Markmiðin þín", text: "Hér breytir þú dagsmarkmiðinu og því hve marga daga í viku þú stefnir á að æfa." },
+      transfer: { nm: "Færa milli tækja", text: "Hér getur þú flutt framvinduna þína í annað tæki, til dæmis úr tölvu í síma." },
     },
     ordin_min: {
       pane: { nm: "Orðasafn", text: "Undir Orðasafni eru orðin þín: þau sem þú ert að læra og þau sem þú hefur rekist á." },
@@ -725,6 +733,10 @@ export const TEXTS = Object.freeze({
       text: "Kennarinn getur sett af stað lifandi umferð þar sem allur hópurinn svarar sömu spurningunum á sama tíma." },
     ritun_vikunnar: { nm: "Ritun vikunnar",
       text: "Í Ritun vikunnar skrifar þú nokkrar setningar og færð yfirlestur á þær." },
+    stigatafla: { nm: "Stigatafla",
+      text: "Á stigatöflunni í Skólastofunni sérðu hvernig þeim gengur sem hafa valið að vera með á henni í hópnum þínum." },
+    hopmarkmid: { nm: "Markmið hópsins",
+      text: "Kennarinn getur sett hópnum markmið fyrir vikuna sem þið náið saman. Þegar því er náð fá allir í hópnum merki." },
     ordin_min: { nm: "Orðin mín",
       text: "Orðin mín eru orð sem þú ert að læra sérstaklega vel. Þau koma oftar fyrir í spurningunum þangað til þú kannt þau." },
     ordakort: { nm: "Orðakort",

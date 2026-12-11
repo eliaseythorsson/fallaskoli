@@ -154,7 +154,8 @@
   <!-- The teacher's part (ui/teacher.js). Empty for a pupil. -->
   <div id="teacher"></div>
   <!-- The group's weekly goal, one bar for everybody (ui/classgoal.js). -->
-  <div id="classgoal"></div>
+  <div id="classgoal" data-feature="hopmarkmid"></div>
+  <div data-feature="stigatafla" data-guide="class.board">
   <h2 class="sec first">Stigatafla</h2>
   <p class="sub">Þeir í hópnum þínum sem hafa valið að vera með. <b>Framfarir</b> telja villumynstur sem
     þú lagar og upprifjanir sem takast í vikunni — ekki hve mikið þú æfir. <b>Vikan</b> telur XP frá
@@ -164,6 +165,7 @@
     sem hafa kveikt á þeim sérstaklega.</p>
   <div id="sharecard"></div>
   <div id="board"></div>
+  </div>
 
   <div data-feature="einvigi">
   <h2 class="sec">Einvígi</h2>
@@ -231,6 +233,7 @@
     <p class="sub faint" id="set-l2-note" hidden>Kennari hópsins kveikti á þessu. Aðeins kennarinn getur slökkt á því.</p>
   </div>
 
+  <div data-guide="settings.transfer">
   <h2 class="sec">Færa milli tækja</h2>
   <p class="sub">Framvindan er geymd í þessum vafra. Til að flytja hana í annað tæki: afritaðu hana hér,
     sendu þér textann (t.d. í tölvupósti) og límdu hann inn í hinu tækinu.</p>
@@ -238,6 +241,7 @@
     <button class="ghost" id="export">Afrita framvindu</button>
     <button class="ghost" id="importopen">Líma inn framvindu</button>
     <label class="ghost filelabel">Lesa inn skrá<input type="file" id="importfile" accept="application/json" hidden></label>
+  </div>
   </div>
   <div id="transfer" hidden>
     <textarea id="transfertext" rows="5" spellcheck="false" placeholder="Límdu framvinduna hér…"></textarea>

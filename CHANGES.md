@@ -31,6 +31,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   áfram í boði.
 - **Léttari fyrsta lota**: fyrir fyrsta svarið er aðeins bent á sýnidæmið og vísbendinguna; hlekkurinn í
   Lesefni og fáninn koma á fyrstu spurningu næstu lotu (`QUESTION_PARTS` í `core/guide-tuning.js`, `round`).
+- **Stigatafla og markmið hópsins eru eiginleikar**: báðir lýstir í `core/features.js`, útskýrðir með
+  Einvígi (á þjóni; æfingaeinvígið síðast) og faldir fram að því. Færnikortið segir nú frá teljurunum og
+  skýringum táknanna, Merki frá titlinum, Stillingar frá „Færa milli tækja“ og Æfa frá síðustu lotunum.
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta

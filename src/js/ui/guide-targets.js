@@ -57,6 +57,7 @@ export const WHEN = Object.freeze({
   rescue: "a rescue drill has just been offered on the board",
   teamduel: "a team duel the teacher set is waiting for the pupil",
   live: "a teacher has opened a live round for the pupil's group",
+  classgoal: "the pupil's group has a goal this week (on a server)",
 });
 
 /**
@@ -130,10 +131,13 @@ export const TARGETS = Object.freeze({
 
   /* Skólastofan. */
   "class.duel": { view: "class", when: "rest", built: "src/body.html" },
+  "class.board": { view: "class", when: "rest", built: "src/body.html" },
+  "class.goal": { view: "class", when: "classgoal", built: "src/js/ui/classgoal.js" },
 
   /* Stillingar. */
   "settings.material": { view: "settings", when: "rest", built: "src/body.html" },
   "settings.goal": { view: "settings", when: "rest", built: "src/body.html" },
+  "settings.transfer": { view: "settings", when: "rest", built: "src/body.html" },
 });
 
 /** Keys that are not the target of a declared feature or of a part of a

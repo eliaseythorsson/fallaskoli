@@ -264,6 +264,21 @@ const REACH = {
       try { await A.loadLive(); } finally { A.server = server; A.profile = profile; }
     });
   },
+  /* The group's goal this week, as the server sends it (GET /classgoal),
+     drawn by Skólastofan's own renderer. */
+  async classgoal(page) {
+    await toRest(page);
+    await page.evaluate(() => {
+      const A = window.FALLASKOLI;
+      const was = A.server;
+      /* Every call of the stand-in server answers nothing. */
+      A.server = new Proxy({}, { get: () => async () => ({}) });
+      A.classGoal = { goal: { kind: "rett", n: 500 }, progress: { kind: "rett", done: 120, target: 500 } };
+      /* The goal is drawn first (ui/panels.js `renderClass`); the room of
+         duels drawn after it needs more of a server than this stands in for. */
+      try { A.openView("class"); } catch { /* the duel room, not the goal */ } finally { A.server = was; }
+    });
+  },
   /* A question nobody has answered, of a type the pupil meets for the first
      time: it has all four parts Námsleiðin points at — the worked example,
      the link to Lesefni, the hint and the flag. */
@@ -319,7 +334,7 @@ const REACH = {
 };
 
 /** The order the states are visited in: those at rest first, a session last. */
-const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live",
+const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live", "classgoal",
   "question", "verdict", "retry", "three", "hardword", "summary"];
 
 const KEYS = Object.keys(TARGETS);

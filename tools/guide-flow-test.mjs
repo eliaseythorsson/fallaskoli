@@ -1056,6 +1056,58 @@ async function noServer(vp) {
   await ctx.close();
 }
 
+/* ---------- Skólastofan: the leaderboard and the group's goal (review I5) ------------------ */
+
+/** Two sittings in, the tabs explained: Skólastofan is there, but its
+    leaderboard and the group's goal wait for the duels' explanation, which
+    on a server shows them (the practice duel's card last). */
+async function classroom(vp) {
+  where = `[${vp.name} classroom]`;
+  const { ctx, page } = await open(vp);
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const [one, two] = path.sittings;
+  await page.evaluate((steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    A.refresh(); A.next();
+  }, [...one.steps, ...two.steps], [...path.start, one.before, one.after, two.before, two.after].filter(Boolean));
+  await sleep(300);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.FALLASKOLI.openView("class"));
+  await sleep(200);
+  const leak = await closedShown(page);
+  ok(!leak.length, `Skólastofan shows nothing closed before the duels are explained: ${leak.join(", ")}`);
+  ok(!(await shown(page, '[data-guide="class.board"]')), "the leaderboard waits for its explanation");
+  await shot(page, vp, "class-before-einvigi");
+  /* On a server, the duels' explanation shows the leaderboard and the goal. */
+  const beats = await page.evaluate(() => {
+    const A = window.FALLASKOLI;
+    const was = { server: A.server, goal: A.classGoal };
+    A.server = {};
+    A.classGoal = { goal: { kind: "rett", n: 500 }, progress: { kind: "rett", done: 120, target: 500 } };
+    try { return (A.sitting.shows("einvigi") || []).map((b) => ({ target: typeof b.target === "string" ? b.target : "fn", feature: b.feature, offer: b.offer || null })); }
+    finally { A.server = was.server; A.classGoal = was.goal; }
+  });
+  ok(beats.map((b) => b.feature).join() === "einvigi,stigatafla,hopmarkmid,einvigi" && beats[beats.length - 1].offer === "practice",
+    `on a server the duels' explanation shows the leaderboard and the goal, the practice duel last: ${JSON.stringify(beats)}`);
+  /* Explained: the leaderboard is there. */
+  await page.evaluate(() => {
+    const A = window.FALLASKOLI, d = new Date();
+    A.S.guide.told["feature:einvigi"] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    A.refresh(); A.openView("class");
+  });
+  await sleep(200);
+  ok(await shown(page, '[data-guide="class.board"]'), "once the duels are explained, the leaderboard is on the screen");
+  await ctx.close();
+}
+
 /* ---------- the year, offered once after the first three flokkar ------------------------ */
 
 /** A pupil who said year 8 and whose first three flokkar went very well is
@@ -1217,6 +1269,8 @@ try {
   await run(firstScreen, PHONE);
   await run(firstScreen, DESK);
   await run(noServer, DESK);
+  await run(classroom, PHONE);
+  await run(classroom, DESK);
   await run(lesefni, PHONE);
   await run(lesefni, DESK);
   await run(teacherStarts, PHONE);
