@@ -225,6 +225,11 @@ export function createSitting(app) {
     T.welcoming = true;
     try {
       if (startGuide(app.S, today())) app.save();
+      /* From this moment the guide holds back what is not explained yet:
+         the gates were put in step at start-up, when there was no record
+         and so nothing to hold back (review I1). Before the welcome is
+         painted, so nothing closed shows behind it or after it is closed. */
+      app.refresh();
       app.openView("practice");
       if (atRest()) app.next();                           // the home screen of a pupil on the guide, under the card
       /* 1. The welcome and the year. A year already set (the page was

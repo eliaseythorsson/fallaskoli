@@ -24,7 +24,7 @@
        state with the old `tour` record loads.
 
    Run with:  node tools/guide-flow-test.mjs [path/to/file.html]
-   `BT_TRACE=1` prints every check. `GUIDE_SHOTS=/some/folder` saves a
+   `BT_TRACE=1` prints every check; `FLOW=firstScreen,flow` runs only those parts. `GUIDE_SHOTS=/some/folder` saves a
    picture of every screen of the flow at both sizes, to be looked at by a
    person: whether it is clear and good to look at is not something a check
    can say.
@@ -176,6 +176,24 @@ const closeBadges = async (page) => {
   }
 };
 
+/** Every `data-feature` surface on the screen (outside the player) whose
+    feature is not open for this pupil: what a new pupil must not see. A
+    feature is open when it starts open, or its moment (its leader's) is
+    written down as shown — core/guide-record.js `featureOpen`. */
+const MOMENT_OF = Object.fromEntries(FEATURES.map((f) => [f.id, f.start ? null : momentId(f.id, FEATURES)]));
+const closedShown = (page) => page.evaluate((MOMENT_OF) => {
+  const g = window.FALLASKOLI.S.guide;
+  if (!g || !g.on) return [];
+  const told = new Set(Object.keys(g.told || {}));
+  return [...document.querySelectorAll("[data-feature]")].filter((e) => {
+    if (e.closest("#guide")) return false;
+    const r = e.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0) || getComputedStyle(e).visibility === "hidden") return false;
+    const m = MOMENT_OF[e.dataset.feature];
+    return m !== null && !told.has(m || `feature:${e.dataset.feature}`);
+  }).map((e) => `${e.dataset.feature}:${(e.id || e.textContent.replace(/\s+/g, " ").trim()).slice(0, 30)}`);
+}, MOMENT_OF);
+
 /* ---------- answering -------------------------------------------------------------- */
 
 /** Answer the question on the board, right or wrong, through its own
@@ -276,6 +294,8 @@ async function flow(vp, { poor }) {
   let s = await state(page);
   ok(s.guide && s.guide.on && !s.guide.done.length, "startGuide was called as the welcome opened");
   ok(!s.run, "no placement round, no session, runs under the welcome");
+  let leak = await closedShown(page);
+  ok(!leak.length, `nothing closed is on the screen behind the welcome (review I1): ${leak.join(", ")}`);
   await shot(page, vp, "01-welcome");
   await click(page, '#guide .gyear[data-year="8"]');
   await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
@@ -881,6 +901,33 @@ async function whole(vp) {
   await ctx.close();
 }
 
+/* ---------- the first screen: nothing closed behind the welcome (review I1) ----------- */
+
+/** A new pupil's first screen, and the screen left when the welcome is
+    closed with Esc or ×: no surface of a feature that is not open. */
+async function firstScreen(vp) {
+  for (const how of ["Escape", "close"]) {
+    where = `[${vp.name} first screen, ${how}]`;
+    const { ctx, page } = await open(vp);
+    await waitBeat(page, "the welcome");
+    let leak = await closedShown(page);
+    ok(!leak.length, `nothing closed is on the screen behind the welcome: ${leak.join(", ")}`);
+    ok(await page.evaluate(() => document.querySelector("nav.tabs").hidden), "the bar of tabs is not there behind the welcome");
+    if (how === "Escape") await page.keyboard.press("Escape");
+    else await click(page, "#guide .gclose");
+    await waitNoBeat(page);
+    await sleep(300);
+    leak = await closedShown(page);
+    ok(!leak.length, `nothing closed is on the screen after the welcome is closed: ${leak.join(", ")}`);
+    ok(await page.evaluate(() => document.querySelector("nav.tabs").hidden), "the bar of tabs stays away after the welcome is closed");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitBeat(page, "the welcome again after a reload");
+    leak = await closedShown(page);
+    ok(!leak.length, `nothing closed is on the screen after a reload: ${leak.join(", ")}`);
+    await ctx.close();
+  }
+}
+
 /* ---------- the year, offered once after the first three flokkar ------------------------ */
 
 /** A pupil who said year 8 and whose first three flokkar went very well is
@@ -1035,17 +1082,22 @@ async function teacherStarts(vp) {
   await ctx.close();
 }
 
+/* `FLOW=firstScreen,flow` runs only those parts (all when unset). */
+const ONLY = process.env.FLOW ? new Set(process.env.FLOW.split(",")) : null;
+const run = async (fn, ...a) => { if (!ONLY || ONLY.has(fn.name)) await fn(...a); };
 try {
-  await teacherStarts(PHONE);
-  await teacherStarts(DESK);
-  await yearOffer(PHONE, { take: false });
-  await yearOffer(DESK, { take: true });
-  await whole(PHONE);
-  await whole(DESK);
-  await flow(PHONE, { poor: true });
-  await flow(DESK, { poor: false });
-  await before(PHONE);
-  await before(DESK);
+  await run(firstScreen, PHONE);
+  await run(firstScreen, DESK);
+  await run(teacherStarts, PHONE);
+  await run(teacherStarts, DESK);
+  await run(yearOffer, PHONE, { take: false });
+  await run(yearOffer, DESK, { take: true });
+  await run(whole, PHONE);
+  await run(whole, DESK);
+  await run(flow, PHONE, { poor: true });
+  await run(flow, DESK, { poor: false });
+  await run(before, PHONE);
+  await run(before, DESK);
 } catch (e) {
   problems.push(`${where} the flow stopped: ${e && e.stack ? e.stack.split("\n").slice(0, 3).join(" | ") : e}`);
 }
