@@ -17,7 +17,7 @@
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "./core/lexicon.js";
 import { migrate, blankState, newSession, todayKey, badgeContext, settleDays,
-  noteQuestion, noteLogin, effectivePolicy, cleanWeekGoal } from "./core/state.js";
+  noteQuestion, noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
 import { applyDecay } from "./core/progress.js";
 import { badgesWait } from "./core/run.js";
 import { checkBadges, checkLogin, celebrate, noteAccidents } from "./core/badges.js";
@@ -47,14 +47,19 @@ import { renderBadges, renderClass, renderSettings, renderData } from "./ui/pane
 import { renderLogin, renderAdmin, renderAccount, renderShareCard, showWho, renderChoosePassword } from "./ui/account.js";
 import { renderTeacher } from "./ui/teacher.js";
 import { renderSkillMap } from "./ui/skillmap.js";
-import { createTour } from "./ui/tour.js";
+import { createSitting } from "./ui/sitting.js";
+import { createGuide } from "./ui/guide.js";
+import { wireGuidePreview } from "./ui/guide-preview.js";
+import { renderGuideControls } from "./ui/guide-controls.js";
+import { createLeidarvisir } from "./ui/leidarvisir.js";
 import { startPWA, createUpdater, momentOf, rememberServer, wasServer, renderOffline } from "./ui/pwa.js";
 import { mergeStates } from "./core/merge.js";
 import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
 import { renderDuelRoom } from "./ui/duel.js";
 import { levelRanges, applyRanges } from "./core/difficulty.js";
 import { TASKS } from "./tasks/index.js";
-import { diagnose, noteDiagnosis } from "./core/diagnosis.js";
+import { diagnose, noteDiagnosis, activePatterns } from "./core/diagnosis.js";
+import { eventOK } from "./ui/feature-gate.js";
 import { noteMending } from "./core/mending.js";
 import { syncSessionLayout } from "./ui/session.js";
 import { LESSONS, readCount } from "./core/lessons.js";
@@ -182,7 +187,23 @@ const app = {
   /** The account was deleted: nothing of it stays on the device. */
   dropUnsaved() { if (this.profile && unsaved) unsaved.clearAll(this.profile.id); },
 
-  refresh() { renderHeader(this); },
+  refresh() {
+    renderHeader(this);
+    /* Námsleiðin: what has been explained is on the screen, the rest is not
+       (ui/feature-gate.js). */
+    if (this.sitting) { this.sitting.sync(); this.syncTabs(); }
+  },
+
+  /** A pupil on Námsleiðin: the pane of the fourth tab that is on the
+      screen is one whose button is (Merki comes with its explanation; until
+      then the tab is called "Framvinda", src/body.html). */
+  syncTabs() {
+    const picked = document.querySelector('#panepick button[aria-selected="true"]');
+    if (picked && /** @type {HTMLElement} */ (picked).hidden) {
+      const first = /** @type {?HTMLElement} */ (document.querySelector("#panepick button:not([hidden])"));
+      if (first) first.click();
+    }
+  },
 
   /**
    * Forget the cached curriculum policy. It is worked out once and kept here
@@ -197,9 +218,13 @@ const app = {
    * From the whole policy, not the session's narrowed one: a session aimed at
    * one error pattern must not cap a skill at what its few types know. Every
    * question passes through `next`, so the ranges follow a changed switch.
+   * Nor from the guide's gate (#280): a type behind a door opens when the
+   * pupil's þyngd reaches it, and the þyngd could never get there if only the
+   * types met so far said how far it may go. The same policy for a pupil
+   * with no guide.
    */
   refreshRanges() {
-    if (this.sess) applyRanges(this.sess, levelRanges(effectivePolicy(this.S), TASKS, this.lex.sentences));
+    if (this.sess) applyRanges(this.sess, levelRanges(fullPolicy(this.S), TASKS, this.lex.sentences));
   },
 
   /** Draw the next question. Never leaves the child with a blank screen. */
@@ -269,6 +294,9 @@ const app = {
        later day than it went wrong, is mended (core/mending.js) — before the
        badge context below is built, so the badge comes with this answer. */
     const mendedNow = noteMending(this.S, chances, todayKey());
+    /* Námsleiðin: the first error pattern that is being followed brings the
+       explanation of Villurnar mínar (ui/feature-gate.js; shown at rest). */
+    if (extra.correct === false && activePatterns(this.S, 1).length) eventOK(this, "pattern.first");
     showFindings(findings, extra.correct);
     showReview(review);
     showMended(mendedNow);
@@ -312,9 +340,9 @@ const app = {
     /* A wrong written answer may be tried once more (ui/render.js
        `offerRetry`); the box stays open and Áfram waits for the reveal. */
     const rearm = this.cur && this.cur.retrying ? () => {} : armNext(this);
-    /* #151: the first question of the first run's Lota dagsins has ended;
-       its last pointer is at the explanation (ui/tour.js). */
-    if (!(this.cur && this.cur.retrying)) this.tour.questionEnded();
+    /* Námsleiðin: on the first question of the first sitting the last
+       pointer is at the explanation (ui/sitting.js). */
+    if (!(this.cur && this.cur.retrying)) this.sitting.questionEnded();
     /* Every badge above is already in the cabinet, dated. What is bounded here
        is how many of them stop the child on the way to the next question —
        core/rarity.js `badgeWindows`, and the long note above it for why the
@@ -350,7 +378,7 @@ const app = {
  * Each part of the practice board has its own controller
  * (control/*.js), and `app` is where they meet. A controller is a set of
  * fields and methods mixed into `app`, so `this` in each is the app, they
- * reach each other through it, and everything else — the renderers, the tour,
+ * reach each other through it, and everything else — the renderers, the guide,
  * the browser and server tests through `window.FALLASKOLI` — goes on calling
  * `app.startRun(…)` and reading `app.run` as before. `next` and `finish`
  * above stay here: they are the two places where the controllers take turns.
@@ -379,12 +407,15 @@ meet(app, sessionControl(), drillControl(), duelControl(), liveControl());
  */
 
 /* Owner feedback 6.14: the skill map is its own tab, the first. */
-const VIEWS = ["map", "practice", "lessons", "progress", "class", "settings"];
+/* "lookup" is Leiðarvísir (#284, ui/leidarvisir.js): a view with no tab,
+   opened from the header's button and from the top of Stillingar. */
+const VIEWS = ["map", "practice", "lessons", "progress", "class", "settings", "lookup"];
 
 const DRAW = {
+  lookup: (arg) => app.leidarvisir.render(arg),
   map: () => renderSkillMap(app),
   lessons: (id) => renderLessons(app, id),
-  progress: () => { renderBadges(app); renderStats(app); },
+  progress: () => { renderBadges(app); renderStats(app); app.syncTabs(); },
   class: () => {
     renderTeacher(app); renderShareCard(app); renderClass(app); renderDuelRoom(app);
     /* Fresh duel info also carries whether the account is held for review. */
@@ -392,6 +423,9 @@ const DRAW = {
   },
   settings: () => {
     renderSettings(app); renderAccount(app); renderAdmin(app);
+    /* Námsleiðin, at the very bottom: the pupil's "Opna allt efni núna" and
+       the administrator's preview (ui/guide-controls.js). */
+    renderGuideControls(app);
     /* Without a server the error reports are kept in this browser and the adult
        reviews them here; on a server they are under Umsjón. */
     const rp = $("reports");
@@ -404,11 +438,15 @@ function openView(view, arg) {
   document.querySelectorAll("nav.tabs button")
     .forEach((x) => x.setAttribute("aria-selected", x.dataset.view === view));
   VIEWS.forEach((v) => { $("view-" + v).hidden = v !== view; });
+  const help = $("lookup-open");
+  if (help) help.setAttribute("aria-pressed", view === "lookup" ? "true" : "false");
   /* The slim session line replaces the header only on the board itself
      (ui/session.js); anywhere else mid-session the tabs are the way back. */
   syncSessionLayout(app);
   hideTip();
   if (DRAW[view]) DRAW[view](arg);
+  /* Námsleiðin: a sitting that waits while its Lesefni page is read (ui/sitting.js). */
+  if (app.sitting) app.sitting.viewOpened(view);
 }
 
 /** Whichever view is on the screen, drawn again — after the server answers. */
@@ -484,7 +522,7 @@ function wireSettings() {
     await app.save(true);
     renderStats(app); renderSettings(app); app.next();
     /* Starting over is starting as a new pupil. */
-    app.tour.maybeStart();
+    app.sitting.maybeStart();
   };
 
   /* Moving progress between devices. A hosted page may not start a download,
@@ -807,9 +845,17 @@ async function init() {
   wireTabs();
   wireLessons(app);
   wireSettings();
-  /* The guided first run, and its button under Stillingar. */
-  app.tour = createTour(app);
-  app.tour.wire();
+  /* Námsleiðin: the player (ui/guide.js) shows any beat; the sitting
+     (ui/sitting.js) plays a new pupil's first run and the three beats of
+     each guided sitting through it. The administrator's preview (#285,
+     ui/guide-preview.js): `app.guidePreview.enter(year, n)` puts a throwaway
+     pupil at any point of the path, `.leave()` the real progress back. */
+  app.guide = createGuide({ app });
+  app.sitting = createSitting(app);
+  app.guidePreview = wireGuidePreview(app);
+  /* Leiðarvísir (#284): the look-up page every pupil has, generated from the
+     guide's declarations. `app.leidarvisir.open({ section })`. */
+  app.leidarvisir = createLeidarvisir(app);
   renderSettings(app);
   applyComfort(app.S.settings);
 
@@ -848,7 +894,7 @@ async function init() {
   /* A new pupil is welcomed here, before the badges judged below —
      while the first run is on the screen their windows wait (ui/dom.js
      `setBadgeGate`) and open when it ends. */
-  app.tour.maybeStart();
+  app.sitting.maybeStart();
 
   /* ---- badges judged at start-up ----
    * Login-streak badges ("opened it every day this week") are true the moment

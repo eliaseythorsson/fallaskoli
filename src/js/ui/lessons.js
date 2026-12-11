@@ -11,6 +11,8 @@ import { SKILLS, skillName } from "../core/skills.js";
 import { $, esc, fmt, hideTip } from "./dom.js";
 import { setGlossContext } from "../core/glossary.js";
 import { storyMapHTML } from "./storyicons.js";
+import { lessonGuide } from "../core/guide-flow.js";
+import { fullPolicy, todayKey } from "../core/state.js";
 
 function tableHTML(t) {
   return `<figure class="lsntable">
@@ -38,13 +40,24 @@ function blockHTML(app, b) {
    types come from the curriculum nodes (core/lessons.js lessonPractice). */
 const typeNm = (id) => (QUESTION_TYPES.find((q) => q.id === id) || {}).nm || id;
 
-function practiceHTML(l, where) {
+/* On Námsleiðin (core/guide-flow.js `lessonGuide`): offered only when the
+   pupil has met a type of the page, and naming only those; otherwise one
+   line saying when it opens. Never while a session is running, or while a
+   sitting waits for its page to be read: reading must not replace it. */
+function practiceHTML(app, l, where) {
   const p = lessonPractice(l.id);
   if (!p) return where === "end" ? `<p class="lsnpractice faint">Á þessari síðu er ekkert að æfa enn.</p>` : "";
+  const busy = !!(app.run || app.drill || app.duelRun || app.liveRun || (app.sitting && app.sitting.reading()));
+  if (busy) return "";
+  const g = app.S ? lessonGuide(app.S, fullPolicy(app.S), todayKey(), p.types) : null;
+  const types = g ? g.met : p.types;
+  if (!types.length) {
+    return where === "end" && g && g.text ? `<p class="lsnpractice faint" data-practice-later="${esc(l.id)}">${esc(g.text)}</p>` : "";
+  }
   const btn = `<button type="button" class="${where === "end" ? "go" : "ghost"}" data-practice="${esc(l.id)}">✎ Æfa þetta · ${PRACTICE_SIZE} spurningar</button>`;
   if (where !== "end") return `<div class="answer lsnpractice">${btn}</div>`;
   return `<section class="lsnpractice"><h3 class="lsnh">Æfa þetta</h3>
-    <p class="faint small">${PRACTICE_SIZE} spurningar um efni síðunnar: ${p.types.map((t) => esc(typeNm(t))).join(" · ")}.</p>
+    <p class="faint small">${PRACTICE_SIZE} spurningar um efni síðunnar: ${types.map((t) => esc(typeNm(t))).join(" · ")}.</p>
     <div class="answer">${btn}</div></section>`;
 }
 
@@ -54,14 +67,14 @@ function pageHTML(app, l) {
     <p class="eyebrow"><span>Lesefni</span><b>${esc(skillName(l.skill))}</b></p>
     <h2 id="lsn-title" class="lsntitle">${esc(l.nm)}</h2>
     ${l.lead ? `<p class="lsnlead">${fmt(l.lead)}</p>` : ""}
-    ${practiceHTML(l, "top")}
+    ${practiceHTML(app, l, "top")}
     ${(l.blocks || []).map((b) => blockHTML(app, b)).join("")}
     ${(l.check || []).length ? `<section class="lsncheck"><h3 class="lsnh">Prófaðu þig</h3>
       ${l.check.map((c, i) => `<details><summary>${i + 1}. ${fmt(c.q, { gloss: false })}</summary>
         <p>${fmt(c.a, { gloss: false })}</p></details>`).join("")}</section>` : ""}
     ${related.length ? `<p class="lsnrel">Sjá líka: ${related.map((r) =>
       `<button type="button" class="lessonlink" data-lesson="${esc(r.id)}">${esc(r.nm)}</button>`).join(" ")}</p>` : ""}
-    ${practiceHTML(l, "end")}
+    ${practiceHTML(app, l, "end")}
     <p class="lsnstatus">Lestu síðuna til enda — þá telst hún lesin.</p>
     <div class="answer"><button type="button" class="ghost" data-backtopractice="1">Aftur að æfa</button></div>
     <div class="lsnend" aria-hidden="true"></div>
@@ -197,6 +210,9 @@ export function wireLessons(app) {
     e.preventDefault();
     hideTip();
     app.openView("lessons", b.dataset.lesson);
-    $("view-lessons").scrollIntoView({ block: "start", behavior: "smooth" });
+    /* To the page itself: on a phone the index of pages comes before it. */
+    const body = $("lsnbody");
+    const page = body && body.getBoundingClientRect().top > window.innerHeight * 0.6 ? body : $("view-lessons");
+    page.scrollIntoView({ block: "start", behavior: "smooth" });
   });
 }

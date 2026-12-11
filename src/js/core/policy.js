@@ -473,6 +473,22 @@ export function sanitisePolicy(raw) {
   /* Kept only as a boolean, and only when present: missing means off
      (`serverGradingOn`), so there is nothing to fill in. */
   if (typeof raw.serverGrading === "boolean") out.serverGrading = raw.serverGrading;
+  /* Námsleiðin (core/guide-record.js): what a teacher or guardian decided
+     for this pupil — `back` on the guide since that day, `front` the skills
+     moved to the front, `open` everything opened on that day (#285), `free`
+     the day the pupil was let choose again (the owner's D6). Set
+     only by the server, from the pupil's account; kept only when there is
+     something in it. */
+  if (raw.guide && typeof raw.guide === "object") {
+    const g = {};
+    const DAY = /^\d{4}-\d{2}-\d{2}$/;
+    if (typeof raw.guide.back === "string" && DAY.test(raw.guide.back)) g.back = raw.guide.back;
+    if (typeof raw.guide.open === "string" && DAY.test(raw.guide.open)) g.open = raw.guide.open;
+    if (typeof raw.guide.free === "string" && DAY.test(raw.guide.free)) g.free = raw.guide.free;
+    const front = (Array.isArray(raw.guide.front) ? raw.guide.front : []).filter((x) => KNOWN.skills.has(x));
+    if (front.length) g.front = [...new Set(front)].slice(0, 16);
+    if (Object.keys(g).length) out.guide = g;
+  }
   return out;
 }
 

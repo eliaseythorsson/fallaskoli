@@ -16,7 +16,7 @@ import { codedOn, codedHTML, hintButtonHTML, shownNoteHTML, wireHint, endHint } 
 import { storyIconHTML, storyPartHTML, storyLinesHTML, wholeStoryHTML } from "./storyicons.js";
 
 const eyebrow = (t) =>
-  `<p class="eyebrow"><span>${esc(t.title)}</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>`;
+  `<p class="eyebrow"><span>${esc(t.title)}</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>`;
 
 /** The blank, with its cue in brackets: ___ (hún) */
 const blankHTML = (t) =>

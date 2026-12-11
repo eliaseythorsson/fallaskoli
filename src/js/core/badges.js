@@ -716,6 +716,16 @@ export function buildBadges() {
     when: "read", title: true, ds: "Last hverja einustu síðu í Lesefni",
     test: (c) => (c.readTotal || 0) > 0 && (c.read || 0) >= c.readTotal });
 
+  /* ---- 14h2. Námsleiðin ----
+     One badge, for the last guided sitting (#283). Judged when the guided
+     part ends (`when: "guide"`, ui/sitting.js); `c.guideDone` is true then.
+     `guide: true`: a pupil from before the guide existed has no Námsleið to
+     finish, so — like the badges only a server can award — it is left out
+     of "Öll merkin". */
+  B.push({ id: "namsleid", ico: "🧭", nm: "Leiðin á enda", group: "lesefni", est: 0.35, once: true,
+    when: "guide", guide: true, ds: "Laukst öllum áföngunum á Námsleiðinni",
+    test: (c) => c.guideDone === true });
+
   /* ---- 14i. Duels ----
      Only a server can hold a duel, so these are `social` like the badges of
      14e and judged when a duel's result arrives (`when: "duel"`, control/duel.js `loadDuels`).
@@ -972,7 +982,7 @@ export function checkBadges(ctx, owned, awardedThisSession, catalogue = ACTIVE_B
      the loop comes after: `all_badges` is last in the catalogue. */
   /* Nor are the badges only a server can award (`social`): "everything" has to
      stay winnable by a child practising alone from a file. */
-  const others = catalogue.filter((b) => !META_IDS.includes(b.id) && !b.social && !b.retired);
+  const others = catalogue.filter((b) => !META_IDS.includes(b.id) && !b.social && !b.guide && !b.retired);
   /* Set badges ask what is already on the shelf, this call included. */
   ctx.has = (id) => !!owned[id] || won.some((w) => w.id === id);
   ctx.allOtherBadges = others.length > 0 &&

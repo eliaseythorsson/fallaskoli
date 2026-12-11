@@ -9,6 +9,7 @@
    state and `app.finish`. A submit handler that calls `record` or `bumpDiff`
    itself is a mistake.                                                     */
 
+import { eventOK } from "./feature-gate.js";
 import { CASES, COLS, mark, describeMark, caseName } from "../core/marks.js";
 import { lessonLinkHTML } from "./lessons.js";
 import { abbr, markHTML, setGlossContext } from "../core/glossary.js";
@@ -16,7 +17,7 @@ import { agreementNote, normalise } from "../core/grading.js";
 import { judge, settle, parseRows, judgeSyntax, judgeRetry, retryAllowed, hideAnswer } from "../core/answer.js";
 import { runMult, dayMult } from "../core/progress.js";
 import { dayStreak, todayKey } from "../core/state.js";
-import { firstMeeting, markTypeSeen, exampleKind } from "../core/examples.js";
+import { firstMeeting, markTypeSeen, exampleKind, exampleFor } from "../core/examples.js";
 import { skillName } from "../core/skills.js";
 import { conjugationNoteFor } from "../tasks/explain.js";
 import { reportButtonHTML } from "./reports.js";
@@ -52,7 +53,7 @@ const examples = new WeakMap();
 
 function exampleHTML(ex) {
   return `<details class="workedex" open>
-    <summary>Ný tegund spurningar: svona er hún leyst</summary>
+    <summary>Ný tegund spurninga: svona er hún leyst</summary>
     <p class="wq">${fmt(ex.q, { gloss: false })}</p>
     <p class="wa"><b>Svar:</b> ${fmt(ex.a, { gloss: false })}</p>
     <p class="wh"><b>Svona:</b> ${fmt(ex.how, { gloss: false })}</p>
@@ -63,7 +64,17 @@ function exampleHTML(ex) {
 function showExample(app) {
   const t = app.cur;
   if (!examples.has(t)) {
-    const ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
+    let ex = app.duelRun || app.liveRun ? null : firstMeeting(app.S, t);
+    /* Námsleiðin: a sitting opens each of its new question types with the
+       worked example, also when the pupil has seen it before — a sitting
+       that was left midway and is played again teaches the type again,
+       because the type is not met until a sitting is played to the end. */
+    const g = app.run && !app.duelRun && !app.liveRun && t.inRun ? app.run.guide : null;
+    if (g && g.kind === "sitting" && !g.away && g.types.includes(t.typeId)) {
+      const had = app.run.exampled || [];
+      if (!ex && !had.includes(t.typeId)) ex = exampleFor(t.typeId, exampleKind(t));
+      if (ex && !had.includes(t.typeId)) app.run.exampled = [...had, t.typeId];
+    }
     examples.set(t, ex);
     if (ex) markTypeSeen(app.S, t.typeId, todayKey(), exampleKind(t));
     /* A card that opens with its worked example is a first meeting,
@@ -74,9 +85,87 @@ function showExample(app) {
   const ex = examples.get(t);
   const card = document.querySelector("#task .card");
   if (!ex || !card || card.querySelector(".workedex")) return;
+  insertExample(card, ex);
+}
+
+/* What Námsleiðin points at on a question (core/guide-tuning.js
+   QUESTION_PARTS; the keys are in ui/guide-targets.js): each part's element
+   gets its `data-guide` key here, in one place, whichever renderer drew it.
+   Called when a question is drawn and again when its verdict is. */
+const QUESTION_PARTS = {
+  "question.example": "#task .workedex",
+  "question.lesson": "#task .eyebrow .lessonlink",
+  "question.hint": "#task #hint",
+  "question.flag": "#task .eyebrow .reportflag",
+  "question.explain": "#verdict .verdict",
+};
+export function markQuestionParts() {
+  if (typeof document === "undefined") return;
+  for (const [key, sel] of Object.entries(QUESTION_PARTS)) {
+    const el = document.querySelector(sel);
+    if (el && el.getAttribute("data-guide") !== key) el.setAttribute("data-guide", key);
+  }
+}
+
+/** The worked example, put where a card has it: under the card's first line. */
+function insertExample(card, ex) {
   const eb = card.querySelector(":scope > .eyebrow");
   if (eb) eb.insertAdjacentHTML("afterend", exampleHTML(ex));
   else card.insertAdjacentHTML("afterbegin", exampleHTML(ex));
+}
+
+/**
+ * A question drawn to be LOOKED AT, not answered: the card the type's own
+ * renderer draws for `task`, returned as an element that is in no document.
+ * Námsleiðin shows it in a card of its own (ui/guide.js), so that what a
+ * pupil is shown of a question type is that type's question and never a
+ * drawing of one.
+ *
+ * The renderers write into the element with the id "task" and find their own
+ * parts by id (`ans`, `check`, `verdict` …). So the card is drawn in a hidden
+ * stand-in with that id, put FIRST in the page — where `getElementById` finds
+ * it and its parts before the board's — and taken out again at once. The
+ * board, the question on it and the pupil's state are not touched: the app
+ * handed to the renderer is a stand-in whose `cur` is this task and which
+ * saves, refreshes and finishes nothing; the focus goes back to where it was.
+ * What comes out has no ids and every control switched off.
+ *
+ * @param {object} app   the app (its lexicon and state are read)
+ * @param {object} task  a built task (tasks/next.js `buildTask`)
+ * @param {{ example?: ?object }} [opts]  `example`: the worked example to put
+ *   on the card (core/examples.js `exampleFor`), as a first meeting has it
+ * @returns {?HTMLElement} the card, or null when the type has no renderer
+ */
+export function renderPreview(app, task, { example = null } = {}) {
+  const fn = task && RENDER[task.type];
+  if (!fn || typeof document === "undefined") return null;
+  const held = document.activeElement;
+  const host = document.createElement("div");
+  host.id = "task";
+  host.hidden = true;
+  const standIn = Object.create(app);
+  Object.assign(standIn, { cur: task, refresh() {}, finish() {}, save() {}, armNext() {} });
+  const gloss = glossFor;
+  glossFor = null;
+  document.body.insertBefore(host, document.body.firstChild);
+  try {
+    setGlossContext(task.skill);
+    fn(standIn);
+  } finally {
+    host.remove();
+    glossFor = gloss;
+    setGlossContext(app.cur ? app.cur.skill : null);
+    if (held && held !== document.activeElement && held.isConnected && held.focus) held.focus({ preventScroll: true });
+  }
+  const card = host.querySelector(".card");
+  if (!card) return null;
+  if (example) insertExample(card, example);
+  for (const el of card.querySelectorAll("*")) {
+    for (const a of ["id", "for", "aria-describedby", "aria-labelledby", "aria-controls", "autofocus"]) el.removeAttribute(a);
+    if (el.matches("button, input, select, textarea")) el.disabled = true;
+    else if (el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  }
+  return card;
 }
 
 export function renderTask(app) {
@@ -113,6 +202,8 @@ export function renderTask(app) {
   if (eb && link && !eb.querySelector(".lessonlink")) eb.insertAdjacentHTML("beforeend", link);
   /* Every question can be reported (ui/reports.js). */
   if (eb && !eb.querySelector(".reportflag")) eb.insertAdjacentHTML("beforeend", reportButtonHTML());
+  /* What Námsleiðin points at on a question. */
+  markQuestionParts();
   app.refresh();
 }
 
@@ -296,6 +387,9 @@ const SAME_AGAIN = "Þetta er sama svarið og áðan. Breyttu því — eða sme
  */
 function offerRetry(app, t, j, o) {
   if (!retryAllowed(t, j)) return false;
+  /* Námsleiðin: the second try comes with its explanation, right here
+     under the verdict, or not yet (ui/feature-gate.js). */
+  if (!eventOK(app, "retry.first")) return false;
   t.retried = true;
   t.retrying = { first: o.response };
   const why = hideAnswer(o.why === undefined ? t.why : o.why, t);
@@ -303,7 +397,7 @@ function offerRetry(app, t, j, o) {
   const read = o.prompt || (why || o.note ? "Lestu regluna og skrifaðu svarið aftur." : "Skrifaðu svarið aftur.");
   conclude(app, t, j, () => {
     if (o.onMiss) o.onMiss();
-    $("verdict").innerHTML = `<div class="verdict no retry">
+    $("verdict").innerHTML = `<div class="verdict no retry" data-guide="question.retry">
       <h3>Ekki alveg — reyndu aftur</h3>
       <p id="retrynote">${read} Rétt svar í annarri tilraun gefur hálft XP.</p>
       ${o.note || ""}${whyBox(why, o.label || "af hverju")}</div>`;
@@ -471,7 +565,7 @@ RENDER.fill = function (app) {
     : esc(n.o);
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(s, i, '<span class="blank">?</span>')}</p>
     ${t.lead ? `<p class="gloss">${fmt(t.lead)}</p>` : ""}
     <div class="prompt-row">
@@ -662,7 +756,7 @@ RENDER.verbslot = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(t.s, t.i, '<span class="blank">?</span>')}</p>
     <div class="prompt-row">
       <div class="lemma-box">
@@ -1372,7 +1466,7 @@ RENDER.clause = function (app) {
 
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Hvers konar setning er undirstrikaði hlutinn?</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Hvers konar setning er undirstrikaði hlutinn?</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${marked}</p>
     <p class="gloss">Aðalsetning getur staðið ein og sér. Aukasetning er liður í annarri setningu.
       Nafnháttarsetning er mynduð með sögn í nafnhætti.</p>
@@ -1504,7 +1598,7 @@ RENDER.villur = function (app) {
   const n = t.hunt.errors;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Villuveiðar</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Villuveiðar</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     ${huntTextHTML(t)}
     <p class="gloss">${huntHint(t, n)}</p>
     <div id="huntedits" class="huntedits"></div>
@@ -1582,7 +1676,7 @@ RENDER.smidja = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Setningasmiðja</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Setningasmiðja</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <div class="wcards">${t.cards.map((c) => cardHTML(c)).join('<span class="wdash">–</span>')}</div>
     <p class="gloss">Búðu til eina setningu úr orðunum, í þessari röð. Beygðu hvert orð svo það passi
       í setninguna. Tíð sagnarinnar og tala nafnorðanna standa á spjöldunum; fallið finnur þú sjálf(ur).</p>
@@ -1666,7 +1760,7 @@ RENDER.umritun = function (app) {
   }).join("");
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>${esc(t.title || "Umritun · " + (TRANSFORM_NAME[t.kind] || ""))}</span>${skillTag(t)}<b>þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>${esc(t.title || "Umritun · " + (TRANSFORM_NAME[t.kind] || ""))}</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${shown}</p>
     <p class="gloss">${fmt(t.instruction)}</p>
     <div class="answer">

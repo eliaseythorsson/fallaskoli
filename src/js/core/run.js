@@ -15,7 +15,8 @@
    Nothing here reads the clock or draws a random number: the day and the time
    are handed in. */
 
-import { effectivePolicy, chosenPolicy } from "./state.js";
+import { effectivePolicy, fullPolicy, chosenPolicy } from "./state.js";
+import { guideGate, standing, firstQuestions } from "./guide-record.js";
 import { createPolicy, narrowPolicy, openFor } from "./policy.js";
 import { serverGraderUp, serverReads } from "./servergrader.js";
 import { assignmentPolicy } from "./assignment.js";
@@ -43,6 +44,7 @@ export const TOPIC = Object.freeze({
   MINE: "villur",         // "Villurnar mínar": the pupil's own error patterns
   TODAY: "dagsins",       // "Lota dagsins" (core/today.js)
   ASSIGNED: "verkefni",   // an assignment the teacher set
+  GUIDE: "leid",          // a guided sitting of Námsleiðin, "Áfangi n af m" (core/today.js `planSitting`)
 });
 
 /**
@@ -88,13 +90,13 @@ export const endlessLine = (r, xp) =>
 export const badgesWait = (r) => !!r && !r.endless;
 
 /**
- * May "Þrjár í röð" (#17) be offered in this session? Not in the
- * placement round, and not in Endalaus lota (#150): there a diagnosed miss
+ * May "Þrjár í röð" (#17) be offered in this session? Not in
+ * Endalaus lota (#150): there a diagnosed miss
  * shows the pattern's name under the verdict (ui/verdict.js `showFindings`)
  * and the session goes on, with nothing to step aside into.
  * @param {Run|null} r
  */
-export const streaksOffered = (r) => !!r && !r.endless && !r.placement;
+export const streaksOffered = (r) => !!r && !r.endless;
 
 /**
  * #150: in Endalaus lota a word that is hard (#17, core/wordknowledge.js
@@ -136,13 +138,15 @@ export function typesOfSkill(id, TASKS) {
  * open with exactly; `types` (with `skills`, `attrs`) narrows the session to
  * exactly those question types and `label` names it in the bar; `lesson` the
  * Lesefni page it came from; `assignment` the homework it answers;
- * `placement` the first run's placement round; `endless`
- * Endalaus lota (#147), which `n` is then ignored for.
+ * `endless` Endalaus lota (#147), which `n` is then ignored for; `guide` what the
+ * session carries for Námsleiðin (core/guide-record.js): a guided sitting
+ * (with its plan as `today`), or the day's new types (`withGuide`).
  *
  * @param {State} S
  * @param {string} topic @param {number} n @param {string[]|null} focus
  * @param {{review?: boolean|string[], types?: string[], skills?: string[], attrs?: any,
- *          label?: string, lesson?: string, assignment?: any, placement?: any, endless?: boolean}} opts
+ *          label?: string, lesson?: string, assignment?: any, endless?: boolean,
+ *          guide?: import("../types").GuideRun|null, plan?: any}} opts
  * @param {{ n: number, reviews: string[], slots: any[] }|null} today
  * @param {(run: Run) => string[]} opening
  * @param {number} now
@@ -153,7 +157,8 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
     focus = activePatterns(S, 3).map((p) => p.id);
   if (today) { n = today.n; focus = null; }
   /* #147: never Lota dagsins or an assignment, which keep their length. */
-  const endless = !!opts.endless && !today && !opts.assignment && !opts.placement;
+  const sitting = !!opts.guide && opts.guide.kind === "sitting";
+  const endless = !!opts.endless && !today && !opts.assignment && !sitting;
   if (endless) n = Infinity;
   /** @type {Run} */
   const run = {
@@ -178,10 +183,10 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
     /* A session on given question types, and its name. */
     types: opts.types || null, skills: opts.skills || null, attrs: opts.attrs || null,
     label: opts.label || null, lesson: opts.lesson || null,
-    /* The placement round of the first run (ui/tour.js). */
-    placement: opts.placement || null,
     /* #147: Endalaus lota. */
     endless,
+    /* Námsleiðin: the new types this session brings, asked first. */
+    guide: opts.guide ? { ...opts.guide, types: opts.guide.types.slice(), first: opts.guide.first.slice() } : null,
   };
   if (today) run.review = today.reviews.slice();
   else if (Array.isArray(opts.review)) run.review = opts.review.slice();
@@ -194,10 +199,11 @@ export function newRun(S, topic, n, focus, opts, today, opening, now) {
  * today's session, an assignment, "Villurnar mínar" nor a Lesefni page's five
  * (`opts.types`) is one. Writes into `S.settings`.
  * @param {State} S @param {string} topic @param {number} n
- * @param {{types?: any, placement?: any, endless?: boolean}} opts
+ * @param {{types?: any, endless?: boolean}} opts
  */
 export function notePick(S, topic, n, opts) {
-  const picked = !opts.types && !opts.placement && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED;
+  const picked = !opts.types && topic !== TOPIC.TODAY && topic !== TOPIC.ASSIGNED
+    && topic !== TOPIC.GUIDE;
   if (picked && topic !== TOPIC.MINE) S.settings.runTopic = topic;
   if (picked) S.settings.runSize = opts.endless ? ENDLESS.id : n;
 }
@@ -213,7 +219,28 @@ export function typesPolicy(S, { skills, types, attrs }) {
      server-graded type, even for a pupil switched on. */
   const open = createPolicy(S.allowed || null,
     openFor(chosenPolicy(S), { skills: skills || [], types }), { serverGrader: serverGraderUp(), serverReads });
-  return narrowPolicy(open, { skills, types, attrs });
+  /* Námsleiðin: by name, too, only what the pupil has met. */
+  return narrowPolicy(guideGate(open, S, { full: fullPolicy(S) }), { skills, types, attrs });
+}
+
+/**
+ * Ný tegund í dag: the options of a session about to begin, with the next
+ * group of new question types put into it (`opts.guide`) when it is one that
+ * can carry them — Lota dagsins, Blandað, or a session on their own skill —
+ * and the pupil is past the guided part (core/guide-record.js `standing`).
+ * One group a session; no limit a day. Otherwise `opts` as it came. Not a
+ * session on given types (a Lesefni page, a node of the Færnikort), not
+ * Villurnar mínar, not an assignment.
+ * @template {{types?: any, assignment?: any, guide?: any}} T
+ * @param {State} S @param {string} topic @param {number} n @param {T} opts @param {string} today
+ * @returns {T}
+ */
+export function withGuide(S, topic, n, opts, today) {
+  if (opts.guide || opts.types || opts.assignment || topic === TOPIC.MINE
+    || topic === TOPIC.ASSIGNED || topic === TOPIC.GUIDE) return opts;
+  const due = standing(S, fullPolicy(S), today).today;
+  if (!due || !(topic === TOPIC.MIXED || topic === TOPIC.TODAY || topic === due.skill)) return opts;
+  return { ...opts, guide: { kind: "today", types: due.types.slice(), first: firstQuestions(due.types, n), skill: due.skill } };
 }
 
 /** The curriculum policy, narrowed to what this session is about.
@@ -223,7 +250,10 @@ export function runPolicy(S, r) {
      (the teacher chose it), within the ceiling (core/assignment.js). */
   if (r && r.assignment) return narrowPolicy(assignmentPolicy(S, r.assignment.target),
     { types: r.focus ? [...focusTypes(r.focus)] : null });
-  const P = effectivePolicy(S);
+  /* Námsleiðin: a session that brings new types asks them too (a sitting
+     after a long break brings none). */
+  const P = r && r.guide
+    ? guideGate(fullPolicy(S), S, { also: r.guide.away ? [] : r.guide.types }) : effectivePolicy(S);
   if (!r) return P;
   /* Asked for by name, so the child's own switches give way for
      these types (core/policy.js openFor); the administrator's do not. */

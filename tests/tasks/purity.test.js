@@ -33,7 +33,7 @@ import { TASKS, typeById, nextTask, buildTask, drillTask, DRILL_PLAN, makeView, 
   from "../../src/js/tasks/index.js";
 import { giveWords, setWord } from "../learner.js";
 import { STEP3_FROM } from "../../src/js/tasks/frasogn.js";
-import { UNLOCKED_BY_THYNGD as UNLOCKED } from "../../src/js/core/placement.js";
+import { UNLOCKED_BY_THYNGD as UNLOCKED } from "../../src/js/core/catalogue.js";
 
 const lex = buildLexicon(DATA);
 const TODAY = "2026-03-10";

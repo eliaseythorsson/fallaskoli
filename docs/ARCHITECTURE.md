@@ -105,6 +105,62 @@ src/js/tasks/texts.js  the one reader of the texts and the story map (#128):
                       stories, subject texts, sentences, episodes, the main
                       idea; MAIN's six parts of a story, defined once in
                       content/sogukort/sogukort.tsv; ui/storyicons.js draws their icons
+src/js/core/guide.js  Námsleiðin, computed (#278, #279): the path a new pupil
+                      is led along — sittings of one or two new question
+                      types, the features one at a time — worked out from
+                      the catalogue, the features (core/features.js) and the
+                      one tuning file (core/guide-tuning.js: order, limits,
+                      words) for the pupil's policy. docs/GUIDE.md is the
+                      result for years 8–10 (tools/guide-doc.mjs; a test
+                      fails while it is stale)
+src/js/core/guide-record.js  Námsleiðin for one pupil (#280): the record
+                      (`S.guide`: types met and moments explained, by id;
+                      merges as a union), where it puts the pupil on the
+                      path as computed today (`standing`), and the two
+                      questions the rest of the program asks — `guideGate`,
+                      a layer of `effectivePolicy` that lets free practice
+                      draw only from met types, and `featureOpen`. No
+                      record, no guide. core/today.js `planSitting` plans a
+                      guided sitting; tasks/session.js asks a session's new
+                      types first and limits new kinds. No pupil gets a
+                      record yet: the screens (#282) switch it on
+src/js/ui/guide.js    Námsleiðin's player (#281): the one module that shows
+                      the guide — a spotlight (a ring round a real element,
+                      the explanation beside it), a card (with a real
+                      question of a type, drawn by that type's own renderer:
+                      ui/render.js `renderPreview`) and the map of the
+                      journey (core/guide-map.js works it out from the path
+                      and the pupil's standing), one after another (`play`).
+                      What a spotlight can aim at is listed once, in
+                      ui/guide-targets.js; the elements carry
+                      `data-guide="<key>"` where they are built.
+                      `?guide=preview` after the address shows it all
+                      (ui/guide-preview.js); ui/sitting.js plays a pupil's
+                      sittings through it, and
+                      tools/guide-test.mjs holds it in a real browser
+src/js/core/guide-control.js  Námsleiðin's controls (#285, spec section 6), the
+                      pure part: a teacher's or guardian's decision (back on
+                      the guide, one flokkur to the front, everything opened)
+                      applied to what the pupil's account keeps, and whether
+                      it changed anything; the line a teacher is shown
+                      ("Áfangi 7 af 19 · Næst: …"); when the pupil is offered
+                      "Opna allt efni núna"; and `throwawayPupil(year, n)`, a
+                      pupil made at any point of any year's path. The server's
+                      routes are server/guidecontrol.mjs; the decision reaches
+                      the pupil with the ceiling, as `S.allowed.guide`
+src/js/ui/guide-controls.js  the bottom of Stillingar: the pupil's "Opna allt
+                      efni núna" behind two warnings (cards of the player; the
+                      main button keeps the guide), and the administrator's
+                      way into the preview. ui/guide-teacher.js is the
+                      teacher's section of Skólastofan: a line per pupil on
+                      the guide and the three controls, each asking first
+src/js/ui/guide-preview.js  the administrator's preview: a panel (from
+                      Stillingar for the administrator, or `?guide=preview`
+                      after the address) that puts a THROWAWAY pupil at any
+                      sitting of any year — `app.guidePreview.enter(year, n)`,
+                      `.leave()` — with `app.save` switched off meanwhile, so
+                      nothing is saved or synced and the real progress comes
+                      back untouched; also the player's look-only tools
 src/js/core/today.js  "Lota dagsins", the picker's main button: plans ten
                       questions — the due reviews, then the active error
                       patterns, then new material spread over several skills
@@ -138,22 +194,83 @@ src/js/core/examples.js  the worked example on the first card of a type a
                       pupil has not met (the texts are in
                       src/js/content/examples.js, every form checked against BÍN
                       by tests/content/worked-examples.test.js), and `S.seenTypes`
-src/js/core/placement.js  the guided first run's rules: the
-                      placement round — 12–15 questions, one skill after
-                      another, one level that goes up after a right answer
-                      and down after a wrong one — the level it then writes
-                      for each skill (`setSkillLevel`, source "placement"),
-                      the year preset it suggests, and `S.tour`, the record
-                      that the first run is done or skipped. ui/tour.js
-                      draws it: the welcome and the year, the round (an
-                      ordinary session on the board), what it found, and
-                      a pointer at each of the six tabs (Skólastofan only
-                      for a pupil with a class), then the slim session
-                      line, the first Lota dagsins to its summary, and after
-                      it what changed, what was won and tomorrow (#152;
-                      `S.tour.after`); later, one pointer per feature the
-                      first time it is relevant (#153; `S.tour.pointers`).
-                      A pupil with no answers meets it once; Stillingar has "Sýna kynninguna aftur"
+src/js/core/placement.js  placement, folded into Námsleiðin (#282): there
+                      is no placement round. A skill's first guided sitting
+                      places it: where it starts (the year the pupil said,
+                      then the general level of the skills already placed),
+                      `beginPlacing`/`endPlacing` round the staircase that
+                      core/difficulty.js `bumpDiff` then moves that skill by
+                      (`placeStep`: a whole step up until the first miss,
+                      then half up and a whole step down), and the year
+                      offered once after the first three skills
+                      (`yearOffer`, the old thresholds). A saved state from
+                      before still carries a `tour` record: it is not a
+                      slice any more and is dropped on load
+src/js/core/guide-flow.js  what a sitting shows, worked out (#282):
+                      `sittingScript` (label, button, the moment before, the
+                      Lesefni page offered, the new types, the moment after,
+                      a refresher after a long break), `momentBeats`,
+                      `homeModel` (what waits, with the sitting that opens
+                      it), `skillmapGuide` (the Færnikort's "Opnast í áfanga
+                      N" and "Nýr flokkur", the teacher's copy too)
+src/js/ui/sitting.js  Námsleiðin, played (#282): a new pupil's first run
+                      (welcome → year → the map → the first sitting) and the
+                      three beats of every sitting — before (the moment, the
+                      offer of the flokkur's Lesefni page), practice
+                      (`planSitting` + `startRun(TOPIC.GUIDE…)`, the parts
+                      of a question pointed at once), after (the summary,
+                      then the moment where the result landed). Everything
+                      it shows goes through the player; its words are TEXTS
+                      in core/guide-tuning.js. tools/guide-flow-test.mjs
+                      drives a new pupil through it in a real browser.
+                      Since #283 it also holds the dispatcher of the
+                      features' events (`event`), the queue shown at rest
+                      (`atRest`), the closing card with Námsleiðin's one
+                      badge, Ný tegund í dag, and `journey()` for Leiðarvísir
+src/js/core/guide-lookup.js  Leiðarvísir, worked out (#284): the model of the
+                      pupil's look-up page, generated from the same
+                      declarations as the guide, the pupil's full policy and
+                      record — every feature (name, explanation, where it
+                      lives, its state for this pupil) and every question
+                      type the policy allows, by flokkur (name, description,
+                      when it comes), and the map for a pupil on or after
+                      the guide. `filterLookup` is the page's search. Where
+                      a feature lives is ui/guide-targets.js, passed in
+src/js/ui/leidarvisir.js  Leiðarvísir, drawn (#284): a view with no tab
+                      (`#view-lookup`), reached by every pupil from the
+                      header's button (`data-guide="header.lookup"`) and the
+                      top of Stillingar, and by `app.leidarvisir.open({
+                      section })`. "Sýna dæmi" is the player's card with a
+                      real question of the type; "Sýna mér" (`replay`)
+                      leaves the page and plays a feature's explanation
+                      again. Neither changes the pupil's state. Its words
+                      are TEXTS.lookup. tools/leidarvisir-test.mjs holds it
+                      in a real browser
+src/js/core/guide-queue.js  the ONE queue of teaching moments (#283, spec
+                      section 4): what a feature's event means for a pupil
+                      (`fire`: explained already, silent, queued for rest,
+                      shown in its place, shown now), what waits (`waiting`:
+                      what the path owes, then what an event asked for,
+                      oldest first), and the count that keeps a sitting to
+                      LIMITS.momentsPerSitting. It is worked out from the
+                      record (`S.guide.pend`, `S.guide.trig`), so it
+                      survives a reload and merges across devices
+src/js/ui/feature-gate.js  "is this feature open?", as the screens ask it
+                      (#283): an element marked `data-feature="<id>"` stays
+                      hidden until the feature is explained (`syncGates`,
+                      `watchGates`), code asks `featureOn(app, id)`, and
+                      the place where a feature's event happens reports it
+                      with `eventOK(app, event)`. The thing itself works
+                      underneath from the first day.
+                      tests/ui/feature-gates.test.js holds every feature in
+                      core/features.js to a gate and an explanation
+src/js/ui/guide-shows.js  how each feature is explained (#283): `SHOWS`,
+                      feature by feature, the real place the pupil is taken
+                      to, the real elements the ring settles on (at most
+                      three beats; the tabs one a tab) and the pupil's own
+                      numbers in the sentence; `AFTER` what follows (the
+                      practice duel after Einvígi). The words are
+                      TEXTS.shows in core/guide-tuning.js
 src/js/core/mix.js    the mix rule for a session: ≥3 kinds of question, none
                       over ~40%, tables ≤30%, analysis ≤35%
 src/js/core/curriculum.js  the curriculum map as data: the official
@@ -269,7 +386,9 @@ server/               the optional multi-user server (Node, JSON files on disk):
                       privacy.mjs (the notice), backup.mjs, admin.mjs (CLI),
                       calibrate.mjs (anonymous counts of answers → a weekly
                       table of adjustments; the opt-in sample of wrong answers),
-                      classgoal.mjs, live.mjs (in memory, server-sent events),
+                      classgoal.mjs, guidecontrol.mjs (Námsleiðin: what a
+                      teacher or guardian decides for a pupil, kept on the
+                      user record), live.mjs (in memory, server-sent events),
                       teamduel.mjs, privs.mjs (give up root), writing.mjs
                       (Ritun vikunnar), reader.mjs (the text reader: limits,
                       timeout, forgetting, the quote check, for every plug;

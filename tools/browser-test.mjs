@@ -62,15 +62,16 @@ const browser = await puppeteer.launch({
   protocolTimeout: Number(process.env.BT_PROTOCOL_MS || 180000),
   args: ["--no-sandbox", "--disable-dev-shm-usage", "--allow-file-access-from-files"],
 });
-/* A pupil with nothing answered is met by the guided first run, and
-   nearly every section below starts from such a pupil to check something
-   else. Every page of this file says so before the program loads; the first
-   run has a test of its own (tools/tour-test.mjs), which does not. */
+/* A pupil with nothing answered is welcomed to Námsleiðin and put on the
+   guide, and nearly every section below starts from such a pupil to check
+   something else. Every page of this file switches that off before the
+   program loads; the first run and the sittings have a test of their own
+   (tools/guide-flow-test.mjs), which does not. */
 {
   const newPage = browser.newPage.bind(browser);
   browser.newPage = async (...a) => {
     const p = await newPage(...a);
-    await p.evaluateOnNewDocument(() => { window.FALLASKOLI_NO_TOUR = true; });
+    await p.evaluateOnNewDocument(() => { window.FALLASKOLI_NO_GUIDE = true; });
     return p;
   };
 }
@@ -2248,7 +2249,7 @@ await page.setViewport({ width: 1100, height: 900 });
   }
   await page.evaluate(() => { const A = window.FALLASKOLI; A.drill = null; A.drillOffer = null; A.drillDone = null; });
   /* The picker is a safe moment for a new version again (#157). */
-  ok(await page.evaluate(() => window.FALLASKOLI.tour && !window.FALLASKOLI.tour.active()), "Endalaus lota: the intro is active after quitting");
+  ok(await page.evaluate(() => window.FALLASKOLI.sitting && !window.FALLASKOLI.sitting.active()), "Endalaus lota: the guide is active after quitting");
   await page.evaluate(() => { const A = window.FALLASKOLI; A.S.settings.runSize = 10; });
   await startPractice(page, 5000);
 }
@@ -4112,7 +4113,7 @@ await page.setViewport({ width: 1100, height: 900 });
   await startPractice(page, 15000);
   const got = await page.evaluate(() => {
     const A = window.FALLASKOLI;
-    document.querySelectorAll(".tour, .scrim").forEach((x) => x.remove());
+    document.querySelectorAll(".guide, .scrim").forEach((x) => x.remove());
     A.S.enabled.setningafraedi = true; A.reloadPolicy();
     A.run = null; A.runDone = null; A.drill = null; A.drillDone = null;
     A.startRun("setningafraedi", 100000);
@@ -4201,7 +4202,7 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
   /* the next question of one type at one þyngd, with or without a hint */
   const find = (type, band, want) => page.evaluate((type, band, want) => {
     const A = window.FALLASKOLI;
-    document.querySelectorAll(".tour, .scrim").forEach((x) => x.remove());
+    document.querySelectorAll(".guide, .scrim").forEach((x) => x.remove());
     A.S.enabled.setningafraedi = true; A.reloadPolicy();
     A.run = null; A.runDone = null; A.drill = null; A.drillDone = null;
     A.startRun("setningafraedi", 100000);
@@ -4312,7 +4313,7 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
   await startPractice(page, 15000);
   const find = (band, wantHint) => page.evaluate((band, wantHint) => {
     const A = window.FALLASKOLI;
-    document.querySelectorAll(".tour, .scrim").forEach((x) => x.remove());
+    document.querySelectorAll(".guide, .scrim").forEach((x) => x.remove());
     A.S.enabled.setningafraedi = true; A.reloadPolicy();
     A.run = null; A.runDone = null; A.drill = null; A.drillDone = null;
     A.startRun("setningafraedi", 100000);

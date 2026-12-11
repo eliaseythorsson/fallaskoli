@@ -9,7 +9,7 @@ import { showcaseOf, togglePin, titleOf, titlesOf, titleText, medalOf, medalByTi
          holders, windowed, compare, feed, weekXp, weekKey, SHOWCASE_MAX } from "../core/social.js";
 import { weekGains, MEND_POINTS, MEND_RUN, REVIEWS_PER_DAY } from "../core/mending.js";
 import { crestOf } from "../core/profile.js";
-import { renderClassGoal } from "./classgoal.js";
+import { renderClassGoal, classGoalHTML } from "./classgoal.js";
 import { ALL_CLASSES } from "../core/marks.js";
 import { collectionByClass } from "../core/collection.js";
 import { wordsInLearning, wordsLearned } from "../core/wordknowledge.js";
@@ -20,6 +20,8 @@ import { holidayName } from "../core/calendar.js";
 import { weekGoalOf } from "../core/state.js";
 import { LICENSES } from "../../../data/licenses.js";
 import { renderL2Setting } from "./secondlang.js";
+import { featureOn, eventOK } from "./feature-gate.js";
+import { TEXTS } from "../core/guide-tuning.js";
 
 /* ---------- dates on badges --------------------------------------------- */
 
@@ -238,9 +240,27 @@ export function renderBadges(app) {
 /** Skólastofan: the board and the people. Drawn when that tab is opened and
     again when the server's picture arrives (app.js `redrawOpenView`). */
 export function renderClass(app) {
+  /* Námsleiðin: until the room of the group is explained (with Einvígi),
+     one line says it comes, so the tab is not an empty page. */
+  const wait = $("classwait");
+  if (wait) {
+    const closed = !featureOn(app, "einvigi");
+    wait.hidden = !closed;
+    /* Without a server there is no board and no goal to promise (review N6). */
+    wait.textContent = closed ? (app.server ? TEXTS.classroom.waits : TEXTS.classroom.waitsAlone) : "";
+  }
   renderClassGoal(app);               // ui/classgoal.js
   renderLeaderboard(app);
   renderRoster(app);
+  /* Námsleiðin: the board and the group's goal are explained the first
+     time they are on the pupil's screen (review N1) — the board on a
+     server, the goal when the group has one. The answer is not needed:
+     their gates (data-feature) hide them until then. */
+  const room = $("view-class");
+  if (room && !room.hidden && app.server) {
+    eventOK(app, "board.shown");
+    if (classGoalHTML(app.classGoal)) eventOK(app, "classgoal.shown");
+  }
 }
 
 /** When the measured picture last moved, and when it will next be recorded. */
@@ -687,7 +707,7 @@ function renderMyWords(app) {
   el.innerHTML = `<div class="collgroup">
       <div class="collhead"><b>Ég er að læra</b></div>
       ${now.length ? `<div class="chips">${now.map(chip).join("")}</div>` : `<p class="collnone">Engin orð enn.</p>`}
-      ${due ? `<div class="answer"><button type="button" class="ghost" id="mywordnew">Kynnast nýju orði</button></div>` : ""}
+      ${due ? `<div class="answer"><button type="button" class="ghost" id="mywordnew" data-feature="ordakort" data-guide="progress.wordcard">Kynnast nýju orði</button></div>` : ""}
     </div>
     <div class="collgroup">
       <div class="collhead"><b>Ég kann</b>${known.length ? ` <span class="collcount">${known.length}</span>` : ""}</div>
@@ -751,7 +771,7 @@ function renderCollHealth(app) {
       <div class="tile"><span>Á valdi þínu</span><b>${v.strong}</b><small>80%+ nýlegra svara</small></div>
       <div class="tile"><span>Bjargað</span><b>${v.rescued}</b>
         <small>${v.kept ? `${v.kept} haldist á floti síðan` : "með björgunaræfingu"}</small></div>
-    </div>` + (weak.length ? `<div class="atrisk">
+    </div>` + (weak.length ? `<div class="atrisk" data-feature="bjorgun">
       <h3>⚠️ Orð í hættu (${weak.length})</h3>
       <p>Orð sem þú hefur svarað ${HEALTH.weakMinSeen} sinnum eða oftar og haft rétt í færri en
         ${Math.round(100 * HEALTH.weakMaxAcc)}% nýlegra svara. Þau telja ekkert í Orðaforða.

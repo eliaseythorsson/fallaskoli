@@ -51,7 +51,7 @@ export default [
   // The real-browser checks drive Chrome with puppeteer: the functions they
   // hand to page.evaluate() run in the page, where document and window exist.
   {
-    files: ["tools/browser-test.mjs", "tools/tour-test.mjs", "tools/server-test.mjs", "tools/smoke-test.mjs"],
+    files: ["tools/browser-test.mjs", "tools/guide-test.mjs", "tools/guide-flow-test.mjs", "tools/leidarvisir-test.mjs", "tools/server-test.mjs", "tools/smoke-test.mjs"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   // innerHTML and friends in the app. What goes in must be a literal, a

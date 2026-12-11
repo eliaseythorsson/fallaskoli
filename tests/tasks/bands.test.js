@@ -23,7 +23,7 @@ import { nearBand, itemsForBand, classRankLevel } from "../../src/js/tasks/share
 import { impersonalItems } from "../../src/js/tasks/fallstjorn.js";
 
 import { giveWords } from "../learner.js";
-import { UNLOCKED_BY_THYNGD } from "../../src/js/core/placement.js";
+import { UNLOCKED_BY_THYNGD } from "../../src/js/core/catalogue.js";
 import { slow } from "../slow.js";
 
 const lex = buildLexicon(DATA);
@@ -59,7 +59,7 @@ test("a type that declares steps builds harder questions as the band rises", slo
   for (const spec of TASKS) {
     if (spec.bands.length === 1) continue;        // band-less, and registry.test.js holds it flat
     /* Unlocked by þyngd (#36): nothing below the second band, the same from
-       it up — a door, not a slope (core/placement.js UNLOCKED_BY_THYNGD) */
+       it up — a door, not a slope (core/catalogue.js UNLOCKED_BY_THYNGD) */
     if (UNLOCKED_BY_THYNGD.has(spec.id)) {
       const from = spec.bands[1];
       assert.equal(meanLevel(spec, from - 1), null, `${spec.id} builds below þyngd ${from}`);

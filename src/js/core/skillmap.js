@@ -68,6 +68,7 @@
  *
  * Pure: no DOM, no storage, and the clock is an argument.                   */
 
+import { skillmapGuide } from "./guide-flow.js";
 import { NODES, nodeById, PLANNED_CATEGORIES, YEARS } from "./curriculum.js";
 import { SKILLS } from "./skills.js";
 import { featuresOf } from "./policy.js";
@@ -267,8 +268,8 @@ const bandNow = (S, skill) => Math.min(MAX, Math.max(MIN, Math.round(storedLevel
    in the ring. It only ever goes up, and when it does the map says so, once
    (ui/skillmap.js plays it): that is a `rise`, from the step last shown to
    the step now. A skill the map has never shown is taken as it is, without
-   a rise — a new pupil, a pupil from before 6.14, a placement round that
-   set the levels. */
+   a rise — a new pupil, a pupil from before 6.14, a flokkur's first sitting
+   on Námsleiðin that placed its level (core/placement.js). */
 
 /** The step a ring of this skill measures. @type {(S: State, skill: string) => number} */
 export function ringBand(S, skill) {
@@ -572,8 +573,22 @@ export function nodeDetail(node, S, now = Date.now()) {
  * @param {?Pick<Policy, "skill"|"type">} [policy]  the pupil's effective
  *        policy (core/state.js effectivePolicy), to say which nodes are
  *        switched on; null = by `S.enabled` alone
+ *
+ * A pupil on Námsleiðin (the policy came through the guide's gate and
+ * carries the one it was laid on, `ungated`): what is switched on is read
+ * from the ungated policy, and what only WAITS is said apart
+ * (core/guide-flow.js `skillmapGuide`) — a category's `guide` is
+ * `{ locked, n, text }` ("Opnast í áfanga N", from the pupil's computed path)
+ * or `{ fresh, text }` ("Nýr flokkur"); a node's `later` is true when its
+ * question types are still to come. A category the pupil's year does not
+ * have is switched off and nothing is promised of it.
  */
 export function mapOf(S, now = Date.now(), policy = null) {
+  const ungated = policy && /** @type {any} */ (policy).ungated ? /** @type {any} */ (policy).ungated : null;
+  const at = new Date(now);
+  const day = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
+  const guide = ungated ? skillmapGuide(S, ungated, day) : null;
+  if (guide) policy = ungated;
   const summary = new Map(skillSummary(S).map((r) => [r.id, r]));
   const best = Math.max(1, ...[...summary.values()].map((r) => r.level));
   const lanes = [...SKILLS.map((s) => ({ id: s.id, nm: s.nm, ico: s.ico, planned: false })),
@@ -605,13 +620,17 @@ export function mapOf(S, now = Date.now(), policy = null) {
           else totals.unknown++;
           if (st.needsWork) { totals.needs++; flagged.push({ id: n.id, due: st.due, active: st.active.length, on }); }
         }
+        const wait = guide ? guide.lanes[lane.id] : null;
+        const later = !!guide && on && ((!!wait && !!wait.locked) || guide.later(n.types));
         return { ...st, nm: n.nm, year: n.year, cat: n.cat, lesson: n.lesson || null, on,
+          ...(later ? { later: true } : {}),
           ...(was ? { before: /** @type {NonNullable<typeof was.mastery>} */ (was.mastery).level } : {}) };
       }),
     })).filter((g) => g.nodes.length);
     return {
       ...lane,
       on: lane.planned ? false : (policy ? policy.skill(lane.id) : !!(r && r.enabled)),
+      guide: (!lane.planned && guide && guide.lanes[lane.id]) || null,
       /* Styrkleikar eftir efni, carried: the category's stig, its rank, the
          way to the next stig, its XP and its accuracy over all time. */
       skill: r ? { level: r.level, rank: r.rank, xp: r.xp, into: r.into, need: r.need,
@@ -622,6 +641,12 @@ export function mapOf(S, now = Date.now(), policy = null) {
       groups,
     };
   }).filter((c) => c.groups.length);
+  /* Námsleiðin: what is open first, then what waits, in the order it
+     opens, then what is switched off. */
+  if (guide) {
+    const rank = (/** @type {any} */ c) => (c.planned ? 1e6 : !c.on ? 1e5 : c.guide && c.guide.locked ? c.guide.n || 9999 : 0);
+    cats.sort((a, b) => rank(a) - rank(b));
+  }
 
   /* What to do next: the switched-on nodes that need work, the most reviews
      due first, then the most active patterns. */
@@ -666,7 +691,7 @@ export function teacherMap(S, now = Date.now(), policy = null) {
   const strip = (st) => { const { last, lastDays, answers, before, ...rest } = st; return rest; };
   const details = {};
   const cats = m.cats.map((c) => ({
-    id: c.id, nm: c.nm, ico: c.ico, planned: c.planned, on: c.on, skill: null, band: c.band, rise: null,
+    id: c.id, nm: c.nm, ico: c.ico, planned: c.planned, on: c.on, guide: c.guide, skill: null, band: c.band, rise: null,
     mastery: c.mastery ? { level: c.mastery.level, label: c.mastery.label, n: c.mastery.n,
       right: c.mastery.right, band: c.mastery.band, reviewsOnTime: c.mastery.reviewsOnTime,
       overdue: c.mastery.overdue } : null,

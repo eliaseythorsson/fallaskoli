@@ -24,6 +24,8 @@
 
    The order of what it tries, first that applies:
 
+     0. Námsleiðin: the new question types the session brings (`run.guide`,
+        core/guide-record.js), each a few times, before anything else.
      1. The review queue (core/review.js): the due entries a session opens
         with, then a missed cloze's noun whose turn has come — both ordinary
         questions built by the ordinary builders (tasks/review.js), outside
@@ -48,6 +50,7 @@ import { activePatterns, huntPreferFor, focusTypes, pickTargeted } from "../core
 import { narrowPolicy } from "../core/policy.js";
 import { maxOf } from "../core/mix.js";
 import { wordsInLearning } from "../core/wordknowledge.js";
+import { freshRule, featureOpen } from "../core/guide-record.js";
 import { makeView, withView } from "./view.js";
 import { nextTask } from "./next.js";
 import { nextOpening, nextReask } from "./review.js";
@@ -68,7 +71,12 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
      this takes from (the opening reviews, the nouns to bring back, the
      plan's slots), so the record handed in is left as it was. */
   const r = { ...run, review: copyList(run.review), reask: copyList(run.reask), plan: copyList(run.plan) };
+  if (r.guide) r.guide = { ...r.guide, first: copyList(r.guide.first) };
   const policy = runPolicy(S, r);
+  /* Námsleiðin (core/guide-record.js `freshRule`): what this session may
+     still show that is new. Null — and nothing below does anything — for a
+     pupil with no guide, with everything opened, and in an assignment. */
+  const fresh = freshRule(S, r);
   const ids = r.focus || activePatterns(S, 3).map((p) => p.id);
   /* The mix rule (core/mix.js) sees what the session has had —
      Endalaus lota (#147) what its block of ten has had (core/run.js). */
@@ -79,7 +87,9 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
     mix, inRun: true, huntPrefer: huntPreferFor(ids), cal,
     /* #13: ordinary practice — and only it — prefers the words in learning
        (tasks/view.js). The review queue below clears it. */
-    learning: wordsInLearning(S),
+    /* Námsleiðin: no word in learning is preferred before Orðin mín. */
+    learning: featureOpen(S, "ordin_min") ? wordsInLearning(S) : [],
+    admit: fresh ? fresh.admit : null,
   });
 
   const last = r.lastSig || null;
@@ -97,15 +107,35 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
   };
   const answer = (task, fx) => {
     if (task) r.lastSig = questionSig(task);
+    if (task && fresh) fresh.note(task, r);
     return { task: task || null, effects: task ? fx || [] : [], run: r, policy };
   };
   const build = buildIn(view);
+
+  /* 0. Námsleiðin: the session's new question types come first, before any
+     review (a guided sitting, or a session carrying Ný tegund í dag). A
+     type that builds nothing gives its turn to what follows. */
+  while (r.guide && r.guide.first && r.guide.first.length) {
+    const id = r.guide.first.shift();
+    const t = buildIn(withView(view, { policy: narrowPolicy(policy, { types: [id] }) }))();
+    if (t) {
+      if (r.plan) t.today = "new";
+      return answer(t, effects.get(t));
+    }
+    /* Nothing more of this type can be asked now (its next question would
+       be a second new kind): on to the next new type. */
+    while (r.guide.first[0] === id) r.guide.first.shift();
+  }
+  /* The limit on what is new gives way before the session does: if nothing
+     it admits can be built, a question it would have held back is asked. */
+  const loose = fresh ? buildIn(withView(view, { admit: null })) : () => null;
 
   /* 1. The review queue. */
   const rv = withView(view, { policy: reviewPolicy(S, r), mix: null, learning: null });
   let due = nextOpening(lex, rv, rng, r)
     || nextReask(lex, rv, rng, r, (counts.fill || 0) + 1 <= maxOf("fill", mix.n));
   if (due && last && questionSig(due.task) === last) due = null;
+  if (due && fresh && !fresh.admit(due.task)) due = null;
   if (due) {
     if (r.plan) due.task.today = "review";
     return answer(due.task, due.effects);
@@ -127,12 +157,12 @@ export function nextQuestion({ lex, S, sess, run, rng, today = null, cal = null 
     } else if (slot.skill) {
       t = buildIn(withView(view, { policy: narrowPolicy(policy, { skills: [slot.skill] }) }))();
     }
-    t ||= build();
+    t ||= build() || loose();
     if (t) t.today = t.targeted && slot.kind === "pattern" ? "pattern" : "new";
     return answer(t, effects.get(t));
   }
 
   /* 3. The mix, aimed at the pupil's error patterns now and then. */
-  const t = pickTargeted(build, ids, { p: r.focus ? 0.85 : 0.4, tries: r.focus ? 8 : 5, rnd: rng });
+  const t = pickTargeted(build, ids, { p: r.focus ? 0.85 : 0.4, tries: r.focus ? 8 : 5, rnd: rng }) || loose();
   return answer(t, effects.get(t));
 }

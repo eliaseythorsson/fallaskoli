@@ -1,7 +1,7 @@
 /* The quick browser check that CI runs on every pull request.
 
    Every merge to main goes live, and the full browser checks
-   (tools/browser-test.mjs, tour-test.mjs, server-test.mjs) take most of a CI
+   (tools/browser-test.mjs, guide-flow-test.mjs, server-test.mjs) take most of a CI
    job, so they run only by hand. This is the part of them that catches the
    worst kind of break, a page that does not work at all, in well under a
    minute: the built file opens in real Chrome, with the same Safari-16.3 shim
@@ -39,7 +39,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1100, height: 900 });
   await page.evaluateOnNewDocument(() => {
-    window.FALLASKOLI_NO_TOUR = true;
+    window.FALLASKOLI_NO_GUIDE = true;
     const Real = RegExp;
     const Shim = function (p, f) {
       const src = p instanceof Real ? p.source : p;

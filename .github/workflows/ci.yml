@@ -64,10 +64,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node tools/browser-test.mjs
-      - name: Guided first run (Chromium)
+      - name: Námsleiðin, a new pupil's first sittings (Chromium)
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
-        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node tools/tour-test.mjs
+        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node tools/guide-flow-test.mjs
       - name: Server + app test (Chromium)
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true

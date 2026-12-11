@@ -95,6 +95,14 @@ The pure modules, where the shared shapes matter most:
 | `core/structure.js` | what of a sentence is marked: `Structure`, `Part`, `Clause` (JSDoc only) |
 | `core/hint.js` | the structure hint on Setningafræði questions and its fading by þyngd: `Coding` (JSDoc only) |
 | `core/html.js` | `esc` and `pct`, shared by the app and the server (#180) |
+| `core/features.js`, `core/guide-tuning.js`, `core/guide.js` | Námsleiðin computed (#279): `Feature`, `Declarations`, `Sitting`, `Moment`, `Path` (JSDoc only) |
+| `core/guide-record.js` | Námsleiðin's record, standing and gate (#280): `GuideRecord`, `GuideRun` (types.d.ts), `Standing` (JSDoc) |
+| `core/guide-flow.js` | what a sitting shows, worked out (#282): `Beat`, `SittingScript` (JSDoc only) |
+| `core/placement.js` | a skill's first sitting places it; the year offered (#282): `Session.placing`, `GuideRun.place` (types.d.ts) |
+| `core/guide-map.js` | the map of the journey, worked out (#281): `Standing`, `MapStop`, `MapGroup`, `MapModel` (JSDoc only) |
+| `core/guide-control.js` | Námsleiðin's controls (#285): a teacher's decision (`Control`, `Action`), the teacher's line, the throwaway pupil (JSDoc only) |
+| `core/guide-lookup.js` | Leiðarvísir, worked out (#284): `LookupModel`, `LookupGroup`, `LookupFeature`, `LookupSkill`, `LookupType`, `Targets` (JSDoc only) |
+| `core/guide-queue.js` | the one queue of teaching moments (#283): what a feature's event means for a pupil (`Fired`), what waits, the count per sitting (JSDoc only) |
 | `core/diagnosis.js` | findings, `S.diag`, the pattern standings |
 | `core/merge.js` | the three-way merge, typed at its edges (`State` in and out) |
 | `core/catalogue.js` | every question type, declared once (`CatalogueEntry`), in duel order |
@@ -129,6 +137,7 @@ in the list (the test fails for one that is not):
 | `server/live.mjs` | a live class round: rounds, the clock, the event streams |
 | `server/teamduel.mjs` | team duels |
 | `server/classgoal.mjs` | the class goal |
+| `server/guidecontrol.mjs` | Námsleiðin: a teacher's or guardian's decisions for a pupil (#285) |
 | `server/secondlang.mjs` | the second-language mode, set by the teacher |
 | `server/writing.mjs` | Ritun: the GreynirCorrect checker (`createChecker`) and its routes |
 | `server/grading.mjs` | the server's grader (`createGrading`): reads, limits, faults |
@@ -157,7 +166,7 @@ what the server keeps around it. A module names them as
 
 - **`app.js`** and everything under **`ui/`** (the renderers, panels,
   session, duel, account, teacher, skill-map screens). These are held back
-  until the UI work in progress (the guided tour, L2 mode, the layout items)
+  until the UI work in progress (Námsleiðin, L2 mode, the layout items)
   has merged, so that type annotations do not become merge conflicts.
 - **The category files** under `tasks/` (`nafnord.js` … `setningagerd.js`,
   `cloze.js`, `tap.js`, `frames.js`, `recall.js`, `drill.js`, `review.js`, `next.js`,

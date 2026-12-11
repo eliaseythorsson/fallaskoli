@@ -55,14 +55,24 @@
      door      (optional) true for a type that does not follow the level but
                is unlocked by it: nothing below a þyngd, the same questions
                from it up (Frásögn steps 3–6, #36, #40). Its second band is a
-               door, not a measure: the placement round counts it as flat
-               (core/placement.js).
+               door, not a measure (UNLOCKED_BY_THYNGD below).
      reads     (a server-graded type only, optional) the reader the server
                reads it with, when that is another type's (`or_skyring` is
                read as `or_eigin`). Default: its own id. The server must have
                a rubric for every server-graded type's reader
                (tests/server/grading-rubrics.test.js), and it says which it has, so
                a type it cannot read stays hidden (#130).
+
+     needs     (optional) what must be there for the pupil before the type
+               can build anything at all, each a word from NEEDS below:
+               "words": the pupil has words in learning (Orðin mín). The
+               guide (core/guide.js) never places a type on a sitting where
+               a need of its is not yet met, and tests/core/guide.test.js
+               holds the declaration to the builder both ways: a type with a
+               need builds nothing without it, a type without one builds for
+               a pupil who has nothing. (Two other things the guide reads
+               are declared above already: `weightInRun: 0`, never asked
+               inside a session, and `door`, shut below a þyngd.)
 
    `tags`, `bands` and `renderer` are not notes: tests/tasks/registry.test.js builds
    every type at every band and holds each declaration to what was built.
@@ -75,6 +85,10 @@ import { SKILL_IDS } from "./skills.js";
 
 /** Who judges an answer. */
 export const GRADERS = Object.freeze(["app", "server"]);
+
+/** What a type can need before it can be built (`needs` above). The guide's
+    features say which of them they give (core/features.js `gives`). */
+export const NEEDS = Object.freeze(["words"]);
 
 /** @type {CatalogueEntry[]} */
 const LIST = [
@@ -493,7 +507,7 @@ const LIST = [
     renderer: "gap", weight: 6, recall: true, grader: "app",
     tags: ["adj", "agree:kyn", "case:EF", "case:NF", "case:ÞF", "case:ÞGF", "form", "noun", "num",
       "verb:agree", "verb:tense", "verb:vh"],
-    bands: [1, 2, 3, 4, 5, 6, 7] },
+    bands: [1, 2, 3, 4, 5, 6, 7], needs: ["words"] },
   /* #11 (DLD-PLAN §1 "Meaning question"): the meaning question the app can
      grade, so it counts toward the session — the free-text `meaning` above
      stays the ungraded one. Recognition: the word is shown. Its weight is
@@ -868,6 +882,8 @@ export function catalogueFaults(list = LIST) {
       faults.push(`${at}: door is true, on a type with a second band (the þyngd that unlocks it)`);
     if (t.reads != null && !(t.grader === "server" && typeof t.reads === "string" && t.reads))
       faults.push(`${at}: reads names the reader of a server-graded type`);
+    if (t.needs != null && !(Array.isArray(t.needs) && t.needs.length && t.needs.every((n) => NEEDS.includes(n))))
+      faults.push(`${at}: needs is a list of ${NEEDS.map((n) => `"${n}"`).join(", ")}`);
   }
   return faults;
 }
@@ -910,3 +926,13 @@ export const graderOf = (id) => (BY_ID.get(id) || {}).grader || "app";
 /** The reader a server-graded type is read with on the server: its own id,
     or the one its entry `reads`. @type {(id: string) => string} */
 export const readsAs = (id) => (BY_ID.get(id) || {}).reads || id;
+
+/** What this type needs before it can be built (NEEDS); an unknown id
+    needs nothing. @type {(id: string) => readonly string[]} */
+export const needsOf = (id) => (BY_ID.get(id) || {}).needs || [];
+
+/** Types that do not follow the level but are unlocked by it: nothing
+    below a þyngd, the same questions from it up (`door: true`, #130). Their
+    second band is a door, not a measure: an answer there says nothing about
+    where a pupil stands. */
+export const UNLOCKED_BY_THYNGD = new Set(CATALOGUE.filter((t) => t.door).map((t) => t.id));

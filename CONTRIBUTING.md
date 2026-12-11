@@ -22,8 +22,11 @@ request (not on plain pushes), so: run the checks below on your own computer
 first, open the PR when the branch is finished, and push to it again only to fix
 what CI found. Batch small fixes into one PR. CI runs only a quick browser smoke test
 (`tools/smoke-test.mjs`: the page opens, a question comes, every tab opens);
-run the full browser checks, `tools/browser-test.mjs` (and `tour-test.mjs`,
-`server-test.mjs` when you touch what they cover), locally.
+run the full browser checks, `tools/browser-test.mjs` (and `guide-test.mjs`,
+`guide-flow-test.mjs`, `server-test.mjs` when you touch what they cover), locally.
+An element that carries `data-guide="…"` is what a spotlight of Námsleiðin aims
+at (`src/js/ui/guide-targets.js`): when you move or rebuild one, keep the
+attribute on it; `npm test` and `tools/guide-test.mjs` name a key that is lost.
 
 Several agents on one computer: give each its own worktree, so they never share
 a working folder — `git worktree add ../fallaskoli-78 -b fix/78-git-setup`.
@@ -83,6 +86,10 @@ entry says what the type is — `skill`, `nm`/`ds`, `renderer`, `tags`, `bands`,
 `tasks/registry.js` joins the two and refuses to start if a declaration has no
 builder or a builder has no declaration.
 
+- A new type also gets its rank in the guide: add its id to its skill's list in
+  `core/guide-tuning.js` (`ORDER`, simplest first), declare `needs` in its catalogue entry if it
+  builds nothing for a pupil without words in learning, and run `node tools/guide-doc.mjs`
+  (`docs/GUIDE.md` is the computed path; `tests/core/guide.test.js` names what is missing).
 - New types go at the END of `core/catalogue.js`: its order is the duel order,
   part of what a duel's seed means. `tests/tasks/registry.test.js` pins it.
 - A builder is `build(lex, view, rng)` → `{ task, effects }` or `null`. It does

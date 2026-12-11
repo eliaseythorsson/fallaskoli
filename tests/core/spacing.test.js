@@ -165,8 +165,8 @@ test("no two consecutive questions share both word and type: seeded sessions, ev
 });
 
 test("the rule holds with the session's own chooser alone, over 40 seeds of 30 questions", slow(), () => {
-  /* tasks/next.js without the review queue: what a duel's plan, the tour and
-     a drill fall back on. A narrow policy (one skill) makes repeats likeliest. */
+  /* tasks/next.js without the review queue: what a duel's plan, a sitting of
+     Námsleiðin and a drill fall back on. A narrow policy (one skill) makes repeats likeliest. */
   const bad = [];
   for (let s = 0; s < 40; s++) {
     const c = ctx(1 + (s % 5));

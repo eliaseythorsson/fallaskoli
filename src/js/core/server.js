@@ -204,6 +204,13 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     teacherAssignments: (group) => call("GET", `/teacher/assignments?group=${enc(group)}`),
     setAssignment: (form) => call("POST", "/teacher/assignments", form),
     removeAssignment: (id) => call("DELETE", `/teacher/assignments/${enc(id)}`),
+    /* Námsleiðin (#285, server/guidecontrol.mjs): where each pupil of the
+       group stands, and a teacher's or guardian's decision —
+       { group, pupil | all: true, action: "back"|"front"|"open"|"free", skill? }.
+       `lands`: a pupil id or "all" — also where each flokkur would come if
+       moved to the front, for them (asked when the picker opens, D14). */
+    teacherGuide: (group, lands = null) => call("GET", `/teacher/guide?group=${enc(group)}${lands ? `&lands=${enc(lands)}` : ""}`),
+    setTeacherGuide: (form) => call("POST", "/teacher/guide", form),
     /* --- a live class round (server/live.mjs) ---
        The teacher's routes, then the pupil's. The two `…Url` are event
        streams, opened with `new EventSource(url)`. */
@@ -587,7 +594,7 @@ export const COUNTED = ["xp", "bestLevel", "days", "cells", "skills", "badges", 
   "wordKnowledge", "learning", "wordCards"];
 export const FOLLOWS = ["v", "profile", "goal", "run", "weekGoal", "multiSessionRun", "lastSessionSkills",
   "enabled", "policy", "allowed", "settings", "lastActive", "periods", "settled", "showcase", "title", "social",
-  "read", "duels", "runs", "difficulty", "seenTypes", "mapBand", "tour"];
+  "read", "duels", "runs", "difficulty", "seenTypes", "mapBand", "guide"];
 
 /* A list of records named by `k` (the review queue): one per name. */
 const keyed = (x) => Array.isArray(x) && x.length > 0 && x.every((e) => isObj(e) && typeof e.k === "string");

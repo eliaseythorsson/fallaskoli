@@ -38,6 +38,7 @@ import { clamp } from "./difficulty.js";
 import { narrowPolicy } from "./policy.js";
 import { obj, pairs } from "./slicerules.js";
 import { wordsOf } from "./wordknowledge.js";
+import { CATALOGUE } from "./catalogue.js";
 
 export const DUEL = {
   sizes: [10, 15, 20],      // as practice sessions (ui/session.js RUN_SIZES)
@@ -54,6 +55,9 @@ export const DUEL = {
       `free` levels of each other; beyond that `perLevel` of the questions
       for every level between them, and never more than `cap` of them. */
   fair: { free: 1, perLevel: 0.05, cap: 0.3 },
+  /** Námsleiðin (#283): a duel draws only on question types BOTH pupils
+      have met; with fewer than this many in common no challenge is made. */
+  minCommon: 3,
 };
 
 /** The topics: every skill with right and wrong answers, and a mix of them.
@@ -78,6 +82,86 @@ export const skillsOf = (topic) => (topic === "blandad"
  */
 export const duelSkills = (topic, pa, pb) =>
   skillsOf(topic).filter((id) => (!pa || pa.skill(id)) && (!pb || pb.skill(id)));
+
+/* ---------- what both have met (Námsleiðin, #283) ----------------------------
+ *
+ * A pupil on Námsleiðin has met only some question types (core/guide-record.js
+ * `metTypes`), and a duel must not be where they first meet one. So a duel
+ * draws only on types BOTH players have met. The plan is made from the
+ * duel's seed by the session chooser, so the set of types allowed is part
+ * of what the two sides must agree on: the server works it out when the
+ * challenge is made, stores it on the duel as `types` — in the catalogue's
+ * order, which is the duel order — and hands it to each browser with the
+ * duel (`viewFor`). `duelHost` narrows the plan to it.
+ *
+ * A player with no guide record (or with everything opened) has met "all
+ * types": `null`. Two such players get no `types` at all, and their duel is
+ * built exactly as it always was — as is every duel made before this.
+ */
+
+/**
+ * The question types a duel between two players may draw on.
+ * @param {string[]} skills  the duel's skills (`duelSkills`)
+ * @param {?Iterable<string>} metA  the types one player has met; null: all
+ * @param {?Iterable<string>} metB  the other's
+ * @param {ReadonlyArray<{id: string, skill: string, anyOf?: readonly string[], weightInRun?: number}>} [catalogue]
+ * @returns {{ types: ?string[], common: number, skills: string[] }}
+ *   types   the ids both have met that belong to the duel's skills, in the
+ *           catalogue's order; null when neither player is held back
+ *   common  how many types both have met in all (Infinity when neither is
+ *           held back): below DUEL.minCommon no challenge is made
+ *   skills  the duel's skills that have such a type (all of them, for null)
+ */
+export function duelTypes(skills, metA, metB, catalogue = CATALOGUE) {
+  if (!metA && !metB) return { types: null, common: Infinity, skills: [...skills] };
+  const a = metA ? new Set(metA) : null, b = metB ? new Set(metB) : null;
+  const both = catalogue.filter((t) => t.weightInRun !== 0 && (!a || a.has(t.id)) && (!b || b.has(t.id)));
+  const on = new Set(skills);
+  const mine = both.filter((t) => (t.anyOf || [t.skill]).some((s) => on.has(s)));
+  return { types: mine.map((t) => t.id), common: both.length,
+    skills: skills.filter((s) => mine.some((t) => (t.anyOf || [t.skill]).includes(s))) };
+}
+
+/* ---------- the practice duel (Námsleiðin, #283) -------------------------------
+ *
+ * Duels are taught with one against a simulated opponent, clearly labelled
+ * as practice ("Æfingaeinvígi"). It is a real duel in everything the pupil
+ * touches — the plan from a seed, the player's own questions (`duelTasks`),
+ * the strip, the count — drawn only from the types the pupil has met. No
+ * server is asked and nothing is sent: it is in no list of duels, settles
+ * nothing into `S.duels`, earns no duel XP and no duel badge, and so counts
+ * on no leaderboard and in no class goal.
+ *
+ * The opponent is a row of marks drawn from the duel's seed
+ * (`practiceOpponent`): right with probability `right` on each question, so
+ * plausible and beatable, and the same row for the same seed.
+ */
+export const PRACTICE_DUEL = Object.freeze({ n: 5, right: 0.6, idPrefix: "aefing-" });
+
+/**
+ * The practice duel as `duelTasks` reads it, for side "a".
+ * @param {Iterable<string>} met  the types the pupil has met
+ * @param {number} seed @param {number} level  the pupil's level (`topicLevel`)
+ * @param {(skill: string) => boolean} [skillOn]  the pupil's own policy
+ * @returns {?Record<string, any>}  null when nothing met can be duelled
+ */
+export function practiceDuel(met, seed, level, skillOn = () => true) {
+  const skills = skillsOf("blandad").filter((s) => skillOn(s));
+  const t = duelTypes(skills, met, null);
+  if (!t.types || !t.types.length) return null;
+  return { id: `${PRACTICE_DUEL.idPrefix}${seed >>> 0}`, practice: true, topic: "blandad", n: PRACTICE_DUEL.n,
+    level, seed: seed >>> 0, key: fnv(`${seed >>> 0}/key`), side: "a", skills: t.skills, types: t.types };
+}
+
+/**
+ * The simulated opponent's result: `{ c, n, marks }`, from the seed alone.
+ * @param {number} seed @param {number} n @param {number} [right]
+ */
+export function practiceOpponent(seed, n, right = PRACTICE_DUEL.right) {
+  const rng = seeded(fnv(`${seed >>> 0}/opponent`));
+  const marks = Array.from({ length: n }, () => (rng() < right ? 1 : 0));
+  return { c: marks.reduce((x, y) => x + y, 0), n, marks };
+}
 
 /* ---------- difficulty --------------------------------------------------- */
 
@@ -147,6 +231,8 @@ export function handicap(d) {
 /*  A duel as the server stores it:
  *    { id, a, b,               challenger and challenged (user ids)
  *      topic, n, level,        what is asked
+ *      skills, types,          the skills both have on, and (optional) the types
+ *                              both have met (`duelTypes`); no `types`: all
  *      seed,                   makes the plan both players share
  *      keys: { a, b },         each player's own seed, for their own questions
  *      lv: { a, b },           each player's level in the topic at the challenge
@@ -231,6 +317,8 @@ export function viewFor(d, userId, names, now) {
     opponent: { id: d[other], name: names[d[other]] || "?" },
     topic: d.topic, n: d.n, level: d.level, data: d.data,
     ...(d.skills ? { skills: d.skills } : {}),
+    /* The types both have met (`duelTypes`): part of what both sides build from. */
+    ...(Array.isArray(d.types) ? { types: d.types } : {}),
     created: d.created, deadline: d.deadline, status,
     mine: pub(mine),
     theirs: mine || status === "done" ? pub(theirs) : null,

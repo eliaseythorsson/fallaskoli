@@ -32,7 +32,8 @@ function withPattern(p = "thf_thgf") {
 
 test("the topic ids are the ones saved in S.settings.runTopic and S.runs", () => {
   /* They are stored: a renamed id would orphan every pupil's last choice. */
-  assert.deepEqual({ ...TOPIC }, { MIXED: "blandad", MINE: "villur", TODAY: "dagsins", ASSIGNED: "verkefni" });
+  assert.deepEqual({ ...TOPIC }, { MIXED: "blandad", MINE: "villur", TODAY: "dagsins", ASSIGNED: "verkefni",
+    GUIDE: "leid" });
   assert.ok(Object.isFrozen(TOPIC));
   for (const id of Object.values(TOPIC)) assert.ok(!SKILL_IDS.includes(id), `${id} is also a skill`);
   /* The picker's cards carry the same ids. */
@@ -61,7 +62,7 @@ test("a new session starts at nought, with the XP it began from and the time", (
   assert.deepEqual([r.badges, r.items, r.found, r.review, r.reask, r.streaked, r.streaks], [[], [], [], [], [], [], []]);
   assert.deepEqual([r.chances, r.misses], [{}, {}]);
   assert.equal(r.focus, null); assert.equal(r.plan, null); assert.equal(r.assignment, null);
-  assert.equal(r.types, null); assert.equal(r.label, null); assert.equal(r.placement, null);
+  assert.equal(r.types, null); assert.equal(r.label, null);
 });
 
 test("'Villurnar mínar' with no pattern given aims at the three most active", () => {
@@ -100,9 +101,9 @@ test("the opening: today's plan, a list given, none, or the due reviews", () => 
 test("the session's options are carried into the record", () => {
   const S = blankState();
   const opts = { review: false, types: ["fill"], skills: ["nafnord"], attrs: { fall: ["ÞGF"] },
-    label: "Lesefni: x", lesson: "x", placement: { step: 0 }, assignment: { id: "a1", target: {}, scope: {} } };
+    label: "Lesefni: x", lesson: "x", assignment: { id: "a1", target: {}, scope: {} } };
   const r = run(S, "nafnord", 5, null, opts);
-  for (const k of ["types", "skills", "attrs", "label", "lesson", "placement", "assignment"]) assert.equal(r[k], opts[k], k);
+  for (const k of ["types", "skills", "attrs", "label", "lesson", "assignment"]) assert.equal(r[k], opts[k], k);
 });
 
 test("the picker remembers a category and a size, and nothing else does", () => {
@@ -118,7 +119,6 @@ test("the picker remembers a category and a size, and nothing else does", () => 
   assert.deepEqual(pick(TOPIC.TODAY, 10), ["before", 99]);
   assert.deepEqual(pick(TOPIC.ASSIGNED, 10), ["before", 99]);
   assert.deepEqual(pick("nafnord", 5, { types: ["fill"] }), ["before", 99], "a Lesefni page's five");
-  assert.deepEqual(pick("nafnord", 5, { placement: {} }), ["before", 99], "the first run's round");
 });
 
 test("the session's policy: its skill, its patterns' types, or exactly the types asked for", () => {

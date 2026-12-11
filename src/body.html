@@ -6,12 +6,14 @@
   <div class="brand">
     <h1>Fallaskóli</h1>
     <p>Hér er skóli, um skóla, frá skóla, til skóla.</p>
+    <!-- Leiðarvísir (#284, ui/leidarvisir.js): the look-up page every pupil has. -->
+    <button type="button" class="helplink" id="lookup-open" aria-pressed="false" data-guide="header.lookup">Leiðarvísir</button>
   </div>
   <div class="stats" aria-label="Staðan í dag">
-    <div class="stat xp"><b id="s-xp">0</b><span>XP</span></div>
-    <div class="stat"><b id="s-acc">—</b><span>Rétt í dag</span></div>
-    <div class="stat"><b id="s-run">0</b><span>Rétt í röð</span></div>
-    <div class="stat flame" id="s-weeks"><b id="s-days">0</b><span>Vikur í röð</span></div>
+    <div class="stat xp" data-feature="xp" data-guide="header.xp"><b id="s-xp">0</b><span>XP</span></div>
+    <div class="stat" data-feature="xp"><b id="s-acc">—</b><span>Rétt í dag</span></div>
+    <div class="stat" data-feature="xp"><b id="s-run">0</b><span>Rétt í röð</span></div>
+    <div class="stat flame" id="s-weeks" data-feature="dagsmarkmid" data-guide="header.weeks"><b id="s-days">0</b><span>Vikur í röð</span></div>
   </div>
   <!-- Who is logged in, and the way out (#272). Only on a server, filled by
        app.js once the login is known; without one there is nobody to log out. -->
@@ -20,26 +22,32 @@
     <button type="button" class="ghost who-out" id="who-out">Skrá út</button>
   </div>
 </header>
-<div class="levelbar"><i id="lvlbar" style="width:0%"></i></div>
+<div class="levelbar" data-feature="xp"><i id="lvlbar" style="width:0%"></i></div>
 <div class="levelmeta">
-  <span id="lvlname">Stig 1</span>
-  <span id="crest"></span>
-  <span class="diff" id="diffmeter"></span>
-  <span id="duenow" role="status"></span>
-  <span id="lvlnext"></span>
+  <span id="lvlname" data-feature="xp" data-guide="header.level">Stig 1</span>
+  <span id="crest" data-feature="merki"></span>
+  <span class="diff" id="diffmeter" data-feature="thyngd" data-guide="header.thyngd"></span>
+  <span id="duenow" role="status" data-feature="upprifjun" data-guide="header.due"></span>
+  <span id="lvlnext" data-feature="xp"></span>
 </div>
 <div id="notice"></div>
 
 <!-- The tabs are the dividers of a ring binder: one colour each, and the
      colour is the only decoration they carry. `data-view` names the section
-     underneath; app.js `VIEWS` is the same list. -->
-<nav class="tabs" role="tablist" aria-label="Hlutar forritsins">
-  <button role="tab" aria-selected="false" data-view="map">Færnikort</button>
+     underneath; app.js `VIEWS` is the same list.
+     `data-guide`, here and wherever else it stands: what a spotlight of
+     Námsleiðin aims at (ui/guide-targets.js lists every key). It moves with
+     its element.
+     `data-feature`, here and wherever else it stands: the element is the
+     surface of that feature of Námsleiðin (core/features.js) and stays
+     hidden until the feature has been explained (ui/feature-gate.js). -->
+<nav class="tabs" role="tablist" aria-label="Hlutar forritsins" data-guide="tabs">
+  <button role="tab" aria-selected="false" data-guide="tab.map" data-feature="faernikort" data-view="map">Færnikort</button>
   <button role="tab" aria-selected="true" data-view="practice">Æfa</button>
-  <button role="tab" aria-selected="false" data-view="lessons">Lesefni</button>
-  <button role="tab" aria-selected="false" data-view="progress">Merki<span class="tablong"> og framvinda</span></button>
-  <button role="tab" aria-selected="false" data-view="class">Skólastofan</button>
-  <button role="tab" aria-selected="false" data-view="settings">Stillingar</button>
+  <button role="tab" aria-selected="false" data-guide="tab.lessons" data-feature="lesefni" data-view="lessons">Lesefni</button>
+  <button role="tab" aria-selected="false" data-feature="flipar" data-view="progress"><span data-feature="merki">Merki<span class="tablong"> og framvinda</span></span><span class="tabplain">Framvinda</span></button>
+  <button role="tab" aria-selected="false" data-feature="flipar" data-view="class">Skólastofan</button>
+  <button role="tab" aria-selected="false" data-feature="flipar" data-view="settings">Stillingar</button>
 </nav>
 
 <!-- ================= 0. Færnikort ==================================== -->
@@ -59,7 +67,7 @@
   <div class="blackboard">
     <div class="boardhead">
       <span id="boarddate"></span>
-      <span class="tally" id="tally"></span>
+      <span class="tally" id="tally" data-feature="dagsmarkmid" data-guide="practice.goal"></span>
     </div>
     <div id="livebar"></div>
     <div id="duelbar"></div>
@@ -81,14 +89,14 @@
 <!-- ================= 2. Merki og framvinda =========================== -->
 <section class="view" id="view-progress" hidden>
   <div class="overview">
-    <div id="mycard"></div>
+    <div id="mycard" data-feature="merki"></div>
     <div class="grid2" id="tiles"></div>
   </div>
 
   <div class="panepick" id="panepick" role="tablist" aria-label="Merki og framvinda">
-    <button type="button" role="tab" data-pane="badges" aria-selected="true">Merki</button>
+    <button type="button" role="tab" data-pane="badges" data-feature="merki" data-guide="progress.badges" aria-selected="true">Merki</button>
     <button type="button" role="tab" data-pane="stats" aria-selected="false">Framvinda</button>
-    <button type="button" role="tab" data-pane="words" aria-selected="false">Orðasafn</button>
+    <button type="button" role="tab" data-pane="words" data-feature="ordin_min" data-guide="progress.wordspane" aria-selected="false">Orðasafn</button>
   </div>
 
   <div class="pane" id="pane-badges">
@@ -108,26 +116,32 @@
         <span><i class="swatch" style="background:var(--line)"></i>Dagsmarkmið</span>
       </div></div>
 
+    <div data-feature="xp">
     <h2 class="sec">XP yfir tíma</h2>
     <div class="chartbox"><div id="chart2"></div></div>
+    </div>
 
     <h2 class="sec">Tími við æfingar</h2>
     <p class="sub" id="timesub"></p>
     <div class="chartbox"><div id="chart3"></div></div>
 
+    <div data-feature="ordin_min">
     <h2 class="sec">Ný orð á dag</h2>
     <p class="sub">Orð sem þú hafðir aldrei hitt á áður. Safnið sjálft er undir <b>Orðasafn</b> hér fyrir ofan.</p>
     <div class="chartbox"><div id="chart4"></div></div>
+    </div>
 
+    <div data-feature="merki">
     <h2 class="sec">Ný merki á dag</h2>
     <p class="sub">Reiknað út úr dagsetningunum sem merkin bera, svo þetta gildir líka afturvirkt.</p>
     <div class="chartbox"><div id="chart5"></div></div>
+    </div>
   </div>
 
   <div class="pane" id="pane-words" hidden>
     <!-- Issue #12: the words in learning and the words learned (ui/panels.js renderMyWords). -->
     <h2 class="sec first">Orðin mín</h2>
-    <div id="mywords"></div>
+    <div id="mywords" data-guide="progress.words"></div>
     <h2 class="sec">Orðasafnið þitt</h2>
     <p class="sub" id="collsub"></p>
     <div id="collhealth"></div>
@@ -137,10 +151,13 @@
 
 <!-- ================= 3. Skólastofan ================================== -->
 <section class="view" id="view-class" hidden>
+  <!-- Námsleiðin: what the room will hold, until it is explained (ui/panels.js renderClass). -->
+  <p class="sub" id="classwait" hidden></p>
   <!-- The teacher's part (ui/teacher.js). Empty for a pupil. -->
   <div id="teacher"></div>
   <!-- The group's weekly goal, one bar for everybody (ui/classgoal.js). -->
-  <div id="classgoal"></div>
+  <div id="classgoal" data-feature="hopmarkmid"></div>
+  <div data-feature="stigatafla" data-guide="class.board">
   <h2 class="sec first">Stigatafla</h2>
   <p class="sub">Þeir í hópnum þínum sem hafa valið að vera með. <b>Framfarir</b> telja villumynstur sem
     þú lagar og upprifjanir sem takast í vikunni — ekki hve mikið þú æfir. <b>Vikan</b> telur XP frá
@@ -150,32 +167,43 @@
     sem hafa kveikt á þeim sérstaklega.</p>
   <div id="sharecard"></div>
   <div id="board"></div>
+  </div>
 
+  <div data-feature="einvigi">
   <h2 class="sec">Einvígi</h2>
   <p class="sub">Skoraðu á einhvern í hópnum: þið fáið bæði 10, 15 eða 20 spurningar um sama efnið,
     jafnþungar en ekki þær sömu, og svarið hvort í sínu lagi. Sá sem hefur fleiri rétt vinnur
     einvígismerki — en bæði fá XP. Þyngdin er mitt á milli stigs ykkar beggja í efninu, og ef meira en
     eitt stig skilur ykkur að fær það ykkar sem er á lægra stigi nokkur rétt svör í forgjöf. Hvort ykkar sem svarar ekki innan sólarhrings
     frá áskoruninni tapar. Aðeins þeir sem eru á stigatöflunni geta skorað á og fengið áskoranir.</p>
-  <div id="duelroom"></div>
+  <div id="duelroom" data-guide="class.duel"></div>
+  </div>
 
+  <!-- The classmates' badges: Merki's, in the room of the group (Einvígi's). -->
+  <div data-feature="einvigi"><div data-feature="merki" data-guide="class.roster">
   <h2 class="sec">Bekkjarfélagar</h2>
   <p class="sub">Merki sem aðrir hafa unnið, sjaldgæfustu fremst. Leynimerki sem þú hefur ekki fundið
     sérðu sem <b>orðróm</b>: nafnið og táknið, en ekki hvernig það vinnst — það þarftu að finna út.
     ★ merkir þann sem fann merkið fyrstur hér. Nafnið er það sem hver valdi sér; ekkert annað sést.</p>
   <div id="roster"></div>
+  </div></div>
 </section>
 
 <!-- ================= 4. Stillingar ======================= -->
 <section class="view" id="view-settings" hidden>
+  <!-- The way into Leiðarvísir (ui/leidarvisir.js fills it). -->
+  <div id="lookup-entry" class="lv-entry"></div>
+  <div data-feature="stillingar" data-guide="settings.material">
   <h2 class="sec first">Námsefni</h2>
   <p class="sub">Kveiktu á því sem á við hverju sinni. Merkið við hvern flokk (8.b, 10.b)
     sýnir í hvaða bekk efnið er yfirleitt fyrst kennt.
     Ef umsjónarmaður hefur slökkt á einhverju er það sýnt en ekki hægt að kveikja á því.</p>
   <div id="policyeditor"></div>
   <p class="sub warn" id="curwarn"></p>
+  </div>
 
   <h2 class="sec">Stillingar</h2>
+  <div data-feature="dagsmarkmid" data-guide="settings.goal">
   <div class="setrow">
     <label for="goalin">Dagsmarkmið, svör á dag</label>
     <div class="answer">
@@ -193,6 +221,7 @@
       </select>
     </div>
   </div>
+  </div>
   <div class="filters">
     <label><input type="checkbox" id="set-gloss"> Sýna skýringar á málfræðihugtökum þegar bendillinn stoppar á þeim</label>
     <label><input type="checkbox" id="set-decay"> Láta XP fjara hægt út eftir langt hlé (mest eitt stig) — slökkt nema þú kveikir á því; upprifjun kemur í staðinn</label>
@@ -207,13 +236,7 @@
     <p class="sub faint" id="set-l2-note" hidden>Kennari hópsins kveikti á þessu. Aðeins kennarinn getur slökkt á því.</p>
   </div>
 
-  <!-- The guided first run, to be seen again (ui/tour.js). -->
-  <h2 class="sec">Kynning</h2>
-  <p class="sub">Stutt kynning á því helsta í forritinu. Þar getur þú líka svarað byrjunarspurningunum
-    aftur til að stilla þyngdina í hverju efni upp á nýtt.</p>
-  <div class="answer"><button type="button" class="ghost" id="tour-again">Sýna kynninguna aftur</button></div>
-  <p class="sub" id="tour-note" role="status"></p>
-
+  <div data-guide="settings.transfer">
   <h2 class="sec">Færa milli tækja</h2>
   <p class="sub">Framvindan er geymd í þessum vafra. Til að flytja hana í annað tæki: afritaðu hana hér,
     sendu þér textann (t.d. í tölvupósti) og límdu hann inn í hinu tækinu.</p>
@@ -221,6 +244,7 @@
     <button class="ghost" id="export">Afrita framvindu</button>
     <button class="ghost" id="importopen">Líma inn framvindu</button>
     <label class="ghost filelabel">Lesa inn skrá<input type="file" id="importfile" accept="application/json" hidden></label>
+  </div>
   </div>
   <div id="transfer" hidden>
     <textarea id="transfertext" rows="5" spellcheck="false" placeholder="Límdu framvinduna hér…"></textarea>
@@ -261,6 +285,17 @@
     <h2 class="sec">Leyfi, heimildir og þakkir</h2>
     <div id="licenses"></div>
   </details>
+  <!-- Námsleiðin, last of all: the pupil's "Opna allt efni núna" and the
+       administrator's preview (ui/guide-controls.js). Empty for a pupil
+       with no record of the guide. -->
+  <div id="guide-controls"></div>
+</section>
+
+<!-- ================= 5. Leiðarvísir ====================== -->
+<!-- The look-up page (#284): no tab of its own; ui/leidarvisir.js draws it
+     from core/guide-lookup.js. -->
+<section class="view" id="view-lookup" hidden>
+  <div id="lookup"></div>
 </section>
 
 <footer>

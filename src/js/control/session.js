@@ -2,7 +2,7 @@
    starting one, drawing its questions, counting its answers and ending it with
    its summary — and the ways in: the picker, "Lota dagsins", an
    assignment, "Æfa þetta" on a Lesefni page, a node of
-   the skill map and the placement round of the first run.
+   the skill map and a guided sitting of Námsleiðin (ui/sitting.js).
 
    What a session IS is pure and lives in core/run.js; this file is the part
    that touches the screen and the other controllers. Its fields and methods
@@ -11,6 +11,7 @@
    before. */
 
 import { todayKey, effectivePolicy, newSession, serverGradingNow } from "../core/state.js";
+import { noteSession, featureOpen } from "../core/guide-record.js";
 import { applyEffects, planOpening, scheduleReask, nextQuestion, typeById, enabled, TASKS } from "../tasks/index.js";
 import { planToday } from "../core/today.js";
 import { visitLevels } from "../core/difficulty.js";
@@ -117,6 +118,8 @@ export function sessionControl() {
      */
     fillLearning() {
       if (!this.S || !this.lex) return;
+      /* Námsleiðin: no word is picked for learning before Orðin mín. */
+      if (!featureOpen(this.S, "ordin_min")) return;
       fillLearning(this.S, this.lex, { level: learningLevel(this.S), today: todayKey(),
         ready: (word) => cardDone(this.S, word) });
     },
@@ -149,8 +152,10 @@ export function sessionControl() {
      * cannot be left (ui/wordcard.js); when it is finished it is saved, the
      * word enters the six, and `then` runs.
      */
-    withCard(then, { session = false } = {}) {
+    withCard(then) {
       if (this.cardOpen) return;
+      /* Námsleiðin: no Orðakort before the path has explained it. */
+      if (!featureOpen(this.S, "ordakort")) { then(); return; }
       this.fillLearning();
       const word = this.cardDue();
       /* #37, #38: with server grading on for this pupil (the administrator's
@@ -162,10 +167,6 @@ export function sessionControl() {
       const free = !!word && serverGradingNow(this.S);
       const card = word ? buildCard(this.lex, word, { free }) : null;
       if (!card) { then(); return; }
-      /* #153: before a session the pupil chose (`session`), the first card
-         has a pointer first (ui/tour.js `beforeCard`); when it is put away,
-         this runs again and opens the card. */
-      if (session && this.tour && this.tour.beforeCard && this.tour.beforeCard(() => this.withCard(then))) return;
       this.cardOpen = true;
       openWordCard(card, (done) => {
         this.cardOpen = false;
@@ -209,10 +210,10 @@ export function sessionControl() {
 
     /** A session the pupil chose — the picker, Lota dagsins, "again" on the
         summary: the Orðakort that is due comes first (#15). Assignments,
-        lesson practice, the placement round, duels and live rounds start
+        lesson practice, a guided sitting, duels and live rounds start
         with `startRun` and have no card. Same arguments as `startRun`. */
     startChosen(topic, n, focus = null, opts = {}) {
-      this.withCard(() => this.startRun(topic, n, focus, opts), { session: true });
+      this.withCard(() => this.startRun(topic, n, focus, opts));
     },
 
     /**
@@ -244,13 +245,17 @@ export function sessionControl() {
       this.fillLearning();
       /* Today's session is planned slot by slot: its reviews are the
          opening, and `plan` is what each question after them is about. */
-      const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : null;
+      const today = topic === RUN.TOPIC.TODAY ? this.todayPlan(n) : opts.plan || null;
+      /* Námsleiðin: past its guided part, the day's new question types come
+         with a session that can carry them (core/run.js `withGuide`). */
+      opts = RUN.withGuide(this.S, topic, n, opts, todayKey());
       this.run = RUN.newRun(this.S, topic, n, focus, opts, today,
         (run) => planOpening(this.S, todayKey(), RUN.blockSize(run), RUN.reviewPolicy(this.S, run), run.focus),
         Date.now());
       RUN.notePick(this.S, topic, this.run.n, opts);
-      /* #152: where the rings stand, if the steps after this session are owed. */
-      this.tour.runStarted(this.run);
+      /* Námsleiðin: a flokkur's first sitting places it, and the very first
+         question has its parts pointed at (ui/sitting.js). */
+      this.sitting.runStarted(this.run);
       this.save();
       this.openView("practice");
       this.next();
@@ -268,8 +273,8 @@ export function sessionControl() {
       const rearm = armNext(this);
       const r = this.run, b = $("check");
       if (r && r.i >= r.n && b) b.textContent = "Sjá samantekt →";
-      /* #151: a second try ends here, not in `finish` (ui/tour.js). */
-      this.tour.questionEnded();
+      /* A second try ends here, not in `finish` (ui/sitting.js). */
+      this.sitting.questionEnded();
       return rearm;
     },
 
@@ -286,11 +291,9 @@ export function sessionControl() {
 
     /**
      * The next question of a session: tasks/session.js `nextQuestion`
-     * decides (issue #124); this draws it. The placement round of the first
-     * run asks what its staircase says (ui/tour.js).
+     * decides (issue #124); this draws it.
      */
     pickTask() {
-      if (this.run.placement) return this.tour.pick();
       const out = nextQuestion({ lex: this.lex, S: this.S, sess: this.sess, run: this.run, rng,
         cal: this.viewCal() });
       this.run = out.run;
@@ -318,6 +321,8 @@ export function sessionControl() {
         renderTask(this);
         renderRunBar(this);
         this.clock.mark();
+        /* Námsleiðin: the parts of a question, pointed at once (ui/sitting.js). */
+        this.sitting.questionShown();
         return;
       }
       this.policy = null;
@@ -335,8 +340,6 @@ export function sessionControl() {
     runAnswered(correct, findings, chances) {
       const r = this.run;
       if (!RUN.countAnswer(r, this.cur, correct, chances, findings)) return false;
-      /* One step of the placement staircase (ui/tour.js). */
-      if (r.placement) this.tour.answered(correct ?? null);
       renderRunBar(this);
       if (r.i >= r.n) {
         const b = $("check");
@@ -348,24 +351,19 @@ export function sessionControl() {
     /** A session is over: write it down and show the summary. */
     endRun(early = false, empty = false) {
       const r = this.run;
-      /* #151: the first run went on in this session and ends with it; the
-         badges it held join the session's own for the summary (ui/tour.js). */
-      this.tour.runOver(r);
+      /* Námsleiðin: a sitting's placement ends with it (ui/sitting.js). */
+      this.sitting.runOver(r);
       this.run = null;
       this.policy = null;
       this.streak = null; this.streakOffer = null;
       if (!r) return;
       this.flushAnswers();
-      /* The placement round has no summary of the usual kind — the
-         first run says what it found and goes on (ui/tour.js). */
-      if (r.placement) { this.tour.placementOver(r); return; }
       if (!r.i) {
         this.runDone = null;
         if (empty) this.runNotice = "Engin spurning fannst í þessu efni með þeim stillingum sem eru á. " +
           "Kveiktu á fleiri tegundum spurninga eða þyngdarstigum undir Stillingar.";
         this.next();
-        /* #151: badges put into it from outside (the first run's, ui/tour.js
-           `runOver` and `end`) are in the cabinet already; with no summary
+        /* Badges put into it are in the cabinet already; with no summary
            to show them, their windows open now. */
         if (r.badges.length) {
           const { show, quiet } = badgeWindows(r.badges, this.badgeStats);
@@ -375,6 +373,10 @@ export function sessionControl() {
       }
       const report = RUN.reportOf(r, this.S, TASKS);
       const xp = RUN.writeRun(this.S, r, report, todayKey(), Date.now());
+      /* Námsleiðin (core/guide-record.js): the question types this session
+         made met — a sitting's, the day's, an assignment's. Null for a pupil
+         with no guide. */
+      const guide = noteSession(this.S, r, todayKey(), { early: !!(early || empty) });
       this.save();
       /* #147: Endalaus lota has no summary. One line says how it went, and
          the board goes back to the picker, where the session is now the
@@ -396,6 +398,11 @@ export function sessionControl() {
         ? this.sendAssignment({ id: r.assignment.id, i: r.i, j: r.j, c: r.c }) : null;
       this.runDone = RUN.summaryOf(r, report, xp, early || empty, Date.now());
       const done = this.runDone;
+      done.guide = guide;
+      /* What the session carried for Námsleiðin (a sitting's number, flokkur
+         and after-moment): the summary of a sitting is drawn from it, and
+         "Áfram" plays its after-beat (ui/sitting.js `afterSummary`). */
+      done.sitting = r.guide && r.guide.kind === "sitting" ? r.guide : null;
       /* Owner feedback 6.14: badges won outside the session (a duel, a live
          round, a rescue drill) and held for a right answer open their windows
          over this summary. They are named apart, so a pupil does not take
@@ -422,14 +429,10 @@ export function sessionControl() {
           document.querySelector("#task .summary .nextrow button")?.focus();
         }, quiet);
       }
-      /* #152: the first finished Lota dagsins of a pupil who met the intro:
-         what changed, what was won, and tomorrow — after the windows. */
-      this.tour.afterRun(r, done);
     },
 
     quitRun() {
       if (!this.run) return;
-      if (this.run.placement) { this.tour.quitPlacement(); return; }
       confirmQuit(this, () => { if (this.run) this.endRun(true); });
     },
 

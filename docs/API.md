@@ -250,6 +250,7 @@ GET  /duels                          -> { duels: [ view, ... ], canChallenge: [ 
                                           sizes: [10,15,20], hours: 24, maxOpen: 10 }
 POST /duels   { opponent, topic, n } -> { ok, duel: view }   400 bad topic/size · 403 not on the board
                                                               404 not challengeable · 409 10 open duels
+                                                              409 { error, reason: "guide" | "common" }
 POST /duels/:id/start                -> { ok, duel: view, seed, key, sig }
                                                               404 not a party · 409 over, or already answered
 POST /duels/:id/result { answers, sig } -> { ok, duel: view } once per player, before the deadline
@@ -257,10 +258,30 @@ POST /duels/:id/result { answers, sig } -> { ok, duel: view } once per player, b
                                                               questions (`sig`) · 413 too big
 ```
 
-A `view` is `{ id, side, challenger, opponent: { id, name }, topic, n, level, data, skills, created,
+A `view` is `{ id, side, challenger, opponent: { id, name }, topic, n, level, data, skills, types?, created,
 deadline, status: open|done, mine: {c,n}|null, theirs: {c,n}|null, theyPlayed,
 handicap: { mine, theirs }, outcome: w|l|t|null }`. `theirs` is withheld until the viewer has
 answered or the duel is over. A view never carries a seed.
+
+**Námsleiðin (#283).** A pupil on the guide has met only some question types, and a duel is not
+where one is first met. When a challenge is made the server reads both players' stored progress
+under the ceiling it holds (`guideView`) and:
+
+- refuses with 409 and `reason: "guide"` when duels have not been explained to the challenger or
+  to the opponent (`featureOpen(…, "einvigi")`); no duel is made, so nobody forfeits one they could
+  not see. Such a pupil is not in `canChallenge` either;
+- works out the types both have met (`core/duel.js` `duelTypes`), and refuses with 409 and
+  `reason: "common"` when they share fewer than `DUEL.minCommon` (3), or none in the topic;
+- otherwise stores them on the duel as `types`, in the catalogue's order, narrows `skills` to the
+  skills that have such a type, and hands both to each browser in the view.
+
+`types` is optional. Two players with no guide record (or with everything opened) get none, and
+their duel, like every duel made before this, is built exactly as it always was. The plan is drawn
+from the seed over `types` when it is there, by the browser and by the server alike, so `sig`
+still agrees. The `error` text is the pupil-facing sentence (`TEXTS.practiceDuel` in
+`core/guide-tuning.js`). The practice duel the explanation of Einvígi offers never reaches the
+server: `control/duel.js` `startPracticeDuel` builds it in the browser against a simulated
+opponent, and it is in no list, on no leaderboard and in no class goal.
 
 **The questions.** They are not stored. The duel holds a `seed` and one `key` per player. The
 seed makes the *plan*: which type of question, at which level, about which inflection cell, in
@@ -357,6 +378,12 @@ GET    /teacher/assignments         -> { group, limits, assignments: [ teacherVi
 POST   /teacher/assignments         { group?, target: { kind, id }, n, due, note? }
                                     -> { ok, assignment }   400 bad target/size/date/note · 409 12 open
 DELETE /teacher/assignments/:id     -> 204                  404 no such assignment
+GET    /teacher/guide               -> { group, may: [ action ], pupils: [ { id, name, guide } ] }
+       /teacher/guide?lands=ID|all  the same, with `guide.lands` for that pupil or every pupil
+                                    404 an id that is not an active learner of the group
+POST   /teacher/guide               { group?, pupil: ID | all: true, action, skill? }
+                                    -> { ok, changed, pupils }   400 unknown action or flokkur, or not exactly
+                                    one of pupil/all · 404 not an active learner of the group
 
 GET    /assignments                 -> { assignments: [ pupilView ] }    a learner's open ones; [] for others
 POST   /assignments/:id/result      { i, j, c } -> { ok, assignment: pupilView }
@@ -377,6 +404,48 @@ rate over the recent window, then total misses (`core/classview.js`
 per pattern (empty where not met lately) and the two Ógreint counts, separated
 by `;`, UTF-8 with a byte-order mark, and a nickname a spreadsheet would run as
 a formula is prefixed with `'`.
+
+**Námsleiðin** (`server/guidecontrol.mjs`; the rules are `src/js/core/guide-control.js`).
+`GET /teacher/guide` lists the active learners of the group by name. `guide` is `null` for a pupil
+with no record of Námsleiðin (nothing is shown for them), otherwise
+`{ on, opened, openedBy, line, n, m, finished, front, held }`: `line` is the line of the pupil's own map,
+"Áfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
+holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
+`front` is the flokkur moved to the front while it is still ahead; `held` says a teacher or
+guardian has put the pupil back and it holds (the action `"free"` is offered for them). Only when
+asked with `lands=` (a pupil id of the group, or `all`) does a pupil's `guide` also carry `lands`:
+for each flokkur that can be moved, the number of the sitting ("Áfangi N") it would come in if
+moved to the front now, worked out on the pupil's own road (`core/guide-control.js`
+`frontLands`; a flokkur with nothing ahead is left out, `{}` for a pupil with everything open).
+It is a road per flokkur per pupil, so the teacher's page asks for it only when the "Færa flokk
+fremst" picker opens, for that pupil or the group; the plain GET and the POST never work it out.
+The line itself still says where the flokkur in front comes ("· Frásögn í áfanga 3"). Same
+rights as the plain GET. No day leaves the pupil's
+progress, and nothing they wrote. `may` is the actions the caller may take.
+
+`POST /teacher/guide` makes one decision for one pupil (`pupil`) or for every active learner of
+the group (`all: true`):
+
+| `action` | what it does |
+|---|---|
+| `"back"` | the pupil is back on Námsleiðin from today, whoever opened everything; what they have done stays done |
+| `"front"` | `skill` (a flokkur that has question types) becomes the next sitting, replacing an earlier choice; no `skill` (or `null`, `""`) restores the usual order |
+| `"open"` | everything is open for the pupil from today |
+| `"free"` | a pupil put back may choose for themselves again ("Leyfa nemandanum að velja sjálfur aftur"): the `back` is lifted; nothing changes for a pupil who was not put back |
+
+`back`, `open` and `free` replace each other; only one is kept. A `back` **holds** until a teacher or
+guardian lifts it with `"open"` or `"free"`: meanwhile the pupil's own "Opna allt efni núna" is not
+offered, and an opening in the pupil's own progress opens nothing, whatever its day (a forged future
+day included). After `"free"` the pupil is offered the option again, but an opening of theirs dated
+before that day does not stand again by itself. The decision is kept on the pupil's user record as
+`guide: { back?, front?, open?, free? }`
+(days, and a list of one flokkur), never in a ceiling, and reaches the pupil's device **with the
+ceiling**: `GET /policy` and every stored state carry it as `policy.guide` / `allowed.guide`. A
+`guide` in a stored ceiling or in a state a device sends up is dropped. So a decision takes
+effect when the pupil next opens the program. `changed` is how many accounts the decision
+changed; the audit trail gets one line (for a whole group too) **only when `changed` is not 0**.
+The server has one role for the adult of a group, so a class's teacher and a family's guardian
+may take the same four actions.
 
 `map` is one pupil's skill map as their teacher gets it (`core/skillmap.js`
 `teacherMap`): `{ teacher: true, cats, totals, next, loose,

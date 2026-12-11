@@ -927,20 +927,6 @@ hvað hefur gerst og hvað gerist næst.* (src/js/tasks/frasogn.js); reglan
 *Tengiorð og orð um hugsanir í sögu* (src/js/core/curriculum.js) og lýsingar
 tegundanna tveggja í src/js/core/catalogue.js.
 
-## Kynningin: einn bendill á hvern flipa (#148)
-Úr: feat/148-intro-all-tabs (verk #148)
-
-Textar bendlanna í `TEXT.steps` í src/js/ui/tour.js, sem nýr nemandi les.
-Nýir eru textarnir við *Æfa* („Hér byrjar þú á hverjum degi. Í Lotu dagsins eru
-tíu spurningar valdar fyrir þig … Neðar á síðunni geturðu líka valið eitt efni
-til að æfa.“), *Merki og framvinda* („Hér sérðu merkin sem þú hefur unnið þér
-inn og hvernig þér gengur. Í Orðasafni eru orðin sem þú hefur æft.“),
-*Skólastofan* („Hér er hópurinn þinn: markmið vikunnar, stigataflan og
-einvígi. Enginn í hópnum sér þig á töflunni nema þú veljir það.“) og
-*Stillingar* („Hér velur þú bekkinn þinn og hvaða efni er kveikt á. Neðar á
-síðunni er hnappurinn „Sýna kynninguna aftur“ ef þú vilt sjá þetta allt
-aftur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
-
 ## Ritun vikunnar: biðtextinn á meðan lesið er yfir (#172)
 Úr: fix/172-ritun-queue-timeout (verk #172)
 
@@ -948,27 +934,6 @@ aftur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
 (src/js/ui/writing.js), af því að textar bekkjarins eru lesnir einn í einu og sá
 síðasti getur beðið í nokkrar sekúndur. Er þetta eðlilegt fyrir 13–15 ára, og er
 *smástund* rétta orðið?
-
-## Kynningin: bendlar á fyrstu spurningunni (#151)
-Úr: feat/151-first-lota (verk #151)
-
-Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`example`, `lesson`, `hint`,
-`flag`, `explain`), sem nýr nemandi les á fyrstu spurningu fyrstu Lotu dagsins:
-*Sýnidæmi* („Þegar þú rekst á nýja tegund spurningar kemur fyrst dæmi
-sem sýnir hvernig hún er leyst. Lestu það og svaraðu svo spurningunni fyrir
-neðan.“), *📖 Lesefni* („Þessi hnappur opnar síðuna í Lesefni sem útskýrir
-regluna á bak við spurninguna. Lotan bíður á meðan þú lest.“), *Vísbending*
-(„Ef þú stendur á gati geturðu beðið um vísbendingu. Þá fær svarið helmingi
-minna, en vísbendingin telst ekki sem villa.“), *🚩 Tilkynna villu* („Ef
-eitthvað er rangt í spurningunni eða setningin hljómar undarlega geturðu látið
-vita með fánanum. Þá getum við lagað það.“) og *Skýringin* („Hér sérðu hvort
-svarið var rétt og af hverju. Lestu skýringuna, líka þegar þú svarar rétt. Svo
-heldur þú áfram, spurningu fyrir spurningu, þar til samantekt lotunnar
-birtist.“). Hnapparnir „Svara spurningunni →“ og „Halda áfram →“ og
-yfirskriftin „Fyrsta spurningin“ eru líka nýjar. Lok textans við línu lotunnar
-breyttust úr „Gangi þér vel!“ í „Fyrsta lotan þín er tilbúin og við skoðum
-fyrstu spurninguna saman.“ Er þetta eðlilegt og hlýlegt fyrir 13–15 ára?
-„Stendur á gati“ er orðatiltæki; er það skýrt fyrir yngstu nemendurna?
 
 ## Ritun vikunnar: setning sem yfirlesturinn náði ekki að lesa (#195)
 Úr: feat/195-unreadable-note (verk #195)
@@ -983,51 +948,6 @@ fyrirsögnin *Engar athugasemdir* og *Lestu samt yfir setninguna* (eða *setning
 yfir til að láta lesa nýja textann yfir, eða á Ljúka ef þú ert sátt(ur).*
 (src/js/core/writing.js og src/js/ui/writing.js). Er þetta eðlilegt og hlýlegt fyrir
 13–15 ára?
-
-## Kynningin: eftir fyrstu Lotu dagsins (#152)
-Úr: feat/152-intro-after-first-lota (verk #152)
-
-Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`summary`, `changed`, `won`,
-`tomorrow`), sem nýr nemandi les eftir samantekt fyrstu Lotu dagsins, undir
-yfirskriftinni „Eftir fyrstu lotuna“: *Fyrsta lotan er búin* („Hér er samantekt
-lotunnar: það sem gekk vel, eitt atriði til að muna og hvað er gott að æfa
-næst. Nú skoðum við hvað breyttist eftir lotuna.“); á *Færnikorti* ein lína af
-þessum: „Þyngdin í flokknum Nafnorð hækkaði úr 1 í 2 af því að þú svaraðir vel.
-Hringirnir þar mæla nú svörin á nýju þyngdinni.“, „Þyngdin hækkaði í 3 flokkum
-af því að þú svaraðir vel, til dæmis í flokknum Nafnorð úr 1 í 2. …“,
-„Hringirnir sem breyttust í lotunni eru merktir með gulu. Hver hringur sýnir hve
-gott vald þú hefur á efninu, eftir svörunum þínum.“, „Hringirnir sem lotan æfði
-eru merktir með gulu. Hringur fyllist eftir því sem svörunum um efnið fjölgar,
-svo það tekur nokkrar lotur að fylla hann.“ eða „Í þessari lotu hækkaði engin
-þyngd og enginn hringur breyttist. Það er eðlilegt: hringur breytist ekki fyrr
-en nógu mörg svör eru komin um efnið, og það gerist á næstu dögum.“; á *Merki og
-framvinda* „Í lotunni fékkstu 30 XP og eitt merki (2 merki). Þú ert á stigi 1 og
-titillinn þinn er Byrjandi.“; og lokaspjaldið *Lota dagsins bíður þín á morgun* („Á
-morgun er ný Lota dagsins tilbúin, valin eftir því hvernig gekk í dag. Ef þú
-vilt æfa meira núna geturðu valið þér efni á síðunni Æfa.“) með hnöppunum
-„Ljúka kynningunni“ og „Velja efni →“. Er þetta eðlilegt og hlýlegt fyrir 13–15
-ára? Fer „í flokknum Nafnorð“ (nafnið óbeygt) vel, og „titillinn þinn er
-Byrjandi“?
-
-## Kynningin: ein ábending fyrir hvern eiginleika (#153)
-Úr: feat/153-intro-pointers (verk #153)
-
-Nýir textar í `TEXT.steps` í src/js/ui/tour.js (`mine`, `duel`, `words`,
-`writing`), sem nemandinn les síðar, í fyrsta sinn sem hver eiginleiki á við,
-undir yfirskriftinni „Ábending“ og með hnappnum „Allt í lagi“ (Orðakortið: „Áfram →“, og svo kortið sjálft): *🎯 Villurnar
-mínar* („Forritið hefur fundið villumynstur hjá þér, villu sem kemur aftur og
-aftur. Hér getur þú æft einmitt það sem fer úrskeiðis. Spurningar um það koma
-líka oftar þangað til það lagast.“), *⚔️ Einvígi* („Nú getur þú skorað á
-einhvern í hópnum þínum. Þið fáið jafnmargar spurningar um sama efnið,
-jafnþungar en ekki þær sömu, og það ykkar sem hefur fleiri rétt svör
-vinnur einvígið.“), *Orðakort* („Áður en lotan byrjar kynnist þú nýju orði á
-Orðakorti, skref fyrir skref. Orðin sem þú ert að læra eru svo undir Merki og
-framvinda, í Orðasafni: Orðin mín.“) og *✍️ Ritun vikunnar* („Kennarinn þinn
-hefur kveikt á yfirlestri. Einu sinni í viku skrifar þú þrjár setningar og
-getur látið lesa þær yfir. Athugasemdirnar koma ein í einu og þú lagar textann
-upp á eigin spýtur.“). Er þetta eðlilegt og hlýlegt fyrir 13–15 ára? Er „Ábending“ rétta
-orðið yfir svona bendil, og fer „villu sem kemur aftur og aftur“ vel sem
-skýring á villumynstri?
 
 ## Endalaus lota (#147)
 Úr: feat/147-endless-session (verk #147)
@@ -1056,3 +976,22 @@ og stig í Orðaforða.“, og hnappar „Bjarga orðinu *hestur*“, „Bjarga 
 *kona*“ og „Ekki núna“. Sé orðið eitt kemur sami borði og utan lotu („*hestur*
 er orð í hættu“). Er „Veldu orð og bjargaðu því“ eðlilegt, og fer „og 2 til
 viðbótar“ vel?
+
+## Námsleiðin: fyrsta koma, lotan og Færnikortið (#282)
+
+Nýir textar sem nemandi les, allir í `TEXTS` í src/js/core/guide-tuning.js
+(drög þar til eigandi hefur lesið þá): `welcome` (velkomin, bekkurinn, kortið
+yfir leiðina), `home` (aðalhnappurinn „Áfangi N af M: flokkur“, það sem opnast
+seinna, upprifjunarlota eftir langt hlé), `sitting` (boð um Lesefni fyrir
+æfingu, samantekt lotu, lota sem hætt var í), `parts` (bendlar á hluta
+spurningar: sýnidæmi, Lesefni, vísbending, fáni, skýring; teknir úr gömlu
+kynningunni og styttir), `year` (boð um efni næsta bekkjar eftir fyrstu þrjá
+flokkana) og `skillmap` („Opnast í áfanga N“, „kemur seinna“, „Nýr flokkur“).
+Textinn um dagsmarkmið (`features.dagsmarkmid`) segir nú „vikur í röð“ eins
+og hausinn. Tölur og heiti flokka eru aldrei skrifuð í textana: þau eru sett
+inn úr reiknuðu leiðinni (`{n}`, `{m}`, `{what}`, `{y}`).
+
+Spurningar til yfirlesara: Er „Lotan telst ekki fyrr en þú klárar hana“ nógu
+vingjarnlegt? Er „Nú hefur þú kynnst: „…“.“ eðlilegt á undan heiti
+spurningategundar? Er „upprifjun“ rétta orðið um lotu eftir langt hlé?
+

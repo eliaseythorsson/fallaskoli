@@ -47,6 +47,11 @@
                  one question for many), a rescue drill (one given word) and a
                  review (the missed word and form) pass none, and drill.js and
                  review.js clear it themselves — see "Words in learning" below.
+     admit       (task) → may this built question be asked now?, or null:
+                 any may. Námsleiðin's limit on what is new in one session
+                 (core/guide-record.js `freshRule`: a new kind of a met
+                 type). tasks/next.js builds on until a question passes;
+                 only a session of a pupil on the guide sets it.
      cal         the calibration table (core/calibration.js), or null. Only
                  ordinary practice passes one — an empty table when the
                  server has published none. It does two things in
@@ -328,7 +333,7 @@ function mustAskOf(mustAsk, drillWord) {
 
 export function makeView({ S, sess, policy = null, today = null, mustAsk = null,
   drillWord = null, typeId = null, mix = null, inRun = false, huntPrefer = null, force = null, cal = null,
-  learning = null }) {
+  learning = null, admit = null }) {
   return Object.freeze({
     S, sess,
     policy: policy || effectivePolicy(S),
@@ -341,6 +346,7 @@ export function makeView({ S, sess, policy = null, today = null, mustAsk = null,
     force: force ? Object.freeze({ ...force }) : null,
     cal: cal || null,
     learning: learningOf(learning),
+    admit: admit || null,
     ...METHODS,
   });
 }

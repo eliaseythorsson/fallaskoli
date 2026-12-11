@@ -53,7 +53,7 @@ test("#147: ∞ opens at overall level 4, and a break does not lock it again", (
   assert.equal(endlessOpen(S), true);
 });
 
-test("#147: the record has no end; Lota dagsins, assignments and the placement round keep theirs", () => {
+test("#147: the record has no end; Lota dagsins and assignments keep theirs", () => {
   const { S } = pupil();
   const r = start(S, TOPIC.MIXED);
   assert.equal(r.endless, true);
@@ -64,7 +64,6 @@ test("#147: the record has no end; Lota dagsins, assignments and the placement r
   for (const [what, x] of [
     ["Lota dagsins", newRun(S, TOPIC.TODAY, 10, null, { endless: true }, today, () => [], 0)],
     ["an assignment", start(S, TOPIC.ASSIGNED, { assignment: { id: "a", target: {}, scope: {} } })],
-    ["the placement round", start(S, TOPIC.MIXED, { placement: {} })],
   ]) {
     assert.equal(x.endless, false, what);
     assert.equal(x.n, 10, what);
@@ -208,7 +207,7 @@ test("#147: the line it ends with holds off a new version until it is gone (ui/p
     querySelectorAll: (sel) => (sel === "section.view" ? [{ id: "view-practice", hidden: false }] : []),
     getElementById: () => null,
   });
-  const app = { run: null, cur: null, runDone: null, tour: { active: () => false } };
+  const app = { run: null, cur: null, runDone: null, sitting: { active: () => false } };
   const was = globalThis.document;
   try {
     globalThis.document = doc(true);
@@ -222,12 +221,11 @@ test("#147: the line it ends with holds off a new version until it is gone (ui/p
 
 /* ---------- #150: errors and hard words ------------------------------------ */
 
-test("#150: Þrjár í röð is offered in an ordinary session, never in Endalaus lota or the placement round", () => {
+test("#150: Þrjár í röð is offered in an ordinary session, never in Endalaus lota", () => {
   const { S } = pupil();
   assert.equal(streaksOffered(null), false);
   assert.equal(streaksOffered(newRun(S, TOPIC.MIXED, 10, null, {}, null, () => [], 0)), true);
   assert.equal(streaksOffered(start(S, TOPIC.MIXED)), false);
-  assert.equal(streaksOffered(newRun(S, TOPIC.MIXED, 10, null, { placement: { step: 0 } }, null, () => [], 0)), false);
 });
 
 test("#150: a word hard in Endalaus lota is noted once; an ordinary session notes nothing", () => {
@@ -375,7 +373,7 @@ test("#150: a new session sets aside the words left from the offer; a drill afte
   const session = sessionControl();
   Object.assign(app, {
     startRun: session.startRun, openView: () => {}, next: () => {}, save: () => {},
-    fillLearning: () => {}, tour: { runStarted: () => {} }, sess: { ...sess, visitDay: null },
+    fillLearning: () => {}, sitting: { runStarted: () => {} }, sess: { ...sess, visitDay: null },
   });
   const was = globalThis.document;
   globalThis.document = /** @type {any} */ ({ getElementById: () => null });

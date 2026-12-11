@@ -2,7 +2,7 @@
 
    core/skills.js is the one list of skills. Most of what is "per skill" is
    derived from it (XP, levels, settings, duel topics, the registry's
-   categories, the placement round). What cannot be derived — real content
+   categories). What cannot be derived — real content
    written for the skill — is listed here, so a new skill fails with a plain
    sentence naming the file to fill in instead of a screen that is quietly
    empty. The DLD plan adds three skills; this is their checklist.
@@ -19,7 +19,6 @@ import { LESSONS, lessonFor } from "../../src/js/core/lessons.js";
 import { NODES } from "../../src/js/core/curriculum.js";
 import { PATTERNS } from "../../src/js/core/diagnosis.js";
 import { NODE_PATTERNS } from "../../src/js/core/skillmap.js";
-import { PLACEMENT_ORDER } from "../../src/js/core/placement.js";
 import { CATEGORIES } from "../../src/js/tasks/registry.js";
 
 const read = (rel) => readFileSync(new URL("../../" + rel, import.meta.url), "utf8");
@@ -42,8 +41,6 @@ function skillChecklist(id, src) {
   if (!skill) return [`${id} is not a skill: add it in src/js/core/skills.js`];
   for (const k of ["nm", "ds", "cur", "ico"])
     if (typeof skill[k] !== "string" || !skill[k]) out.push(`${id} has no ${k}: add it in src/js/core/skills.js`);
-  if (!Number.isFinite(skill.placement))
-    out.push(`${id} has no turn in the placement round: add \`placement\` to it in src/js/core/skills.js`);
 
   const types = src.catalogue.filter((t) => t.skill === id);
   if (!types.length) out.push(`${id} has no question type: add one at the end of src/js/core/catalogue.js`);
@@ -99,18 +96,6 @@ test("a skill still waiting for its question types lacks only what needs a type"
 test("what is derived from core/skills.js really is", () => {
   const ids = SKILLS.map((s) => s.id);
   assert.deepEqual(Object.keys(CATEGORIES), ids, "the registry's categories");
-  assert.deepEqual([...PLACEMENT_ORDER].sort(), [...ids].sort(), "the placement round");
-  /* the order the round has asked in since it was written */
-  assert.deepEqual(PLACEMENT_ORDER, ["nafnord", "sagnord", "lysingarord", "greining", "fornofn",
-    "fallstjorn", "toluord", "obeygjanleg", "ordaford", "malbeiting", "setningafraedi", "setningagerd",
-    /* #19: last, and asked only once it has a question type (core/placement.js placementTypes) */
-    "namsord",
-    /* #30: after it — and taken only once a type of it follows the level (core/placement.js) */
-    "lesskilningur",
-    /* #35: the same */
-    "frasogn",
-    /* #247: spelling, the newest */
-    "stafsetning"]);
 });
 
 test("a skill with nothing filled in is told, file by file, what to add", () => {
@@ -120,7 +105,6 @@ test("a skill with nothing filled in is told, file by file, what to add", () => 
   };
   const got = skillChecklist("ritun", broken);
   assert.deepEqual(got, [
-    "ritun has no turn in the placement round: add `placement` to it in src/js/core/skills.js",
     "ritun has no question type: add one at the end of src/js/core/catalogue.js",
     "ritun has no builders: add src/js/tasks/ritun.js and import its BUILDERS in src/js/tasks/registry.js",
     "ritun has no lesson page: add it in src/js/content/lessons.js",

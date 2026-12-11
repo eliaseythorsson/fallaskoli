@@ -6,6 +6,319 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin: önnur rýni 11. desember (#278)
+- **Hvar flokkur lendir er reiknað aðeins þegar spurt er** (ákvörðun eiganda D14; `server/guidecontrol.mjs`).
+  `GET /teacher/guide` reiknaði fyrir hvern nemanda og hvern flokk hvar flokkurinn lenti ef hann væri færður
+  fremst, við hverja beiðni og hverja aðgerð. Nú gerist það aðeins með `?lands=<nemandi>` eða `?lands=all`,
+  sem síða kennarans sendir þegar „Færa flokk fremst“ er opnað fyrir einn nemanda eða hópinn; línan undir
+  spurningunni uppfærist áfram þegar valinu er breytt. Lína kennarans eftir færslu („· Frásögn í áfanga 3“)
+  reiknar aðeins flokk þess nemanda.
+- **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `docs/PRIVACY-namsleidin-draft.md`). Drög að
+  viðbót við tilkynninguna og `docs/PRIVACY.md`: hvað kennari eða forsjáraðili sér og gerir á Námsleiðinni og
+  hvað bekkjarfélaga er sagt. **Tilkynningin sjálf og `PRIVACY_VERSION` eru óbreytt** þar til eigandinn hefur
+  lesið drögin.
+- Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
+  fyrirsögninni „Námsleiðinni er lokið“, svo að sama setningin standi ekki tvisvar.
+- **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja
+  æfingu. Nú heitir skref á Námsleiðinni **áfangi**: „Áfangi 3 af 19“, „Opnast í áfanga 4“, „Á leiðinni eru
+  {m} áfangar“, „Byrja á áfanga 1“, „Áfanga 3 af 19 lokið“, „Hætt í áfanga 3 af 19“, „Öllum 19 áföngum
+  lokið“, „Leiðin þín … áfanga fyrir áfanga“, „Laukst öllum áföngunum á Námsleiðinni“ (merkið Leiðin á
+  enda), og hjá kennaranum „Áfangi 7 af 19 · Næst: …“, „verður næsti áfangi“, „í áfanga N“, „innan N
+  áfanga“. Venjuleg æfing heitir áfram lota („Lota dagsins“, „Byrja lotu“, „Síðustu lotur“, „Lotu lokið“,
+  „í næstu lotu“). Próf í `tests/ui/guide-texts.test.js` gætir þess að enginn texti segi „Lota {n} af {m}“
+  eða „í lotu {n}“. CONTEXT.md, ADR 0009 og `docs/GUIDE.md` nota sama orð.
+- **Kennari eða forsjáraðili ræður þegar nemandi er settur aftur á Námsleiðina** (ákvörðun eiganda D6;
+  `core/guide-record.js` `guideOf`, `core/guide-control.js`, `server/guidecontrol.mjs`). Áður gat nemandi
+  opnað allt aftur daginn eftir. Nú heldur „Setja aftur á Námsleiðina“ þar til fullorðinn breytir því:
+  „Opna allt efni núna“ býðst ekki og opnun í gögnum nemandans opnar ekkert, hvaða dag sem hún ber (líka
+  fölsuð dagsetning fram í tímann). Kennarinn getur aflétt því með „Opna allt“ eða nýrri aðgerð, „Leyfa
+  nemandanum að velja sjálfur aftur“ (`action: "free"`; spyr fyrst, skráð í atvikaskrá aðeins við breytingu,
+  sést aðeins hjá nemanda sem var settur aftur). Í Stillingum nemanda sem hafði opnað allt stendur ein
+  lína: „Kennari eða forsjáraðili hefur sett þig aftur á Námsleiðina.“ Spurning kennarans við „Setja
+  aftur“ segir nú að nemandinn geti ekki opnað allt aftur fyrr en kennarinn leyfi það.
+- **Ný tegund í dag: einn hópur í hverri lotu, ekki á hverjum degi** (ákvörðun eiganda D4;
+  `core/guide-record.js` `standing`). Eftir Námsleiðina færir hver lokin lota sem getur borið nýjar
+  tegundir (Lota dagsins, Blandað eða lota í flokki tegundanna, a.m.k. `LIMITS.answersToCount` svör) næsta
+  hóp, og næsta lota getur fært þann næsta, án hámarks á dag. Áfram einn hópur í lotu, aldrei tveir; reglan
+  um nýjar gerðir og tegundir á bak við þyngd fyrst halda sér. Línan „Ný tegund í dag: …“ nefnir nú
+  hópinn sem næsta lota færir. `docs/GUIDE.md` telur „sessions of Ný tegund í dag after the guide“
+  (20/29/35 fyrir 8./9./10. bekk), og prófin láta nemanda taka þrjár slíkar lotur sama dag og fá þrjá hópa.
+  Forskoðun umsjónarmanns segir „Ný tegund í dag, 2. hópur af N“ í stað „dagur 2 af N“.
+- Smáatriði: litla kortið á heimaskjánum styttir ekki lengur „Næst: …“ í „Næst: Einv…“ á mjóum skjá; á síma
+  er heiti þess („Námsleiðin“) aðeins lesið upp og það sem kemur næst fer heilt í næstu línu ef það kemst
+  ekki fyrir. Móttökutextinn nefnir ekki „þyngd“ áður en hún er útskýrð (próf í
+  `tests/ui/guide-texts.test.js`). Forskoðunarspjald umsjónarmanns minnkar í lítinn hnapp í horninu
+  („forskoðun · Stækka“) í stað þess að þekja þriðjung símaskjás (vafrapróf í `tools/guide-test.mjs`).
+- **Engir textar lofa því sem kemur ekki** (`core/guide-flow.js` `closingText`, `skillsToCome`;
+  `core/guide-map.js`). Lokaspjaldið segir að fleiri tegundir bætist við aðeins ef einhverjar eru eftir,
+  annars að nemandinn hafi kynnst öllum tegundum í námsefninu sínu (`TEXTS.closing.more`/`.all`).
+  Útskýringin á því að velja lotu segir „hinir bætast við á Námsleiðinni“ aðeins meðan einhver flokkur er
+  ólokinn (`TEXTS.shows.lotuval.topicsAll`). Kortið segir „Næst: Ný tegund í dag“ og „Eftir Námsleiðina
+  bætast fleiri tegundir við“ aðeins meðan eitthvað er eftir. Kortið og heimaskjárinn nefna ekki lengur
+  Stigatöflu og Markmið hópsins við Einvígi (þau eru útskýrð þegar þau birtast).
+- **Kennarinn fær að vita hvenær fluttur flokkur kemur í raun** (`core/guide-control.js` `frontLands`,
+  `frontSays`). Spurningin „Færa flokk fremst“ lofaði „Hann verður næsta lota“, en flokkur bíður lotu ef
+  hann bæri annars tvö ný svarsnið og fyrsta lota nemanda víkur aldrei. Nú reiknar þjónninn, eftir sömu
+  leið og tæki nemandans, í hvaða lotu hver flokkur lendir, og undir spurningunni stendur það áður en
+  nokkuð er sent: „Frásögn kemur í lotu 3 hjá …“ (eða „verður næsta lota“); fyrir allan hópinn „í næstu eða
+  þarnæstu lotu hjá hverjum nemanda“. Eftir færsluna segir lína kennarans það líka:
+  „Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3“.
+- **Lota 2 er ekki lengur þyngst**: seinni umferð bendinganna á hluta spurningar (hlekkurinn í Lesefni og
+  flaggið) kemur á fyrstu spurningu fyrstu lotu á eftir lotu 1 sem hefur ekkert á undan æfingunni, hvorki
+  útskýringu né boð um Lesefni (`core/guide-flow.js` `partsRound`, reiknað af leiðinni; í 8. bekk lota 3).
+  Áður voru níu gluggar á undan fyrsta svari í lotu 2 (sex flipar, Lesefni og tvær bendingar), nú sjö. Nýtt
+  mark í `LIMITS` (`dialogsBeforeAnswer`, 7) og próf sem telja glugga fyrir fyrsta svar í hverri lotu,
+  bæði reiknað fyrir 8., 9. og 10. bekk (`tests/core/guide-flow.test.js`) og á skjánum
+  (`tools/guide-flow-test.mjs`).
+- **Frávikið frá forskriftinni er skráð í ADR 0009**: leiðsagnartegund sem færist á leiðinni er kennd í
+  næstu lotu, með sýnidæmum, Lesefni og stöðumati; engu er frestað í „Ný tegund í dag“ sem „of seint“
+  (forskrift #278 §7 sagði það, en það sleppti kjarnategundum). Ónotaða gildið `late` er farið úr
+  stöðunni (`standing()`) og tögunum; engin skrá geymir það, svo eldri skrár lesast óbreyttar.
+- **Eiginleiki telst útskýrður aðeins þegar útskýring hans var á skjánum** (`core/features.js`,
+  `ui/sitting.js` `showMoment`). Stigatafla og Markmið hópsins fylgdu áður Einvígi og opnuðust með því þótt
+  þau hefðu ekki sést (enginn þjónn; hópurinn ekki með markmið þá vikuna). Nú hefur hvort sinn atburð
+  (`board.shown`, `classgoal.shown`) og er útskýrt í fyrsta sinn sem það birtist nemandanum í
+  Skólastofunni, eftir Einvígi; útskýring Einvígis bendir áfram á þau þegar þau eru á skjánum og þá teljast
+  þau útskýrð með henni. Listinn „Bekkjarfélagar“ var hvergi útskýrður: nú er bent á hann í útskýringu
+  Einvígis (eða Merkja, ef þau koma á eftir) og hann er falinn þar til bæði eru útskýrð. Án þjóns segir
+  Skólastofan aðeins að einvígin komi seinna (`TEXTS.classroom.waitsAlone`). Vafrapróf: `classroom` í
+  `tools/guide-flow-test.mjs` (án þjóns; þjónn með markmiði; þjónn þar sem markmiðið kemur seinna).
+  Nemandi sem fékk Einvígi útskýrt fyrir þessa breytingu fær stigatöfluna og markmiðið útskýrð einu sinni
+  næst þegar hann opnar Skólastofuna.
+- **Þyngd spurningar sést ekki fyrr en Þyngd hefur verið útskýrð, líka í „Hver gerði?“** (`ui/hver.js`).
+  Próf í `tests/ui/feature-gates.test.js` les allar skjáeiningar: hver staður sem prentar „þyngd N“
+  spurningar ber hliðið `data-feature="thyngd"`, svo nýr teiknari getur ekki gleymt því.
+
+### Námsleiðin: skráin og skjárinn saman eftir rýnina (#278)
+- **Kortið segir „Námsleiðinni er lokið“ aðeins þegar henni er lokið**: þegar fáir flokkar eru á og
+  halinn er enn útskýrður í hvíld eftir síðustu lotuna segir kortið (og lína kennarans og Leiðarvísir)
+  „Öllum M lotum lokið · Næst: …“ og nefnir það sem kemur næst (`TEXTS.map.allDone`). Vafraprófið
+  (`narrowTail` í `tools/guide-flow-test.mjs`) fer með tvo flokka á í gegnum halann: dagskammtur í
+  hvíld í réttri röð, ekkert lokað á skjánum, og lokaspjaldið aðeins þegar halinn er búinn. Á meðan
+  stendur litla kortið áfram á heimaskjánum, án hnapps, og segir hvað kemur næst.
+- **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
+  það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (í lotu 1 og í fyrstu lotu þar á eftir sem hefur ekkert á undan æfingunni), boðið um bekk og
+  lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.
+- **Verkefni eru eiginleiki** (`verkefni` í `core/features.js`, aðeins á atburði): fyrsta verkefnið frá
+  kennaranum er útskýrt um leið og það kemur, á reitnum sjálfum efst á síðunni Æfa (eins og lifandi
+  umferð): að kennarinn valdi efnið, að þar geti komið tegundir spurninga sem nemandinn hefur ekki kynnst,
+  hver með sýnidæmi, og hvar verkefnin eru. Verkefninu sjálfu er aldrei haldið aftur og tegundir þess
+  teljast kynntar eftir það. Vafrapróf: `assignment` í `tools/guide-flow-test.mjs` (þjónn í staðgengli
+  sendir verkefni eftir lotu 1).
+- Próf (`tests/core/guide-numbers.test.js`) heldur öllum skjám við sama númer á hverri lotu þegar kennari
+  færir flokka: hnappurinn á heimaskjánum, „opnast í lotu N“ þar og í Færnikortinu, Lesefni,
+  Leiðarvísir, kortið og lína kennarans.
+
+### Námsleiðin: skráin eftir rýnina 10. desember (#278)
+- **Engu sleppt þegar leiðin breytist undir nemandanum** (`core/guide-record.js`). Lota er að baki
+  nemandanum þá og því aðeins að allar nýjar tegundir hennar séu kynntar; engin talning ræður því lengur.
+  Þegar kennari færir flokk fremst koma leiðsagnarlotur hans næst, þar sem nemandinn stendur, eins og
+  leiðin bjó þær til (nema þær bæru þar með sér tvö ný svarsnið; þá lotu síðar). Ekkert er reiknað upp
+  á nýtt og ekkert sleppist þótt fært sé aftur eða hætt við. Sama gildir þegar röðinni í
+  `core/guide-tuning.js` er breytt, flokkur er tekinn af og settur aftur á eða árgangi breytt: lotur sem
+  ekki hafa verið teknar koma í röð, með Lesefni og stöðumati, og engin leiðsagnartegund færist aftur fyrir
+  leiðina. „Lota N af M“: N eru loknar lotur og ein til, hækkar um eina við hverja lotu; M breytist ekki
+  nema árgangur eða rofar breytist; síðasta lotan er „Lota M af M“. Kortið, heimaskjárinn og lína
+  kennarans lesa sömu tölur. Útskýring er aldrei sýnd fyrr en það sem hún þarfnast er komið, hvaðan sem
+  hún kemur: Lota dagsins og Blandað aðeins þegar þrír flokkar eru búnir.
+- **Allir kynntir flokkar teknir af**: „Lota N“ heldur áfram þaðan sem hún var (lotur sem nemandinn tók
+  teljast áfram þótt flokkur þeirra sé ekki lengur á leiðinni), og frjáls æfing spyr einskis sem nemandinn
+  hefur ekki kynnst: næsti flokkur stendur opinn svo heimaskjárinn haldi lotunni sinni, en tegundir hans
+  koma aðeins í lotunni sjálfri.
+- **Engin lota án spurninga** (`core/guide.js`): þegar fáir flokkar eru á og tegundirnar þrýtur áður en
+  allir eiginleikar hafa verið útskýrðir lýkur leiðsögninni þar, og það sem eftir er („halinn“) er útskýrt
+  í hvíld eftir síðustu lotuna, þegar þarfir hvers eru uppfylltar, mest `momentsPerSitting` á dag, og
+  telst ekki sem „Lota“. Áður voru það allt að tíu „lotur“ með einni útskýringu hver.
+- **Ný tegund í dag er einn hópur á dag**, nákvæmlega ein lína í `docs/GUIDE.md`; dagurinn er ekki lengur
+  fylltur upp með tegund úr næsta hópi (það klauf pörin sem leiðin heldur saman og gat fært tvö ný
+  svarsnið sama daginn). Dagarnir verða því jafnmargir og skjalið segir (20, 29 og 35 í 8., 9. og 10.
+  bekk), og próf ber dagana sem hermdur nemandi fær saman við töfluna.
+- Athugasemdin við `LIMITS.answersToCount` segir nú það sem 14 daga reglan gerir: hvert svar á fyrri degi
+  telst æfing, hvers kyns sem er; á deginum sjálfum þarf lotu sem er leikin svo langt.
+- **Stilling er stillingaskráin og `docs/GUIDE.md`, ekkert annað.** Prófin sem negldu núverandi gildi í
+  `ORDER` og `LIMITS` lesa nú `LIMITS` og útreiknuðu leiðina. Eftir standa reglur eigandans sjálfs, hver
+  með skilaboðum sem segja að þetta sé regla eigandans og hvar henni er breytt: nafnorð, lýsingarorð og
+  sagnorð fyrst; ein ný tegund í fyrstu lotu; Lota dagsins þegar þrír flokkar eru búnir; 15–50 lotur. Sé
+  tveimur síðari flokkum víxlað í `ORDER` eða `newTypesPerSitting` breytt fellur aðeins prófið á að
+  `docs/GUIDE.md` sé nýtt.
+- Þjónninn les notendur og stefnur einu sinni þegar kennari sækir línur hóps, ekki einu sinni á hvern
+  nemanda (`ceilingFor`).
+
+### Námsleiðin: lagfæringar á skjánum eftir óháða rýni (#278)
+- **Fyrsti skjár nýs nemanda er lokaður**: hliðin eru stillt um leið og leiðin hefst, áður en
+  velkomin-spjaldið birtist, svo flipar, XP, stig, þyngd og markmið sjást hvorki á bak við það né eftir
+  að því er lokað með ✕ eða Esc.
+- **Forskoðunin sýnir það sem nemandi sér**: prufunemandi stjórnandans (og `?guide=preview`) fær leiðina
+  nákvæmlega eins og nemandi, aðeins vistun er slökkt: velkomin-spjaldið á upphafsreit, útskýringar sem
+  atburðir kveikja, það sem bíður hvíldar, lokaspjaldið, og hliðin (áskorun bekkjarfélaga sést ekki fyrr
+  en Einvígi er opið). „Spila lotuna“ byrjar lotuna á fyrsta takti hennar.
+- **Lokaspjaldið kemur strax**: nemandi sem hafði lokið öllum lotunum fékk það ekki við hleðslu þegar
+  ekkert bekkjarboð var til að sýna; boð um bekk sem ekkert sýnir heldur því ekki lengur aftur.
+- **„Æfa þetta“ í Lesefni bíður eftir flokknum**: hnappurinn birtist aðeins þegar nemandinn hefur kynnst
+  tegund síðunnar og nefnir aðeins þær; annars segir ein lína hvenær hann opnast („opnast í lotu N“, úr
+  reiknuðu leiðinni), og ekkert fyrir efni sem bekkurinn hefur ekki. Hann er ekki í boði meðan lota er í
+  gangi eða bíður eftir lestri, og hlekkurinn í spurningu fer beint á síðuna (`core/guide-flow.js`
+  `lessonGuide`; nýir textar `TEXTS.lessons`).
+- **Þyngd sést ekki fyrr en hún hefur verið útskýrð**: „þyngd N“ í haus spurninga, talan í hringjum
+  Færnikortsins, „á þyngd N“ í línum þess og spjöldum, hækkun þyngdar og lína skýringanna um töluna í
+  hringnum bíða útskýringarinnar. Útskýringin bendir nú líka á þyngdarmælinn efst á skjánum.
+- **Efni annars bekkjar lofar engu**: hnútur sem er utan námsefnis nemandans, í flokki sem bíður, segir
+  ekki lengur „Opnast í lotu N“ heldur að hann sé lokaður í námsefninu.
+- **Án þjóns er engu lofað sem getur ekki gerst**: útskýringar Einvígis og Skólastofunnar segja, þegar
+  forritið er ekki tengt skóla, að bekkjarfélagar og hópur komi aðeins með tengingu; æfingaeinvígið er
+  áfram í boði.
+- **Léttari fyrsta lota**: fyrir fyrsta svarið er aðeins bent á sýnidæmið og vísbendinguna; hlekkurinn í
+  Lesefni og fáninn koma á fyrstu spurningu næstu lotu (`QUESTION_PARTS` í `core/guide-tuning.js`, `round`).
+- **Stigatafla og markmið hópsins eru eiginleikar**: báðir lýstir í `core/features.js`, útskýrðir með
+  Einvígi (á þjóni; æfingaeinvígið síðast) og faldir fram að því. Færnikortið segir nú frá teljurunum og
+  skýringum táknanna, Merki frá titlinum, Stillingar frá „Færa milli tækja“ og Æfa frá síðustu lotunum.
+  Þangað til segir ein lína í Skólastofunni að stigataflan, einvígin og markmið hópsins komi seinna.
+- **Tölur og nöfn í textunum eru prófuð**: „10, 15 eða 20“, „sex orð“ og „þremur“ eru bundin föstunum sem
+  þau lýsa, og nöfn flipanna í textum Námsleiðarinnar við `src/body.html` (`tests/ui/guide-texts.test.js`).
+- **Textar leiðréttir**: „stig“ segir nú hvort átt er við stigið í flokknum eða heildarstigið;
+  „bekkjareinvígi“ alls staðar (ekki „liðaeinvígi“); „tegund spurninga“ í einni mynd; „Hvert strik er eitt
+  svar, upp að markmiðinu“; Lota dagsins lofar ekki „einhverju nýju“ á Námsleiðinni; „Þú getur ekki tekið
+  þetta til baka“; „Það er betra að æfa lítið og oft …“.
+
+### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
+- **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
+  degi en yfirborð hans (flipi, teljari í haus, borði, boð, gluggi) er falið þar til útskýringin hefur
+  verið sýnd (`ui/feature-gate.js`: `data-feature="<id>"` á einingunni, eða `featureOn(app, id)` í kóða).
+  Merki vinnst og geymist; glugginn og flipinn koma með útskýringunni. Þetta lokar lekunum sem rýnin á
+  #277 fann: áskoranir og liðaeinvígi sem berast, björgunaræfing úr Orðasafni og af Færnikorti, línan
+  „Villumynstur sem fylgst er með“, yfirlitslína Villnanna minna, Þrjár í röð, Annað tækifæri,
+  dagsmarkmið og vikur í röð, upprifjunarröðin og merkjagluggar. Orð í námi, Orðakort, björgun og erfið
+  orð bíða eftir sínum útskýringum, og Námsorðabrautin á Færnikortinu segir hvenær hún opnast.
+  Flipastikan sjálf birtist ekki fyrr en annar flipi er til.
+- **Ein biðröð** (`core/guide-queue.js`): atburðir eiginleikanna (fyrsta merkið, fyrsta Annað tækifæri,
+  fyrsta villumynstrið, Þrjár í röð í boði, áskorun berst, liðaeinvígi eða lifandi umferð hefst,
+  björgun í boði, fyrsta erfiða orðið) fara allir um einn stað (`app.sitting.event`). Útskýring kemur
+  aldrei í miðri spurningu né ofan í aðra, aðeins þegar forritið er í hvíld (eða undir úrskurði svarsins
+  þegar hún á heima þar), og mest tvær í hverri lotu. Það sem bíður er lesið úr skránni, svo það lifir af
+  endurhleðslu og sameinast milli tækja.
+- **Hver eiginleiki útskýrður á sínum stað** (`ui/guide-shows.js`): kastljós á raunverulegar einingar,
+  mest þrjú skref hver (fliparnir fá eitt á hvern flipa), með tölum nemandans sjálfs þar sem það á við.
+  Textarnir eru í `TEXTS.shows` í `core/guide-tuning.js`.
+- **Einvígi**: kennt með *æfingaeinvígi* á móti tölvunni, greinilega merkt sem æfing, aðeins úr tegundum
+  sem nemandinn hefur kynnst; það fer aldrei á þjóninn, á engan stigalista og í ekkert bekkjarmarkmið.
+  Raunverulegt einvígi dregur aðeins úr tegundum sem báðir hafa kynnst: þjónninn reiknar þær út þegar
+  skorað er á, geymir þær með einvíginu (`types`) og afhendir báðum; einvígi án þeirra er byggt eins og
+  áður. Séu sameiginlegar tegundir færri en þrjár er áskorunin ekki send og forritið segir hvers vegna.
+  Nemandi sem ekki er kominn að einvígjum á leiðinni sést ekki í listanum og þjónninn hafnar áskorun á
+  hann, svo enginn tapar einvígi sem hann sá aldrei. Bekkjareinvígi og lifandi umferðir eru útskýrð þegar
+  kennari setur það fyrsta af stað.
+- **Lok leiðarinnar**: lokaspjald á fullgerðu kortinu, eitt merki („Leiðin á enda“), setningin um að nýjar
+  tegundir bætist við ein eða tvær í einu, og litla kortið fer af heimaskjánum (`app.sitting.journey()`
+  afhendir Leiðarvísinum það). Eftir það er „Ný tegund í dag“ tilkynnt rólega á heimaskjánum og efst í
+  lotunni sem ber hana.
+- **Lagað**: „Lota N af M“ byrjar ekki upp á nýtt þegar kennari færir flokk fremst (N er loknar lotur + 1
+  og M minnkar ekki); setningin „aðeins kennari eða forráðamaður getur sett þig aftur á leiðina“ í seinni
+  viðvöruninni birtist aðeins þar sem þjónn er; `FALLASKOLI_NO_TOUR` heitir nú `FALLASKOLI_NO_GUIDE` alls
+  staðar; forskoðunin teiknar ekki lengur sitt eigið litla kort; `mapStandingOf` og `mapStanding` eru orðin
+  eitt fall; „Lotu hætt“ er komið í `TEXTS`; einvígi, björgunaræfingar og lifandi umferðir teljast æfing í
+  14 daga reglunni (`notePractice`); `GET /teacher/skillmap` les þakið eins og þjónninn geymir það núna.
+- **Próf**: `tests/ui/feature-gates.test.js` (hver eiginleiki á hlið og útskýringu),
+  `tests/core/guide-queue.test.js`, `tests/core/duel-common.test.js`, `tests/server/guide-duels.test.js`;
+  `tools/guide-flow-test.mjs` leiðir nýjan nemanda í 8. bekk gegnum allar loturnar í alvöru vafra, spilar
+  æfingaeinvígið til enda og athugar bekkjartillöguna.
+
+### Námsleiðin 6: Leiðarvísir (#284, hluti af #278)
+- **Leiðarvísir er uppflettisíða nemandans um forritið.** Hún er búin til úr sömu skilgreiningum og
+  Námsleiðin sjálf (`core/features.js`, `core/catalogue.js`, `core/guide-tuning.js`), svo að hún getur
+  ekki úrelst: nýr hluti forritsins eða ný tegund spurninga birtist þar án þess að síðunni sé breytt
+  (`core/guide-lookup.js` reiknar, `ui/leidarvisir.js` teiknar). Hún kemur í stað „Sýna kynninguna aftur“.
+- **Allir nemendur komast þangað**, líka þeir sem hafa aldrei verið á Námsleiðinni og þeir sem opnuðu allt
+  efni: með hnappnum „Leiðarvísir“ undir nafni forritsins og efst í Stillingum. Sjöundi flipinn kemst
+  ekki fyrir á síma, svo að síðan á engan flipa.
+- **Forritið**: hver hluti forritsins með nafni, skýringu, hvar hann er og stöðu hans hjá nemandanum
+  („Opið“, „Opnast í lotu N“, eða hvernig hann kemur til ef kennari setur hann af stað). „Sýna mér“ fer
+  á staðinn og sýnir skýringuna aftur. Það er aðeins í boði fyrir það sem er opið og breytir engu í
+  skrá nemandans.
+- **Spurningategundir**: allar tegundir sem nemandinn getur fengið, flokkur fyrir flokk, með nafni,
+  lýsingu og hvenær þær koma („Komin“, „Kemur í lotu N“, „Ný tegund í dag“, þegar þyngdin nær tilteknu
+  þrepi). „Sýna dæmi“ sýnir raunverulega spurningu af tegundinni með sýnidæmi. Nemandi á Námsleiðinni má
+  skoða dæmi um tegund sem er ekki komin; það telst ekki sem kynning á henni og breytir engu.
+- **Leiðin**: allt kortið með „Lota N af M“ eða „Námsleiðinni er lokið“ hjá nemanda sem er eða var á
+  Námsleiðinni. Nemandi sem var aldrei á henni sér engan slíkan kafla.
+- Leit í nöfnum, skýringum og staðsetningum (líka án íslenskra stafa: „thyngd“ finnur „þyngd“), flokkar
+  sem má opna og loka, raunverulegar fyrirsagnir, listar og hnappar, og allt nær með lyklaborði.
+- Fyrir önnur verk: `app.leidarvisir.open({ section })` (`"app"`, `"types"` eða `"path"`), og kastljós
+  getur bent á hnappinn (`data-guide="header.lookup"`).
+- Textarnir eru drög í `TEXTS.lookup` (`core/guide-tuning.js`) og bíða yfirlestrar eigandans.
+- Próf: `tests/core/guide-lookup.test.js` og `tools/leidarvisir-test.mjs` (í vafra, 390 og 1280 px).
+
+### Námsleiðin 4: lotan í þremur þáttum og staðsetning í fyrstu lotu hvers flokks (#282, hluti af #278)
+- **Nú sér nýr nemandi Námsleiðina.** Fyrsta koman er: velkomin → bekkurinn → kortið yfir leiðina með
+  stuttri skýringu → „Byrja á lotu 1“. Engin byrjunarspurningalota lengur: nemandinn byrjar strax að læra.
+- **Heimaskjárinn (Æfa)** hjá nemanda á leiðinni: litla kortið, EINN aðalhnappur („Lota N af M: flokkur“) og
+  fyrir neðan frjáls æfing úr því sem er opið. Flokkar sem eru ekki opnir eru taldir upp með lotunni sem
+  opnar þá („opnast í lotu 4“), ekki faldir. Lota dagsins, Blandað, Ritun vikunnar og val á fjölda
+  spurninga birtast þegar leiðin hefur opnað þau.
+- **Lotan er þrír þættir** (`ui/sitting.js`, `core/guide-flow.js`):
+  - *Á undan*: útskýring lotunnar ef hún á eina (kastljós á raunverulegan stað á skjánum) og boð um
+    Lesefnissíðu flokksins: „Lesa fyrst“ opnar síðuna og lína á henni bíður með „Byrja æfinguna“;
+    „Beint í æfingu“ sleppir. Aldrei skylda.
+  - *Æfing*: nýju tegundirnar fyrst, hver með sýnidæmi (líka þótt nemandinn hafi séð það áður, ef hann
+    hætti í lotunni síðast). „Lota N af M“ stendur í línunni efst. Í allra fyrstu spurningunni er bent
+    einu sinni á hluta spurningar: sýnidæmið, Lesefni, vísbendingu, fánann og skýringuna.
+  - *Á eftir*: samantektin með einum hnappi, „Áfram“; svo útskýring þar sem árangurinn lenti (t.d.
+    Færnikortið með flokknum sem var æfður) og aftur heim, þar sem kortið sýnir næstu lotu.
+- Aðeins lota sem er kláruð færir nemandann áfram, sama hvernig gekk. Að hætta í miðri lotu gerir það ekki.
+- **Eftir 14 daga hlé** segir næsta lota vingjarnlega að hún sé upprifjun: ekkert nýtt og hún telst ekki skref.
+- **Staðsetning er hluti af leiðinni** (`core/placement.js`, `core/difficulty.js`): fyrsta lota hvers flokks
+  finnur þyngdina í honum. Fyrsti flokkurinn byrjar á þyngd bekkjarins (8.: 2, 9.: 2,5, 10.: 3), seinni
+  flokkar hálfu þrepi undir almennri þyngd nemandans. Í þeirri lotu hækkar þyngdin um heilt þrep við rétt
+  svar þar til fyrsta villan kemur, síðan um hálft upp og heilt niður; eftir lotuna tekur venjulega reglan
+  við. Sterkur nemandi er kominn hátt eftir eina lotu; veikum er ekki ýtt upp.
+- **Bekkjartillagan** kemur einu sinni, sem spjald, þegar fyrstu þrír flokkarnir eru búnir, og aðeins ef
+  svörin benda á annan bekk (sömu mörk og áður: almenn þyngd 4,5 / 6 og þrjú af hverjum fjórum rétt).
+- **Færnikort og kort kennarans**: flokkur sem er ekki opinn er læstur með „Opnast í lotu N“ (aldrei
+  „slökkt“, og ekkert er lofað um flokk sem bekkurinn hefur ekki); efnisatriði í opnum flokki sem
+  nemandinn hefur ekki kynnst segir „kemur seinna“; nýopnaður flokkur er merktur „Nýr flokkur“. Opnir
+  flokkar koma fyrst, svo þeir sem bíða í þeirri röð sem þeir opnast. Þjónninn þurfti enga breytingu.
+- **Gamla kynningin er farin**: `ui/tour.js`, byrjunarspurningalotan og skráin `S.tour` (ásamt
+  `tools/tour-test.mjs` og `tools/sim/placement.mjs`). Vistuð framvinda með gömlu skránni hleðst áfram;
+  skránni er sleppt. Nemandi með framvindu frá því áður fær enga leið og missir ekkert. „Sýna kynninguna
+  aftur“ í Stillingum er farið; Leiðarvísir (#284) kemur í staðinn.
+- Allir nýir textar eru í `TEXTS` í `core/guide-tuning.js` (drög fyrir eiganda), með „flokkur“ og án
+  talna eða flokkaheita: þau koma úr reiknuðu leiðinni. Textinn um dagsmarkmið segir nú „vikur í röð“
+  eins og hausinn telur.
+- Prófanir: `tests/core/placement.test.js`, `tests/core/guide-flow.test.js` og `tools/guide-flow-test.mjs`,
+  sem leiðir glænýjan nemanda í 8. bekk gegnum fyrstu komu og lotur 1–4 í alvöru vafra, í 390 og 1280 px.
+  Rofinn sem aðrar vafraprófanir nota til að sleppa fyrstu komunni heitir nú `FALLASKOLI_NO_GUIDE`.
+
+### Námsleiðin 7: stjórntækin (#285, hluti af #278)
+- Ekkert breytist hjá nemanda sem er ekki með skrá um Námsleiðina (enginn fær skrá fyrr en #282 kveikir á
+  leiðinni): hvorki í Stillingum né hjá kennaranum sést neitt nýtt.
+- **Nemandinn: „Opna allt efni núna“.** Hljóðlátur tengill allra neðst í Stillingum, aðeins hjá nemanda sem
+  er á Námsleiðinni. Á bak við hann eru tvær viðvaranir, hvor á eftir annarri: fyrst að allt efnið í einu sé
+  eins og að drekka úr brunahana og hvað Námsleiðin gefur í staðinn, síðan að þetta sé aðeins fyrir þann sem
+  hefur notað forritið áður og að allir flokkar, tegundir og hlutar forritsins opnist í einu. Aðalhnappurinn
+  á báðum spjöldum heldur nemandanum á Námsleiðinni; Esc og ✕ gera það líka. Textarnir eru í
+  `TEXTS.control` í `core/guide-tuning.js` (drög, bíða yfirlestrar eiganda).
+- **Kennari og forsjáraðili** (`GET` og `POST /teacher/guide`, `server/guidecontrol.mjs`): í Skólastofunni
+  er ein lína á hvern nemanda á Námsleiðinni, „Lota 7 af 19 · Næst: Sagnorð“, og þrjú stjórntæki sem spyrja
+  öll áður en nokkuð gerist: *Færa flokk fremst* (einn flokkur, hjá einum nemanda eða öllum hópnum; nýtt val
+  kemur í stað þess fyrra), *Opna allt* og *Setja aftur á Námsleiðina*. Ákvörðunin er geymd á aðgangi
+  nemandans, aldrei í þaki eða framvindu, og berst með þakinu (`S.allowed.guide`) næst þegar nemandinn opnar
+  forritið. Hún er skráð í atvikaskrá aðeins ef eitthvað breyttist. Þjónninn hefur eitt hlutverk fyrir
+  fullorðinn í hópi, svo kennari bekkjar og forsjáraðili fjölskyldu hafa sömu þrjú stjórntækin.
+- „Kennari opnar allt“ er eigið svið, `S.allowed.guide.open`, sem `guideOf` virðir; framvinda nemandans er
+  ekki snert, svo að „setja aftur“ getur tekið það til baka. Nemandi sem er settur aftur á leiðina heldur
+  öllu sem hann hefur lokið. Hann getur opnað allt sjálfur aftur á seinni degi (eftir sömu tvær viðvaranir),
+  og kennarinn getur þá sett hann aftur á leiðina. Daginn sem hann er settur aftur er tengillinn ekki sýndur.
+- Lotunúmerið í línu kennarans er talið á leiðinni án flokksins sem var færður fremst: annars stæði
+  „Lota 1“ hjá nemanda sem er kominn sex lotur áleiðis.
+- **Umsjónarmaður: forskoðun.** `?guide=preview` er orðið prófunartól: veldu bekk (8, 9, 10) og stað á
+  leiðinni (hvaða lotu sem er, eða dag í Ný tegund í dag) og forritið fær *prufunemanda* sem stendur
+  nákvæmlega þar, svo hægt er að spila þá lotu og sjá kortið, hliðið og merkingarnar eins og sá nemandi.
+  Ekkert vistast og ekkert er sent á þjón á meðan; „Hætta forskoðun“ (eða að hlaða síðuna aftur) skilar eigin
+  framvindu óbreyttri. Umsjónarmaður opnar spjaldið neðst í Stillingum; án þjóns með `?guide=preview`.
+  Fyrir kóða: `app.guidePreview.enter(bekkur, n)` og `.leave()`.
+- `core/guide-control.js` (hreint): reglurnar um ákvarðanir kennara, lína kennarans, hvenær tengill
+  nemandans er sýndur og `throwawayPupil`. Prófað í `tests/core/guide-control.test.js`,
+  `tests/server/guide-control.test.js`, `tools/guide-test.mjs` og `tools/server-test.mjs`.
+
 ### Ein leiðbeining um að setja Fallaskóla á netið (#175, hluti af #170)
 - `docs/HOSTING.md` er nú eina leiðbeiningin um að koma Fallaskóla á netið: skráin ein á hvaða
   vefhýsingu sem er (§1), þjónninn á Fly.io með vinnuflæðunum eða í höndunum (§2), afrit og
@@ -42,6 +355,58 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - `CONTEXT.md`: ný orð (Námsleiðin, sitting, beat, teaching moment, met, Ný tegund í dag,
   Leiðarvísir). „Flokkur“ er eina orðið sem nemandi sér um færniflokk; „stofa“ er ekki notað.
   Engin breyting á forritinu sjálfu.
+
+### Námsleiðin 2: skráin og hliðið (#280, hluti af #278)
+- Ekkert breytist enn hjá nemendum: enginn fær skrá fyrr en næsta skref (#282) kveikir á leiðinni.
+  Nemandi án skrár er án leiðar og ekkert er haldið aftur af honum, alveg eins og áður.
+- Skráin (`S.guide`, `core/guide-record.js`) geymir hvaða tegundir nemandinn hefur kynnst og hvaða
+  útskýringar hann hefur fengið, eftir auðkenni en ekki fjölda, og síðasta æfingadag. Tvö tæki sameinast
+  sem sammengi: sama lotan á tveimur tækjum telst einu sinni.
+- Staðan er reiknuð út frá auðkennunum og leiðinni eins og hún er í dag. Ef bekkur, rofar, tegundaskrá eða
+  röð breytist í miðri leið er ekkert kennt aftur; tegund sem hefði nú komið fyrr bætist við Ný tegund í dag.
+- Hliðið er eitt lag í stefnunni (`effectivePolicy`): á leiðinni kemur frjáls æfing (valið á Æfa, Lota
+  dagsins, Blandað, „Æfa þetta“ í Lesefni, Færnikort, upprifjun) aðeins úr tegundum sem nemandinn hefur
+  kynnst. Verkefni frá kennara og lifandi umferðir eru ekki á bak við hliðið, og tegund sem verkefni spyr
+  um telst kynnt. Einvígi eru óbreytt (#283).
+- Ný tegund kemur aðeins í lotu á leiðinni, sem Ný tegund í dag (eftir leiðina, mest tvær á dag) eða
+  í verkefni. Nýju tegundirnar koma fyrst í lotunni, á undan upprifjun. Ný gerð af tegund sem nemandinn
+  þekkir (t.d. gerðirnar í Orðmyndun): mest ein í lotu og engin í lotu með nýrri tegund.
+- Fjórtán daga reglan telur frá hvaða æfingu sem er, ekki bara síðustu lotu á leiðinni.
+- „Opna allt“ í skránni opnar allt í einu, tegundir líka, og þá gilda engin mörk. Þak kennara
+  (`S.allowed.guide`) getur sett nemanda aftur á leiðina og fært flokk fremst; leiðir á þjóni koma í #285.
+- `planSitting` (`core/today.js`) skipuleggur lotu á leiðinni; #282 tengir hana við skjáinn.
+
+### Námsleiðin 1: yfirlýsingar, reiknuð leið og skjalið um hana (#279, hluti af #278)
+- Ekkert breytist enn hjá nemendum: þetta er grunnurinn sem næstu skref byggja á.
+- Leiðin er nú reiknuð en ekki skrifuð í töflu. `core/guide.js` reiknar hana út frá spurningategundunum
+  (`core/catalogue.js`), eiginleikunum (`core/features.js`) og einni stilliskrá, `core/guide-tuning.js`:
+  röð flokka og tegunda, mörkin (ein tegund í fyrstu lotu, mest tvær eftir það, eitt nýtt svarsnið í lotu,
+  einn eiginleiki í lotu, tíu spurningar, fjórtán dagar) og textarnir.
+- Tegund kemur aðeins þar sem hægt er að spyrja hennar: `or_eyda` bíður eftir Orðunum mínum (`needs` í
+  skránni), tegundir á bak við þyngdarþrep (Frásögn, skref 3) og `meaning` koma aldrei í lotu á leiðinni.
+- Reglur eru skilyrði en ekki lotunúmer: Lota dagsins og Blandað opnast þegar fyrstu þrír flokkarnir eru búnir.
+- `docs/GUIDE.md` sýnir leiðina fyrir 8., 9. og 10. bekk (`node tools/guide-doc.mjs`); próf fellur ef skjalið
+  er úrelt, ef tegund eða flokk vantar í röðina, eða ef skref á leiðinni er ekki hægt að smíða.
+
+### Námsleiðin 3: spilarinn — kastljós, spjöld og kort (#281, hluti af #278)
+- Ekkert breytist enn hjá nemendum: gamla kynningin stendur þar til lotan (#282) tekur við. Það eina sem
+  bætist við síðuna er eigindið `data-guide` á þeim hlutum sem kastljós getur bent á.
+- `ui/guide.js` sýnir hvaða skref Námsleiðarinnar sem er, eingöngu eftir gögnum: **kastljós** (skjárinn dofnar
+  lítillega, hringur sest á raunverulegan hlut á síðunni og rennur á þann næsta, skýringin stendur við hliðina),
+  **spjald** (titill, texti, einn eða tveir hnappar og, ef beðið er um, raunveruleg spurning af tiltekinni tegund,
+  teiknuð af birti tegundarinnar sjálfrar) og **kort leiðarinnar** (loturnar sem viðkomustaðir, flokkur fyrir
+  flokk: lokið, næst, seinna; „Lota N af M“ og „Næst: …“; í heild eða sem ein lína með mjórri stiku).
+  `play(beats)` sýnir skrefin hvert á eftir öðru og byrjar aldrei meðan annað er á skjánum.
+- Aðgengi: hvert skref er nefndur gluggi sem skjálesari les, síðan á bak við er óvirk, Tab helst inni, Esc lokar
+  og fókusinn fer aftur þangað sem hann var. Kortið er raunverulegir listar með stöðunni í orðum, ekki mynd.
+  Með `prefers-reduced-motion` rennur ekkert og ekkert hreyfist.
+- Mörk kastljósanna eru skráð á einum stað, `ui/guide-targets.js`: lykill, flipi og hvenær hluturinn er á
+  skjánum. Sex lyklum í `core/features.js` var breytt svo þeir vísi á það sem er til í raun (`practice.goal`,
+  `header.due`, `practice.teamduel`, `practice.live`, `progress.wordcard`, `practice.rescue`).
+  `tests/ui/guide-targets.test.js` og `tools/guide-test.mjs` (raunverulegur vafri) falla og nefna lykilinn ef
+  hlutur týnir eigindinu.
+- Forskoðun: `?guide=preview` aftan við slóðina sýnir kortið fyrir valinn bekk og stöðu, kastljós á hvert mark
+  og spjald með raunverulegri spurningu. Textar spilarans og kortsins eru drög í `core/guide-tuning.js`.
 
 ### Nemandinn velur sér eigið lykilorð við fyrstu innskráningu (#273)
 - Aðgangur sem er búinn til í Umsjón (eða með `server/admin.mjs nyr`) og lykilorð sem er endurstillt

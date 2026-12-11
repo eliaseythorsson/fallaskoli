@@ -3,6 +3,7 @@
    is empty when there is nothing to say. Rules and numbers live in
    core/wordhealth.js; this file only draws them. */
 
+import { eventOK } from "./feature-gate.js";
 import { DRILL, recentOf } from "../core/wordhealth.js";
 import { $, esc } from "./dom.js";
 import { pct } from "../core/html.js";
@@ -34,7 +35,7 @@ const moreText = (k) => `og ${k} til viðbótar`;
 export function rescueListHTML(words) {
   const shown = words.slice(0, RESCUE_SHOWN);
   const more = words.length - shown.length;
-  return `<div class="drillstrip offer rescuelist" role="status"><span class="drillico">⚠️</span>
+  return `<div class="drillstrip offer rescuelist" data-guide="practice.rescue" role="status"><span class="drillico">⚠️</span>
       <div class="drilltext"><b>Þessi orð eru í hættu: ${shown.map((w) => `<em>${esc(w.lemma)}</em>`).join(", ")}${
         more ? ` ${moreText(more)}` : ""}</b>
         <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um eitt orð.
@@ -81,6 +82,10 @@ export function renderDrillBar(app) {
     return;
   }
 
+  /* Námsleiðin: the offer of a rescue drill comes with its explanation
+     (ui/feature-gate.js); the word stays offered underneath. */
+  if (app.drillOffer && !eventOK(app, "rescue.offered")) { el.innerHTML = ""; return; }
+
   /* #150: after Endalaus lota, the words that were hard in it — one strip,
      a button for each of the first RESCUE_SHOWN, and one "Ekki núna" for
      them all. The rest come back when a drill on one of these ends. */
@@ -97,7 +102,7 @@ export function renderDrillBar(app) {
     const o = app.drillOffer;
     const rec = wordRecord(app.S, o.key);
     const r = recentOf(rec);
-    el.innerHTML = `<div class="drillstrip offer" role="status"><span class="drillico">⚠️</span>
+    el.innerHTML = `<div class="drillstrip offer" data-guide="practice.rescue" role="status"><span class="drillico">⚠️</span>
       <div class="drilltext"><b><em>${esc(o.lemma)}</em> er orð í hættu</b>
         <span class="drillnums">${r.seen} svör, ${pct(r.acc)}% rétt nýlega</span>
         <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um þetta eina orð.

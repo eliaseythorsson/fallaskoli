@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-for (const f of ["tools/browser-test.mjs", "tools/server-test.mjs", "tools/tour-test.mjs"]) {
+for (const f of ["tools/browser-test.mjs", "tools/server-test.mjs", "tools/guide-test.mjs", "tools/guide-flow-test.mjs"]) {
   test(`${f}: every top-level section is there once`, () => {
     const heads = readFileSync(new URL("../../" + f, import.meta.url), "utf8").split("\n")
       .filter((l) => l.startsWith("/*") && l.trim().length > 20);

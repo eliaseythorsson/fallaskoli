@@ -376,6 +376,28 @@ and so does Fly.io; nginx does too, because the server sends
 buffer `text/event-stream` responses. One round of 30 pupils is about 35 open
 connections; the server allows 40 rounds and 800 connections at once.
 
+**Námsleiðin.** When a pupil of the group is on Námsleiðin (the guide that
+leads a new pupil in a little at a time), the teacher's part has a section of
+that name: one line per such pupil, "Áfangi 7 af 19 · Næst: Sagnorð", and three
+controls. *Færa flokk fremst* makes one flokkur the pupil's next sitting — for
+one pupil, or for the whole group when the class is studying it now. *Opna
+allt* opens everything at once for a pupil who does not need the guide.
+*Setja aftur á Námsleiðina* is offered for a pupil for whom everything is open
+— also when the pupil opened it themselves, at the bottom of Stillingar, where
+they are warned twice first. Each control asks before anything happens, and a
+decision that changed something is written to the audit trail. The decision is
+kept on the pupil's account (`users.json`, the field `guide`) and reaches the
+pupil **the next time they open the program**, not in the middle of a session.
+A pupil who is put back keeps everything they have done; they may open
+everything again on a later day, and can be put back again. A pupil with
+progress from before the guide existed has no line: the guide is not for them.
+
+As the administrator you also have *Forskoða Námsleiðina* at the very bottom
+of Stillingar: a panel that puts a throwaway pupil of year 8, 9 or 10 at any
+sitting of the guide, so that you can play exactly that sitting. Nothing of it
+is saved or sent to the server, and *Hætta forskoðun* (or reloading the page)
+brings your own progress back.
+
 A guardian sees **only their own group**. You, the administrator, see the same
 part for every group (a group picker appears). What a teacher sees, and what
 they do not, is in `docs/PRIVACY.md` §1 and in the notice; the pupils' own

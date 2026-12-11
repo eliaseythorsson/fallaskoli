@@ -78,7 +78,7 @@
    sessions of nouns and none of verbs gets verbs. But a NEW pupil (fewer than
    NEW_PUPIL answers in all) gets the core skills first (CORE: nouns, verbs,
    adjectives, pronouns and case government), least practised among them
-   first. Without that, the placement round decided: its XP lands in the
+   first. Without that, the placement round of the time (before Námsleiðin) decided: its XP landed in the
    skills answered right, so "least practised" meant the skills the pupil had
    just missed or that are farthest from the core, and one new pupil's first
    session was three Töluorð, three Málbeiting, three Orðaforði, one Sagnorð
@@ -97,6 +97,8 @@ import { dueEntries } from "./review.js";
 import { activePatterns, focusTypes } from "./diagnosis.js";
 import { SKILLS, SKILL_IDS } from "./skills.js";
 import { QUESTION_TYPES } from "./policy.js";
+import { DECLARATIONS, askable as mayAsk } from "./guide.js";
+import { standing, guideGate, firstQuestions } from "./guide-record.js";
 
 /** The size of today's session. */
 export const TODAY_SIZE = 10;
@@ -203,6 +205,51 @@ export function planToday(S, P, now, { n = TODAY_SIZE, canType = null, newSkills
   spread(ordinary, added).forEach((skill) => slots.push({ kind: "new", skill }));
 
   return { n: slots.length, slots, reviews, patterns: pats.slice(0, Math.min(pats.length, counts.pattern)), counts };
+}
+
+/**
+ * A guided sitting of Námsleiðin, planned ("Áfangi n af m", core/guide-record.js
+ * `standing`): the sitting's new question types first — each asked several
+ * times in a row (`firstQuestions`), the first of each opening with its
+ * worked example (core/examples.js) — and the rest planned as Lota dagsins
+ * is, from the types the pupil has met: the reviews that are due, the
+ * error patterns, then the least practised skills.
+ *
+ * After a long break (`standing().away`) the sitting has nothing new: it is
+ * Lota dagsins of what is met, and finishing it is not a step.
+ *
+ * The plan goes to core/run.js `newRun` as `today`, and its `guide` as
+ * `opts.guide`, with the topic TOPIC.GUIDE; tasks/session.js asks `guide.first`
+ * before the reviews, and core/guide-record.js `noteSession` marks the types
+ * met when the session is played to the end.
+ *
+ * @param {import("../types").State} S
+ * @param {import("../types").Policy} P  the FULL policy (core/state.js `fullPolicy`), not the gated one
+ * @param {string} now  today, "YYYY-MM-DD"
+ * @param {{ n?: number, d?: import("./guide.js").Declarations }} [o]
+ * @returns {?(ReturnType<typeof planToday> & { guide: import("../types").GuideRun })}
+ *   null when the pupil has no sitting to do: no guide, or the guided part is over
+ */
+export function planSitting(S, P, now, { n = undefined, d = DECLARATIONS } = {}) {
+  const st = standing(S, P, now, d);
+  if (!st.on || !st.next) return null;
+  const size = Math.max(1, Math.floor(n || d.limits.questionsPerSitting));
+  const types = st.away ? [] : st.next.types.slice();
+  const first = firstQuestions(types, size, d.limits).slice(0, size);
+  /* The rest: what is met, and nothing else. */
+  const met = guideGate(P, S, { d });
+  const byId = new Map(d.catalogue.map((t) => [t.id, t]));
+  const canType = (/** @type {string} */ id) => { const t = byId.get(id); return !!t && mayAsk(met, t); };
+  const rest = planToday(S, met, now, /** @type {any} */ ({ n: size - first.length, canType }));
+  return { ...rest, n: first.length + rest.n,
+    guide: { kind: "sitting", types, first, away: st.away, id: st.next.sitting.id, n: st.n, m: st.m,
+      skill: st.next.sitting.skill,
+      /* The skill's first sitting places it (core/placement.js): only when
+         the sitting is a step, and it still has something of the skill to ask. */
+      place: !st.away && st.next.sitting.opens && st.next.sitting.skill && types.length ? st.next.sitting.skill : null,
+      read: st.next.sitting.read || null,
+      /* The moment shown after the summary, where the result landed. */
+      after: st.away ? null : st.next.after } };
 }
 
 /**

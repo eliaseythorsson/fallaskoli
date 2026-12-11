@@ -21,7 +21,6 @@ import { presetContent, YEARS, nodesOfCategory } from "../../src/js/core/curricu
 import { keyFor, addDays } from "../../src/js/core/review.js";
 import { planToday, freshSkills, NEW_SKILLS, NEW_SKILLS_SHARE, TODAY_SIZE } from "../../src/js/core/today.js";
 import { mapOf } from "../../src/js/core/skillmap.js";
-import { placementTypes } from "../../src/js/core/placement.js";
 import { DUEL_TOPICS } from "../../src/js/core/duel.js";
 import { LEARNING_SKILL, learningLevel } from "../../src/js/core/wordknowledge.js";
 import { setSkillLevel } from "../../src/js/core/difficulty.js";
@@ -30,7 +29,7 @@ import { mixReport } from "../../src/js/core/mix.js";
 import { seeded } from "../../src/js/core/duel.js";
 import { practise } from "../helpers.js";
 import { TOPIC } from "../../src/js/core/run.js";
-import { TASKS, typeById, enabled } from "../../src/js/tasks/index.js";
+import { typeById, enabled } from "../../src/js/tasks/index.js";
 import { topics } from "../../src/js/ui/session.js";
 import { targetOptionsHTML } from "../../src/js/ui/teacher.js";
 
@@ -131,10 +130,9 @@ test("an empty Námsorð is never planned: Lota dagsins is what it was without i
   }
 });
 
-test("an empty Námsorð is offered nowhere: picker, placement, duels, assignments, badges", { skip: skillHasTypes("namsord") }, () => {
+test("an empty Námsorð is offered nowhere: picker, duels, assignments, badges", { skip: skillHasTypes("namsord") }, () => {
   const S = blankState();
   assert.ok(!topics({ S }).some((t) => t.id === "namsord"), "a Námsorð session in the picker");
-  assert.ok(!("namsord" in placementTypes(TASKS, P8)), "Námsorð in the placement round");
   assert.ok(!freshSkills(S, ALL, canType(ALL), 99).includes("namsord"));
   assert.ok(!targetOptionsHTML().includes("skill:namsord"), "an assignment on Námsorð");
   const c = badgeContext(S, newSession(S));

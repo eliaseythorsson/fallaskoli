@@ -13,6 +13,8 @@
    so `this` is the app. `next` and `finish` in app.js call `drillNext`,
    `streakNext`, `streakAnswered` and `drillAnswered` at their turn. */
 
+import { featureOn, eventOK } from "../ui/feature-gate.js";
+import { notePractice } from "../core/guide-record.js";
 import { todayKey, effectivePolicy, grantXp } from "../core/state.js";
 import { drillTask, makeView, applyEffects, streakTasks, wordStreakTasks } from "../tasks/index.js";
 import { queuePattern } from "../core/review.js";
@@ -55,6 +57,9 @@ export function drillControl() {
     /** Begin a rescue drill on one word, from the offer or from the collection. */
     startDrill(key) {
       if (this.duelRun || this.liveRun) return;
+      /* Námsleiðin: whatever the way in — the offer, Orðasafn, the
+         Færnikort, a summary — no rescue drill before it is explained. */
+      if (!featureOn(this, "bjorgun")) return;
       const [lemma, cls] = String(key).split("|");
       const entry = this.lex.lookup(lemma, cls);
       if (!entry) return;
@@ -143,6 +148,8 @@ export function drillControl() {
         if (this.drill.done) {
           drill = settleDrill(this.S, this.drill, wordRecord(this.S, this.drill.key), todayKey());
           grantXp(this.S, drill.xp);
+          /* A day with a drill in it is a day with practice (Námsleiðin's 14-day rule). */
+          notePractice(this.S, todayKey());
           this.drillDone = { ...drill, lemma: this.drill.entry.o };
           this.drill = null;
           /* Under the result, until it is closed (ui/drill.js). */
@@ -170,6 +177,8 @@ export function drillControl() {
         makeView({ S: this.S, sess: this.sess, policy }), rng, p, from, STREAK_N);
       const tasks = three(this.reviewPolicy()) || three(effectivePolicy(this.S));
       if (!tasks) return;
+      /* Námsleiðin: offered with its explanation, or not yet. */
+      if (!eventOK(this, "threeinrow.offered")) return;
       this.streakOffer = { p, tasks, t: from.typeId || from.type, sk: from.skill || null };
       showStreakOffer(this);
     },
@@ -193,6 +202,8 @@ export function drillControl() {
         makeView({ S: this.S, sess: this.sess, policy, inRun: true }), rng, entry, STREAK_N);
       const tasks = three(this.reviewPolicy()) || three(effectivePolicy(this.S));
       if (!tasks) return false;
+      /* Námsleiðin: offered with its explanation, or not yet. */
+      if (!eventOK(this, "hardword.first")) return false;
       this.streakOffer = { p: null, w: word, nm: entry.o, tasks };
       showStreakOffer(this);
       return true;
@@ -311,7 +322,7 @@ export function drillControl() {
           this.endStreak();
           showStreakEnd(streakLine(st), r && r.i >= r.n);
         }
-      } else if (runQuestion && correct === false && !r.placement) {
+      } else if (runQuestion && correct === false) {
         /* A word hard for the first time (#17) comes before the pattern:
            it is rarer, and it is the word itself that is the trouble. */
         const first = (hard || []).find((h) => h.action === "streak");

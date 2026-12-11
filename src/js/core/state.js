@@ -12,6 +12,7 @@
 import { SKILL_IDS } from "./skills.js";
 import { skillHasTypes } from "./catalogue.js";
 import { createPolicy } from "./policy.js";
+import { guideGate } from "./guide-record.js";
 import { serverGraderUp, serverReads } from "./servergrader.js";
 import { overallLevel, skillLevel, easeOf } from "./progress.js";
 import { visitLevels } from "./difficulty.js";
@@ -291,10 +292,18 @@ export const chosenPolicy = (S) => ({
   safeVocab: null,
 });
 
-/** Ceiling AND choice, ready to be asked questions. Server-graded types
-    also need the server's grader up for this visit (core/servergrader.js). */
-export const effectivePolicy = (S) =>
+/** Ceiling AND choice, ready to be asked questions — without the guide's
+    gate: what the pupil's year and switches allow. Námsleiðin is computed
+    from this one (core/guide-record.js). Server-graded types also need the
+    server's grader up for this visit (core/servergrader.js). */
+export const fullPolicy = (S) =>
   createPolicy(S.allowed || null, chosenPolicy(S), { serverGrader: serverGraderUp(), serverReads });
+
+/** Ceiling AND choice AND, for a pupil on Námsleiðin, only the question
+    types met (core/guide-record.js `guideGate`): what everything that
+    chooses questions by itself asks. The same as `fullPolicy` for a pupil
+    with no guide record. */
+export const effectivePolicy = (S) => guideGate(fullPolicy(S), S);
 
 /** Can this pupil be asked a question the server reads, now? The
     administrator's switch for them AND a grader that is up and has not
