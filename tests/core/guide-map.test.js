@@ -1,5 +1,5 @@
 /* The map of the journey, the part with no screen (core/guide-map.js, #281):
-   which stop is done, next or later, what each one says, and "Lota N af M".
+   which stop is done, next or later, what each one says, and "Áfangi N af M".
    ui/guide.js draws exactly what is returned here; tools/guide-test.mjs looks
    at the drawing in a real browser.
 
@@ -9,7 +9,7 @@
        another; when all are done the map says so and names Ný tegund í dag;
      - the stops are grouped by skill, in the path's order, none lost;
      - every sentence is filled from the path: no "{n}" is left in a text and
-       the M of "Lota N af M" is the path's own. */
+       the M of "Áfangi N af M" is the path's own. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -35,7 +35,7 @@ test("a new pupil: nothing done, the first sitting is next, the rest later", () 
     assert.equal(m.finished, false);
     assert.equal(stops[0].state, "next");
     assert.ok(stops.slice(1).every((s) => s.state === "later"), `year ${y}: all others are later`);
-    assert.equal(m.label, `Lota 1 af ${path.m}`);
+    assert.equal(m.label, `Áfangi 1 af ${path.m}`);
     assert.equal(m.nextText, `Næst: ${skillName(path.sittings[0].skill)}`);
     assert.equal(m.line, `${m.label} · ${m.nextText}`);
     assert.equal(m.fraction, 0);
@@ -52,8 +52,8 @@ test("standing after k sittings: k done, the next one next, N of M from the path
       assert.deepEqual(stops.map((s) => s.state),
         path.sittings.map((s) => (s.n <= k ? "done" : s.n === k + 1 ? "next" : "later")), `year ${y}, ${k} done`);
       assert.equal(stops.filter((s) => s.state === "next").length, 1);
-      assert.equal(m.label, `Lota ${k + 1} af ${path.m}`);
-      assert.equal(m.progressText, `${k} af ${path.m} lotum lokið`);
+      assert.equal(m.label, `Áfangi ${k + 1} af ${path.m}`);
+      assert.equal(m.progressText, `${k} af ${path.m} áföngum lokið`);
       assert.ok(Math.abs(m.fraction - k / path.m) < 1e-9);
     }
   }
@@ -83,7 +83,7 @@ test("done is asked of the steps, by id: arrays or Sets, in any order of doing",
   assert.equal(stops[2].state, "done");
   assert.equal(stops[0].state, "next", "the first not done is next");
   assert.equal(m.done, 1);
-  assert.equal(m.label, `Lota 1 af ${path.m}`);
+  assert.equal(m.label, `Áfangi 1 af ${path.m}`);
   /* One of two steps is not the sitting. */
   const two = path.sittings.find((s) => s.steps.length === 2);
   assert.equal(sittingDone(two, { doneSteps: new Set([two.steps[0]]) }), false);
@@ -105,7 +105,7 @@ test("the standing may name the next sitting; a done or unknown one is ignored",
   assert.equal(nextSitting(path, { ...st, nextSitting: 9 }).n, 9);
   const m = mapModel(path, { ...st, nextSitting: 9 });
   assert.equal(m.n, 9);
-  assert.equal(m.label, `Lota 9 af ${path.m}`);
+  assert.equal(m.label, `Áfangi 9 af ${path.m}`);
   assert.equal(stopsOf(m)[8].state, "next");
   assert.equal(stopsOf(m)[3].state, "later", "the one passed over waits");
   assert.equal(m.nextText, `Næst: ${skillName(path.sittings[8].skill)}`);
@@ -149,7 +149,7 @@ test("a stop names its question types and features from the declarations, with n
       if (s.types.length === 2) assert.equal(stop.typesText,
         `Nýjar tegundir spurninga: „${catalogueEntry(s.types[0]).nm}“ og „${catalogueEntry(s.types[1]).nm}“`);
       if (s.types.length === 2) assert.ok(stop.typesText.startsWith("Nýjar tegundir spurninga: "));
-      assert.equal(stop.label, `Lota ${s.n}`);
+      assert.equal(stop.label, `Áfangi ${s.n}`);
       for (const text of [stop.label, stop.typesText, stop.featuresText, stop.stateText])
         assert.ok(!/[{}]/.test(text), `unfilled: ${text}`);
     }

@@ -44,7 +44,7 @@ export const TOPIC = Object.freeze({
   MINE: "villur",         // "Villurnar mínar": the pupil's own error patterns
   TODAY: "dagsins",       // "Lota dagsins" (core/today.js)
   ASSIGNED: "verkefni",   // an assignment the teacher set
-  GUIDE: "leid",          // a guided sitting of Námsleiðin, "Lota n af m" (core/today.js `planSitting`)
+  GUIDE: "leid",          // a guided sitting of Námsleiðin, "Áfangi n af m" (core/today.js `planSitting`)
 });
 
 /**

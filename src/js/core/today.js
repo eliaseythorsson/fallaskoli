@@ -208,7 +208,7 @@ export function planToday(S, P, now, { n = TODAY_SIZE, canType = null, newSkills
 }
 
 /**
- * A guided sitting of Námsleiðin, planned ("Lota n af m", core/guide-record.js
+ * A guided sitting of Námsleiðin, planned ("Áfangi n af m", core/guide-record.js
  * `standing`): the sitting's new question types first — each asked several
  * times in a row (`firstQuestions`), the first of each opening with its
  * worked example (core/examples.js) — and the rest planned as Lota dagsins

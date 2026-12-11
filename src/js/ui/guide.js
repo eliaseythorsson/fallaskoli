@@ -176,7 +176,7 @@ function groupEl(group, level) {
  * @param {boolean} [opts.heading]   full: its own heading "Námsleiðin" (default true)
  * @param {number} [opts.level]      full: the heading's level (default 2; a flokkur is one below)
  * @param {boolean} [opts.scroll]    full: the road scrolls in a box of its own that the keyboard
- *                                   reaches, and "Lota N af M" stays in sight (for a dialog)
+ *                                   reaches, and "Áfangi N af M" stays in sight (for a dialog)
  * @returns {HTMLElement}
  */
 export function mapElement(path, standing, { compact = false, onOpen = null, heading = true, level = 2, scroll = false } = {}) {

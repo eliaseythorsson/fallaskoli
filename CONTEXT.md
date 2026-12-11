@@ -66,9 +66,13 @@ The outcome of a server-graded question when the grader could not answer: the pu
 The path that leads a new pupil into the program a little at a time: every skill, every question type and every feature, in sittings. It is computed for each pupil from what the question types, the skills and the features declare about themselves, and from the pupil's year, ceiling and switches (docs/adr/0009).
 _Avoid_: tour, intro, onboarding, kynning
 
-**Sitting** (shown as "Lota N af M"):
-One guided unit of Námsleiðin, made of three beats. M is computed for each pupil. Only a sitting whose practice is played to the end moves the pupil on. A sitting is done when every one of its new question types is met, however that came about; N is the sittings done and one.
-_Avoid_: session (any run of questions is a practice session), lesson, level
+**Sitting** (shown as "Áfangi N af M"):
+One guided unit of Námsleiðin, made of three beats. M is computed for each pupil. Only a sitting whose practice is played to the end moves the pupil on. A sitting is done when every one of its new question types is met, however that came about; N is the sittings done and one. In Icelandic it is always an **áfangi** ("Áfangi 3 af 19", "í áfanga 4", "næsti áfangi"), never a "lota".
+_Avoid_: session (any run of questions is a practice session), lesson, level; "lota" for a sitting
+
+**Practice session** (Icelandic **lota**):
+Any run of questions the pupil plays: Lota dagsins, Blandað, a session on one skill, Endalaus lota ("Byrja lotu", "Síðustu lotur", "Lotu lokið"). The practice of a sitting is itself a session ("Í hverjum áfanga er ein lota"), but the sitting is never called a lota (owner's decision, 11 Dec 2026).
+_Avoid_: round, set
 
 **Beat**:
 One part of a sitting. There are three, always in this order: before (one thing shown or read), practice (ten questions, the new question types first), after (the pupil is taken to where the result landed).

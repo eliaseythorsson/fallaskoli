@@ -79,3 +79,18 @@ test("the welcome does not use the name of a feature explained later", () => {
   const said = JSON.stringify(TEXTS.welcome).toLowerCase();
   for (const word of ["þyngd", "xp", "merki", "upprifjun"]) assert.ok(!said.includes(word), `TEXTS.welcome says „${word}“`);
 });
+
+/** Every string in TEXTS, with where it is ("control.teacher.frontAt"). */
+function* strings(x, at = "") {
+  if (typeof x === "string") yield [at, x];
+  else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) yield* strings(v, at ? `${at}.${k}` : k);
+}
+
+test("a guided sitting is an „áfangi“, a practice session a „lota“: never „Lota {n} af {m}“ or „í lotu {n}“ (the owner's D8)", () => {
+  assert.equal(TEXTS.labels.sitting, "Áfangi {n} af {m}");
+  for (const [at, s] of strings(TEXTS))
+    assert.doesNotMatch(s, /Lot[au] \{n\} af \{m\}|í lotu \{n\}/i, `TEXTS.${at} speaks of a guided sitting as a „lota“: ${s}`);
+  /* … and no guided sitting is numbered as a session anywhere else either. */
+  for (const [at, s] of strings(TEXTS))
+    assert.doesNotMatch(s, /\b[Ll]ot(a|u|ur|um|na) \{[nmk]\}|\{m\} lot/, `TEXTS.${at}: ${s}`);
+});

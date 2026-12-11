@@ -11,7 +11,7 @@
 
      - no type on a guided sitting ever becomes late, and none is passed over;
      - nothing is taught twice, or re-taught;
-     - "Lota N af M": N one more with every sitting; M the same while the
+     - "Áfangi N af M": N one more with every sitting; M the same while the
        policy is (a move changes nothing of it); the last sitting is M of M;
      - no moment is shown whose needs are not met — Lota dagsins in
        particular only once three flokkar are done (the owner's rule). */
@@ -83,7 +83,7 @@ function lead(p, label, change = () => false) {
       noteShown(p.S, P, m, p.day, { d: p.d });
     }
     const st = at(p);
-    const where = `${label}, Lota ${st.n} af ${st.m}`;
+    const where = `${label}, Áfangi ${st.n} af ${st.m}`;
     /* Nothing late: no type of a guided sitting is left to Ný tegund í dag. */
     const guided = new Set(st.path.sittings.flatMap((x) => x.types));
     assert.deepEqual(st.queue.filter((t) => guided.has(t)), [], `${where}: a guided type left to Ný tegund í dag`);
@@ -210,7 +210,7 @@ test("every met flokkur switched off (review M8): Lota goes on, and free practic
   const before = standing(p.S, fullPolicy(p.S), p.day);
   p.S.enabled.nafnord = false;
   const st = standing(p.S, fullPolicy(p.S), p.day);
-  assert.equal(st.n, before.n, `Lota ${st.n} af ${st.m}`);
+  assert.equal(st.n, before.n, `Áfangi ${st.n} af ${st.m}`);
   const met = new Set(st.met);
   for (const topic of [TOPIC.MIXED, TOPIC.TODAY, st.next.sitting.skill]) {
     const out = session(p, topic);
@@ -244,7 +244,7 @@ test("a narrow ceiling (review M7): every Lota practises; the features left are 
   const { TEXTS } = await import("../../src/js/core/guide-tuning.js");
   const during = mapModel(st.path, mapStanding(p.S, st));
   assert.equal(during.finished, false);
-  assert.equal(during.label, `Öllum ${st0.m} lotum lokið`);
+  assert.equal(during.label, `Öllum ${st0.m} áföngum lokið`);
   const firstLeft = st.path.moments.find((x) => x.id === tail.find((m) => !p.S.guide.told[m]));
   assert.ok(during.nextText.startsWith("Næst: ") && during.nextText.includes(TEXTS.features[firstLeft.feature].nm), during.nextText);
   assert.ok(!pupilLine(p.S, fullPolicy(p.S)).line.includes(TEXTS.map.finished), "the teacher's line says finished during the tail");

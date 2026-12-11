@@ -619,7 +619,7 @@ test("the gate is never empty: before the first sitting its types, after that th
   S.enabled.nafnord = false;
   const st = at(S);
   /* The label goes on from where it was: the sittings done are done. */
-  assert.equal(st.n, before.n, `Lota ${st.n} af ${st.m}, not Lota 1`);
+  assert.equal(st.n, before.n, `Áfangi ${st.n} af ${st.m}, not Áfangi 1`);
   assert.equal(st.gone, 3);
   assert.ok(st.m >= st.n);
   /* Free practice has the next sitting's flokkur — so the home screen keeps

@@ -6,19 +6,19 @@
      * the first run: welcome → the year → the map of the journey → the
        first sitting. No placement round; `startGuide` has been called;
      * the home screen of a pupil on the guide: the compact map, ONE main
-       button ("Lota N af M: flokkur"), free practice below it from what is
+       button ("Áfangi N af M: flokkur"), free practice below it from what is
        open, and what is not open named with the sitting that opens it;
      * sittings 1–4, three beats each: the moment before (spotlights on the
        real screen), the offer of the flokkur's Lesefni page BOTH ways
        ("Lesa fyrst" and back, "Beint í æfingu"), the practice with the new
-       types first and their worked example, "Lota N af M" in the line, the
+       types first and their worked example, "Áfangi N af M" in the line, the
        summary with one way on, the moment after where the result landed;
      * the first question's parts are pointed at, once;
      * a flokkur's first sitting places it;
      * leaving midway does not advance, and the sitting played again shows
        the worked example again; a poor result advances all the same;
      * the gate holds in free practice between sittings;
-     * the map advances; the Færnikort says "Opnast í lotu N" and "Nýr flokkur";
+     * the map advances; the Færnikort says "Opnast í áfanga N" and "Nýr flokkur";
      * after a long break the next sitting says it is a refresher;
      * a pupil with progress from before the guide sees no guide, and a saved
        state with the old `tour` record loads.
@@ -288,7 +288,7 @@ async function flow(vp, { poor }) {
   through.vp = vp;
   const { ctx, page } = await open(vp);
 
-  /* ---- 1. the first run: welcome → year → map → Lota 1 ---- */
+  /* ---- 1. the first run: welcome → year → map → Áfangi 1 ---- */
   await waitBeat(page, "the welcome");
   let b = await beat(page);
   ok(b && b.kind === "card" && b.title === TEXTS.welcome.title, `the first thing a new pupil sees is the welcome, got ${JSON.stringify(b)}`);
@@ -319,7 +319,7 @@ async function flow(vp, { poor }) {
   ok(s.guide.told.includes("feature:namsleidin"), "the map's explanation is written down as shown");
   ok(s.placing && s.placing.skill === "nafnord" && s.placing.from === 2, `the flokkur's first sitting places it, from year 8's start: ${JSON.stringify(s.placing)}`);
   const line = await page.$eval("#runbar .runline", (e) => e.getAttribute("aria-label"));
-  ok(line.startsWith(fill(L.sitting, { n: 1, m: M })), `the session's line says “Lota 1 af ${M}”: ${line}`);
+  ok(line.startsWith(fill(L.sitting, { n: 1, m: M })), `the session's line says “Áfangi 1 af ${M}”: ${line}`);
   ok(await shown(page, "#task .workedex"), "the new type opens with its worked example");
   leak = await closedShown(page);
   ok(!leak.length, `nothing closed is on the first question — no “þyngd N” before Þyngd is explained (review M2): ${leak.join(", ")}`);
@@ -492,7 +492,7 @@ async function flow(vp, { poor }) {
     if (sheet) sheet.querySelector(".sheetx").click();
     return { node: b.dataset.node, text: t };
   });
-  ok(offNode && !/Opnast í lotu/.test(offNode.text) && /lokað í námsefninu/.test(offNode.text),
+  ok(offNode && !/Opnast í áfanga/.test(offNode.text) && /lokað í námsefninu/.test(offNode.text),
     `an off-year node in a waiting lane says it is switched off, not when it opens: ${JSON.stringify(offNode)}`);
   await page.keyboard.press("Escape");
   await shot(page, vp, "11-faernikort");
@@ -1468,7 +1468,7 @@ async function yearOffer(vp, { take }) {
   const mNow = Number((/af (\d+)/.exec(after.main) || [])[1]);
   const want = take ? computePath(createPolicy(null, { ...presetPolicy(9) })).m : path.m;
   ok(mNow === want, `the path is computed for the material chosen (M ${path.m} → ${mNow}, expected ${want})`);
-  ok(new RegExp(`Lota ${upTo + 1} af`).test(after.main), `…and the pupil goes on from where they are: ${after.main.trim()}`);
+  ok(new RegExp(`Áfangi ${upTo + 1} af`).test(after.main), `…and the pupil goes on from where they are: ${after.main.trim()}`);
   /* Home again: it is not offered a second time. */
   await page.evaluate(() => window.FALLASKOLI.next());
   await sleep(400);

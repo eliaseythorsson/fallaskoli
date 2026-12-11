@@ -188,8 +188,8 @@ export function readingOf(skill) {
  * @property {?string} skill
  * @property {string} what        the flokkur's name; for a sitting with features only, what it explains
  * @property {string} ico
- * @property {string} label       "Lota 3 af 19"
- * @property {string} button      "Lota 3 af 19: Nafnorð"
+ * @property {string} label       "Áfangi 3 af 19"
+ * @property {string} button      "Áfangi 3 af 19: Nafnorð"
  * @property {boolean} away       a refresher: nothing new, not a step
  * @property {string} note        what the sitting brings, or the refresher's words
  * @property {{ id: string, name: string }[]} types   its new question types
@@ -307,7 +307,7 @@ export function yearDue(S, st) {
  * not on it (nothing is locked).
  *
  *   lanes[skill]  { locked, n, text }  the flokkur is on the path and not open:
- *                 "Opnast í lotu N", N from the pupil's computed path
+ *                 "Opnast í áfanga N", N from the pupil's computed path
  *                 { fresh: true, text }  it opened today or yesterday: "Nýr flokkur"
  *                 A flokkur the pupil's year does not have is not here at
  *                 all: it is switched off, and nothing is promised of it.
@@ -369,7 +369,7 @@ export function skillmapGuide(S, P, today = null, d = DECLARATIONS) {
  * all of them, as before. Otherwise:
  *   met   the page's types the pupil has met — the button is offered, and
  *         names only these;
- *   n     with none met: the sitting ("Lota N", the number the pupil reads)
+ *   n     with none met: the sitting ("Áfangi N", the number the pupil reads)
  *         that brings the first of them, if one on the path ahead does;
  *   text  with none met: the one line said instead of the button
  *         (TEXTS.lessons), or null when the pupil's material never has any

@@ -10,9 +10,9 @@
        Stillingar and from `app.leidarvisir.open({ section })`;
      * every declared feature and every question type the pupil's policy
        allows is on the page exactly once, with the declarations' own names;
-     * the states are said in words: "Opnast í lotu N" / "Kemur í lotu N"
+     * the states are said in words: "Opnast í áfanga N" / "Kemur í áfanga N"
        for a pupil on the guide, nothing for a pupil nothing is held back
-       for; the map section says "Lota N af M" or "Námsleiðinni er lokið"
+       for; the map section says "Áfangi N af M" or "Námsleiðinni er lokið"
        and is absent for a pupil who never had a guide;
      * "Sýna dæmi" shows a REAL question (the type's own card, on a board,
        with its worked example), also of a type the pupil has not met — and
@@ -370,7 +370,7 @@ for (const vp of [PHONE, DESK]) {
     const before = await stateNow(page);
     await page.evaluate(() => window.FALLASKOLI.leidarvisir.open());
     const a = await listed(page);
-    ok(a.model.guide === "on" && a.model.map === `Lota 8 af ${M8}`, `${tag} mid-guide: the model says ${a.model.guide}, ${a.model.map}`);
+    ok(a.model.guide === "on" && a.model.map === `Áfangi 8 af ${M8}`, `${tag} mid-guide: the model says ${a.model.guide}, ${a.model.map}`);
     ok(sameSet(a.features, FEATURES.map((f) => f.id)) && sameSet(a.types, a.model.types) && a.types.length > 40,
       `${tag} mid-guide: every feature and type is listed: ${a.features.length}, ${a.types.length}`);
     ok(a.sections.join() === "lv-app,lv-types,lv-path" && a.sideways <= 0, `${tag} mid-guide: sections ${a.sections.join()}, sideways ${a.sideways}`);
@@ -387,10 +387,10 @@ for (const vp of [PHONE, DESK]) {
     });
     ok(st.groups.every((g) => g.dom.state === g.text && g.dom.btn === (g.state === "explained")),
       `${tag} mid-guide: a feature's state on the page is not the model's, or "Sýna mér" is offered for one that is not open`);
-    ok(st.groups.some((g) => g.state === "explained") && st.groups.some((g) => g.state === "sitting" && /^Opnast í lotu \d+/.test(g.text)) &&
+    ok(st.groups.some((g) => g.state === "explained") && st.groups.some((g) => g.state === "sitting" && /^Opnast í áfanga \d+/.test(g.text)) &&
       st.groups.some((g) => g.state === "event"), `${tag} mid-guide: the three states of a feature are not all there`);
     ok(st.types.every((t) => t.dom.state === t.text && t.dom.btn), `${tag} mid-guide: a type's state on the page is not the model's, or it has no "Sýna dæmi"`);
-    ok(st.types.some((t) => t.state === "met") && st.types.some((t) => t.state === "sitting" && /^Kemur í lotu \d+$/.test(t.text)) &&
+    ok(st.types.some((t) => t.state === "met") && st.types.some((t) => t.state === "sitting" && /^Kemur í áfanga \d+$/.test(t.text)) &&
       st.types.some((t) => t.state === "today") && st.types.some((t) => t.state === "door"), `${tag} mid-guide: the states of a type are not all there`);
     ok(st.counts.every((c) => /komnar$/.test(c)), `${tag} mid-guide: a flokkur's line does not say how many have come: ${st.counts[0]}`);
     const chip = await pairs(page, [".lv-state.is-open", ".lv-state.is-later"]);
@@ -440,7 +440,7 @@ for (const vp of [PHONE, DESK]) {
         done: s.querySelectorAll(".gstop.is-done").length, lists: s.querySelectorAll("ol").length, img: s.querySelectorAll("[role=img]").length,
         h: [...s.querySelectorAll("h4")].length, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
     ok(mp.focus && mp.top >= 0 && mp.top < 200, `${tag} open({ section: "path" }) puts the map's heading at the top with the focus: ${JSON.stringify(mp)}`);
-    ok(mp.line === `Lota 8 af ${M8}` && mp.next === 1 && mp.current === 1 && mp.stops === M8 && mp.done === 7 && mp.lists > 3 && mp.img === 0 && mp.h > 3 && mp.sideways <= 0,
+    ok(mp.line === `Áfangi 8 af ${M8}` && mp.next === 1 && mp.current === 1 && mp.stops === M8 && mp.done === 7 && mp.lists > 3 && mp.img === 0 && mp.h > 3 && mp.sideways <= 0,
       `${tag} the map section: ${JSON.stringify(mp)}`);
     await shot(page, vp, "10-map-mid-guide");
     /* The jump row has all three, and goes there. */

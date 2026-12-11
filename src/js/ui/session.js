@@ -215,7 +215,7 @@ export function renderPicker(app) {
   const H = TEXTS.home;
   /* Every sitting done, but what a narrow ceiling left to explain (the
      path's tail, core/guide.js) still comes at rest: the compact map stays,
-     with no button, and says so ("Öllum M lotum lokið · Næst: …"). */
+     with no button, and says so ("Öllum M áföngum lokið · Næst: …"). */
   const tailing = !!(home && home.on && !sc && !home.finished && home.standing.path);
   const guideBox = sc ? `<div class="guidehome${sc.away ? " away" : ""}" id="guidehome">
       <div id="guidemap"></div>
@@ -406,7 +406,7 @@ export function renderRunBar(app) {
   }
 }
 
-/** The name of the session in its line. A guided sitting: "Lota 3 af 19". */
+/** The name of the session in its line. A guided sitting: "Áfangi 3 af 19". */
 const runName = (r) => (r.guide && r.guide.kind === "sitting" && r.guide.n
   ? fillText(TEXTS.labels.sitting, { n: r.guide.n, m: r.guide.m })
   : r.assignment ? `${ASSIGNED.nm}: ${targetName(r.assignment.target)}`
@@ -607,7 +607,7 @@ export function renderSummary(app) {
   const g = d.sitting || null;
   const counted = !!(g && d.guide && d.guide.kind === "sitting");
   const S_ = TEXTS.sitting;
-  const lota = g ? fillText(TEXTS.labels.sitting, { n: g.n, m: g.m }) : "";
+  /* A guided sitting is an "áfangi" (the owner's D8). */
   const metNames = counted ? (d.guide.met || []).map((id) => `„${typeName(id)}“`) : [];
   const guideLine = !g ? ""
     : !counted ? S_.quit
@@ -631,7 +631,7 @@ export function renderSummary(app) {
   const story = lastStory(d);
   const mins = Math.max(1, Math.round((d.ms || 0) / 60000));
   el.innerHTML = `<div class="card summary">
-    <p class="eyebrow"><span>${g ? `${GUIDED.ico} ${esc(counted ? fillText(S_.done, { n: g.n, m: g.m }) : `${TEXTS.sitting.quitHead} · ${lota}`)}`
+    <p class="eyebrow"><span>${g ? `${GUIDED.ico} ${esc(fillText(counted ? S_.done : S_.quitSitting, { n: g.n, m: g.m }))}`
       : `${d.early ? TEXTS.sitting.quitHead : TEXTS.sitting.doneHead} · ${topicIco(d.topic)} ${esc(d.label || topicName(d.topic))}`}</span><b>${mins} mín.</b></p>
     ${guideLine ? `<p class="guideline">${esc(guideLine)}</p>` : ""}
     <div class="sumhead">

@@ -723,7 +723,7 @@ export function buildBadges() {
      finish, so — like the badges only a server can award — it is left out
      of "Öll merkin". */
   B.push({ id: "namsleid", ico: "🧭", nm: "Leiðin á enda", group: "lesefni", est: 0.35, once: true,
-    when: "guide", guide: true, ds: "Laukst öllum lotunum á Námsleiðinni",
+    when: "guide", guide: true, ds: "Laukst öllum áföngunum á Námsleiðinni",
     test: (c) => c.guideDone === true });
 
   /* ---- 14i. Duels ----

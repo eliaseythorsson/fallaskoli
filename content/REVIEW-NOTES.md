@@ -981,12 +981,12 @@ viðbótar“ vel?
 
 Nýir textar sem nemandi les, allir í `TEXTS` í src/js/core/guide-tuning.js
 (drög þar til eigandi hefur lesið þá): `welcome` (velkomin, bekkurinn, kortið
-yfir leiðina), `home` (aðalhnappurinn „Lota N af M: flokkur“, það sem opnast
+yfir leiðina), `home` (aðalhnappurinn „Áfangi N af M: flokkur“, það sem opnast
 seinna, upprifjunarlota eftir langt hlé), `sitting` (boð um Lesefni fyrir
 æfingu, samantekt lotu, lota sem hætt var í), `parts` (bendlar á hluta
 spurningar: sýnidæmi, Lesefni, vísbending, fáni, skýring; teknir úr gömlu
 kynningunni og styttir), `year` (boð um efni næsta bekkjar eftir fyrstu þrjá
-flokkana) og `skillmap` („Opnast í lotu N“, „kemur seinna“, „Nýr flokkur“).
+flokkana) og `skillmap` („Opnast í áfanga N“, „kemur seinna“, „Nýr flokkur“).
 Textinn um dagsmarkmið (`features.dagsmarkmid`) segir nú „vikur í röð“ eins
 og hausinn. Tölur og heiti flokka eru aldrei skrifuð í textana: þau eru sett
 inn úr reiknuðu leiðinni (`{n}`, `{m}`, `{what}`, `{y}`).

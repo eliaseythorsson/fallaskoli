@@ -150,7 +150,7 @@ test("every feature is declared once, with a beat, a target and its words", () =
   assert.deepEqual(Object.keys(LIMITS).sort(), ["answersToCount", "askNewAlone", "askNewEach", "daysAway", "dialogsBeforeAnswer", "momentsPerSitting",
     "newKindsPerSession", "newLayoutsPerSitting", "newTypesFirstSitting", "newTypesPerSitting", "questionsPerSitting",
     "scheduledPerSitting"], "a limit added or taken away: the guide reads each of these by name");
-  assert.equal(fillText(TEXTS.labels.sitting, { n: 3, m: PATHS["year 8"].m }), `Lota 3 af ${PATHS["year 8"].m}`);
+  assert.equal(fillText(TEXTS.labels.sitting, { n: 3, m: PATHS["year 8"].m }), `Áfangi 3 af ${PATHS["year 8"].m}`);
   assert.equal(fillText("{x} {y}", { x: 1 }), "1 {y}");
 });
 
@@ -473,8 +473,8 @@ for (const name of [...YEARS, "year 10 with server grading"]) {
     for (const s of path.sittings) {
       const view = pupilWith(P, [...met, ...s.types], { words: wordsBy(path, s.n) });
       for (const id of s.types) {
-        assert.ok(builds(view, id), `Lota ${s.n}: ${id} builds nothing for a pupil standing there`);
-        assert.ok(chooserAsks(view, id), `Lota ${s.n}: the chooser never asks ${id}`);
+        assert.ok(builds(view, id), `Áfangi ${s.n}: ${id} builds nothing for a pupil standing there`);
+        assert.ok(chooserAsks(view, id), `Áfangi ${s.n}: the chooser never asks ${id}`);
       }
       met.push(...s.types);
     }

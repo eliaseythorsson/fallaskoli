@@ -48,8 +48,8 @@ test("the first sitting's script: label, button and note come from the path", ()
   const st = standing(p.S, P(p), p.day);
   assert.equal(sc.n, 1);
   assert.equal(sc.m, st.path.m);
-  assert.equal(sc.label, `Lota 1 af ${st.path.m}`);
-  assert.equal(sc.button, `Lota 1 af ${st.path.m}: ${sc.what}`);
+  assert.equal(sc.label, `Áfangi 1 af ${st.path.m}`);
+  assert.equal(sc.button, `Áfangi 1 af ${st.path.m}: ${sc.what}`);
   assert.equal(sc.what, SKILLS.find((s) => s.id === st.path.sittings[0].skill).nm);
   assert.equal(sc.types.length, LIMITS.newTypesFirstSitting);
   assert.ok(sc.note.includes(sc.types[0].name), sc.note);
@@ -202,7 +202,7 @@ test("the map reads the record: done, next, later", () => {
   const st = standing(p.S, P(p), p.day);
   const m = mapModel(st.path, mapStanding(p.S, st));
   assert.deepEqual([m.done, m.n, m.finished], [2, 3, false]);
-  assert.equal(m.label, `Lota 3 af ${st.m}`);
+  assert.equal(m.label, `Áfangi 3 af ${st.m}`);
 });
 
 test("the year is due when the first three flokkar are done, and is offered once", () => {

@@ -7,6 +7,14 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja
+  æfingu. Nú heitir skref á Námsleiðinni **áfangi**: „Áfangi 3 af 19“, „Opnast í áfanga 4“, „Á leiðinni eru
+  {m} áfangar“, „Byrja á áfanga 1“, „Áfanga 3 af 19 lokið“, „Hætt í áfanga 3 af 19“, „Öllum 19 áföngum
+  lokið“, „Leiðin þín … áfanga fyrir áfanga“, „Laukst öllum áföngunum á Námsleiðinni“ (merkið Leiðin á
+  enda), og hjá kennaranum „Áfangi 7 af 19 · Næst: …“, „verður næsti áfangi“, „í áfanga N“, „innan N
+  áfanga“. Venjuleg æfing heitir áfram lota („Lota dagsins“, „Byrja lotu“, „Síðustu lotur“, „Lotu lokið“,
+  „í næstu lotu“). Próf í `tests/ui/guide-texts.test.js` gætir þess að enginn texti segi „Lota {n} af {m}“
+  eða „í lotu {n}“. CONTEXT.md, ADR 0009 og `docs/GUIDE.md` nota sama orð.
 - **Kennari eða forsjáraðili ræður þegar nemandi er settur aftur á Námsleiðina** (ákvörðun eiganda D6;
   `core/guide-record.js` `guideOf`, `core/guide-control.js`, `server/guidecontrol.mjs`). Áður gat nemandi
   opnað allt aftur daginn eftir. Nú heldur „Setja aftur á Námsleiðina“ þar til fullorðinn breytir því:

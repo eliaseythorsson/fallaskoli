@@ -102,7 +102,7 @@ function lead(year, { sittings = Infinity, days = 120 } = {}) {
     const now = at(p);
     if (st.n === st.m) assert.equal(now.n, st.m, `year ${year}: after the last sitting`);
     else {
-      assert.ok(now.n > st.n, `year ${year}: after sitting ${st.n}, Lota ${now.n}`);
+      assert.ok(now.n > st.n, `year ${year}: after sitting ${st.n}, Áfangi ${now.n}`);
       for (const x of st.path.sittings.filter((y) => y.n > st.n && y.n < now.n))
         assert.ok(x.types.every((t) => now.met.has(t)), `year ${year}: sitting ${x.n} was passed over with a type not met`);
     }

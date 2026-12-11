@@ -15,7 +15,7 @@
    A new pupil (nothing answered, no record) is welcomed once:
 
      welcome → the year → the map of the journey, with what Námsleiðin is
-     (the `start` moment) → "Byrja á lotu 1"
+     (the `start` moment) → "Byrja á áfanga 1"
 
    `startGuide` is called as the welcome opens, so a pupil who closes the
    page in the middle of it is on the guide all the same, and is welcomed

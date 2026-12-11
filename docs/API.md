@@ -407,7 +407,7 @@ a formula is prefixed with `'`.
 `GET /teacher/guide` lists the active learners of the group by name. `guide` is `null` for a pupil
 with no record of Námsleiðin (nothing is shown for them), otherwise
 `{ on, opened, openedBy, line, n, m, finished, front, held }`: `line` is the line of the pupil's own map,
-"Lota 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
+"Áfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
 holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
 `front` is the flokkur moved to the front while it is still ahead; `held` says a teacher or
 guardian has put the pupil back and it holds (the action `"free"` is offered for them). No day leaves the pupil's

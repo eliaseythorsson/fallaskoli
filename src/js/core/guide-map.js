@@ -4,7 +4,7 @@
    The map is Námsleiðin's home: the sittings as stops along a road, grouped
    by skill (flokkur), each one done, next or later, with what it brings —
    its new question types and the features explained there — and the line
-   that replaces a status bar: "Lota 3 af 19 · Næst: Lýsingarorð".
+   that replaces a status bar: "Áfangi 3 af 19 · Næst: Lýsingarorð".
 
    This file is the part of it that needs no screen. It takes
 
@@ -31,7 +31,7 @@
                   over (core/guide-record.js `standing().finished`). Every
                   sitting done is not yet the end while the path's `tail` (what
                   a narrow ceiling leaves to explain at rest) is not
-                  explained: the map then says "Öllum M lotum lokið · Næst: …",
+                  explained: the map then says "Öllum M áföngum lokið · Næst: …",
                   and "Námsleiðinni er lokið" only once it is. Without it, the
                   tail's moments among `doneMoments` decide.
 
@@ -40,7 +40,7 @@
    `standing`, through core/guide-flow.js `mapStanding`) supplies the real
    standing: its path is the pupil's ROAD, the sittings already in the
    pupil's order and numbered as the pupil reads them, so the map draws them
-   as they come and "Lota N af M" here is the record's N and M. Anything of
+   as they come and "Áfangi N af M" here is the record's N and M. Anything of
    this shape will do.
 
    Pure: no DOM, no clock, no random numbers. */
@@ -61,7 +61,7 @@ import { fillText } from "./guide.js";
  * @property {?number} [nextSitting]
  * @property {?Map<number, number>} [numbers]  the number the pupil reads on each sitting, by its
  *           number on the path (core/guide-record.js `standing().no`); without it: the done ones first
- * @property {?number} [m]   the M of "Lota N af M", when it is more than the path's own
+ * @property {?number} [m]   the M of "Áfangi N af M", when it is more than the path's own
  * @property {?number} [gone]  sittings the pupil did that are not on this path (a flokkur switched
  *           off, the year changed): counted as done, before the path's own
  * @property {?boolean} [finished]  the guided part is over, tail and all (see the head)
@@ -80,7 +80,7 @@ import { fillText } from "./guide.js";
  * @property {string} id           the sitting's id (a key for the drawing, never stored)
  * @property {StopState} state
  * @property {string} stateText    "Lokið", "Næst" or "Seinna"
- * @property {string} label        "Lota 4"
+ * @property {string} label        "Áfangi 4"
  * @property {{ id: string, name: string }[]} types      its new question types
  * @property {string} typesText    "Nýjar tegundir spurninga: „A“ og „B“", or ""
  * @property {{ id: string, name: string, beat: "before"|"after", done: boolean }[]} features
@@ -109,11 +109,11 @@ import { fillText } from "./guide.js";
  * @property {number} done         sittings done
  * @property {?number} n           the next sitting's number; null when all are done
  * @property {boolean} finished     every sitting done and the tail explained
- * @property {string} label        "Lota 3 af 19", "Öllum 19 lotum lokið" (the tail is still
+ * @property {string} label        "Áfangi 3 af 19", "Öllum 19 áföngum lokið" (the tail is still
  *                                 being explained), or "Námsleiðinni er lokið"
  * @property {string} nextText     "Næst: Lýsingarorð", or ""
  * @property {string} line         label and nextText as one line
- * @property {string} progressText "2 af 19 lotum lokið"
+ * @property {string} progressText "2 af 19 áföngum lokið"
  * @property {number} fraction     done / m, 0–1
  * @property {MapGroup[]} groups
  * @property {string} afterText    what happens after the last stop, or ""

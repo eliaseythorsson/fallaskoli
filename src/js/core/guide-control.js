@@ -57,7 +57,7 @@
 
    ---- the teacher's line -----------------------------------------------------
 
-   `pupilLine` is what a teacher or guardian is shown of one pupil: "Lota 7
+   `pupilLine` is what a teacher or guardian is shown of one pupil: "Áfangi 7
    af 19 · Næst: Fornöfn", the line of the pupil's own map
    (core/guide-map.js `mapModel`), worked out from the pupil's progress and
    their FULL policy. Null for a pupil with no record: nothing is shown.
@@ -192,7 +192,7 @@ export function applyControl(was, action, { today, skill = null }) {
  *   held      a teacher or guardian has put the pupil back, and it holds
  *             (the pupil cannot open everything until an adult lifts it)
  *   opened    everything is open (`openedBy` says who did it)
- *   line      "Lota 7 af 19 · Næst: Fornöfn"; for an opened pupil, that it is
+ *   line      "Áfangi 7 af 19 · Næst: Fornöfn"; for an opened pupil, that it is
  *   front     the skill moved to the front, if one is and it is still ahead
  */
 export function pupilLine(S, P) {
@@ -221,7 +221,7 @@ export function pupilLine(S, P) {
   return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null, held: !!v.back };
 }
 
-/** The number ("Lota N") of the first sitting of `skill` still ahead on the
+/** The number ("Áfangi N") of the first sitting of `skill` still ahead on the
     road of this standing, or null. @param {any} st @param {string} skill */
 function landsAt(st, skill) {
   const s = st.path ? st.path.sittings.find((/** @type {any} */ x) => x.skill === skill && x.types.some((/** @type {string} */ t) => !st.met.has(t))) : null;
@@ -231,7 +231,7 @@ function landsAt(st, skill) {
 /**
  * Where a flokkur would come for this pupil if a teacher moved it to the
  * front now (in place of any flokkur there): the number of the sitting —
- * "Lota N", as the pupil reads it — of its first sitting still ahead. The
+ * "Áfangi N", as the pupil reads it — of its first sitting still ahead. The
  * record's own road works it out (core/guide-record.js `standing`), so
  * this is exactly what the move does: usually the next sitting, but a
  * sitting later when coming next would bring two new answer layouts, and
@@ -259,7 +259,7 @@ export function frontLands(S, P, skill) {
 
 /**
  * What a teacher is told, under the question "Færa flokk fremst", of where
- * the chosen flokkur will come (review N4): for one pupil "í lotu N"; for the
+ * the chosen flokkur will come (review N4): for one pupil "í áfanga N"; for the
  * whole group, how far off it is at the most. `pupils`: each pupil's `n`
  * (the next sitting) and `lands` (core/guide-control.js `frontLands` for
  * each flokkur, as the server sends it). "" when there is nothing to say.

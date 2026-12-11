@@ -7,7 +7,7 @@
    Every screen that names a sitting must say that number, whatever has
    moved: the home screen's button (core/guide-flow.js `sittingScript`), "opens in
    sitting N" on the home screen (`laterSkills`), the Færnikort's lanes
-   (`skillmapGuide`), Lesefni's "Opnast í lotu N" (`lessonGuide`),
+   (`skillmapGuide`), Lesefni's "Opnast í áfanga N" (`lessonGuide`),
    Leiðarvísir (core/guide-lookup.js `lookupModel`), the map
    (core/guide-map.js) and the teacher's line (core/guide-control.js
    `pupilLine`). Walked for a pupil whose teacher moves a flokkur to the

@@ -529,7 +529,7 @@ connections; the server allows 40 rounds and 800 connections at once.
 
 **Námsleiðin.** When a pupil of the group is on Námsleiðin (the guide that
 leads a new pupil in a little at a time), the teacher's part has a section of
-that name: one line per such pupil, "Lota 7 af 19 · Næst: Sagnorð", and three
+that name: one line per such pupil, "Áfangi 7 af 19 · Næst: Sagnorð", and three
 controls. *Færa flokk fremst* makes one flokkur the pupil's next sitting — for
 one pupil, or for the whole group when the class is studying it now. *Opna
 allt* opens everything at once for a pupil who does not need the guide.

@@ -578,7 +578,7 @@ export function nodeDetail(node, S, now = Date.now()) {
  * carries the one it was laid on, `ungated`): what is switched on is read
  * from the ungated policy, and what only WAITS is said apart
  * (core/guide-flow.js `skillmapGuide`) — a category's `guide` is
- * `{ locked, n, text }` ("Opnast í lotu N", from the pupil's computed path)
+ * `{ locked, n, text }` ("Opnast í áfanga N", from the pupil's computed path)
  * or `{ fresh, text }` ("Nýr flokkur"); a node's `later` is true when its
  * question types are still to come. A category the pupil's year does not
  * have is switched off and nothing is promised of it.

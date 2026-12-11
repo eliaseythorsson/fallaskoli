@@ -1,13 +1,13 @@
 /* Námsleiðin in the teacher's part of Skólastofan (#285, spec #278 section 6).
 
-   One line per pupil of the group who is on Námsleiðin — "Lota 7 af 19 ·
+   One line per pupil of the group who is on Námsleiðin — "Áfangi 7 af 19 ·
    Næst: Sagnorð", the line of the pupil's own map — and beside it what a
    teacher or guardian can decide for that pupil:
 
      Færa flokk fremst            one flokkur comes next, as soon as it can
                                   (for one pupil, or for the whole group at
                                   once); the question says in which sitting
-                                  ("í lotu N", core/guide-control.js
+                                  ("í áfanga N", core/guide-control.js
                                   `frontSays`), before anything is sent
      Opna allt                    everything open for a pupil who does not
                                   need the guide

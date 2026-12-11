@@ -92,7 +92,7 @@
      - NEXT: the first sitting of the road that is ahead. Its new types are
        those of it not met yet (half met through an assignment: the other
        half).
-     - NUMBERS. The road is numbered in order, so "Lota N af M" is
+     - NUMBERS. The road is numbered in order, so "Áfangi N af M" is
          N = done + 1        done: the sittings behind on the road, plus the
                              sittings the pupil did that the path no longer
                              has (`gone`: their flokkur or their types were
@@ -105,7 +105,7 @@
        it; a change of year or switches may (and N is then recounted on the
        new path, the sittings gone included). An assignment that meets every
        type of a sitting ahead finishes that sitting: N moves on by one. The
-       last sitting reads "Lota M af M"; after it n = m. `no`, `path` (whose
+       last sitting reads "Áfangi M af M"; after it n = m. `no`, `path` (whose
        sittings carry these numbers as `n`) and core/guide-map.js all read
        the same numbers.
      - LATE: none. A type on a guided sitting is taught in it, wherever that
@@ -707,7 +707,7 @@ export function lastPractice(S, today) {
  * @property {?Path} path        the pupil's ROAD (see the head): the path of their policy with
  *           its sittings in the pupil's order and numbered as the pupil reads them — the very
  *           object `pathFor` returns when nothing has changed place; null when the guide is not on
- * @property {number} n          "Lota n af m": done + 1 for the next sitting; m when none is ahead
+ * @property {number} n          "Áfangi n af m": done + 1 for the next sitting; m when none is ahead
  * @property {number} m          done + ahead
  * @property {number} gone       sittings the pupil did that the path no longer has (in `n` and `m`)
  * @property {Map<string, number>} no  the number the pupil reads on each sitting, by sitting

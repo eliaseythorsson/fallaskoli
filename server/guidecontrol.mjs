@@ -43,10 +43,10 @@
  * program) and in every state the server stores.
  *
  * WHAT the teacher is shown of a pupil: the line of the pupil's own map
- * ("Lota 7 af 19 · Næst: Fornöfn", core/guide-control.js `pupilLine`),
+ * ("Áfangi 7 af 19 · Næst: Fornöfn", core/guide-control.js `pupilLine`),
  * whether everything is open and who opened it, the flokkur in front, and
  * for each flokkur the sitting it would come in if moved to the front
- * (`lands`, so the question can say "í lotu N").
+ * (`lands`, so the question can say "í áfanga N").
  * No day, and nothing the pupil wrote. A pupil with no record of the guide
  * has `guide: null`: nothing is shown for them.
  *
@@ -85,7 +85,7 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
     u.role === "learner" && u.status === "active" && groupOf(u) === group);
 
   /** Where each flokkur would come for the pupil if moved to the front now
-      ("Lota N"; core/guide-control.js `frontLands`), so that the teacher's
+      ("Áfangi N"; core/guide-control.js `frontLands`), so that the teacher's
       question can say it before anything is sent (review N4). A flokkur with
       nothing ahead is left out. @param {any} S @param {any} P */
   const landsOf = (S, P) => {

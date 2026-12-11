@@ -200,7 +200,7 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   const m = computePath(fullPolicy(S)).m;
   let l = pupilLine(S, fullPolicy(S));
   assert.deepEqual([l.on, l.opened, l.n, l.m, l.finished, l.front], [true, false, 1, m, false, null]);
-  assert.equal(l.line, `Lota 1 af ${m} · Næst: Nafnorð`);
+  assert.equal(l.line, `Áfangi 1 af ${m} · Næst: Nafnorð`);
   walk(S, 6);
   const st = standing(S, fullPolicy(S), null);
   l = pupilLine(S, fullPolicy(S));
@@ -209,14 +209,14 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   const T = JSON.parse(JSON.stringify(S));
   walk(T, 1);
   assert.equal(pupilLine(T, fullPolicy(T)).n, 8);
-  assert.match(l.line, new RegExp(`^Lota 7 af ${m} · Næst: \\S`));
+  assert.match(l.line, new RegExp(`^Áfangi 7 af ${m} · Næst: \\S`));
   assert.equal(l.line, mapModel(st.path, mapStanding(S, st)).line);
 
   /* A flokkur moved to the front is what comes next, and is named while it is ahead. */
   deliver(S, { front: ["stafsetning"] });
   l = pupilLine(S, fullPolicy(S));
   assert.equal(l.front, "stafsetning");
-  assert.equal(l.line, `Lota 7 af ${l.m} · Næst: Stafsetning`, "six sittings in is not \"Lota 1\" because the path now begins elsewhere");
+  assert.equal(l.line, `Áfangi 7 af ${l.m} · Næst: Stafsetning`, "six sittings in is not \"Áfangi 1\" because the path now begins elsewhere");
   assert.equal(l.n, 7);
   /* M does not shrink; it is the sittings done and those left on the path as it is now. */
   const moved = standing(S, fullPolicy(S), null);
@@ -225,7 +225,7 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   /* The pupil's own home screen and map say the same number (fixed at the
      source: core/guide-record.js `standing`, core/guide-map.js `mapModel`). */
   assert.equal(moved.n, 7);
-  assert.equal(mapModel(moved.path, mapStanding(S, moved)).label, `Lota 7 af ${l.m}`);
+  assert.equal(mapModel(moved.path, mapStanding(S, moved)).label, `Áfangi 7 af ${l.m}`);
   const stops = mapModel(moved.path, mapStanding(S, moved)).groups.flatMap((g) => g.stops);
   assert.deepEqual(stops.map((x) => x.n), [...stops.map((x) => x.n)].sort((a, b) => a - b), "the road is in the pupil's order");
   assert.equal(stops.find((x) => x.state === "next").n, 7);
@@ -375,7 +375,7 @@ test("where a flokkur moved to the front comes is computed by the pupil's own ro
   assert.equal(st.path.sittings.find((s) => s.skill === "frasogn").n, 3);
   assert.equal(st.next.sitting.skill, "nafnord");
   /* The teacher's line after the move says it. */
-  assert.equal(pupilLine(moved, fullPolicy(moved)).line, "Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3");
+  assert.equal(pupilLine(moved, fullPolicy(moved)).line, "Áfangi 2 af 19 · Næst: Nafnorð · Frásögn í áfanga 3");
   /* A pupil's very first sitting is never displaced: before it, everything
      else lands in sitting 2 at the earliest. */
   const zero = throwawayPupil(8, 0, D0).S;
@@ -388,17 +388,17 @@ test("where a flokkur moved to the front comes is computed by the pupil's own ro
 
   /* The question's line, for one pupil and for the group. */
   const g = (n, lands) => ({ name: "Ari", guide: { on: true, n, lands } });
-  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 })]), "Frásögn kemur í lotu 3 hjá Ari, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
-  assert.equal(frontSays("nafnord", [g(2, { nafnord: 2 })]), "Nafnorð verður næsta lota hjá Ari, lota 2.");
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 })]), "Frásögn kemur í áfanga 3 hjá Ari, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
+  assert.equal(frontSays("nafnord", [g(2, { nafnord: 2 })]), "Nafnorð verður næsti áfangi hjá Ari, áfangi 2.");
   assert.equal(frontSays("nafnord", [g(7, {})]), fillTextOf(C.frontDone, { skill: "Nafnorð", name: "Ari" }));
   assert.equal(frontSays(null, [g(2, {})]), C.frontNone);
-  assert.equal(frontSays("frasogn", [g(2, { frasogn: 2 }), g(5, { frasogn: 5 })], { all: true }), "Frásögn verður næsta lota hjá hverjum nemanda.");
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 2 }), g(5, { frasogn: 5 })], { all: true }), "Frásögn verður næsti áfangi hjá hverjum nemanda.");
   assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 }), g(5, { frasogn: 5 })], { all: true }),
-    "Frásögn kemur í næstu eða þarnæstu lotu hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
+    "Frásögn kemur í næsta eða þarnæsta áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
   assert.equal(frontSays("frasogn", [g(2, { frasogn: 4 }), g(9, {})], { all: true }),
-    "Frásögn kemur innan 3 lotna hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu. Hjá 1 af 2 er flokkurinn þegar kominn.");
+    "Frásögn kemur innan 3 áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu. Hjá 1 af 2 er flokkurinn þegar kominn.");
   /* The old promise is gone from the question. */
-  assert.ok(!/verður næsta lota/.test(C.askFront) && !/verður næsta lota/.test(C.askFrontAll));
+  assert.ok(!/verður næsti áfangi/.test(C.askFront) && !/verður næsti áfangi/.test(C.askFrontAll));
 });
 
 function fillTextOf(t, v) { return t.replace(/\{(\w+)\}/g, (_, k) => String(v[k])); }

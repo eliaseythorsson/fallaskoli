@@ -102,7 +102,7 @@ export function targetBeats() {
 
 /** What a point is called in the list: the step that is next there. */
 export function pointLabel(n, { m, max }) {
-  if (n < m) return `Lota ${n + 1} af ${m}`;
+  if (n < m) return `Áfangi ${n + 1} af ${m}`;
   if (n >= max) return "Allt komið (ekkert nýtt eftir)";
   return `Ný tegund í dag, ${n - m + 1}. hópur af ${max - m}`;
 }
@@ -186,7 +186,7 @@ export function wireGuidePreview(app) {
     return true;
   }
 
-  /** The line of the pupil the program now holds ("Lota 5 af 19 · Næst: …"). */
+  /** The line of the pupil the program now holds ("Áfangi 5 af 19 · Næst: …"). */
   function lineNow() {
     const st = standing(app.S, fullPolicy(app.S), todayKey());
     if (!st.on || !st.path) return "";

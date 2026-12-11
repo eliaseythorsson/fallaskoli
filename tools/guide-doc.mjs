@@ -48,7 +48,7 @@ function momentCell(path, id) {
 export function yearSection(year) {
   const path = computePath(yearPolicy(year));
   const sittings = table(
-    ["Lota", "Skill (flokkur)", "Before", "New question types", "New answer layout", "After"],
+    ["Áfangi", "Skill (flokkur)", "Before", "New question types", "New answer layout", "After"],
     path.sittings.map((s) => [
       `${s.n} of ${path.m}`,
       s.skill ? skillName(s.skill) + (s.opens ? " (opens)" : "") + (s.closes ? " (guided types done)" : "") : "",

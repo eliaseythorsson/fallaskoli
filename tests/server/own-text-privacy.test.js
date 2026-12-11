@@ -239,7 +239,7 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
   assert.equal((await umsjon("GET", `/admin/users/${id}/export`)).status, 200);
   assert.equal((await mani("GET", "/leaderboard")).data.length, 2);
   assert.equal((await kennari("GET", `/teacher/skillmap?pupil=${id}`)).status, 200);
-  assert.match((await kennari("GET", "/teacher/guide")).data.pupils.find((p) => p.id === id).guide.line, /^Lota \d+ af \d+/);
+  assert.match((await kennari("GET", "/teacher/guide")).data.pupils.find((p) => p.id === id).guide.line, /^Áfangi \d+ af \d+/);
 
   /* An administrator's write can neither replace nor erase it. */
   const adminCopy = (await umsjon("GET", `/state/${id}`));

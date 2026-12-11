@@ -670,7 +670,7 @@ for (const vp of [DESK, PHONE, SMALL]) {
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       nextColor: getComputedStyle(el.querySelector(".gmini-next")).color, bg: getComputedStyle(el).backgroundColor };
   });
-  ok(mini.tag === "BUTTON" && mini.guide === "guide.map" && mini.text.includes(`Lota 5 af ${m.m}`) && mini.text.includes("Næst: Lýsingarorð") && mini.sr === TEXTS.map.open,
+  ok(mini.tag === "BUTTON" && mini.guide === "guide.map" && mini.text.includes(`Áfangi 5 af ${m.m}`) && mini.text.includes("Næst: Lýsingarorð") && mini.sr === TEXTS.map.open,
     `[${vp.name}] the compact map does not say where the pupil is: ${JSON.stringify(mini)}`);
   ok(mini.lineH <= 26 && mini.barH <= 6 && mini.h <= 60 && mini.inside && mini.sideways <= 0,
     `[${vp.name}] the compact map is not one line and a thin bar inside the window: ${JSON.stringify(mini)}`);
@@ -724,8 +724,8 @@ for (const vp of [DESK, PHONE, SMALL]) {
   });
   ok(full.role === "dialog" && full.label === TEXTS.labels.guide && full.guide === "guide.map" && full.mapRole !== "img" && full.mapLabel === TEXTS.labels.guide,
     `[${vp.name}] the map dialog: ${JSON.stringify({ role: full.role, label: full.label, mapRole: full.mapRole })}`);
-  ok(full.line.includes(`Lota 5 af ${m.m}`) && full.line.includes("Næst: Lýsingarorð") && full.lineInView,
-    `[${vp.name}] the map does not say "Lota N af M" and what comes next: "${full.line}"`);
+  ok(full.line.includes(`Áfangi 5 af ${m.m}`) && full.line.includes("Næst: Lýsingarorð") && full.lineInView,
+    `[${vp.name}] the map does not say "Áfangi N af M" and what comes next: "${full.line}"`);
   ok(full.road === "OL" && full.groups >= 10 && full.lists && full.heads[0] === "Nafnorð" && full.heads[1] === "Lýsingarorð" && full.headIcons,
     `[${vp.name}] the map is not lists of stops under a heading per flokkur: ${JSON.stringify({ road: full.road, groups: full.groups, heads: full.heads })}`);
   const want = Array.from({ length: m.m }, (_, i) => (i < 4 ? "done" : i === 4 ? "next" : "later"));
@@ -734,8 +734,8 @@ for (const vp of [DESK, PHONE, SMALL]) {
     `[${vp.name}] a stop does not say its state in words: ${full.stateWords}`);
   ok(full.current === "5", `[${vp.name}] exactly the next stop should be aria-current="step" (got ${full.current})`);
   ok(full.titles === 0 && full.imgs === 0 && full.dots, `[${vp.name}] the map says something by title, image or an unhidden decoration only: ${JSON.stringify({ titles: full.titles, imgs: full.imgs, dots: full.dots })}`);
-  ok(/^Lota 1 Lokið \/ Ný tegund spurninga: .+ \/ Nýtt í forritinu: ./.test(full.firstStop), `[${vp.name}] a stop does not name its question type and its feature in text: "${full.firstStop}"`);
-  ok(full.bar.role === "progressbar" && full.bar.now === "4" && full.bar.max === String(m.m) && full.bar.text === `4 af ${m.m} lotum lokið`,
+  ok(/^Áfangi 1 Lokið \/ Ný tegund spurninga: .+ \/ Nýtt í forritinu: ./.test(full.firstStop), `[${vp.name}] a stop does not name its question type and its feature in text: "${full.firstStop}"`);
+  ok(full.bar.role === "progressbar" && full.bar.now === "4" && full.bar.max === String(m.m) && full.bar.text === `4 af ${m.m} áföngum lokið`,
     `[${vp.name}] the progress bar is not labelled: ${JSON.stringify(full.bar)}`);
   ok(full.boxTab === "0" && full.boxLabel && full.scrolls && full.nextInView, `[${vp.name}] the road's box should scroll, be reachable by keyboard and open at the next stop: ${JSON.stringify({ tab: full.boxTab, scrolls: full.scrolls, next: full.nextInView })}`);
   for (const [what, pr] of Object.entries(full.contrast)) {
@@ -765,8 +765,8 @@ for (const vp of [DESK, PHONE, SMALL]) {
 
   /* a new pupil, and a finished one */
   await mountMini(page, 8, 0);
-  ok(await page.evaluate(() => document.querySelector(".gmini-line").textContent.includes("Lota 1 af") &&
-      document.querySelector(".gmini .gbar i").getBoundingClientRect().width === 0), `[${vp.name}] a new pupil's compact map is not at "Lota 1" with an empty bar`);
+  ok(await page.evaluate(() => document.querySelector(".gmini-line").textContent.includes("Áfangi 1 af") &&
+      document.querySelector(".gmini .gbar i").getBoundingClientRect().width === 0), `[${vp.name}] a new pupil's compact map is not at "Áfangi 1" with an empty bar`);
   await mountMini(page, 8, m.m);
   page.evaluate(() => { window.FALLASKOLI.guidePreview.showMap(); });
   await page.waitForSelector("#guide .gmap");
@@ -961,7 +961,7 @@ for (const vp of [DESK, PHONE]) {
   const pts = await page.evaluate(() => window.FALLASKOLI.guidePreview.points(8));
   await page.select(".gpv select[aria-label='Bekkur']", "8");
   const opts = await page.evaluate(() => [...document.querySelector(".gpv-point").options].map((o) => o.textContent));
-  ok(opts.length === pts.max + 1 && opts[0] === `Lota 1 af ${pts.m}` && opts[pts.m] === `Ný tegund í dag, 1. hópur af ${pts.extra}` && /Allt komið/.test(opts[pts.max]),
+  ok(opts.length === pts.max + 1 && opts[0] === `Áfangi 1 af ${pts.m}` && opts[pts.m] === `Ný tegund í dag, 1. hópur af ${pts.extra}` && /Allt komið/.test(opts[pts.max]),
     `[${vp.name}] preview: the points of year 8 are not 0…${pts.max}: ${opts.length}, "${opts[0]}", "${opts[pts.m]}", "${opts[pts.max]}"`);
   await page.select(".gpv-point", "4");
   await shot(page, vp, "preview-panel");
@@ -978,7 +978,7 @@ for (const vp of [DESK, PHONE]) {
   });
   ok(on.active && on.active.year === 8 && on.active.n === 4 && on.active.m === pts.m && on.xp === 0 && on.guide && on.met >= 4 && on.told >= 4 && !on.open,
     `[${vp.name}] preview: the program does not hold a year-8 pupil four sittings in: ${JSON.stringify(on)}`);
-  ok(on.panelOn && on.status.includes("8. bekkur") && on.status.includes(`Lota 5 af ${pts.m}`) && on.status.includes("Ekkert vistast") && on.play && on.leave,
+  ok(on.panelOn && on.status.includes("8. bekkur") && on.status.includes(`Áfangi 5 af ${pts.m}`) && on.status.includes("Ekkert vistast") && on.play && on.leave,
     `[${vp.name}] preview: the panel does not say whose progress is on the screen: ${JSON.stringify(on)}`);
   /* The gate is that pupil's: only the flokkar met so far can be picked. */
   ok(on.topics.includes("nafnord") && !on.topics.includes("fallstjorn") && !on.topics.includes("stafsetning"),

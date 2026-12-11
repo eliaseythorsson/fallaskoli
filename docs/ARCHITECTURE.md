@@ -143,7 +143,7 @@ src/js/core/guide-control.js  Námsleiðin's controls (#285, spec section 6), th
                       the guide, one flokkur to the front, everything opened)
                       applied to what the pupil's account keeps, and whether
                       it changed anything; the line a teacher is shown
-                      ("Lota 7 af 19 · Næst: …"); when the pupil is offered
+                      ("Áfangi 7 af 19 · Næst: …"); when the pupil is offered
                       "Opna allt efni núna"; and `throwawayPupil(year, n)`, a
                       pupil made at any point of any year's path. The server's
                       routes are server/guidecontrol.mjs; the decision reaches
@@ -211,7 +211,7 @@ src/js/core/guide-flow.js  what a sitting shows, worked out (#282):
                       Lesefni page offered, the new types, the moment after,
                       a refresher after a long break), `momentBeats`,
                       `homeModel` (what waits, with the sitting that opens
-                      it), `skillmapGuide` (the Færnikort's "Opnast í lotu
+                      it), `skillmapGuide` (the Færnikort's "Opnast í áfanga
                       N" and "Nýr flokkur", the teacher's copy too)
 src/js/ui/sitting.js  Námsleiðin, played (#282): a new pupil's first run
                       (welcome → year → the map → the first sitting) and the

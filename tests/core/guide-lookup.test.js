@@ -111,7 +111,7 @@ test("a new pupil, before the first sitting: only the start is open, and everyth
     }
     assert.equal(g.state, "sitting", lead.id);
     assert.equal(g.n, st.path.featureAt[lead.id]);
-    assert.ok(g.stateText.startsWith(`Opnast í lotu ${g.n}`), g.stateText);
+    assert.ok(g.stateText.startsWith(`Opnast í áfanga ${g.n}`), g.stateText);
     assert.equal(g.stateText.endsWith("eða fyrr"), !!lead.event, lead.id);
   }
   /* The groups stand in the order the path explains them. */
@@ -121,7 +121,7 @@ test("a new pupil, before the first sitting: only the start is open, and everyth
   for (const t of m.skills.flatMap((s) => s.types)) {
     const p = st.path.typeAt[t.id];
     assert.equal(t.met, false);
-    if (p.where === "sitting") { assert.equal(t.state, "sitting"); assert.equal(t.stateText, `Kemur í lotu ${p.n}`); assert.equal(t.n, p.n); }
+    if (p.where === "sitting") { assert.equal(t.state, "sitting"); assert.equal(t.stateText, `Kemur í áfanga ${p.n}`); assert.equal(t.n, p.n); }
     else if (p.where === "rest") { assert.equal(t.state, "today"); assert.ok(t.stateText.includes(TEXTS.labels.newToday)); }
     else if (p.where === "waiting") { assert.equal(t.state, "door"); assert.equal(t.thyngd, p.thyngd); assert.ok(t.stateText.includes(String(p.thyngd))); }
     else if (p.where === "never") { assert.equal(t.state, "never"); assert.equal(t.stateText, L.type.never); }
@@ -129,23 +129,23 @@ test("a new pupil, before the first sitting: only the start is open, and everyth
   for (const k of ["sitting", "today", "door", "never"])
     assert.ok(m.skills.some((s) => s.types.some((t) => t.state === k)), `year 8 has a type that is "${k}"`);
   assert.ok(m.map && !m.map.finished);
-  assert.equal(m.map.label, `Lota 1 af ${st.m}`);
+  assert.equal(m.map.label, `Áfangi 1 af ${st.m}`);
   assert.equal(m.map.path, st.path);
 });
 
-test("mid-guide: what is behind is open or met, what is ahead says its sitting, and the map says Lota N af M", () => {
+test("mid-guide: what is behind is open or met, what is ahead says its sitting, and the map says Áfangi N af M", () => {
   const S = at(8, 7);
   const m = model(S);
   const st = standing(S, fullPolicy(S), DAY);
   assert.equal(m.guide, "on");
-  assert.equal(m.map.label, `Lota ${st.n} af ${st.m}`);
+  assert.equal(m.map.label, `Áfangi ${st.n} af ${st.m}`);
   assert.equal(st.n, 8);
   for (const g of m.features) {
     const open = featureOpen(S, g.features[0].id);
     assert.equal(g.state === "explained", open, g.moment);
     assert.ok(g.features.every((f) => f.show === open));
     if (g.state === "explained") assert.equal(g.stateText, L.feature.explained);
-    if (g.state === "sitting") assert.ok(g.n >= st.n, `${g.moment}: Opnast í lotu ${g.n}, and the pupil is at ${st.n}`);
+    if (g.state === "sitting") assert.ok(g.n >= st.n, `${g.moment}: Opnast í áfanga ${g.n}, and the pupil is at ${st.n}`);
   }
   assert.ok(m.features.some((g) => g.state === "explained" && !FEATURES.find((f) => f.id === g.features[0].id).start));
   assert.ok(m.features.some((g) => g.state === "sitting"));

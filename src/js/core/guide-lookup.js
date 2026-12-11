@@ -33,7 +33,7 @@
                look at, met or not: reading ahead is allowed, and looking
                changes nothing (ui/guide.js `previewElement`).
      map       "Leiðin": the path and the pupil's standing on it, for the
-               player's map (ui/guide.js `mapElement`), with "Lota N af M"
+               player's map (ui/guide.js `mapElement`), with "Áfangi N af M"
                or "Námsleiðinni er lokið"; null for a pupil who never had a
                guide, and for one who opened everything (no path leads them).
 

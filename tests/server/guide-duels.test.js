@@ -228,20 +228,20 @@ test("GET /teacher/skillmap of a pupil on the guide: what waits is locked with i
     assert.equal(cats[id].on, true, `${id}: waiting is not "slökkt"`);
     if (id === next) { assert.equal(cats[id].guide, null, id); continue; }
     assert.equal(cats[id].guide.locked, true, id);
-    assert.match(cats[id].guide.text, /^Opnast í lotu \d+$/);
+    assert.match(cats[id].guide.text, /^Opnast í áfanga \d+$/);
   }
   assert.deepEqual([cats.namsord.on, cats.namsord.guide.locked], [true, true]);
-  assert.match(cats.namsord.guide.text, /^Opnast í lotu \d+$/, "Námsorð says when it opens, like the other lanes");
+  assert.match(cats.namsord.guide.text, /^Opnast í áfanga \d+$/, "Námsorð says when it opens, like the other lanes");
   /* A flokkur year 8 does not have is switched off, and nothing is promised of it. */
   assert.equal(cats.setningafraedi.on, false);
   assert.equal(cats.setningafraedi.guide, null);
   /* A teacher's move is in it at once: the ceiling is the server's own, not the copy saved with the progress. */
   const moved = [...new Set(waits)].find((id) => id !== next);
-  assert.match(cats[moved].guide.text, /^Opnast í lotu 1[5-9]$/);
+  assert.match(cats[moved].guide.text, /^Opnast í áfanga 1[5-9]$/);
   await C.kenn("POST", "/teacher/guide", { pupil: U.midja.id, action: "front", skill: moved });
   const again = Object.fromEntries((await C.kenn("GET", `/teacher/skillmap?pupil=${U.midja.id}`)).data.map.cats.map((c) => [c.id, c]));
   assert.equal(again[moved].guide, null, "the flokkur moved to the front is what opens next");
-  assert.match(again[next].guide.text, /^Opnast í lotu 1[56]$/, "…and the one that was next waits for the moved one's sittings, counted from where the pupil is (never from 1)");
+  assert.match(again[next].guide.text, /^Opnast í áfanga 1[56]$/, "…and the one that was next waits for the moved one's sittings, counted from where the pupil is (never from 1)");
   /* A pupil with no record: nothing is locked. */
   const old = (await C.kenn("GET", `/teacher/skillmap?pupil=${U.gamli.id}`)).data.map.cats;
   assert.ok(old.every((c) => !c.guide));
