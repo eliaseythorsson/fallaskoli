@@ -48,7 +48,7 @@
 import { catalogueEntry } from "./catalogue.js";
 import { skillById } from "./skills.js";
 import { TEXTS } from "./guide-tuning.js";
-import { fillText } from "./guide.js";
+import { fillText, fillCount } from "./guide.js";
 
 /** @typedef {import("./guide.js").Path} Path */
 /** @typedef {import("./guide.js").Sitting} Sitting */
@@ -238,7 +238,7 @@ export function mapModel(path, standing) {
   const finished = !next && (typeof st.finished === "boolean" ? st.finished : !left.length);
   const nextNo = next ? /** @type {number} */ (numberOf.get(next.n)) : null;
   const label = finished ? T.finished : next ? fillText(TEXTS.labels.sitting, { n: nextNo || 0, m })
-    : fillText(T.allDone, { m });
+    : fillCount(m, T.allDoneOne, T.allDone, { m });
   /* Is anything still to arrive as Ný tegund í dag? The record knows
      (`queue`: what is not met yet); without it, the path's rest. Said only
      when it is so (review N6). */
@@ -259,7 +259,7 @@ export function mapModel(path, standing) {
   return {
     title: TEXTS.labels.guide, m, done, n: nextNo, finished,
     label, nextText, line: [label, nextText].filter(Boolean).join(" · "),
-    progressText: fillText(T.progress, { done, m }),
+    progressText: fillCount(m, T.progressOne, T.progress, { done, m }),
     fraction: m ? done / m : 1,
     groups,
     afterText: more ? T.after : "",

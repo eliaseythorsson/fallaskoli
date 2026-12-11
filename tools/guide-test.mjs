@@ -998,11 +998,11 @@ for (const vp of [DESK, PHONE]) {
   }
   await page.waitForFunction("window.FALLASKOLI.run && window.FALLASKOLI.cur", { timeout: 10000 });
   ok(beforeBeats.includes(TEXTS.features.annad_taekifaeri.nm),
-    `[${vp.name}] preview: "Spila lotuna" did not play sitting 5's moment before (Annað tækifæri): ${JSON.stringify(beforeBeats)}`);
+    `[${vp.name}] preview: "Spila það sem er næst" did not play sitting 5's moment before (Annað tækifæri): ${JSON.stringify(beforeBeats)}`);
   const run = await page.evaluate(() => { const A = window.FALLASKOLI; return { topic: A.run.topic, n: A.run.guide && A.run.guide.n, kind: A.run.guide && A.run.guide.kind,
     types: A.run.guide ? A.run.guide.types : [], cur: A.cur.typeId }; });
   ok(run.topic === "leid" && run.kind === "sitting" && run.n === 5 && run.types.length >= 1 && run.types.includes(run.cur),
-    `[${vp.name}] preview: "Spila lotuna" did not start sitting 5 with its new type first: ${JSON.stringify(run)}`);
+    `[${vp.name}] preview: "Spila það sem er næst" did not start sitting 5 with its new type first: ${JSON.stringify(run)}`);
   /* Whatever the program saves meanwhile, nothing reaches the storage. */
   await page.evaluate(async () => { const A = window.FALLASKOLI; A.S.xp = 5; A.S.lastActive = "2030-01-01"; await A.save(true); await A.save(); });
   await sleep(700);
@@ -1017,7 +1017,7 @@ for (const vp of [DESK, PHONE]) {
   await page.click(".gpv-play");
   await page.waitForFunction("window.FALLASKOLI.run && window.FALLASKOLI.cur", { timeout: 10000 });
   const day = await page.evaluate(() => { const A = window.FALLASKOLI; return { topic: A.run.topic, kind: A.run.guide && A.run.guide.kind, types: A.run.guide ? A.run.guide.types.length : 0 }; });
-  ok(day.topic === "blandad" && day.kind === "today" && day.types >= 1, `[${vp.name}] preview: past the guided part "Spila lotuna" should carry Ný tegund í dag: ${JSON.stringify(day)}`);
+  ok(day.topic === "blandad" && day.kind === "today" && day.types >= 1, `[${vp.name}] preview: past the guided part "Spila það sem er næst" should carry Ný tegund í dag: ${JSON.stringify(day)}`);
   const bad = await page.evaluate(() => window.FALLASKOLI.guidePreview.enter(7, 0));
   ok(bad.ok === false && bad.why === "year", `[${vp.name}] preview: a year that does not exist: ${JSON.stringify(bad)}`);
 

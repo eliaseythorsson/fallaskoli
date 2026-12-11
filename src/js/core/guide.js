@@ -187,6 +187,18 @@ const sittingId = (types, moments = []) =>
 export const fillText = (template, values) =>
   template.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
 
+/** Does a count take the singular in Icelandic? 1, 21, 31, 101 do ("21
+    áfangi", "hjá 21 nemanda"); 11, 111 and every other count take the
+    plural. Chooses between a text's `…One` form and its plural one (as
+    ui/duel.js, core/calendar.js `weeksWord` do).
+    @param {number} n */
+export const takesSingular = (n) => n % 10 === 1 && n % 100 !== 11;
+
+/** `fillText` of `one` when `n` takes the singular, else of `many`.
+    @param {number} n @param {string} one @param {string} many
+    @param {Record<string, string|number>} values */
+export const fillCount = (n, one, many, values) => fillText(takesSingular(n) ? one : many, values);
+
 /* ---------- reading the declarations ------------------------------------------- */
 
 /** May a question of this type be asked under P? The same question
