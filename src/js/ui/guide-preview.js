@@ -276,6 +276,9 @@ export function wireGuidePreview(app) {
     }, "go gpv-enter");
     playBtn = btn("Spila lotuna", play, "ghost gpv-play");
     leaveBtn = btn("Hætta forskoðun", leave, "ghost gpv-leave");
+    /* Folded, the panel is a small chip in the corner — its name and the
+       button that unfolds it — so that a phone's screen is the pupil's
+       (review nit: unfolded it covers about a third of a 390 px screen). */
     const fold = btn("Minnka", () => {
       const min = panel.classList.toggle("is-min");
       fold.textContent = min ? "Stækka" : "Minnka";
@@ -288,7 +291,7 @@ export function wireGuidePreview(app) {
     pointSel.onchange = () => { state.done = Number(pointSel.value) || 0; sync(); };
 
     panel = el("aside", { class: "gpv", "aria-label": "Forskoðun Námsleiðarinnar" },
-      el("div", { class: "gpv-head" }, el("b", { text: "Námsleiðin · forskoðun" }), fold, shut),
+      el("div", { class: "gpv-head" }, el("b", {}, el("span", { class: "gpv-long", text: "Námsleiðin · " }), "forskoðun"), fold, shut),
       status,
       el("div", { class: "gpv-body" },
         el("div", { class: "gpv-row" },

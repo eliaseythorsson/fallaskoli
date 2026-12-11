@@ -366,7 +366,7 @@ export const TEXTS = Object.freeze({
      {what}: the first flokkur's name; {y}: a year. DRAFTS. */
   welcome: Object.freeze({
     title: "Velkomin í Fallaskóla!",
-    text: "Hér æfir þú íslenska málfræði, eitt skref í einu. Þú byrjar strax að æfa og forritið finnur rétta þyngd fyrir þig á meðan.",
+    text: "Hér æfir þú íslenska málfræði, eitt skref í einu. Þú byrjar strax að æfa og á meðan lagar forritið spurningarnar að þér, svo að þær séu hvorki of léttar né of erfiðar.",
     ask: "Í hvaða bekk ertu?",
     year: "{y}. bekkur",
     yearUnit: "bekkur",

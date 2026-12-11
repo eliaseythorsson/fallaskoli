@@ -7,6 +7,11 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- Smáatriði: litla kortið á heimaskjánum styttir ekki lengur „Næst: …“ í „Næst: Einv…“ á mjóum skjá; á síma
+  er heiti þess („Námsleiðin“) aðeins lesið upp og það sem kemur næst fer heilt í næstu línu ef það kemst
+  ekki fyrir. Móttökutextinn nefnir ekki „þyngd“ áður en hún er útskýrð (próf í
+  `tests/ui/guide-texts.test.js`). Forskoðunarspjald umsjónarmanns minnkar í lítinn hnapp í horninu
+  („forskoðun · Stækka“) í stað þess að þekja þriðjung símaskjás (vafrapróf í `tools/guide-test.mjs`).
 - **Engir textar lofa því sem kemur ekki** (`core/guide-flow.js` `closingText`, `skillsToCome`;
   `core/guide-map.js`). Lokaspjaldið segir að fleiri tegundir bætist við aðeins ef einhverjar eru eftir,
   annars að nemandinn hafi kynnst öllum tegundum í námsefninu sínu (`TEXTS.closing.more`/`.all`).

@@ -899,6 +899,28 @@ for (const vp of [DESK, PHONE]) {
   await ctx.close();
 }
 {
+  /* On a phone the panel folds to a small chip (review nit: unfolded it
+     covers about a third of a 390 px screen), and unfolds again. */
+  const { ctx, page } = await pupil(PHONE);
+  await page.evaluate(() => { document.querySelector(".gpv").hidden = false; });
+  const area = () => page.evaluate(() => { const r = document.querySelector(".gpv").getBoundingClientRect(); return { w: r.width, h: r.height, share: (r.width * r.height) / (innerWidth * innerHeight) }; });
+  const open = await area();
+  await page.click(".gpv-fold");
+  await sleep(50);
+  const chip = await area();
+  const said = await page.evaluate(() => ({ fold: document.querySelector(".gpv-fold").textContent, exp: document.querySelector(".gpv-fold").getAttribute("aria-expanded"),
+    head: document.querySelector(".gpv-head b").innerText.trim() }));
+  ok(chip.share < 0.03 && chip.w < 220 && chip.h < 52 && said.fold === "Stækka" && said.exp === "false" && said.head === "forskoðun",
+    `folded, the preview panel is a small chip: ${JSON.stringify({ open, chip, said })}`);
+  if (process.env.GUIDE_SHOTS) await page.screenshot({ path: `${process.env.GUIDE_SHOTS}/390-preview-chip.png` });
+  await page.click(".gpv-fold");
+  await sleep(50);
+  const again = await area();
+  ok(Math.abs(again.h - open.h) < 2 && await page.evaluate(() => document.querySelector(".gpv-fold").getAttribute("aria-expanded")) === "true",
+    `unfolded, it is the whole panel again: ${JSON.stringify(again)}`);
+  await ctx.close();
+}
+{
   /* A page whose first run is switched off (as every test about something
      else switches it): nothing of the player shows. What a new pupil meets
      is held by tools/guide-flow-test.mjs. */

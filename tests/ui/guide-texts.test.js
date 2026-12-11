@@ -71,3 +71,11 @@ test("the tabs are named as src/body.html names them", () => {
   for (const [v, t] of Object.entries(tabs))
     assert.ok(F.flipar.text.includes(t.full), `TEXTS.features.flipar names the tabs; src/body.html calls the tab "${v}" „${t.full}“`);
 });
+
+/* The welcome comes before anything is explained: it says in plain words
+   what the program does, not the names of features explained later (the
+   review's nit: "finnur rétta þyngd" before Þyngd is explained). */
+test("the welcome does not use the name of a feature explained later", () => {
+  const said = JSON.stringify(TEXTS.welcome).toLowerCase();
+  for (const word of ["þyngd", "xp", "merki", "upprifjun"]) assert.ok(!said.includes(word), `TEXTS.welcome says „${word}“`);
+});

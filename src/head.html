@@ -1948,10 +1948,11 @@ body.liveon{overflow:hidden}
   color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius)}
 button.gmini{cursor:pointer}
 button.gmini:hover{border-color:var(--ink)}
-.gmini-line{display:flex;align-items:baseline;gap:10px;margin:0 0 7px;white-space:nowrap;min-width:0}
-.gmini-name{flex:none;font-family:var(--display);font-weight:700}
-.gmini-now{flex:none}
-.gmini-next{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--slate)}
+/* What is next wraps under the label on a narrow screen rather than being cut ("Næst: Einv…"). */
+.gmini-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 7px;min-width:0}
+.gmini-name{flex:none;font-family:var(--display);font-weight:700;white-space:nowrap}
+.gmini-now{flex:none;white-space:nowrap}
+.gmini-next{flex:0 1 auto;min-width:0;color:var(--slate);overflow-wrap:anywhere}
 .gmini-open{flex:none;margin-left:auto;color:var(--lupine);font-weight:700}
 .gmini .gbar{height:4px}
 /* the administrator's preview (ui/guide-preview.js): a panel in the corner */
@@ -1965,6 +1966,10 @@ button.gmini:hover{border-color:var(--ink)}
 .gpv.is-on .gpv-status{color:var(--ink);font-weight:700}
 .gpv-body{display:grid;gap:8px;margin-top:8px}
 .gpv.is-min .gpv-body{display:none}
+/* folded: a chip — "forskoðun [Stækka]" — with the ring that says a preview is on */
+.gpv.is-min{width:auto;padding:3px 4px 3px 10px;border-radius:999px;overflow:visible}
+.gpv.is-min .gpv-long,.gpv.is-min .gpv-status,.gpv.is-min .gpv-shut{display:none}
+.gpv.is-min .gpv-head b{font-weight:700}
 .gpv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .gpv-tools{padding-top:8px;border-top:1px solid var(--line)}
 .gpv select{font:inherit;padding:3px 4px;max-width:230px}
@@ -2010,7 +2015,13 @@ button.go.small{padding:6px 14px;font-size:13px}
   .gscrim{padding:12px 8px 30px}
   .gpreview-board{padding:2px 10px 10px}
   .gmini{font-size:13.5px;padding:8px 10px 7px}
-  .gmini-line{gap:8px}
+  .gmini-line{gap:2px 8px}
+}
+/* On a phone the compact map keeps to one line by leaving out its title
+   (read aloud still): "Lota 5 af 19  Næst: Lýsingarorð ›". What is next
+   wraps whole under it only when even that does not fit. */
+@media (max-width:480px){
+  .gmini-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   .gring,.gbar i{transition:none}

@@ -184,7 +184,7 @@ export function mapElement(path, standing, { compact = false, onOpen = null, hea
   if (compact) {
     const line = h("span", { class: "gmini-line" },
       /* "Námsleiðinni er lokið" names the guide itself. */
-      model.finished ? null : h("b", { class: "gmini-name", text: model.title }),
+      model.finished ? null : h("b", { class: "gmini-name gmini-title", text: model.title }),
       h(model.finished ? "b" : "span", { class: model.finished ? "gmini-name" : "gmini-now", text: model.label }),
       model.nextText ? h("span", { class: "gmini-next", text: model.nextText }) : null,
       onOpen ? h("span", { class: "gmini-open" }, h("span", { class: "sr-only", text: M.open }),

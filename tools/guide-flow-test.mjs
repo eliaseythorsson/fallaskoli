@@ -1090,8 +1090,24 @@ async function narrowTail(vp) {
     const el = window.FALLASKOLI.sitting.journey({ compact: true });
     return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
   });
-  let closedAt = -1, shownTail = [];
+  let closedAt = -1, shownTail = [], wrapped = false;
   for (let day = 1; day <= 10 && closedAt < 0; day++) {
+    /* The compact map's "Næst: …" is never cut short on a narrow screen
+       (review nit): a long one wraps, whole, inside the box. */
+    if (day === 2 && !wrapped) {
+      wrapped = true;
+      const fit = await page.evaluate(() => {
+        const n = document.querySelector("#guidemap .gmini-next");
+        if (!n) return null;
+        const was = n.textContent;
+        n.textContent = "Næst: Einvígi, Stigatafla, Markmið hópsins og Bekkjarfélagar";
+        const box = n.closest(".gmini").getBoundingClientRect(), r = n.getBoundingClientRect();
+        const out = { cut: n.scrollWidth > n.clientWidth + 1, inside: r.right <= box.right + 1 && r.left >= box.left - 1, page: document.documentElement.scrollWidth <= innerWidth + 1 };
+        n.textContent = was;
+        return out;
+      });
+      ok(fit && !fit.cut && fit.inside && fit.page, `a long "Næst: …" on the compact map wraps whole, inside its box: ${JSON.stringify(fit)}`);
+    }
     const before = (await page.evaluate(() => window.FALLASKOLI.sitting.log().length));
     await page.evaluate(() => { const A = window.FALLASKOLI; delete A.S.guide.trig; A.openView("practice"); if (!A.run) A.next(); });
     await sleep(400);
