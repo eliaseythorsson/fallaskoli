@@ -1652,8 +1652,10 @@ export function createApp({
    * the default. Before this a guardian could change what every child on the
    * server was allowed to see.
    */
-  async function ceilingFor(userId) {
-    const all = await store.policies();
+  async function ceilingFor(userId, known = {}) {
+    /* `known`: what the caller has read already (server/guidecontrol.mjs
+       `linesOf` asks for a whole group): the user record, the policies. */
+    const all = known.policies || await store.policies();
     const mine = all[userId];
     const out = sanitisePolicy(mine || all["*"] || null);
     /* Server grading comes only from a pupil's own ceiling (#46). */
@@ -1663,7 +1665,8 @@ export function createApp({
        a ceiling; it only travels with one. */
     delete out.guide;
     const decided = userId === "*" ? null
-      : guideControl.controlOf((await store.users()).find((x) => x.id === userId));
+      : guideControl.controlOf(known.user && known.user.id === userId ? known.user
+        : (await store.users()).find((x) => x.id === userId));
     if (decided) out.guide = decided;
     return out;
   }

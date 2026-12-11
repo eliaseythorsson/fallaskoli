@@ -59,7 +59,8 @@ const ACT = {
 
 /**
  * @param {{ store: any, groupOf: (u: any) => string, audit: Function,
- *           ceilingFor: (userId: string) => Promise<any>, today?: () => string }} deps
+ *           ceilingFor: (userId: string, known?: { user?: any, policies?: any }) => Promise<any>,
+ *           today?: () => string }} deps
  *   today  the day a decision is dated ("YYYY-MM-DD"); the server's, for a test to set
  */
 export function createGuideControl({ store, groupOf, audit, ceilingFor, today = () => utcDay() }) {
@@ -76,6 +77,8 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
   /** The pupils of a group, each with their line (null without a record). */
   async function linesOf(/** @type {string} */ group) {
     const out = [];
+    /* Read once for the whole group, not once a pupil. */
+    const policies = await store.policies();
     for (const u of await learnersOf(group)) {
       const rec = await store.stateRec(u.id);
       /** @type {any} */ let guide = null;
@@ -83,7 +86,7 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
         const S = migrate(rec.state);
         /* The ceiling as the pupil's device will next get it, not as the
            stored state last cached it. */
-        S.allowed = await ceilingFor(u.id);
+        S.allowed = await ceilingFor(u.id, { user: u, policies });
         const l = pupilLine(S, fullPolicy(S));
         if (l) guide = { on: l.on, opened: l.opened, openedBy: l.openedBy, line: l.line, n: l.n, m: l.m,
           finished: l.finished, front: l.front };

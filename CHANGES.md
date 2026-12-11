@@ -38,6 +38,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   sagnorð fyrst; ein ný tegund í fyrstu lotu; Lota dagsins þegar þrír flokkar eru búnir; 15–50 lotur. Sé
   tveimur síðari flokkum víxlað í `ORDER` eða `newTypesPerSitting` breytt fellur aðeins prófið á að
   `docs/GUIDE.md` sé nýtt.
+- Þjónninn les notendur og stefnur einu sinni þegar kennari sækir línur hóps, ekki einu sinni á hvern
+  nemanda (`ceilingFor`).
 
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
