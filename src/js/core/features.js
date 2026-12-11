@@ -119,6 +119,12 @@ const LIST = [
   { id: "lifandi_umferd", beat: "before", needs: [], target: "practice.live",
     event: "live.started", eventOnly: true },
   { id: "ritun_vikunnar", beat: "after", needs: ["feature:flipar"], target: "practice.writing" },
+  /* A teacher's assignment: explained the moment the first one arrives, as
+     a live round is. The assignment itself is never held back (an
+     assignment makes its own policy, core/assignment.js), and its types
+     become met as it asks them (review I5). */
+  { id: "verkefni", beat: "before", needs: [], target: "practice.assign",
+    event: "assignment.arrived", eventOnly: true },
   /* The room of a group, explained with the duels: the leaderboard and the
      group's goal are where a practice duel "does not count" (review I5). */
   { id: "stigatafla", beat: "after", needs: [], target: "class.board", with: "einvigi" },

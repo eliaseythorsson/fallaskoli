@@ -950,6 +950,94 @@ async function whole(vp) {
   await ctx.close();
 }
 
+/* ---------- a teacher's assignment (review I5) -------------------------------------------- */
+
+/** A pupil one sitting in gets an assignment from the teacher (a stand-in
+    server). It is never held back: it is on the home screen at once, and
+    explained there, once, the moment it arrives — even on Stafsetning, a
+    flokkur the pupil has not met. It can be played; its question types
+    come with their worked examples, and are met afterwards. */
+async function assignment(vp) {
+  where = `[${vp.name} assignment]`;
+  through.vp = vp;
+  const { ctx, page } = await open(vp);
+  const F = TEXTS.features, W = TEXTS.shows;
+  await waitBeat(page, "the welcome");
+  await click(page, '#guide .gyear[data-year="8"]');
+  await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
+  await page.keyboard.press("Escape");
+  await waitNoBeat(page);
+  const path = computePath(createPolicy(null, { ...presetPolicy(8) }));
+  const one = path.sittings[0];
+  await page.evaluate((steps, moments) => {
+    const A = window.FALLASKOLI, S = A.S, g = S.guide;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    for (const id of steps) g.done[id] = { d: day, by: "sitting" };
+    for (const m of moments) g.told[m] = day;
+    g.told["feature:_parts"] = day;
+    S.totalAnswers = 10; S.totalCorrect = 8;
+    A.next();
+  }, one.steps, [...path.start, one.before, one.after].filter(Boolean));
+  await sleep(300);
+  ok(!(await beat(page)), "at rest after the first sitting nothing is owed");
+  const stafsetning = path.sittings.filter((x) => x.skill === "stafsetning").flatMap((x) => x.types);
+  const deliver = (list) => page.evaluate(async (list) => {
+    const A = window.FALLASKOLI;
+    const was = A.server;
+    A.server = { assignments: async () => ({ assignments: list }) };
+    try { await A.loadAssignments(); } finally { A.server = was; }
+  }, list);
+  const due = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const a1 = { id: "a1", open: true, target: { kind: "skill", id: "stafsetning" }, n: 6, due, mine: null };
+
+  /* 1. It arrives: on the board, and explained there at once. */
+  await deliver([a1]);
+  await waitBeat(page, "the explanation of the assignment");
+  const b = await beat(page);
+  ok(b && b.kind === "spotlight" && b.title === F.verkefni.nm && b.text === W.verkefni.strip.text,
+    `the first assignment is explained as it arrives: ${JSON.stringify(b && [b.kind, b.title])}`);
+  ok(b && b.inside && await shown(page, '#task [data-guide="practice.assign"] [data-assign="a1"]'),
+    "the ring is on the assignment's own box, with its button, and the words are inside the window");
+  await shot(page, vp, "feature-verkefni");
+  await guideNext(page);
+  await waitNoBeat(page);
+  const told = () => page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.told));
+  ok((await told()).includes("feature:verkefni"), "it is written down");
+
+  /* 2. Once: drawn again, or another assignment, explains nothing. */
+  await page.evaluate(() => window.FALLASKOLI.next());
+  await deliver([a1, { ...a1, id: "a2", target: { kind: "skill", id: "fornofn" } }]);
+  await sleep(500);
+  ok(!(await beat(page)), "a second assignment, or the home screen drawn again, is not explained again");
+  ok(await page.evaluate(() => window.FALLASKOLI.sitting.log().filter((e) => e.moment === "feature:verkefni").length === 1), "…it was shown once");
+
+  /* 3. It is played, all of it: its types are not held back, each new one
+     opens with its worked example, and afterwards they are met. */
+  const metBefore = await page.evaluate(() => Object.keys(window.FALLASKOLI.S.guide.done).map((x) => x.slice(5)));
+  ok(!stafsetning.some((t) => metBefore.includes(t)), "before it, no type of Stafsetning is met");
+  await click(page, '#task [data-assign="a1"]');
+  await waitFor(page, "window.FALLASKOLI.run && window.FALLASKOLI.cur", "the assignment's session");
+  const asked = [], fresh = [];
+  for (let k = 0; k < 40; k++) {
+    const r = await page.evaluate(() => { const A = window.FALLASKOLI; return A.run && A.cur ? { assignment: !!A.run.assignment, type: A.cur.typeId, ex: !!document.querySelector("#task .workedex"), i: A.run.i } : null; });
+    if (!r) break;
+    if (await beat(page)) { await through(page); continue; }
+    ok(r.assignment, "the session is the assignment's");
+    if (!asked.includes(r.type)) { asked.push(r.type); fresh.push([r.type, r.ex]); }
+    if (k === 0) await shot(page, vp, "assignment-question");
+    await scripted(page, true);
+    await sleep(80);
+  }
+  await closeBadges(page);
+  ok(asked.length > 0 && asked.every((t) => !metBefore.includes(t)), `it asked types the pupil had not met: ${asked.join(", ")}`);
+  ok(fresh.every(([, ex]) => ex), `each new type opened with its worked example: ${JSON.stringify(fresh)}`);
+  const after = await page.evaluate(() => window.FALLASKOLI.S.guide.done);
+  ok(asked.every((t) => after[`type:${t}`] && after[`type:${t}`].by === "assignment"), `its types are met, through the assignment: ${asked.map((t) => `${t}:${after[`type:${t}`] && after[`type:${t}`].by}`).join(", ")}`);
+  ok((await page.evaluate(() => window.FALLASKOLI.sitting.log().filter((e) => e.moment === "feature:verkefni").length)) === 1,
+    "the assignment was not explained again on its way");
+  await ctx.close();
+}
+
 /* ---------- a narrow ceiling: the tail, then the closing (review M7) --------------------- */
 
 /** Two flokkar on: the types run out before the features do. After the last
@@ -1366,6 +1454,8 @@ try {
   await run(classroom, DESK);
   await run(lesefni, PHONE);
   await run(lesefni, DESK);
+  await run(assignment, PHONE);
+  await run(assignment, DESK);
   await run(narrowTail, PHONE);
   await run(narrowTail, DESK);
   await run(teacherStarts, PHONE);

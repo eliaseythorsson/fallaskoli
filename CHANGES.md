@@ -15,6 +15,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
   það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (lotur 1 og 2), boðið um bekk og
   lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.
+- **Verkefni eru eiginleiki** (`verkefni` í `core/features.js`, aðeins á atburði): fyrsta verkefnið frá
+  kennaranum er útskýrt um leið og það kemur, á reitnum sjálfum efst á síðunni Æfa (eins og lifandi
+  umferð): að kennarinn valdi efnið, að þar geti komið tegundir spurninga sem nemandinn hefur ekki kynnst,
+  hver með sýnidæmi, og hvar verkefnin eru. Verkefninu sjálfu er aldrei haldið aftur og tegundir þess
+  teljast kynntar eftir það. Vafrapróf: `assignment` í `tools/guide-flow-test.mjs` (þjónn í staðgengli
+  sendir verkefni eftir lotu 1).
 - Próf (`tests/core/guide-numbers.test.js`) heldur öllum skjám við sama númer á hverri lotu þegar kennari
   færir flokka: hnappurinn á heimaskjánum, „opnast í lotu N“ þar og í Færnikortinu, Lesefni,
   Leiðarvísir, kortið og lína kennarans.

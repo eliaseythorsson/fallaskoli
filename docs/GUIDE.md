@@ -282,4 +282,5 @@ the event first happens, if that is before its place on the path.
 | Endalaus lota | `endalaus_lota` | 19 | after | `feature:lotuval` |  | `practice.endless` |
 | Bekkjareinvígi | `lidaeinvigi` | on its event only | before |  | `teamduel.started` | `practice.teamduel` |
 | Lifandi umferð | `lifandi_umferd` | on its event only | before |  | `live.started` | `practice.live` |
+| Verkefni | `verkefni` | on its event only | before |  | `assignment.arrived` | `practice.assign` |
 <!-- guide:features:end -->

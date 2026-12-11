@@ -81,6 +81,7 @@ export const HOW = Object.freeze({
   thrjar_i_rod: "place",
   erfid_ord: "place",
   lifandi_umferd: "now",
+  verkefni: "now",
 });
 
 /** The feature an event belongs to, or null.

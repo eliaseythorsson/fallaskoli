@@ -57,6 +57,7 @@ export const WHEN = Object.freeze({
   rescue: "a rescue drill has just been offered on the board",
   teamduel: "a team duel the teacher set is waiting for the pupil",
   live: "a teacher has opened a live round for the pupil's group",
+  assign: "a teacher has set the pupil's group an assignment (on a server)",
   classgoal: "the pupil's group has a goal this week (on a server)",
 });
 
@@ -107,6 +108,7 @@ export const TARGETS = Object.freeze({
   "practice.rescue": { view: "practice", when: "rescue", built: "src/js/ui/drill.js" },
   "practice.teamduel": { view: "practice", when: "teamduel", built: "src/js/ui/duel.js" },
   "practice.live": { view: "practice", when: "live", built: "src/js/ui/live.js" },
+  "practice.assign": { view: "practice", when: "assign", built: "src/js/ui/session.js" },
 
   /* Æfa: inside a session. */
   "question.retry": { view: "practice", when: "retry", built: "src/js/ui/render.js" },

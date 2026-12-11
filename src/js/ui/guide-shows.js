@@ -196,6 +196,9 @@ export function createShows(app, h) {
     hopmarkmid: () => [],
     lidaeinvigi: () => [spot("lidaeinvigi", "strip", "practice.teamduel", {}, { open: false, prepare: home })],
     lifandi_umferd: () => [spot("lifandi_umferd", "strip", "practice.live", {}, { open: false })],
+    /* The assignment is on the board already (it is never held back): the
+       spotlight is on its box. */
+    verkefni: () => [spot("verkefni", "strip", "practice.assign", {}, { open: false })],
     ritun_vikunnar: () => [spot("ritun_vikunnar", "offer", "practice.writing", {}, { open: false, prepare: home })],
 
     stillingar: () => [
@@ -235,5 +238,5 @@ export function createShows(app, h) {
 /** The feature ids that have a show of their own (for the tests). */
 export const SHOWN = Object.freeze(["namsleidin", "faernikort", "flipar", "lesefni", "xp", "thyngd", "annad_taekifaeri",
   "upprifjun", "dagsmarkmid", "villurnar_minar", "thrjar_i_rod", "lota_dagsins", "blandad", "lotuval", "endalaus_lota",
-  "merki", "einvigi", "stigatafla", "hopmarkmid", "lidaeinvigi", "lifandi_umferd", "ritun_vikunnar", "stillingar", "ordin_min", "ordakort", "bjorgun",
+  "merki", "einvigi", "stigatafla", "hopmarkmid", "lidaeinvigi", "lifandi_umferd", "verkefni", "ritun_vikunnar", "stillingar", "ordin_min", "ordakort", "bjorgun",
   "erfid_ord"]);

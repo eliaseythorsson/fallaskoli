@@ -264,6 +264,18 @@ const REACH = {
       try { await A.loadLive(); } finally { A.server = server; A.profile = profile; }
     });
   },
+  /* A teacher's assignment, as the server sends it (GET /assignments),
+     drawn at the top of the home screen (ui/session.js `assignmentsHTML`). */
+  async assign(page) {
+    await toRest(page);
+    await page.evaluate(async () => {
+      const A = window.FALLASKOLI;
+      const was = A.server;
+      A.server = { assignments: async () => ({ assignments: [{ id: "a1", open: true, target: { kind: "skill", id: "stafsetning" },
+        n: 10, due: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10), mine: null }] }) };
+      try { await A.loadAssignments(); } finally { A.server = was; }
+    });
+  },
   /* The group's goal this week, as the server sends it (GET /classgoal),
      drawn by Skólastofan's own renderer. */
   async classgoal(page) {
@@ -334,7 +346,7 @@ const REACH = {
 };
 
 /** The order the states are visited in: those at rest first, a session last. */
-const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live", "classgoal",
+const ORDER = ["guide", "rest", "due", "thyngd", "patterns", "carddue", "rescue", "teamduel", "live", "assign", "classgoal",
   "question", "verdict", "retry", "three", "hardword", "summary"];
 
 const KEYS = Object.keys(TARGETS);

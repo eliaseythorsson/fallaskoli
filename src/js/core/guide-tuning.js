@@ -500,6 +500,7 @@ export const TEXTS = Object.freeze({
       rescue: "þegar björgunaræfing býðst",
       teamduel: "þegar bekkjareinvígi er í gangi",
       live: "þegar lifandi umferð er í gangi",
+      assign: "þegar kennarinn hefur sett verkefni",
       classgoal: "þegar hópurinn hefur markmið",
     }),
     /** The state of a feature for a pupil on the guide. */
@@ -515,6 +516,7 @@ export const TEXTS = Object.freeze({
     events: Object.freeze({
       "teamduel.started": "Opnast þegar kennarinn setur bekkjareinvígi af stað",
       "live.started": "Opnast þegar kennarinn setur lifandi umferð af stað",
+      "assignment.arrived": "Opnast þegar kennarinn setur hópnum verkefni",
       other: "Opnast þegar á þarf að halda",
     }),
     /** The state of a question type for a pupil on the guide. */
@@ -624,6 +626,9 @@ export const TEXTS = Object.freeze({
     },
     lidaeinvigi: {
       strip: { text: "Kennarinn hefur sett af stað bekkjareinvígi: tvö lið keppa og meðaltal liðsins gildir, svo öll svör telja. Smelltu á „Spila núna“ þegar þú vilt svara þínum spurningum." },
+    },
+    verkefni: {
+      strip: { text: "Kennarinn þinn hefur sett hópnum verkefni og valið efnið í það. Þar geta því komið tegundir spurninga sem þú hefur ekki kynnst enn, og hverri nýrri tegund fylgir sýnidæmi. Verkefnin eru alltaf hér, efst á síðunni Æfa." },
     },
     lifandi_umferd: {
       strip: { text: "Kennarinn hefur sett af stað lifandi umferð: allur hópurinn svarar sömu spurningunum á sama tíma. Smelltu á „Vera með“ til að taka þátt." },
@@ -741,6 +746,8 @@ export const TEXTS = Object.freeze({
     /* The app's own name for a team duel (ui/duel.js, ui/teamduel.js). */
     lidaeinvigi: { nm: "Bekkjareinvígi",
       text: "Kennarinn getur sett af stað bekkjareinvígi þar sem tvö lið keppa. Öll svör telja fyrir liðið." },
+    verkefni: { nm: "Verkefni",
+      text: "Kennarinn getur sett hópnum verkefni: spurningar um efni sem kennarinn velur. Þar geta komið tegundir spurninga sem þú hefur ekki kynnst enn, hver með sýnidæmi. Verkefnin eru efst á síðunni Æfa." },
     lifandi_umferd: { nm: "Lifandi umferð",
       text: "Kennarinn getur sett af stað lifandi umferð þar sem allur hópurinn svarar sömu spurningunum á sama tíma." },
     ritun_vikunnar: { nm: "Ritun vikunnar",

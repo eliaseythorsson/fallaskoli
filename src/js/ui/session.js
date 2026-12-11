@@ -15,7 +15,7 @@ import { skillLevel } from "../core/progress.js";
 import { effectivePolicy, fullPolicy, todayKey } from "../core/state.js";
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText } from "../core/guide.js";
-import { featureOn } from "./feature-gate.js";
+import { featureOn, eventOK } from "./feature-gate.js";
 import { homeModel, mapStanding } from "../core/guide-flow.js";
 import { listText } from "../core/guide-map.js";
 import { QUESTION_TYPES } from "../core/policy.js";
@@ -145,7 +145,7 @@ export function assignmentsHTML(list, { usable = () => true, now = Date.now() } 
       ${ok ? `<button type="button" class="${done ? "ghost" : "go"} assigngo" data-assign="${esc(a.id)}">${done ? "Gera aftur" : "Byrja →"}</button>` : ""}
     </div>`;
   };
-  return `<div class="assignbox">
+  return `<div class="assignbox" data-guide="practice.assign">
     <p class="eyebrow"><span>📌 ${open.length === 1 ? "Verkefni" : `Verkefni · ${open.length}`}</span><b>sett fyrir hópinn þinn</b></p>
     ${open.map(row).join("")}
   </div>`;
@@ -244,6 +244,10 @@ export function renderPicker(app) {
   const fresh = st0 && st0.on && st0.finished && st0.today && st0.today.types.length ? newTodayText(st0.today) : null;
   const freshLine = fresh ? `<p class="newtoday" id="newtoday" role="status"><b>${esc(fresh.line)}</b> <span>${esc(fresh.how)}</span></p>` : "";
   const assigned = assignmentsHTML(app.assignments, { usable: (a) => assignmentUsable(app, a) });
+  /* Námsleiðin: the first assignment is explained as it arrives (a "now"
+     moment, core/guide-queue.js HOW). The answer is not asked: an
+     assignment is never held back (it makes its own policy, core/assignment.js). */
+  if (assigned) eventOK(app, "assignment.arrived");
   el.innerHTML = `<div class="card runpick">
     ${assigned}
     ${guideBox}
