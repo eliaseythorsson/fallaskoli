@@ -185,6 +185,7 @@ import { isObj, dayStr, later, earlier } from "./slicerules.js";
 /** @typedef {import("../types").Run} Run */
 /** @typedef {import("../types").GuideRecord} GuideRecord */
 /** @typedef {import("../types").GuideRun} GuideRun */
+/** @typedef {import("../types").Policy} Policy */
 /** @typedef {import("./guide.js").Declarations} Declarations */
 /** @typedef {import("./guide.js").GuidePolicy} GuidePolicy */
 /** @typedef {import("./guide.js").Path} Path */
@@ -873,6 +874,51 @@ export function guideGate(P, S, { also = [], full = P, d = DECLARATIONS } = {}) 
 }
 
 /* ---------- a session and the guide --------------------------------------------------------- */
+
+/**
+ * Ný tegund í dag: the guide's part of a session that can carry the next
+ * group of new question types, or null when there is none — no guide, the
+ * guided part not over yet, or nothing left to bring. `skill`: the group's
+ * own skill, for the caller to tell whether this session is about it
+ * (core/run.js `withGuide`). The new types are asked first
+ * (`firstQuestions`).
+ * @param {State} S @param {Policy} P  the pupil's FULL policy (core/state.js `fullPolicy`)
+ * @param {number} n  the session's size @param {string} today
+ * @param {Declarations} [d] @returns {?GuideRun}
+ */
+export function todayGuide(S, P, n, today, d = DECLARATIONS) {
+  const due = standing(S, P, today, d).today;
+  if (!due) return null;
+  return /** @type {GuideRun} */ ({ kind: "today", types: due.types.slice(), first: firstQuestions(due.types, n, d.limits), skill: due.skill });
+}
+
+/**
+ * The next guided sitting's part of its session ("Áfangi n af m"), or null
+ * when there is no sitting to do: its new types and the questions that open
+ * with them, its place on the path, the skill it places, the page it offers
+ * and the moment after it. After a long break (`away`) it brings nothing new.
+ * `size`: the sitting's length, of which `guide.first` are the opening
+ * questions (core/today.js `planSitting` plans the rest).
+ * @param {State} S @param {Policy} P  the pupil's FULL policy
+ * @param {string} today @param {{ n?: number, d?: Declarations }} [o]
+ * @returns {?{ size: number, guide: GuideRun }}
+ */
+export function sittingGuide(S, P, today, { n = undefined, d = DECLARATIONS } = {}) {
+  const st = standing(S, P, today, d);
+  if (!st.on || !st.next) return null;
+  const size = Math.max(1, Math.floor(n || d.limits.questionsPerSitting));
+  const types = st.away ? [] : st.next.types.slice();
+  const first = firstQuestions(types, size, d.limits).slice(0, size);
+  const s = st.next.sitting;
+  return { size, guide: /** @type {GuideRun} */ ({ kind: "sitting", types, first, away: st.away, id: s.id, n: st.n, m: st.m,
+    skill: s.skill,
+    /* The skill's first sitting places it (core/placement.js): only when
+       the sitting is a step, and it still has something of the skill to ask. */
+    place: !st.away && s.opens && s.skill && types.length ? s.skill : null,
+    read: s.read || null,
+    /* The moment shown after the summary, where the result landed. */
+    after: st.away ? null : st.next.after }) };
+}
 
 /**
  * The questions a session opens with for its new types: each asked
