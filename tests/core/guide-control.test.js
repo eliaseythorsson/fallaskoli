@@ -209,19 +209,23 @@ test("the teacher's line is the line of the pupil's own map, from the full polic
   assert.doesNotMatch(JSON.stringify(pupilLine(S, fullPolicy(S))), /\d{4}-\d{2}-\d{2}/);
 });
 
-test("the map's standing agrees with the record's: a type that came late does not send the pupil back", () => {
+test("the map's standing agrees with the record's: a sitting with a type not met is ahead, wherever it stands", () => {
   const S = pupil(8);
   walk(S, 5);
   /* One type of the second sitting is taken out of the record, as if the
-     app had since put it there: it is late, the pupil is still at sitting 6. */
+     app had since put it there: that sitting is ahead again — not passed
+     over — and comes next; the pupil has done four. */
   const second = computePath(fullPolicy(S)).sittings[1];
   delete S.guide.done[second.steps[0]];
   const st = standing(S, fullPolicy(S), null);
-  assert.equal(st.n, 6);
-  assert.ok(st.late.includes(second.types[0]));
+  assert.deepEqual([st.n, st.m], [5, computePath(fullPolicy(S)).m]);
+  assert.deepEqual(st.late, []);
+  assert.equal(st.next.sitting.id, second.id);
+  assert.deepEqual(st.next.types, [second.types[0]]);
   const model = mapModel(st.path, mapStanding(S, st));
-  assert.equal(model.n, 6);
-  assert.equal(model.done, 5);
+  assert.deepEqual([model.n, model.done, model.m], [5, 4, st.m]);
+  assert.equal(model.groups.flatMap((g) => g.stops).find((x) => x.state === "next").id, second.id);
+  assert.equal(pupilLine(S, fullPolicy(S)).n, 5);
   /* Finished by the record is finished on the map. */
   walk(S, 100);
   const end = standing(S, fullPolicy(S), null);

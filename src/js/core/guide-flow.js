@@ -60,29 +60,29 @@ const typeName = (/** @type {string} */ id) => (catalogueEntry(id) || {}).nm || 
 
 /**
  * The record as the map reads it (core/guide-map.js `mapModel`): every
- * sitting behind the pupil done — whether each of its types was met there
- * or has since joined Ný tegund í dag — and the next one next. `st`:
- * core/guide-record.js `standing` of the same pupil; without it, the
+ * sitting behind the pupil on their road done, the next one next, and the
+ * numbers the pupil reads (core/guide-record.js `standing`: the road's
+ * sittings carry them). `st`: `standing` of the same pupil; without it, the
  * record's ids alone.
  * @param {?State} S @param {?Standing} [st]
- * @returns {{ doneSteps: Set<string>, doneMoments: Set<string>, nextSitting: ?number, m: ?number, numbers: ?Map<number, number> }}
+ * @returns {{ doneSteps: Set<string>, doneMoments: Set<string>, nextSitting: ?number, m: ?number,
+ *             numbers: ?Map<number, number>, gone: number }}
  */
 export function mapStanding(S, st = null) {
   const v = guideOf(S);
   const doneSteps = new Set([...v.met].map(stepId)), doneMoments = new Set(v.told);
   const sittings = st && st.path ? st.path.sittings : [];
   if (st && st.path) {
-    /* Behind the pupil: what they read a number below their own on. */
-    const n = st.next ? st.no.get(st.next.sitting.id) || 0 : sittings.length + 1;
-    for (const s of sittings) {
-      if ((st.no.get(s.id) || 0) >= n) continue;
+    /* Behind the pupil: what stands before the next sitting on the road. */
+    const k = st.next ? sittings.indexOf(st.next.sitting) : sittings.length;
+    for (const s of sittings.slice(0, Math.max(0, k))) {
       s.steps.forEach((id) => doneSteps.add(id));
       for (const m of [s.before, s.after]) if (m) doneMoments.add(m);
     }
   }
-  /* The numbers the pupil reads, by the sitting's place on the path. */
-  const numbers = st && st.path ? new Map(sittings.map((s) => [s.n, st.no.get(s.id) || s.n])) : null;
-  return { doneSteps, doneMoments, nextSitting: st && st.next ? st.next.sitting.n : null, m: st && st.on ? st.m : null, numbers };
+  const numbers = st && st.path ? new Map(sittings.map((s) => [s.n, s.n])) : null;
+  return { doneSteps, doneMoments, nextSitting: st && st.next ? st.next.sitting.n : null, m: st && st.on ? st.m : null,
+    numbers, gone: st && st.on ? st.gone : 0 };
 }
 
 /**
@@ -196,7 +196,7 @@ export function laterSkills(st) {
        to open: it is on the main button, and nothing waits for it. */
     if (st.next && st.next.sitting.skill === s.skill) continue;
     const sk = skillById(s.skill);
-    const n = st.no.get(s.id) || s.n;
+    const n = s.n;
     out.push({ skill: s.skill, name: skillName(s.skill), ico: (sk && sk.ico) || "", n,
       text: fillText(TEXTS.home.opens, { n }) });
   }
@@ -273,7 +273,7 @@ export function skillmapGuide(S, P, today = null, d = DECLARATIONS) {
     if (!P.skill(skill) || st.features.has(feature)) continue;
     const at = st.path.featureAt[feature];
     const s = at ? st.path.sittings.find((x) => x.n === at) : null;
-    const n = s ? st.no.get(s.id) || s.n : null;
+    const n = s ? s.n : null;
     lanes[skill] = n ? { locked: true, n, text: fillText(TEXTS.skillmap.opens, { n }) }
       : { locked: true, text: TEXTS.skillmap.laterSaid.replace(/\.$/, "") };
   }

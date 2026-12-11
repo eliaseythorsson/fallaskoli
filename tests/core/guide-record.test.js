@@ -24,6 +24,7 @@ import { guideSlice, cleanRecord, mergeRecords, guideOf, metTypes, featureOpen, 
 import { planSitting } from "../../src/js/core/today.js";
 import { TOPIC, newRun, runPolicy, withGuide, typesPolicy } from "../../src/js/core/run.js";
 import { assignmentPolicy } from "../../src/js/core/assignment.js";
+import { needsMet } from "../../src/js/core/guide-queue.js";
 import { dayPlus } from "../guide-sim.js";
 
 const D0 = "2027-01-04";
@@ -190,20 +191,30 @@ test("the features: closed until their moment is explained, the welcome always o
   assert.ok(!st.owed.includes("feature:xp"));
 });
 
-test("a moment whose sitting is behind the pupil and was never shown is owed, oldest first", () => {
+test("a moment whose sitting is behind the pupil and was never shown is owed, oldest first — once its needs are met", () => {
   const S = pupil(8);
   const path = at(S).path;
   /* Three sittings played, no moment ever shown. */
   for (let k = 0; k < 3; k++) markSitting(S, at(S).next.types, D0);
-  const st = at(S);
-  const want = [...path.start, ...path.sittings.slice(0, 3).flatMap((s) => [s.before, s.after]).filter(Boolean)];
-  assert.deepEqual(st.owed, want);
+  let st = at(S);
   assert.equal(st.n, 4);
+  const passed = [...path.start, ...path.sittings.slice(0, 3).flatMap((s) => [s.before, s.after]).filter(Boolean)];
+  /* Owed: those passed, in their order — each only while its needs are met
+     (core/guide-queue.js `needsMet`); the rest wait until they are. */
+  assert.deepEqual(st.owed, passed.filter((m) => needsMet(st, m)));
+  assert.ok(st.owed.length >= 1 && st.owed[0] === path.start[0]);
+  const held = passed.filter((m) => !needsMet(st, m));
+  assert.ok(held.length > 0, "some moment of the first sittings needs another explained first");
+  /* Shown in order, each opens the way for what needed it, and all are owed in the end. */
+  for (let k = 0; k < 10 && at(S).owed.length; k++) markExplained(S, at(S).owed[0], D0);
+  st = at(S);
+  assert.deepEqual(st.owed, []);
+  for (const m of passed) assert.ok(S.guide.told[m], m);
 });
 
 /* ---------- done stays done ------------------------------------------------------------ */
 
-test("a change of year in mid-guide: done stays done, what would have come earlier joins Ný tegund í dag", () => {
+test("a change of year in mid-guide: done stays done, and what year 10 puts behind the pupil is still taught in a sitting", () => {
   const S = pupil(8);
   const met = walk(S, 12);
   const before = at(S);
@@ -218,10 +229,12 @@ test("a change of year in mid-guide: done stays done, what would have come earli
   const ahead = st.path.sittings.filter((s) => s.n >= st.n).flatMap((s) => s.types);
   const reach = new Set([...st.met, ...ahead, ...st.queue, ...st.path.waiting.map((w) => w.type)]);
   for (const t of CATALOGUE) if (askable(fullPolicy(S), t) && t.weightInRun !== 0) assert.ok(reach.has(t.id), t.id);
-  /* What year 10 puts before where the pupil stands is late, not a sitting to go back to. */
-  const behind = st.path.sittings.filter((s) => s.n < st.n).flatMap((s) => s.types).filter((t) => !met.includes(t));
-  assert.deepEqual(st.late, behind);
-  for (const t of st.late) assert.ok(st.queue.includes(t));
+  /* Nothing is late: every sitting before the next on the road is done,
+     and every type of year 10's sittings comes in one of them. */
+  const k = st.path.sittings.indexOf(st.next.sitting);
+  assert.deepEqual(st.path.sittings.slice(0, k).flatMap((s) => s.types).filter((t) => !met.includes(t)), []);
+  assert.deepEqual(st.late, []);
+  assert.equal(st.n, before.n, "and the pupil reads the number they did");
   /* And back to year 8: where they were. */
   S.allowed = sanitisePolicy(presetPolicy(8));
   assert.equal(at(S).n, before.n);
@@ -266,33 +279,41 @@ test("a skill the pupil has not reached, switched off: never taught, never misse
   assert.equal([...at(S).met].some((t) => CATALOGUE.find((x) => x.id === t).skill === "fornofn"), false);
 });
 
-test("the catalogue and the order change in mid-guide: nothing is re-taught, the new comes as Ný tegund í dag", () => {
+test("the catalogue and the order change in mid-guide: nothing is re-taught, nothing passed over, N goes on", () => {
   const S = pupil(8);
   const met = walk(S, 9);
   const before = at(S);
+  /** Walk to the end of the guided part: every sitting a step, N one more each time, none skipped. */
+  const lead = (S0, d) => {
+    const taught = [];
+    for (let k = 0, st = at(S0, D0, d); st.next && k < 60; k++, st = at(S0, D0, d)) {
+      const ahead = st.path.sittings.filter((x) => x.types.some((t) => !st.met.has(t)));
+      assert.equal(st.next.sitting, ahead[0], "the next sitting is the first with a type not met");
+      assert.equal(st.n, st.m - ahead.length + 1, "N is the sittings done and one");
+      taught.push(...walk(S0, 1, D0, d));
+      assert.equal(at(S0, D0, d).n, Math.min(st.n + 1, st.m), "one sitting, one step");
+      assert.equal(at(S0, D0, d).m, st.m, "M stays");
+    }
+    assert.equal(at(S0, D0, d).finished, true);
+    assert.equal(new Set(taught).size, taught.length, "nothing twice");
+    assert.equal(taught.some((t) => met.includes(t)), false, "nothing re-taught");
+    return taught;
+  };
 
-  /* 1. A new question type, ranked first in Nafnorð — long behind the pupil. */
+  /* 1. A new question type, ranked first in Nafnorð — long behind the pupil.
+        It has a guided sitting, so it is taught in one, next: nothing is late. */
   const fill = CATALOGUE.find((t) => t.id === "fill");
   const d1 = { ...DECLARATIONS, catalogue: [...CATALOGUE, { ...fill, id: "ny_tegund" }],
     order: DECLARATIONS.order.map((o) => (o.skill === "nafnord" ? { ...o, types: ["ny_tegund", ...o.types] } : o)) };
-  /* The ceiling of a year knows only the types it was made from; this one is allowed. */
   let st = at(S, D0, d1);
   assert.equal(st.path.typeAt.ny_tegund.where, "sitting");
-  assert.ok(st.path.typeAt.ny_tegund.n < before.n, "it would have come earlier");
-  assert.deepEqual(st.next.types, before.next.types, "the next sitting is the one it was");
-  /* (With it, Nafnorð's guided three are others than they were: the sitting
-     that now pairs a met type with one not met is behind the pupil too.) */
-  assert.equal(st.late[0], "ny_tegund");
-  assert.equal(st.late.some((t) => met.includes(t)), false);
-  assert.equal(st.queue[0], "ny_tegund");
+  assert.deepEqual(st.next.types, ["ny_tegund"], "its sitting comes next");
+  assert.deepEqual(st.late, []);
+  assert.equal(st.queue.includes("ny_tegund"), false);
   assert.deepEqual(sorted(st.met), sorted(met));
-  /* The guided part first; then it arrives, before the rest. */
   const S1 = JSON.parse(JSON.stringify(S));
-  walk(S1, 40, D0, d1);
-  st = at(S1, D0, d1);
-  assert.equal(st.finished, true);
-  assert.equal(st.today.from, "late");
-  assert.equal(st.today.types[0], "ny_tegund");
+  assert.equal(lead(S1, d1)[0], "ny_tegund");
+  assert.equal(S1.guide.done["type:ny_tegund"].by, "sitting");
 
   /* 2. The order of the skills turned round behind the pupil, and two types of
         a skill swapped: sittings pair differently, the ids are the same. */
@@ -302,11 +323,12 @@ test("the catalogue and the order change in mid-guide: nothing is re-taught, the
   const d2 = { ...DECLARATIONS, order };
   st = at(S, D0, d2);
   assert.deepEqual(sorted(st.met), sorted(met));
+  assert.deepEqual(st.late, []);
   assert.equal(st.next.types.some((t) => met.includes(t)), false, "nothing re-taught");
   const S2 = JSON.parse(JSON.stringify(S));
-  const taught = walk(S2, 40, D0, d2);
-  assert.equal(taught.some((t) => met.includes(t)), false);
-  assert.equal(new Set(taught).size, taught.length, "and nothing twice");
+  const taught = lead(S2, d2);
+  /* Every type of every sitting is met in a sitting or was met before. */
+  for (const t of st.path.sittings.flatMap((x) => x.types)) assert.ok(met.includes(t) || taught.includes(t), t);
 
   /* 3. A type the pupil has met leaves the catalogue: the record keeps its id,
         the path goes on without it. */
@@ -314,21 +336,26 @@ test("the catalogue and the order change in mid-guide: nothing is re-taught, the
     order: DECLARATIONS.order.map((o) => ({ ...o, types: o.types.filter((t) => t !== "no_val") })) };
   st = at(S, D0, d3);
   assert.ok(st.met.has("no_val"));
-  assert.deepEqual(st.next.types, before.next.types);
+  /* Nafnorð's guided types are now others: the one that has come into them
+     is taught next, in a sitting, rather than after the whole guide. */
+  assert.deepEqual(st.next.types, ["no_beyging"]);
+  assert.deepEqual(st.late, []);
 
-  /* 4. A sitting the pupil did moves far down the order: it does not carry
-        them past everything between (the count of sittings done, not the last). */
+  /* 4. A flokkur the pupil did moves far down the order: it does not carry
+        them past anything between. */
   const d4 = { ...DECLARATIONS, order: [...DECLARATIONS.order.filter((o) => o.skill !== "lysingarord"),
     DECLARATIONS.order.find((o) => o.skill === "lysingarord")] };
   st = at(S, D0, d4);
   assert.equal(st.next.types.some((t) => met.includes(t)), false);
-  const skipped = st.path.sittings.filter((s) => s.n < st.next.sitting.n && s.types.some((t) => !met.includes(t)));
-  assert.ok(skipped.length <= 2, `${skipped.length} sittings passed over by a move`);
+  const k = st.path.sittings.indexOf(st.next.sitting);
+  assert.deepEqual(st.path.sittings.slice(0, k).filter((x) => x.types.some((t) => !met.includes(t))), [], "nothing passed over");
+  assert.equal(st.n, before.n, "and the pupil reads the same number");
+  lead(JSON.parse(JSON.stringify(S)), d4);
 });
 
 /* ---------- the ways a type is met ------------------------------------------------------ */
 
-test("an assignment: asked under its own policy, and what it asked is met — without moving the pupil on", () => {
+test("an assignment: asked under its own policy, and what it asked is met — a sitting it meets whole is done", () => {
   const S = pupil(8);
   walk(S, 3);
   const before = at(S);
@@ -344,15 +371,23 @@ test("an assignment: asked under its own policy, and what it asked is met — wi
   const noted = noteSession(S, run, D0, { early: true });
   assert.deepEqual(noted, { kind: "assignment", away: false, met: ["st_y", "st_nn"], missed: [] });
   assert.deepEqual(S.guide.done["type:st_y"], { d: D0, by: "assignment" });
+  /* The sitting that would have taught them has nothing new left: it is
+     done, behind the pupil. N counts it; M stays; the next sitting is the same. */
   const st = at(S);
-  assert.equal(st.n, before.n, "not a step");
-  assert.deepEqual(st.next.types, before.next.types);
-  assert.equal(effectivePolicy(S).type("st_y") && effectivePolicy(S).skill("stafsetning"), true, "free practice has them now");
-  /* The sitting that would have taught them has nothing new left: it is passed over. */
   const home = st.path.sittings.find((s) => s.types.includes("st_y"));
   assert.deepEqual(home.types, ["st_y", "st_nn"]);
-  walk(S, home.n - st.n);
-  assert.equal(at(S).n, home.n + 1);
+  assert.ok(home.n < st.n, "it stands among those done");
+  assert.deepEqual([st.n, st.m], [before.n + 1, before.m]);
+  assert.deepEqual(st.next.types, before.next.types);
+  assert.equal(effectivePolicy(S).type("st_y") && effectivePolicy(S).skill("stafsetning"), true, "free practice has them now");
+  /* On to the end: the sitting never comes, each sitting played is one step, the last is M of M. */
+  for (let k = 0; k < 40 && at(S).next; k++) {
+    const a = at(S);
+    assert.notEqual(a.next.sitting.id, home.id);
+    walk(S, 1);
+    if (at(S).next) assert.equal(at(S).n, a.n + 1);
+    else assert.equal(a.n, a.m, "the last sitting is M of M");
+  }
   /* A type met both ways was met in a sitting. */
   markSitting(S, ["st_y"], dayPlus(D0, 3));
   assert.deepEqual(S.guide.done["type:st_y"], { d: D0, by: "sitting" });

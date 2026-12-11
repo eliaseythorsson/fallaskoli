@@ -161,22 +161,26 @@ test("mid-guide: what is behind is open or met, what is ahead says its sitting, 
   assert.ok(m.skills.some((s) => s.met > 0) && m.skills.some((s) => s.met === 0));
 });
 
-test("a moment whose place has passed unexplained opens soon; a type passed over joins Ný tegund í dag", () => {
+test("a moment whose place has passed unexplained opens soon; a sitting with a type not met comes again, next", () => {
   const S = at(8, 7);
-  const st = standing(S, fullPolicy(S), DAY);
+  let st = standing(S, fullPolicy(S), DAY);
   const behind = st.path.sittings.find((s) => s.n < st.n && s.after && s.types.length);
+  /* The moment alone: its sitting stays behind, and the moment opens soon. */
   delete S.guide.told[behind.after];
-  delete S.guide.done[`type:${behind.types[0]}`];
-  /* Still behind: another type of the sitting, or the count of sittings, says so. */
-  const m = model(S);
-  const g = m.features.find((x) => x.moment === behind.after);
+  let g = model(S).features.find((x) => x.moment === behind.after);
   assert.equal(g.state, "soon");
   assert.equal(g.stateText, L.feature.soon);
   assert.ok(g.features.every((f) => !f.show));
+  /* A type of it too: the sitting is ahead again, and next — with its moment. */
+  delete S.guide.done[`type:${behind.types[0]}`];
+  st = standing(S, fullPolicy(S), DAY);
+  assert.equal(st.next.sitting.id, behind.id);
+  assert.deepEqual(st.late, []);
+  const m = model(S);
+  g = m.features.find((x) => x.moment === behind.after);
+  assert.deepEqual([g.state, g.n], ["sitting", st.n]);
   const t = m.skills.flatMap((s) => s.types).find((x) => x.id === behind.types[0]);
-  const now = standing(S, fullPolicy(S), DAY);
-  if (now.late.includes(t.id)) assert.equal(t.state, "today");
-  else assert.equal(t.state, "sitting");
+  assert.deepEqual([t.state, t.n], ["sitting", st.n]);
 });
 
 test("finished: the map says so, every placed feature is open, the rest arrives as Ný tegund í dag", () => {

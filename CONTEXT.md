@@ -67,7 +67,7 @@ The path that leads a new pupil into the program a little at a time: every skill
 _Avoid_: tour, intro, onboarding, kynning
 
 **Sitting** (shown as "Lota N af M"):
-One guided unit of Námsleiðin, made of three beats. M is computed for each pupil. Only a sitting whose practice is played to the end moves the pupil on.
+One guided unit of Námsleiðin, made of three beats. M is computed for each pupil. Only a sitting whose practice is played to the end moves the pupil on. A sitting is done when every one of its new question types is met, however that came about; N is the sittings done and one.
 _Avoid_: session (any run of questions is a practice session), lesson, level
 
 **Beat**:

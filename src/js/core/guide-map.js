@@ -29,8 +29,12 @@
                   when that sitting is done or is not on the path.
 
    A sitting is DONE when all its steps are done; a sitting with no step
-   (features only) when its moments are. The record of ticket #280 supplies
-   the real standing; anything of this shape will do.
+   (features only) when its moments are. The record (core/guide-record.js
+   `standing`, through core/guide-flow.js `mapStanding`) supplies the real
+   standing: its path is the pupil's ROAD, the sittings already in the
+   pupil's order and numbered as the pupil reads them, so the map draws them
+   as they come and "Lota N af M" here is the record's N and M. Anything of
+   this shape will do.
 
    Pure: no DOM, no clock, no random numbers. */
 
@@ -51,6 +55,8 @@ import { fillText } from "./guide.js";
  * @property {?Map<number, number>} [numbers]  the number the pupil reads on each sitting, by its
  *           number on the path (core/guide-record.js `standing().no`); without it: the done ones first
  * @property {?number} [m]   the M of "Lota N af M", when it is more than the path's own
+ * @property {?number} [gone]  sittings the pupil did that are not on this path (a flokkur switched
+ *           off, the year changed): counted as done, before the path's own
  */
 
 /** @typedef {"done"|"next"|"later"} StopState */
@@ -159,11 +165,10 @@ export function mapModel(path, standing) {
   /** @type {MapGroup[]} */ const groups = [];
   let done = 0;
   /* The road in the pupil's own order, each stop with the number the pupil
-     reads on it. On the path as computed that is the path's own order and
-     numbers. When a teacher has moved a flokkur to the front its sittings
-     stand first on the PATH, but the pupil's road goes on from where they
-     are: what they have done first, and "Lota N" never 1 again
-     (`standing.numbers`, from core/guide-record.js `standing().no`). */
+     reads on it: the sittings' own (`n`) — the record's road already has
+     them in order and numbered (core/guide-record.js `standing`). A standing
+     may still hand other numbers (`numbers`); the stops are then drawn in
+     their order. */
   let road = path.sittings;
   /** @type {Map<number, number>} */ let numberOf = new Map(road.map((s) => [s.n, s.n]));
   if (st.numbers && path.sittings.every((s) => /** @type {Map<number, number>} */ (st.numbers).has(s.n))) {
@@ -212,9 +217,11 @@ export function mapModel(path, standing) {
     g.stateText = STATE_TEXT[g.state];
   }
 
-  /* M never shrinks: the standing may carry the longer of the path's and
-     the unmoved path's (core/guide-record.js `standing().m`). */
-  const m = Math.max(path.sittings.length, Number.isInteger(st.m) ? /** @type {number} */ (st.m) : 0);
+  /* M: the record's (core/guide-record.js `standing().m`), which counts the
+     sittings gone from the path too. */
+  const gone = Number.isInteger(st.gone) ? /** @type {number} */ (st.gone) : 0;
+  done += gone;
+  const m = Math.max(path.sittings.length + gone, Number.isInteger(st.m) ? /** @type {number} */ (st.m) : 0);
   const finished = !next;
   const nextNo = next ? /** @type {number} */ (numberOf.get(next.n)) : null;
   const label = finished ? T.finished : fillText(TEXTS.labels.sitting, { n: nextNo || 0, m });

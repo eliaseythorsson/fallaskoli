@@ -6,6 +6,19 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Námsleiðin: skráin eftir rýnina 10. desember (#278)
+- **Engu sleppt þegar leiðin breytist undir nemandanum** (`core/guide-record.js`). Lota er að baki
+  nemandanum þá og því aðeins að allar nýjar tegundir hennar séu kynntar; engin talning ræður því lengur.
+  Þegar kennari færir flokk fremst koma leiðsagnarlotur hans næst, þar sem nemandinn stendur, eins og
+  leiðin bjó þær til (nema þær bæru þar með sér tvö ný svarsnið; þá lotu síðar). Ekkert er reiknað upp
+  á nýtt og ekkert sleppist þótt fært sé aftur eða hætt við. Sama gildir þegar röðinni í
+  `core/guide-tuning.js` er breytt, flokkur er tekinn af og settur aftur á eða árgangi breytt: lotur sem
+  ekki hafa verið teknar koma í röð, með Lesefni og stöðumati, og engin leiðsagnartegund færist aftur fyrir
+  leiðina. „Lota N af M“: N eru loknar lotur og ein til, hækkar um eina við hverja lotu; M breytist ekki
+  nema árgangur eða rofar breytist; síðasta lotan er „Lota M af M“. Kortið, heimaskjárinn og lína
+  kennarans lesa sömu tölur. Útskýring er aldrei sýnd fyrr en það sem hún þarfnast er komið, hvaðan sem
+  hún kemur: Lota dagsins og Blandað aðeins þegar þrír flokkar eru búnir.
+
 ### Námsleiðin 5: einn eiginleiki í einu, biðröðin og hliðin (#283, hluti af #278)
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Hver eiginleiki í `core/features.js` virkar frá fyrsta
   degi en yfirborð hans (flipi, teljari í haus, borði, boð, gluggi) er falið þar til útskýringin hefur

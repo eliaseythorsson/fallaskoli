@@ -44,12 +44,15 @@
    unshown (core/guide-record.js `standing().owed`), then the moments asked
    for by an event, by the day of the event, oldest first. Both are worked
    out from the record, so the queue survives a reload and another device.
+   Neither is shown while its needs are not met (`needsMet`, one rule for
+   every moment: `owed` is held to it where it is worked out, and so is the
+   next sitting's own before and after).
 
    Pure: no DOM, no clock, no random numbers. Mutates only the `S` handed to
    `fire` and `noteShown`. */
 
 import { DECLARATIONS, momentId } from "./guide.js";
-import { standing, guideOf, markExplained } from "./guide-record.js";
+import { standing, guideOf, markExplained, needsMetFor } from "./guide-record.js";
 import { isObj, dayStr } from "./slicerules.js";
 
 /** @typedef {import("../types").State} State */
@@ -96,36 +99,7 @@ export const EVENTS = (d = DECLARATIONS) => d.features.filter((f) => f.event).ma
  */
 export function needsMet(st, featureId, d = DECLARATIONS) {
   if (!st.on || !st.path || !st.met || !st.skills) return true;
-  const lead = d.features.find((f) => `feature:${f.id}` === momentId(featureId, d.features));
-  if (!lead) return true;
-  const path = st.path, met = st.met, skills = st.skills;
-  const declared = new Set(d.features.map((f) => f.id));
-  const inPlay = new Set(path.sittings.map((s) => s.skill).filter(Boolean));
-  /* The skills whose guided sittings are all behind the pupil. */
-  const doneSkills = () => {
-    let k = 0;
-    for (const sk of path.skills) {
-      const mine = path.sittings.filter((s) => s.skill === sk.id);
-      if (!mine.length) continue;
-      const close = mine.findIndex((s) => s.closes);
-      const guided = close >= 0 ? mine.slice(0, close + 1) : mine;
-      if (guided.every((s) => s.types.every((t) => met.has(t)))) k++;
-    }
-    return k;
-  };
-  for (const need of lead.needs || []) {
-    const m = /^([A-Za-z]+):(.+)$/.exec(String(need));
-    if (!m) continue;
-    const [, kind, what] = m;
-    const n = Number(what);
-    if (kind === "feature") { if (declared.has(what) && !st.features.has(what)) return false; }
-    else if (st.finished) continue;
-    else if (kind === "skill") { if (inPlay.has(what) && !skills.has(what)) return false; }
-    else if (kind === "skillsDone") { if (doneSkills() < n) return false; }
-    else if (kind === "skillsOpen") { if (skills.size < n) return false; }
-    else if (kind === "typesMet") { if (met.size < n) return false; }
-  }
-  return true;
+  return needsMetFor({ path: st.path, met: st.met, skills: st.skills, features: st.features, over: !st.next }, featureId, d);
 }
 
 /** The key of the stretch the count belongs to. @param {Standing} st @param {?string} today */

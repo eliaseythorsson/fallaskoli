@@ -50,30 +50,78 @@
             `open` of that day or earlier — the pupil's own or a teacher's;
             done steps stay done. The pupil's own option stays theirs: an
             `open` of a LATER day stands, until somebody puts them back again.
-     front  skills moved to the front: each becomes the next guided sitting
-            (`declarationsFor`).
+     front  skills moved to the front: their guided sittings still ahead
+            come next, at the pupil's position (the road, below).
      open   the day a teacher opened everything for the pupil (#285). It
             does what the pupil's own `open` does, and needs a record as
             that does: without one nothing is held back anyway.
 
    ---- where the pupil stands (`standing`) -----------------------------------------
 
-   Worked out from the ids and the path as it is today, so a change of year,
-   of switches, of the catalogue or of the order re-teaches nothing:
+   Worked out from the ids and the path as it is today (core/guide.js, under
+   the pupil's FULL policy), so that a change of year, of switches, of the
+   catalogue, of the order or a teacher's move re-teaches nothing AND passes
+   nothing over. There is no count anywhere: only what is met.
 
-     - A sitting is BEHIND the pupil when all its types are met, when one of
-       them was met in a sitting, or when it stands among the first c
-       sittings, c being the number of sittings the pupil has taken part in.
-       (So a sitting the app has since put in early is behind, and one the
-       pupil did that has since moved late does not carry them past what
-       lies between.) A sitting of a skill a teacher moved to the front is
-       behind only once it is done.
-     - The NEXT sitting is the first that is not behind. Its new types are
-       those not met yet.
-     - A type not met in a sitting that is behind would now have come
-       earlier: it joins Ný tegund í dag (`late`).
-     - A sitting with no types is done when its moments are explained.
-     - The guided part is FINISHED when no sitting is next.
+     - BEHIND. A sitting is behind the pupil exactly when every one of its
+       types is met — in a sitting, through an assignment or as Ný tegund í
+       dag. Nothing else puts a sitting behind: not its position, not a
+       count of sittings played. (A sitting with no type, which only old
+       declarations can make: when its moments are explained.) So whatever
+       the order of the path, a sitting with a type not met is still AHEAD.
+     - THE ROAD: the pupil's own order of the path's sittings. The sittings
+       behind, in the path's order; then those ahead, in the path's order —
+       except the flokkar a teacher moved to the front (`front`): their
+       GUIDED sittings still ahead (those up to the one that `closes` the
+       flokkur) stand first among those ahead, at the pupil's position, each
+       as the path made it (its types, its pairing, its moments) — or, if
+       it would bring the pupil more new answer layouts there than
+       LIMITS.newLayoutsPerSitting (the path paired its types for where it
+       stood), as soon after as it brings no more, at the latest at its own
+       place. The rest keeps its order; nothing is recomputed. Moving another flokkur, or
+       clearing the move, changes only which sittings stand first, so
+       nothing is ever passed over. A flokkur whose guided sittings are all
+       behind is not moved, and the path's first sitting (it has one type)
+       is never displaced: a move takes effect once it is done.
+     - NEXT: the first sitting of the road that is ahead. Its new types are
+       those of it not met yet (half met through an assignment: the other
+       half).
+     - NUMBERS. The road is numbered in order, so "Lota N af M" is
+         N = done + 1        done: the sittings behind on the road, plus the
+                             sittings the pupil did that the path no longer
+                             has (`gone`: their flokkur or their types were
+                             switched off, or the year changed — counted on
+                             the path widened by what the pupil has met);
+         M = done + ahead.
+       Finishing a sitting adds one to N and leaves M as it was. M depends on
+       the policy (year, ceiling, switches) and the declarations only: a
+       teacher's move, an assignment or the order of playing never changes
+       it; a change of year or switches may (and N is then recounted on the
+       new path, the sittings gone included). An assignment that meets every
+       type of a sitting ahead finishes that sitting: N moves on by one. The
+       last sitting reads "Lota M af M"; after it n = m. `no`, `path` (whose
+       sittings carry these numbers as `n`) and core/guide-map.js all read
+       the same numbers.
+     - LATE: none. A type on a guided sitting is taught in it, wherever that
+       sitting now stands: a type ranked into the guided part behind the
+       pupil, a flokkur switched back on, a year changed — the sitting comes
+       next, as a normal sitting with its worked examples, its Lesefni offer
+       and its placement. A type that has left the guided part altogether
+       (its flokkur's `guided` count shrank) is in the path's `rest` and
+       comes as Ný tegund í dag in its place there, like any other. `late`
+       stays in the shape and is always empty. (This departs on purpose from
+       spec #278 §7, "what would have come earlier joins Ný tegund í dag":
+       the review of 10 Dec found that it skipped core types.)
+     - OWED: the moments not explained of the start, of the sittings behind,
+       and — once every sitting is behind — of the path's `tail`, in the
+       road's order; but only those whose needs are met as the pupil stands
+       now (`needsMetFor`, the same rules as core/guide-queue.js). The next
+       sitting's own moments are held to the same: `next.before` as the
+       pupil stands now, `next.after` as they will stand after it. A moment
+       that fails waits, owed, until its needs are met. So "Lota dagsins only
+       when three flokkar are done" holds in any order of the road.
+     - The guided part is FINISHED when no sitting is ahead and the tail is
+       explained.
 
    Ný tegund í dag, after the guided part: types behind a door whose þyngd
    the pupil has reached, then the late ones, then the path's `rest`, one
@@ -395,7 +443,10 @@ export function notePractice(S, today) {
 /* ---------- the path of one pupil ------------------------------------------------------ */
 
 /**
- * The declarations with the skills a teacher moved to the front first.
+ * The declarations with these skills first in the order. NOT how a teacher's
+ * move is applied any more (`standing` moves the flokkur's sittings onto the
+ * pupil's road and recomputes nothing: see the head); kept for whoever wants
+ * to see a path computed with a flokkur first.
  * @param {readonly string[]} front @param {Declarations} [d] @returns {Declarations}
  */
 export function declarationsFor(front, d = DECLARATIONS) {
@@ -419,22 +470,23 @@ function typesOf(d) {
 }
 
 /**
- * The pupil's path: core/guide.js `computePath` under `P` — the FULL policy,
- * ceiling and switches, never a gated one — with the skills moved to the
- * front. Kept from one call to the next while the policy answers the same;
- * the object is shared, so it is read and never changed.
- * @param {?State} S @param {GuidePolicy} P @param {Declarations} [d] @returns {Path}
+ * The path of the pupil's policy: core/guide.js `computePath` under `P` —
+ * the FULL policy, ceiling and switches, never a gated one. A teacher's move
+ * is not in it (it is in the pupil's road, `standing().path`). Kept from one
+ * call to the next while the policy answers the same; the object is shared,
+ * so it is read and never changed. (`S` is not read; it stays in the
+ * signature for the callers.)
+ * @param {?State} _S @param {GuidePolicy} P @param {Declarations} [d] @returns {Path}
  */
-export function pathFor(S, P, d = DECLARATIONS) {
-  const front = guideOf(S).front.filter((s) => d.skills.includes(s));
+export function pathFor(_S, P, d = DECLARATIONS) {
   const key = d.catalogue.map((t) => (askable(P, t) ? 1 : 0)).join("") + "|" +
-    d.skills.map((s) => (P.skill(s) ? 1 : 0)).join("") + "|" + front.join(",");
+    d.skills.map((s) => (P.skill(s) ? 1 : 0)).join("");
   let kept = PATHS.get(d);
   if (!kept) PATHS.set(d, (kept = new Map()));
   let path = kept.get(key);
   if (!path) {
     if (kept.size >= 12) kept.clear();
-    path = computePath(P, declarationsFor(front, d));
+    path = computePath(P, d);
     kept.set(key, path);
   }
   return path;
@@ -452,6 +504,154 @@ function homesOf(path) {
   for (const w of path.waiting) home.set(w.type, w.skill);
   HOMES.set(path, (h = { home, never: new Set(path.never), taught: new Set(home.values()) }));
   return h;
+}
+
+/**
+ * Are the needs of a feature met for a pupil standing so? The needs are
+ * those of the feature its moment is led by (a feature explained `with`
+ * another has that one's). One rule for every moment, wherever it comes
+ * from: a sitting's own, one owed, one an event asked for
+ * (core/guide-queue.js `needsMet` reads it from a standing).
+ *
+ *   path      the pupil's road (its sittings, `skills`, `closes`)
+ *   met       the types met
+ *   skills    the skills open
+ *   features  the features explained (ids)
+ *   over      no sitting is ahead: what the guided part waits for (skills,
+ *             skills done, types met) is no longer waited for
+ * @param {{ path: Path, met: Set<string>, skills: Set<string>, features: Set<string>, over: boolean }} ctx
+ * @param {string} featureId  a feature id, or a moment id ("feature:xp")
+ * @param {Declarations} [d]
+ */
+export function needsMetFor(ctx, featureId, d = DECLARATIONS) {
+  const id = String(featureId).replace(/^feature:/, "");
+  const lead = d.features.find((f) => `feature:${f.id}` === momentId(id, d.features));
+  if (!lead) return true;
+  const { path, met, skills, features } = ctx;
+  const declared = new Set(d.features.map((f) => f.id));
+  const inPlay = new Set(path.sittings.map((s) => s.skill).filter(Boolean));
+  /* The skills whose guided sittings are all behind the pupil. */
+  const doneSkills = () => {
+    let k = 0;
+    for (const sk of path.skills) {
+      const mine = path.sittings.filter((s) => s.skill === sk.id);
+      if (!mine.length) continue;
+      const close = mine.findIndex((s) => s.closes);
+      const guided = close >= 0 ? mine.slice(0, close + 1) : mine;
+      if (guided.every((s) => s.types.every((t) => met.has(t)))) k++;
+    }
+    return k;
+  };
+  for (const need of lead.needs || []) {
+    const m = /^([A-Za-z]+):(.+)$/.exec(String(need));
+    if (!m) continue;
+    const [, kind, what] = m;
+    const n = Number(what);
+    if (kind === "feature") { if (declared.has(what) && !features.has(what)) return false; }
+    else if (ctx.over) continue;
+    else if (kind === "skill") { if (inPlay.has(what) && !skills.has(what)) return false; }
+    else if (kind === "skillsDone") { if (doneSkills() < n) return false; }
+    else if (kind === "skillsOpen") { if (skills.size < n) return false; }
+    else if (kind === "typesMet") { if (met.size < n) return false; }
+  }
+  return true;
+}
+
+/**
+ * The pupil's road: the path's sittings in the pupil's order (see the head).
+ * @param {ReturnType<typeof guideOf>} v
+ * @param {Path} base  the path of the pupil's policy (`pathFor`)
+ * @param {Declarations} d
+ * @returns {{ behind: Sitting[], ahead: Sitting[] }}
+ */
+function roadOf(v, base, d) {
+  const told = (/** @type {?string} */ m) => !m || v.told.has(m);
+  const isBehind = (/** @type {Sitting} */ s) =>
+    s.types.length ? s.types.every((t) => v.met.has(t)) : told(s.before) && told(s.after);
+  const behind = base.sittings.filter(isBehind);
+  let ahead = base.sittings.filter((s) => !isBehind(s));
+  const front = v.front.filter((s) => d.skills.includes(s));
+  if (front.length && ahead.length) {
+    /* The path's first sitting is never displaced. */
+    const keep = ahead[0] === base.sittings[0] ? [ahead[0]] : [];
+    const rest = ahead.slice(keep.length);
+    /** @type {Sitting[]} */ const moved = [];
+    for (const f of front) {
+      const close = base.sittings.findIndex((s) => s.skill === f && s.closes);
+      const upTo = close >= 0 ? close : base.sittings.length - 1;
+      for (const s of rest) if (s.skill === f && base.sittings.indexOf(s) <= upTo && !moved.includes(s)) moved.push(s);
+    }
+    if (moved.length) {
+      /* Each at the pupil's position — unless it would bring more new answer
+         layouts there than a sitting may (the path paired its types for where
+         it stood): then as soon after as it brings no more, and at the latest
+         at its own place. */
+      const cat = typesOf(d);
+      const layout = (/** @type {string} */ t) => (cat.get(t) || { renderer: "" }).renderer;
+      const known = new Set([...v.met].map(layout));
+      const idx = (/** @type {Sitting} */ s) => base.sittings.indexOf(s);
+      const road = [...keep, ...rest.filter((s) => !moved.includes(s))];
+      let from = keep.length;
+      for (const s of moved) {
+        let at = from;
+        for (; at < road.length && idx(road[at]) < idx(s); at++) {
+          const seen = new Set([...known, ...road.slice(0, at).flatMap((x) => x.types.map(layout))]);
+          const fresh = new Set(s.types.filter((t) => !v.met.has(t)).map(layout).filter((r) => !seen.has(r)));
+          if (fresh.size <= d.limits.newLayoutsPerSitting) break;
+        }
+        road.splice(at, 0, s);
+        from = at + 1;
+      }
+      ahead = road;
+    }
+  }
+  return { behind, ahead };
+}
+
+/**
+ * The sittings the pupil did that the path no longer has: their flokkur or
+ * their types were switched off, or the year changed. Counted on the path
+ * widened by what the pupil has met (every met type and its skill allowed):
+ * a sitting of it all of whose types are met and none of which is on a
+ * sitting of `base`. 0 when every met type can still be asked.
+ * @param {?State} S @param {GuidePolicy} P @param {Set<string>} met @param {Path} base @param {Declarations} d
+ */
+function goneOf(S, P, met, base, d) {
+  const cat = typesOf(d);
+  const off = [...met].map((t) => cat.get(t)).filter((t) => t && t.weightInRun !== 0 && !askable(P, t));
+  if (!off.length) return 0;
+  const skills = new Set(off.flatMap((t) => /** @type {any} */ (t).anyOf || [/** @type {any} */ (t).skill]));
+  /** @type {GuidePolicy} */
+  const W = { ...P, grader: () => true,
+    skill: (s) => P.skill(s) || skills.has(s),
+    type: (id) => met.has(id) || (!!cat.get(id) && askable(P, /** @type {any} */ (cat.get(id)))) };
+  const wide = pathFor(S, W, d);
+  const onBase = new Set(base.sittings.flatMap((s) => s.types));
+  return wide.sittings.filter((s) => s.types.length && s.types.every((t) => met.has(t)) && !s.types.some((t) => onBase.has(t))).length;
+}
+
+/**
+ * The road as a Path: the sittings in the pupil's order, numbered as the
+ * pupil reads them (from `gone` + 1), and every number in the path
+ * (moments, `typeAt`, `featureAt`, `skills`) to match. The path itself when
+ * nothing has changed place.
+ * @param {Path} base @param {Sitting[]} list @param {number} gone @returns {Path}
+ */
+function asPath(base, list, gone) {
+  if (!gone && list.every((s, i) => s === base.sittings[i])) return base;
+  /** @type {Map<number, number>} */ const nOf = new Map(list.map((s, i) => [s.n, gone + i + 1]));
+  const re = (/** @type {?number} */ n) => (typeof n === "number" && n > 0 && nOf.has(n) ? /** @type {number} */ (nOf.get(n)) : n);
+  const sittings = list.map((s, i) => ({ ...s, n: gone + i + 1 }));
+  const moments = base.moments.map((x) => (typeof x.sitting === "number" && x.sitting > 0 ? { ...x, sitting: re(x.sitting) } : x));
+  const when = (/** @type {import("./guide.js").Moment} */ x) => (x.sitting === null ? Infinity : x.sitting + (x.beat === "after" ? 0.5 : 0));
+  moments.sort((a, b) => (when(a) === when(b) ? 0 : when(a) < when(b) ? -1 : 1));
+  /** @type {Path["typeAt"]} */ const typeAt = {};
+  for (const [id, at] of Object.entries(base.typeAt))
+    typeAt[id] = at.where === "sitting" ? { where: "sitting", n: /** @type {number} */ (re(at.n)) } : at;
+  /** @type {Path["featureAt"]} */ const featureAt = {};
+  for (const [id, n] of Object.entries(base.featureAt)) featureAt[id] = re(n);
+  return { ...base, sittings, m: sittings.length, moments, typeAt, featureAt,
+    skills: base.skills.map((x) => ({ id: x.id, sitting: re(x.sitting), done: re(x.done) })) };
 }
 
 /* ---------- where the pupil stands -------------------------------------------------------- */
@@ -479,26 +679,26 @@ export function lastPractice(S, today) {
  * @property {boolean} exists    there is a record
  * @property {boolean} on        the guide holds things back now
  * @property {boolean} opened    everything was opened
- * @property {?Path} path        the pupil's path today (null when the guide is not on)
- * @property {number} n          "Lota n af m": the next sitting's number; with a flokkur moved to
- *           the front, where the pupil stands on the path WITHOUT the move — never the next
- *           sitting's place on the reordered path; m when finished
- * @property {number} m          the sittings of the pupil's path; with a flokkur moved to the
- *           front, of the path without the move if that is longer (m never shrinks)
+ * @property {?Path} path        the pupil's ROAD (see the head): the path of their policy with
+ *           its sittings in the pupil's order and numbered as the pupil reads them — the very
+ *           object `pathFor` returns when nothing has changed place; null when the guide is not on
+ * @property {number} n          "Lota n af m": done + 1 for the next sitting; m when none is ahead
+ * @property {number} m          done + ahead
+ * @property {number} gone       sittings the pupil did that the path no longer has (in `n` and `m`)
  * @property {Map<string, number>} no  the number the pupil reads on each sitting, by sitting
- *           id: those behind first, in the path's order, then the rest
+ *           id (the same as each sitting's `n` on `path`)
  * @property {?{ sitting: Sitting, types: string[], steps: string[], before: ?string, after: ?string }} next
  *           the next guided sitting: its types NOT met yet (what is new in
- *           it) and its moments not explained yet; null when finished
+ *           it) and its moments not explained yet whose needs are met; null when none is ahead
  * @property {boolean} finished  the guided part is over (always, without a guide)
  * @property {boolean} away      the 14-day rule applies to the next sitting
  * @property {?string} last      the last day with practice (`lastPractice`)
  * @property {?Set<string>} met  the types met; null: nothing is held back
  * @property {?Set<string>} skills  the skills open; null: all
  * @property {Set<string>} features  the features open (ids)
- * @property {string[]} owed     moments whose place on the path has passed
- *           and that are not explained, oldest first
- * @property {string[]} late     types that would now have come earlier
+ * @property {string[]} owed     moments whose place on the road has passed, not explained,
+ *           whose needs are met now; oldest first
+ * @property {string[]} late     always empty (see the head); kept for the shape
  * @property {string[]} queue    everything still to arrive as Ný tegund í dag, in order
  * @property {?{ types: string[], steps: string[], skill: string, from: "door"|"late"|"rest" }} today
  *           the group of Ný tegund í dag due now, or null: the guided part
@@ -517,65 +717,70 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   const v = guideOf(S);
   const all = new Set(d.features.map((f) => f.id));
   if (!v.on) {
-    return { exists: v.exists, on: false, opened: v.opened, path: null, n: 0, m: 0, next: null, finished: true,
+    return { exists: v.exists, on: false, opened: v.opened, path: null, n: 0, m: 0, gone: 0, next: null, finished: true,
       no: new Map(), away: false, last: lastPractice(S, today), met: null, skills: null, features: all, owed: [], late: [],
       queue: [], today: null };
   }
   const rec = /** @type {GuideRecord} */ (v.rec);
-  const path = pathFor(S, P, d);
-  const { home, taught } = homesOf(path);
+  const base = pathFor(S, P, d);
+  const { home, taught } = homesOf(base);
   const L = d.limits;
   const isMet = (/** @type {string} */ t) => v.met.has(t);
-  const inSitting = (/** @type {string} */ step) => !!rec.done[step] && rec.done[step].by === "sitting";
   const told = (/** @type {?string} */ m) => !m || v.told.has(m);
-  const front = new Set(v.front);
 
-  /* Which sittings are behind the pupil. */
-  const touched = path.sittings.map((s) => s.steps.some(inSitting));
-  const c = touched.filter(Boolean).length;
-  /** @type {boolean[]} */ const behind = [];
-  let ord = 0, reach = -1;
-  path.sittings.forEach((s, i) => {
-    if (!s.steps.length) { behind.push(false); return; }
-    const complete = s.types.every(isMet);
-    /* A skill moved to the front is not passed over: it is what comes next. */
-    const moved = !!s.skill && front.has(s.skill) && !touched[i] && !complete;
-    if (!moved) ord++;
-    const b = complete || touched[i] || (!moved && ord <= c);
-    behind.push(b);
-    if (b) reach = i;
-  });
-  /* A sitting with no types: done when its moments are explained, and
-     passed over when the pupil is already beyond it. */
-  path.sittings.forEach((s, i) => {
-    if (!s.steps.length) behind[i] = i < reach || (told(s.before) && told(s.after));
-  });
-  const at = behind.indexOf(false);
-  const sitting = at >= 0 ? path.sittings[at] : null;
-  const fresh = sitting ? sitting.types.filter((t) => !isMet(t)) : [];
-  const next = sitting ? { sitting, types: fresh, steps: fresh.map(stepId),
-    before: told(sitting.before) ? null : sitting.before, after: told(sitting.after) ? null : sitting.after } : null;
+  /* The road, and the numbers on it. */
+  const { behind, ahead } = roadOf(v, base, d);
+  const gone = goneOf(S, P, v.met, base, d);
+  const path = asPath(base, [...behind, ...ahead], gone);
+  const done = gone + behind.length, m = done + ahead.length;
+  const sitting = ahead.length ? path.sittings[behind.length] : null;
 
-  /* What the pupil is owed from behind them. */
-  const owed = path.start.filter((m) => !told(m));
-  /** @type {string[]} */ const late = [];
-  path.sittings.forEach((s, i) => {
-    if (!behind[i]) return;
-    for (const m of [s.before, s.after]) if (m && !told(m) && !owed.includes(m)) owed.push(m);
-    for (const t of s.types) if (!isMet(t)) late.push(t);
-  });
+  /* What is open, and the needs of a moment read against it. */
+  const skills = new Set(d.skills.filter((s) => !taught.has(s) && P.skill(s)));
+  for (const t of v.met) { const h = home.get(t); if (h) skills.add(h); }
+  const features = new Set(d.features.filter((f) => f.start || v.told.has(momentId(f.id, d.features))).map((f) => f.id));
+  const now = { path, met: v.met, skills, features, over: !sitting };
+  const fits = (/** @type {?string} */ m, ctx = now) => !!m && !told(m) && needsMetFor(ctx, m, d);
+  const featuresOf = (/** @type {?string} */ m) => {
+    const x = m ? path.moments.find((y) => y.id === m) : null;
+    return x ? x.features : m ? [m.replace(/^feature:/, "")] : [];
+  };
+
+  /* The next sitting: its new types, and its moments if their needs are met —
+     the one after it as the pupil will stand once it is played. */
+  /** @type {Standing["next"]} */ let next = null;
+  if (sitting) {
+    const fresh = sitting.types.filter((t) => !isMet(t));
+    /* (A sitting with no type is nothing but its moments: they are shown.) */
+    const plain = !sitting.types.length;
+    const before = !told(sitting.before) && (plain || fits(sitting.before)) ? sitting.before : null;
+    const then = { path, met: new Set([...v.met, ...sitting.types]),
+      skills: new Set([...skills, .../** @type {string[]} */ (sitting.types.map((t) => home.get(t)).filter(Boolean))]),
+      features: new Set([...features, ...featuresOf(before)]), over: ahead.length === 1 };
+    const after = !told(sitting.after) && (plain || fits(sitting.after, then)) ? sitting.after : null;
+    next = { sitting, types: fresh, steps: fresh.map(stepId), before, after };
+  }
+
+  /* What the pupil is owed from behind them, oldest first. */
+  /** @type {string[]} */ const owed = [];
+  const owe = (/** @type {?string} */ m) => { if (m && !owed.includes(m) && fits(m)) owed.push(m); };
+  base.start.forEach(owe);
+  for (const s of path.sittings.slice(0, behind.length)) { owe(s.before); owe(s.after); }
+  const tail = /** @type {string[]} */ (/** @type {any} */ (base).tail || []);
+  if (!sitting) tail.forEach(owe);
+  const finished = !sitting && tail.every(told);
 
   /* Ný tegund í dag. */
   const doors = path.waiting.filter((w) => !isMet(w.type) && storedLevel(/** @type {State} */ (S), w.skill) >= w.thyngd)
     .map((w) => w.type);
   const rest = path.rest.map((g) => g.types.filter((t) => !isMet(t))).filter((g) => g.length);
-  const queue = [...doors, ...late, ...rest.flat()];
+  const queue = [...doors, ...rest.flat()];
   /** @type {Standing["today"]} */ let due = null;
-  if (!next && queue.length) {
+  if (finished && queue.length) {
     const had = today ? Object.values(rec.done).filter((x) => x.by === "today" && x.d === today).length : L.newTypesPerSitting;
     const room = L.newTypesPerSitting - had;
-    const from = doors.length ? "door" : late.length ? "late" : "rest";
-    const pool = doors.length ? doors : late.length ? late : rest[0];
+    const from = doors.length ? "door" : "rest";
+    const pool = doors.length ? doors : rest[0];
     if (room > 0) {
       /* One skill, and no more new answer layouts than a sitting may have. */
       const cat = typesOf(d);
@@ -596,39 +801,11 @@ export function standing(S, P, today = null, d = DECLARATIONS) {
   }
 
   const last = lastPractice(S, today);
-  /* A skill with no question type on the path (Námsorð) waits for nothing. */
-  const skills = new Set(d.skills.filter((s) => !taught.has(s) && P.skill(s)));
-  for (const t of v.met) { const h = home.get(t); if (h) skills.add(h); }
-  /* The numbers the pupil reads. On the path as computed: the sitting's own.
-     When a teacher has moved a flokkur to the front, its sittings are the
-     path's first — and the types the pupil has met pack into other sittings
-     than those they were played in. "Lota N" is then where the pupil stands
-     on the path WITHOUT the move (the sittings done and one more: it does
-     not jump when a teacher reorders, and goes up by one with each sitting),
-     the sittings behind them count down from it, and the rest count up. */
-  /** @type {Map<string, number>} */ const no = new Map();
-  let n = sitting ? sitting.n : path.m, m = path.m;
-  if (front.size) {
-    const c0 = /** @type {any} */ (S && S.allowed && /** @type {any} */ (S.allowed).guide) || {};
-    const plain = standing(/** @type {any} */ ({ ...S, allowed: { .../** @type {any} */ (S).allowed, guide: { ...c0, front: [] } } }), P, today, d);
-    n = plain.finished || !sitting ? plain.m : plain.n;
-    /* A sitting ahead whose types were all met some other way (an
-       assignment asked them) is not a step taken: it keeps its place. */
-    const taken = path.sittings.filter((s, i) => behind[i] && (touched[i] || !s.steps.length || i < at));
-    const rest = path.sittings.filter((s) => !taken.includes(s));
-    taken.forEach((s, i) => no.set(s.id, Math.max(1, n - taken.length + i)));
-    rest.forEach((s, i) => no.set(s.id, n + i));
-    /* M does not shrink because a teacher reordered the path. */
-    m = Math.max(path.m, plain.m, n + rest.length - 1);
-    if (!sitting) n = m;
-  } else path.sittings.forEach((s) => no.set(s.id, s.n));
   return {
     exists: true, on: true, opened: false, path,
-    n, m, no, next, finished: !next,
+    n: sitting ? done + 1 : m, m, gone, no: new Map(path.sittings.map((s) => [s.id, s.n])), next, finished,
     away: !!next && !!today && !!last && v.met.size > 0 && daysApart(last, today) >= L.daysAway,
-    last, met: v.met, skills,
-    features: new Set(d.features.filter((f) => f.start || v.told.has(momentId(f.id, d.features))).map((f) => f.id)),
-    owed, late, queue, today: due,
+    last, met: v.met, skills, features, owed, late: [], queue, today: due,
   };
 }
 
