@@ -263,13 +263,16 @@ the server in them has been run and tested exactly as the container runs it.
 
 1. Open `https://<app>.fly.dev`, log in, and go to **Stillingar og námsefni →
    Umsjón**. Everything else — inviting families, making accounts, groups,
-   backups — is done from there (`docs/SERVER.md` §4.1, which also says why
-   to make a second administrator now).
-2. Work through the list at the top of `docs/PRIVACY.md`. The two that cannot
+   backups — is done from there (`docs/SERVER.md` §4.1).
+2. Decide whether there is to be a second administrator, and write the answer
+   in the list at the top of `docs/PRIVACY.md`. A second one is optional:
+   `docs/SERVER.md` §4.1 says what it is for and what you accept without one.
+   (The owner's own website has none: §7.)
+3. Work through the rest of that list. The two that cannot
    wait: read `https://<app>.fly.dev/personuvernd` (the privacy notice pupils
    and parents see) and check it is true for you, and sign Fly's data
    processing agreement (`docs/PRIVACY.md` §4).
-3. Set up the weekly copy outside Fly (§3.2) and the check that the website
+4. Set up the weekly copy outside Fly (§3.2) and the check that the website
    is up (§4.1).
 
 ### 2.6 Day to day
@@ -327,10 +330,19 @@ or two while the machine wakes. To keep it awake always, change two lines in
 
 ## 3. Backup and restore
 
-**Not yet rehearsed (see #164):** neither restore below has been carried out
-on the live website yet, and the commands of Case 1 are written from Fly's
-documentation — run both once while only test accounts exist, and correct this
-section if a step differs.
+**What has been rehearsed, and what has not (#164).**
+
+- **Done, 9 December 2026: the rehearsal of §3.3 with a real file from R2.**
+  On the owner's website a test pupil (`profun`) played a round, a backup was
+  run by hand, and the file it put in the bucket was downloaded and opened on
+  the owner's Mac with `mac/Restore drill.command` and the passphrase written
+  down offline; `profun` logged in at `http://localhost:8099` and the progress
+  was there. That proves the weekly copy and its passphrase work, and it is
+  step 1 of Case 2. The rest of Case 2 (§3.5, steps 2–4: putting the file on a
+  new Fly app) has not been run against a real Fly account.
+- **Not yet done: Case 1 (§3.4).** Its commands are written from Fly's
+  documentation and have not been run. Run it once on the live website while
+  only test accounts exist, and correct that section if a step differs.
 
 A backup nobody has restored is a hope, not a backup. "Disk" below is what Fly
 calls a *volume*: the one place the accounts and the progress are kept
@@ -909,7 +921,16 @@ has been done, and how changes from the Mac reach it.
   EU jurisdiction, its four GitHub secrets, `FALLASKOLI_BACKUP_KEY` set with
   `fly secrets set` and written down offline, and one run by hand.
 - **The watcher** (#163): UptimeRobot checks `/health` every hour, as in §4.1.
-- **Not yet done** (#164): rehearsing the two restores of §3.
+- **The restore rehearsal on the Mac** (#164), 9 December 2026: a backup of
+  the live website, with the test pupil `profun` in it, downloaded from R2 and
+  opened with `mac/Restore drill.command` (§3.3); `profun` logged in at
+  `localhost:8099` with the progress intact.
+- **No second administrator**, decided 6 December 2026 (`docs/PRIVACY.md` §0):
+  the owner alone. If you are away or locked out, nobody else can reset a
+  password or erase a family's data; answer requests when you are back, within
+  the month the law allows (`docs/PRIVACY.md` §5).
+- **Not yet done** (#164): Case 1 (§3.4), a new disk from a Fly snapshot, on
+  the live website while only test accounts exist.
 
 **The direct links.**
 

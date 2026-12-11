@@ -328,10 +328,13 @@ It is the **Umsjón** section of **Stillingar og námsefni** and **only you can 
 | A backup | *Öryggisafrit* (Part 3) |
 | Who did what | *Atburðaskrá* |
 
-Make a **second administrator** (create a user, then *Meira* → *Hlutverk* →
-*umsjón*) for somebody you trust, or for yourself with a different password
-kept somewhere else. Two is the maximum, and one is one lost password away from
-needing the command line again (1.4, or `docs/HOSTING.md` §6 on a hosted server).
+A **second administrator** is optional (create a user, then *Meira* →
+*Hlutverk* → *umsjón*): somebody you trust, or yourself with a different
+password kept somewhere else. Two is the maximum. With one, a lost password
+means the command line again (1.4, or `docs/HOSTING.md` §6 on a hosted server),
+and while you are away nobody else can reset a password or erase a family's
+data. Either answer is fine; record it in `docs/PRIVACY.md` §0. (The owner's
+own website has one administrator, by decision: `docs/HOSTING.md` §7.)
 
 You cannot lock yourself out or remove your own administrator rights — the server
 refuses. Otherwise nobody could get in to undo it.
