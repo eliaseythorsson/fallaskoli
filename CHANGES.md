@@ -24,6 +24,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   `sittingGuide`; ADR 0009 uppfært). `core/run.js` og `core/today.js` reiknuðu sjálf hlut leiðarinnar í lotu
   (hvar nemandinn stendur, fyrstu spurningarnar). Nú gerir leiðin það og lotan ber það. Próf nefnir hverja
   einingu utan leiðarinnar sem seilist framhjá viðmótinu.
+- **Forskoðun Námsleiðarinnar er borin saman við leið sem er spiluð** (#308; `tests/core/guide-preview-path.test.js`).
+  Nemandi í 8., 9. og 10. bekk spilar hvern áfanga með raunverulegu vali spurninga. Eftir hvert skref á
+  nemandi forskoðunarinnar á sama stað að hafa hitt sömu tegundir og sjá sama næsta áfanga og sama „Áfangi N af M“.
+  Þeim ber saman í dag; prófið segir til ef þær fara að víkja hvor frá annarri.
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
 - **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`
