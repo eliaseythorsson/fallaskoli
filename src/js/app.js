@@ -16,11 +16,12 @@
 
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "./core/lexicon.js";
-import { migrate, blankState, newSession, todayKey, badgeContext, settleDays,
+import { migrate, blankState, newSession, todayKey, settleDays,
   noteQuestion, noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
 import { applyDecay } from "./core/progress.js";
 import { badgesWait } from "./core/run.js";
-import { checkBadges, checkLogin, celebrate, noteAccidents } from "./core/badges.js";
+import { celebrate, noteAccidents } from "./core/badges.js";
+import { awardBadges, writeBadge } from "./core/award.js";
 import { collectionSummary } from "./core/collection.js";
 import { renderDrillBar } from "./ui/drill.js";
 import { createStore } from "./storage/index.js";
@@ -163,11 +164,8 @@ const app = {
   /** A Lesefni page was opened for the first time (ui/lessons.js). */
   onRead() {
     if (!this.sess) return;
-    const won = checkBadges(
-      { ...badgeContext(this.S, this.sess), when: "read",
-        read: readCount(this.S), readTotal: LESSONS.length },
-      this.S.badges, this.sess.badgeAwards, undefined, (this.S.periods ||= {}));
-    won.forEach((b) => this.awardBadge(b, todayKey()));
+    const won = awardBadges(this.S, this.sess, this.run,
+      { when: "read", read: readCount(this.S), readTotal: LESSONS.length }, todayKey());
     this.save();
     if (!won.length) return;
     this.refresh();
@@ -260,18 +258,8 @@ const app = {
     return ((stats.words || {})[word] ?? 0) === 0;
   },
 
-  /** Write one badge into the state, dated. */
-  awardBadge(b, date) {
-    if (this.run && !this.run.badges.some((x) => x.id === b.id)) this.run.badges.push(b);
-    const rec = this.S.badges[b.id];
-    const dates = [...(rec?.dates || []), date].slice(-80);
-    this.S.badges[b.id] = {
-      n: (rec?.n || 0) + 1,
-      dates,
-      first: rec?.first || date,   // the first time is always kept
-      last: date,
-    };
-  },
+  /** Write one badge into the state, dated (core/award.js). */
+  awardBadge(b, date) { writeBadge(this.S, this.run, b, date); },
 
   /**
    * Every submit handler ends here: badges, save, and arm Enter.
@@ -320,7 +308,7 @@ const app = {
     /* Lesefni: a wrong answer points at the page that teaches it. */
     revealTopic(this);
     if (extra.correct === false) suggestLesson(this);
-    const ctx = badgeContext(this.S, this.sess, {
+    const won = awardBadges(this.S, this.sess, this.run, {
       ...accidents,
       skill: this.cur ? this.cur.skill : null,
       collection: collectionSummary(this.S, this.lex),
@@ -328,11 +316,7 @@ const app = {
       ...extra,
       comeback,
       drill,
-    });
-    const won = checkBadges(ctx, this.S.badges, this.sess.badgeAwards,
-      undefined, (this.S.periods ||= {}));
-    const today = todayKey();
-    won.forEach((b) => this.awardBadge(b, today));
+    }, todayKey());
     this.S.lastSessionSkills = (this.sess.skillsOk || []).length;
     this.save();
     this.refresh();
@@ -711,10 +695,7 @@ function judgeSocial() {
     goal: app.classGoal,
   });
   app.S.social = memo;
-  const won = checkBadges(
-    { ...badgeContext(app.S, app.sess), when: "social", social: ctx },
-    app.S.badges, app.sess.badgeAwards, undefined, (app.S.periods ||= {}));
-  won.forEach((b) => app.awardBadge(b, todayKey()));
+  const won = awardBadges(app.S, app.sess, app.run, { when: "social", social: ctx }, todayKey());
   app.save();
   if (!won.length) return;
   app.refresh();
@@ -902,10 +883,7 @@ async function init() {
    * nobody was here, written in with THEIR dates. Both run after `app.next()`
    * so the child is looking at a question when the windows open, and the queue
    * hands the keyboard back to the question when it drains. */
-  const loginWon = checkLogin(
-    badgeContext(app.S, app.sess), app.S.badges, app.sess.badgeAwards,
-    undefined, (app.S.periods ||= {}));
-  loginWon.forEach((b) => app.awardBadge(b, todayKey()));
+  const loginWon = awardBadges(app.S, app.sess, app.run, { when: "login" }, todayKey());
 
   const settled = settleDays(app.S);
   settled.forEach(({ badge, date }) => app.awardBadge(badge, date));
