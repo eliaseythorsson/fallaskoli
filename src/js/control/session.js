@@ -332,20 +332,18 @@ export function sessionControl() {
     },
 
     /**
-     * Part of `finish` (app.js): a question of the session has ended. It is
-     * counted once (core/run.js `countAnswer`), the bar moves, and the last
-     * one turns Áfram into the way to the summary.
-     * @returns {boolean} was it a question of the session, counted now
+     * Part of `finish` (app.js): a question of the session has ended and
+     * was counted (core/outcome.js); the bar moves, and the last one turns
+     * Áfram into the way to the summary.
+     * @param {{ counted: boolean, runOver: boolean }} o
      */
-    runAnswered(correct, findings, chances) {
-      const r = this.run;
-      if (!RUN.countAnswer(r, this.cur, correct, chances, findings)) return false;
+    runAnswered(o) {
+      if (!o.counted) return;
       renderRunBar(this);
-      if (r.i >= r.n) {
+      if (o.runOver) {
         const b = $("check");
         if (b) queueMicrotask(() => { if (b.textContent.startsWith("Áfram")) b.textContent = "Sjá samantekt →"; });
       }
-      return true;
     },
 
     /** A session is over: write it down and show the summary. */

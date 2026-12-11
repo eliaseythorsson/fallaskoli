@@ -2132,7 +2132,7 @@ await page.setViewport({ width: 1100, height: 900 });
   /* #150: a diagnosed miss shows the pattern's name under the verdict and
      offers no "Þrjár í röð"; a word hard for the first time (#17) offers
      nothing either, and is kept for the rescue offer after quit. The hard
-     detections go through the controller as `finish` hands them over —
+     detections go through `finish` as `settle` hands them over —
      making two words hard by real answers would take nine misses. */
   if (!(await forceNounCloze())) problems.push(`Endalaus lota: could not draw a noun cloze on ${TEST_NOUN} — cannot test a diagnosed miss`);
   else {
@@ -2150,10 +2150,16 @@ await page.setViewport({ width: 1100, height: 900 });
     const miss = await page.evaluate(() => {
       const A = window.FALLASKOLI;
       A.drillOffered = new Set(); A.rescueOffered = new Set();
-      A.streakAnswered(false, [], true, [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
-        { word: "kona|kvk", action: "streak", times: 1, why: "" }]);
-      return { diag: document.querySelector("#verdict .diagline")?.textContent || "",
-        offer: !!document.querySelector("#verdict .streakoffer, #streakgo"), streakOffer: !!A.streakOffer,
+      /* The pattern's name, read before the stand-in answer below redraws
+         the findings. */
+      const diag = document.querySelector("#verdict .diagline")?.textContent || "";
+      const offered = !!document.querySelector("#verdict .streakoffer, #streakgo") || !!A.streakOffer;
+      /* As `settle` reports two hard words, through `finish` (core/outcome.js
+         keeps them; the question is counted already, so not again). */
+      A.finish({ correct: false, findings: [], hard: [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
+        { word: "kona|kvk", action: "streak", times: 1, why: "" }] });
+      return { diag,
+        offer: offered || !!document.querySelector("#verdict .streakoffer, #streakgo"), streakOffer: !!A.streakOffer,
         rescue: (A.run.rescue || []).slice(), drillOffer: !!A.drillOffer };
     });
     ok(/Villugreining/.test(miss.diag) && /\S/.test(miss.diag.replace(/.*Villugreining:/, "")),

@@ -26,6 +26,7 @@ import { drillControl } from "../../src/js/control/drill.js";
 import { sessionControl } from "../../src/js/control/session.js";
 import { rescueListHTML, RESCUE_SHOWN } from "../../src/js/ui/drill.js";
 import { settle } from "../../src/js/core/answer.js";
+import { questionOutcome } from "../../src/js/core/outcome.js";
 import { practise } from "../helpers.js";
 
 const lex = buildLexicon(DATA);
@@ -253,12 +254,22 @@ function host(run) {
   return { app, calls };
 }
 
+/** A question of the stand-in app ends, as app.js `finish` ends one: what it
+    means (core/outcome.js), then the controllers' turn. */
+function ended(app, correct, findings = [], hard = []) {
+  const o = questionOutcome(app.S, app.sess, app.cur, { correct, findings, hard },
+    { today: D0, run: app.run, drill: app.drill, lex });
+  app.streakAnswered(o.correct, o.findings, true, o.hard);
+  app.drillAnswered(o);
+  return o;
+}
+
 test("#150: a diagnosed miss in Endalaus lota offers no Þrjár í röð; its hard word waits for the quit", () => {
   const { S } = pupil();
   const { app, calls } = host(start(S, TOPIC.MIXED));
   const hard = [{ word: "hestur|kk", action: "streak", times: 1, why: "" }];
-  app.streakAnswered(false, [{ p: "thf_thgf" }], true, hard);
-  app.streakAnswered(false, [{ p: "thf_thgf" }], true, hard);
+  ended(app, false, [{ p: "thf_thgf" }], hard);
+  ended(app, false, [{ p: "thf_thgf" }], hard);
   assert.deepEqual(calls, [], "neither on the word nor on the pattern");
   assert.equal(app.streakOffer, null);
   assert.deepEqual(app.run.rescue, ["hestur|kk"]);
@@ -306,7 +317,7 @@ test("#150: the words not drilled come back when a drill on one of them ends; on
     /* Done to the end: the two left come back under the result. */
     app.startDrill("borð|hk");
     app.cur = { drill: true };
-    for (let k = 0; k < 40 && app.drill; k++) app.drillAnswered(true);
+    for (let k = 0; k < 40 && app.drill; k++) ended(app, true);
     assert.equal(app.drill, null);
     assert.ok(app.drillDone, "the result is shown");
     assert.deepEqual(app.drillOffer.words.map((w) => w.key), ["hestur|kk", "hús|hk"]);
@@ -362,6 +373,8 @@ test("#150: real misses through settle make a word hard; Endalaus lota notes it 
     const j = { ok: false, findings: [], xp: 0, finish: { correct: false },
       effects: [{ do: "record", skill: "nafnord", word, ok: false }] };
     const out = settle(S, sess, task, j);
+    app.cur = task;
+    questionOutcome(S, sess, task, out, { today: D0, run, lex });
     app.streakAnswered(false, [], true, out.hard || []);
   }
   assert.deepEqual(run.rescue, [word]);

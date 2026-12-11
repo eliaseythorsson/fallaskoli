@@ -1514,14 +1514,16 @@ export const firstSaid = (response) =>
  *
  * Changes `S` and `sess`, and nothing else — no DOM, no storage. `ms` is the
  * time the answer took (the renderer's clock; a simulation passes what it
- * likes). Returns what `app.finish` is to be told, or null for a result that
- * does not end a question (`pending`, the bonus sentence).
+ * likes); `today` is the day the answer is written on (the clock's, unless a
+ * test or a simulation fixes it). Returns what `app.finish` is to be told
+ * (core/outcome.js `questionOutcome` takes it from there), or null for a
+ * result that does not end a question (`pending`, the bonus sentence).
  *
  * @param {State} S @param {Session} sess @param {Task} task
- * @param {?Judgement} j @param {{ms?: number}} [opts]
+ * @param {?Judgement} j @param {{ms?: number, today?: string}} [opts]
  * @returns {?Record<string, any>}
  */
-export function settle(S, sess, task, j, { ms = 0 } = {}) {
+export function settle(S, sess, task, j, { ms = 0, today = todayKey() } = {}) {
   if (!j || j.pending) return null;
   /* The step the pupil was at in this skill BEFORE the answer
      moves it — the level the question was asked at (core/mastery.js). */
@@ -1556,7 +1558,7 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
         S.xp += e.xp || 0;
         day.xp += e.xp || 0;
         if (e.skill) (S.skills[e.skill] ||= { xp: 0, c: 0, w: 0, bestRun: 0 }).xp += e.xp || 0;
-        S.lastActive = todayKey();
+        S.lastActive = today;
         break;
       }
       default: throw new Error("Óþekkt áhrif: " + /** @type {any} */ (e).do);
@@ -1577,11 +1579,11 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      answer on an entry that is due moves it out. Here, on the one path every
      answer takes, so that a new question type cannot forget it. `review`
      says what happened, for the line under the verdict. */
-  const review = noteReview(S, task, j, todayKey());
+  const review = noteReview(S, task, j, today);
   /* Reviews passed, by day — this week's "Framfarir"
      (core/mending.js). A duel's answers count too: a due entry answered
      right is a review passed wherever it happens. */
-  noteReviewsPassed(S, review.passed.length + review.done.length, todayKey());
+  noteReviewsPassed(S, review.passed.length + review.done.length, today);
   /* Word knowledge (core/wordknowledge.js `afterAnswer`, #8, #132): one
      entry per word the question was about, then the learned rule (a word
      that has earned it joins the review queue; the new word comes in at the
@@ -1591,7 +1593,7 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      answered question; a second try and the bonus sentence returned above
      (no `finish`), so only a first try is an entry. A duel's and a live
      round's answers count. */
-  const { met, learned, hard } = afterAnswer(S, task, j, todayKey(),
+  const { met, learned, hard } = afterAnswer(S, task, j, today,
     { cardsDone: (w) => { const c = cardOf(S, w); return c ? c.n : 0; } });
   noteNewWords(S, sess, met);
   /** @type {Record<string, any>} */

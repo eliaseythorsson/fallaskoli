@@ -299,18 +299,13 @@ export function duelControl() {
       return false;
     },
 
-    /** `finish` (app.js), the duel's turn: one question further; the last
-        one sends the score. A question with no right answer does not count. */
-    duelAnswered(correct) {
-      if (this.duelRun && this.cur && this.cur.duel &&
-          (correct === true || correct === false)) {
-        const run = this.duelRun;
-        run.marks[run.i] = correct ? 1 : 0;
-        if (correct) run.c++;
-        run.i++;
-        renderDuelBar(this);
-        if (run.i >= run.tasks.length) this.endDuel();
-      }
+    /** `finish` (app.js), the duel's turn: counted in core/outcome.js; the
+        bar moves, and the last one sends the score.
+        @param {{ duelStep: boolean, duelOver: boolean }} o */
+    duelAnswered(o) {
+      if (!o.duelStep) return;
+      renderDuelBar(this);
+      if (o.duelOver) this.endDuel();
     },
   };
 }
