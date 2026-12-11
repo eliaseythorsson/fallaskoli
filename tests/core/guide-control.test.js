@@ -45,11 +45,11 @@ const deliver = (S, control) => { S.allowed = sanitisePolicy({ ...S.allowed, gui
 /* ---------- a decision applied --------------------------------------------------- */
 
 test("a decision: back, front and open, and whether anything changed", () => {
-  assert.deepEqual([...ACTIONS], ["back", "front", "open"]);
+  assert.deepEqual([...ACTIONS], ["back", "front", "open", "free"]);
   assert.deepEqual(applyControl(null, "back", { today: D0 }), { next: { back: D0 }, changed: true });
   assert.deepEqual(applyControl({ back: D0 }, "back", { today: D0 }), { next: { back: D0 }, changed: false });
-  /* A later day is a new decision: the pupil may have opened everything since. */
-  assert.deepEqual(applyControl({ back: D0 }, "back", { today: dayPlus(D0, 1) }), { next: { back: dayPlus(D0, 1) }, changed: true });
+  /* A way back holds (the owner's D6): pressed again on a later day, nothing changes. */
+  assert.deepEqual(applyControl({ back: D0 }, "back", { today: dayPlus(D0, 1) }), { next: { back: D0 }, changed: false });
 
   assert.deepEqual(applyControl(null, "open", { today: D0 }), { next: { open: D0 }, changed: true });
   assert.deepEqual(applyControl({ open: D0 }, "open", { today: dayPlus(D0, 3) }), { next: { open: D0 }, changed: false },
@@ -120,30 +120,67 @@ test("a teacher opens everything: the gate steps aside, the record is untouched,
   assert.deepEqual(migrate(JSON.parse(JSON.stringify(S))).allowed.guide, { open: dayPlus(D0, 3) });
 });
 
-test("back after open and open after back: the later decision stands, the pupil's own included", () => {
+test("a way back HOLDS until a teacher or guardian lifts it: the pupil's own opening never wins over it (owner's D6)", () => {
   const S = pupil(8);
   walk(S, 2);
   /* The pupil opens everything; the teacher puts them back the next day. */
   openEverything(S, dayPlus(D0, 1));
   assert.equal(guideOf(S).openedBy, "pupil");
-  deliver(S, { back: dayPlus(D0, 2) });
+  deliver(S, applyControl(null, "back", { today: dayPlus(D0, 2) }).next);
   assert.equal(guideOf(S).on, true);
-  /* On that day the pupil's option would do nothing, so it is not offered … */
-  assert.equal(bypassOffered(S, dayPlus(D0, 2)), false);
-  openEverything(S, dayPlus(D0, 2));
-  assert.equal(guideOf(S).on, true, "an opening on the day of the way back does not stand");
-  /* … from the next day it is theirs again (they were warned) … */
-  assert.equal(bypassOffered(S, dayPlus(D0, 3)), true);
-  openEverything(S, dayPlus(D0, 3));
+  /* Not offered, that day or any later day … */
+  for (const k of [2, 3, 30]) assert.equal(bypassOffered(S, dayPlus(D0, k)), false, `day ${k}`);
+  /* … and an opening of the pupil's own does nothing, whatever its day — a forged future one included. */
+  for (const k of [2, 3, 30, 4000]) {
+    openEverything(S, dayPlus(D0, k));
+    assert.deepEqual([guideOf(S).on, guideOf(S).opened, guideOf(S).openedBy], [true, false, null], `an opening dated day ${k}`);
+  }
+  S.guide.open = "2999-12-31";
+  assert.equal(guideOf(S).on, true, "a forged far-future day");
+  assert.equal(guideOf(S).back, dayPlus(D0, 2));
+});
+
+test("lifting a way back: the teacher's \"Opna allt\", or letting the pupil choose again (owner's D6)", () => {
+  /* The teacher opens everything: that replaces the way back. */
+  let S = pupil(8);
+  walk(S, 2);
+  openEverything(S, dayPlus(D0, 1));
+  deliver(S, applyControl(null, "back", { today: dayPlus(D0, 2) }).next);
+  deliver(S, applyControl(S.allowed.guide, "open", { today: dayPlus(D0, 5) }).next);
+  assert.deepEqual(S.allowed.guide, { open: dayPlus(D0, 5) });
+  assert.deepEqual([guideOf(S).on, guideOf(S).openedBy], [false, "teacher"]);
+  /* … and can put the pupil back again. */
+  deliver(S, applyControl(S.allowed.guide, "back", { today: dayPlus(D0, 6) }).next);
+  assert.deepEqual(S.allowed.guide, { back: dayPlus(D0, 6) });
+  assert.equal(guideOf(S).on, true);
+
+  /* "Leyfa nemandanum að velja sjálfur aftur": the way back is cleared. The
+     pupil's old opening does not come back with it — they may choose again. */
+  S = pupil(8);
+  walk(S, 2);
+  openEverything(S, dayPlus(D0, 1));
+  deliver(S, applyControl(null, "back", { today: dayPlus(D0, 2) }).next);
+  const r = applyControl(S.allowed.guide, "free", { today: dayPlus(D0, 4) });
+  assert.deepEqual(r, { next: { free: dayPlus(D0, 4) }, changed: true });
+  deliver(S, r.next);
+  assert.equal(guideOf(S).back, null);
+  assert.equal(guideOf(S).on, true, "the opening from before the way back does not stand again");
+  assert.equal(bypassOffered(S, dayPlus(D0, 4)), true, "the pupil may choose again, from that day");
+  openEverything(S, dayPlus(D0, 4));
   assert.deepEqual([guideOf(S).on, guideOf(S).openedBy], [false, "pupil"]);
-  assert.equal(bypassOffered(S, dayPlus(D0, 3)), false, "nothing is held back: nothing to offer");
-  /* … and the teacher or guardian can always put them back once more. */
-  deliver(S, applyControl(S.allowed.guide, "back", { today: dayPlus(D0, 4) }).next);
-  assert.equal(guideOf(S).on, true);
-  /* A teacher's opening after a teacher's way back. */
-  deliver(S, applyControl(S.allowed.guide, "open", { today: dayPlus(D0, 4) }).next);
-  assert.deepEqual(S.allowed.guide, { open: dayPlus(D0, 4) });
-  assert.equal(guideOf(S).openedBy, "teacher");
+  /* A second press changes nothing; with no way back there is nothing to clear. */
+  assert.deepEqual(applyControl(r.next, "free", { today: dayPlus(D0, 5) }), { next: { free: dayPlus(D0, 4) }, changed: false });
+  assert.deepEqual(applyControl(null, "free", { today: D0 }), { next: null, changed: false });
+  assert.deepEqual(applyControl({ open: D0 }, "free", { today: D0 }), { next: { open: D0 }, changed: false });
+  assert.deepEqual(applyControl({ back: D0, front: ["fornofn"] }, "free", { today: D0 }),
+    { next: { front: ["fornofn"], free: D0 }, changed: true });
+  assert.deepEqual(applyControl(null, "free", { today: "x" }), { error: "day" });
+  /* Putting back again takes the freedom away; it is delivered and kept as the others are. */
+  assert.deepEqual(applyControl({ free: D0 }, "back", { today: dayPlus(D0, 1) }), { next: { back: dayPlus(D0, 1) }, changed: true });
+  assert.deepEqual(applyControl({ free: D0 }, "open", { today: dayPlus(D0, 1) }), { next: { open: dayPlus(D0, 1) }, changed: true });
+  assert.deepEqual(cleanControl({ free: D0, back: dayPlus(D0, 1) }), { back: dayPlus(D0, 1) });
+  assert.deepEqual(cleanControl({ free: dayPlus(D0, 1), back: D0 }), { free: dayPlus(D0, 1) });
+  assert.deepEqual(sanitisePolicy({ guide: { free: D0 } }).guide, { free: D0 });
 });
 
 test("the pupil's option is offered only where the guide holds something back", () => {

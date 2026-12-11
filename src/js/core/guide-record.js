@@ -45,11 +45,17 @@
    with the server's ceiling, as `S.allowed.guide` (core/policy.js
    `sanitisePolicy` carries it):
 
-     { back, front, open }
-     back   the day the pupil was put back on the guide. It overrides an
-            `open` of that day or earlier — the pupil's own or a teacher's;
-            done steps stay done. The pupil's own option stays theirs: an
-            `open` of a LATER day stands, until somebody puts them back again.
+     { back, front, open, free }
+     back   the day the pupil was put back on the guide. It HOLDS until a
+            teacher or guardian lifts it (the owner's D6): while it is set,
+            an `open` in the pupil's own record opens nothing, whatever its
+            day (a forged future one included); a teacher's `open` stands
+            only when it is later (the server never keeps both). Done steps
+            stay done.
+     free   the day a teacher or guardian let the pupil choose again: the
+            pupil's own `open` stands only from that day on, so that lifting
+            a way back does not quietly reopen what the pupil had opened
+            before it.
      front  skills moved to the front: their guided sittings still ahead
             come next, at the pupil's position (the road, below).
      open   the day a teacher opened everything for the pupil (#285). It
@@ -310,12 +316,15 @@ export const guideSlice = {
 export function guideOf(S) {
   const rec = S && isObj(S.guide) ? /** @type {GuideRecord} */ (S.guide) : null;
   const c = S && isObj(S.allowed) && isObj(/** @type {any} */ (S.allowed).guide) ? /** @type {any} */ (S.allowed).guide : {};
-  const back = dayStr(c.back);
+  const back = dayStr(c.back), free = dayStr(c.free);
   const front = Array.isArray(c.front) ? c.front.filter((/** @type {any} */ x) => typeof x === "string").slice(0, MAX_FRONT) : [];
   if (!rec) return { exists: false, on: false, opened: false, rec: null, met: new Set(), told: new Set(), back, front, openedBy: null };
-  /* An opening stands unless the pupil was put back on its day or later. */
-  const stands = (/** @type {?string} */ d) => !!d && !(back && back >= d);
-  const openedBy = stands(dayStr(c.open)) ? "teacher" : stands(dayStr(rec.open)) ? "pupil" : null;
+  /* A teacher's opening stands unless the pupil was put back on its day or
+     later; the pupil's own never while they are put back, and only from the
+     day they were let choose again. */
+  const teacherOpen = dayStr(c.open), pupilOpen = dayStr(rec.open);
+  const openedBy = teacherOpen && !(back && back >= teacherOpen) ? "teacher"
+    : pupilOpen && !back && !(free && pupilOpen < free) ? "pupil" : null;
   const opened = !!openedBy;
   return {
     exists: true, on: (rec.on === true || !!back) && !opened, opened, rec,

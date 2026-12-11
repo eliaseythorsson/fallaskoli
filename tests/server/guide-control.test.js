@@ -7,7 +7,8 @@
  * written for them), WHAT is accepted (a flokkur that exists, one pupil or
  * the whole group), that the audit trail gets a line only when something
  * changed, that the decision reaches the pupil with the ceiling and from
- * nowhere else, and what the later of "back" and "open" does. */
+ * nowhere else, what the later of "back" and "open" does, and that a "back"
+ * holds until a teacher or guardian lifts it ("open" or "free"). */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -17,7 +18,7 @@ import { createApp } from "../../server/server.mjs";
 import { hashPassword, newId } from "../../server/auth.mjs";
 import { blankState, migrate, fullPolicy } from "../../src/js/core/state.js";
 import { guideOf, standing, openEverything } from "../../src/js/core/guide-record.js";
-import { throwawayPupil, frontLands, FRONT_SKILLS } from "../../src/js/core/guide-control.js";
+import { throwawayPupil, frontLands, FRONT_SKILLS, bypassOffered } from "../../src/js/core/guide-control.js";
 import { TEXTS } from "../../src/js/core/guide-tuning.js";
 import { skillById } from "../../src/js/core/skills.js";
 import { utcDay } from "../../src/js/core/calendar.js";
@@ -120,7 +121,7 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
   const r = await C.kennA("GET", "/teacher/guide");
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.group, { id: GA, name: "Bekkur A" });
-  assert.deepEqual(r.data.may, ["back", "front", "open"]);
+  assert.deepEqual(r.data.may, ["back", "front", "open", "free"]);
   /* learners only, active only, by name */
   assert.deepEqual(r.data.pupils.map((p) => p.name), ["Anna", "Bjarni", "Dóra", "Nýr"]);
   const by = Object.fromEntries(r.data.pupils.map((p) => [p.name, p.guide]));
@@ -133,7 +134,7 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
   const lands = Object.fromEntries(FRONT_SKILLS.map((k) => [k, frontLands(S, fullPolicy(S), k)]).filter(([, n]) => n));
   assert.ok(Object.values(lands).every((n) => n >= 7) && lands.sagnord === 7, JSON.stringify(lands));
   assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Lota 7 af ${st.m} · Næst: ${next}`,
-    n: 7, m: st.m, finished: false, front: null, lands });
+    n: 7, m: st.m, finished: false, front: null, held: false, lands });
   assert.equal(by.Bjarni.line, `Lota 1 af ${st.m} · Næst: Nafnorð`);
   assert.deepEqual(Object.keys(r.data.pupils[0]).sort(), ["guide", "id", "name"]);
   assert.doesNotMatch(r.text, /\d{4}-\d{2}-\d{2}/, "a day left the pupil's progress");
@@ -283,7 +284,7 @@ test("a teacher opens everything for a pupil, once; the pupil's progress is not 
   assert.deepEqual([r.status, r.data.changed], [200, 1]);
   assert.deepEqual((await userRec(U.bjarni.id)).guide, { open: TODAY });
   assert.deepEqual(r.data.pupils.find((p) => p.id === U.bjarni.id).guide, { on: false, opened: true, openedBy: "teacher",
-    line: TEXTS.control.teacher.openedTeacher, n: 0, m: 0, finished: true, front: null, lands: {} });
+    line: TEXTS.control.teacher.openedTeacher, n: 0, m: 0, finished: true, front: null, held: false, lands: {} });
   assert.equal(JSON.stringify((await app.store.stateRec(U.bjarni.id)).state.guide), stored);
   assert.deepEqual([(await trail()).length, (await trail()).at(-1).act, (await trail()).at(-1).target],
     [t0 + 1, "opnaði allt efni á Námsleiðinni", U.bjarni.id]);
@@ -319,34 +320,86 @@ test("back after open: on the guide again where they were, audited once; open af
   assert.equal((await trail()).length, t0 + 3);
 });
 
-test("the pupil's own opening: a teacher or guardian puts them back; a later day's opening stands again", async () => {
+test("the pupil's own opening: put back, it HOLDS across days, a forged future opening included (owner's D6)", async () => {
   /* Anna opened everything herself yesterday (her device wrote it). */
   const yesterday = utcDay(Date.now() - 86400000), tomorrow = utcDay(Date.now() + 86400000);
   const mine = onGuide(6);
   openEverything(mine, yesterday);
   await app.store.putState(U.anna.id, mine);
   let a = (await lineOf(C.kennA, U.anna.id)).guide;
-  assert.deepEqual([a.on, a.opened, a.openedBy, a.line], [false, true, "pupil", TEXTS.control.teacher.openedPupil]);
+  assert.deepEqual([a.on, a.opened, a.openedBy, a.line, a.held], [false, true, "pupil", TEXTS.control.teacher.openedPupil, false]);
 
   const r = await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "back" });
   assert.equal(r.data.changed, 1);
   a = r.data.pupils.find((p) => p.id === U.anna.id).guide;
-  assert.deepEqual([a.on, a.opened, a.n], [true, false, 7], "done sittings stay done");
+  assert.deepEqual([a.on, a.opened, a.n, a.held], [true, false, 7, true], "done sittings stay done; held");
   const S = migrate((await app.store.stateRec(U.anna.id)).state);
   S.allowed = (await C.anna("GET", "/policy")).data.policy;
   assert.deepEqual(S.allowed.guide, { back: TODAY });
   assert.equal(guideOf(S).on, true);
-  /* Opening again on the same day does not stand; on a later day it does
-     (the pupil's own option stays theirs) … */
+  assert.equal(bypassOffered(S, TODAY), false);
+  assert.equal(bypassOffered(S, tomorrow), false, "nor the next day");
+  /* Her own opening, today or any later day, opens nothing … */
   openEverything(S, TODAY);
-  assert.equal(guideOf(S).on, true);
   openEverything(S, tomorrow);
+  assert.equal(guideOf(S).on, true);
+  /* … nor when her device sends one up, dated as far ahead as it likes. */
+  const forged = onGuide(6);
+  openEverything(forged, "2999-12-31");
+  const put = await C.anna("PUT", `/state/${U.anna.id}`, forged);
+  assert.ok(put.status === 200 || put.status === 409, String(put.status));
+  await app.store.putState(U.anna.id, forged);
+  a = (await lineOf(C.kennA, U.anna.id)).guide;
+  assert.deepEqual([a.on, a.opened, a.held], [true, false, true], "a forged opening does not stand on the server either");
+  const T = migrate((await app.store.stateRec(U.anna.id)).state);
+  T.allowed = (await C.anna("GET", "/policy")).data.policy;
+  assert.equal(guideOf(T).on, true);
+  /* The server's duels read the same: still not opened by her. */
+  assert.deepEqual((await userRec(U.anna.id)).guide, { back: TODAY });
+});
+
+test("lifting the way back: letting the pupil choose again, with confirmation's action \"free\", audited once (owner's D6)", async () => {
+  const t0 = (await trail()).length;
+  /* Nobody but the group's own adult may. */
+  for (const who of [C.kennB, C.anna, C.anon]) {
+    const r = await who("POST", "/teacher/guide", { group: GA, pupil: U.anna.id, action: "free" });
+    assert.ok([401, 403, 404].includes(r.status), String(r.status));
+  }
+  assert.deepEqual((await userRec(U.anna.id)).guide, { back: TODAY });
+  /* A pupil not put back: nothing to lift, nothing written. */
+  let r = await C.kennA("POST", "/teacher/guide", { pupil: U.nyr.id, action: "free" });
+  assert.deepEqual([r.status, r.data.changed], [200, 0]);
+  assert.equal((await userRec(U.nyr.id)).guide, undefined);
+  assert.equal((await trail()).length, t0);
+  /* Anna: lifted. */
+  r = await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "free" });
+  assert.deepEqual([r.status, r.data.changed], [200, 1]);
+  assert.deepEqual((await userRec(U.anna.id)).guide, { free: TODAY });
+  assert.deepEqual([(await trail()).length, (await trail()).at(-1).act, (await trail()).at(-1).target],
+    [t0 + 1, "leyfði nemanda að velja sjálfur aftur á Námsleiðinni", U.anna.id]);
+  r = await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "free" });
+  assert.equal(r.data.changed, 0);
+  assert.equal((await trail()).length, t0 + 1, "a second press was audited");
+  /* On her device: offered again, and the forged opening from before stands only as a new choice would. */
+  const S = migrate(onGuide(6));
+  S.allowed = (await C.anna("GET", "/policy")).data.policy;
+  assert.deepEqual(S.allowed.guide, { free: TODAY });
+  assert.equal(guideOf(S).on, true);
+  assert.equal(bypassOffered(S, TODAY), true);
+  openEverything(S, TODAY);
   assert.deepEqual([guideOf(S).on, guideOf(S).openedBy], [false, "pupil"]);
-  /* … and the teacher sees it and can put them back once more. */
-  const again = onGuide(6);
-  openEverything(again, tomorrow);
-  await app.store.putState(U.anna.id, again);
-  assert.equal((await lineOf(C.kennA, U.anna.id)).guide.openedBy, "pupil");
+  /* The teacher can put her back again; then "Opna allt" lifts it too. */
+  await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "back" });
+  assert.deepEqual((await userRec(U.anna.id)).guide, { back: TODAY });
+  await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "open" });
+  assert.deepEqual((await userRec(U.anna.id)).guide, { open: TODAY });
+  await C.kennA("POST", "/teacher/guide", { pupil: U.anna.id, action: "back" });
+  /* For the whole group at once, too: only those put back change. */
+  r = await C.kennA("POST", "/teacher/guide", { all: true, action: "free" });
+  assert.equal(r.status, 200);
+  assert.ok(r.data.changed >= 1);
+  assert.deepEqual((await userRec(U.anna.id)).guide, { free: TODAY });
+  await app.store.putState(U.anna.id, onGuide(6));
 });
 
 test("erasing the account erases the decision with it", async () => {

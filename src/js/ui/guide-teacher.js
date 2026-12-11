@@ -12,7 +12,12 @@
      Opna allt                    everything open for a pupil who does not
                                   need the guide
      Setja aftur á Námsleiðina    for a pupil for whom everything is open,
-                                  whoever opened it
+                                  whoever opened it. It HOLDS: the pupil
+                                  cannot open everything again until a
+                                  teacher or guardian lifts it
+     Leyfa nemandanum að velja    only for a pupil put back: the way back
+     sjálfur aftur                is lifted, and the pupil's own "Opna allt
+                                  efni núna" is offered again (the owner's D6)
 
    Every control ASKS before anything is sent: the row unfolds a question
    with its own "Já, …" and "Hætta við" (no `confirm()`: a hosted page runs
@@ -26,7 +31,7 @@
 
    Which controls are shown comes from the server too (`may`). The server
    has one role for the adult of a group, so a class's teacher and a
-   family's guardian see the same three.
+   family's guardian see the same four.
 
    The words are TEXTS.control.teacher (core/guide-tuning.js). The page is
    built with elements, never from strings. */
@@ -52,9 +57,9 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-const QUESTION = { front: T.askFront, back: T.askBack, open: T.askOpen };
-const YES = { front: T.yesFront, back: T.yesBack, open: T.yesOpen };
-const NAME = { front: T.doFront, back: T.doBack, open: T.doOpen };
+const QUESTION = { front: T.askFront, back: T.askBack, open: T.askOpen, free: T.askFree };
+const YES = { front: T.yesFront, back: T.yesBack, open: T.yesOpen, free: T.yesFree };
+const NAME = { front: T.doFront, back: T.doBack, open: T.doOpen, free: T.doFree };
 
 /** The list of flokkar, "none" first. @param {?string} chosen @param {string} label */
 function skillPicker(chosen, label) {
@@ -69,7 +74,7 @@ function skillPicker(chosen, label) {
  * The section, as an element; null when no pupil of the group has a record.
  *
  * @param {{ may?: string[], pupils: Array<{ id: string, name: string, guide: ?{ on: boolean, opened: boolean,
- *           line: string, front: ?string, n: number, lands?: Record<string, number> } }> }} data   what GET /teacher/guide answered
+ *           line: string, front: ?string, n: number, held?: boolean, lands?: Record<string, number> } }> }} data   what GET /teacher/guide answered
  * @param {(form: { pupil?: string, all?: true, action: string, skill?: ?string }) => void} act
  *   called when a decision has been confirmed
  * @returns {?HTMLElement}
@@ -123,7 +128,8 @@ export function teacherGuideView(data, act) {
       h("div", { class: "tgd-acts" },
         g.on && may.has("front") ? control("front", host, p.name, form, g.front) : null,
         g.on && may.has("open") ? control("open", host, p.name, form) : null,
-        g.opened && may.has("back") ? control("back", host, p.name, form) : null),
+        g.opened && may.has("back") ? control("back", host, p.name, form) : null,
+        g.held && may.has("free") ? control("free", host, p.name, form) : null),
       host);
   }));
 

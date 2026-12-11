@@ -298,12 +298,16 @@ export const TEXTS = Object.freeze({
           "Þú getur ekki tekið þetta til baka.",
         ]),
         /** Added to the last paragraph only where there is a server: without
-            one nobody can put the pupil back. */
+            one nobody can put the pupil back. Exactly true there: a way back
+            holds until a teacher or guardian lifts it (the owner's D6). */
         server: "Aðeins kennari eða forsjáraðili getur sett þig aftur á Námsleiðina.",
         go: "Opna allt efni núna",
       }),
       /** Said once it is done. */
       done: "Allt efni er nú opið.",
+      /** In place of the link, for a pupil who had opened everything and
+          was put back by a teacher or guardian (it holds until they lift it). */
+      held: "Kennari eða forsjáraðili hefur sett þig aftur á Námsleiðina.",
     }),
     teacher: Object.freeze({
       heading: "Námsleiðin",
@@ -317,6 +321,8 @@ export const TEXTS = Object.freeze({
       doFront: "Færa flokk fremst",
       doBack: "Setja aftur á Námsleiðina",
       doOpen: "Opna allt",
+      /** Only for a pupil who was put back: lifts it (the owner's D6). */
+      doFree: "Leyfa nemandanum að velja sjálfur aftur",
       doFrontAll: "Færa flokk fremst hjá öllum hópnum",
       /** The first choice in the list of flokkar: no flokkur in front. */
       noFront: "Enginn (venjuleg röð)",
@@ -339,11 +345,13 @@ export const TEXTS = Object.freeze({
       /** In the teacher's line, after the move, when the flokkur in front is
           not the next sitting: "Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3". */
       frontAt: "{skill} í lotu {n}",
-      askBack: "Setja {name} aftur á Námsleiðina? Það sem nemandinn hefur lokið helst, en efnið sem er ekki komið að lokast aftur.",
+      askBack: "Setja {name} aftur á Námsleiðina? Það sem nemandinn hefur lokið helst, en efnið sem er ekki komið að lokast aftur. Nemandinn getur ekki opnað allt efni aftur fyrr en þú leyfir það.",
+      askFree: "Leyfa {name} að velja sjálfur aftur? Nemandinn helst á Námsleiðinni en getur þá sjálfur opnað allt efni í Stillingum.",
       askOpen: "Opna allt efni fyrir {name}? Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu. Þú getur sett nemandann aftur á Námsleiðina seinna.",
       yesFront: "Já, færa fremst",
       yesBack: "Já, setja aftur",
       yesOpen: "Já, opna allt",
+      yesFree: "Já, leyfa það",
       cancel: "Hætta við",
       /** What happened. */
       changed: "Breytingin er vistuð.",

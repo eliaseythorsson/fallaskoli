@@ -1255,13 +1255,19 @@ for (const vp of [DESK, PHONE]) {
   const free = await topics();
   ok(free.length > 8 && free.includes("fallstjorn") && free.includes("blandad"), `[${vp.name}] bypass: everything is not open in the picker afterwards: ${free.join(",")}`);
   /* Put back by a teacher today (it arrives with the ceiling): held again,
-     and the link is not offered on that day — an opening would not stand. */
+     the link is gone and one calm line says why (she had opened everything). */
   const back = await page.evaluate((day) => { const A = window.FALLASKOLI; A.S.allowed = { ...(A.S.allowed || {}), guide: { back: day } }; A.reloadPolicy();
-    A.next(); const n = document.querySelectorAll("#task [data-topic]").length; A.openView("settings"); return { n, link: !!document.getElementById("guide-bypass") }; }, today);
-  ok(back.n <= 1 && !back.link, `[${vp.name}] bypass: put back today: ${JSON.stringify(back)}`);
-  const later = await page.evaluate(() => { const A = window.FALLASKOLI; A.S.allowed.guide.back = "2020-01-01"; A.S.guide.open = "2019-12-31"; A.reloadPolicy(); A.openView("settings");
-    return !!document.getElementById("guide-bypass"); });
-  ok(later, `[${vp.name}] bypass: on a later day than the teacher's "back" the pupil's own option should be theirs again`);
+    A.next(); const n = document.querySelectorAll("#task [data-topic]").length; A.openView("settings");
+    return { n, link: !!document.getElementById("guide-bypass"), held: (document.getElementById("guide-bypass-held") || {}).textContent || "" }; }, today);
+  ok(back.n <= 1 && !back.link && back.held === B.held, `[${vp.name}] bypass: put back today: ${JSON.stringify(back)}`);
+  /* It HOLDS (the owner's D6): on a later day, with an opening of her own dated later still, no link and nothing opened. */
+  const later = await page.evaluate(() => { const A = window.FALLASKOLI; A.S.allowed.guide.back = "2020-01-01"; A.S.guide.open = "2999-12-31"; A.reloadPolicy(); A.openView("settings");
+    return { link: !!document.getElementById("guide-bypass"), held: !!document.getElementById("guide-bypass-held") }; });
+  ok(!later.link && later.held, `[${vp.name}] bypass: a teacher's "back" should hold whatever day the pupil's own opening has: ${JSON.stringify(later)}`);
+  /* Let choose again by the teacher: the link is back, the line gone, nothing reopened by itself. */
+  const freed = await page.evaluate((day) => { const A = window.FALLASKOLI; A.S.allowed.guide = { free: day }; A.S.guide.open = "2020-01-01"; A.reloadPolicy(); A.openView("settings");
+    return { link: !!document.getElementById("guide-bypass"), held: !!document.getElementById("guide-bypass-held") }; }, today);
+  ok(freed.link && !freed.held, `[${vp.name}] bypass: let choose again: ${JSON.stringify(freed)}`);
   await ctx.close();
 }
 

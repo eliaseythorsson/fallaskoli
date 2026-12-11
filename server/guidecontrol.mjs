@@ -15,6 +15,9 @@
  *                                        "front": ONE flokkur moved to the
  *                                                 front (`skill`; none clears it)
  *                                        "open":  everything opened
+ *                                        "free":  the pupil may choose for
+ *                                                 themselves again (lifts a
+ *                                                 "back"; nothing without one)
  *
  * WHO: `needTeacher` (server.mjs), the one check every teacher route uses —
  * the guardian of the group (a class's teacher, a family's parent) for their
@@ -23,10 +26,14 @@
  * blocked, an id that does not exist — gets one and the same 404, as the
  * pupil's skill map does. `all: true` is every active learner of the group.
  * The server has ONE role for the adult of a group, so a teacher and a
- * guardian can do the same three things here; `mayDo` is the one place to
+ * guardian can do the same four things here; `mayDo` is the one place to
  * narrow that if the two are ever told apart.
  *
- * WHERE: on the pupil's own user record, as `guide` ({ back, front, open },
+ * A "back" HOLDS (the owner's D6): while it is kept, the pupil's own
+ * "Opna allt efni núna" is not offered and an opening in their progress
+ * opens nothing, whatever its day. Only "open" or "free" lifts it.
+ *
+ * WHERE: on the pupil's own user record, as `guide` ({ back, front, open, free },
  * core/guide-control.js `cleanControl`) — never in a ceiling
  * (`policies.json`), which a guardian can also write, and never in the
  * pupil's progress, which only the pupil's devices write. It goes with the
@@ -57,6 +64,7 @@ const ACT = {
   back: "setti nemanda aftur á Námsleiðina",
   front: "færði flokk fremst á Námsleiðinni",
   open: "opnaði allt efni á Námsleiðinni",
+  free: "leyfði nemanda að velja sjálfur aftur á Námsleiðinni",
 };
 
 /**
@@ -102,7 +110,7 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
         const P = fullPolicy(S);
         const l = pupilLine(S, P);
         if (l) guide = { on: l.on, opened: l.opened, openedBy: l.openedBy, line: l.line, n: l.n, m: l.m,
-          finished: l.finished, front: l.front, lands: l.on ? landsOf(S, P) : {} };
+          finished: l.finished, front: l.front, held: l.held, lands: l.on ? landsOf(S, P) : {} };
       }
       out.push({ id: u.id, name: u.name || u.username, guide });
     }
@@ -151,9 +159,9 @@ export function createGuideControl({ store, groupOf, audit, ceilingFor, today = 
       });
       if (changed.length) {
         const what = action === "front" ? (skill ? skillName(skill) : "enginn flokkur fremst") : null;
-        if (all) await audit(t.me.id, ACT[/** @type {"back"|"front"|"open"} */ (action)], null,
+        if (all) await audit(t.me.id, ACT[/** @type {"back"|"front"|"open"|"free"} */ (action)], null,
           [what, `allur hópurinn ${t.group}: ${changed.length}`].filter(Boolean).join(" · "));
-        else await audit(t.me.id, ACT[/** @type {"back"|"front"|"open"} */ (action)], pupil, what);
+        else await audit(t.me.id, ACT[/** @type {"back"|"front"|"open"|"free"} */ (action)], pupil, what);
       }
       return json(res, 200, { ok: true, changed: changed.length, pupils: await linesOf(t.group) });
     });

@@ -540,10 +540,11 @@ test("open everything: types, features and limits at once — and a teacher can 
     { back: "2027-01-07", front: ["fornofn"] });
   assert.equal("guide" in sanitisePolicy({ guide: { back: "soon", front: [] } }), false);
   assert.equal("guide" in sanitisePolicy({ skills: {} }), false);
-  /* Put back before the pupil opened everything: the opening stands. */
+  /* Put back — whatever the day of the pupil's own opening, even one after
+     the way back: it holds until an adult lifts it (the owner's D6). */
   S.allowed = sanitisePolicy({ ...S.allowed, guide: { back: dayPlus(D0, 1) } });
-  assert.equal(guideOf(S).on, false);
-  /* Put back on that day or after: on the guide again, where they were. */
+  assert.equal(guideOf(S).on, true);
+  /* On the guide again, where they were. */
   S.allowed = sanitisePolicy({ ...S.allowed, guide: { back: dayPlus(D0, 2) } });
   assert.equal(guideOf(S).on, true);
   assert.equal(at(S).n, 5);

@@ -406,10 +406,11 @@ a formula is prefixed with `'`.
 **Námsleiðin** (`server/guidecontrol.mjs`; the rules are `src/js/core/guide-control.js`).
 `GET /teacher/guide` lists the active learners of the group by name. `guide` is `null` for a pupil
 with no record of Námsleiðin (nothing is shown for them), otherwise
-`{ on, opened, openedBy, line, n, m, finished, front }`: `line` is the line of the pupil's own map,
+`{ on, opened, openedBy, line, n, m, finished, front, held }`: `line` is the line of the pupil's own map,
 "Lota 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
 holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
-`front` is the flokkur moved to the front while it is still ahead. No day leaves the pupil's
+`front` is the flokkur moved to the front while it is still ahead; `held` says a teacher or
+guardian has put the pupil back and it holds (the action `"free"` is offered for them). No day leaves the pupil's
 progress, and nothing they wrote. `may` is the actions the caller may take.
 
 `POST /teacher/guide` makes one decision for one pupil (`pupil`) or for every active learner of
@@ -420,17 +421,21 @@ the group (`all: true`):
 | `"back"` | the pupil is back on Námsleiðin from today, whoever opened everything; what they have done stays done |
 | `"front"` | `skill` (a flokkur that has question types) becomes the next sitting, replacing an earlier choice; no `skill` (or `null`, `""`) restores the usual order |
 | `"open"` | everything is open for the pupil from today |
+| `"free"` | a pupil put back may choose for themselves again ("Leyfa nemandanum að velja sjálfur aftur"): the `back` is lifted; nothing changes for a pupil who was not put back |
 
-`back` and `open` replace each other. The pupil's own "Opna allt efni núna" stays theirs: after a
-`back` they can open everything again on a later day (they are warned twice), and can be put back
-again. The decision is kept on the pupil's user record as `guide: { back?, front?, open? }`
+`back`, `open` and `free` replace each other; only one is kept. A `back` **holds** until a teacher or
+guardian lifts it with `"open"` or `"free"`: meanwhile the pupil's own "Opna allt efni núna" is not
+offered, and an opening in the pupil's own progress opens nothing, whatever its day (a forged future
+day included). After `"free"` the pupil is offered the option again, but an opening of theirs dated
+before that day does not stand again by itself. The decision is kept on the pupil's user record as
+`guide: { back?, front?, open?, free? }`
 (days, and a list of one flokkur), never in a ceiling, and reaches the pupil's device **with the
 ceiling**: `GET /policy` and every stored state carry it as `policy.guide` / `allowed.guide`. A
 `guide` in a stored ceiling or in a state a device sends up is dropped. So a decision takes
 effect when the pupil next opens the program. `changed` is how many accounts the decision
 changed; the audit trail gets one line (for a whole group too) **only when `changed` is not 0**.
 The server has one role for the adult of a group, so a class's teacher and a family's guardian
-may take the same three actions.
+may take the same four actions.
 
 `map` is one pupil's skill map as their teacher gets it (`core/skillmap.js`
 `teacherMap`): `{ teacher: true, cats, totals, next, loose,

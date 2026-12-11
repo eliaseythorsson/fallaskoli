@@ -10,12 +10,11 @@
    The pupil's own way out is core/guide-record.js `openEverything`: it
    writes the day into the record (`S.guide.open`). `bypassOffered` says
    whether Stillingar should offer it: only to a pupil the guide is holding
-   things back for — and not on the day a teacher or guardian put them back,
-   because an opening of that same day would not stand (`guideOf`: a `back`
-   overrides an `open` of its day or earlier), and a control that seems to
-   do nothing is worse than none. From the next day it is theirs again: the
-   pupil was warned twice, and a teacher or guardian can always put them
-   back once more.
+   things back for — and never while a teacher or guardian has put them
+   back (the owner's D6, 11 Dec 2026): that decision HOLDS until an adult
+   lifts it, and an `open` in the pupil's own record, whatever its day,
+   opens nothing meanwhile (`guideOf`). Instead Stillingar says, in one
+   calm line, that they were put back (ui/guide-controls.js).
 
    ---- the teacher and the guardian -------------------------------------------
 
@@ -24,22 +23,31 @@
    pupil's device with the ceiling, as `S.allowed.guide` (core/policy.js
    `sanitisePolicy`, core/guide-record.js `guideOf`):
 
-     { back, front, open }
-     back   the day the pupil was put back on the guide
+     { back, front, open, free }
+     back   the day the pupil was put back on the guide. It holds until a
+            teacher or guardian lifts it ("open" or "free")
      front  the ONE skill (flokkur) moved to the front, as a list of one
      open   the day a teacher opened everything for the pupil
+     free   the day a teacher let the pupil choose again ("Leyfa
+            nemandanum að velja sjálfur aftur"): the way back is gone, and
+            the pupil's own "Opna allt efni núna" is offered again — but an
+            opening of theirs from BEFORE that day does not stand again by
+            itself: they choose anew
 
    `cleanControl` is that record as it may be trusted; `applyControl` is one
    decision applied to it:
 
-     "back"   back on the guide from today. Takes a teacher's `open` away.
-              Done steps stay done (the record is not touched).
+     "back"   back on the guide from today, until an adult lifts it. Takes
+              a teacher's `open` (and a `free`) away. Done steps stay done
+              (the record is not touched).
      "front"  this skill becomes the next guided sitting; it replaces the
               one chosen before. No skill (null, ""): the usual order again.
      "open"   everything open from today. Takes a `back` away.
+     "free"   the pupil may choose for themselves again: takes a `back`
+              away and keeps the day. Nothing without a `back`.
 
-   `back` and `open` are never both kept: the later decision replaces the
-   earlier. `applyControl` also says whether anything CHANGED, so that
+   Of `back`, `open` and `free` only one is ever kept: the later decision
+   replaces the earlier. `applyControl` also says whether anything CHANGED, so that
    pressing a button twice is written, and audited, once.
 
    "Teacher opens everything" is its own field rather than a write to the
@@ -86,11 +94,11 @@ import { dayStr, isObj } from "./slicerules.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("./guide.js").GuidePolicy} GuidePolicy */
-/** @typedef {{ back?: string, front?: string[], open?: string }} Control */
-/** @typedef {"back"|"front"|"open"} Action */
+/** @typedef {{ back?: string, front?: string[], open?: string, free?: string }} Control */
+/** @typedef {"back"|"front"|"open"|"free"} Action */
 
 /** What a teacher or guardian can decide. */
-export const ACTIONS = Object.freeze(["back", "front", "open"]);
+export const ACTIONS = Object.freeze(["back", "front", "open", "free"]);
 
 /** The skills that can be moved to the front: those with a question type. */
 export const FRONT_SKILLS = Object.freeze(SKILLS.filter((s) => skillHasTypes(s.id)).map((s) => s.id));
@@ -104,7 +112,8 @@ export const FRONT_SKILLS = Object.freeze(SKILLS.filter((s) => skillHasTypes(s.i
 export function bypassOffered(S, today) {
   const v = guideOf(S), d = dayStr(today);
   if (!v.exists || !v.on || !d) return false;
-  return !(v.back && v.back >= d);
+  /* Put back by a teacher or guardian: theirs to lift, not the pupil's. */
+  return !v.back;
 }
 
 /* ---------- the teacher's and the guardian's decisions ----------------------- */
@@ -116,10 +125,15 @@ export function bypassOffered(S, today) {
 export function cleanControl(raw) {
   if (!isObj(raw)) return null;
   /** @type {Control} */ const out = {};
-  const back = dayStr(raw.back), open = dayStr(raw.open);
-  /* Never both: the later decision stands, and on one day the way back. */
+  const back = dayStr(raw.back), open = dayStr(raw.open), free = dayStr(raw.free);
+  /* Never two: the later decision stands, and on one day the way back. */
   if (back && (!open || back >= open)) out.back = back;
   else if (open) out.open = open;
+  /* The pupil let choose again: only after the way back it lifts. */
+  if (free && (!out.back || free >= out.back) && (!out.open || free > out.open)) {
+    delete out.back; delete out.open;
+    out.free = free;
+  }
   const front = (Array.isArray(raw.front) ? raw.front : []).find((x) => FRONT_SKILLS.includes(x));
   if (front) out.front = [front];
   return Object.keys(out).length ? out : null;
@@ -145,16 +159,22 @@ export function applyControl(was, action, { today, skill = null }) {
     else return { error: "skill" };
   } else if (action === "back") {
     if (!d) return { error: "day" };
-    delete next.open;
-    next.back = d;
+    delete next.open; delete next.free;
+    /* Already put back: it holds as it is, so nothing changes (D6). */
+    if (!next.back) next.back = d;
   } else if (action === "open") {
     if (!d) return { error: "day" };
-    delete next.back;
+    delete next.back; delete next.free;
     /* Already opened and not put back since: the day it was done stays. */
     if (!next.open) next.open = d;
+  } else if (action === "free") {
+    if (!d) return { error: "day" };
+    /* Only a way back is lifted; with none there is nothing to do. */
+    if (next.back) { delete next.back; next.free = d; }
   } else return { error: "action" };
   const same = (/** @type {Control} */ a, /** @type {Control} */ b) =>
     (a.back || null) === (b.back || null) && (a.open || null) === (b.open || null) &&
+    (a.free || null) === (b.free || null) &&
     ((a.front || [])[0] || null) === ((b.front || [])[0] || null);
   return { next: Object.keys(next).length ? next : null, changed: !same(cur, next) };
 }
@@ -167,8 +187,10 @@ export function applyControl(was, action, { today, skill = null }) {
  *   with the decisions in it
  * @param {GuidePolicy} P  the pupil's FULL policy (core/state.js `fullPolicy`)
  * @returns {?{ on: boolean, opened: boolean, openedBy: ?("pupil"|"teacher"), line: string,
- *              n: number, m: number, finished: boolean, front: ?string }}
+ *              n: number, m: number, finished: boolean, front: ?string, held: boolean }}
  *   on        the guide holds things back for the pupil now
+ *   held      a teacher or guardian has put the pupil back, and it holds
+ *             (the pupil cannot open everything until an adult lifts it)
  *   opened    everything is open (`openedBy` says who did it)
  *   line      "Lota 7 af 19 · Næst: Fornöfn"; for an opened pupil, that it is
  *   front     the skill moved to the front, if one is and it is still ahead
@@ -179,7 +201,7 @@ export function pupilLine(S, P) {
   const T = TEXTS.control.teacher;
   if (!v.on) {
     return { on: false, opened: v.opened, openedBy: v.openedBy,
-      line: v.openedBy === "teacher" ? T.openedTeacher : T.openedPupil, n: 0, m: 0, finished: true, front: null };
+      line: v.openedBy === "teacher" ? T.openedTeacher : T.openedPupil, n: 0, m: 0, finished: true, front: null, held: false };
   }
   const st = standing(S, P, null);
   const path = /** @type {import("./guide.js").Path} */ (st.path);
@@ -196,7 +218,7 @@ export function pupilLine(S, P) {
   /* After the last sitting (the tail of a narrow ceiling may still be explained): the map's line. */
   const line = !st.next ? model.line
     : [fillText(TEXTS.labels.sitting, { n, m: st.m }), model.nextText, at].filter(Boolean).join(" · ");
-  return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null };
+  return { on: true, opened: false, openedBy: null, line, n, m: st.m, finished: st.finished, front: ahead || null, held: !!v.back };
 }
 
 /** The number ("Lota N") of the first sitting of `skill` still ahead on the

@@ -1088,6 +1088,14 @@ async function closeWindows(page) {
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-yes`);
   await T.page.waitForFunction((id) => /^Lota 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
   ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "the pupil was not put back on the guide");
+  /* Put back, the pupil can be let choose again (the owner's D6): only for her, and it asks first. */
+  const freeBtn = `#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="free"]`;
+  ok(!!(await T.page.$(freeBtn)) && !(await T.page.$(`${row} [data-act="free"]`)), "\"Leyfa nemandanum að velja sjálfur aftur\" is not shown for exactly the pupil put back");
+  await T.page.click(freeBtn);
+  ok(/Leyfa opin að velja sjálfur aftur\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Leyfa … aftur\" did not ask first");
+  await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-no`);
+  await sleep(200);
+  ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "\"Hætta við\" lifted the way back");
   /* The whole group at once. */
   await T.page.click('#tc-guide .tgd-all [data-act="front"]');
   await T.page.select("#tc-guide .tgd-all .tgd-pick", "fallstjorn");
@@ -1100,6 +1108,10 @@ async function closeWindows(page) {
   await login(L.page, "opin");
   const got = await L.page.evaluate(() => window.FALLASKOLI.S.allowed && window.FALLASKOLI.S.allowed.guide);
   ok(got && got.back === today && got.front[0] === "fallstjorn", "the decision did not reach the pupil's device: " + JSON.stringify(got));
+  /* In her Stillingar: no way out, one calm line that she was put back (she had opened everything). */
+  const held = await L.page.evaluate(() => { window.FALLASKOLI.openView("settings");
+    return { link: !!document.getElementById("guide-bypass"), line: (document.getElementById("guide-bypass-held") || {}).textContent || "" }; });
+  ok(!held.link && held.line === GT.control.bypass.held, "Stillingar of a pupil put back: " + JSON.stringify(held));
   /* At a phone's width the lines and the question still fit. */
   await T.page.setViewport({ width: 390, height: 844 });
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="front"]`);

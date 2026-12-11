@@ -21,6 +21,12 @@
    drawn again with nothing held back. There is no way back from here; a
    teacher or guardian has one (ui/guide-teacher.js), and the card says so.
 
+   PUT BACK. While a teacher or guardian has put the pupil back the link is
+   not there (it holds until they lift it: the owner's D6); a pupil who had
+   opened everything before is told so in one calm line
+   (TEXTS.control.bypass.held). A pupil who never opened anything is shown
+   nothing.
+
    THE ADMINISTRATOR'S PREVIEW. A button that opens the panel of
    ui/guide-preview.js, for whoever has `canAdminUsers`. (Opened from a
    file, with no server and so no administrator, the panel comes with
@@ -32,7 +38,7 @@ import { $ } from "./dom.js";
 import { TEXTS } from "../core/guide-tuning.js";
 import { fillText } from "../core/guide.js";
 import { todayKey } from "../core/state.js";
-import { openEverything } from "../core/guide-record.js";
+import { openEverything, guideOf } from "../core/guide-record.js";
 import { bypassOffered } from "../core/guide-control.js";
 
 const B = TEXTS.control.bypass;
@@ -102,6 +108,10 @@ export function renderGuideControls(app, note = "") {
         const said = $("guide-bypass-note");
         if (said) said.focus();
       } })));
+  } else {
+    const v = guideOf(app.S);
+    if (v.exists && v.back && v.rec && v.rec.open)
+      kids.push(h("p", { class: "sub gbypass-held", id: "guide-bypass-held", text: B.held }));
   }
   if (note) kids.push(h("p", { class: "sub gbypass-note", id: "guide-bypass-note", role: "status", tabindex: "-1", text: note }));
   if (app.guidePreview && app.rights && app.rights.canAdminUsers) {

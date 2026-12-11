@@ -7,6 +7,15 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Kennari eða forsjáraðili ræður þegar nemandi er settur aftur á Námsleiðina** (ákvörðun eiganda D6;
+  `core/guide-record.js` `guideOf`, `core/guide-control.js`, `server/guidecontrol.mjs`). Áður gat nemandi
+  opnað allt aftur daginn eftir. Nú heldur „Setja aftur á Námsleiðina“ þar til fullorðinn breytir því:
+  „Opna allt efni núna“ býðst ekki og opnun í gögnum nemandans opnar ekkert, hvaða dag sem hún ber (líka
+  fölsuð dagsetning fram í tímann). Kennarinn getur aflétt því með „Opna allt“ eða nýrri aðgerð, „Leyfa
+  nemandanum að velja sjálfur aftur“ (`action: "free"`; spyr fyrst, skráð í atvikaskrá aðeins við breytingu,
+  sést aðeins hjá nemanda sem var settur aftur). Í Stillingum nemanda sem hafði opnað allt stendur ein
+  lína: „Kennari eða forsjáraðili hefur sett þig aftur á Námsleiðina.“ Spurning kennarans við „Setja
+  aftur“ segir nú að nemandinn geti ekki opnað allt aftur fyrr en kennarinn leyfi það.
 - **Ný tegund í dag: einn hópur í hverri lotu, ekki á hverjum degi** (ákvörðun eiganda D4;
   `core/guide-record.js` `standing`). Eftir Námsleiðina færir hver lokin lota sem getur borið nýjar
   tegundir (Lota dagsins, Blandað eða lota í flokki tegundanna, a.m.k. `LIMITS.answersToCount` svör) næsta
