@@ -331,7 +331,9 @@ test("years 8, 9 and 10: every sitting has something new, every skill opens on t
 test("a rule is a condition: Lota dagsins and Blandað open when the first three skills are done, wherever that is", () => {
   for (const y of YEARS) {
     const path = PATHS[y];
-    assert.equal(path.featureAt.lota_dagsins, path.skills[2].done, y);
+    assert.equal(path.featureAt.lota_dagsins, path.skills[2].done,
+      `${y}: the owner's rule — Lota dagsins and Blandað open when the first three flokkar are done. It is the ` +
+      "need skillsDone:3 of lota_dagsins in core/features.js; change it, and this line, only on the owner's word");
     assert.equal(path.featureAt.blandad, path.featureAt.lota_dagsins);
     assert.equal(path.sittings[path.skills[2].done - 1].after, "feature:lota_dagsins");
   }
