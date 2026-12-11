@@ -35,6 +35,7 @@ import { LESSONS, lessonPractice, practiceSkills } from "../../src/js/core/lesso
 import { TASKS } from "../../src/js/tasks/index.js";
 import { guidePupil, session, sitting, nextDay, lex } from "../guide-sim.js";
 import { slow } from "../slow.js";
+import { setServerGrader, resetServerGrader } from "../../src/js/core/servergrader.js";
 
 const at = (p) => standing(p.S, fullPolicy(p.S), p.day);
 
@@ -81,8 +82,10 @@ function freePractice(p, k) {
 }
 
 /** A whole pupil: every sitting, free practice between, then Ný tegund í dag. */
-function lead(year, { sittings = Infinity, days = 120 } = {}) {
+function lead(year, { sittings = Infinity, days = 120, serverGrading = false } = {}) {
   const p = guidePupil(year, "2027-01-04", 280 + year);
+  /* The administrator switched server grading on for this pupil (#46). */
+  if (serverGrading) p.S.allowed = { ...p.S.allowed, serverGrading: true };
   let k = 0;
   /* The pupil answers wrong now and then: a missed cloze comes back. */
   const answer = () => p.random() > 0.2;
@@ -152,6 +155,29 @@ for (const year of [8, 9, 10])
       const p = lead(year);
       assert.ok(p.log.length > 100, `${p.log.length} sessions`);
     });
+
+/* The same pupil of year 9 or 10 whose administrator switched server
+   grading on, on a program whose grader is up: the guided sittings are the
+   same (no sitting has a server-graded type), and the types the server
+   grades arrive as Ný tegund í dag, met like every other — none is asked
+   before it has arrived, and every one of them is asked in the end. */
+const SERVER = CATALOGUE.filter((t) => t.grader === "server").map((t) => t.id);
+for (const year of [9, 10])
+  test(`year ${year} with server grading: the same sittings, and the server's types come as Ný tegund í dag`, slow(), () => {
+    setServerGrader(true);
+    try {
+      const plain = at(guidePupil(year)).path;
+      const p = lead(year, { serverGrading: true });
+      const path = at(p).path;
+      assert.deepEqual(path.sittings.map((x) => [x.skill, x.types]), plain.sittings.map((x) => [x.skill, x.types]));
+      assert.ok(!path.sittings.some((x) => x.types.some((t) => SERVER.includes(t))), "a sitting asks a type graded on the server");
+      const arrived = path.rest.flatMap((g) => g.types).filter((t) => SERVER.includes(t));
+      const behind = path.waiting.map((w) => w.type).filter((t) => SERVER.includes(t));
+      assert.deepEqual([...arrived, ...behind].sort(), [...SERVER].sort(), "every type graded on the server is on the way");
+      const shown = new Set(p.log.flatMap((o) => o.types));
+      for (const t of SERVER) assert.ok(shown.has(t), `${t} was never asked`);
+    } finally { resetServerGrader(); }
+  });
 
 test("the first sittings of year 8, with free practice between: only what is met, the new type first", () => {
   const p = lead(8, { sittings: 6 });

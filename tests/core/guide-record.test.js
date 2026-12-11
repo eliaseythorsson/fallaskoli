@@ -20,7 +20,7 @@ import { DECLARATIONS, askable, stepId } from "../../src/js/core/guide.js";
 import { LIMITS } from "../../src/js/core/guide-tuning.js";
 import { guideSlice, cleanRecord, mergeRecords, guideOf, metTypes, featureOpen, startGuide, markSitting, markMet,
   markAssigned, markExplained, openEverything, notePractice, standing, guideGate, firstQuestions, freshRule,
-  noteSession, lastPractice, declarationsFor, pathFor } from "../../src/js/core/guide-record.js";
+  noteSession, lastPractice, declarationsFor, pathFor, newTodayLeft } from "../../src/js/core/guide-record.js";
 import { planSitting } from "../../src/js/core/today.js";
 import { TOPIC, newRun, runPolicy, withGuide, typesPolicy } from "../../src/js/core/run.js";
 import { assignmentPolicy } from "../../src/js/core/assignment.js";
@@ -705,4 +705,35 @@ test("a sitting is planned: its new types first and in a row, the rest from what
   /* No sitting once the guided part is over. */
   walk(S, 40);
   assert.equal(planSitting(S, fullPolicy(S), D0), null);
+});
+
+test("the line over a session of Ný tegund í dag names the type its question is introducing, also when it is the only one", () => {
+  const S = pupil(10);
+  walk(S, 40);
+  const today = (types) => ({ ...newRun(S, TOPIC.MIXED, 10, null, { review: false }, null, () => [], 0),
+    guide: { kind: "today", types, first: types.slice(), skill: "nafnord" } });
+  /* As tasks/session.js does: each question noted on a copy of the record. */
+  const show = (run, typeId) => {
+    const r = { ...run };
+    freshRule(S, r).note({ typeId }, r);
+    S.seenTypes = { ...(S.seenTypes || {}), [typeId]: D0 };        // ui/render.js marks it as it draws it
+    return r;
+  };
+  /* ONE new type (year 10's first, no_beyging): said over its first question;
+     not over a question of a met type after it. */
+  let r = show(today(["no_beyging"]), "no_beyging");
+  assert.deepEqual(newTodayLeft(r), ["no_beyging"], "the only new type is named over its own first question");
+  r = show(r, "fill");
+  assert.deepEqual(newTodayLeft(r), [], "…and not after it has been introduced");
+  /* Two: both over the first's question, then only the second over its own. */
+  delete S.seenTypes.tbl_fn; delete S.seenTypes.fn_flokkar;
+  r = show(today(["tbl_fn", "fn_flokkar"]), "tbl_fn");
+  assert.deepEqual(newTodayLeft(r), ["tbl_fn", "fn_flokkar"], "never only the type that is NOT on the screen");
+  r = show(r, "fn_flokkar");
+  assert.deepEqual(newTodayLeft(r), ["fn_flokkar"]);
+  r = show(r, "tbl_fn");
+  assert.deepEqual(newTodayLeft(r), [], "a type asked again is not new again");
+  /* Only a session carrying Ný tegund í dag has the line. */
+  assert.deepEqual(newTodayLeft({ ...r, guide: { ...r.guide, kind: "sitting" } }), []);
+  assert.deepEqual(newTodayLeft(null), []);
 });

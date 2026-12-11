@@ -7,6 +7,17 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Námsleiðin: önnur rýni 11. desember (#278)
+- **Línan „Ný tegund í dag“ yfir lotunni nefnir tegundina sem er á skjánum** (`core/guide-record.js`
+  `newTodayLeft`, `ui/session.js`). Tegund var talin kynnt um leið og fyrsta spurning hennar var búin til,
+  áður en hún var teiknuð. Því nefndi línan aðeins þær tegundir sem áttu eftir að koma, aldrei þá sem
+  útskýringardæmið undir henni sýndi (8. bekkur: „Hvers konar fornafn?“ yfir beygingartöflu fornafna; 9. bekkur:
+  „Germynd, miðmynd eða þolmynd?“ yfir „Í hvaða tíð er sögnin?“),
+  og þegar dagurinn kom með eina nýja tegund sást línan alls ekki (10. bekkur: fyrsta nýja tegundin eftir
+  leiðina, „Sterkt eða veikt nafnorð“). Fannst þegar `tools/guide-flow-test.mjs` gekk alla leiðina fyrir 9.
+  og 10. bekk; próf í `tests/core/guide-record.test.js` heldur því.
+- `tools/guide-flow-test.mjs` gengur nú alla Námsleiðina líka fyrir 9. og 10. bekk (`FLOW=whole9`,
+  `FLOW=whole10`), og `tests/core/guide-gate.test.js` hermir eftir nemanda í 9. og 10. bekk með yfirferð á
+  þjóninum.
 - **Hvar flokkur lendir er reiknað aðeins þegar spurt er** (ákvörðun eiganda D14; `server/guidecontrol.mjs`).
   `GET /teacher/guide` reiknaði fyrir hvern nemanda og hvern flokk hvar flokkurinn lenti ef hann væri færður
   fremst, við hverja beiðni og hverja aðgerð. Nú gerist það aðeins með `?lands=<nemandi>` eða `?lands=all`,
