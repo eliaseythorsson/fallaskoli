@@ -136,6 +136,25 @@ test("somebody not logged in gets nowhere", async () => {
   assert.equal((await c("GET", "/admin/users")).status, 401);
 });
 
+test("a path that cannot be decoded is the visitor's mistake: 400, not 500, before any route (#316)", async () => {
+  const c = client();
+  for (const [m, p] of [["GET", "/state/%E0"], ["PUT", "/state/%"], ["DELETE", "/state/%zz"],
+    ["GET", "/admin/users/%E0/policy"], ["POST", "/admin/users/%C0"], ["DELETE", "/admin/groups/%E0%A4"]]) {
+    const r = await c(m, p);
+    assert.equal(r.status, 400, `${m} ${p}`);
+    assert.ok(r.data && r.data.error, `${m} ${p} says why`);
+  }
+  /* A path that decodes is decoded once, in the router: the owner reaches
+     their own progress with one letter of their id written as an escape. */
+  const u = await makeUser("barn-kodun");
+  await c("POST", "/auth/login", { username: "barn-kodun", password: "lykilordid-mitt" });
+  assert.equal((await c("PUT", `/state/${u.id}`, { ...blankState(), xp: 5 })).status, 200);
+  const escaped = "%" + u.id.charCodeAt(0).toString(16) + u.id.slice(1);
+  const got = await c("GET", `/state/${escaped}`);
+  assert.equal(got.status, 200, "an escaped id reaches its own state");
+  assert.equal(got.data.xp, 5);
+});
+
 test("the leaderboard orders and sends nothing the child wrote", async () => {
   const hi = await makeUser("stig-ha");
   const lo = await makeUser("stig-lag");

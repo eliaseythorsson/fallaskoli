@@ -803,7 +803,7 @@ export function createApp({
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
@@ -818,7 +818,7 @@ export function createApp({
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     const owner = u.id === id ? u : (await store.users()).find((x) => x.id === id);
     if (!owner) return json(res, 404, { error: "Notandi fannst ekki." });
@@ -905,7 +905,7 @@ export function createApp({
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
     /* A reset, not an erasure: the revision stays, so an open page or a copy
        on a device cannot bring the progress back (#157, store.deleteState). */
@@ -1723,14 +1723,14 @@ export function createApp({
   });
 
   on("GET", /^\/admin\/users\/([^/]+)\/policy$/, async (req, res, { params }) => {
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (!(await needCeilingRight(req, res, id))) return;
     const all = await store.policies();
     return json(res, 200, { policy: await ceilingFor(id), own: !!all[id] });
   });
 
   on("PUT", /^\/admin\/users\/([^/]+)\/policy$/, async (req, res, { params }) => {
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const me = await needCeilingRight(req, res, id);
     if (!me) return;
     const body = await readBody(req);
@@ -1884,7 +1884,7 @@ export function createApp({
   on("POST", /^\/admin\/users\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const body = await readBody(req);
     const groups = await groupsNow();
     let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` in /auth/register)
@@ -1952,7 +1952,7 @@ export function createApp({
   on("DELETE", /^\/admin\/users\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt sjálfum þér." });
     await store.eraseUser(id);
     forget(id);
@@ -1966,7 +1966,7 @@ export function createApp({
   on("POST", /^\/admin\/users\/([^/]+)\/password$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const password = makePassword();
     const { salt, hash } = await hashPassword(password);
     let found = false;
@@ -1988,7 +1988,7 @@ export function createApp({
   on("GET", /^\/admin\/users\/([^/]+)\/export$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const u = (await store.users()).find((x) => x.id === decodeURIComponent(params[0]));
+    const u = (await store.users()).find((x) => x.id === params[0]);
     if (!u) return json(res, 404, { error: "Notandi fannst ekki." });
     await audit(me.id, "sótti gögn notanda", u.id);
     return sendFile(res, `fallaskoli-${u.username}.json`, await dossier(u));
@@ -2051,7 +2051,7 @@ export function createApp({
   on("DELETE", /^\/admin\/invites\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     await store.updateInvites((list) => list.filter((i) => i.id !== id));
     await audit(me.id, "afturkallaði boðskóða");
     res.writeHead(204, securityHeaders(req)); res.end();
@@ -2090,7 +2090,7 @@ export function createApp({
   on("POST", /^\/admin\/groups\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const name = groupName((await readBody(req))?.name);
     if (!name) return json(res, 400, { error: "Heiti hóps: 2–40 stafir." });
     if (!(await groupsNow())[id]) return json(res, 404, { error: "Hópurinn er ekki til." });
@@ -2101,7 +2101,7 @@ export function createApp({
   on("DELETE", /^\/admin\/groups\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (id === DEFAULT_GROUP) return json(res, 400, { error: "Aðalhópnum er ekki eytt." });
     if ((await store.users()).some((u) => groupOf(u) === id))
       return json(res, 400, { error: "Færðu notendurna í annan hóp fyrst." });
@@ -2464,7 +2464,15 @@ export function createApp({
         if (r.pattern === url.pathname) { req.route = r.pattern; return r.fn(req, res, { url, params: [] }); }
       } else {
         const m = url.pathname.match(r.pattern);
-        if (m) { req.route = String(r.pattern); return r.fn(req, res, { url, params: m.slice(1) }); }
+        if (!m) continue;
+        req.route = String(r.pattern);
+        /* The captured parts are decoded here, once, for every route (#316).
+           A `%` that is not an escape is the visitor's mistake: 400, before
+           any route sees it — not a URIError, a 500 and a stack in the log. */
+        let params;
+        try { params = m.slice(1).map((s) => decodeURIComponent(s)); }
+        catch { return json(res, 400, { error: "Slóðin er ekki rétt kóðuð." }); }
+        return r.fn(req, res, { url, params });
       }
     }
     const get = req.method === "GET" || req.method === "HEAD";
