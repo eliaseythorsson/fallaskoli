@@ -49,6 +49,15 @@ import crypto from "node:crypto";
  * @typedef {{ read: () => Promise<T>, update: (fn: (cur: T) => T|null|undefined|void|Promise<T|null|undefined|void>) => Promise<T|null|undefined|void> }} JsonFile
  */
 
+/** What a store update's callback set whenever it reported no problem.
+    tsc cannot see into the callback; this checks it at run time. Used by
+    server.mjs and the route modules (server/duels.mjs).
+    @template T @param {T|null|undefined} v @returns {T} */
+export const setInUpdate = (v) => {
+  if (v == null) throw new Error("a store update did not set what it should have");
+  return v;
+};
+
 /**
  * Write `text` to `file` so that a crash at any moment leaves either the old
  * file or the new one, never an empty one. The temporary file is flushed to

@@ -22,6 +22,7 @@
     "server.mjs",
     "live.mjs",
     "teamduel.mjs",
+    "duels.mjs",
     "classgoal.mjs",
     "guidecontrol.mjs",
     "writing.mjs",

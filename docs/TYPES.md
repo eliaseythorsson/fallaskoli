@@ -138,6 +138,7 @@ in the list (the test fails for one that is not):
 | `server/server.mjs` | the HTTP server: every route and who may use it, sessions and cookies, the request handler (`Request`: the route pattern it matched, for the log), `settle` |
 | `server/live.mjs` | a live class round: rounds, the clock, the event streams |
 | `server/teamduel.mjs` | team duels |
+| `server/duels.mjs` | duels between two pupils: the routes, the questions remembered between `/start` and `/result` (#318) |
 | `server/classgoal.mjs` | the class goal |
 | `server/guidecontrol.mjs` | Námsleiðin: a teacher's or guardian's decisions for a pupil (#285) |
 | `server/secondlang.mjs` | the second-language mode, set by the teacher |
