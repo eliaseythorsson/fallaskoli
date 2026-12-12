@@ -275,10 +275,10 @@ test("every place in server/ that reads progress is called by the test above", (
      route was added or changed: call it in the test above, as whoever may
      use it, then update the count. */
   const KNOWN = {
-    "server/server.mjs": 7,      // dossier (both exports), GET and PUT /state, visibleStates (board,
-                                 // roster, social, duels), rarity (/badges/stats),
-                                 // pupilsOf (patterns, assignments), /teacher/skillmap
+    "server/server.mjs": 5,      // dossier (both exports), GET and PUT /state, visibleStates (board,
+                                 // roster, social, duels), rarity (/badges/stats)
     "server/duels.mjs": 1,       // POST /duels: both players' levels and what they have met
+    "server/teacher.mjs": 2,     // pupilsOf (patterns, assignments), /teacher/skillmap
     "server/guard.mjs": 1,       // /health: the size of the largest file, no content (#44)
     "server/classgoal.mjs": 1,   // GET /classgoal, /teacher/classgoal
     "server/guidecontrol.mjs": 1, // GET and POST /teacher/guide: the pupil's line of Námsleiðin
