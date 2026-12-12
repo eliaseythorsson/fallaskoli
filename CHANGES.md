@@ -6,6 +6,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Kóðarýni 12. desember (#315)
+- **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
+  gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.
+  Nú svarar þjónninn 400 áður en nokkur leið sér beiðnina; slóðarhlutar eru afkóðaðir á einum stað.
+- `.gitignore` hunsar nú líka `node_modules` sem er tákntengill (eins og í vinnumöppum).
+
 ### Endurskipulagning á kóðanum, ekkert breytist fyrir nemanda (#303)
 - **Merki eru veitt á einum stað** (#304; `core/award.js` `awardBadges`). Fimm staðir (svar, Lesefni, einvígi,
   bekkjarfélagar, lok Námsleiðarinnar) og innskráningin spurðu hver með sínum hætti hvaða merki væru unnin og
