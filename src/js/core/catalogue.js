@@ -23,7 +23,8 @@
                them is switched on.
      nm, ds    its name and one line about it, for a person: the switches in
                Stillingar, the session summary, Lesefni.
-     renderer  the key in RENDER (ui/render.js, ui/render-more.js) that draws
+     renderer  the key in RENDER (ui/render.js, ui/render-more.js,
+               ui/render-malbeiting.js, ui/hver.js) that draws
                it — the `type` of every task it builds.
      weight    how often it is chosen among the types that are on.
                `weightInRun`, if given, replaces it inside a practice session.

@@ -360,7 +360,8 @@ src/js/tasks/         the question builders, one file per category:
                       pupil's answers, ui/wordcard.js draws it)
 src/js/ui/            rendering: render.js (one renderer per task type;
                       render-more.js for gap, choice, tap, sort and the
-                      Orðaforði bonus), answer-flow.js (where a judged
+                      Orðaforði bonus; render-malbeiting.js for Villuleit,
+                      Setningasmiðja and Umritun), answer-flow.js (where a judged
                       answer goes: a second try, or the end of the question),
                       session.js (the Æfa picker, a session, its summary),
                       skillmap.js (Merki og framvinda), teacher.js, live.js,
