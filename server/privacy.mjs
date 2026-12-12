@@ -324,8 +324,10 @@ ${SECOND_LANGUAGE_NOTICE}
 <h2>Vefkökur</h2>
 <p>Ein kaka, <code>fallaskoli</code>, sem man að þú ert skráð(ur) inn. Hún gildir
    í ${RETENTION.sessionDays} daga eða þar til þú skráir þig út. Hún er nauðsynleg
-   til að forritið virki og þess vegna er ekki spurt um leyfi fyrir henni. Engar
-   aðrar kökur eru notaðar.</p>
+   til að forritið virki og þess vegna er ekki spurt um leyfi fyrir henni. Ef þú
+   skráir þig inn með Google er önnur kaka, <code>fallaskoli_oauth</code>, sett í
+   tíu mínútur á meðan: hún tryggir að innskráningunni ljúki aðeins í vafranum
+   sem hóf hana. Engar aðrar kökur eru notaðar.</p>
 
 <h2>Ef eitthvað fer úrskeiðis</h2>
 <p>Ef gögn leka eða komast í rangar hendur lætur ábyrgðaraðili Persónuvernd vita

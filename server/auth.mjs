@@ -236,6 +236,23 @@ export function googleConfig(env = process.env) {
   return { id, secret, enabled: !!(id && secret) };
 }
 
+/* The state is kept in the browser as well as on the server (#323): the
+   callback finishes a sign-in only for the browser that started it, or
+   somebody could start one with their own account, stop at the callback and
+   send the link to a pupil (login CSRF). SameSite=Lax is sent on Google's
+   top-level redirect back; the path keeps it off every other request. */
+export const OAUTH_COOKIE = "fallaskoli_oauth";
+export const OAUTH_MINUTES = 10;
+
+/** The state cookie, or (no state) the header that clears it.
+    @param {string} state @param {boolean} [secure] @returns {string} */
+export function oauthCookie(state, secure = true) {
+  const bits = [`${OAUTH_COOKIE}=${state}`, "Path=/auth/google", "HttpOnly", "SameSite=Lax",
+    `Max-Age=${state ? OAUTH_MINUTES * 60 : 0}`];
+  if (secure) bits.push("Secure");
+  return bits.join("; ");
+}
+
 /** @param {GoogleConfig} cfg @param {string} redirectUri @param {string} state @returns {string} */
 export function googleAuthUrl(cfg, redirectUri, state) {
   const q = new URLSearchParams({

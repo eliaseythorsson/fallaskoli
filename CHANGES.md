@@ -7,6 +7,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 ## Unreleased
 
 ### Kóðarýni 12. desember (#315)
+- **Innskráning með Google lýkur aðeins í vafranum sem hóf hana** (#323). Áður gat einhver hafið innskráningu með
+  eigin Google-aðgangi, stöðvað við endurkomuna og sent nemanda tengilinn, sem var þá skráður inn á aðgang hins.
+  Nú geymir vafrinn auðkenni innskráningarinnar í tíu mínútna köku og þjónninn ber það saman. Persónuverndar-
+  yfirlýsingin nefnir kökuna. Á aðeins við þar sem kveikt er á Google-innskráningu (slökkt sjálfgefið).
 - **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
   gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.
   Nú svarar þjónninn 400 áður en nokkur leið sér beiðnina; slóðarhlutar eru afkóðaðir á einum stað.
