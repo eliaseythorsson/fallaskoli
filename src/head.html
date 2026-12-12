@@ -1146,7 +1146,11 @@ details.about[open]>summary{color:var(--ink);font-weight:600;margin-bottom:10px}
   .brand{flex:1 1 100%;margin-right:0}
   .brand h1{font-size:26px}
   .brand p{font-size:12px}
-  .who{top:12px;font-size:12px}
+  /* The corner (#272) keeps to the name's row: on a phone its button is a
+     44px touch target, so the row is made that tall and the corner sits in
+     it. The tagline and Leiðarvísir then start below it, never under it. */
+  .brand h1{display:flex;align-items:center;min-height:44px}
+  .who{top:14px;font-size:12px}
   .who-name{max-width:10ch}
   .stats{flex:1 1 100%;gap:4px;flex-wrap:nowrap}
   .stat{flex:1 1 0;text-align:center;min-width:0;padding:5px 2px 4px}
