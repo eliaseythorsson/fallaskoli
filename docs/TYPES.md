@@ -140,6 +140,7 @@ in the list (the test fails for one that is not):
 | `server/teamduel.mjs` | team duels |
 | `server/duels.mjs` | duels between two pupils: the routes, the questions remembered between `/start` and `/result` (#318) |
 | `server/teacher.mjs` | the teacher: the class's error patterns, one pupil's skill map, assignments (#320) |
+| `server/administration.mjs` | the administration of the school: invitations, groups, the audit trail, error-report review, the backup (#322) |
 | `server/classgoal.mjs` | the class goal |
 | `server/guidecontrol.mjs` | Námsleiðin: a teacher's or guardian's decisions for a pupil (#285) |
 | `server/secondlang.mjs` | the second-language mode, set by the teacher |

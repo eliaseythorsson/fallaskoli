@@ -17,6 +17,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Kennaraleiðirnar eru í eigin skrá á þjóninum** (#320; `server/teacher.mjs`). Villumynstur bekkjarins, færnikort
   nemanda og heimaverkefni (hlið kennara og nemanda) voru inni í `server/server.mjs`; þau eru flutt óbreytt.
   Ekkert breytist fyrir nemanda eða kennara.
+- **Stjórnun skólans er í eigin skrá á þjóninum** (#322; `server/administration.mjs`). Boðskóðar, hópar, aðgerðaskráin,
+  yfirferð villutilkynninga og öryggisafritið voru inni í `server/server.mjs`; þau eru flutt óbreytt. Leiðir umsjónar
+  fyrir aðganga (`/admin/users`) eru áfram í `server.mjs`, því þær deila hjálparföllum með innskráningunni.
 
 ### Endurskipulagning á kóðanum, ekkert breytist fyrir nemanda (#303)
 - **Merki eru veitt á einum stað** (#304; `core/award.js` `awardBadges`). Fimm staðir (svar, Lesefni, einvígi,

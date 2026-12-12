@@ -24,6 +24,7 @@
     "teamduel.mjs",
     "duels.mjs",
     "teacher.mjs",
+    "administration.mjs",
     "classgoal.mjs",
     "guidecontrol.mjs",
     "writing.mjs",
