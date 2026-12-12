@@ -88,7 +88,6 @@ export function createDuels(o) {
   /** @returns {Promise<any>} */
   const guideView = async (id, st) => ({ guide: (st && st.guide) || null, allowed: await ceilingFor(id) });
 
-  /** @param {{ on: Function, json: Function, readBody: Function, needUser: Function }} h */
   function routes({ on, json, readBody, needUser }) {
     on("GET", "/duels", async (req, res) => {
       const u = await needUser(req, res);
@@ -135,7 +134,7 @@ export function createDuels(o) {
         return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.few, reason: "common" });
       skills = both.skills;
       const now = Date.now();
-      let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
+      let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` in server.mjs `/auth/register`)
       let made = /** @type {Record<string, any>|null} */ (null);
       await store.updateDuels((cur) => {
         const list = pruneDuels(cur, now);
@@ -173,7 +172,7 @@ export function createDuels(o) {
       if (!u) return;
       const id = params[0];
       const now = Date.now();
-      /* Set in the update (see `clash` above). */
+      /* Set in the update (see `clash` in server.mjs `/auth/register`). */
       let problem = /** @type {[number, string]|null} */ (null);
       let duel = /** @type {Record<string, any>|null} */ (null);
       let side = /** @type {string|null|undefined} */ (null);
@@ -244,7 +243,7 @@ export function createDuels(o) {
         return json(res, 409, { error: "Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
       }
       const { c, n } = gradeDuel(q.tasks, answers, judge);
-      let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` above)
+      let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` in server.mjs `/auth/register`)
       let view = /** @type {Record<string, any>|null} */ (null);
       await store.updateDuels((cur) => {
         const list = pruneDuels(cur, now);
