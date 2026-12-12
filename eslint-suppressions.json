@@ -75,6 +75,11 @@
       "count": 9
     }
   },
+  "src/js/ui/render-malbeiting.js": {
+    "no-unsanitized/property": {
+      "count": 12
+    }
+  },
   "src/js/ui/render-more.js": {
     "no-unsanitized/method": {
       "count": 1
@@ -88,7 +93,7 @@
       "count": 5
     },
     "no-unsanitized/property": {
-      "count": 42
+      "count": 30
     }
   },
   "src/js/ui/reports.js": {

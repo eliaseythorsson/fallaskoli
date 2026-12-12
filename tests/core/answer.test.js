@@ -38,6 +38,7 @@ import { judge, judgeBonus, settle, parseRows, judgeSyntax, askedCells, JUDGED_T
          BONUS_XP, serverGraded } from "../../src/js/core/answer.js";
 import { RENDER } from "../../src/js/ui/render.js";
 import "../../src/js/ui/render-more.js";
+import "../../src/js/ui/render-malbeiting.js";
 import "../../src/js/ui/hver.js";
 
 import { OWN_WORD_TYPES, giveWords, setWord } from "../learner.js";
@@ -862,8 +863,8 @@ test("a whole session can be played without a screen", () => {
  * 5. The renderers no longer grade
  * ====================================================================== */
 
-test("ui/render.js, ui/render-more.js and ui/hver.js grade nothing and record nothing themselves", () => {
-  for (const file of ["render.js", "render-more.js", "hver.js"]) {
+test("ui/render.js, ui/render-more.js, ui/render-malbeiting.js and ui/hver.js grade nothing and record nothing themselves", () => {
+  for (const file of ["render.js", "render-more.js", "render-malbeiting.js", "hver.js"]) {
     const src = readFileSync(new URL(`../../src/js/ui/${file}`, import.meta.url), "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "");           // comments may name them
     for (const call of ["record(", "bumpDiff(", "tallyAnswer(", "gradeForm(", "gradeHunt(",
@@ -873,7 +874,7 @@ test("ui/render.js, ui/render-more.js and ui/hver.js grade nothing and record no
        `answer`), with its drawing as a function of its own or inline. */
     const handlers = src.match(/^function submit\w+\(app\)/gm) || [];
     const answered = src.match(/^ {2}answer\(app, t, \w+, (\(\) => \{|draw[,)])/gm) || [];
-    assert.ok(handlers.length >= (file === "hver.js" ? 1 : 4), file);
+    assert.ok(handlers.length >= (file === "hver.js" ? 1 : 3), file);
     assert.equal(answered.length, handlers.length, `${file}: a submit handler does not end in answer()`);
     assert.ok(!/\b(conclude|offerRetry|endRetry)\(/.test(src), `${file}: goes round ui/answer-flow.js \`answer\``);
     assert.ok(!/app\.finish\(|\bsettle\(app/.test(src.replace(/const send = \(\) => \{[\s\S]*?\n {2}\};\n/, "")),

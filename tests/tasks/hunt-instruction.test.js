@@ -2,7 +2,7 @@
    error, so it must not say "í falli eða samræmi"; generated ones still do. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { huntHint } from "../../src/js/ui/render.js";
+import { huntHint } from "../../src/js/ui/render-malbeiting.js";
 
 test("bank items get a general instruction", () => {
   const h = huntHint({ hunt: { source: "bank" } }, 2);

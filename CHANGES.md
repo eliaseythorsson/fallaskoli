@@ -17,6 +17,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Kennaraleiðirnar eru í eigin skrá á þjóninum** (#320; `server/teacher.mjs`). Villumynstur bekkjarins, færnikort
   nemanda og heimaverkefni (hlið kennara og nemanda) voru inni í `server/server.mjs`; þau eru flutt óbreytt.
   Ekkert breytist fyrir nemanda eða kennara.
+- **Málbeiting á skjánum er í eigin skrá** (#326; `ui/render-malbeiting.js`). Villuleit, Setningasmiðjan og Umritun
+  voru teiknaðar í `ui/render.js` (1.707 línur); þær eru fluttar óbreyttar við hlið smiðanna í `tasks/malbeiting.js`.
+  Ekkert breytist fyrir nemanda.
 
 ### Endurskipulagning á kóðanum, ekkert breytist fyrir nemanda (#303)
 - **Merki eru veitt á einum stað** (#304; `core/award.js` `awardBadges`). Fimm staðir (svar, Lesefni, einvígi,
