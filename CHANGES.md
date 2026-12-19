@@ -6,6 +6,12 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Lagfæringar
+- **Nafn nemandans er aftur á skírteininu** (#331). Hornið með nafni og „Skrá út“ efst til hægri (#272) notaði sama
+  heiti í útlitsreglunum og nöfn nemenda, svo nafnið á skírteininu undir „Merki og framvinda“ og nöfnin í
+  Skólastofunni voru teiknuð efst í hægra horni síðunnar í stað síns staðar. Hornið hefur nú eigið heiti; nafnið í
+  horninu er um leið ekki lengur feitletrað, eins og til stóð í upphafi.
+
 ### Kóðarýni 12. desember (#315)
 - **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
   gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.
