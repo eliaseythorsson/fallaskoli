@@ -158,7 +158,7 @@ export function privacyPage(cfg) {
      vikuna, og þín svör teljast með. Enginn sér hvað þú lagðir til.</p>
   <p>Kennari eða forsjáraðili hópsins þíns sér hvernig þér gengur í villumynstrum,
      verkefnum og bekkjareinvígjum, svo hann geti hjálpað þér — en aldrei það sem þú skrifar í svörin.
-     Hann getur líka skoðað færnikortið þitt.</p>
+     Hann getur líka skoðað færnikortið þitt og séð hvar þú stendur á Námsleiðinni.</p>
   <p>Textinn sem þú skrifar í Ritun vikunnar er aðeins sendur ef kennarinn hefur kveikt á
      yfirlestri, og aðeins geymdur ef kennarinn hefur líka kveikt á því að geyma hann.
      Það stendur á skjánum áður en þú sendir (sjá næsta kafla).</p>
@@ -186,10 +186,16 @@ ${WRITING_NOTICE}
     <td>Til að kanna að lykilorðið sé rétt. Lykilorðið sjálft er hvergi til og
         enginn getur lesið það, ekki heldur umsjónarmaður.</td></tr>
 <tr><td>Framvindan þín: XP, stig, merki, hvaða orð og beygingar þú hefur æft,
-        hve mörg svör voru rétt og röng hvern dag og hve lengi þú æfðir þig</td>
+        hve mörg svör voru rétt og röng hvern dag og hve lengi þú æfðir þig. Ef þú hefur
+        verið á Námsleiðinni líka hvaða tegundum spurninga þú hefur kynnst þar, hvaða
+        útskýringar þú hefur séð og hvort þú opnaðir allt efnið, hvert með sínum degi</td>
     <td>Til að forritið muni hvar þú ert stödd/staddur, velji spurningar við hæfi
         og framvindan fylgi þér milli tækja.</td></tr>
 <tr><td>Stillingarnar þínar</td><td>Til að þær haldist.</td></tr>
+<tr><td>Ef kennari eða forsjáraðili hópsins þíns breytir Námsleiðinni þinni: hvað hann
+        ákvað (til dæmis að opna allt efnið eða setja þig aftur á leiðina) og hvaða dag,
+        eða hvaða flokk hann færði fremst</td>
+    <td>Svo að breytingin berist í tækin þín. Þetta eyðist með aðganginum þínum.</td></tr>
 <tr><td>Verkefni sem kennari eða forsjáraðili hópsins setur, og niðurstaðan þín í
         hverju þeirra: hve mörgum spurningum þú svaraðir, hve mörg svör voru rétt og hvort
         þú laukst verkefninu</td>
@@ -263,7 +269,10 @@ ${WRITING_NOTICE}
       aðeins ef þú kveikir sérstaklega á þeim. Þú getur slökkt aftur hvenær sem er.
       Notendur í öðrum hópum sjá þig aldrei. Í lifandi umferð á skjávarpanum sést
       gælunafnið þitt aðeins ef þú ert á stigatöflunni; annars heitir þú þar „Leikmaður“
-      og númer.</li>
+      og númer. Ef bekkjarfélagi reynir að skora á þig í einvígi áður en einvígin hafa
+      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki komin(n) að
+      einvígjum enn. Ef þið hafið ekki enn kynnst nógu mörgum sömu tegundum spurninga er
+      honum aðeins sagt það.</li>
   <li><b>Allur hópurinn, ef kennarinn setur sameiginlegt markmið</b> — sér eina samtölu
       fyrir vikuna: hve mörg rétt svör hópurinn hefur gefið, eða hve margir hafa lokið
       tilteknum fjölda lota. Þín svör teljast með, líka þótt þú sért ekki á stigatöflunni,
@@ -281,6 +290,11 @@ ${WRITING_NOTICE}
       Þetta er til þess að hann geti séð hvað hópurinn þarf að æfa og hjálpað þér. Hann sér
       <b>ekki</b> það sem þú skrifar í svörin, því það er aldrei geymt, ekki hvaða orð
       fóru úrskeiðis hjá þér og ekki hvenær eða hve lengi þú æfir þig. Undir <i>Aðgangurinn minn</i> stendur hver það er.
+      Ef þú ert eða hefur verið á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
+      „Áfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
+      Hann getur fært einn flokk fremst, opnað allt efnið fyrir þig, sett þig aftur á
+      Námsleiðina og síðar leyft þér að velja sjálf(ur) aftur. Breytingin berst þér næst þegar þú
+      opnar forritið. Á Námsleiðinni sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.
       Forsjáraðilar í öðrum hópum sjá ekkert um þig.</li>
   <li><b>Umsjónarmaður</b> sér notendalistann og getur skoðað framvinduna þína ef
       þess þarf, til dæmis til að laga villu. Hann sér aldrei lykilorðið. Hann sér líka
