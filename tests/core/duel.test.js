@@ -759,6 +759,64 @@ test("server: ten open duels at most", async () => {
   assert.equal((await a.c("POST", "/duels", { opponent: b.user.id, topic: "nafnord", n: 10 })).status, 409);
 });
 
+/* The two limits are two rules: above, both players are at the limit at once
+   and either check alone would answer (#335). */
+test("server: the challenger's own ten open duels are the limit, whoever is challenged", async () => {
+  const a = await person("askorandi");
+  const challenge = (b) => a.c("POST", "/duels", { opponent: b.user.id, topic: "nafnord", n: 10 });
+  for (let i = 0; i < DUEL.maxOpen; i++) assert.equal((await challenge(await person("andst" + i))).status, 200);
+  const last = await challenge(await person("andstlaus"));
+  assert.equal(last.status, 409);
+  assert.match(last.data.error, /^Þú ert með 10 opin einvígi/);
+});
+
+test("server: somebody with ten open duels cannot be challenged, whoever challenges", async () => {
+  const b = await person("vinsael");
+  const challenge = (a) => a.c("POST", "/duels", { opponent: b.user.id, topic: "nafnord", n: 10 });
+  for (let i = 0; i < DUEL.maxOpen; i++) assert.equal((await challenge(await person("askor" + i))).status, 200);
+  const last = await challenge(await person("askorlaus"));
+  assert.equal(last.status, 409);
+  assert.match(last.data.error, /^Þessi notandi er með of mörg opin einvígi/);
+});
+
+test("server: answers are refused until the pupil has pressed play (#335)", async () => {
+  const a = await person("obyrjud"), b = await person("obyrjadur");
+  const id = (await a.c("POST", "/duels", { opponent: b.user.id, topic: "nafnord", n: 10 })).data.duel.id;
+  const r = await b.c("POST", `/duels/${id}/result`, { answers: Array(10).fill({ text: "a" }), sig: "s" });
+  assert.equal(r.status, 409);
+  assert.match(r.data.error, /ekki hafið/);
+  assert.equal((await app.store.duels()).find((d) => d.id === id).res.b, null);
+});
+
+test("server: after the deadline a late player can neither press play nor answer (#335)", async () => {
+  const a = await person("stundvis"), b = await person("seinn");
+  const id = (await a.c("POST", "/duels", { opponent: b.user.id, topic: "nafnord", n: 10 })).data.duel.id;
+  const stored = async () => (await app.store.duels()).find((d) => d.id === id);
+  const setDeadline = (at) => app.store.updateDuels((list) => { list.find((d) => d.id === id).deadline = at; return list; });
+  const startA = await a.c("POST", `/duels/${id}/start`);
+  assert.equal((await a.c("POST", `/duels/${id}/result`,
+    { answers: answersFor(built(startA), 5), sig: startA.data.sig })).status, 200);
+
+  /* One player answered, so the duel is kept after the day is up. */
+  const inTime = (await stored()).deadline;
+  await setDeadline(Date.now() - 1);
+  const late = await b.c("POST", `/duels/${id}/start`);
+  assert.equal(late.status, 409);
+  assert.match(late.data.error, /búið/);
+  assert.equal("seed" in late.data || "key" in late.data, false, "a late player was given the questions");
+  assert.equal(((await stored()).started || {}).b, undefined);
+
+  /* Started in time, answered too late. */
+  await setDeadline(inTime);
+  const startB = await b.c("POST", `/duels/${id}/start`);
+  assert.equal(startB.status, 200);
+  await setDeadline(Date.now() - 1);
+  const sent = await b.c("POST", `/duels/${id}/result`, { answers: answersFor(built(startB), 10), sig: startB.data.sig });
+  assert.equal(sent.status, 409);
+  assert.match(sent.data.error, /búið/);
+  assert.equal((await stored()).res.b, null);
+});
+
 test("server: a duel nobody answered is gone after the day; erasing a user erases their duels", async () => {
   const a = await person("gleymin"), b = await person("gleymdur");
   const made = await a.c("POST", "/duels", { opponent: b.user.id, topic: "sagnord", n: 10 });
