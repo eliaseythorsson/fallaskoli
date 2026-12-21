@@ -10,6 +10,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
   gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.
   Nú svarar þjónninn 400 áður en nokkur leið sér beiðnina; slóðarhlutar eru afkóðaðir á einum stað.
+  Sama gildir nú um beiðni þar sem ekki er hægt að lesa sjálft vistfangið (`GET //`, gallaður `Host`-haus; #334).
 - `.gitignore` hunsar nú líka `node_modules` sem er tákntengill (eins og í vinnumöppum).
 - **Einvígin eru í eigin skrá á þjóninum** (#318; `server/duels.mjs`). Leiðirnar þrjár fyrir einvígi og hjálparföll
   þeirra voru inni í `server/server.mjs`; þær eru fluttar óbreyttar, eins og bekkjareinvígin og bekkjarlotan áður.
