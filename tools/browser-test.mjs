@@ -1667,6 +1667,24 @@ await openTab("progress");
   ok(!rumour.plainClass.includes("rumour") && rumour.plainTitle.includes("heildarstigi"),
     "an ordinary badge lost its description on somebody else's shelf");
   ok(rumour.title === "Hlaupár", `a badge title shows as "${rumour.title}"`);
+
+  /* A name stands where it is written (#331). The header's corner once shared
+     the names' class, and its `position:absolute` lifted every name out of its
+     card and its row, to the top right corner of the page. */
+  const names = await page.evaluate(() => {
+    const inside = (el, box) => {
+      if (!el || !box) return null;
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      return a.width > 0 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+    };
+    const row = document.querySelector("#roster .rosterwho");
+    const roster = inside(row && row.querySelector(".who"), row);
+    document.querySelector('nav.tabs button[data-view="progress"]').click();
+    const mine = document.querySelector("#mycard .myname");
+    return { roster, card: inside(mine && mine.querySelector(".who"), mine) };
+  });
+  ok(names.roster === true, "a name in the roster is drawn outside its row");
+  ok(names.card === true, "the pupil's name is drawn outside the card");
 }
 
 /* ---------- 5. A switch really does turn material off ---------- */
