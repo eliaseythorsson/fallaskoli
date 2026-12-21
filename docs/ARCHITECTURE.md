@@ -385,16 +385,24 @@ src/fonts/            the three typefaces, inlined into the built file
 server/               the optional multi-user server (Node, JSON files on disk):
                       server.mjs (routes), store.mjs (files, cache, erasure),
                       auth.mjs, guard.mjs (what is stored and believed),
+                      csp.mjs (the page's Content-Security-Policy), static.mjs
+                      (the program, compressed once), log.mjs (what may be
+                      logged), shutdown.mjs (stopping without losing a save),
                       privacy.mjs (the notice), backup.mjs, admin.mjs (CLI),
                       calibrate.mjs (anonymous counts of answers → a weekly
                       table of adjustments; the opt-in sample of wrong answers),
-                      classgoal.mjs, guidecontrol.mjs (Námsleiðin: what a
+                      teacher.mjs (the class's patterns, a pupil's skill map,
+                      assignments), duels.mjs (duels between two pupils),
+                      secondlang.mjs (the second-language mode, set by the
+                      teacher), classgoal.mjs, guidecontrol.mjs (Námsleiðin: what a
                       teacher or guardian decides for a pupil, kept on the
                       user record), live.mjs (in memory, server-sent events),
                       teamduel.mjs, privs.mjs (give up root), writing.mjs
                       (Ritun vikunnar), reader.mjs (the text reader: limits,
                       timeout, forgetting, the quote check, for every plug;
-                      plugs reader-greynir.mjs and reader-fake.mjs;
+                      plugs reader-greynir.mjs, reader-claude.mjs and
+                      reader-fake.mjs; rubrics.mjs lists what Claude is
+                      asked, one rubric-*.mjs per kind of answer;
                       greynir-veto.mjs drops GreynirCorrect's remarks on
                       correct Icelandic, measured by tools/greynir-corpus.mjs),
                       grading.mjs (server-graded questions: the reader's

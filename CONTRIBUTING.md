@@ -37,8 +37,12 @@ a working folder — `git worktree add ../fallaskoli-78 -b fix/78-git-setup`.
 npm ci                         # once per clone/worktree
 npm test                       # the quick run, about 4 min on two cores
 npm run typecheck              # tsc over the // @ts-check modules (docs/TYPES.md)
+npm run lint                   # ESLint; CI stops on it
 node tools/build.mjs           # → dist/fallaskoli-v<version>.html
 ```
+
+When you touch a `*.py` file, run Ruff as well, which CI also stops on:
+`docs/BUILDING.md`, "Lint", has the commands.
 
 `npm test` skips the few dozen tests marked `slow()` — sweeps and statistics over
 thousands of questions, each 2 s or more on its own (`tests/slow.js` has the
@@ -71,7 +75,9 @@ data in that container and fails on any difference.
   Write your change under `## Unreleased` at the top of `CHANGES.md` instead.
 - **Do not run `./scripts/build.sh --accept` to make a failing manifest pass.** The
   manifest stopping is the point: a data change must be explained in the PR,
-  with the parse-diff it printed.
+  with the parse-diff it printed. `--accept` is for a change to the data that was
+  the purpose of the work, after its parse-diff has been read. An agent runs it only
+  when its task says it may; otherwise it stops there and gives the owner the diff.
 - **Do not resolve conflicts in generated files by hand** (`data/*.js`,
   `data/manifest.json`, `data/lexicon.json`, `data/sentences.json`, `data/freq_lemmas.json`).
   Take main's version and re-run `./scripts/build.sh`.
