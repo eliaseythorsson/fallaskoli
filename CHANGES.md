@@ -23,6 +23,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Einvígin eru í eigin skrá á þjóninum** (#318; `server/duels.mjs`). Leiðirnar þrjár fyrir einvígi og hjálparföll
   þeirra voru inni í `server/server.mjs`; þær eru fluttar óbreyttar, eins og bekkjareinvígin og bekkjarlotan áður.
   Ekkert breytist fyrir nemanda.
+- Vafraprófið á orðakortinu sem kemur aftur í upprifjun (#18) féll á sumum dagsetningum þótt forritið væri rétt; það
+  prófar nú alla fjörutíu dagana sem það átti að prófa (#333).
 - **Kennaraleiðirnar eru í eigin skrá á þjóninum** (#320; `server/teacher.mjs`). Villumynstur bekkjarins, færnikort
   nemanda og heimaverkefni (hlið kennara og nemanda) voru inni í `server/server.mjs`; þau eru flutt óbreytt.
   Ekkert breytist fyrir nemanda eða kennara.
