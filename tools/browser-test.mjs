@@ -4670,12 +4670,17 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
     let tries = 0, marked = 0, reviews = 0;
     /* Whether a review brings the card back is decided by the entry itself
        (its day due and stage, tasks/review.js): the same review is moved a
-       day earlier until it is one that does. */
+       day earlier until it is one that does. Each try is a session of its
+       own: within one, a word does not come twice running in the same type
+       and a sentence is not used twice, so without the reset only nine of
+       the forty days were ever drawn, and on some dates none of the nine
+       brings the card back (#333). */
     const item = A.S.review.items[0];
     for (; tries < 40; tries++) {
       const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - tries);
       item.due = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
       A.run = null; A.runDone = null; A.cur = null;
+      A.sess.lastAsked = null; A.sess.frames = [];
       A.startRun("blandad", 5);
       if (A.cur && A.cur.review === k) reviews++;
       if (A.cur && A.cur.review === k && A.cur.revisit === WORD) { marked++; break; }
