@@ -20,6 +20,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Málbeiting á skjánum er í eigin skrá** (#326; `ui/render-malbeiting.js`). Villuleit, Setningasmiðjan og Umritun
   voru teiknaðar í `ui/render.js` (1.707 línur); þær eru fluttar óbreyttar við hlið smiðanna í `tasks/malbeiting.js`.
   Ekkert breytist fyrir nemanda.
+- Leiðbeiningar um breytingar nefna nú ESLint og Ruff, sem CI stöðvast á, og segja hvenær má keyra `--accept`; yfirlit
+  yfir skrár þjónsins í `docs/ARCHITECTURE.md` er tæmandi.
 
 ### Endurskipulagning á kóðanum, ekkert breytist fyrir nemanda (#303)
 - **Merki eru veitt á einum stað** (#304; `core/award.js` `awardBadges`). Fimm staðir (svar, Lesefni, einvígi,
