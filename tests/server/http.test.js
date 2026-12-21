@@ -9,6 +9,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { createApp } from "../../server/server.mjs";
@@ -153,6 +154,35 @@ test("a path that cannot be decoded is the visitor's mistake: 400, not 500, befo
   const got = await c("GET", `/state/${escaped}`);
   assert.equal(got.status, 200, "an escaped id reaches its own state");
   assert.equal(got.data.xp, 5);
+});
+
+/* A request exactly as written: `fetch` tidies the address and sets Host
+   itself, so an address it would never send needs a socket. Returns the status. */
+const rawStatus = (target, host) => new Promise((resolve, reject) => {
+  let text = "";
+  const s = net.connect(app.server.address().port, "127.0.0.1", () =>
+    s.write(`GET ${target} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`));
+  s.setEncoding("utf8");
+  s.on("data", (d) => { text += d; });
+  s.on("end", () => resolve(Number(/^HTTP\/1\.1 (\d{3})/.exec(text)?.[1])));
+  s.on("error", reject);
+});
+
+test("an address that cannot be parsed is the visitor's mistake: 400, and not counted as a server error (#334)", async () => {
+  const { id } = await makeUser("slodaumsjon", "admin");
+  const admin = client();
+  await admin("POST", "/auth/login", { username: "slodaumsjon", password: "lykilordid-mitt" });
+  const errors = async () => (await admin("GET", "/admin/health")).data.errors5xx;
+  const before = await errors();
+  assert.equal(typeof before, "number");
+  for (const [target, host] of [["//", "localhost"], ["///x", "localhost"],
+    ["//health", "localhost"], ["/\\x", "localhost"], ["http://[", "localhost"],
+    ["/x", "a b"], ["/x", "["], ["/x", "a%zz"]])
+    assert.equal(await rawStatus(target, host), 400, `GET ${target}, Host: ${host}`);
+  assert.equal(await errors(), before, "a visitor's mistake was counted as the server's");
+  assert.equal(await rawStatus("/health", "localhost"), 200, "an ordinary request still answers");
+  /* A test further down counts the administrators. */
+  await app.store.eraseUser(id);
 });
 
 test("the leaderboard orders and sends nothing the child wrote", async () => {

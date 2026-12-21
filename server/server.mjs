@@ -1970,7 +1970,13 @@ export function createApp({
   };
 
   const handler = async (req, res) => {
-    const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+    /* An address that cannot be parsed (`GET //`, a malformed Host) is the
+       visitor's mistake too: 400, not a TypeError and a 500 (#334). So is one
+       that begins with two slashes: `new URL` reads `///x` as the HOST x. */
+    const unreadable = () => json(res, 400, { error: "Slóðin er ekki rétt kóðuð." });
+    if (/^[/\\]{2}/.test(req.url)) return unreadable();
+    let url;
+    try { url = new URL(req.url, "http://" + (req.headers.host || "localhost")); } catch { return unreadable(); }
     if (foreign(req)) return json(res, 403, { error: "Beiðnin kom annars staðar frá." });
     for (const r of routes) {
       if (r.method !== req.method) continue;
