@@ -26,6 +26,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Kennaraleiðirnar eru í eigin skrá á þjóninum** (#320; `server/teacher.mjs`). Villumynstur bekkjarins, færnikort
   nemanda og heimaverkefni (hlið kennara og nemanda) voru inni í `server/server.mjs`; þau eru flutt óbreytt.
   Ekkert breytist fyrir nemanda eða kennara.
+- Próf halda nú reglum einvíganna um frest, byrjun og fjölda (#335) og leiðum umsjónarmanns um hópa, boðskóða og
+  atburðaskrá (#327), sem hægt var að fjarlægja án þess að nokkurt próf félli.
 - **Málbeiting á skjánum er í eigin skrá** (#326; `ui/render-malbeiting.js`). Villuleit, Setningasmiðjan og Umritun
   voru teiknaðar í `ui/render.js` (1.707 línur); þær eru fluttar óbreyttar við hlið smiðanna í `tasks/malbeiting.js`.
   Ekkert breytist fyrir nemanda.
