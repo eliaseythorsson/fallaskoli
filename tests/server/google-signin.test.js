@@ -63,6 +63,31 @@ test("the redirect to Google sets a short, HttpOnly, Lax cookie with the state, 
     assert.ok(set.includes(part), `the cookie says ${part}: ${set}`);
 });
 
+test("over https the state cookie is Secure, when it is set and when it is cleared; over plain http it is not", async () => {
+  /* A server of its own: the one above has Secure switched off. */
+  const d = await fs.mkdtemp(path.join(os.tmpdir(), "fallaskoli-google-https-"));
+  const a = createApp({ dataDir: d, googleFetch: fakeGoogle,
+    env: { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" } });
+  await a.store.init();
+  await new Promise((r) => a.server.listen(0, r));
+  try {
+    const cookieOf = async (p, proto) => {
+      const r = await fetch(`http://127.0.0.1:${a.server.address().port}${p}`,
+        { redirect: "manual", headers: { "X-Forwarded-Proto": proto } });
+      const set = r.headers.get("set-cookie") || "";
+      assert.ok(set.startsWith(`${OAUTH_COOKIE}=`), `${p} sets the state cookie: ${set}`);
+      return set;
+    };
+    for (const p of ["/auth/google", "/auth/google/callback?state=x&code=y"]) {
+      assert.match(await cookieOf(p, "https"), /;\s*Secure/, `${p} over https`);
+      assert.doesNotMatch(await cookieOf(p, "http"), /;\s*Secure/, `${p} over http`);
+    }
+  } finally {
+    await new Promise((r) => a.server.close(r));
+    await fs.rm(d, { recursive: true, force: true });
+  }
+});
+
 test("a callback link opened in a browser that did not start the sign-in finishes nothing", async () => {
   /* The other person's sign-in, stopped at the callback. */
   const theirs = await start();
