@@ -888,7 +888,7 @@ export const EXAMPLES = {
     forms: [],
   },
   ob_ao_stadur: {
-    q: "Við bíðum ___ þangað til að hættir að rigna. Veldu: *inn · inni · innan*",
+    q: "Við bíðum ___ þangað til hættir að rigna. Veldu: *inn · inni · innan*",
     a: "inni",
     how: "Sögnin *bíða* segir frá dvöl, ekki hreyfingu. Spyrðu: **hvar** bíðum við? Orðið sem svarar *hvar* er *inni*. *Inn* svarar *hvert* og *innan* svarar *hvaðan*.",
     forms: [],
