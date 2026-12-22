@@ -1723,8 +1723,9 @@ async function closeWindows(page) {
  * pupil writes three sentences, presses "Lesa yfir", and GreynirCorrect —
  * the real one, in its Python worker — marks "Mér langar"; "Laga í
  * textanum" selects it and typing the fix deals with it. Nothing of the text
- * is stored on the server (keeping is off). Skipped, with a note, where
- * reynir-correct is not installed. */
+ * is stored on the server (keeping is off). Where reynir-correct is not
+ * installed the read-over is skipped, with a note, and the check is instead
+ * that the pupil is not offered it. */
 {
   const { execFileSync } = await import("node:child_process");
   const { WRITING_PYTHON } = await import("../server/reader-greynir.mjs");
@@ -1765,7 +1766,8 @@ async function closeWindows(page) {
   ok(!(await P.page.$(".writebox .wrselfonly")), "review S14: on a server the offer says there is no read-over");
   await P.page.click("#writego");
   await P.page.waitForFunction(() => { const b = document.getElementById("wr-check"); return b && !b.hidden; }, { timeout: 10000 })
-    .catch(() => ok(false, "item 46: 'Lesa yfir' did not appear for a group with the check on"));
+    .catch(() => ok(!haveGC, "item 46: 'Lesa yfir' did not appear for a group with the check on"));
+  if (!haveGC) ok(await P.page.$eval("#wr-check", (b) => b.hidden), "item 46: 'Lesa yfir' is offered on a server without GreynirCorrect");
   ok(/ekki<\/b> geymdur|ekki geymdur/.test(await P.page.$eval("#wr-mode", (e) => e.innerHTML)), "item 46: the pupil is not told the text is not kept");
   if (!haveGC) {
     console.log("  (item 46: reynir-correct is not installed here — the read-over round trip was not run)");
