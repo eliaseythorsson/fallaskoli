@@ -56,6 +56,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Ekki er lengur hægt að hlaða upp orðskýringum á þjóninn** (#348). Umsjónarsíðan sagði að slík skrá gengi framar
   innbyggðu skýringunum en enginn nemandi sá þær nokkurn tíma. Skýringar úr ÍNO eru í forritinu sjálfu og þeim er breytt
   í `content/ordabok/merkingar.tsv`. Eldra öryggisafrit með slíkri skrá er enn hægt að endurheimta.
+- **Vistun bíður ekki lengur eftir óskyldum skrifum á þjóninum.** Öll skrif biðu í einni röð; nú hefur hver skrá sína
+  röð (`server/store.mjs`). Endurheimt öryggisafrits hefur áfram gagnamöppuna alla fyrir sig á meðan.
 - **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): um 500 í einu í stað 300 áður. Þúsund í einu
   bíða í nokkrar sekúndur eftir vistun en engin beiðni mistekst lengur.
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að
