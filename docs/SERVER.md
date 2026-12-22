@@ -505,13 +505,14 @@ as `tests/fixtures/wrong-answers.json` it becomes part of the test suite.
 
 ### 4.4 How many pupils one server carries (v6.14)
 
-**In one sentence:** one server carries **about 300 pupils practising in the
-same few minutes** with every answer saved in well under a second; around 500
-it starts to make pupils wait, and at 1,000 at once it fails. Only pupils
+**In one sentence:** one server carries **about 500 pupils practising in the
+same few minutes** with every answer saved in well under a second; at 1,000 at
+once nothing fails, but pupils wait seconds for a save. Only pupils
 practising *at the same time* count — a school of 1,000 whose classes practise
-in different lessons is a few hundred at once. Memory runs out before the
-processor does (below); what that means for the size of the machine is in
-`docs/HOSTING.md` §2.1.
+in different lessons is a few hundred at once. These are pupils with up to three
+months of practice; with longer progress (108 KB each) 300 at once opened the
+program in 0.7 s at p95, where 0.2 s is usual. What it means for the size of the
+machine is in `docs/HOSTING.md` §2.1.
 
 **How it was measured.** `node tools/load-test.mjs` (the method is written at
 the top of that file) starts the real server on a fresh temporary data folder,
@@ -531,44 +532,37 @@ node tools/load-test.mjs --pupils 30,300 --seconds 150 --arrive 60
 node tools/load-test.mjs --pupils 1000 --profile      # where the CPU goes
 ```
 
-**What it measured** (November 2026, v6.14 before release; a container with
-2 CPUs, Node 22.23.4, which other jobs were sharing — two runs of the same size
-differed by a factor of ten at the slow end, so read the table as sizes):
+**What it measured** (22 December 2026; a container with 2 CPUs, Node 22.24.0,
+`--seconds 150 --arrive 60`, one run of each size, so read the table as sizes):
 
 | pupils at once | errors | saving an answer, p95 | opening the program, p95 | server CPU, mean / busiest second | memory, peak |
 |---:|---:|---:|---:|---:|---:|
-| 30 | 0 | 73 ms | 0.2 s | 3% / 42% | 314 MB |
-| 150 | 0 | 78 ms | 0.4 s | 10% / 42% | 375 MB |
-| 300 | 0 | 94 ms (2.3 s in a run while the machine was busy with other work) | 0.2 s (0.6 s) | 32% / 100% | 467–556 MB |
-| 500 | 0 | 301 ms | 1.1 s | 42% / 98% | 628 MB |
-| 1,000 | ≈ 3,100 requests; 14% of pupils could not open the program | 2.9–3.6 s | 82 s | 53–58% / 100% | 1.1 GB |
+| 30 | 0 | 16 ms | 0.08 s | 4% / 89% | 330 MB |
+| 150 | 0 | 54 ms | 0.2 s | 13% / 74% | 451 MB |
+| 300 | 0 | 83 ms | 0.2 s | 25% / 95% | 587 MB |
+| 500 | 0 | 121 ms | 0.3 s | 38% / 102% | 743 MB |
+| 500, Node's heap capped at 512 MB | 0 | 221 ms | 0.3 s | 39% / 105% | 485 MB |
+| 1,000 | 0 | 3.2 s | 1.4 s | 76% / 114% | 1.1 GB |
 
 (Saving: after everybody had arrived. Opening: all eleven requests of a page
 load. CPU: of one core — Node answers on one thread, so a second at 100% is a
-second in which everybody waits.)
+second in which everybody waits. Memory: Node takes what it is given before it
+clears up, so the peak is lower where there is less, as the capped run shows.)
 
-At 1,000 the first minute is the end of it: a thousand page loads arrive
-faster than one thread can answer them, requests queue for over a minute, and
-the server's own 60-second limit cuts them off — pupils would see the program
-fail to open. Nothing was lost on the server side: every save that arrived was
-written whole.
+**What changed since November 2026.** Then 500 at once opened the program in
+1.1 s, and at 1,000 about 3,100 requests failed and 14% of the pupils could not
+open it. The largest single cost was that every request made a full copy of the
+list of users and the list of sessions, so the total grew with the *square* of
+the number of pupils. Since #343 both are handed out frozen and nothing is
+copied.
 
-**What gave way first, and why.** The profile (`--profile`) of that November
-run: the largest single cost was `clone` in `server/store.mjs` — every request
-made a full copy of the list of users and the list of sessions, so each request
-cost more the more accounts there were, and the total grew with the *square* of
-the number of pupils. At 500 pupils it was 40% of the time the server was busy;
-at 1,000, with the garbage collector clearing up after it, nearly two-thirds.
-Since December 2026 both lists are handed out frozen and nothing is copied. With
-300 pupils (22 December 2026, `--seconds 75 --arrive 45`, two shared CPUs, one
-run each) opening the program went from 423 to 193 ms at p95 and saving from 49
-to 22 ms; with longer progress (108 KB each) from 1,527 to 683 ms and from 78 to
-51 ms. The table above has not been measured again, nor has 500 or more. The
-second cost is that every write — a save, a duel, the calibration counts, a login —
-waits in one queue (`serial` in store.mjs), each as a chain of file
-operations. Disk is not the problem: a state is rewritten in place, so the
-data folder grows by the size of the states (≈ 40 KB per pupil after a few
-months; 1,000 pupils ≈ 40 MB), not by the number of answers.
+**What gives way first now.** Saving. Every write — a save, a duel, the
+calibration counts, a login — waits in one queue (`serial` in store.mjs), each
+as a chain of file operations. The profile (`--profile`) at 1,000 pupils has no
+single large cost left; the first is adding up badge rarity over everybody on
+each page load (`aggregate` in `src/js/core/rarity.js`), a tenth of the time the
+server is busy. The data folder grows by the size of the states (≈ 40 KB per
+pupil after a few months; 1,000 pupils ≈ 40 MB), not by the number of answers.
 
 **Memory is the limit before the processor is.** The server holds
 every pupil's state in memory along with what it works out from them (the
