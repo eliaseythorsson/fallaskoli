@@ -373,7 +373,8 @@ export function wordTier(q) {
 
 /**
  * The tier a word must reach to count as a rare find for the badges: blue and
- * above, 6% of the vocabulary. Green is a fifth of every word and no find.
+ * above, under 2% of the vocabulary (content/ordabok/algengi.tsv took the
+ * everyday words out). Green is a quarter of every word and no find.
  */
 export const RARE_WORD_TIER = "mjogsjaldgaeft";
 
