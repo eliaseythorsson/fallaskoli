@@ -467,8 +467,9 @@ export function contribution(S) {
 }
 
 /**
- * Fold many users' contributions into one set of statistics. Pure, so the
- * server and the tests run the same code. Only qualified users count towards
+ * Fold many users' contributions into one set of statistics: the plain
+ * statement of what the counts are. The server keeps the same counts running
+ * (`createTally`), and a test holds the two together. Only qualified users count towards
  * `badges` and `words`; `users` is the whole group.
  */
 export function aggregate(contributions) {
@@ -480,4 +481,57 @@ export function aggregate(contributions) {
     new Set(c.words || []).forEach((k) => { words[k] = (words[k] || 0) + 1; });
   });
   return { users: list.length, qualified: fit.length, badges, words };
+}
+
+/**
+ * `aggregate`, kept up to date instead of added up afresh: the server is
+ * asked for it on every page load, and one save changes one user. `sync`
+ * takes the users as they are now, each with a revision and a function that
+ * works out their contribution, and asks only for those that changed.
+ * The result is the same as `aggregate` of all the contributions.
+ */
+export function createTally() {
+  /** @type {Map<string, { rev: number, part: ReturnType<typeof contribution> }>} */
+  const parts = new Map();
+  /** @type {Map<string, number>} */
+  const badges = new Map();
+  /** @type {Map<string, number>} */
+  const words = new Map();
+  let qualified = 0;
+
+  /** @param {Map<string, number>} m @param {string[]} keys @param {1|-1} by */
+  const add = (m, keys, by) => {
+    for (const k of new Set(keys)) {
+      const n = (m.get(k) || 0) + by;
+      if (n) m.set(k, n); else m.delete(k);
+    }
+  };
+  /** @param {ReturnType<typeof contribution>} part @param {1|-1} by */
+  const count = (part, by) => {
+    if (part.days < MIN_DAYS) return;
+    qualified += by;
+    add(badges, part.badges, by);
+    add(words, part.words, by);
+  };
+
+  return {
+    /** @param {{ id: string, rev: number, part: () => ReturnType<typeof contribution> }[]} users */
+    sync(users) {
+      const here = new Set();
+      for (const { id, rev, part } of users) {
+        here.add(id);
+        const was = parts.get(id);
+        if (was && was.rev === rev) continue;
+        if (was) count(was.part, -1);
+        const now = { rev, part: part() };
+        parts.set(id, now);
+        count(now.part, 1);
+      }
+      for (const [id, was] of parts) if (!here.has(id)) { count(was.part, -1); parts.delete(id); }
+      return { users: parts.size, qualified,
+        badges: Object.fromEntries(badges), words: Object.fromEntries(words) };
+    },
+    /** Work this user out afresh next time, whatever the revision says. @param {string} id */
+    forget(id) { const was = parts.get(id); if (was) { count(was.part, -1); parts.delete(id); } },
+  };
 }

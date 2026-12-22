@@ -501,9 +501,9 @@ as `tests/fixtures/wrong-answers.json` it becomes part of the test suite.
 
 ### 4.4 How many pupils one server carries (v6.14)
 
-**In one sentence:** one server carries **about 500 pupils practising in the
-same few minutes** with every answer saved in well under a second; at 1,000 at
-once nothing fails, but pupils wait seconds for a save. Only pupils
+**In one sentence:** one server carries **500 pupils practising in the
+same few minutes** with every answer saved in a tenth of a second; 1,000 at
+once is the edge, where nothing fails but a save can take half a second. Only pupils
 practising *at the same time* count — a school of 1,000 whose classes practise
 in different lessons is a few hundred at once. These are pupils with up to three
 months of practice; with longer progress (108 KB each) 300 at once opened the
@@ -533,12 +533,12 @@ node tools/load-test.mjs --pupils 1000 --profile      # where the CPU goes
 
 | pupils at once | errors | saving an answer, p95 | opening the program, p95 | server CPU, mean / busiest second | memory, peak |
 |---:|---:|---:|---:|---:|---:|
-| 30 | 0 | 16 ms | 0.08 s | 4% / 89% | 330 MB |
-| 150 | 0 | 54 ms | 0.2 s | 13% / 74% | 451 MB |
-| 300 | 0 | 83 ms | 0.2 s | 25% / 95% | 587 MB |
-| 500 | 0 | 121 ms | 0.3 s | 38% / 102% | 743 MB |
-| 500, Node's heap capped at 512 MB | 0 | 221 ms | 0.3 s | 39% / 105% | 485 MB |
-| 1,000 | 0 | 3.2 s | 1.4 s | 76% / 114% | 1.1 GB |
+| 30 | 0 | 16 ms | 0.08 s | 4% / 71% | 374 MB |
+| 150 | 0 | 28 ms | 0.1 s | 12% / 55% | 419 MB |
+| 300 | 0 | 55 ms | 0.1 s | 22% / 82% | 509 MB |
+| 500 | 0 | 75 ms | 0.2 s | 32% / 101% | 753 MB |
+| 500, Node's heap capped at 512 MB | 0 | 72 ms | 0.1 s | 31% / 96% | 491 MB |
+| 1,000 | 0 | 0.4 s | 0.4 s | 61% / 111% | 983 MB |
 
 (Saving: after everybody had arrived. Opening: all eleven requests of a page
 load. CPU: of one core — Node answers on one thread, so a second at 100% is a
@@ -547,53 +547,51 @@ clears up, so the peak is lower where there is less, as the capped run shows.)
 
 **What changed since November 2026.** Then 500 at once opened the program in
 1.1 s, and at 1,000 about 3,100 requests failed and 14% of the pupils could not
-open it. The largest single cost was that every request made a full copy of the
-list of users and the list of sessions, so the total grew with the *square* of
-the number of pupils. Since #343 both are handed out frozen and nothing is
-copied.
+open it. Three costs that grew with the number of pupils are gone:
 
-**What gives way first now.** Saving. Every write — a save, a duel, the
-calibration counts, a login — waits in one queue (`serial` in store.mjs), each
-as a chain of file operations. The profile (`--profile`) at 1,000 pupils has no
-single large cost left; the first is adding up badge rarity over everybody on
-each page load (`aggregate` in `src/js/core/rarity.js`), a tenth of the time the
-server is busy. The data folder grows by the size of the states (≈ 40 KB per
-pupil after a few months; 1,000 pupils ≈ 40 MB), not by the number of answers.
+- every request made a full copy of the list of users and the list of sessions;
+  both are now handed out frozen and nothing is copied (#343);
+- every write, whatever the file, waited in one queue; now each file has its own
+  (`serial` in `server/store.mjs`, #351);
+- badge rarity was added up over everybody on each page load; now the counts are
+  kept, and a save changes only that pupil's part (`createTally` in
+  `src/js/core/rarity.js`).
 
-**Memory is the limit before the processor is.** The server holds
+**What gives way first now.** The processor: at 1,000 pupils it is busy
+two-thirds of the time, and the profile (`--profile`) has no single large cost
+left. The data folder grows by the size of the states (≈ 40 KB per pupil after a
+few months; 1,000 pupils ≈ 40 MB), not by the number of answers.
+
+**Memory is the first thing to watch on a small machine.** The server holds
 every pupil's state in memory along with what it works out from them (the
 board, rarity): about 250 MB for the program and its vocabulary, and roughly
 0.7–1 MB more per pupil practising. The writing check's worker (§4.6) comes on
 top of that.
 
-**When the limit comes near, in this order:**
+**When the limit comes near:** SQLite, when a school wants more than one
+server's worth of pupils at once, or the JSON files pass a few hundred
+megabytes. (The cheaper fixes that stood here first are done, above.) The plan:
 
-1. *The cheap fix that is left, in `server/store.mjs` alone* (measured with the
-   same script before and after): give each file its own write queue, so a
-   pupil's save never waits behind somebody else's duel. (The other one,
-   handing out users and sessions frozen instead of copied, is done.)
-2. *Then SQLite*, when a school wants more than one server's worth of pupils
-   at once, or the JSON files pass a few hundred megabytes. The plan:
-   - `node:sqlite`, which is built into Node (no package to install; check
-     its status in the Node version of the day — it was still marked
-     experimental in Node 22). One file, `fallaskoli.db`, in the same data
-     folder, in WAL mode. Tables: users, sessions, states (id, rev, at, json),
-     duels, assignments, groups, policies, invites, audit, reports, calibration,
-     the calibration quota and the samples — one per JSON file today.
-   - `server/store.mjs` is the only file that changes: everything the server
-     does with data already passes through it, and its functions keep their
-     names and promises, so the whole test suite runs unchanged against it.
-     A save becomes one synchronous transaction (well under a millisecond);
-     the revision check becomes `UPDATE … WHERE rev = ?`.
-   - Moving over: on the first start with no `fallaskoli.db`, everything in
-     the JSON files is read in one transaction, and the files are renamed
-     `*.pre-sqlite` and deleted after 30 days (the privacy notice's promise
-     about copies). Backups keep their format (`backup.mjs` goes through
-     `exportAll`/`importAll`), so an old backup restores into the new store.
-   - Still one machine and one process: SQLite does not change
-     "never `fly scale count 2`".
-   - Then `tools/load-test.mjs` again, with 1,000 at once on 1 GB as the
-     target, and this section rewritten with what it measures.
+- `node:sqlite`, which is built into Node (no package to install; check
+  its status in the Node version of the day — it was still marked
+  experimental in Node 22). One file, `fallaskoli.db`, in the same data
+  folder, in WAL mode. Tables: users, sessions, states (id, rev, at, json),
+  duels, assignments, groups, policies, invites, audit, reports, calibration,
+  the calibration quota and the samples — one per JSON file today.
+- `server/store.mjs` is the only file that changes: everything the server
+  does with data already passes through it, and its functions keep their
+  names and promises, so the whole test suite runs unchanged against it.
+  A save becomes one synchronous transaction (well under a millisecond);
+  the revision check becomes `UPDATE … WHERE rev = ?`.
+- Moving over: on the first start with no `fallaskoli.db`, everything in
+  the JSON files is read in one transaction, and the files are renamed
+  `*.pre-sqlite` and deleted after 30 days (the privacy notice's promise
+  about copies). Backups keep their format (`backup.mjs` goes through
+  `exportAll`/`importAll`), so an old backup restores into the new store.
+- Still one machine and one process: SQLite does not change
+  "never `fly scale count 2`".
+- Then `tools/load-test.mjs` again, with 1,000 at once on 1 GB as the
+  target, and this section rewritten with what it measures.
 
 ### 4.5 Íslenska sem annað mál (v6.14)
 
