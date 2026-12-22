@@ -210,6 +210,28 @@ test("users() and sessions() hand out one frozen copy; an update gets its own to
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
 
+test("the data set is read from the disk once, and again only when the file changes", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    assert.equal(await store.dataset(), null, "none installed");
+    await store.putDataset({ 1: { def: "hús" } }, { uploaded: true });
+    const first = await store.dataset();
+    assert.equal(first[1].def, "hús");
+    assert.equal(await store.dataset(), first, "a second look-up parses nothing");
+    assert.throws(() => { first[1].def = "x"; }, TypeError);
+    await store.putDataset({ 1: { def: "bygging" } }, { uploaded: true });
+    assert.equal((await store.dataset())[1].def, "bygging", "a new upload is used at once");
+    const backup = JSON.parse(JSON.stringify(await store.exportAll()));
+    await store.putDataset({ 1: { def: "annað" } }, { uploaded: true });
+    await store.importAll(backup);
+    assert.equal((await store.dataset())[1].def, "bygging", "and so is a restored one");
+    await fs.rm(store.file.dataset);
+    assert.equal(await store.dataset(), null);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
 /* ---------- the cause: a data folder removed under a live server ---------- */
 
 test("writeAtomic: a file or folder that vanishes before the rename is named as that, with the ENOENT kept", async () => {

@@ -225,6 +225,8 @@ export function createStore(root) {
 
   const usersFile = cached(file.users, /** @type {Account[]} */ ([]));
   const sessionsFile = cached(file.sessions, /** @type {Sessions} */ ({}));
+  /* A few MB when one is installed, and asked for one word at a time. */
+  const datasetFile = cached(file.dataset, /** @type {Record<string, any>|null} */ (null));
   /** @template T @param {string} p @param {T} fallback @returns {JsonFile<T>} */
   const smallFile = (p, fallback) => ({
     read: () => readJSON(p, clone(fallback)),
@@ -456,11 +458,11 @@ export function createStore(root) {
     },
 
     /* ---------- the data set (ÍNO and the like) ---------- */
-    dataset: () => readJSON(file.dataset, null),
+    dataset: () => datasetFile.read(),
     datasetStatus: () => readJSON(file.datasetStatus, { uploaded: false }),
     putDataset(map, status) {
       return serial(async () => {
-        await writeJSON(file.dataset, map);
+        await datasetFile.write(map);
         await writeJSON(file.datasetStatus, status);
       });
     },
@@ -674,7 +676,7 @@ export function createStore(root) {
         await writeJSON(file.samples, all.samples || { list: [], seen: 0 });
         await writeJSON(file.writing, all.writing || []);
         await fs.rm(file.calibrationQuota, { force: true });
-        if (all.dataset) await writeJSON(file.dataset, all.dataset);
+        if (all.dataset) await datasetFile.write(all.dataset);
         if (all.datasetStatus) await writeJSON(file.datasetStatus, all.datasetStatus);
         for (const n of await fs.readdir(dir.states).catch(() => []))
           await fs.rm(path.join(dir.states, n), { force: true });

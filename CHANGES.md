@@ -50,6 +50,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Þjónninn svarar hraðar þegar margir æfa sig í einu.** Hver beiðni afritaði allan notendalistann og allar
   innskráningar; nú er lesið beint úr minni (`server/store.mjs`). Með 300 nemendur í einu opnast forritið á
   innan við helmingi þess tíma sem áður þurfti (`docs/SERVER.md` 4.4).
+- **Orðskýringar af þjóninum koma úr minni.** Hafi umsjónarmaður sett upp gagnasafn var öll skráin lesin og þáttuð
+  fyrir hvert orð sem flett var upp; nú er hún lesin einu sinni og aftur aðeins þegar henni er skipt út.
 
 ### Námsleiðin: yfirlestur eigandans á fyrstu textunum
 - **Áfangi heitir nú kynningaráfangi** (ákvörðun eigandans 22. desember; framhald af D8). „Kynningaráfangi 3 af 19“,
