@@ -38,6 +38,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   sýnd á sjaldgæfustu þrepunum og töldu í merkin fyrir sjaldgæf orð, af því að orðatíðnin úr skjátextum nær ekki yfir
   þau. Öll 468 orðin á þremur sjaldgæfustu þrepunum voru lesin og 348 færð á algengara þrep; 120 teljast áfram sjaldgæfur fundur. Listinn er í
   `content/ordabok/algengi.tsv` og er auðvelt að breyta. Orð sem nemandi hefur þegar safnað fylgja nýja þrepinu.
+  Merkið „Safn af sjaldgæfum“ fæst nú fyrir 10 mjög sjaldgæf orð í stað 25.
 - **Nafn nemandans er aftur á skírteininu** (#331). Hornið með nafni og „Skrá út“ efst til hægri (#272) notaði sama
   heiti í útlitsreglunum og nöfn nemenda, svo nafnið á skírteininu undir „Merki og framvinda“ og nöfnin í
   Skólastofunni voru teiknuð efst í hægra horni síðunnar en ekki á sínum stað. Hornið hefur nú eigið heiti; nafnið í

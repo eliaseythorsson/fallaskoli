@@ -9,6 +9,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DATA } from "../../data/data_bundle.js";
+import { badgeById } from "../../src/js/core/badges.js";
 import { WORD_TIERS, TIERS, wordTier, isRareScore } from "../../src/js/core/rarity.js";
 
 const read = (rel) => fs.readFileSync(new URL("../../" + rel, import.meta.url), "utf8");
@@ -34,6 +35,13 @@ test("the words that were reported are common", () => {
 test("a word that is rare stays rare", () => {
   for (const [o, c] of [["var", "hk"], ["síki", "kk"], ["hrapallega", "ao"]])
     assert.equal(isRareScore(word(o, c).q), true, o);
+});
+
+test("ten rare words win „Safn af sjaldgæfum“, nine do not", () => {
+  const b = badgeById("coll_rare25");
+  assert.match(b.ds, /\b10\b/);
+  assert.equal(b.test({ collection: { rare: 9 } }), false);
+  assert.equal(b.test({ collection: { rare: 10 } }), true);
 });
 
 test("the build and the program cut the tiers at the same scores", () => {

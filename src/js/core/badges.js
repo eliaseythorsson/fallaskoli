@@ -282,11 +282,13 @@ export function buildBadges() {
   });
   B.push(
     /* "Rare": at least Mjög sjaldgæft on the corpus frequency scale — the
-       least-used 7% of the vocabulary (core/rarity.js). */
+       120 or so words left there (core/rarity.js). The second badge asked for
+       25 until content/ordabok/algengi.tsv took the everyday words out; its id
+       keeps the old number, because pupils hold the badge under it. */
     { id: "coll_rare", ico: "💎", nm: "Sjaldgæfur fundur", ds: "Hittu á orð sem er mjög sjaldgæft í íslensku",
       group: "safnari", est: 0.34, once: true, test: (c) => c.collection.rare >= 1 },
-    { id: "coll_rare25", ico: "💠", nm: "Safn af sjaldgæfum", ds: "Hittu á 25 mjög sjaldgæf orð",
-      group: "safnari", est: 0.06, once: true, test: (c) => c.collection.rare >= 25 },
+    { id: "coll_rare25", ico: "💠", nm: "Safn af sjaldgæfum", ds: "Hittu á 10 mjög sjaldgæf orð",
+      group: "safnari", est: 0.06, once: true, test: (c) => c.collection.rare >= 10 },
     { id: "coll_all_fl", ico: "🧩", nm: "Allir orðflokkar", ds: "Hittu á orð úr öllum ellefu orðflokkunum",
       group: "safnari", est: 0.30, once: true, test: (c) => c.collection.fl >= 11 },
     { id: "coll_master50", ico: "🎓", nm: "Fimmtíu á valdi þínu", ds: "50 orð með 80% réttra svara eða meira",

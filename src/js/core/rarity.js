@@ -170,7 +170,7 @@ export const CONSISTENCY = [
   ["multi_day_7", "multi_all_day"],
   ["multi_all_day", "multi_all_sess"],
   ["multi_all_sess", "multi_streak_2"],
-  /* Meeting one rare word is easier than meeting twenty-five. */
+  /* Meeting one rare word is easier than meeting ten. */
   ["coll_rare", "coll_rare25"],
   /* Everything is easier than everything. */
   ["run100", "all_badges"],
