@@ -132,7 +132,7 @@ test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing
       }
     };
 
-    /* Meanwhile, other files are written through the same queue. */
+    /* Meanwhile, other files are written too. */
     let stop = false;
     const others = (async () => {
       let i = 0;
@@ -173,6 +173,66 @@ test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing
     await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+/* ---------- the queues: one per file, and a restore alone ---------- */
+
+test("a slow write to one file holds up that file only; settle() waits for them all", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    const done = [];
+    /** @type {() => void} */
+    let go = () => {};
+    const hold = new Promise((r) => { go = () => r(undefined); });
+    const slow1 = store.updateGroups(async (g) => { await hold; done.push("groups 1"); return { ...g, a: { name: "A" } }; });
+    const slow2 = store.updateGroups((g) => { done.push("groups 2"); return { ...g, b: { name: "B" } }; });
+    const settled = store.settle().then(() => done.push("settled"));
+    await store.putState("nemi1", /** @type {any} */ ({ v: STATE_VERSION, xp: 1 }));
+    await store.saveUsers(/** @type {any} */ ([{ id: "a", name: "Anna" }]));
+    assert.deepEqual(done, [], "the save and the users did not wait for the groups");
+    go();
+    await Promise.all([slow1, slow2, settled]);
+    assert.deepEqual(done, ["groups 1", "groups 2", "settled"], "one file's writes stay in order");
+    assert.deepEqual(Object.keys(await store.groups()), ["a", "b"], "and neither is lost");
+    /* A write that fails holds up nothing after it. */
+    await assert.rejects(store.updateGroups(() => { throw new Error("bilað"); }), /bilað/);
+    await store.updateGroups((g) => ({ ...g, c: { name: "C" } }));
+    assert.deepEqual(Object.keys(await store.groups()), ["a", "b", "c"]);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+test("a restore waits for the writes before it, and the writes after it wait for the restore", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    const state = (xp) => /** @type {any} */ ({ v: STATE_VERSION, xp });
+    await store.putState("nemi1", state(5));
+    const backup = JSON.parse(JSON.stringify({ ...(await store.exportAll()), users: [{ id: "a", name: "Anna" }] }));
+    await store.putState("nemi1", state(6));
+
+    const order = [];
+    /** @type {() => void} */
+    let go = () => {};
+    const hold = new Promise((r) => { go = () => r(undefined); });
+    const before = store.updateGroups(async () => { await hold; order.push("before"); return { x: { name: "X" } }; });
+    const restore = store.importAll(backup).then(() => order.push("restore"));
+    /* Queued during the restore, on a file with nothing else waiting. Based on
+       the revision the backup holds: it must meet the restored progress. */
+    const after = store.putState("nemi1", state(7), { expectRev: 1 }).then((r) => { order.push("after"); return r; });
+    const users = store.updateUsers((l) => [...l, /** @type {any} */ ({ id: "b", name: "Björn" })]);
+    go();
+    const [, , put] = await Promise.all([before, restore, after, users]);
+    assert.deepEqual(order.slice(0, 1), ["before"]);
+    assert.ok(order.indexOf("restore") >= 0 && order.length === 3);
+    assert.deepEqual(put, { ok: true, rev: 2 }, "the save met the restored revision, not the one before it");
+    assert.deepEqual((await store.users()).map((u) => u.id), ["a", "b"]);
+    assert.deepEqual(await store.groups(), {}, "the write before the restore was replaced by it");
+    const fresh = createStore(root);
+    assert.equal((await fresh.state("nemi1"))?.xp, 7);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
 
 /* ---------- users and sessions: read without a copy ---------- */

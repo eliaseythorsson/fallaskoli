@@ -157,16 +157,31 @@ export function createStore(root) {
     writing: path.join(root, "writing.json"),       // server/writing.mjs
   };
 
-  /* One queue for every write. Node is single-threaded, but `await` gives other
+  /* One queue per file. Node is single-threaded, but `await` gives other
      requests a chance to slip in between — two simultaneous users could
      otherwise read the same file, edit their own copy and both write, and the
-     second write would erase the first. */
-  /** @type {Promise<unknown>} */
-  let queue = Promise.resolve();
-  /** @template T @param {() => T|Promise<T>} fn @returns {Promise<T>} */
-  const serial = (fn) => {
-    const run = queue.then(fn, fn);
-    queue = run.catch(() => {});
+     second write would erase the first. Writes to different files do not wait
+     for each other, so a pupil's save does not stand behind somebody else's.
+     No update relies on the order of writes to two files; what must have the
+     whole folder to itself (a restore) goes through `alone`. */
+  /** @type {Map<string, Promise<unknown>>} file -> its last write, while one is queued */
+  const queues = new Map();
+  /** The last `alone`: what a file with nothing queued waits for.
+      @type {Promise<unknown>} */
+  let gate = Promise.resolve();
+  /** @template T @param {string} p  the file @param {() => T|Promise<T>} fn @returns {Promise<T>} */
+  const serial = (p, fn) => {
+    const run = (queues.get(p) || gate).then(fn);
+    const last = run.catch(() => {}).then(() => { if (queues.get(p) === last) queues.delete(p); });
+    queues.set(p, last);
+    return run;
+  };
+  /** After every write queued so far, and before every later one.
+      @template T @param {() => T|Promise<T>} fn @returns {Promise<T>} */
+  const alone = (fn) => {
+    const run = Promise.all([gate, ...queues.values()]).then(fn);
+    gate = run.catch(() => {});
+    queues.clear();
     return run;
   };
 
@@ -211,7 +226,7 @@ export function createStore(root) {
         stamp = await stat();
       },
       update(fn) {
-        return serial(async () => {
+        return serial(p, async () => {
           const cur = clone(await this.read());
           const next = await fn(cur);
           if (next) await this.write(next);
@@ -226,7 +241,7 @@ export function createStore(root) {
   /** @template T @param {string} p @param {T} fallback @returns {JsonFile<T>} */
   const smallFile = (p, fallback) => ({
     read: () => readJSON(p, clone(fallback)),
-    update: (fn) => serial(async () => {
+    update: (fn) => serial(p, async () => {
       const cur = await readJSON(p, clone(fallback));
       const next = await fn(cur);
       if (next) await writeJSON(p, next);
@@ -322,7 +337,7 @@ export function createStore(root) {
     },
 
     /** Resolves once every write queued so far has finished (`app.settle`). */
-    settle: () => serial(() => {}),
+    settle: () => Promise.all([gate, ...queues.values()]).then(() => {}),
 
     /** Forget everything held in memory — after a restore, and in tests. */
     forget() { states = null; resets = null; loading = null; },
@@ -330,7 +345,7 @@ export function createStore(root) {
     /* ---------- users ---------- */
     users: () => usersFile.read(),
     /** @param {Account[]} list */
-    saveUsers: (list) => serial(() => usersFile.write(list)),
+    saveUsers: (list) => serial(file.users, () => usersFile.write(list)),
     /** Read-modify-write in one go, so two requests cannot tread on each other. */
     updateUsers: (fn) => usersFile.update(fn),
 
@@ -398,7 +413,7 @@ export function createStore(root) {
      */
     async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
-      return serial(async () => {
+      return serial(statePath(id), async () => {
         const { m, r } = await loadAll();
         const cur = m.get(String(id)) || null;
         const tomb = cur ? null : r.get(String(id)) || null;
@@ -433,7 +448,7 @@ export function createStore(root) {
      */
     async deleteState(id, { reset = false } = {}) {
       if (!safeId(id)) return;
-      await serial(async () => {
+      await serial(statePath(id), async () => {
         const { m, r } = await loadAll();
         const cur = m.get(String(id)) || r.get(String(id)) || null;
         m.delete(String(id)); r.delete(String(id));
@@ -461,7 +476,7 @@ export function createStore(root) {
 
     /* ---------- leaderboard: names the administrator took off it ---------- */
     hidden: () => readJSON(file.hidden, []),
-    setHidden: (list) => serial(() => writeJSON(file.hidden, list)),
+    setHidden: (list) => serial(file.hidden, () => writeJSON(file.hidden, list)),
 
     /* ---------- invitations and groups ---------- */
     invites: () => invitesFile.read(),
@@ -537,7 +552,7 @@ export function createStore(root) {
     /* ---------- the monthly rarity snapshot ---------- */
     rarityHistory: () => readJSON(file.rarity, []),
     appendRarity(entry, keep = 24) {
-      return serial(async () => {
+      return serial(file.rarity, async () => {
         const list = await readJSON(file.rarity, []);
         const rest = list.filter((x) => x.month !== entry.month);
         const next = [...rest, entry].sort((a, b) => (a.month < b.month ? -1 : 1))
@@ -645,8 +660,8 @@ export function createStore(root) {
         the program no longer has (#348): left out. */
     async importAll(all) {
       if (!all || all.v !== 1 || !Array.isArray(all.users)) throw new Error("ógilt afrit");
-      await this.init();
-      await serial(async () => {
+      await alone(async () => {
+        await this.init();
         await usersFile.write(all.users);
         await sessionsFile.write({});
         await writeJSON(file.policies, all.policies || {});
@@ -667,8 +682,9 @@ export function createStore(root) {
           await fs.rm(path.join(dir.states, n), { force: true });
         for (const [id, rec] of Object.entries(all.states || {}))
           if (safeId(id)) await writeJSON(statePath(id), rec);
+        /* Before a save that waited for this one looks at what is stored. */
+        this.forget();
       });
-      this.forget();
       return { users: all.users.length, states: Object.keys(all.states || {}).length };
     },
   };
