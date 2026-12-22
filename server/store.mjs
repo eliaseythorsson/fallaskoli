@@ -186,6 +186,9 @@ export function createStore(root) {
   }
 
   /** A small file kept in memory and re-read only when its timestamp moves.
+      `read` hands out the copy in memory itself, frozen: every request reads
+      the users and the sessions, and copying them each time was the server's
+      largest cost (docs/SERVER.md 4.4). `update` gives `fn` its own to edit.
       @template T @param {string} p @param {T} fallback
       @returns {JsonFile<T> & { write: (next: T) => Promise<void> }} */
   function cached(p, fallback) {
@@ -201,17 +204,17 @@ export function createStore(root) {
     return {
       async read() {
         const now = await stat();
-        if (now !== stamp) { value = await readJSON(p, clone(fallback)); stamp = now; }
-        return clone(value);
+        if (now !== stamp) { value = deepFreeze(await readJSON(p, clone(fallback))); stamp = now; }
+        return value;
       },
       async write(next) {
         await writeJSON(p, next);
-        value = clone(next);
+        value = deepFreeze(clone(next));
         stamp = await stat();
       },
       update(fn) {
         return serial(async () => {
-          const cur = await this.read();
+          const cur = clone(await this.read());
           const next = await fn(cur);
           if (next) await this.write(next);
           return next;

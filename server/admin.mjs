@@ -63,7 +63,7 @@ const store = createStore(DATA_DIR);
 await store.init();
 
 const [cmd, name, ...flags] = process.argv.slice(2);
-const users = await store.users();
+const users = structuredClone(await store.users());   // edited below: the store's own copy is frozen
 const find = (n) => users.find((u) => u.username === String(n || "").toLowerCase());
 
 async function setPassword(user, pw = makePassword()) {

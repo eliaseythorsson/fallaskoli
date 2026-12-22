@@ -175,6 +175,41 @@ test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing
   }
 });
 
+/* ---------- users and sessions: read without a copy ---------- */
+
+test("users() and sessions() hand out one frozen copy; an update gets its own to edit", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    await store.saveUsers(/** @type {any} */ ([{ id: "a", name: "Anna", consent: { by: "self" } }]));
+    await store.updateSessions((s) => ({ ...s, h: { userId: "a", exp: 1 } }));
+
+    const users = await store.users();
+    assert.equal(await store.users(), users, "a second read copies nothing");
+    assert.throws(() => { users[0].name = "Bára"; }, TypeError);
+    assert.throws(() => { /** @type {any} */ (users[0].consent).by = "x"; }, TypeError);
+    assert.throws(() => { users.push(users[0]); }, TypeError);
+    const sessions = await store.sessions();
+    assert.equal(await store.sessions(), sessions);
+    assert.throws(() => { delete sessions.h; }, TypeError);
+
+    /* An update that gives up after editing has changed nothing. */
+    await store.updateUsers((list) => { list[0].name = "Bára"; return null; });
+    assert.equal((await store.users())[0].name, "Anna");
+    /* One that goes through is seen by the next read, not by the list handed out before. */
+    await store.updateUsers((list) => { list[0].name = "Bára"; return list; });
+    assert.equal((await store.users())[0].name, "Bára");
+    assert.equal(users[0].name, "Anna");
+
+    /* A file another process wrote (admin.mjs) is read afresh, and frozen too. */
+    await fs.writeFile(store.file.users, JSON.stringify([{ id: "b", name: "Björn Ari" }]));
+    const again = await store.users();
+    assert.equal(again[0].name, "Björn Ari");
+    assert.throws(() => { again[0].name = "x"; }, TypeError);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
 /* ---------- the cause: a data folder removed under a live server ---------- */
 
 test("writeAtomic: a file or folder that vanishes before the rename is named as that, with the ENOENT kept", async () => {
