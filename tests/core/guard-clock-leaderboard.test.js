@@ -118,7 +118,7 @@ test("pause and resume skip the absence", () => {
 });
 
 test("fmtDuration reads as human language", () => {
-  assert.strictEqual(fmtDuration(30_000), "30 sek");
+  assert.strictEqual(fmtDuration(30_000), "30 sek.");
   assert.match(fmtDuration(600_000), /mín/);
   assert.match(fmtDuration(7_200_000), /klst/);
 });

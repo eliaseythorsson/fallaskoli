@@ -89,7 +89,7 @@ test("a [kjarni] question that breaks the rule stops with the file and the line"
   at(gist(ONE_EACH[0], "- [þröngt] A.", "- [vítt] A.", "- [rangt] C."), 6, /sama svarið stendur tvisvar/);
   at(F + "? [kjarni] Hvað er best? | Rétt. | A. | B. | C.\n! Skýring.\n", 6, /kjarni er skrifaður með svörin í línunum fyrir neðan/);
   at(F.replace("# tegund: fræðitexti", "# tegund: saga").replace(/\[aðalatriði\]|\[smáatriði\]/g, (m) => (m === "[aðalatriði]" ? "[vandi]" : "[útkoma]"))
-    + "? [kjarni] Hvað er best?\n" + ONE_EACH.map((l) => l + "\n").join("") + "! Skýring.\n", 6, /bara spurður um fræðitexta/);
+    + "? [kjarni] Hvað er best?\n" + ONE_EACH.map((l) => l + "\n").join("") + "! Skýring.\n", 6, /á bara við um fræðitexta/);
   /* a mark on a wrong answer of an [aðalatriði] question is still refused */
   at(F + "? [aðalatriði] Um hvað?\n+ Um hund.\n- [þröngt] Um kött.\n- Um hest.\n! Skýring.\n", 8, /bara notað í samantekt og kjarna/);
   /* an [aðalatriði] question on one line is as it was */

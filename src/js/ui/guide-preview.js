@@ -253,7 +253,7 @@ export function wireGuidePreview(app) {
   const showMap = () => { if (!state.path) compute(); return guide.map({ path: state.path, standing: state.standing, next: TEXTS.player.close }); };
   const showCard = () => (typeSel || open()) && guide.card({
     title: (catalogueEntry(typeSel.value) || {}).nm || typeSel.value,
-    text: "Svona lítur ný tegund spurninga út. Sýnidæmið sýnir hvernig hún er leyst.",
+    text: "Svona lítur ný tegund spurninga út. Í sýnidæminu sést hvernig slíkri spurningu er svarað.",
     preview: { type: typeSel.value }, next: TEXTS.player.read, alt: TEXTS.player.skip,
   });
 

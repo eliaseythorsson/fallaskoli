@@ -30,7 +30,7 @@ there and open its address.
 
 - **Progress lives in each browser** (`localStorage`). The host stores nothing
   about the pupils. For one child on several devices this is the simplest
-  way: open the same link everywhere; **Stillingar og námsefni → Færa milli
+  way: open the same link everywhere; **Stillingar → Færa milli
   tækja** moves the progress between devices as a small JSON file.
 - **To install it as an app** on a phone or a Chromebook, put the contents of
   `dist/web/` on the host instead of the single file (each release also has it
@@ -261,7 +261,7 @@ the server in them has been run and tested exactly as the container runs it.
 
 ### 2.5 Before you invite anybody
 
-1. Open `https://<app>.fly.dev`, log in, and go to **Stillingar og námsefni →
+1. Open `https://<app>.fly.dev`, log in, and go to **Stillingar →
    Umsjón**. Everything else — inviting families, making accounts, groups,
    backups — is done from there (`docs/SERVER.md` §4.1).
 2. Decide whether there is to be a second administrator, and write the answer
@@ -973,7 +973,7 @@ Claude's — *Deploy website* (§2.3) puts it on the website in about 10 minutes
 |---|---|
 | Put changes from your Mac on the website | Double-click **mac/Update website.command** in the project folder, then **Squash and merge** on the page it opens once the check is green |
 | Get Claude's/GitHub's latest changes into your Mac folder | The same double-click (it does both directions) |
-| Let a family in, a forgotten password, anything about accounts | **Stillingar og námsefni → Umsjón** (`docs/SERVER.md` §4.1) |
+| Let a family in, a forgotten password, anything about accounts | **Stillingar → Umsjón** (`docs/SERVER.md` §4.1) |
 
 **The `gh` tool** opens your pull requests for you. Install it once with
 `brew install gh` (or from <https://cli.github.com>). **If it, or

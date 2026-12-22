@@ -3,15 +3,14 @@
 # reynir-correct 4.4.0, reynir 4.4.0, islenska 2.3.0, tokenizer 3.7.0, icegrams 2.3.0
 
 ## Summary
-correct texts: 1521 (bank 1289, reading texts 84, Villuveiðar 134, Ritun prompts 14)
-remarks on correct text: 24 from the worker, 1 shown after the veto
-    C002: 1 → 1
+correct texts: 1520 (bank 1289, reading texts 84, Villuveiðar 133, Ritun prompts 14)
+remarks on correct text: 23 from the worker, 0 shown after the veto
     P_DIR_LOC: 1 → 0
     P_MOOD_PURP: 18 → 0
     P_NT_ÍTölu: 1 → 0
     P_VeraAð: 2 → 0
     S005: 1 → 0
-Villuveiðar with the error in (134): remark at the wrong word 75 → 75, only elsewhere 16 → 2, none 43 → 57
+Villuveiðar with the error in (133): remark at the wrong word 75 → 75, only elsewhere 16 → 2, none 42 → 56
 the neutral "could not read" note (#195): 0 on correct text; on 14 Villuveiðar items with the error in and no remark
 
 ## Remarks on correct text
@@ -21,8 +20,6 @@ bank | Ég er að leita að lyklum.
     P_VeraAð «er að leita» → leita  dropped: style
 bank | Bækurnar voru út um allt.
     P_DIR_LOC «út um allt» → úti um allt  dropped: idiom
-bank | Við gengum framhjá kirkjunni.
-    C002 (whole sentence) → fram hjá  SHOWN
 bank | Afi sagði okkur að bærinn þar sem hann ólst upp hefði verið yfirgefinn þegar vegurinn var lagður hinum megin við fjörðinn.
     S005 «hinum megin» → hinum megin  dropped: no-change
 bank | Ég gleymdi lyklunum svo að ég komst ekki inn.
@@ -289,7 +286,6 @@ at the word | Ég sá eitthvern mann fyrir utan húsið.
     EKKIORD «eitthvern» → einhvern  SHOWN
 at the word | Það komu eitthverjir krakkar í heimsókn.
     S001 «eitthverjir» → einhverjir  SHOWN
-missed | Ég þori það ekki.
 elsewhere → missed | Ég nenni það ekki núna.
     E001 «Ég nenni það ekki núna.»  NOTE (not a remark: no-parse)
 missed | Ég hef ekkert spáð í því.

@@ -1,5 +1,5 @@
 // @ts-check
-/* Two small helpers that the app and the server both need, in one place
+/* Four small helpers that the app and the server both need, in one place
    (#180). There used to be four escapes, which disagreed about the
    apostrophe, and a percentage helper in each screen that drew one, which
    disagreed about what they returned.
@@ -34,3 +34,26 @@ export function pct(part, whole = 1, digits = 0) {
   const v = Math.round((100 * f * (part || 0)) / whole) / f;
   return Number.isFinite(v) ? v : 0;
 }
+
+/**
+ * A number in Icelandic text: a full stop between the thousands, a comma
+ * before the decimals (1.043; 72,5). Chrome has no Icelandic locale and wrote
+ * "1,043", which reads as one and a bit; German, second in the list, writes
+ * numbers the same way and is in every browser.
+ * @param {number | null | undefined} n
+ * @returns {string}
+ */
+export const numText = (n) => Number(n || 0).toLocaleString(["is-IS", "de-DE"]);
+
+/**
+ * A sentence that ends in another text (an answer, the name of a question
+ * type), with its full stop: none when that text already ends in a mark of
+ * its own, also inside the closing quotes. „Hvað er klukkan?“ takes no full
+ * stop after it, as the program itself teaches (Greinarmerki).
+ * @param {string} s
+ * @returns {string}
+ */
+export const fullStop = (s) => {
+  const bare = String(s).replace(/\.$/, "");
+  return /[.?!…]“?$/.test(bare) ? bare : bare + ".";
+};

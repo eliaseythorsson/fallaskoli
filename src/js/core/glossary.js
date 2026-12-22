@@ -23,7 +23,7 @@ export const RESOURCES = [
 export const TERMS = [
   { id: "nefnifall", nm: "Nefnifall", q: "nefnifall",
     keys: ["nefnifall", "nefnifalli", "nefnifalls", "NF"],
-    ds: "Fallið sem orðið stendur í þegar það er frumlag — sá sem gerir eitthvað. Spurt er *hver?* eða *hvað?*: **hesturinn** hleypur." },
+    ds: "Fallið sem orðið stendur oftast í þegar það er frumlag — sá sem gerir eitthvað. Spurt er *hver?* eða *hvað?*: **hesturinn** hleypur." },
   { id: "tholfall", nm: "Þolfall", q: "þolfall",
     keys: ["þolfall", "þolfalli", "þolfalls", "ÞF"],
     ds: "Algengasta fall andlagsins — þess sem verknaðurinn lendir á. Spurt er *um hvern?* eða *um hvað?*: ég sé **hestinn**." },
@@ -61,7 +61,7 @@ export const TERMS = [
      with `abbr()` where it belongs. */
   { id: "stigbreyting", nm: "Stigbreyting", q: "stigbreyting",
     keys: ["stigbreyting", "stigbreytingu", "stigbreytingar", "stigbreytingin"],
-    ds: "Lýsingarorð breytast eftir samanburði. Það kallast stigbreyting og hefur þrjú stig: **frumstig** *stór*, **miðstig** *stærri*, **efsta stig** *stærstur*. Sum lýsingarorð stigbreytast ekki — *dauður* er ekki *dauðari*." },
+    ds: "Lýsingarorð breytast eftir samanburði. Það kallast stigbreyting og hefur þrjú stig: **frumstig** *stór*, **miðstig** *stærri*, **efsta stig** *stærstur*. Sum lýsingarorð stigbreytast ekki vegna merkingarinnar, til dæmis *dauður*." },
   { id: "frumstig", nm: "Frumstig", q: "frumstig", keys: ["frumstig", "frumstigi", "FSB", "FVB"],
     ds: "Grunnmyndin, án samanburðar: *stór*, *góður*." },
   { id: "midstig", nm: "Miðstig", q: "miðstig", keys: ["miðstig", "miðstigi", "MST"],
@@ -71,7 +71,7 @@ export const TERMS = [
   { id: "germynd", nm: "Germynd", q: "germynd", keys: ["germynd", "germynd:", "í germynd", "GM"],
     ds: "Venjuleg mynd sagnar, þar sem frumlagið gerir verknaðinn: *hann **klæðir** sig*." },
   { id: "midmynd", nm: "Miðmynd", q: "miðmynd", keys: ["miðmynd", "í miðmynd", "MM"],
-    ds: "Sögn með **-st** aftast: *klæðast*, *sjást*, *finnast*. Miðmynd getur merkt að verknaðurinn beinist að geranda sjálfum eða sé gagnkvæmur." },
+    ds: "Sögn með **-st** aftast: *klæðast*, *sjást*, *finnast*. Miðmynd getur merkt að verknaðurinn beinist að gerandanum sjálfum eða sé gagnkvæmur." },
   { id: "framsoguhattur", nm: "Framsöguháttur", q: "framsöguháttur",
     keys: ["framsöguháttur", "framsöguhætti", "FH"],
     ds: "Sögnin segir frá einhverju sem er eða var: *ég **les** bókina*." },
@@ -95,14 +95,14 @@ export const TERMS = [
     keys: ["lýsingarháttur þátíðar", "lýsingarhætti þátíðar", "LHÞT"],
     ds: "Sagnmynd sem stendur oftast með *vera* eða *verða* og beygist eins og lýsingarorð, í kyni, tölu og falli: *bókin er **lesin***, *bréfin voru **skrifuð***. Með *hafa* stendur hins vegar sagnbót, sem beygist ekki: *ég hef lesið*." },
   { id: "sagnbot", nm: "Sagnbót", q: "sagnbót", keys: ["sagnbót", "sagnbótar", "SAGNB"],
-    ds: "Óbeygjanleg sagnmynd sem stendur með **hafa**: *ég hef **lesið***, *hann hefur **farið***. Hún breytist ekki eftir kyni eða tölu — það greinir hana frá lýsingarhætti þátíðar." },
+    ds: "Óbeygjanleg sagnmynd sem stendur oftast með **hafa**: *ég hef **lesið***, *hann hefur **farið***. Hún breytist ekki eftir kyni eða tölu — það greinir hana frá lýsingarhætti þátíðar." },
   { id: "nutid", nm: "Nútíð", q: "nútíð", keys: ["nútíð", "nútíðar", "NT"],
     ds: "Það sem er að gerast núna eða gerist alltaf: *ég **les***." },
   { id: "thatid", nm: "Þátíð", q: "þátíð", keys: ["þátíð", "þátíðar", "ÞT"],
     ds: "Það sem var: *ég **las***. Þátíðin sýnir líka hvort sögnin er sterk eða veik." },
   { id: "sterksogn", nm: "Sterk sögn", q: "sterk sögn",
     keys: ["sterk sögn", "sterkri sögn", "sterk beyging sagnar", "sterkar sagnir", "sterkra sagna"],
-    ds: "Sterk sögn myndar þátíð með því að **breyta sérhljóði stofnsins** og fær enga -ði/-di/-ti endingu: *taka → **tók***, *bíta → **beit***." },
+    ds: "Sterk sögn myndar þátíð með því að **breyta sérhljóði stofnsins** og fær enga endingu á borð við *-aði*, *-ði*, *-di* eða *-ti*: *taka → **tók***, *bíta → **beit***." },
   { id: "veiksogn", nm: "Veik sögn", q: "veik sögn",
     keys: ["veik sögn", "veikri sögn", "veik beyging sagnar", "veikar sagnir", "veikra sagna"],
     ds: "Veik sögn myndar þátíð með **endingu**, *-aði*, *-ði*, *-di* eða *-ti*: *kalla → **kallaði***, *heyra → **heyrði***, *kenna → **kenndi***, *kaupa → **keypti***." },
@@ -133,7 +133,7 @@ export const TERMS = [
     ds: "Venjuleg sögn með frumlag í nefnifalli: **ég** les, **hann** hleypur." },
   { id: "persona", nm: "Persóna", q: "persóna",
     keys: ["persóna", "persónu", "1. persóna", "2. persóna", "3. persóna"],
-    ds: "Sögnin beygist eftir því hver talar: 1. persóna *ég/við*, 2. persóna *þú/þið*, 3. persóna *hann, hún, það, þeir*." },
+    ds: "Persónan sýnir hver talar (1. persóna: *ég, við*), við hvern er talað (2. persóna: *þú, þið*) og um hvern er talað (3. persóna: *hann, hún, það, þeir, þær, þau*). Sögnin beygist eftir persónu." },
   { id: "frumlag", nm: "Frumlag", q: "frumlag", keys: ["frumlag", "frumlagi", "frumlags"],
     ds: "Sá eða það sem sögnin á við — oftast sá sem gerir eitthvað. Stendur venjulega í nefnifalli: **Strákurinn** gleymdi töskunni." },
   { id: "umsogn", nm: "Umsögn", q: "umsögn", keys: ["umsögn", "umsögnin", "umsagnar"],
@@ -160,9 +160,9 @@ export const TERMS = [
   { id: "kennifoll", nm: "Kenniföll", q: "kenniföll", keys: ["kenniföll", "kennifall", "kennifalla"],
     ds: "Þrjár myndir sem duga til að þekkja beygingu nafnorðs: nefnifall eintölu, eignarfall eintölu og nefnifall fleirtölu — *hestur, hests, hestar*." },
   { id: "stofn", nm: "Stofn", q: "stofn", keys: ["stofn", "stofni", "stofninn"],
-    ds: "Sá hluti orðsins sem stendur eftir þegar beygingarendingin er tekin af. Stofn sterkra nafnorða sést í þolfalli eintölu: *hestur* → um **hest**. Stofn sagna sést í nafnhætti þegar *-a* er tekið aftan af: *kalla* → **kall-**." },
+    ds: "Sá hluti orðsins sem stendur eftir þegar beygingarendingin er tekin af. Stofn sterkra nafnorða sést oftast í þolfalli eintölu: *hestur* → um **hest**. Stofn sagna sést í nafnhætti þegar *-a* er tekið aftan af: *kalla* → **kall-**." },
   { id: "nafnord", nm: "Nafnorð", q: "nafnorð", keys: ["nafnorð", "nafnorði", "nafnorðið", "nafnorðinu"],
-    ds: "Orð yfir hluti, fólk, dýr og hugtök. Hafa fast kyn og beygjast í föllum, tölu og með eða án greinis." },
+    ds: "Orð yfir hluti, fólk, dýr og hugtök. Þau hafa fast kyn, beygjast í föllum og tölu og geta bætt við sig greini." },
   { id: "lysingarord", nm: "Lýsingarorð", q: "lýsingarorð", keys: ["lýsingarorð", "lýsingarorði", "lýsingarorðið", "lýsingarorðinu"],
     ds: "Orð sem lýsir nafnorði og **samræmist** því í kyni, tölu og falli: *stór hestur*, *stóra konan*." },
   { id: "sagnord", nm: "Sagnorð", q: "sagnorð", keys: ["sagnorð", "sagnorði", "sögnin", "sögnina", "sagnir"],
@@ -172,7 +172,7 @@ export const TERMS = [
   { id: "toluord", nm: "Töluorð", q: "töluorð", keys: ["töluorð", "töluorði", "frumtala", "raðtala", "frumtölur", "raðtölur"],
     ds: "Orð um fjölda eða röð. **Frumtölur** eru *einn, tveir, þrír*; **raðtölur** eru *fyrsti, annar, þriðji*. Fjórar fyrstu frumtölurnar beygjast." },
   { id: "atviksord", nm: "Atviksorð", q: "atviksorð", keys: ["atviksorð", "atviksorði"],
-    ds: "Óbeygjanlegt orð sem segir nánar til um sögn, lýsingarorð eða annað atviksorð — hvar, hvenær eða hvernig: *hér*, *mjög*, *aldrei*, *heima*." },
+    ds: "Óbeygjanlegt orð sem segir nánar til um sögn, lýsingarorð eða annað atviksorð — hvar, hvenær, hvernig eða hve mikið: *hér*, *mjög*, *aldrei*, *heima*." },
   { id: "forsetning", nm: "Forsetning", q: "forsetning", keys: ["forsetning", "forsetningin", "forsetningar", "forsetningin"],
     ds: "Lítið óbeygjanlegt orð sem stendur á undan fallorði og **stýrir falli** þess: *í skólann*, *frá skólanum*." },
   { id: "samtenging", nm: "Samtenging", q: "samtenging", keys: ["samtenging", "samtengingin", "samtengingar"],
@@ -197,13 +197,13 @@ export const TERMS = [
     ds: "Hvort orðið á við eitt eða fleira: **eintala** *hestur*, **fleirtala** *hestar*. Nafnorð, lýsingarorð, fornöfn, greinir og sagnir beygjast öll í tölu." },
   { id: "beyging", nm: "Beyging", q: "beyging",
     keys: ["beyging", "beygingu", "beygingin", "beygingar", "beygingarmynd", "beygð mynd", "beygðu myndina"],
-    ds: "Þegar orð breytir um form eftir hlutverki sínu í setningunni. Í þessari spurningu er spurt hvort lýsingarorðið sé **sterkbeygt** (*grænn hestur*, án greinis) eða **veikbeygt** (*græni hesturinn*, með greini)." },
+    ds: "Þegar orð breytir um form eftir hlutverki sínu í setningunni. Lýsingarorð er ýmist **sterkbeygt** (*grænn hestur*, án greinis) eða **veikbeygt** (*græni hesturinn*, með greini)." },
   { id: "hattur", nm: "Háttur", q: "háttur sagna", keys: ["háttur", "hætti", "háttar", "hættir"],
     ds: "Háttur sagnar segir *hvernig* verknaðurinn er settur fram: **framsöguháttur** um það sem er (*ég les*), **viðtengingarháttur** um óvissu eða ósk (*ef ég læsi*), **boðháttur** um skipun (*lestu!*) og **nafnháttur** grunnmyndin (*að lesa*)." },
   { id: "mynd", nm: "Mynd", q: "mynd sagna", keys: ["mynd sagnar", "myndin"],
-    ds: "Sagnir hafa þrjár myndir. **Germynd** er venjulega myndin (*hann klæðir barnið*) og **miðmynd** endar á -st (*hann klæðist*). Þriðja myndin, **þolmynd**, er mynduð með hjálparsögn og lýsingarhætti þátíðar (*barnið var klætt*); hér er aðeins spurt um hinar tvær." },
+    ds: "Sagnir hafa þrjár myndir. **Germynd** er venjulega myndin (*hann klæðir barnið*) og **miðmynd** endar á -st (*hann klæðist*). Þriðja myndin, **þolmynd**, er mynduð með hjálparsögn og lýsingarhætti þátíðar (*barnið var klætt*); þegar stök orðmynd er greind er aðeins spurt um hinar tvær." },
   { id: "tid", nm: "Tíð", q: "tíð sagna", keys: ["tíð", "tíðin", "tíðar"],
-    ds: "Hvort sögnin á við það sem er eða það sem var: **nútíð** *ég les*, **þátíð** *ég las*. Íslenska hefur aðeins þessar tvær einföldu tíðir; framtíð er sögð með hjálparsögn eða nútíð." },
+    ds: "Hvort sögnin á við það sem er eða það sem var: **nútíð** *ég les*, **þátíð** *ég las*. Íslenska hefur aðeins þessar tvær einföldu tíðir; framtíð er táknuð með hjálparsögn eða nútíð." },
   { id: "samraemi", nm: "Samræmi", q: "samræmi", keys: ["samræmist", "samræmi", "samræmast"],
     ds: "Lýsingarorð, greinir og fornöfn taka sama kyn, tölu og fall og nafnorðið sem þau standa með." },
 ];
@@ -215,8 +215,8 @@ export const term = (id) => byId.get(id) || null;
 
    Skammstafanir eru meðhöndlaðar sér, af tveimur ástæðum.
 
-   Sú fyrri: þær má ekki leita að án tillits til stafstærðar. "ef" er íslenskt
-   samtengingarorð og kemur fyrir í næstum hverri skýringu; ef það yrði tengt
+   Sú fyrri: ekki má leita að þeim án tillits til stafstærðar. "ef" er íslensk
+   samtenging og kemur fyrir í næstum hverri skýringu; ef það yrði tengt
    við eignarfall myndi hver "ef" í textanum fá ranga skýringu. Stórar
    skammstafanir (NF, ÞGF, GM, LHÞT) eru hins vegar ótvíræðar í lesmáli.
 
@@ -287,7 +287,7 @@ export function setGlossContext(skill) {
   CONTEXT = GLOSS_CONTEXT[skill] ? skill : null;
 }
 
-/* Lengri lyklar fyrst svo "veika beygingu" vinni yfir "beygingu". The words
+/* Lengri lyklar fyrst svo að "veika beygingu" gangi fyrir "beygingu". The words
    only a subject gives a meaning (*sterkt*, *sterkar*) are found too, and
    left alone where no subject claims them. */
 const ALL_KEYS = [

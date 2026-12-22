@@ -66,6 +66,8 @@ class Cells(unittest.TestCase):
         self.bad("word", "")
         self.assertEqual(self.parse("words", "a|b, c|d"), [("a", "b"), ("c", "d")])
         self.bad("words:2", "a|b, c")
+        self.assertEqual(self.parse("words:2-3", "a|b, c|d|e"), [("a", "b"), ("c", "d", "e")])
+        self.assertIn("2-3 hlutar", self.bad("words:2-3", "a|b|c|d"))
         self.assertEqual(self.parse("wordopt", "hestur"), ("hestur", None))
         self.assertEqual(self.parse("wordopt", "hestur|kk"), ("hestur", "kk"))
         self.bad("wordopt", "a|b|c")

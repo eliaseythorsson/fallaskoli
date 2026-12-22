@@ -30,7 +30,10 @@ Every adjective of the vocabulary was read and given one of:
                  (*margur, hálfur, einn*), and everything said mostly of
                  ideas, events or behaviour where no three nouns are natural,
                  and adjectives that need a complement to mean anything
-                 (*líkur e-m*, *vanur e-u*, *viss um e-ð*)
+                 (*líkur e-m*, *vanur e-u*, *viss um e-ð*, *hrifinn af e-u*).
+                 Also *heimskur* and *vitlaus*, so that the program never makes
+                 up an insult about somebody ("Hér eru heimskar konur"), and
+                 *seinn*, whose *seinasta konan* is the last one, not the slowest
 
 The sets (what the adjective says something about):
 
@@ -75,6 +78,9 @@ adjective against it:
      þunglyndur* under rule 2 — and "fatlaðri maður en ég hélt" is not a
      sentence to drill; *lasinn, kvefaður, innilokaður* under rule 2; and
      *ágætur*, whose *ágætari* has gone out of use
+  8. three whose comparison says nothing or is not said: *ókunnugur*
+     ("ókunnugasti maðurinn sem ég þekki"), *vongóður* (*vonbetri*),
+     *dæmigerður*
 
 Some of these can be compared in play or for emphasis ("íslenskari en allt
 íslenskt"); a drill is not the place for that. An adjective is left OUT of
@@ -103,26 +109,26 @@ SETS = {
 
 OF_SET = {
     "being": _s("""
-afbrýðisamur afrískur afslappaður aleinn allsgáður almennilegur alsæll
-alvarlegur amerískur asnalegur asískur atvinnulaus auðmjúkur auðugur
-bandarískur banhungraður barnalegur berfættur bitur bjartsýnn bjánalegur
+afbrýðisamur afrískur afslappaður aleinn almennilegur alsæll
+alvarlegur amerískur asískur auðmjúkur auðugur
+bandarískur banhungraður berfættur bitur bjartsýnn
 blankur blindur blíður brasilískur breskur bráðfyndinn bálreiður dapur
 dauðhræddur dauðþreyttur djarfur duglegur dularfullur dyggur dónalegur
-dökkhærður efnilegur egypskur eigingjarn einhleypur einkennilegur einlægur
-einsamall elskulegur enskur erlendur evrópskur fatlaður feginn feiminn
-fertugur fimmtugur fimur fjandsamlegur fjörugur flinkur fljótur forvitinn
-frakkur framsýnn franskur frekur frjáls frjálslyndur frumlegur fráskilinn
+dökkhærður efnilegur egypskur eigingjarn einkennilegur einlægur
+einsamall elskulegur enskur erlendur evrópskur fatlaður feiminn
+fimur fjandsamlegur fjörugur flinkur fljótur forvitinn
+frakkur framsýnn franskur frekur frjáls frjálslyndur frumlegur
 frægur frískur fríður fróður fullorðinn furðulegur fyndinn fárveikur fátækur
-fær fölur fúll gagnkynhneigður gamall glaðlegur glaður gleyminn glorhungraður
+fær fölur fúll gamall glaðlegur glaður gleyminn glorhungraður
 glorsoltinn glöggur grafkyrr grannur greindur grunsamlegur gráðugur
 grímuklæddur grískur gáfaður gætinn góðhjartaður góður göfugur haltur
-hamingjusamur heilbrigður heimilislaus heimskur heiðarlegur heiðvirður heppinn
+hamingjusamur heilbrigður heimilislaus heiðarlegur heiðvirður heppinn
 hittinn hjálparlaus hjálplegur hjátrúarfullur hljóðlátur hljóður hlutlaus
 hlýðinn hollenskur hraustlegur hraustur hreinlegur hreinskilinn hreykinn
-hrifinn hrokafullur hryggur hræddur huglaus hugrakkur hugulsamur hundleiður
-hungraður háttsettur hávaxinn hávær hæfileikaríkur hæfur hólpinn illgjarn
+hrokafullur hryggur hræddur huglaus hugrakkur hugulsamur hundleiður
+hungraður hávaxinn hávær hæfileikaríkur hæfur hólpinn illgjarn
 illkvittinn illur indverskur indæll innfæddur innilokaður japanskur jákvæður
-kaldhæðinn kanadískur kaþólskur kjarkaður kjánalegur klár klókur kraftmikill
+kaldhæðinn kanadískur kaþólskur kjarkaður klár klókur kraftmikill
 kristinn kröftugur kurteis kvefaður kvíðinn kátur kínverskur kóreskur laginn
 laglegur lasinn latur laumulegur leiður lipur listrænn liðugur ljóshærður
 ljúfur lofthræddur lyginn lágvaxinn lánsamur líflegur lítill mexíkóskur
@@ -130,26 +136,26 @@ miskunnarlaus miskunnsamur moldríkur montinn myndarlegur neikvæður
 niðurbrotinn niðurdreginn nákvæmur næmur nærgætinn nýfluttur nýkominn opinskár
 penn pólskur raunsær rausnarlegur rauðhærður reiðubúinn reyndur ringlaður
 ruddalegur ráðríkur ráðvilltur réttlátur ríkur rólegur rór röskur rússneskur
-saklaus samkynhneigður samvinnuþýður sanngjarn seinn sekur sjálfselskur
+saklaus samvinnuþýður sanngjarn sekur sjálfselskur
 sjálfstæður sjálfsöruggur sjálfumglaður sjúkur skilningsríkur skondinn skoskur
 skrítinn skrýtinn skynsamur skíthræddur slappur slægur smeykur sniðugur snjall
-snöggur sorgmæddur spenntur spænskur staðfastur staðráðinn sterkur stjórnsamur
-stoltur strangur stundvís stór stórhrifinn svangur sveittur svikull
+snöggur sorgmæddur spenntur spænskur staðfastur sterkur stjórnsamur
+stoltur strangur stundvís stór svangur sveittur svikull
 svissneskur syfjaður syndur sár sáttur sæll sænskur sóðalegur taugaspenntur
 taugaveiklaður taugaóstyrkur tilbúinn tilfinningalaus tortrygginn traustur
-tregur tryggur trúaður trúr trúverðugur tvítugur umburðarlyndur undarlegur
-unglegur ungur uppgefinn upptekinn valdamikill vandlátur vandræðalegur vansæll
+tregur tryggur trúaður trúr trúverðugur umburðarlyndur undarlegur
+ungur uppgefinn upptekinn valdamikill vandlátur vandræðalegur vansæll
 vanþakklátur varkár varnarlaus veiklyndur veikur vinalegur vingjarnlegur
-vinsamlegur virkur virtur virðulegur vitlaus vitur viðbúinn viðkunnanlegur
+vinsamlegur virkur virtur virðulegur vitur viðbúinn viðkunnanlegur
 viðkvæmur vongóður vonsvikinn vænn ábyrgur ágengur áhrifamikill áhugasamur
 áhyggjufullur ákafur ákveðinn ánægður áreiðanlegur ástfanginn ástralskur
-ástríkur ástríðufullur áttavilltur ærlegur írskur íslenskur ítalskur ógiftur
+ástríkur ástríðufullur áttavilltur ærlegur írskur íslenskur ítalskur
 óhamingjusamur óheiðarlegur óheppinn óhræddur óhultur óhæfur ókunnugur
 ókurteis ólæs ómeiddur ónærgætinn óreyndur órólegur ósanngjarn óstyrkur
 ósvífinn ósáttur óttalaus óttasleginn óábyrgur óánægður óöruggur
 óútreiknanlegur óþekkur óþolinmóður óþroskaður öflugur öfundsjúkur örlátur
 örvæntingarfullur öskureiður ýtinn þakklátur þolinmóður þreytulegur þrjóskur
-þrár þrítugur þunglyndur þyrstur þægur þögull þýskur
+þrár þunglyndur þyrstur þægur þögull þýskur
 """),
     "thing": _s("""
 appelsínugulur bleikur blár brúnn dökkur dýr fallegur fjólublár flottur fínn
@@ -196,6 +202,25 @@ hraðskreiður hraður hægur
 # Adjectives with nouns of their own: (masculine, feminine, neuter); None
 # where the adjective is not said of anything of that gender.
 OWN = {
+    # said of what somebody says, not of the person: "Þetta er asnaleg kona"
+    "asnalegur": ("brandari", "spurning", "svar"),
+    "bjánalegur": ("brandari", "spurning", "svar"),
+    "kjánalegur": ("brandari", "spurning", "svar"),
+    "barnalegur": ("brandari", "spurning", "svar"),
+    # not said of a child: "fertugt barn", "fráskilið barn"
+    "unglegur": ("maður", "kona", None),
+    "fertugur": ("maður", "kona", None),
+    "fimmtugur": ("maður", "kona", None),
+    "tvítugur": ("maður", "kona", None),
+    "þrítugur": ("maður", "kona", None),
+    "fráskilinn": ("maður", "kona", None),
+    "einhleypur": ("maður", "kona", None),
+    "ógiftur": ("maður", "kona", None),
+    "atvinnulaus": ("maður", "kona", None),
+    "háttsettur": ("maður", "kona", None),
+    "samkynhneigður": ("maður", "kona", None),
+    "gagnkynhneigður": ("maður", "kona", None),
+    "allsgáður": ("maður", "kona", None),
     "nauðsynlegur": ("hlutur", "regla", "tæki"),
     "risastór": ("turn", "bygging", "hús"),
     "risavaxinn": ("turn", "bygging", "hús"),
@@ -223,7 +248,7 @@ OWN = {
     "nýfæddur": ("drengur", "stúlka", "barn"),
     "opinn": ("gluggi", "hurð", "hús"),
     "persónulegur": ("sigur", "skoðun", "bréf"),
-    "sannur": ("vinur", "saga", "svar"),
+    "sannur": ("vinur", "saga", "orð"),
     "sjaldgæfur": ("fugl", "jurt", "dýr"),
     "skakkur": ("turn", "mynd", "hús"),
     "skær": ("litur", "stjarna", "ljós"),
@@ -245,6 +270,7 @@ OWN = {
 # `python3 pipeline/adj_classes.py` prints the adjectives of the vocabulary that are
 # in no list.
 BARE = _s("""
+heimskur vitlaus seinn feginn hrifinn stórhrifinn staðráðinn
 afbrigðilegur afdráttarlaus afleitur agalegur alger algjör allmargur almennur
 almáttugur alræmdur alslæmur alþjóðlegur andfúll andlegur andsetinn
 andstyggilegur andstæður andvígur aumkunarverður aumur aðdáunarverður
@@ -331,6 +357,8 @@ færanlegur ósjálfráður óbeinn óvirkur yfirnáttúrulegur sígildur samfel
 opinn auður ómögulegur sköllóttur
 
 ágætur
+
+ókunnugur vongóður dæmigerður
 
 appelsínugulur fjólublár
 """)

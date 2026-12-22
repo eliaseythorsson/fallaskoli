@@ -96,13 +96,13 @@ if (isMain) {
     await store.init();
     const all = await store.exportAll();
     await fs.writeFile(target, JSON.stringify(await seal(all, pass)), { mode: 0o600 });
-    console.log(`Afrit skrifað: ${target}  (${all.users.length} notendur, ${Object.keys(all.states).length} framvindur)`);
+    console.log(`Afrit skrifað: ${target}  (notendur: ${all.users.length}, vistuð framvinda: ${Object.keys(all.states).length})`);
   } else {
     const env = JSON.parse(await fs.readFile(target, "utf8"));
     let all;
     try { all = await open(env, pass); } catch (e) { fail(e.message); }
     const n = await store.importAll(all);
-    console.log(`Afrit lesið inn frá ${String(env.at).slice(0, 10)}: ${n.users} notendur, ${n.states} framvindur.`);
+    console.log(`Afrit lesið inn frá ${String(env.at).slice(0, 10)}. Notendur: ${n.users}, vistuð framvinda: ${n.states}.`);
     console.log("Allir þurfa að skrá sig inn aftur. Ræstu þjóninn.");
   }
 }

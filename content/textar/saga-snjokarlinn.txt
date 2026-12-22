@@ -1,6 +1,6 @@
 # Snjókarlinn — stutt saga með öllum sex hlutum sögukortsins (einn þáttur).
-# Skrifuð fyrir Frásögn (mál #35): sagan er líka röðuð og hluti hennar
-# falinn, svo að hver setning á að segja eitt skref og röðin á að sjást
+# Skrifuð fyrir Frásögn (mál #35): setningunum er líka raðað og hluti
+# sögunnar falinn, svo að hver setning á að segja eitt skref og röðin á að sjást
 # af efninu. Hér kemur markmiðið á undan vandanum.
 #
 # Snið textaskráa er útskýrt í README.md, „Efnið“:
@@ -22,8 +22,8 @@
 [aðstæður] Um helgina var mikill snjór í garðinum hjá Kötlu.
 [markmið] Katla _vildi_ búa til stærsta snjókarlinn í götunni.
 ~ [hugarástand] *Vildi* segir hvert markmið Kötlu var. Seinna í sögunni sækir hún vatn og bleytir snjóinn til að geta búið snjókarlinn til.
-~ vildi ekki | Katla sótti vatn og bleytti snjóinn til að snjórinn héldist saman. Það gerir enginn sem vill ekki búa til snjókarl.
-~ nennti ekki að | Katla sótti vatn og bleytti snjóinn til að snjórinn héldist saman. Sá sem nennir ekki að búa til snjókarl leggur ekki svona mikið á sig.
+~ vildi ekki | Katla sótti vatn og bleytti snjóinn til að hann héldist saman. Það gerir enginn sem vill ekki búa til snjókarl.
+~ nennti ekki að | Katla sótti vatn og bleytti snjóinn til að hann héldist saman. Sá sem nennir ekki að búa til snjókarl leggur ekki svona mikið á sig.
 [vandi] _En_ snjórinn var of þurr og hélst ekki saman.
 ~ [tengiorð] *En* tengir andstæður: Katla vildi búa til snjókarl, en snjórinn hélst ekki saman.
 ~ Þess vegna | Á eftir *þess vegna* kemur sögnin strax (*þess vegna var snjórinn*). Hér kemur *snjórinn* á undan sögninni.

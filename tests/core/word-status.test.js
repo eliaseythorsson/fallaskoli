@@ -26,8 +26,8 @@ test("new: never answered", () => {
 });
 
 test("new: too few answers to judge", () => {
-  assert.deepEqual(statusOf(rec(1, 0, "1")), { status: "new", why: "aðeins 1 svar, of fá til að meta" });
-  assert.deepEqual(statusOf(rec(1, 1, "10")), { status: "new", why: "aðeins 2 svör, of fá til að meta" });
+  assert.deepEqual(statusOf(rec(1, 0, "1")), { status: "new", why: "aðeins 1 svar, of lítið til að meta" });
+  assert.deepEqual(statusOf(rec(1, 1, "10")), { status: "new", why: "aðeins 2 svör, of lítið til að meta" });
 });
 
 test("weak: the count and the line it fell under", () => {

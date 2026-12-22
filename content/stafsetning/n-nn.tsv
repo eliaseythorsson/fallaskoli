@@ -6,7 +6,7 @@
 #
 # Reglurnar sem atriðin eru skrifuð eftir:
 #   * Hvert atriði æfir eina reglu úr 12. kafla ritreglna Íslenskrar málnefndar
-#     (n og nn). Lykillinn í dálkinum „regla“ vísar í reglur.tsv, þar sem reglan
+#     (n og nn). Lykillinn í dálkinum „regla“ vísar í n-nn-reglur.tsv, þar sem reglan
 #     og greinin í ritreglunum standa. Atriði sem ritreglurnar nefna ekki (einn,
 #     þann, hann/hana, inn, þannig) eru ekki í skránni.
 #   * Rétta og ranga orðið eru eins að öllu leyti nema einu: n eða nn.
@@ -31,7 +31,7 @@
 #   setning   setningin; ___ er eyðan
 #   rétt      orðið eins og á að skrifa það í eyðuna
 #   rangt     sama orð með n í stað nn eða nn í stað n
-#   regla     lykill reglunnar (sjá reglur.tsv)
+#   regla     lykill reglunnar (sjá n-nn-reglur.tsv)
 #   skýring   skýringin sem nemandinn les
 #
 # Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
@@ -47,7 +47,7 @@
 # the word is a name. Family = the key up to the first hyphen; every family has
 # nn-right and n-right items. The level follows the length rule of GENERAL.md.
 # Every completed sentence parses in Greynir. The authority for every key is
-# Ritreglur Íslenskrar málnefndar (2016), chapter 12; see reglur.tsv.
+# Ritreglur Íslenskrar málnefndar (2016), chapter 12; see n-nn-reglur.tsv.
 #
 
 þyngd	setning	rétt	rangt	regla	skýring
@@ -145,18 +145,18 @@
 3	Sara fékk hæstu ___ í bekknum.	meðaleinkunn	meðaleinkun	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *meðaleinkun* er ekki til.
 3	Þjálfarinn sýndi okkur enga ___ á æfingunni.	miskunn	miskun	no-kunn	Orðin *einkunn*, *miskunn* og *vorkunn* enda á *-kunn* og hafa alltaf tvö *n*, í öllum föllum. Orðið *miskun* er ekki til.
 # ---- Karlmannsnöfn sem enda á -inn: nefnifall (tvö n) ----
-1	___ er góður í fótbolta.	Þórarinn	Þórarin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Þórarinn* með tveimur *n*, en um *Þórarin*. *Þórarin* er þolfallið.
-3	___ kom of seint í skólann í morgun.	Héðinn	Héðin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Héðinn* með tveimur *n*, en um *Héðin*. *Héðin* er þolfallið.
-2	Í gær bakaði ___ köku handa okkur.	Óðinn	Óðin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Óðinn* með tveimur *n*, en um *Óðin*. *Óðin* er þolfallið.
-1	Besti vinur minn heitir ___.	Skarphéðinn	Skarphéðin	nafn-kk-nf	Á eftir *heitir* stendur nafnið í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Skarphéðinn* með tveimur *n*, en um *Skarphéðin*. *Skarphéðin* er þolfallið.
-2	___ á tvo hunda og einn kött.	Huginn	Hugin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Huginn* með tveimur *n*, en um *Hugin*. *Hugin* er þolfallið.
+1	___ er góður í fótbolta.	Þórarinn	Þórarin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Þórarinn* með tveimur *n* en um *Þórarin*. *Þórarin* er þolfallið.
+3	___ kom of seint í skólann í morgun.	Héðinn	Héðin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Héðinn* með tveimur *n* en um *Héðin*. *Héðin* er þolfallið.
+2	Í gær bakaði ___ köku handa okkur.	Óðinn	Óðin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Óðinn* með tveimur *n* en um *Óðin*. *Óðin* er þolfallið.
+1	Besti vinur minn heitir ___.	Skarphéðinn	Skarphéðin	nafn-kk-nf	Á eftir *heitir* stendur nafnið í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Skarphéðinn* með tveimur *n* en um *Skarphéðin*. *Skarphéðin* er þolfallið.
+2	___ á tvo hunda og einn kött.	Huginn	Hugin	nafn-kk-nf	Hér er nafnið frumlag og stendur í nefnifalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Huginn* með tveimur *n* en um *Hugin*. *Hugin* er þolfallið.
 # ---- Karlmannsnöfn sem enda á -inn: þolfall og eignarfall (eitt n) ----
-1	Ég hitti ___ í sundi.	Þórarin	Þórarinn	nafn-kk-thf	Ég hitti *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Þórarinn*, en um *Þórarin* með einu *n*. *Þórarinn* er nefnifallið.
-1	Við heimsóttum ___ um helgina.	Kristin	Kristinn	nafn-kk-thf	Við heimsóttum *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Kristinn*, en um *Kristin* með einu *n*. *Kristinn* er nefnifallið.
-1	Sara þekkir ___ vel.	Héðin	Héðinn	nafn-kk-thf	Sara þekkir *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Héðinn*, en um *Héðin* með einu *n*. *Héðinn* er nefnifallið.
-1	Kennarinn spurði ___ um bókina.	Óðin	Óðinn	nafn-kk-thf	Kennarinn spurði *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Óðinn*, en um *Óðin* með einu *n*. *Óðinn* er nefnifallið.
-2	Ég sá ___ í búðinni í gær.	Skarphéðin	Skarphéðinn	nafn-kk-thf	Ég sá *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Skarphéðinn*, en um *Skarphéðin* með einu *n*. *Skarphéðinn* er nefnifallið.
-1	Embla sótti ___ á æfingu.	Hugin	Huginn	nafn-kk-thf	Embla sótti *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Huginn*, en um *Hugin* með einu *n*. *Huginn* er nefnifallið.
+1	Ég hitti ___ í sundi.	Þórarin	Þórarinn	nafn-kk-thf	Ég hitti *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Þórarinn* en um *Þórarin* með einu *n*. *Þórarinn* er nefnifallið.
+1	Við heimsóttum ___ um helgina.	Kristin	Kristinn	nafn-kk-thf	Við heimsóttum *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Kristinn* en um *Kristin* með einu *n*. *Kristinn* er nefnifallið.
+1	Sara þekkir ___ vel.	Héðin	Héðinn	nafn-kk-thf	Sara þekkir *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Héðinn* en um *Héðin* með einu *n*. *Héðinn* er nefnifallið.
+1	Kennarinn spurði ___ um bókina.	Óðin	Óðinn	nafn-kk-thf	Kennarinn spurði *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Óðinn* en um *Óðin* með einu *n*. *Óðinn* er nefnifallið.
+2	Ég sá ___ í búðinni í gær.	Skarphéðin	Skarphéðinn	nafn-kk-thf	Ég sá *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Skarphéðinn* en um *Skarphéðin* með einu *n*. *Skarphéðinn* er nefnifallið.
+1	Embla sótti ___ á æfingu.	Hugin	Huginn	nafn-kk-thf	Embla sótti *hvern*? Það er þolfall. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: hér er *Huginn* en um *Hugin* með einu *n*. *Huginn* er nefnifallið.
 2	Þetta er hjólið hans ___.	Þórarins	Þórarinns	nafn-kk-thf	Hér er nafnið í eignarfalli. Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: til *steins*, til *Þórarins*, með einu *n*. Orðið *Þórarinns* er ekki til.
 # ---- Kvenmannsnöfn sem enda á -unn (alltaf tvö n) ----
 1	___ býr á Akureyri.	Þórunn	Þórun	nafn-kvk	Kvenmannsnöfn sem enda á *-unn* hafa tvö *n* í öllum föllum: *Þórunn, Þórunni, Þórunnar*. Orðið *Þórun* er ekki til.

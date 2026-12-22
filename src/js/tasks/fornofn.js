@@ -234,6 +234,8 @@ const reflexPairs = () => {
   }));
   return (REFLEX_PAIRS = [...hand, ...made]);
 };
+/** The two halves are one sentence, read two ways. */
+const REFLEX_LEAD = "Sama setningin tvisvar, en merkingin er ekki sú sama. Bæði svörin þurfa að vera rétt.";
 const pairKey = (y) => y.same.t + y.same.gloss + y.other.gloss;
 
 /** sér / honum, sína / hans — the line under the sentence decides. Both
@@ -252,7 +254,7 @@ export function fnReflex(lex, view, rng) {
       s, i, gloss: x.gloss, question: "Hvort orðið á við hér?",
       options: shuffle([x.a, x.w], rng), answer: x.a,
       why: x.reflexive
-        ? `*${x.a}* vísar aftur til frumlagsins: ${x.gloss.replace(/\.$/, "")}. Afturbeygða fornafnið (*sig, sér, sín*) og *sinn* vísa til frumlags sömu setningar.`
+        ? `*${x.a}* vísar aftur til frumlagsins: ${x.gloss.replace(/\.$/, "")}. Afturbeygða fornafnið (*sig, sér, sín*) og *sinn* vísa yfirleitt til frumlags sömu setningar.`
         : `*${x.a}* vísar til einhvers annars en frumlagsins: ${x.gloss.replace(/\.$/, "")}. *${x.w}* myndi vísa aftur til frumlagsins.`,
       miss: ["afturbeyging"],
     };
@@ -264,7 +266,7 @@ export function fnReflex(lex, view, rng) {
     options: A.options, answer: A.answer, why: A.why,
     base: 11, lvl: levelFor(P, pr.lvl), cell: "fn:afturbeyging", word: null,
     tags: ["reflex"], miss: A.miss,
-  }, B), [FX.exSeen(pairKey(pr))]);
+  }, B, REFLEX_LEAD), [FX.exSeen(pairKey(pr))]);
 }
 
 /* ================= Hvers konar fornafn? ======================== */

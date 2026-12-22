@@ -108,7 +108,7 @@ test("4 'Fullt vald' needs 90% of a full twenty AND the reviews kept", () => {
     s: 0, due: addDays(TODAY, -5), add: addDays(TODAY, -6), last: addDays(TODAY, -6), l: 1, ok: 0 });
   const m = masteryOf(S, "nafnord", NOW);
   assert.deepEqual([m.level, m.overdue], [3, 1]);
-  assert.match(masteryLine(m), /1 upprifjun bíður of lengi/);
+  assert.match(masteryLine(m), /1 upprifjun hefur beðið of lengi/);
   /* Due today or yesterday is not overdue. */
   S.review.items[0].due = addDays(TODAY, -1);
   assert.equal(masteryOf(S, "nafnord", NOW).level, 4);

@@ -116,7 +116,7 @@ async function main() {
     fs.writeFileSync(file("report.md"), F.reportMd(sum, rep, run, { total: batch.total }));
     fs.writeFileSync(file("batch.json"), JSON.stringify({ ...batch, status: d.redo ? "redo" : "accepted", summary: sum,
       verdicts: { by: o.by, read: d.read, yes: d.accepted.length, no: d.rejected, rate: d.rate, redo: d.redo, added, skipped } }, null, 1) + "\n");
-    if (added) console.log("Næst: ./scripts/build.sh (smíðin þáttar hverja setningu; handfestan breytist, sjá README í tools/lino-frames).");
+    if (added) console.log("Næst: ./scripts/build.sh (smíðin þáttar hverja setningu; data/manifest.json breytist, sjá README í tools/lino-frames).");
   }
   if (d.redo) {
     console.log("MÆLT MEÐ ENDURGERÐ: of margar setningar fengu nei. Hertu INSTRUCTIONS í tools/lino-frames/fillin-lib.mjs, "

@@ -8,7 +8,9 @@
    "geisladiskur". Now every item whose answer has more than one sense names
    the one it means (content/ordafordi/samhengi.tsv `merking`; samhengi-rammar.tsv
    `lag=2`), or "-" for none; pipeline/build_exercises.py refuses an item without, and
-   the item carries the chosen definition as `d`.
+   the item carries the chosen definition as `d`. A word that
+   content/ordabok/merkingar.tsv gives an explanation needs no number: that
+   explanation is meant unless the item says otherwise.
 
    These tests hold the same rule from the files, so that a new item with a
    homonym and no sense fails here too, not only in the full build. */
@@ -35,8 +37,17 @@ function senses(lemma) {
   const [o, g] = lemma.split(":");
   const w = (g ? [g] : GENDERS).map((c) => LEX.get(o + "|" + c)).find(Boolean);
   const e = w && INO[String(w.i)];
-  if (!e || !e.def || (e.cls && e.cls !== w.c)) return [];
-  return (e.senses || [{ def: e.def }]).map((s) => s.def).filter(Boolean);
+  if (!e || (e.cls && e.cls !== w.c)) return [];
+  return (e.senses || [e]).map((s) => s.def).filter(Boolean);
+}
+
+/** The explanation merkingar.tsv gives the noun, if it has a line there. */
+const CHOSEN = new Map(parseTsv(read("content/ordabok/merkingar.tsv")).rows
+  .map((r) => [r.cells["orð"] + "|" + r.cells.flokkur, r.cells["skýring"] || null]));
+function chosen(lemma) {
+  const [o, g] = lemma.split(":");
+  const c = (g ? [g] : GENDERS).find((x) => LEX.has(o + "|" + x));
+  return CHOSEN.get(o + "|" + c);
 }
 
 /** Every answer of both files: { where, lemma, sense } with sense "" when none is named. */
@@ -58,7 +69,7 @@ test("or_samhengi: every answer with several ÍNO senses names the one the sente
   const many = all.filter((a) => senses(a.lemma).length > 1);
   /* the list a native reader checks; some seventy answers when it was written */
   assert.ok(many.length >= 60, many.length);
-  const missing = many.filter((a) => !a.sense).map((a) => `${a.where} ${a.lemma}: ${senses(a.lemma).length} senses`);
+  const missing = many.filter((a) => !a.sense && chosen(a.lemma) === undefined).map((a) => `${a.where} ${a.lemma}: ${senses(a.lemma).length} senses`);
   assert.deepEqual(missing, []);
   for (const a of all) {
     if (!a.sense || a.sense === "-") continue;
@@ -76,6 +87,7 @@ test("or_samhengi: each item carries the definition of its own sense, or none", 
     if (a.sense === "-") { assert.equal(x.d, null, a.where); continue; }
     const ss = senses(a.lemma);
     if (a.sense) assert.equal(x.d, ss[+a.sense - 1], a.where);
+    else if (chosen(a.lemma) !== undefined) assert.equal(x.d, chosen(a.lemma), a.where);
     else if (ss.length) assert.equal(x.d, ss[0], a.where);
   }
 });
@@ -97,12 +109,13 @@ test("or_samhengi: the senses the review found wrong (M1) and the others that we
   assert.match(d("í þvottavélinni", "bolur"), /flík/);
   assert.match(d("til að kaupa mjólk", "verslun"), /vörur eru seldar/);
   assert.match(d("úr glasi", "gos"), /gosdrykkur/);
-  /* no ÍNO sense fits: a postcard, a bicycle, a dinner plate, a shop, motor oil */
+  /* no ÍNO sense fits: a bicycle, a dinner plate, a shop have our own explanation … */
+  assert.match(d("í viðgerð", "hjól"), /reiðhjól/);
+  assert.match(d("í afmælisgjöf", "hjól"), /reiðhjól/);
+  assert.match(d("í uppþvottavélinni", "diskur"), /matur er borðaður/);
+  assert.match(d("til að kaupa mjólk", "búð"), /vörur eru seldar/);
+  /* … a postcard and motor oil none */
   assert.equal(d("til ömmu", "kort"), null);
-  assert.equal(d("í viðgerð", "hjól"), null);
-  assert.equal(d("í afmælisgjöf", "hjól"), null);
-  assert.equal(d("í uppþvottavélinni", "diskur"), null);
-  assert.equal(d("til að kaupa mjólk", "búð"), null);
   assert.equal(d("á bensínstöðinni", "olía"), null);
 });
 

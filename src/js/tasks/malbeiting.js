@@ -35,10 +35,11 @@ import { patternById } from "../core/diagnosis.js";
 import { normalise } from "../core/grading.js";
 import { wordKey } from "../core/state.js";
 import { secondLanguage as pupilIsL2 } from "../core/profile.js";
-import { explainVerbForm } from "./explain.js";
+import { explainVerbForm, citedWord } from "./explain.js";
 import { built, FX } from "./effects.js";
 import { mbRegisterWord, mbRegisterFind, mbRegister } from "./malsnid.js";
-import { pick, shuffle, askable, bandFor, sentPool, levelFor, fresh, forcedCell, forcedItem, itemsForBand } from "./shared.js";
+import { pick, shuffle, askable, bandFor, sentPool, levelFor, fresh, forcedCell, forcedItem, itemsForBand,
+         fixedPhraseAt } from "./shared.js";
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -201,6 +202,26 @@ const PARTICLES = new Set(["eftir", "upp", "út", "niður", "fram", "inn", "burt
 const SENT_ADV = new Set(["alltaf", "oft", "aldrei", "ekki", "oftast", "stundum", "sjaldan",
   "líka", "einnig", "bara", "yfirleitt", "venjulega"]);
 
+/* A clause about what was not known (*Ég vissi ekki hvort hann væri heima*) or
+   was still to come (*Ég ætlaði að klára þetta áður en ég færi*). Moved to the
+   past its verb goes to the subjunctive; the indicative is heard as well and
+   is accepted, but it can say something else (*þegar hann varð stór*: he is
+   grown). Read off the word that opens the clause of the verb at `j`, and off
+   the main clause. Never after *sem*, *af því að*, *að*. */
+const ASKING = new Set(["hvort", "hver", "hvað", "hvar", "hvenær", "hvernig", "hvert", "hvaðan"]);
+const TO_COME = new Set(["þegar", "áður en", "þangað til"]);
+function uncertainClause(s, j) {
+  if (s.tok[j].k !== "aukasetning") return false;
+  let c = j - 1;
+  while (c >= 0 && s.tok[c].k === "aukasetning" && s.tok[c].c !== "samtenging" && !ASKING.has(lower(s.tok[c].w))) c--;
+  if (c < 0 || s.tok[c].k !== "aukasetning") return false;
+  const opener = fixedPhraseAt(s, c) || lower(s.tok[c].w);
+  const main = s.tok.filter((t) => t.k === "aðalsetning");
+  if (ASKING.has(opener) || opener === "af hverju")
+    return main.some((t) => lower(t.w) === "ekki" || t.l === "spyrja");
+  return TO_COME.has(opener) && main.some((t) => t.l === "ætla");
+}
+
 /** Present -> past for every finite verb; null if any of them cannot go. */
 function pastVerbs(lex, s, { toTense = "ÞT", fromTense = null } = {}) {
   const out = new Map();
@@ -222,7 +243,10 @@ function pastVerbs(lex, s, { toTense = "ÞT", fromTense = null } = {}) {
     const m = t.m.replace(/-(NT|ÞT)-/, `-${toTense}-`);
     const f = formsOf(e, m);
     if (!f.length) return null;
-    out.set(j, { e, from: t.m, to: m, forms: f });
+    const vhMark = m.replace("-FH-", "-VH-");
+    const vh = toTense === "ÞT" && vhMark !== m && uncertainClause(s, j)
+      ? formsOf(e, vhMark).filter((x) => !f.includes(x)) : [];
+    out.set(j, vh.length ? { e, from: t.m, to: vhMark, forms: [...vh, ...f], fh: f[0] } : { e, from: t.m, to: m, forms: f });
   }
   return out.size ? out : null;
 }
@@ -230,25 +254,35 @@ function pastVerbs(lex, s, { toTense = "ÞT", fromTense = null } = {}) {
 /** Settu í þátíð. Every finite verb goes to the past, nothing else moves. */
 export function transformPast(lex, s) {
   if (!endsPlain(s) || hasParticiple(s) || saysWhen(lex, s, { habitual: false })) return null;
+  /* *Ég lána þér hjólið ef þú lofar að fara varlega* is about what may happen;
+     *Ég lánaði þér hjólið ef þú lofaðir …* is not the same said of the past. */
+  if (s.tok.some((t) => t.c === "samtenging" && lower(t.w) === "ef")) return null;
   const verbs = pastVerbs(lex, s, { fromTense: "NT" });
   if (!verbs) return null;
   const slots = s.tok.map((t, j) => (verbs.has(j) ? verbs.get(j).forms : [t.w]));
   const changes = [...verbs.entries()].map(([j, v]) => ({
     i: j, from: s.tok[j].w, to: v.forms[0], why: "þátíð",
   }));
+  const moved = [...verbs.values()].filter((v) => v.fh);
   return {
     kind: "past", s,
     instruction: "Settu setninguna í **þátíð**.",
     answers: combinations(slots),
     changes,
-    why: "Í þátíð breytast aðeins sagnirnar sem beygjast í persónu. Þær halda persónu, tölu og hætti; " +
-      "allt annað í setningunni stendur óbreytt. " + verbLine(s, changes),
+    why: "Í þátíð breytast aðeins sagnirnar sem beygjast í persónu. Þær halda " +
+      (moved.length ? "persónu og tölu; " : "persónu, tölu og hætti; ") +
+      "allt annað í setningunni stendur óbreytt. " + verbLine(s, changes) +
+      (moved.length ? " Aukasetningin segir frá því sem var óvíst eða átti eftir að gerast. Þá fer sögnin í viðtengingarhátt: " +
+        moved.map((v) => `*${v.forms[0]}*`).join(", ") + ". Framsöguháttur er líka tekinn gildur: " +
+        moved.map((v) => `*${v.fh}*`).join(", ") + "." : ""),
     marks: changes.map((c) => ({ m: verbs.get(c.i).to, word: wordKey(verbs.get(c.i).e.o, "so") })),
   };
 }
 
+/* A word whose new form is spelt as the old (*stærri*, *hús*) is no change to
+   the pupil who reads the list. */
 const verbLine = (s, changes) =>
-  changes.map((c) => `*${String(c.from).toLowerCase()}* → *${String(c.to).toLowerCase()}*`).join(", ") + ".";
+  changes.filter((c) => lower(c.from) !== lower(c.to)).map((c) => `*${String(c.from).toLowerCase()}* → *${String(c.to).toLowerCase()}*`).join(", ") + ".";
 
 /* Nouns whose plural no one uses in a sentence like this: mass nouns, weather
    and the abstract. */
@@ -1310,7 +1344,7 @@ function adjectiveError(lex, s, i, rng) {
     if (!f || right.has(normalise(f))) continue;
     const alt = nounAlt(lex, s, i, e, f);
     return { i, kind: "samræmi", wrong: f, wrongMark: m, alt,
-      why: `Lýsingarorðið lagar sig að nafnorðinu *${n.w.toLowerCase()}* í kyni, tölu og falli: ` +
+      why: `Lýsingarorðið lagar sig að nafnorðinu *${citedWord(n)}* í kyni, tölu og falli: ` +
         `${GENDERS[ne.c]}, ${readMark(t.m).tala}, ${caseName(readMark(t.m).fall)}.`,
       altWhy: alt ? `Hér má líka setja nafnorðið í ${num === "ET" ? "fleirtölu" : "eintölu"}: ` +
         `*${f} ${alt.answers[0]}* er líka rétt. Aðalatriðið er að orðin tvö samræmist.` : null,
@@ -1350,7 +1384,7 @@ function verbError(lex, s, i, rng) {
   if (!f || right.has(normalise(f))) return null;
   const alt = subjectAlt(lex, s, t, subj, flip);
   return { i, kind: "sögn", wrong: f, wrongMark: m, alt,
-    why: explainVerbForm(s, i) || `Sögnin lagar sig að frumlaginu *${subj.w.toLowerCase()}*.`,
+    why: explainVerbForm(s, i) || `Sögnin lagar sig að frumlaginu *${citedWord(subj)}*.`,
     altWhy: alt ? `Hér má líka breyta frumlaginu: *${alt.answers[0]} … ${f}* er líka rétt. ` +
       `Aðalatriðið er að frumlag og sögn séu í sömu tölu.` : null,
     label: "samræmi: sögn og frumlag" };
@@ -1732,7 +1766,7 @@ export function taskSpeech(lex, view, rng) {
     type: "umritun", skill: PROD, ...r, kind: "indirect",
     title: "Bein og óbein ræða",
     hint: past
-      ? "Byrjaðu á *… að* og slepptu gæsalöppunum. Orðin voru sögð í þátíð: notaðu *hafa* í viðtengingarhætti og sagnbót (*hefði farið*, *hafi farið*)."
+      ? "Byrjaðu á *… að* og slepptu gæsalöppunum. Sögnin í beinu ræðunni er í þátíð: notaðu *hafa* í viðtengingarhætti og sagnbót (*hefði farið*, *hafi farið*)."
       : null,
     base: past ? 18 : 16, lvl: x.s.lvl,
     cell: r.marks[0].m, word: r.marks[0].word,
@@ -1821,13 +1855,13 @@ const COMBINE_HINT = {
   orsök: (c) => `Byrjaðu á setningunni sem segir **hvað gerðist**. Settu svo *${c}* og setninguna sem segir **hvers vegna**.`,
   tíð: (c) => `Settu *${c}* fremst í setninguna sem segir **hvenær**. Hin setningin stendur óbreytt.`,
   skýring: (c) => `Önnur setningin endar á *það*. Taktu *það* burt og settu *${c}* og hina setninguna í staðinn.`,
-  tilvísun: (c) => `Sama orðið er nefnt í báðum setningum. Settu *${c}* strax á eftir því og slepptu því í seinni setningunni.`,
+  tilvísun: (c) => `Finndu nafnorðið sem báðar setningarnar segja frá. Settu *${c}* strax á eftir því. Slepptu því, eða fornafninu sem kemur í staðinn fyrir það, í seinni setningunni.`,
 };
 const SPLIT_HINT = {
   orsök: (c) => `Finndu *${c}*. Það sem stendur öðrum megin við það er ein setning og það sem stendur hinum megin er önnur. Slepptu *${c}*.`,
   tíð: (c) => `Finndu *${c}*. Það sem stendur öðrum megin við það er ein setning og það sem stendur hinum megin er önnur. Slepptu *${c}*.`,
   skýring: (c) => `Það sem stendur á eftir *${c}* er ein setning. Hin setningin endar á *það*.`,
-  tilvísun: (c) => `Það sem stendur á eftir *${c}* verður sérstök setning. Hún byrjar á fornafni (*hann*, *hún*, *það*) eða á nafnorðinu sjálfu.`,
+  tilvísun: (c) => `Það sem stendur á eftir *${c}* verður sérstök setning. Settu fornafn (*hann*, *hún*, *það*) eða nafnorðið sjálft inn í hana í staðinn fyrir *${c}*.`,
 };
 
 /* What a pupil is told with a right answer that is unusual in everyday
@@ -1870,6 +1904,9 @@ export function combineTask(x, dir, shown = 0) {
     };
   }
   const from = x.joined[shown] || x.joined[0];
+  /* *Þegar ég kom heim var maturinn tilbúinn*: nothing stands before the
+     conjunction, and the main clause has its verb first. */
+  const opens = normalise(from).startsWith(x.conj + " ");
   /* Either order of the two is two sentences. For a skýring pair the order
      of the file is the natural one (*Hurðin var opin. Ég sá það.*) and the
      other order is right but unusual (`odd`, above). */
@@ -1885,7 +1922,9 @@ export function combineTask(x, dir, shown = 0) {
     placeholder: "skrifaðu tvær setningar…",
     answers, model,
     ...(odd.length ? { odd: { answers: odd, note: ODD_APART(model) } } : {}),
-    hint: SPLIT_HINT[x.kind](x.conj), why: whySplit,
+    hint: opens
+      ? `Setningin byrjar á aukasetningunni. Finndu hvar hún endar. Slepptu *${x.conj}* og láttu frumlagið standa fremst í hinni setningunni.`
+      : SPLIT_HINT[x.kind](x.conj), why: whySplit,
     checks: mark ? [{ hasAny: [mark], note: `Slepptu *${x.conj}*: hvor setning á að geta staðið ein.` }] : [],
     copyNote: "Þetta er enn sama setningin. Úr henni eiga að verða tvær setningar sem geta báðar staðið einar.",
   };

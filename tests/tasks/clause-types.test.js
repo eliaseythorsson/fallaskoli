@@ -27,7 +27,7 @@ test("clause types are registered as year 10 material and off by default", () =>
      10.b. What matters to a pupil is unchanged: off until an adult says so. */
   const s = skillById("setningagerd");
   assert.ok(s, "flokkinn vantar");
-  assert.equal(s.cur, "10.b");
+  assert.equal(s.cur, "10. bekkur");
   assert.equal(blankState().enabled.setningagerd, false,
     "material above year 8 should be off until the adult switches it on");
 });
@@ -79,6 +79,6 @@ test("the new skill required no change to the others", () => {
     const t = ask(ctx);
     if (t) assert.notEqual(t.skill, "setningagerd");
   }
-  assert.equal(SKILLS.filter((s) => s.cur !== "8.b").length, 2,
+  assert.equal(SKILLS.filter((s) => s.cur !== "8. bekkur").length, 2,
     "the number of skills above year 8 changed without the test being updated");
 });

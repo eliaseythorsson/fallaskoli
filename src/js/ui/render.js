@@ -349,7 +349,7 @@ function paradigmCompareHTML(t, tries) {
 /* The line under a forgiven answer: what was missed, and what it cost. */
 const slipNote = (slip, xp, full) =>
   !slip ? "" : `<div class="why"><b>athugið</b>${fmt(slip.note)}${
-    full > xp ? ` <span class="streakline">(${full - xp} XP dregin frá.)</span>` : ""
+    full > xp ? ` <span class="streakline">(Frádráttur: ${full - xp} XP.)</span>` : ""
   }</div>`;
 
 /* The wrong article or tense: wrong, but say which one feature was off. */
@@ -358,8 +358,8 @@ const nearNote = (v) => !v || !v.near ? "" : `<div class="why"><b>athugið</b>${
 function multLine(app) {
   const rm = runMult(app.S.run), dm = dayMult(dayStreak(app.S));
   const bits = [];
-  if (rm > 1) bits.push("röð ×" + rm.toFixed(1));
-  if (dm > 1) bits.push("dagar ×" + dm.toFixed(2));
+  if (rm > 1) bits.push("röð ×" + rm.toFixed(1).replace(".", ","));
+  if (dm > 1) bits.push("dagar ×" + dm.toFixed(2).replace(".", ","));
   return bits.length ? " · " + bits.join(" · ") : "";
 }
 
@@ -402,7 +402,7 @@ RENDER.fill = function (app) {
     : esc(n.o);
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu orðið í rétta mynd · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(s, i, '<span class="blank">?</span>')}</p>
     ${t.lead ? `<p class="gloss">${fmt(t.lead)}</p>` : ""}
     <div class="prompt-row">
@@ -585,7 +585,7 @@ RENDER.verbslot = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu sögnina í rétta mynd</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(t.s, t.i, '<span class="blank">?</span>')}</p>
     <div class="prompt-row">
       <div class="lemma-box">
@@ -729,7 +729,7 @@ RENDER.parse = function (app) {
     <p class="eyebrow"><span>${t.standalone ? "Greindu beygðu myndina" : "Greindu orðið sem er merkt"}</span>${skillTag(t)}</p>
     ${stage}
     <div id="defslot"></div>
-    ${t.homograph ? `<p class="gloss">Athugaðu: ${esc(t.t.l)} getur verið fleiri en einn orðflokkur. ${t.standalone ? "Hér er spurt um myndina eins og hún er gefin upp hér að ofan." : "Farðu eftir setningunni."}</p>` : ""}
+    ${t.homograph ? `<p class="gloss">Athugaðu: ${esc(t.t.l)} getur tilheyrt fleiri en einum orðflokki. ${t.standalone ? "Hér er spurt um myndina eins og hún er gefin upp hér að ofan." : "Farðu eftir setningunni."}</p>` : ""}
     <div class="parserows" id="parserows"></div>
     <div class="answer" id="parsego"><button class="go" id="check">Athuga orðflokkinn</button></div>
     <div id="verdict"></div>
@@ -860,7 +860,7 @@ function submitParse(app) {
   }
   answer(app, t, j, () => {
     drawParseRows(t, j);
-    const sum = rows.map((r) => r.answer).join(", ");
+    const sum = rows.map((r) => optLabel(r, r.answer)).join(", ");
     $("verdict").innerHTML = `<div class="verdict ${perfect ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${right} / ${rows.length}${perfect ? " — " + cheer(CHEERS_OK) : ""}</h3>
     <p><span class="forms">${esc(t.t.w)}</span> er ${fmt(sum)}.</p>
@@ -1009,7 +1009,7 @@ RENDER.table = function (app) {
     <p class="eyebrow"><span>Fylltu út alla reitina</span><b>${esc(KINDNAME[t.kind] || "")}</b></p>
     <p class="sentence tabletitle">${tableTitleHTML(t.title)}</p>
     ${t.note ? `<p class="gloss">${fmt(t.note)}</p>` : ""}
-    ${t.sample ? `<p class="gloss">Nefnifallið er <span class="forms">${esc(t.sample)}</span> og er gefið — beygðu lýsingarorðið eins með nafnorðinu í hinum föllunum.</p>` : ""}
+    ${t.sample ? `<p class="gloss">Nefnifallið er <span class="forms">${esc(t.sample)}</span> og er gefið — beygðu lýsingarorðið með nafnorðinu í hinum föllunum.</p>` : ""}
     ${defBox(app, t.w)}
     <table class="decl">${t.cells.map((c, k) => `<tr><th class="rowh">${esc(c.label)}</th>
       <td><div class="cellrow">${t.sample && k === 0
@@ -1077,7 +1077,7 @@ function submitTable(app) {
     $("verdict").innerHTML = `<div class="verdict ${perfect ? "ok" : "no"}">
     <span class="xpop">+${j.xp} XP</span>
     <h3>${right} / ${ins.length}${perfect ? " — heil tafla!" : ""}</h3>
-    <p>${perfect ? "Allt rétt. Bónus bætt við." : "Réttu myndirnar standa undir þeim rauðu."}</p>
+    <p>${perfect ? "Allt rétt. Þú færð bónus." : "Réttu myndirnar standa undir þeim rauðu."}</p>
     ${hedgedCells.length ? `<p class="streakline">Í ${hedgedCells.length === 1 ? "einum reit" : hedgedCells.length + " reitum"} skrifaðir þú fleiri en eina mynd — veldu eina næst.</p>` : ""}
     ${helperTable(t)}
     ${whyBox(t.why, "athugið")}
@@ -1103,7 +1103,7 @@ RENDER.meaning = function (app) {
       : `<p class="sentence">Hvað þýðir orðið <span class="target">${esc(n.o)}</span>?</p>`}
     <p class="gloss">${esc(p ? p.hint : "Skrifaðu heila setningu. Það er engin ein rétt leið til að útskýra orð.")}</p>
     <div style="margin-top:16px">${t.links ? linksFormHTML(n.o, t.links)
-      : `<textarea id="freetext" rows="${t.rows || 3}"${t.max ? ` maxlength="${t.max}"` : ""} placeholder="${esc(p ? (p.placeholder || "") : `${n.o} er…`)}"></textarea>`}</div>
+      : `<textarea id="freetext" rows="${t.rows || 3}"${t.max ? ` maxlength="${t.max}"` : ""} placeholder="${esc(p ? (p.placeholder || "") : "Það þýðir …")}"></textarea>`}</div>
     <div class="keys" id="keys"></div>
     <div class="answer"><button class="go" id="check">Senda</button></div>
     <div id="verdict"></div>
@@ -1141,11 +1141,11 @@ function submitMeaning(app) {
   answer(app, t, j, () => {
     $("freetext").disabled = true;
     $("verdict").innerHTML = `<div class="verdict neutral">${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${effort ? cheer(CHEERS_TRY) : "Engin XP að þessu sinni"}</h3>
+    <h3>${effort ? cheer(CHEERS_TRY) : "Ekkert XP að þessu sinni"}</h3>
     ${effort ? "" : `<p class="streakline">XP fæst fyrir eigin útskýringu í heilli setningu — ekki sama textann aftur.</p>`}
     <p>Í orðabók er <span class="forms">${esc(n.o)}</span> útskýrt svona: <b>${esc(n.d)}</b>.</p>
     ${n.x ? `<div class="why"><b>dæmi um notkun</b>${esc(n.x)}</div>` : ""}
-    <p class="streakline">Þessi spurning telur ekki í rétt/rangt. Enter.</p></div>`;
+    <p class="streakline">Svarið er hvorki metið rétt né rangt. Enter fyrir næstu.</p></div>`;
   });
 }
 
@@ -1212,7 +1212,7 @@ function submitGovern(app) {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p>${fmt(body)}</p>
-    <div class="why"><b>prófaðu</b>${fmt("Spyrðu þig: *" + cs.q + "*")}</div>
+    <div class="why"><b>prófaðu</b>${fmt("Spyrðu þig: *" + cs.q + "?*")}</div>
     <p class="streakline">Enter fyrir næstu.</p></div>`;
   });
 }

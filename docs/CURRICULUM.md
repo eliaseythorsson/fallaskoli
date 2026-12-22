@@ -106,13 +106,13 @@ kafli 19). Wording as retrieved; see the caution above.
 | Stafsetning og greinarmerkjasetning | Ritun | beitt helstu atriðum stafsetningar og greinarmerkjasetningar og notað til þess reglur um réttritun og önnur hjálpartæki |
 
 **Lesskilningur** (issue #30) is the one criterion on the map from another
-section, *Lestur og bókmenntir*: the texts of the skill Lesskilningur fall
-under it. Its heading was read in a school plan for 2025–2026 (Víkurskóli),
-which gives the year-10 wording as *skilið og fjallað um fjölbreytta texta,
+section, *Lestur og lesskilningur*: the texts of the skill Lesskilningur fall
+under it. The section and the heading were read on the official page; the
+year-10 wording comes from a school plan for 2025–2026 (Víkurskóli): *skilið og fjallað um fjölbreytta texta,
 greint þá og borið saman á margvíslegan hátt og lagt rökstutt og gagnrýnið
-mat á inntak þeirra og eiginleika*. **Neither the heading nor the wording was
-read on the official page**; compare both before relying on them. The other
-criteria of that section (lesfimi, lestraraðferðir, bókmenntir …) are not on
+mat á inntak þeirra og eiginleika*. **The wording was not
+compared with the official page**; compare it before relying on it. The other
+criteria of that section (lesfimi, lestraraðferðir, orðaforði, lestrarmenning) are not on
 the map: the app does nothing about them.
 
 For comparison, the year-7 criterion *Orðflokkar* expects the pupil to see how
@@ -136,7 +136,7 @@ every year.
 | Orðtök og málshættir | Mál og málnotkun | partly | 1 | 1 | 1 |
 | Gögn og hjálpartæki | Mál og málnotkun | no: outside what a drill program does | 0 | 0 | 0 |
 | Stafsetning og greinarmerkjasetning | Ritun | partly | 4 | 4 | 4 |
-| Lesskilningur | Lestur og bókmenntir | partly | 3 | 3 | 3 |
+| Lesskilningur | Lestur og lesskilningur | partly | 3 | 3 | 3 |
 <!-- curriculum:criteria:end -->
 
 Reading the table: *Orðflokkar* is the app's home ground. *Einkenni málsins*
@@ -161,7 +161,7 @@ evidence above. Later years keep practising it.
 
 | Node | Efni | Hæfniviðmið | Skill (flokkur) | Question types | Lesefni | Covered |
 | --- | --- | --- | --- | --- | --- | --- |
-| `no-foll` | Föllin fjögur | Orðflokkar | Nafnorð | Settu orðið í rétt horf (`fill`); Veldu rétt fall (`no_val`); Beygingartafla — nafnorð (`tbl_no`) | Föllin fjögur (`foll`) | yes |
+| `no-foll` | Föllin fjögur | Orðflokkar | Nafnorð | Settu orðið í rétta mynd (`fill`); Veldu rétt fall (`no_val`); Beygingartafla — nafnorð (`tbl_no`) | Föllin fjögur (`foll`) | yes |
 | `no-kyn-tala` | Kyn og tala nafnorða | Orðflokkar | Nafnorð | Greindu orðið sem er merkt (`parse`) | Kyn og tala nafnorða (`kyn-tala`) | in part |
 | `no-beyging` | Sterk og veik beyging nafnorða og kenniföll | Orðflokkar | Nafnorð | Sterkt eða veikt nafnorð (`no_beyging`) | Sterk og veik beyging nafnorða (`nafnord-beyging`) | yes |
 | `lo-beyging` | Sterk og veik beyging lýsingarorða | Orðflokkar | Lýsingarorð | Sterk eða veik beyging (`lo_beyging`); Beygingartafla — lýsingarorð (`tbl_lo`); Greindu beygðu myndina (`revform`) | Sterk og veik beyging lýsingarorða (`lo-beyging`) | yes |
@@ -181,14 +181,14 @@ evidence above. Later years keep practising it.
 | `fs-forsetningar` | Fallstjórn forsetninga | Orðflokkar | Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Forsetning + nafnorð (`fs_fsno`) | Fallstjórn (`fallstjorn`) | yes |
 | `fs-hreyfing` | Hreyfing eða kyrrstaða | Orðflokkar | Fallstjórn | Hreyfing eða kyrrstaða (`fs_hreyf`) | Fallstjórn (`fallstjorn`) | yes |
 | `fs-sagnir` | Fallstjórn sagna | Orðflokkar | Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Sögn stýrir falli (`fs_sogn`) | Fallstjórn (`fallstjorn`) | yes |
-| `or-merking` | Merking orða, samheiti og andheiti | Fjölbreytt málnotkun | Orðaforði | Hvað þýðir orðið? (`meaning`); Samheiti og andheiti (`or_heiti`); Orð í samhengi (`or_samhengi`); Hvert á ekki heima? (`or_utundan`); Hvaða orð vantar? (`or_eyda`); Merking orðs í setningu (`or_merking`); Orð útskýrt með eigin orðum (`or_eigin`); Hvað þýðir orðið? (lesið yfir) (`or_skyring`); Mín setning (`or_setning`); Þrjú skyld orð (`or_tengsl`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
+| `or-merking` | Merking orða, samheiti og andheiti | Fjölbreytt málnotkun | Orðaforði | Hvað þýðir orðið? (`meaning`); Samheiti og andheiti (`or_heiti`); Orð í samhengi (`or_samhengi`); Hvert orðanna sker sig úr? (`or_utundan`); Hvaða orð vantar? (`or_eyda`); Merking orðs í setningu (`or_merking`); Orð útskýrt með eigin orðum (`or_eigin`); Hvað þýðir orðið? (lesið yfir) (`or_skyring`); Mín setning (`or_setning`); Þrjú skyld orð (`or_tengsl`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
 | `or-myndun` | Orðmyndun með forskeytum og viðskeytum | Sköpunarkraftur | Orðaforði | Orðmyndun (`or_myndun`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
 | `or-ordtok` | Orðtök, málshættir og föst orðasambönd | Orðtök og málshættir | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Málshættir (`or_malshattur`); Föst orðasambönd (`or_samband`) | Orðtök, málshættir og föst orðasambönd (`ordtok`) | yes |
 | `nams-ordin` | Orðin sem ég er að læra | Fjölbreytt málnotkun | Námsorð | none yet | Orðin sem þú ert að læra (`namsord`) | **no** |
 | `mb-villur` | Villuveiðar | Einkenni málsins | Málbeiting | Villuveiðar (`villur`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `mb-smidja` | Setningasmiðja | Einkenni málsins | Málbeiting | Setningasmiðja (`smidja`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `mb-umritun` | Umritun | Einkenni málsins | Málbeiting | Umritun (`umritun`) | Málfræðin í notkun (`malbeiting`) | yes |
-| `mb-sameina` | Að sameina og skipta setningum | Einkenni málsins | Málbeiting | Sameina og skipta setningum (`sameina`) | Málfræðin í notkun (`malbeiting`) | yes |
+| `mb-sameina` | Að sameina setningar og skipta þeim | Einkenni málsins | Málbeiting | Sameina setningar og skipta þeim (`sameina`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `les-adalatridi` | Aðalatriði texta | Lesskilningur | Lesskilningur | Um hvað er textinn? (`les_adal`); Hvar er aðalatriðið? (`les_setning`); Hvað styður aðalatriðið? (`les_smaatridi`); Besta samantektin (`les_kjarni`); Aðalatriðið með þínum orðum (`les_kjarni_eigin`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
 | `les-sogukort` | Sögukort: hlutar sögu | Lesskilningur | Lesskilningur | Hvar er vandinn? (`les_hluti`); Sögukortið (`les_kort`); Samantekt sögunnar (`les_samantekt`); Sagan með þínum orðum (`les_saga_eigin`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
 | `les-visun` | Til hvers vísar fornafnið? | Lesskilningur | Lesskilningur | Til hvers vísar fornafnið? (`les_visun`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
@@ -625,7 +625,7 @@ and which words were missed; `docs/PRIVACY.md` §1a says why.
    Whether Fallaskóli should teach it was a question of scope, not of code.
    **Taken on 8 December 2026:** the owner asked for the four spelling nodes
    to be filled, so Stafsetning is a category, on in the year-8 preset. It
-   can be switched off like any other in *Stillingar og námsefni*.
+   can be switched off like any other in *Stillingar*.
 
 ## For a teacher to check
 

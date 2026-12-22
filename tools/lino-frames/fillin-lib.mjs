@@ -127,7 +127,7 @@ export function targets(lino, lex) {
     const cls = classes || [];
     const entries = lex.lemma(lemma).filter((x) => !cls.length || cls.includes(x.c));
     if (!entries.length) {
-      missing.push({ o: lemma, c: cls.join("/"), lino: rank, why: "ekki í orðaforðanum (BÍN hefur orðið ekki, eða smíðin tók það ekki inn)" });
+      missing.push({ o: lemma, c: cls.join("/"), lino: rank, why: "ekki í orðaforðanum (BÍN hefur ekki orðið, eða smíðin tók það ekki inn)" });
       continue;
     }
     for (const w of entries) {
@@ -534,8 +534,8 @@ export function bankLines(d, existing, { by, batch }) {
   if (fresh.length) {
     lines.push("# =============================================================================",
       `# LÍNO-2: NÝJAR SETNINGAR (mál #23), keyrsla ${batch}`,
-      `# Fable 5.2 skrifaði þær fyrir LÍNO-2-orð sem stóðu í færri en ${TARGET} setningum; Greynir og`,
-      `# parse_guard stóðust þær (tools/lino-frames/fillin.mjs) og ${clean(by)} las hverja og eina.`,
+      `# Fable 5.2 skrifaði þær fyrir LÍNO-2-orð sem stóðu í færri en ${TARGET} setningum; þær stóðust`,
+      `# Greyni og parse_guard (tools/lino-frames/fillin.mjs) og ${clean(by)} las hverja og eina.`,
       "# =============================================================================");
     for (const a of fresh) {
       const noun = NOUN.has(a.cls);
@@ -582,7 +582,7 @@ export const REPORT_COLUMNS = ["orð", "flokkur", "LÍNO-sæti", "fyrir", "eyðu
   "vél hafnaði", "til yfirferðar", "samþykktar", "eftir", "nýjar eyður"];
 
 export function reportTsv(rep, run, reviewed) {
-  const head = `# Setningar á LÍNO-2-orð fyrir og eftir viðbótina: keyrsla ${run.id} (mál #23)
+  const head = `# Fjöldi setninga á hvert LÍNO-2-orð fyrir og eftir viðbótina: keyrsla ${run.id} (mál #23)
 #
 # fyrir        setningar sem forritið getur sýnt orðið í núna: skrifaðar með því, og fyrir
 #              nafnorð rammarnir sem taka við því (eftir flokki eða pari í lino-rammar.tsv)

@@ -93,7 +93,7 @@ test("the default group is not deleted", async () => {
   const r = await admin("DELETE", `/admin/groups/${DEFAULT_GROUP}`);
   await app.store.updateUsers(() => users);
   assert.equal(r.status, 400);
-  assert.match(r.data.error, /Aðalhópnum/);
+  assert.match(r.data.error, /aðalhópnum/);
   assert.ok((await groupsNow()).some((g) => g.id === DEFAULT_GROUP));
 });
 

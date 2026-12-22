@@ -38,9 +38,9 @@ export function createClock(now = () => Date.now(),
 
 export const fmtDuration = (ms) => {
   const s = Math.round((ms || 0) / 1000);
-  if (s < 60) return s + " sek";
+  if (s < 60) return s + " sek.";
   const m = Math.round(s / 60);
-  if (m < 60) return m + " mín";
+  if (m < 60) return m + " mín.";
   const h = Math.floor(m / 60);
-  return h + " klst " + (m % 60) + " mín";
+  return h + " klst. " + (m % 60) + " mín.";
 };

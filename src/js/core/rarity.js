@@ -402,18 +402,18 @@ export function wordRarity(stats, key) {
 }
 
 /**
- * Readable share: two decimals below ten percent, one above, "<0.01%" when it
- * would round away, trailing zeros trimmed. A full stop as the separator, as
- * everywhere else in the interface.
+ * Readable share: two decimals below ten percent, one above, "<0,01%" when it
+ * would round away, trailing zeros trimmed. A comma as the separator, as in
+ * all Icelandic text.
  */
 export function shareText(share) {
   if (share == null || Number.isNaN(share)) return "óþekkt";
   const pct = share * 100;
   if (pct <= 0) return "0%";
-  if (pct < 0.01) return "<0.01%";
+  if (pct < 0.01) return "<0,01%";
   let s = pct < 10 ? pct.toFixed(2) : pct.toFixed(1);
   if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
-  return s + "%";
+  return s.replace(".", ",") + "%";
 }
 
 /* The monthly snapshot.

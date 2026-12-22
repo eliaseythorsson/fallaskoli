@@ -297,7 +297,7 @@ def own_remarks(facts, text, sent, row, taken):
             to = "út %s %s" % (prep, acc)
             msg = "Hér á líklega að vera '%s' eða '%s'" % (to, there)
             detail = ("Atviksorðið 'út' sýnir hreyfingu og þá stendur þolfall á eftir forsetningunni: '%s'. "
-                      "Ef átt er við hvar eitthvað gerist á að nota 'úti': '%s'." % (to, there))
+                      "Ef átt er við hvar eitthvað gerist, á að nota 'úti': '%s'." % (to, there))
         else:
             msg = "Hér á líklega að vera 'úti' í stað 'út'"
             detail = "Í samhenginu '%s' er rétt að nota atviksorðið 'úti' í stað 'út'." % quote

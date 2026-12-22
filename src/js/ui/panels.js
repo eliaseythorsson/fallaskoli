@@ -22,6 +22,10 @@ import { LICENSES } from "../../../data/licenses.js";
 import { renderL2Setting } from "./secondlang.js";
 import { featureOn, eventOK } from "./feature-gate.js";
 import { TEXTS } from "../core/guide-tuning.js";
+import { numText } from "../core/html.js";
+
+/* Icelandic agreement with a number: 1, 21, 31 … take the singular, 11 not. */
+const one = (n) => n % 10 === 1 && n % 100 !== 11;
 
 /* ---------- dates on badges --------------------------------------------- */
 
@@ -63,7 +67,7 @@ function datesTitle(rec) {
 const GROUPS = [
   /* The two meta badges come first on purpose: they are not hidden and should
      be visible from day one so the child knows they exist. */
-  ["yfir", "Það sem allt endar í"],
+  ["yfir", "Lokatakmarkið"],
   ["fyrst", "Fyrstu skrefin"],
   /* What pays for getting better, high on the page on purpose. */
   ["framfarir", "Framfarir"],
@@ -109,16 +113,16 @@ function rarityChip(stats, b) {
   if (!r) return "";
   const move = tierMove(stats && stats.previous, stats, b.id, b);
   const title = r.estimated
-    ? `Áætluð sjaldgæfni — ${shareText(r.share)} notenda er búist við að vinni þetta merki. `
+    ? `Áætluð sjaldgæfni — búist er við að ${shareText(r.share)} notenda vinni þetta merki. `
       + `Mælingin tekur við þegar ${MIN_USERS} notendur hafa notað vefinn í ${MIN_DAYS} daga hver.`
     /* The raw count first, because it is the fact; the blended figure second,
        because it is the estimate built on it. Nothing is hidden behind the
        arithmetic — see the note above `rarityOf` in core/rarity.js. */
-    : `${r.holders} af ${r.users} notendum hafa þetta merki. Sýnd tala (${shareText(r.share)}) `
-      + `blandar þeirri mælingu við upphaflegu ágiskunina, því ${r.users} notendur duga `
+    : `${r.holders} af ${r.users} ${one(r.users) ? "notanda" : "notendum"} ${one(r.holders) ? "hefur" : "hafa"} þetta merki. Talan sem sést (${shareText(r.share)}) `
+      + `er blanda af þeirri mælingu og upphaflegu ágiskuninni, því ${r.users} ${one(r.users) ? "notandi dugar" : "notendur duga"} `
       + `ekki til að greina á milli sjaldgæfs og mjög sjaldgæfs. Eftir því sem notendum `
       + `fjölgar víkur ágiskunin: mælingin vegur nú ${Math.round(100 * r.weight)}%.`
-      + (move ? ` ${move.rarer ? "Varð sjaldgæfara" : "Varð algengara"} síðan í `
+      + (move ? ` ${move.rarer ? "Merkið hefur orðið sjaldgæfara" : "Merkið hefur orðið algengara"} síðan í `
                 + `${monthName(stats.previous.month)}: ${move.from.nm} → ${move.to.nm}.` : "");
   /* An arrow only when the badge has moved from one category to another since
      last month's snapshot. A share drifting inside its own tier is noise, and an
@@ -196,14 +200,14 @@ export function renderBadges(app) {
   const view = S.settings.badgeView === "group" ? "group" : "rarity";
 
   $("badgesub").innerHTML =
-    `${owned} af ${ACTIVE_BADGES.length} merkjum unnin. Flest merki eru falin þar til þau vinnast — ` +
+    `Unnin merki: ${owned} af ${ACTIVE_BADGES.length}. Flest merki eru falin þar til þau vinnast — ` +
     `stig, dagaraðir, fjölvirkni og yfirmerkin tvö sjást fyrirfram svo þú vitir að hverju er stefnt. ` +
     `Merki sem þú vinnur oft fær verðlaunapening: 🥉 við 3, 🥈 við 10 og 🥇 við 25. ` +
     `<b>Leynimerki fundin: ${secretsFound} af ${secretsTotal}.</b>` +
     (measurable(stats)
-      ? ` Sjaldgæfni er <b>mæld</b> úr ${stats.qualified} notendum sem hafa notað vefinn í ${MIN_DAYS} daga eða lengur.`
+      ? ` Sjaldgæfni er <b>mæld</b> hjá ${stats.qualified} ${one(stats.qualified) ? "notanda sem hefur" : "notendum sem hafa"} notað vefinn í ${MIN_DAYS} daga eða lengur.`
         + refreshLine(stats)
-      : ` <span class="faint">Sjaldgæfnin sem sést er <b>áætluð</b> (merkt með ~) og byggir á því hve erfitt`
+      : ` <span class="faint">Sjaldgæfnin sem sést er <b>áætluð</b> (merkt með ~) og byggist á því hve erfitt`
         + ` skilyrðið er. Hún víkur fyrir mældri tölu þegar ${MIN_USERS} notendur hafa notað vefinn`
         + ` í ${MIN_DAYS} daga hver`
         + (stats && stats.users ? ` — þeir eru ${stats.qualified ?? 0} af ${stats.users} núna` : "")
@@ -227,7 +231,7 @@ export function renderBadges(app) {
     if (!pin) return;
     if (!togglePin(S, pin.dataset.pin)) {
       pin.classList.add("full");
-      pin.title = `Hillan er full — taktu eitt af þremur merkjum niður fyrst.`;
+      pin.title = `Hillan er full — taktu fyrst niður eitt af merkjunum þremur.`;
       return;
     }
     app.save(true);
@@ -287,10 +291,10 @@ function groupViewHTML(S, stats) {
     return `<h3 class="bgroup">${esc(title)} <i>${got.length}/${live.length}</i></h3>
       <div class="badgegrid inner">` + shown.map((b) => badgeTile(S, stats, b)).join("") +
       (mystery ? `<div class="badge mystery">
-        <div class="ico">❔</div><div class="nm">${mystery} ${mystery === 1 ? "falið merki" : "falin merki"}</div>
+        <div class="ico">❔</div><div class="nm">${mystery} ${one(mystery) ? "falið merki" : "falin merki"}</div>
         <div class="ds">${g === "leyni"
           ? "Þessi koma óvænt. Haltu áfram að æfa þig á ólíkum tímum."
-          : "Þau birtast þegar þú vinnur þau."}</div></div>` : "") + `</div>`;
+          : one(mystery) ? "Það birtist þegar þú vinnur það." : "Þau birtast þegar þú vinnur þau."}</div></div>` : "") + `</div>`;
   }).join("");
 }
 
@@ -341,7 +345,7 @@ function whisper(S, b, held, people) {
   const n = held && held[b.id];
   return `${b.nm} — ??? Þetta er leynimerki sem þú hefur ekki fundið. ` +
     `Skilyrðið birtist þegar þú vinnur það.` +
-    (n && people ? ` ${n} af ${people} hér ${n === 1 ? "hefur" : "hafa"} fundið það.` : "");
+    (n && people ? ` ${n} af ${people} hér ${one(n) ? "hefur" : "hafa"} fundið það.` : "");
 }
 
 function shelfHTML(S, ids, held, people) {
@@ -392,7 +396,7 @@ export function renderMyCard(app) {
     <div class="mystrip"><b>Fallaskóli</b><span>nemendaskírteini</span></div>
     <div class="myhead">
       <div class="myname">${whoHTML(me)}</div>
-      <div class="mymeta">Stig ${me.level} · rammi: ${esc(next.nm)} · ${weekXp(S).toLocaleString("is-IS")} XP í þessari viku</div>
+      <div class="mymeta">Stig ${me.level} · rammi: ${esc(next.nm)} · ${numText(weekXp(S))} XP í þessari viku</div>
     </div>
     <div class="slots">${slots}</div>
     <div class="myrow">
@@ -505,8 +509,8 @@ function rosterChip(ctx, b, u = null) {
 /** The eleventh "badge": a door onto all the others. */
 function otherChip(ctx, rest, common, ui, u) {
   const breakdown = common === rest.length
-    ? `${common} algeng og óalgeng merki`
-    : `${rest.length} merki til viðbótar — þar af ${common} algeng eða óalgeng`;
+    ? `Algeng og óalgeng merki: ${common}`
+    : `${rest.length} merki til viðbótar — algeng eða óalgeng: ${common}`;
   return `<span class="chip badgechip otherbadges" tabindex="0" role="button"
       aria-label="${esc(breakdown)}" title="${esc(breakdown)}">
     ▦ og ${rest.length} í viðbót<i>${common}</i>
@@ -554,7 +558,7 @@ function compareHTML(ctx, mine, u) {
   return `<div class="cmpgrid">
     ${col(c.onlyTheirs, `${name} á, ekki þú`, "Ekkert — þú átt allt sem er á þessari hillu.")}
     ${col(c.onlyMine, `Þú átt, ekki ${name}`, "Ekkert enn.")}
-    ${col(c.both, "Þið eigið bæði", "Ekkert sameiginlegt enn.")}
+    ${col(c.both, "Sameiginleg merki", "Ekkert sameiginlegt enn.")}
   </div>`;
 }
 
@@ -593,7 +597,7 @@ export function renderLeaderboard(app) {
   const CTX = [
     { id: "level",  nm: "Stig",  cell: (v) => String(v) },
     { id: "badges", nm: "Merki", cell: (v) => String(v) },
-    { id: "week",   nm: "Vikan", cell: (v) => v.toLocaleString("is-IS") },
+    { id: "week",   nm: "Vikan", cell: (v) => numText(v) },
   ];
   const ctxCols = CTX.filter((c) => c.id !== metric.id).slice(0, 2);
   const healthCell = (r) => wordy
@@ -620,7 +624,7 @@ export function renderLeaderboard(app) {
         : `<tr class="${r.profile === me ? "meRow" : ""}">
         <td class="place">${r.place <= 3 && (r.value ?? 0) > 0 ? ["🥇", "🥈", "🥉"][r.place - 1] : r.place}</td>
         <td>${whoHTML(r, { tag: (r.profile === me ? ' <i class="youtag">þú</i>' : "")
-          + (r.duels ? ` <i class="dueltag" title="${r.duels} ${r.duels === 1 ? "einvígi unnið" : "einvígi unnin"}">⚔️ ${r.duels}</i>` : "") })}
+          + (r.duels ? ` <i class="dueltag" title="${r.duels} ${one(r.duels) ? "einvígi unnið" : "einvígi unnin"}">⚔️ ${r.duels}</i>` : "") })}
           ${shelfHTML(S, r.showcase, held, people)}</td>
         <td class="right mono primary">${esc(metric.fmt(r.value ?? 0))}</td>
         ${healthCell(r)}
@@ -653,7 +657,7 @@ export function renderLeaderboard(app) {
 function gainsLine(app) {
   const g = weekGains(app.S, weekKey(new Date()));
   const mine = g.mended || g.reviews
-    ? `Þín vika: ${g.mended ? `${g.mended} ${g.mended === 1 ? "villumynstur lagað" : "villumynstur löguð"}` : ""}${
+    ? `Þín vika: ${g.mended ? `${g.mended} ${one(g.mended) ? "villumynstur lagað" : "villumynstur löguð"}` : ""}${
       g.mended && g.reviews ? " og " : ""}${g.reviews ? `${g.reviews} ${
         g.reviews % 10 === 1 && g.reviews % 100 !== 11 ? "upprifjun tókst" : "upprifjanir tókust"}` : ""}.`
     : "Ekkert komið enn í þessari viku — upprifjanirnar fremst í Lotu dagsins eru fljótlegasta leiðin.";
@@ -671,9 +675,9 @@ function weekLine(app, rows, me) {
   const above = at > 0 ? rows.slice(0, at).reverse().find((r) => r.value > mine.value) : null;
   let chase = "";
   if (mine && above) {
-    chase = `<b>${(above.value - mine.value + 1).toLocaleString("is-IS")} XP</b> í að fara fram úr ${esc(above.name || "Nafnlaus")}.`;
+    chase = `Næst fyrir ofan þig: ${esc(above.name || "Nafnlaus")}. Þig vantar <b>${numText(above.value - mine.value + 1)} XP</b> til að komast upp fyrir.`;
   } else if (mine && (mine.value || 0) > 0) {
-    chase = "Þú leiðir vikuna — haltu forskotinu til sunnudagskvölds.";
+    chase = "Þú ert í forystu í þessari viku — haltu forskotinu til sunnudagskvölds.";
   } else if (mine) {
     chase = "Vikan er nýbyrjuð hjá þér. Eitt rétt svar kemur þér á blað.";
   }
@@ -683,7 +687,7 @@ function weekLine(app, rows, me) {
     return r ? (id === me ? "þú" : (r.name || "Nafnlaus")) : null;
   }).filter(Boolean) : [];
   return `<p class="weekline">Vikan byrjar á núlli hjá öllum á mánudegi. ${chase}${
-    champs.length ? ` <span class="champ">🥇 Vikumeistari síðustu viku: <b>${champs.map(esc).join(" og ")}</b>.</span>` : ""}</p>`;
+    champs.length ? ` <span class="champ">🥇 ${champs.length > 1 ? "Vikumeistarar" : "Vikumeistari"} síðustu viku: <b>${champs.map(esc).join(" og ")}</b>.</span>` : ""}</p>`;
 }
 
 /**
@@ -725,8 +729,8 @@ function renderCollection(app) {
   const sum = groups.reduce((a, g) => a + g.seen, 0);
   const tot = groups.reduce((a, g) => a + g.total, 0);
   $("collsub").innerHTML =
-    `Þú hefur hitt á <b>${sum}</b> ólík orð af ${tot} í safninu — ${(100 * sum / tot).toFixed(1)}%. ` +
-    `Orð sem þú hefur ekki séð eru ekki sýnd. Hlutfallið aftan við hvert orð er hve oft þú hafðir ` +
+    `Þú hefur hitt á <b>${numText(sum)}</b> ${one(sum) ? "ólíkt" : "ólík"} orð af ${numText(tot)} í safninu — ${(100 * sum / tot).toFixed(1).replace(".", ",")}%. ` +
+    `Orð sem þú hefur ekki séð eru ekki sýnd. Hlutfallið aftan við hvert orð sýnir hve oft þú hafðir ` +
     `rétt fyrir þér, og liturinn á tíglinum segir hve sjaldgæft orðið er í íslensku máli.`;
 
   renderCollHealth(app);
@@ -738,7 +742,7 @@ function renderCollection(app) {
           <span class="collcount">0 / ${g.total}</span></div>
         <p class="collnone">Ekkert fundið enn.</p></div>`;
     }
-    const pct = (100 * g.pct).toFixed(g.pct < 0.1 ? 1 : 0);
+    const pct = (100 * g.pct).toFixed(g.pct < 0.1 ? 1 : 0).replace(".", ",");
     return `<div class="collgroup">
       <div class="collhead"><b>${esc(g.label)}</b>
         <span class="collcount">${g.seen} / ${g.total} · ${pct}%</span></div>
@@ -762,24 +766,24 @@ function renderCollHealth(app) {
   const v = vocabScore(app.S, app.lex);
   const weak = weakWords(app.S, app.lex);
   el.innerHTML = `<div class="healthcard">
-      <div class="tile"><span>Orðaforði</span><b>${v.score.toLocaleString("is-IS")}</b>
+      <div class="tile"><span>Orðaforði</span><b>${numText(v.score)}</b>
         <small>talan á stigatöflunni</small></div>
       <div class="tile"><span>Orðaheilsa</span><b>${v.health == null ? "—" : v.health + "%"}</b>
         <small>${v.health == null
           ? `kemur þegar ${HEALTH.healthMinWords} orð hafa verið metin (${v.judged} núna)`
-          : `${v.judged} metin orð`}</small></div>
+          : `metin orð: ${v.judged}`}</small></div>
       <div class="tile"><span>Á valdi þínu</span><b>${v.strong}</b><small>80%+ nýlegra svara</small></div>
       <div class="tile"><span>Bjargað</span><b>${v.rescued}</b>
         <small>${v.kept ? `${v.kept} haldist á floti síðan` : "með björgunaræfingu"}</small></div>
     </div>` + (weak.length ? `<div class="atrisk" data-feature="bjorgun">
       <h3>⚠️ Orð í hættu (${weak.length})</h3>
-      <p>Orð sem þú hefur svarað ${HEALTH.weakMinSeen} sinnum eða oftar og haft rétt í færri en
-        ${Math.round(100 * HEALTH.weakMaxAcc)}% nýlegra svara. Þau telja ekkert í Orðaforða.
+      <p>Orð sem þú hefur svarað ${HEALTH.weakMinSeen} sinnum eða oftar en innan við
+        ${Math.round(100 * HEALTH.weakMaxAcc)}% nýlegra svara voru rétt. Þau telja ekkert í Orðaforða.
         Smelltu á orð til að taka björgunaræfingu: ${DRILL.min}–${DRILL.max} spurningar um það eina
-        orð, þangað til meira en helmingur er réttur.</p>
+        orð, þangað til meira en helmingur svaranna er réttur.</p>
       <div class="chips">${weak.slice(0, 40).map((w) => w.drillable
         ? `<button type="button" class="chip drillme" data-drill="${esc(w.key)}"
-            title="Byrja björgunaræfingu á ${esc(w.lemma)}">${esc(w.lemma)}<i>${Math.round(100 * w.acc)}% · ${w.seen}</i></button>`
+            title="Byrja björgunaræfingu: ${esc(w.lemma)}">${esc(w.lemma)}<i>${Math.round(100 * w.acc)}% · ${w.seen}</i></button>`
         : `<span class="chip word weak" title="Ekki hægt að æfa þetta orð sérstaklega með því námsefni sem er kveikt á">${
             esc(w.lemma)}<i>${Math.round(100 * w.acc)}%</i></span>`).join("")}</div></div>` : "");
   el.onclick = (e) => {
@@ -800,7 +804,7 @@ function wordChip(w, stats) {
     STATUS_LABEL[w.status] || null,
     w.rescued ? "bjargað með björgunaræfingu" : null,
     w.tier ? `${w.tier.nm} orð` : null,
-    met ? `${met.holders} af ${met.users} notendum hafa hitt á það` : null,
+    met ? `${met.holders} af ${met.users} ${one(met.users) ? "notanda" : "notendum"} ${one(met.holders) ? "hefur" : "hafa"} hitt á það` : null,
     w.def || null,
   ].filter(Boolean).join(" · ");
   return `<span class="chip word ${tone}${w.tier ? " rar-" + w.tier.id : ""}${
@@ -858,7 +862,7 @@ export function renderData(app) {
   $("datanote").innerHTML = `Öll beygingargögn eru sótt beint í <b>BÍN</b> með BinPackage — engar töflur eru
     slegnar inn í höndunum. Aðeins myndir úr <b>BÍN-kjarnanum</b> (<code>birting=K</code>, einkunn 1, engin
     málsniðs- eða málfræðimerking) eru notaðar, svo forritið kennir málstaðal.
-    Hver setning er þáttuð með <b>Greynir</b>, sem gefur orðflokk, beygingarmark, setningarhluta og fallstjórn
+    Hver setning er þáttuð með <b>Greyni</b>, sem gefur orðflokk, beygingarmark, setningarhluta og fallstjórn
     sagna — þess vegna eru skýringarnar lesnar úr þáttuninni en ekki skrifaðar í höndunum.`;
   $("vocabsub").textContent =
     `${lex.all.length} orð úr BÍN, ${lex.all.filter((x) => x.d).length} með orðskýringu, ` +
@@ -899,8 +903,8 @@ function renderLicenses() {
     ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>` : ""}
   </div>`;
   box.innerHTML = `
-    <p class="note">Þetta forrit er ekki markaðssett og engin gjaldtaka er af því.
-      Það stendur samt á vinnu annarra, og hér er hún nefnd með nafni. Beygingar,
+    <p class="note">Þetta forrit er ekki markaðssett og það kostar ekkert að nota það.
+      Það byggist samt á vinnu annarra og hér er hennar getið. Beygingar,
       þáttun, tíðniröðun, leturgerðir og orðskýringar eru allt verk annarra;
       forritið sjálft bætir aðeins spurningunum við.</p>
     <h3 class="bgroup">Gagnasöfn og orðabækur</h3>

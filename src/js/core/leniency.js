@@ -35,8 +35,8 @@ export const RETRY_XP = 0.5;
    they open with praise on purpose — the answer was right. */
 const SLIP_TEXT = {
   accents: {
-    head: "Gott! En passaðu stafsetningu orða",
-    note: "Brodd vantaði eða var ofaukið. Svarið telst rétt, en 5% af XP var dregið frá vegna stafsetningar.",
+    head: "Gott! En passaðu stafsetninguna",
+    note: "Brodd vantaði eða broddi var ofaukið. Svarið telst rétt, en 5% af XP voru dregin frá vegna stafsetningar.",
   },
   greinir: {
     head: "Gott! En það er mikilvægt að lesa leiðbeiningarnar vel",
@@ -101,15 +101,15 @@ export function slipFor(g, target) {
       return {
         id: "greinir", factor: SLIP_XP.greinir, head: SLIP_TEXT.greinir.head,
         note: wanted
-          ? "Spurt var um myndina **með greini**; þú skrifaðir hana **án greinis**. Fallið og talan voru rétt, svo svarið telst rétt, en 10% af XP var dregið frá vegna greinis."
-          : "Spurt var um myndina **án greinis**; þú skrifaðir hana **með greini**. Fallið og talan voru rétt, svo svarið telst rétt, en 10% af XP var dregið frá vegna greinis.",
+          ? "Spurt var um myndina **með greini**; þú skrifaðir hana **án greinis**. Fallið og talan voru rétt, svo svarið telst rétt, en 10% af XP voru dregin frá vegna greinis."
+          : "Spurt var um myndina **án greinis**; þú skrifaðir hana **með greini**. Fallið og talan voru rétt, svo svarið telst rétt, en 10% af XP voru dregin frá vegna greinis.",
       };
     }
     if (marks.some((m) => onlyTidDiffers(target, m))) {
       const wanted = readMark(target).tíð;
       return {
         id: "tid", factor: SLIP_XP.tid, head: SLIP_TEXT.tid.head,
-        note: `Spurt var um **${wanted}**; þú skrifaðir hina tíðina. Persóna, tala, háttur og mynd voru rétt, svo svarið telst rétt, en 10% af XP var dregið frá vegna tíðar.`,
+        note: `Spurt var um **${wanted}**; þú skrifaðir hina tíðina. Persóna, tala, háttur og mynd voru rétt, svo svarið telst rétt, en 10% af XP voru dregin frá vegna tíðar.`,
       };
     }
   }

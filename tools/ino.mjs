@@ -5,6 +5,14 @@
  *   node tools/ino.mjs <skrá> --ut data/ino.json
  *   node tools/ino.mjs <skrá> --merkingar 2    # keep two senses, not one
  *   node tools/ino.mjs <skrá> --allt           # keep words outside the vocabulary too
+ *   node tools/ino.mjs <skrá> --ord villa      # every explanation of a word, to choose from
+ *
+ * WHICH SENSE: the first one of the first headword of the word's class, unless
+ * content/ordabok/merkingar.tsv says otherwise. That file is where a person
+ * chooses another (*villa* is a mistake before it is a mansion), leaves one out,
+ * or writes an explanation where ÍNO has none that helps. `--ord` prints what
+ * there is to choose from, as lines ready to paste. The conversion stops when a
+ * chosen explanation is no longer in ÍNO, word for word.
  *
  * WHY THIS FILE AND NOT A CHANGE TO THE UPLOAD:
  *
@@ -388,37 +396,65 @@ console.log(`vocabulary: ${lex.w.length.toLocaleString("is-IS")} words, ${byLemm
    <VerbPhrase> and <ContextualUsage> are how ÍNO defines verbs and usages of
    the word itself, so those still count as the word's own sense. */
 const PHRASE_ONLY = new Set(["SemanticCollocation", "SemanticIdiomaticity"]);
+const PHRASE = ["VerbPhrase", ...PHRASE_ONLY, "ContextualUsage"];
+
+/**
+ * Every explanation of ONE sense, in the dictionary's order: `{ def, examples }`
+ * and what kind it is. `own` is the sense without its sub-senses.
+ *
+ * An idiom's example is the idiom's and shows nothing of the word's own meaning:
+ * *nögl* ("hornmyndun fremst ofan á tám og fingrum") has none of its own, and
+ * was shown with "morgunmaturinn var sannarlega ekki skorinn við nögl". The one
+ * in a plain phrase (*svara* + dative: "ertu búinn að svara póstinum?") will do
+ * where the sense has no other.
+ */
+function readings(own, lemma) {
+  const out = [], lent = [];
+  let rest = own;
+  for (const tag of PHRASE) for (const p of blocks(own, tag)) {
+    if (!p.inner) continue;
+    /* Blanked, not cut, so that every place in the text stays where it was. */
+    const at = rest.indexOf(p.inner);
+    if (at < 0) continue;                 // inside a phrase already read
+    rest = rest.slice(0, at) + " ".repeat(p.inner.length) + rest.slice(at + p.inner.length);
+    const phrase = isText(p.inner.split("<SemanticDefinition")[0]);
+    const examples = examplesIn(p.inner);
+    if (tag !== "SemanticIdiomaticity") lent.push(...examples);
+    for (const d of blocks(p.inner, "SemanticDefinition")) {
+      const text = isText(d.inner);
+      if (text) out.push({ at, tag, def: phrase && phrase !== lemma ? `${phrase}: ${text}` : text, examples });
+    }
+  }
+  const examples = [...examplesIn(rest), ...lent];
+  for (const d of blocks(rest, "SemanticDefinition")) {
+    const text = isText(d.inner);
+    if (text) out.push({ at: rest.indexOf(d.inner), def: text, examples });
+  }
+  /* `<Definition language="isl">bleia</Definition>`: one word that means the
+     same (ÍNO's pointer to a synonym). */
+  for (const d of blocks(rest, "Definition")) {
+    const lang = attr(d.head, "language");
+    const text = textOf(d.inner);
+    if (text && (!lang || /^is/i.test(lang))) out.push({ at: rest.indexOf(d.inner), def: text, examples, syn: true });
+  }
+  return out.sort((x, y) => x.at - y.at);
+}
+
+const examplesIn = (xml) => [...blocks(xml, "SenseExample")].map((x) => isText(x.inner)).filter(Boolean);
 
 function sensesOf(entryXml, lemma) {
-  const out = [], refs = [], phrases = [];
+  const out = [], refs = [], phrases = [], all = [];
   const walk = (senseXml) => {
     const own = ownPart(senseXml);
-    let def = "";
-    for (const d of blocks(own, "SemanticDefinition")) {
-      const text = isText(d.inner);
-      if (!text) continue;
-      const owner = phraseAround(own, d.inner);
-      if (owner && owner !== lemma && PHRASE_ONLY.has(phraseTag(own, d.inner))) {
-        phrases.push({ def: `${owner}: ${text}`, example: null });
-        continue;
-      }
-      def = owner && owner !== lemma ? `${owner}: ${text}` : text;
-      break;
-    }
-    /* No definition, only `<Definition language="isl">bleia</Definition>`:
-       ÍNO's one-word pointer to a synonym. Kept, marked, and followed later. */
-    let syn = false;
-    if (!def) for (const d of blocks(own, "Definition")) {
-      const lang = attr(d.head, "language");
-      const text = textOf(d.inner);
-      if (text && (!lang || /^is/i.test(lang))) { def = text; syn = true; break; }
-    }
-    let example = "";
-    for (const ex of blocks(own, "SenseExample")) {
-      example = isText(ex.inner);
-      if (example) break;
-    }
-    if (def) out.push(syn ? { def, example: example || null, syn } : { def, example: example || null });
+    const found = readings(own, lemma);
+    all.push(...found);
+    const main = found.filter((r) => !r.syn && !PHRASE_ONLY.has(r.tag));
+    /* "óákveðið fornafn", and after it, in the same sense, the meaning. */
+    const chosen = main.find((r) => !isGrammarGloss(r.def)) || main[0];
+    if (!chosen) phrases.push(...found.filter((r) => PHRASE_ONLY.has(r.tag)));
+    const syn = chosen ? null : found.find((r) => r.syn);
+    if (chosen) out.push({ def: chosen.def, examples: chosen.examples });
+    else if (syn) out.push({ def: syn.def, examples: syn.examples, syn: true });
     /* Nothing but `<feat att="reference" val="isord_8914"/>`: *dyggð* is
        defined at entry 8914 (*dygð*). Followed in the second pass. */
     else { const r = feat(own, "reference"); if (r) refs.push(r); }
@@ -426,30 +462,56 @@ function sensesOf(entryXml, lemma) {
     if (at >= 0) for (const sub of blocks(senseXml.slice(at), "Sense")) walk(sub.inner);
   };
   for (const sense of blocks(entryXml, "Sense")) walk(sense.inner);
-  /* A synonym pointer is used only when the entry has no real definition, so
+  /* A one-word explanation is used only when the entry has no longer one, so
      a word that already had one keeps the one it had. */
   const real = out.filter((s) => !s.syn);
-  const result = real.length ? real : out.length ? out : phrases;
+  const result = real.length ? real : out.length ? out : phrases.map(({ def, examples }) => ({ def, examples }));
   result.refs = refs;
+  result.all = all;
   return result;
 }
 
-/** Which phrase element a nested definition sits in, or null. */
-function phraseTag(senseXml, defXml) {
-  for (const tag of ["VerbPhrase", "SemanticCollocation", "SemanticIdiomaticity", "ContextualUsage"]) {
-    for (const p of blocks(senseXml, tag)) if (p.inner.includes(defXml)) return tag;
-  }
-  return null;
+/* ---------- the choices a person made ----------
+ *
+ * Read here for the ÍNO texts; the build (pipeline/definitions.py) reads the
+ * same file through pipeline/content_io.py, which checks its columns, and holds what
+ * this tool wrote against it. */
+const CHOICE_COLUMNS = ["orð", "flokkur", "val", "færsla", "skýring", "dæmi", "ástæða"];
+/* A made-up vocabulary (--ordasafn, the tests) has no choices unless it names its own. */
+const choicesPath = flag("merkingaval", has("ordasafn") ? null : path.join(ROOT, "content", "ordabok", "merkingar.tsv"));
+const choices = [];
+if (choicesPath) {
+  const text = await fs.readFile(choicesPath, "utf8").catch(() => stop(`Could not find ${choicesPath}`));
+  let header = null;
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim() || line.trimStart().startsWith("#")) return;
+    const cells = line.split("\t");
+    if (!header) {
+      header = cells;
+      if (header.join() !== CHOICE_COLUMNS.join()) stop(`${choicesPath}:${i + 1}: the columns must be: ${CHOICE_COLUMNS.join(" | ")}`);
+      return;
+    }
+    const [o, c, pick, id, def, example] = cells.map((x) => x.trim());
+    choices.push({ o, c, pick, id, def, example, where: `${path.basename(choicesPath)}:${i + 1}: ${o} (${c})` });
+  });
 }
+const wantedIds = new Set(choices.map((x) => x.id).filter(Boolean));
+const readingsById = new Map();        // "isord_N" -> { senses, pos }, for the ids chosen
 
-/** The phrase a nested definition belongs to, if it is nested at all. */
-function phraseAround(senseXml, defXml) {
-  for (const tag of ["VerbPhrase", "SemanticCollocation", "SemanticIdiomaticity", "ContextualUsage"]) {
-    for (const p of blocks(senseXml, tag)) {
-      if (p.inner.includes(defXml)) return isText(p.inner.split("<SemanticDefinition")[0]) || null;
+if (flag("ord")) {
+  const word = flag("ord").toLowerCase();
+  for (const entry of blocks(xml, ENTRY)) {
+    const lemma = feat([...blocks(entry.inner, "Lemma")][0]?.inner, "writtenForm") || "";
+    if (lemma.toLowerCase() !== word) continue;
+    const id = attr(entry.head, "id");
+    const c = classesOf(feat(entry.inner, "partOfSpeech"), feat([...blocks(entry.inner, "WordForm")][0]?.inner, "grammaticalGender")).join("/");
+    console.log(`\n${id} (${c})`);
+    for (const r of sensesOf(entry.inner, lemma).all) {
+      console.log([lemma, c, "velja", id, r.def].join("\t"));
+      r.examples.forEach((x, i) => console.log(`        ${i + 1}. ${x}`));
     }
   }
-  return null;
+  process.exit(0);
 }
 
 /* ---------- convert ---------- */
@@ -458,7 +520,11 @@ const entries = {};
 const rejected = { wrongClass: [], ambiguous: [], noClass: [], collision: [] };
 const later = [];
 const inoSenses = new Map();           // "lemma|cls" -> senses, for "sjá X" pointers
-const byId = new Map();                // "isord_N" -> senses, for reference pointers
+const formsOf = new Map();             // a vocabulary word -> its forms, for its example
+const hasWord = (text, forms) => (text.toLowerCase().match(/[\p{L}-]+/gu) || []).some((t) => forms.has(t));
+const sensesFor = new Map();           // a vocabulary word -> the senses it was given
+const plain = (s) => ({ def: s.def, example: s.examples[0] || null });
+const byId = new Map();                // "isord_N" -> { senses, classes }, for reference pointers
 const SEE = /^(?:sjá|sbr\.?|=)\s+([^\s,;.]+)\.?$/i;
 
 /* Why a lemma did not get a definition, for the report's `unmatched` list. */
@@ -498,9 +564,10 @@ for (const entry of blocks(xml, ENTRY)) {
   const cls = classes.join("/") || null;
 
   const senses = sensesOf(x, lemma);
+  if (wantedIds.has(attr(entry.head, "id"))) readingsById.set(attr(entry.head, "id"), { senses, pos });
   if (!senses.length && senses.refs.length) {
     later.push({ via: "ref", lemma, key: lemma, refId: senses.refs[0], classes, pos, senses: null });
-    why(lemma, "pointer", `ÍNO only refers to entry ${senses.refs[0]}, which has no definition either`);
+    why(lemma, "pointer", `ÍNO only refers to entry ${senses.refs[0]}, which has no definition for this word class`);
     continue;
   }
   if (!senses.length) { noDef += 1; why(lemma, "noDef", "ÍNO has the word but no definition text"); continue; }
@@ -512,7 +579,7 @@ for (const entry of blocks(xml, ENTRY)) {
     : senses[0].syn ? [senses[0].def, senses[0].def] : SEE.exec(senses[0].def);
   if (!see && !inoSenses.has(key)) inoSenses.set(key, senses);
   const entryId = attr(entry.head, "id");
-  if (!see && entryId) byId.set(entryId, senses);
+  if (!see && entryId) byId.set(entryId, { senses, classes });
 
   /* Spelling variants ÍNO names in the entry itself (*skrítinn* / *skrýtinn*)
      and the plural-only reading are tried AFTER every entry has had its own
@@ -523,7 +590,7 @@ for (const entry of blocks(xml, ENTRY)) {
     /* If the target has no definition of its own, the synonym itself is the
        best meaning ÍNO gives, and it is used. */
     later.push({ via: "see", lemma, key: lemma, target: see[1], classes, pos,
-      senses: null, own: senses[0].syn ? senses.map(({ syn, ...r }) => r) : null });
+      senses: null, own: senses[0].syn ? senses : null });
     why(lemma, "pointer", `ÍNO only says "${senses[0].def}"`);
     continue;
   }
@@ -535,8 +602,8 @@ for (const entry of blocks(xml, ENTRY)) {
     outside += 1;
     if (KEEP_ALL) {
       entries["l:" + lemma.toLowerCase()] = {
-        ...flatten(senses), lemma, cls, pos: pos || null,
-        senses: senses.slice(0, 8),
+        ...flatten(senses.map(plain)), lemma, cls, pos: pos || null,
+        senses: senses.slice(0, 8).map(plain),
       };
     }
     continue;
@@ -588,13 +655,24 @@ for (const f of later) {
     /* The meaning the target word itself was given, if it is one of ours,
        so that *pápi* and *pabbi* say the same thing. */
     const mine = gate(byLemma.get(f.target.toLowerCase()) || [], f.classes).picked
-      .map((w) => entries[String(w.i)]).find(Boolean);
-    f.senses = mine?.senses || inoSenses.get(`${f.target.toLowerCase()}|${f.classes.join("/")}`) || f.own;
+      .map((w) => sensesFor.get(w)).find(Boolean);
+    f.senses = mine || inoSenses.get(`${f.target.toLowerCase()}|${f.classes.join("/")}`) || f.own;
     if (!f.senses) continue;
+    if (f.own && f.senses !== f.own) {
+      /* The synonym's explanation, but this word's own example; and where the
+         synonym is explained by this very word (*undursamlegur*, from *dásamlegur*:
+         "undursamlegur, aðdáanlegur"), ÍNO's one word says more. */
+      const me = gate(byLemma.get(f.key.toLowerCase()) || [], f.classes).picked[0];
+      f.senses = me && hasWord(f.senses[0].def, wordForms(me)) ? f.own
+        : [{ def: f.senses[0].def, examples: f.own[0].examples }, ...f.senses.slice(1)];
+    }
   }
   if (f.via === "ref") {
-    f.senses = byId.get(f.refId);
-    if (!f.senses) continue;
+    /* Only to an entry of the same word class: *skorinn* the adjective refers to
+       the verb *skera*, and was explained as "taka (e-ð) sundur með hnífi". */
+    const to = byId.get(f.refId);
+    if (!to || !to.classes.some((c) => f.classes.includes(c))) continue;
+    f.senses = to.senses;
   }
   const pool = f.via === "plural"
     ? (byPlural.get(f.key.toLowerCase()) || [])
@@ -609,15 +687,65 @@ for (const f of later) {
   }
 }
 
+/* ---------- the choices, last, over whatever the rule above picked ---------- */
+
+{
+  const wrong = [], done = new Set();
+  for (const ch of choices) {
+    const bad = (why) => wrong.push(`  ${ch.where}: ${why}`);
+    const w = (byLemma.get(ch.o.toLowerCase()) || []).find((x) => x.o === ch.o && x.c === ch.c);
+    if (!w) { bad("this word is not in the vocabulary"); continue; }
+    if (done.has(w)) { bad("the word has two lines"); continue; }
+    done.add(w);
+    const key = String(w.i);
+    if (ch.pick !== "velja") {
+      /* No ÍNO text for this word: `eigin` is ours and comes in the build. */
+      const { def: _d, example: _e, via: _v, ...rest } = entries[key] || { lemma: w.o, cls: w.c, pos: null, senses: [] };
+      entries[key] = { ...rest, chosen: ch.pick };
+      continue;
+    }
+    const from = readingsById.get(ch.id);
+    if (!from) { bad(`ÍNO has no entry ${ch.id}`); continue; }
+    const r = from.senses.all.find((x) => x.def === ch.def);
+    if (!r) { bad(`${ch.id} has no explanation "${ch.def}"`); continue; }
+    let example = null;
+    if (/^\d+$/.test(ch.example)) {
+      example = r.examples[Number(ch.example) - 1];
+      if (!example || !hasWord(example, wordForms(w))) { bad(`there is no example ${ch.example} with the word in it`); continue; }
+    } else if (!ch.example) example = exampleOf(w, r.examples);
+    else if (ch.example !== "-") { bad('dæmi must be empty, a number or "-"'); continue; }
+    if (!entries[key]) used += 1;
+    entries[key] = { ...entryFor(w, from.senses, from.pos, []), def: r.def, example, chosen: ch.id };
+  }
+  if (wrong.length) stop(`${choicesPath}: these lines do not fit ÍNO:`, ...wrong, "",
+    "See what there is to choose from:  node tools/ino.mjs <the .xml file> --ord <the word>");
+}
+
 function entryFor(w, senses, pos, classes) {
+  const shown = senses.map((s) => ({ def: s.def, example: exampleOf(w, s.examples) }));
+  sensesFor.set(w, senses);
   return {
-    ...flatten(senses),
+    ...(shown.length ? flatten(shown) : {}),
     lemma: w.o,
     cls: w.c,                       // the LEXICON's class, checked against ÍNO's
     pos: pos || null,
     ...(classes.length > 1 ? { shared: classes } : {}),
-    senses: senses.slice(0, 8),
+    senses: shown.slice(0, 8),
   };
+}
+
+/* An example shows the word in use, so it must have the word in it. ÍNO's
+   sometimes have a relative of it instead (*hljóta*: "heppnin"), and a
+   synonym's example never does. */
+function wordForms(w) {
+  if (!formsOf.has(w)) formsOf.set(w, new Set([w.o, ...String(w.f || "").split(/[;|]/)]
+    .map((f) => f.trim().toLowerCase()).filter(Boolean)));
+  return formsOf.get(w);
+}
+function exampleOf(w, examples) {
+  const forms = wordForms(w);
+  const hit = examples.find((x) => hasWord(x, forms));
+  return hit || null;
 }
 
 /** Which vocabulary words this entry may attach to: one per class ÍNO names,
@@ -682,7 +810,11 @@ const sample = (list, n = 12) => list.slice(0, n);
    to read when the program reports words with no meaning. */
 const unmatched = [];
 for (const w of lex.w) {
-  if (entries[String(w.i)]) continue;
+  if (entries[String(w.i)]?.def) continue;
+  if (entries[String(w.i)]) {
+    unmatched.push({ lemma: w.o, cls: w.c, kind: "chosen", why: `content/ordabok/merkingar.tsv: ${entries[String(w.i)].chosen}` });
+    continue;
+  }
   const r = reasons.get(String(w.o).toLowerCase());
   unmatched.push({ lemma: w.o, cls: w.c,
     why: r ? [...new Set(r.map((x) => x.text))].join("; ") : "no ÍNO entry with this headword",

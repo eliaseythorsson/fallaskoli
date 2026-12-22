@@ -41,7 +41,7 @@ Ný spurningagerð: „Í hvaða setningu er orðið notað rétt?“ Þrjár se
 orðinu, ein rétt og tvær þar sem orðið stendur þar sem annað orð á heima.
 
 Línur með `samhengi` í dálkinum „uppruni“ eru settar saman úr setningum sem þegar
-voru í „Orð í samhengi“ og þarf ekki að lesa aftur. Línur með `ný` (48 orð af LÍNO-2)
+voru í „Orð í samhengi“ og þær þarf ekki að lesa aftur. Línur með `ný` (48 orð af LÍNO-2)
 voru skrifaðar fyrir þessa skrá og enginn móðurmálshafi hefur lesið þær. Þrennt þarf
 að athuga við hverja línu:
 
@@ -103,11 +103,11 @@ og hafa ekki verið lesin af móðurmálshafa. Þetta ætti að skoða sérstakl
 - *Bjarki sparkaði of fast og boltinn fór upp á þak* og *lofaði að sparka ekki
   svona fast aftur*: eðlilegt mál?
 - *Mamma Elísu átti afmæli á laugardaginn*, *En þegar hún opnaði skápinn var
-  ekkert hveiti til*, *Elísa skar brunna hlutann af og setti krem yfir
+  ekkert hveiti til*, *Elísa skar brennda hlutann af og setti krem yfir
   kökuna*, *Enginn sá að kakan hafði brunnið*: eðlilegt?
 - Hver röng samantekt á að brjóta sögukortið á einum stað (hlutinn stendur í
-  hornklofa í skránni, t.d. `[útkoma]`). Er einhver röng samantekt samt hægt
-  að lesa sem rétta? Er rétta samantektin alltaf sú eina sem passar?
+  hornklofa í skránni, t.d. `[útkoma]`). Er samt hægt
+  að lesa einhverja ranga samantekt sem rétta? Er rétta samantektin alltaf sú eina sem passar?
 - *Þáttur* sem heiti á hluta lengri sögu (á ensku *episode* í MAIN): er það
   orðið sem kennarar nota, eða ætti að standa *kafli* eða *atburðarás*?
 - Heiti hlutanna sex og spurningin sem hver svarar (Lesefnissíðan,
@@ -191,7 +191,7 @@ af gervigreind og hafa ekki verið lesin af móðurmálshafa. Í hverri eyðu á
 **aðeins eitt** orð að passa. Þrennt þarf að athuga við hverja eyðu:
 
 1. Passar rétta orðið, og er setningin eðlileg með því?
-2. Er hvert rangt orð örugglega rangt hér, með sögunni allri í huga? Ef hægt er
+2. Er hvert rangt orð örugglega rangt hér, með alla söguna í huga? Ef hægt er
    að verja það á það að fara út.
 3. Er ástæðan sem stendur við ranga orðið (nemandinn les hana) rétt og skýr?
 
@@ -202,10 +202,10 @@ af gervigreind og hafa ekki verið lesin af móðurmálshafa. Í hverri eyðu á
 - *vildi ekki* og *nennti ekki að* sem röng orð við *vildi* (þrjár eyður): þau
   eru útilokuð af því sem persónan gerir á eftir. Er það nógu skýrt?
 - *En* sem rangt orð þar sem sögnin kemur strax (*En þurfti hann*, *En bað hann*,
-  *En kveikti hann*) — sama rök og í tengiorðum máls #28.
+  *En kveikti hann*) — sömu rök og í tengiorðum máls #28.
 - *Af því að snjórinn var of þurr …* sem rangur kostur: setning sem stendur ein
   með *af því að*.
-- *teyma hjólið*, *skipti um slöngu*, *Allt í einu fór rafmagnið*, *voru ein heima*.
+- *leiða hjólið*, *skipti um slöngu*, *Allt í einu fór rafmagnið*, *voru ein heima*.
 - *hélt* er kennt á Lesefnissíðunni en ekki spurt í eyðu: engin eyða fannst þar sem
   aðeins *hélt* passaði og öll röngu orðin væru rétt mynduð.
 
@@ -227,7 +227,7 @@ sögunnar), svo að merkingin ein á að skera úr. Þetta ætti að skoða sér
   hitt orðið *Mamma*) og *Lísa var glöð, því að nú átti hún vinkonu í nýja
   skólanum* (svarið *Lísa*, hitt orðið *Embla*). Ef einhver þeirra er tvíræð
   þarf að breyta setningunni í textaskránni.
-- *Pétur átti nóg af peningum og lánaði honum fyrir miðanum* og *Daginn eftir
+- *Pétur var með næga peninga og lánaði honum fyrir miðanum* og *Daginn eftir
   borgaði Gunnar honum til baka og bauð honum upp á ís*: eðlilegt?
 - *Einn daginn gekk Lísa til stelpu sem hét Embla og spurði hana hvort hún
   vildi koma í fótbolta*: Greynir réð ekki við *til Emblu úr bekknum*, svo að
@@ -288,7 +288,7 @@ sem áður var kynnt með dæmi af annarri gerð:
 
 Eru setningarnar eðlilegar og skýringarnar réttar og auðskildar? Er rétt að
 kalla *alltaf* og *hingað* atviksorð og *sitt* eignarfornafn á því stigi
-sem nemendur eru?
+sem nemendur eru á?
 
 <!-- #247:start -->
 ## Nýtt efni í tíu hnútum færnikortsins (#247): hvernig það varð til
@@ -326,7 +326,7 @@ Leita: `Leikurinn mun byrja klukkan átta.` `Ég mun hjálpa þér með verkefni
 
 Sex fyrstu setningarnar eru réttar, en í tali er höfð nútíð eða *ætla að*, og síðan segir það sjálf. Hljóma þær of formlega
 eða eins og þýðing á „will“? Tvær setningar hafa *mundi* í stað *myndi*; báðar myndir eru réttar, en ef aðeins *myndi* á að
-sjást má eyða þeim og setningunni um *mundi* á síðunni. Smærra: á að standa *leika sér úti*? Og stendur þáliðin tíð nógu vel
+sjást má eyða þeim og setningunni um *mundi* á síðunni. Smáatriði: á að standa *leika sér úti*? Og stendur þáliðin tíð nógu vel
 ein þegar hinn atburðurinn er aðeins undirskilinn, eins og í *Ég hafði gleymt sundfötunum*?
 
 ## Samsettar tíðir: Lesefnissíðan
@@ -426,8 +426,8 @@ enginn virðist vera). Leiðrétta þarf það sem er rangt.
 Leita: `Að hika er sama` `Kemst þó` `Bylur hæst` `Margur er knár` `Sjaldséðir eru` `Sjaldan veldur einn` `Sjaldan fellur eplið` `Sinn er siður` `Ekki er sopið kálið þó í ausuna`
 Úr: #247 (höfundur og yfirlesari)
 
-Spurningin „Hvernig endar málshátturinn?“ þarf einn endi. Mestu skiptir *Að hika er sama og tapa*: gerðin *… og að tapa* er
-jafn algeng og breytir endinum. *Kemst þótt hægt fari* og *Hæst bylur í tómri tunnu* heyrast ekki síður en gerðirnar hér, en
+Spurningin „Hvernig endar málshátturinn?“ þarf einn endi. Mestu skipti *Að hika er sama og að tapa*: gerðin *… og tapa* er
+jafn algeng og breytir endinum. Eigandinn valdi gerðina með *að*. *Kemst þótt hægt fari* og *Hæst bylur í tómri tunnu* heyrast ekki síður en gerðirnar hér, en
 endirinn er sá sami. *Margur er knár þótt hann sé smár* er líka til með *þó*, og ÍNO hefur *sjaldséðir hvítir hrafnar* án
 *eru*. Hin gerðin er nefnd í athugasemd fyrir ofan hverja línu í skránni. Eigandinn velur þá gerð sem hann þekkir best eða
 eyðir línunni.
@@ -449,24 +449,23 @@ Leita: `Hún ___ við loforðið og kom með kökuna.` `Við þurfum að ___ ák
 Úr: #247 (höfundur og yfirlesari)
 
 Röngu kostirnir eiga að vera röng íslenska í setningunni. Yfirlesarinn eyddi sex atriðum þar sem ranga orðið er algengt í tali
-(*setja áherslu á*, *breytir engu máli*). Þessi standa eftir og þarf að hlusta á: *hélt við loforðið* (ef það þykir hugsanlegt
+(*setja áherslu á*, *breytir engu máli*). Þessi standa eftir og á þau þarf að hlusta: *hélt við loforðið* (ef það þykir hugsanlegt
 á línan að fara), *hafa ákvörðun fyrir föstudag* (setningin er líka dæmi á Lesefnissíðunni; betra væri annað rangt sagnorð),
 *tala með kennarann*, *tók mikla athygli*, *af og frá* (raunverulegt orðasamband sem á ekki við hér), *áhuga um* og *áhyggjur
 um*. Dómurinn um hvað heyrist í tali hvílir á máltilfinningu yfirlesarans og þögn ÍNO, ekki á talningu í textasafni.
 
 ## Föst orðasambönd: gildrur, hvað telst fast orðasamband, og Lesefnissíðan
-Leita: `Enginn tók ___ á viðvöruninni.` `Ég gerði mér ekki ___ fyrir því hvað klukkan var orðin margt.` `Ég kom strax ___ á villuna í dæminu.` `Daníel leggur ___ á tónlist.` `Við biðum ___ strætó í tuttugu mínútur.` `Ég hlakka ___ jólanna.` `Því ___ kemst ég ekki í afmælið þitt.` `Allt í ___ slokknuðu öll ljósin.` `Orðtak er oftast hluti af setningu og segir enga speki` `hnappurinn er við hverja spurningu.`
+Leita: `Enginn tók ___ á viðvöruninni.` `Ég gerði mér ekki ___ fyrir því hvað klukkan var orðin margt.` `Ég kom strax ___ á villuna í dæminu.` `Daníel leggur ___ á tónlist.` `Við biðum ___ strætó í tuttugu mínútur.` `Ég hlakka ___ jólanna.` `Því ___ kemst ég ekki í afmælið þitt.` `Allt í ___ slokknuðu öll ljósin.` `Orðtak er oftast hluti af setningu og segir enga speki`
 Úr: #247 (höfundur og yfirlesari)
 
 Í fjórum fyrstu atriðunum er rangi kosturinn orð úr skyldu orðasambandi (*taka mið af*, *gera sér hugmynd um*, *vekja athygli
 á*, *leggja tíma í*). Er sú gildra sanngjörn í 8. bekk? Næstu fjögur eru dæmi um atriði þar sem sögn eða lýsingarorð tekur
 fasta forsetningu (*bíða eftir*, *stoltur af*) eða sambandið tengir og tímasetur (*því miður*, *allt í einu*); slík atriði eru
-um þrjátíu. Kennari þarf að segja hvort þau teljast föst orðasambönd í skilningi námskrárinnar; ef ekki má taka hópana tvo út,
-þeir standa aftast í skránni. Síðan segir að orðtak sé „oftast hluti af setningu“, því að sum eru heilar setningar. Hvorki
-höfundur né yfirlesari vissi hvað 📖 hnappurinn opnar; setninguna um hann þarf að laga eftir því.
+um þrjátíu. Kennari þarf að segja hvort þau teljast föst orðasambönd í skilningi námskrárinnar; ef svo er ekki má taka hópana tvo út;
+þeir standa aftast í skránni. Síðan segir að orðtak sé „oftast hluti af setningu“, því að sum eru heilar setningar.
 
 ## Orðhlutar og samsett orð: veik karlkynsorð í fyrri lið voru tekin út, og Lesefnissíðan
-Leita: `*skóli* + *taska* verður *skólataska*` `Seinni liðurinn ræður.` `**Ósamsett orð** hefur eina rót og ekkert skeyti`
+Leita: `*skóli* + *taska* verður *skólataska*` `Seinni liðurinn ræður.` `**Ósamsett orð** hefur eina rót en hvorki forskeyti né viðskeyti`
 Úr: #247 (höfundur og yfirlesari)
 
 *Skólataska*, *skólastjóri* og *símanúmer* voru skráð sem eignarfallssamsetning en þeim var eytt í yfirlestri: bók sem telur
@@ -474,7 +473,7 @@ stofninn vera *skóla* kallar þau stofnsamsetningu, og eignarfall eintölu og f
 fer þó með veik karlkynsorð sem eignarfall (*bónda-býli*). Það er því verjandi að setja þau inn aftur, en aðeins í
 spurningunni um gerð samsetningar, aldrei um tölu fyrri liðar. Eigandinn þarf að ákveða þetta; síðan notar *skólataska* enn
 sem dæmi og segir berum orðum að seinni liðurinn ráði orðflokki, kyni og beygingu, sem Málvísir gerir ekki. Hún kallar líka
-orð með eina rót og ekkert skeyti *ósamsett*, en í skólum merkir það oftast aðeins „ekki samsett“, svo að *kennari* er líka
+orð með eina rót og hvorki forskeyti né viðskeyti *ósamsett*, en í skólum merkir það oftast aðeins „ekki samsett“, svo að *kennari* er líka
 ósamsett. Myndi kennari segja *frumorð* eða *stofnorð*?
 
 ## Orðhlutar: viðskeyti nefnt með beygingarendingunni
@@ -505,7 +504,7 @@ Leita: `háskóli` `hálftími` `hálfbróðir` `ráðunautur` `fjárhús` `kven
 nemandi þekkir), *fé*, *kona*, *nótt* og *fang*, og í *sundföt*, *stuttbuxur* og *páskaegg* er liðurinn fleirtöluorð þótt
 síðan segi að hann standi í nefnifalli eintölu. Á aðeins að spyrja um gerð samsetningar í þessum orðum? BÍN gefur tvö
 eignarföll af *helgi* (*helgarfrí*). *Leikfimishús* hefur þrjá liði og *eldi* í *eldiviður* er líka þágufall; bæði eru
-kennslubókardæmi. Í *veðurspá*, *sykurmoli* og *morgunmatur* lítur stofninn út eins og eignarfallsending; er þyngdin of lág?
+kennslubókardæmi. Í *veðurspá*, *sykurmoli* og *morgunmatur* líkist endir stofnsins eignarfallsendingu; er þyngdin of lág?
 Margir skrifa *mánaðarmót*. Eru *keppnisskap* og *athyglisbrestur* skýr dæmi um tengihljóð, og á að spyrja um tölu fyrri liðar
 í *augnablik*?
 
@@ -549,7 +548,7 @@ Leita: `_Hjúkkan_ mældi hitann í mér.` `Frænka hans er _hjúkka_ á sjúkra
 
 Höfundur lét merkinguna „óformlegt“ í ÍNO ráða því hvað telst talmál. Yfirlesarinn eyddi 22 línum með orðum sem eru hlutlaus í
 rituðu máli nú á dögum (*pípari*, *túristi*, *lógó*, *týpískur*) eða unglingar nota varla. Þessi standa eftir. Hann taldi
-*hjúkka*, *taxi*, *hobbí* og *normal* greinilega óformleg og var í minni vafa um hin. Hvar mörkin liggja er mat kennara, ekki
+*hjúkka*, *taxi*, *hobbí* og *normal* greinilega óformleg en var ekki eins viss um hin. Hvar mörkin liggja er mat kennara, ekki
 staðreynd úr orðabók: ef eigandinn tæki orðið gilt í ritgerð á línan að fara út, því að nemandinn er látinn „leiðrétta“ það.
 
 ## Málsnið: þekkja unglingar orðin? Eldri talmálsorð, *beila* og *tjilla*
@@ -571,11 +570,11 @@ merkt lengur, en í þremur síðustu setningunum segir skýringin að *má ég 
 sé talmál. Er það nógu skýrt?
 
 ## Málsnið: setningarnar í „Hvaða setning hæfir?“
-Leita: `Mér væri þökk á því að snæða með þér kvöldverð.` `Virðulega frú, gætuð þér vísað mér veginn að sundlauginni?` `Virðulegi faðir, ég bið yður að sækja mig að æfingu lokinni.` `Hér með tilkynnist framboð mitt til setu í téðu ráði.` `Hvað hefst þú að um þessar mundir?` `Heyrnartólin frá ykkur krössuðu strax, ógeðslega lélegt!` `Ég er svaka klár og fíla að vinna með liði.` `Hæ, ég þarf að láta tékka á tönnunum, eigið þið tíma?` `Kemst ekki á morgun, bömmer!` `Kúl skór, hvar fékkstu þá?` `Mig langar sjúklega í pítsu, kemurðu með?` `Getur þú sótt mig eftir æfingu?` `Fattaðir þú síðasta dæmið?`
+Leita: `Mér væri þökk í því að snæða með þér kvöldverð.` `Virðulega frú, gætuð þér vísað mér veginn að sundlauginni?` `Virðulegi faðir, ég bið yður að sækja mig að æfingu lokinni.` `Hér með tilkynnist framboð mitt til setu í téðu ráði.` `Hvað hefst þú að um þessar mundir?` `Heyrnartólin frá ykkur krössuðu strax, ógeðslega lélegt!` `Ég er svaka klár og fíla að vinna með liði.` `Hæ, ég þarf að láta tékka á tönnunum, eigið þið tíma?` `Kemst ekki á morgun, bömmer!` `Kúl skór, hvar fékkstu þá?` `Mig langar sjúklega í pítsu, kemurðu með?` `Getur þú sótt mig eftir æfingu?` `Fattaðir þú síðasta dæmið?`
 Úr: #247 (höfundur og yfirlesari)
 
-Of hátíðlegu setningarnar samdi höfundur og þær þurfa að vera rétt mál á sínu sniði, ekki bara skrítnar. *Þökk á því* fannst
-ekki í orðabók (yfirlesarinn þekkir *þökk í því*), og sú setning talar um kvöldverð þar sem aðstæðurnar eru pítsa. Of
+Of hátíðlegu setningarnar samdi höfundur og þær þurfa að vera rétt mál á sínu sniði, ekki bara skrítnar. Setningin með
+*þökk í því* (þar stóð áður *þökk á því*) talar um kvöldverð þar sem aðstæðurnar eru pítsa. Of
 óformlegu setningarnar eiga að vera eðlilegt unglingamál: *krassa* er sagt um tölvur, og *svaka klár og fíla að vinna með
 liði* gæti hljómað falskt. Tvær eru svo vægar að margir nemendur myndu senda þær í raun (*tékka á tönnunum*, *bömmer*). Réttu
 talmálssetningarnar þurfa að vera eins og unglingar segja; *Getur þú* og *Fattaðir þú* eru skrifuð sundur þótt *Geturðu* væri
@@ -630,7 +629,7 @@ Leita: `Ég finn ekki ___ að hjólinu.` `Mundu að ___ vel eftir hlaupið.` `É
 Skýringin vísar á skylt orð: *lykill – loka* (yfirlesarinn flutti atriðið úr „orð sem þarf að muna“), *teygja – taug*,
 *áhyggjur – hugur*, *lyfti – loft*, *stýri – stjórn*, *þreyttur – þraut*, *drykkur – drukkum*. Skyldleikinn er réttur, þótt
 orðsifjarnar utan ritreglnanna hafi ekki verið bornar saman við Íslenska orðsifjabók, en finnur 13 ára nemandi þessi orð? Ef
-ekki á að eyða atriðinu fremur en að segja að ekkert skylt orð sé til. Atriðið með *syngi* æfir ekki regluna sem það er skráð
+ekki, á að eyða atriðinu fremur en að segja að ekkert skylt orð sé til. Atriðið með *syngi* æfir ekki regluna sem það er skráð
 undir, því að *syngja* hefur *y* í öllum myndum. Listinn yfir orð sem þarf að muna (14 orð, til dæmis *fyrir, mynd, systir,
 byrja, heyra, gleyma*) er val höfundar; ritreglurnar gefa engan slíkan lista. *Þýða*, *skýra* og *ýsa* eru í raun samhljóma
 orð en skráð þar, og fjögur síðustu atriðin eru samhljóma orð skráð undir reglunni um *i*, svo að reglan sem nemandinn sér á
@@ -702,7 +701,7 @@ Leita: `Jæja___ nú förum við heim.` `Æ___ ég gleymdi nestinu heima.` `Jú_
 
 Gr. 21.2.4 segir að komma sé höfð til að afmarka ávörp og upphrópanir og sýnir *Nei, það kemur ekki til greina.* Atriðin tíu
 (lykillinn `já-nei`) fengu því að standa. En *jæja* og *jú* eru ekki í dæmum reglnanna og BÍN telur *jæja* og *æ* líka
-atviksorð. Er það raunveruleg villa í augum eigandans að sleppa kommunni í þessum þremur setningum? Ef ekki á að eyða öllum
+atviksorð. Er það raunveruleg villa í augum eigandans að sleppa kommunni í þessum þremur setningum? Ef ekki, á að eyða öllum
 hópnum og línu hans í reglnaskránni og á síðunni.
 
 ## Greinarmerki: engin komma á undan *að* og *hvort*
@@ -725,7 +724,7 @@ hafi lært að tvípunktur komi á undan beinni ræðu, og í öðru er komman u
 og sem rangur kostur í öðrum atriðum, en í þýddum skáldsögum sést hún stundum.
 
 ## Greinarmerki: skammstafanir
-Leita: `Leikurinn byrjar kl___ 8 í kvöld.` `Miðinn kostar 500 kr___ fyrir börn.` `Við eigum heima í húsi nr___ 12.` `2 kg___ og of þungur` `12 km___ í gær`
+Leita: `Leikurinn byrjar kl___ 8 í kvöld.` `Miðinn kostar 500 kr___ fyrir börn.` `Við eigum heima í húsi nr___ 12.` `20 kg___ og of þungur` `12 km___ í gær`
 Úr: #247 (höfundur og yfirlesari)
 
 „Ekkert“ er rangur kostur við *kl.*, *kr.* og *nr.*, og *td.*, *t.d* og *kl 7* eru rangar gerðir í setningaskránni. Gr. 22.6
@@ -801,7 +800,7 @@ smelltu á það og skrifaðu það rétt.“) og reglan um sögn í öðru sæt
 Texti kennarans, markmið bekkjarins, einvígi og forgjöf, lifandi umferð,
 færnikortið og nýju efnisgreinarnar í persónuverndartilkynningunni.
 
-## „Hvert á ekki heima í hópnum?“: skýringin og hóparnir
+## „Hvert orðanna sker sig úr?“: skýringin og hóparnir
 Úr: fix/review-content (rýni M2)
 
 Skýringin er nú „*hundur*, *köttur* og *hestur*: þetta eru allt dýr. *Stóll*
@@ -829,8 +828,8 @@ framsöguhætti: við *tókum* – þótt ég *tæki*.“, „Miðmynd endar á 
 
 `BH_SKIP` í src/js/tasks/sagnord.js var lengdur (*kúga*, *kvelja*, *svindla*,
 *heita*, *líða* …) og á þyngd 5 er aldrei farið út fyrir algengustu 60%
-sagnanna. Lestu 100 boðháttarspurningar og athugaðu hvort eitthvað sé enn
-óeðlilegt að skipa barni að gera.
+sagnanna. Lestu 100 boðháttarspurningar og athugaðu hvort þar sé enn eitthvað
+sem óeðlilegt er að skipa barni að gera.
 
 ## Hugtakaskýringar fyrir sterk og veik nafnorð og sagnir
 Úr: fix/review-content (rýni S4)
@@ -888,7 +887,7 @@ vandinn fram?*, *Í hvaða setningu í 2. þætti kemur markmiðið fram?*, *Hé
 2. þáttur sögunnar. Á hvaða stað í sögukortinu er hver setning?*; skýringarnar
 *Vandinn er það sem gerist og kemur sögunni af stað, oft eitthvað sem fer
 úrskeiðis*, *Markmiðið er það sem persónan vill eða ætlar sér*, *Í sögukortinu
-er þessi setning tilraun: Hvað gerir persónan?*, *Þessi setning er ekki einn af
+er þetta hlutinn tilraun: Hvað gerir persónan?*, *Þessi setning er ekki einn af
 hlutum sögukortsins*; við ranga samantekt *Þessi samantekt passar ekki við
 útkomuna í sögunni* (með *aðstæðurnar, vandann, markmiðið, tilraunina,
 útkomuna, viðbrögðin*) og *Í þessari samantekt gerast hlutirnir í annarri röð
@@ -904,8 +903,8 @@ og er því ekki á yfirlitssíðunni: fyrirsagnirnar *Raðaðu sögunni*, *Hva�
 vantar í söguna?* og *Hvaða setning vantar?*; spurningarnar *Setningarnar eru
 í rangri röð. Í hvaða röð gerist sagan? Gefðu hverri setningu sitt númer.*,
 *Einn hluta sögukortsins vantar í söguna. Hvaða hluta vantar?*, *Eina setningu
-vantar í söguna. Hún er markmið í sögukortinu. Hvaða setning á heima þar?*;
-skýringarnar *Setningin sem vantaði er markmið: Hvað vill persónan? Allir hinir
+vantar í söguna. Í sögukortinu er það hlutinn markmið. Hvaða setning á heima þar?*;
+skýringarnar *Hlutinn sem vantaði er markmið: Hvað vill persónan? Allir hinir
 hlutarnir eru í sögunni.*, *Rétta setningin passar við það sem kemur á undan og
 á eftir: sömu persónur, sami vandi.*, *Þessi setning er úr annarri sögu. Hún
 passar ekki við persónurnar og það sem gerist hér.*; merkið *Hér vantar
@@ -991,7 +990,7 @@ Textinn um dagsmarkmið (`features.dagsmarkmid`) segir nú „vikur í röð“ 
 og hausinn. Tölur og heiti flokka eru aldrei skrifuð í textana: þau eru sett
 inn úr reiknuðu leiðinni (`{n}`, `{m}`, `{what}`, `{y}`).
 
-Spurningar til yfirlesara: Er „Lotan telst ekki fyrr en þú klárar hana“ nógu
-vingjarnlegt? Er „Nú hefur þú kynnst: „…“.“ eðlilegt á undan heiti
+Spurningar til yfirlesara: Er „Kynningaráfanginn telst ekki fyrr en þú klárar hann“ nógu
+vingjarnlegt? Er „Nýtt í þessum kynningaráfanga: „…“.“ eðlilegt á undan heiti
 spurningategundar? Er „upprifjun“ rétta orðið um lotu eftir langt hlé?
 

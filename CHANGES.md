@@ -6,10 +6,37 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Yfirlestur á allri íslensku í verkefninu
+Öll íslenska í forritinu, efninu og skjölunum var lesin þrisvar og borin saman við BÍN, Íslenska nútímamálsorðabók
+(ÍNO) og ritreglurnar. Þar sem vafi lék á orðalagi skar eigandinn úr (50 atriði, 22. desember).
+- **Rétt íslenska var talin röng.** Miðstigið af *einkennilega* var „leinkenniegar“, ritvilla úr BÍN, og ekkert annað
+  svar var tekið gilt. *Ég þori það ekki* var sýnt sem villa þótt ÍNO gefi hvort tveggja fallið. „af“ í *af því að* var
+  talið forsetning þótt forritið kenni *af því að* sem eina samtengingu. Þátíðin *vissi ekki hvort hann væri …* var
+  dæmd röng. Nálæg samheiti (*fljótt*, *snögglega*) stóðu sem röng svör; þau eru nú skráð í
+  `content/ordafordi/aldrei-saman.tsv` og standa aldrei saman.
+- **Skýringar úr orðabók voru stundum af öðru orði:** *kisa* var „sú sem er viðkvæm fyrir kulda“, *villa* „einbýlishús“ og
+  *elgur* krap. Allar skýringarnar voru lesnar. `content/ordabok/merkingar.tsv` velur rétta merkingu þar sem sú fyrsta
+  á ekki við, og smíðin stöðvast ef valið stemmir ekki lengur við ÍNO. Tæplega 800 orð sem höfðu enga skýringu hafa
+  nú fengið hana.
+- **Reglur sem voru ósannar eða of afdráttarlausar** í Lesefni, skýringum og villumynstrum eru leiðréttar, til dæmis
+  „ef skylt orð hefur *u* er skrifað *y*“ (en *finna – fundum*).
+- **Setningar sem merktu ekkert:** nafnorð og lýsingarorð fara aðeins í þær eyður þar sem þau eiga heima („Þrír forsetar
+  úr bekknum mínum fóru saman heim“ er farið). Fimm setningum í bankanum var breytt og *framhjá* er skrifað *fram hjá*.
+- **Tölur og dagsetningar:** 21, 31 … fá eintölu alls staðar og nöfn standa ekki lengur óbeygð á eftir forsetningu.
+  Chrome kann ekki íslenskt snið og sýndi „1,043“ og „December 23“; nú stendur 1.043 og 23. desember.
+- **Tvær réttar myndir miðstigs:** *erfiðara*, *skýrara* og *léttara* eru nú líka rétt svör í Stigbreytingu atviksorða.
+  BÍN gefur aðeins *erfiðar*, *skýrar* og *léttar* en hvort tveggja við *hratt* og *hægt*. Myndin í *-ara* er tekin
+  gild þegar BÍN hefur hana í lýsingarorðinu sjálfu.
+- **Nafnorð með eignarfornafni:** í Fallstjórn er nú spurt um *vinur minn* og *vinkona mín* sem eitt svar (*vini mínum*).
+- **Persónuverndarsíðan** (`server/privacy.mjs`) segir nú rétt frá: kennarinn sér orðin sem nemandinn á erfiðast með
+  núna, og texta úr Ritun vikunnar ef hann hefur kveikt á því að geyma þá. Áður stóð að hann sæi ekki hvaða orð
+  fóru úrskeiðis. Dagsetning síðunnar (`PRIVACY_VERSION`) er óbreytt.
+- Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
+
 ### Lagfæringar
 - **Nafn nemandans er aftur á skírteininu** (#331). Hornið með nafni og „Skrá út“ efst til hægri (#272) notaði sama
   heiti í útlitsreglunum og nöfn nemenda, svo nafnið á skírteininu undir „Merki og framvinda“ og nöfnin í
-  Skólastofunni voru teiknuð efst í hægra horni síðunnar í stað síns staðar. Hornið hefur nú eigið heiti; nafnið í
+  Skólastofunni voru teiknuð efst í hægra horni síðunnar en ekki á sínum stað. Hornið hefur nú eigið heiti; nafnið í
   horninu er um leið ekki lengur feitletrað, eins og til stóð í upphafi.
 - **„Skrá út“ liggur ekki lengur yfir Leiðarvísi á síma** (#329). Röð nafnsins efst er nú jafn há og hnappurinn, svo
   undirtitillinn og Leiðarvísir byrja fyrir neðan hann.
@@ -42,8 +69,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Kennaraleiðirnar eru í eigin skrá á þjóninum** (#320; `server/teacher.mjs`). Villumynstur bekkjarins, færnikort
   nemanda og heimaverkefni (hlið kennara og nemanda) voru inni í `server/server.mjs`; þau eru flutt óbreytt.
   Ekkert breytist fyrir nemanda eða kennara.
-- Próf halda nú reglum einvíganna um frest, byrjun og fjölda (#335) og leiðum umsjónarmanns um hópa, boðskóða og
-  atburðaskrá (#327), sem hægt var að fjarlægja án þess að nokkurt próf félli.
+- Próf gæta nú reglna einvíganna um frest, byrjun og fjölda (#335) og leiða umsjónarmanns um hópa, boðskóða og
+  atburðaskrá (#327), sem áður var hægt að fjarlægja án þess að nokkurt próf félli.
 - **Málbeiting á skjánum er í eigin skrá** (#326; `ui/render-malbeiting.js`). Villuleit, Setningasmiðjan og Umritun
   voru teiknaðar í `ui/render.js` (1.707 línur); þær eru fluttar óbreyttar við hlið smiðanna í `tasks/malbeiting.js`.
   Ekkert breytist fyrir nemanda.
@@ -61,19 +88,19 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   og varð aðeins prófað í vafra. Nú er það eitt fall sem breytir stöðunni og skilar því sem á að sýna; `finish`
   teiknar aðeins. `settle` tekur daginn frá þeim sem kallar á það. Sama röð, sama niðurstaða.
 - **Ein leið svars frá dómi** (#306; `ui/answer-flow.js` `answer`). Hver af fimmtán innsendingum í
-  `ui/render.js`, `ui/render-more.js` og `ui/hver.js` endurtók sjálf röðina „lok annarrar tilraunar, annarri
-  tilraun boðið, eða spurningu lokið“. Nú kalla þær á eitt fall. Leiðirnar tvær sem fara framhjá (lok annarrar
+  `ui/render.js`, `ui/render-more.js` og `ui/hver.js` endurtók sjálf röðina „lok annarrar tilraunar, önnur
+  tilraun boðin, eða spurningu lokið“. Nú kalla þær á eitt fall. Leiðirnar tvær sem fara fram hjá því (lok annarrar
   tilraunar og bónussetningin) eru óbreyttar og útskýrðar þar.
 - **Námsleiðin hefur eitt viðmót gagnvart restinni af forritinu** (#307; `core/guide-record.js` `todayGuide`,
   `sittingGuide`; ADR 0009 uppfært). `core/run.js` og `core/today.js` reiknuðu sjálf hlut leiðarinnar í lotu
   (hvar nemandinn stendur, fyrstu spurningarnar). Nú gerir leiðin það og lotan ber það. Próf nefnir hverja
-  einingu utan leiðarinnar sem seilist framhjá viðmótinu.
+  einingu utan leiðarinnar sem seilist fram hjá viðmótinu.
 - **Forskoðun Námsleiðarinnar er borin saman við leið sem er spiluð** (#308; `tests/core/guide-preview-path.test.js`).
   Nemandi í 8., 9. og 10. bekk spilar hvern áfanga með raunverulegu vali spurninga. Eftir hvert skref á
   nemandi forskoðunarinnar á sama stað að hafa hitt sömu tegundir og sjá sama næsta áfanga og sama „Áfangi N af M“.
   Þeim ber saman í dag; prófið segir til ef þær fara að víkja hvor frá annarri.
 - **Viðmót staðsetningar er nefnt** (#303; `core/placement.js`). Forritið notar fjögur föll úr einingunni;
-  hin eru innri skref hennar, prófuð hvert fyrir sig. Próf heldur forritinu við fjögur, og endurútflutningur
+  hin eru innri skref hennar, prófuð hvert fyrir sig. Próf gætir þess að forritið noti aðeins þau fjögur, og endurútflutningur
   á stiganum úr `core/difficulty.js` er farinn.
 
 ### Námsleiðin (#278)
@@ -147,7 +174,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   „Germynd, miðmynd eða þolmynd?“ yfir „Í hvaða tíð er sögnin?“),
   og þegar dagurinn kom með eina nýja tegund sást línan alls ekki (10. bekkur: fyrsta nýja tegundin eftir
   leiðina, „Sterkt eða veikt nafnorð“). Fannst þegar `tools/guide-flow-test.mjs` gekk alla leiðina fyrir 9.
-  og 10. bekk; próf í `tests/core/guide-record.test.js` heldur því.
+  og 10. bekk; próf í `tests/core/guide-record.test.js` gætir þess nú.
 - `tools/guide-flow-test.mjs` gengur nú alla Námsleiðina líka fyrir 9. og 10. bekk (`FLOW=whole9`,
   `FLOW=whole10`), og `tests/core/guide-gate.test.js` hermir eftir nemanda í 9. og 10. bekk með yfirferð á
   þjóninum.
@@ -173,18 +200,18 @@ ber ekki saman við þessa lýsingu gildir þessi.
   eða „í lotu {n}“. CONTEXT.md, ADR 0009 og `docs/GUIDE.md` nota sama orð.
 - **Kennari eða forsjáraðili ræður þegar nemandi er settur aftur á Námsleiðina** (ákvörðun eiganda D6;
   `core/guide-record.js` `guideOf`, `core/guide-control.js`, `server/guidecontrol.mjs`). Áður gat nemandi
-  opnað allt aftur daginn eftir. Nú heldur „Setja aftur á Námsleiðina“ þar til fullorðinn breytir því:
+  opnað allt aftur daginn eftir. Nú heldur „Setja aftur á Námsleiðina“ þar til einhver fullorðinn breytir því:
   „Opna allt efni núna“ býðst ekki og opnun í gögnum nemandans opnar ekkert, hvaða dag sem hún ber (líka
   fölsuð dagsetning fram í tímann). Kennarinn getur aflétt því með „Opna allt“ eða nýrri aðgerð, „Leyfa
-  nemandanum að velja sjálfur aftur“ (`action: "free"`; spyr fyrst, skráð í atvikaskrá aðeins við breytingu,
+  nemandanum að velja sjálfur aftur“ (`action: "free"`; spyr fyrst, skráð í atburðaskrá aðeins við breytingu,
   sést aðeins hjá nemanda sem var settur aftur). Í Stillingum nemanda sem hafði opnað allt stendur ein
   lína: „Kennari eða forsjáraðili hefur sett þig aftur á Námsleiðina.“ Spurning kennarans við „Setja
   aftur“ segir nú að nemandinn geti ekki opnað allt aftur fyrr en kennarinn leyfi það.
 - **Ný tegund í dag: einn hópur í hverri lotu, ekki á hverjum degi** (ákvörðun eiganda D4;
   `core/guide-record.js` `standing`). Eftir Námsleiðina færir hver lokin lota sem getur borið nýjar
   tegundir (Lota dagsins, Blandað eða lota í flokki tegundanna, a.m.k. `LIMITS.answersToCount` svör) næsta
-  hóp, og næsta lota getur fært þann næsta, án hámarks á dag. Áfram einn hópur í lotu, aldrei tveir; reglan
-  um nýjar gerðir og tegundir á bak við þyngd fyrst halda sér. Línan „Ný tegund í dag: …“ nefnir nú
+  hóp, og næsta lota getur fært þann næsta, án hámarks á dag. Áfram einn hópur í lotu, aldrei tveir; reglurnar
+  um nýjar gerðir og um að tegundir á bak við þyngd komi fyrst halda sér. Línan „Ný tegund í dag: …“ nefnir nú
   hópinn sem næsta lota færir. `docs/GUIDE.md` telur „sessions of Ný tegund í dag after the guide“
   (20/29/35 fyrir 8./9./10. bekk), og prófin láta nemanda taka þrjár slíkar lotur sama dag og fá þrjá hópa.
   Forskoðun umsjónarmanns segir „Ný tegund í dag, 2. hópur af N“ í stað „dagur 2 af N“.
@@ -208,7 +235,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   þarnæstu lotu hjá hverjum nemanda“. Eftir færsluna segir lína kennarans það líka:
   „Lota 2 af 19 · Næst: Nafnorð · Frásögn í lotu 3“.
 - **Lota 2 er ekki lengur þyngst**: seinni umferð bendinganna á hluta spurningar (hlekkurinn í Lesefni og
-  flaggið) kemur á fyrstu spurningu fyrstu lotu á eftir lotu 1 sem hefur ekkert á undan æfingunni, hvorki
+  fáninn) kemur á fyrstu spurningu fyrstu lotu á eftir lotu 1 sem hefur ekkert á undan æfingunni, hvorki
   útskýringu né boð um Lesefni (`core/guide-flow.js` `partsRound`, reiknað af leiðinni; í 8. bekk lota 3).
   Áður voru níu gluggar á undan fyrsta svari í lotu 2 (sex flipar, Lesefni og tvær bendingar), nú sjö. Nýtt
   mark í `LIMITS` (`dialogsBeforeAnswer`, 7) og próf sem telja glugga fyrir fyrsta svar í hverri lotu,
@@ -240,16 +267,16 @@ ber ekki saman við þessa lýsingu gildir þessi.
   (`narrowTail` í `tools/guide-flow-test.mjs`) fer með tvo flokka á í gegnum halann: dagskammtur í
   hvíld í réttri röð, ekkert lokað á skjánum, og lokaspjaldið aðeins þegar halinn er búinn. Á meðan
   stendur litla kortið áfram á heimaskjánum, án hnapps, og segir hvað kemur næst.
-- **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið framhjá punkti hefur líka fengið
+- **Forskoðunin stendur á réttum stað**: prufunemandi sem hefur farið fram hjá punkti hefur líka fengið
   það sem nemandi fær þar einu sinni: bendingarnar á hluta spurningar (í lotu 1 og í fyrstu lotu þar á eftir sem hefur ekkert á undan æfingunni), boðið um bekk og
   lokaspjaldið. Áður bauð forskoðun á lotu 12 bekkinn aftur og benti aftur á hluta spurningar.
 - **Verkefni eru eiginleiki** (`verkefni` í `core/features.js`, aðeins á atburði): fyrsta verkefnið frá
   kennaranum er útskýrt um leið og það kemur, á reitnum sjálfum efst á síðunni Æfa (eins og lifandi
   umferð): að kennarinn valdi efnið, að þar geti komið tegundir spurninga sem nemandinn hefur ekki kynnst,
-  hver með sýnidæmi, og hvar verkefnin eru. Verkefninu sjálfu er aldrei haldið aftur og tegundir þess
-  teljast kynntar eftir það. Vafrapróf: `assignment` í `tools/guide-flow-test.mjs` (þjónn í staðgengli
+  hver með sýnidæmi, og hvar verkefnin eru. Aldrei er haldið aftur af verkefninu sjálfu og tegundir þess
+  teljast kynntar eftir það. Vafrapróf: `assignment` í `tools/guide-flow-test.mjs` (staðgengill þjóns
   sendir verkefni eftir lotu 1).
-- Próf (`tests/core/guide-numbers.test.js`) heldur öllum skjám við sama númer á hverri lotu þegar kennari
+- Próf (`tests/core/guide-numbers.test.js`) gætir þess að allir skjáir sýni sama númer á hverri lotu þegar kennari
   færir flokka: hnappurinn á heimaskjánum, „opnast í lotu N“ þar og í Færnikortinu, Lesefni,
   Leiðarvísir, kortið og lína kennarans.
 
@@ -272,14 +299,14 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Engin lota án spurninga** (`core/guide.js`): þegar fáir flokkar eru á og tegundirnar þrýtur áður en
   allir eiginleikar hafa verið útskýrðir lýkur leiðsögninni þar, og það sem eftir er („halinn“) er útskýrt
   í hvíld eftir síðustu lotuna, þegar þarfir hvers eru uppfylltar, mest `momentsPerSitting` á dag, og
-  telst ekki sem „Lota“. Áður voru það allt að tíu „lotur“ með einni útskýringu hver.
+  telst ekki „Lota“. Áður voru það allt að tíu „lotur“ með einni útskýringu hver.
 - **Ný tegund í dag er einn hópur á dag**, nákvæmlega ein lína í `docs/GUIDE.md`; dagurinn er ekki lengur
   fylltur upp með tegund úr næsta hópi (það klauf pörin sem leiðin heldur saman og gat fært tvö ný
   svarsnið sama daginn). Dagarnir verða því jafnmargir og skjalið segir (20, 29 og 35 í 8., 9. og 10.
   bekk), og próf ber dagana sem hermdur nemandi fær saman við töfluna.
 - Athugasemdin við `LIMITS.answersToCount` segir nú það sem 14 daga reglan gerir: hvert svar á fyrri degi
-  telst æfing, hvers kyns sem er; á deginum sjálfum þarf lotu sem er leikin svo langt.
-- **Stilling er stillingaskráin og `docs/GUIDE.md`, ekkert annað.** Prófin sem negldu núverandi gildi í
+  telst æfing, hvers kyns sem það er; á deginum sjálfum þarf lotu sem er spiluð svo langt.
+- **Til að stilla leiðina þarf aðeins stillingaskrána og `docs/GUIDE.md`, ekkert annað.** Prófin sem negldu núverandi gildi í
   `ORDER` og `LIMITS` lesa nú `LIMITS` og útreiknuðu leiðina. Eftir standa reglur eigandans sjálfs, hver
   með skilaboðum sem segja að þetta sé regla eigandans og hvar henni er breytt: nafnorð, lýsingarorð og
   sagnorð fyrst; ein ný tegund í fyrstu lotu; Lota dagsins þegar þrír flokkar eru búnir; 15–50 lotur. Sé
@@ -293,11 +320,11 @@ ber ekki saman við þessa lýsingu gildir þessi.
   velkomin-spjaldið birtist, svo flipar, XP, stig, þyngd og markmið sjást hvorki á bak við það né eftir
   að því er lokað með ✕ eða Esc.
 - **Forskoðunin sýnir það sem nemandi sér**: prufunemandi stjórnandans (og `?guide=preview`) fær leiðina
-  nákvæmlega eins og nemandi, aðeins vistun er slökkt: velkomin-spjaldið á upphafsreit, útskýringar sem
+  nákvæmlega eins og nemandi, aðeins er slökkt á vistun: velkomin-spjaldið á upphafsreit, útskýringar sem
   atburðir kveikja, það sem bíður hvíldar, lokaspjaldið, og hliðin (áskorun bekkjarfélaga sést ekki fyrr
   en Einvígi er opið). „Spila lotuna“ byrjar lotuna á fyrsta takti hennar.
 - **Lokaspjaldið kemur strax**: nemandi sem hafði lokið öllum lotunum fékk það ekki við hleðslu þegar
-  ekkert bekkjarboð var til að sýna; boð um bekk sem ekkert sýnir heldur því ekki lengur aftur.
+  ekkert bekkjarboð var til að sýna; boð um bekk sem ekkert sýnir tefur það ekki lengur.
 - **„Æfa þetta“ í Lesefni bíður eftir flokknum**: hnappurinn birtist aðeins þegar nemandinn hefur kynnst
   tegund síðunnar og nefnir aðeins þær; annars segir ein lína hvenær hann opnast („opnast í lotu N“, úr
   reiknuðu leiðinni), og ekkert fyrir efni sem bekkurinn hefur ekki. Hann er ekki í boði meðan lota er í
@@ -345,10 +372,10 @@ ber ekki saman við þessa lýsingu gildir þessi.
   Textarnir eru í `TEXTS.shows` í `core/guide-tuning.js`.
 - **Einvígi**: kennt með *æfingaeinvígi* á móti tölvunni, greinilega merkt sem æfing, aðeins úr tegundum
   sem nemandinn hefur kynnst; það fer aldrei á þjóninn, á engan stigalista og í ekkert bekkjarmarkmið.
-  Raunverulegt einvígi dregur aðeins úr tegundum sem báðir hafa kynnst: þjónninn reiknar þær út þegar
+  Í raunverulegu einvígi koma aðeins spurningar af tegundum sem báðir hafa kynnst: þjónninn reiknar þær út þegar
   skorað er á, geymir þær með einvíginu (`types`) og afhendir báðum; einvígi án þeirra er byggt eins og
   áður. Séu sameiginlegar tegundir færri en þrjár er áskorunin ekki send og forritið segir hvers vegna.
-  Nemandi sem ekki er kominn að einvígjum á leiðinni sést ekki í listanum og þjónninn hafnar áskorun á
+  Nemandi sem ekki er kominn að einvígjum á leiðinni sést ekki á listanum og þjónninn hafnar áskorun á
   hann, svo enginn tapar einvígi sem hann sá aldrei. Bekkjareinvígi og lifandi umferðir eru útskýrð þegar
   kennari setur það fyrsta af stað.
 - **Lok leiðarinnar**: lokaspjald á fullgerðu kortinu, eitt merki („Leiðin á enda“), setningin um að nýjar
@@ -381,7 +408,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Spurningategundir**: allar tegundir sem nemandinn getur fengið, flokkur fyrir flokk, með nafni,
   lýsingu og hvenær þær koma („Komin“, „Kemur í lotu N“, „Ný tegund í dag“, þegar þyngdin nær tilteknu
   þrepi). „Sýna dæmi“ sýnir raunverulega spurningu af tegundinni með sýnidæmi. Nemandi á Námsleiðinni má
-  skoða dæmi um tegund sem er ekki komin; það telst ekki sem kynning á henni og breytir engu.
+  skoða dæmi um tegund sem er ekki komin; það telst ekki kynning á henni og breytir engu.
 - **Leiðin**: allt kortið með „Lota N af M“ eða „Námsleiðinni er lokið“ hjá nemanda sem er eða var á
   Námsleiðinni. Nemandi sem var aldrei á henni sér engan slíkan kafla.
 - Leit í nöfnum, skýringum og staðsetningum (líka án íslenskra stafa: „thyngd“ finnur „þyngd“), flokkar
@@ -445,8 +472,8 @@ ber ekki saman við þessa lýsingu gildir þessi.
   öll áður en nokkuð gerist: *Færa flokk fremst* (einn flokkur, hjá einum nemanda eða öllum hópnum; nýtt val
   kemur í stað þess fyrra), *Opna allt* og *Setja aftur á Námsleiðina*. Ákvörðunin er geymd á aðgangi
   nemandans, aldrei í þaki eða framvindu, og berst með þakinu (`S.allowed.guide`) næst þegar nemandinn opnar
-  forritið. Hún er skráð í atvikaskrá aðeins ef eitthvað breyttist. Þjónninn hefur eitt hlutverk fyrir
-  fullorðinn í hópi, svo kennari bekkjar og forsjáraðili fjölskyldu hafa sömu þrjú stjórntækin.
+  forritið. Hún er skráð í atburðaskrá aðeins ef eitthvað breyttist. Þjónninn hefur eitt hlutverk fyrir
+  fullorðna í hópi, svo kennari bekkjar og forsjáraðili fjölskyldu hafa sömu þrjú stjórntækin.
 - „Kennari opnar allt“ er eigið svið, `S.allowed.guide.open`, sem `guideOf` virðir; framvinda nemandans er
   ekki snert, svo að „setja aftur“ getur tekið það til baka. Nemandi sem er settur aftur á leiðina heldur
   öllu sem hann hefur lokið. Hann getur opnað allt sjálfur aftur á seinni degi (eftir sömu tvær viðvaranir),
@@ -473,7 +500,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 
 ##### Námsleiðin 2: skráin og hliðið (#280, hluti af #278)
 - Ekkert breytist enn hjá nemendum: enginn fær skrá fyrr en næsta skref (#282) kveikir á leiðinni.
-  Nemandi án skrár er án leiðar og ekkert er haldið aftur af honum, alveg eins og áður.
+  Nemandi án skrár er án leiðar og engu er haldið frá honum, alveg eins og áður.
 - Skráin (`S.guide`, `core/guide-record.js`) geymir hvaða tegundir nemandinn hefur kynnst og hvaða
   útskýringar hann hefur fengið, eftir auðkenni en ekki fjölda, og síðasta æfingadag. Tvö tæki sameinast
   sem sammengi: sama lotan á tveimur tækjum telst einu sinni.
@@ -549,7 +576,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   `/var/lib/fallaskoli` (§5.6).
 - Ný lína í bilanaleit: ef skyndimyndaskref *Deploy website* stöðvast á „unable to perform backup
   against uninitialized volume“ hefur engin vél tengt diskinn enn; *Set up website (once)* aftur
-  (það tekur enga skyndimynd) kemst framhjá því.
+  (það tekur enga skyndimynd) kemst fram hjá því.
 - Allar tilvísanir uppfærðar: README, CONTRIBUTING, `fly.toml`, vinnuflæðin, `mac/*.command`,
   athugasemdir í `server/` og prófum, `docs/PRIVACY.md`, `docs/BUILDING.md`, `docs/ARCHITECTURE.md`.
 
@@ -567,7 +594,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - Aðgangur sem er búinn til í Umsjón (eða með `server/admin.mjs nyr`) og lykilorð sem er endurstillt
   þar eru merkt: við næstu innskráningu birtist „Veldu þitt eigið lykilorð“ og ekkert annað opnast
   fyrr en nýtt lykilorð er valið (minnst tíu stafir, skrifað tvisvar, ekki það sama og það sem barst).
-  Lykilorðið sem barst er ekki spurt um aftur. Enginn annar sér nýja lykilorðið.
+  Ekki er spurt aftur um lykilorðið sem barst. Enginn annar sér nýja lykilorðið.
 - Aðgangur sem kemur inn með boðskóða velur lykilorðið sjálfur og er ekki merktur. Umsjónarlykilorð
   sem er lesið úr stdin (`--lesa-lykilord`) ekki heldur, né prófunaraðgangar (`--prufa`,
   `scripts/test-together.sh`).
@@ -583,15 +610,15 @@ ber ekki saman við þessa lýsingu gildir þessi.
 
 ### Vefsíðan: smíðaða síðan komst ekki í myndina (#156)
 - Fyrsta uppsetningin á Fly.io stöðvaðist á `COPY dist/fallaskoli-v*.html`: línan `dist/*/` í
-  `.dockerignore` átti að halda undirmöppum `dist/` utan myndarinnar, en Docker fjarlægir skástrik
-  aftast áður en borið er saman, svo hún hélt öllu í `dist/` utan, síðunni líka. Nú er allt í `dist/`
+  `.dockerignore` átti að útiloka undirmöppur `dist/` úr myndinni, en Docker fjarlægir skástrik
+  aftast áður en borið er saman, svo að hún útilokaði allt í `dist/`, síðuna líka. Nú er allt í `dist/`
   útilokað nema `dist/fallaskoli-v*.html`. Nýtt próf í `tests/build/packaging.test.js` les
   `.dockerignore` eins og Docker gerir og hefði fundið villuna.
 
 ### Tegundaprófun: `strictNullChecks` fyrir `server.mjs` (#242, 4. skref)
 - 132 villur leystar í `server/server.mjs`. Breytur sem uppfærsla á skrá setur (`clash`, `created`, `problem`,
   `made`, `duel` …) fá tegund sína við gerð, og það sem uppfærslan á alltaf að setja er sótt með
-  `setInUpdate`, sem kastar villu ef það vantar (áður: TypeError á sama stað). Fallaskrár í `core/`
+  `setInUpdate`, sem kastar villu ef það vantar (áður: TypeError á sama stað). Föll í `core/`
   (`buildLexicon`, `patternsOf`, `classColumns`) fá tegundir á valkvæðu færibreyturnar í athugasemdum.
   Engin hegðun breytist. Breytingin á listaskrám `store.mjs` er sú sama og í 2. skrefi.
 
@@ -600,15 +627,15 @@ ber ekki saman við þessa lýsingu gildir þessi.
   markar hverja setningu bankans og textanna með IceBERT-PoS (Miðeind) og ber orðflokk, fall, tölu og
   kyn saman við greiningu Greynis. Skýrslan (dist/icebert-pos/report.txt) segir við hvert orð sem
   breyttist frá `--base` hvort IceBERT er sammála nýja lestrinum, þeim gamla eða hvorugum, og telur
-  upp orðin þar sem þau tvö eru alltaf ósammála (kandídatar í `pipeline/parse_overrides.py`). Tólið
-  ákveður ekkert og samþykkir aldrei handfestuna. Þarf PyTorch og líkanið (um 1 GB);
+  upp orðin þar sem þau tvö eru alltaf ósammála (þau koma til greina í `pipeline/parse_overrides.py`). Tólið
+  ákveður ekkert og samþykkir aldrei manifestið. Þarf PyTorch og líkanið (um 1 GB);
   `requirements/icebert.txt` segir hvernig á Mac og Linux. Líkanið hefur ekki enn verið keyrt: prófin
   (`tests/tools/icebert-pos.test.js`) nota handsmíðuð mörk.
 
 ### Smækkun forritsins mæld og hafnað (#189)
 - Mælt var hvort borgaði sig að fjarlægja bil úr forritinu, smækka það alveg eða senda gögnin sem
   `JSON.parse('…')`. Á netinu sparast mest 7 % (Brotli), en þáttun og keyrsla í Chrome á fjórfalt
-  hægari örgjörva varð ekki hraðari í neinu afbrigðanna. Bygging forritsins er því óbreytt; tölurnar
+  hægari örgjörva varð ekki hraðari í neinu afbrigðanna. Smíði forritsins er því óbreytt; tölurnar
   og hvernig þær voru mældar eru í `docs/BUILDING.md` („Why the program is not minified“).
 
 ### Icegrams sem ókeypis annað álit í yfirlestri (#136)
@@ -647,7 +674,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - `scripts/restore-drill.sh` (og `mac/Restore drill.command`, tvísmellur) æfir endurheimt á tölvu
   eigandans án þess að snerta vefinn: dulkóðað afrit er lesið inn í nýja tímabundna möppu utan
   verkefnisins, forritið segir hve margir notendur eru í því (eftir hlutverki, aldrei með nafni) og
-  ræsir þjón á `localhost:8099` til að skrá sig inn og sjá framvinduna. Afritið á tölvunni er eytt
+  ræsir þjón á `localhost:8099` til að skrá sig inn og sjá framvinduna. Afritinu á tölvunni er eytt
   þegar æfingunni lýkur. `--check` segir aðeins hvort skráin opnast.
 - `docs/WEBSITE.md`, nýr kafli „Restoring“: æfingin, og tvö tilvik skref fyrir skref. Diskurinn er
   rangur (til baka í skyndimynd hjá Fly) og Fly er farið (nýr vefur og nýjasta skráin úr R2).
@@ -687,8 +714,8 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - 131 villa sem `--strictNullChecks` fann í `src/js/core/` (answer, review, skillmap, diagnosis, run,
   mastery, wordcard, today, difficulty) er leyst með tegundum í athugasemdum: breytur sem byrja sem
   `null` eða `[]` fá tegund þar sem þær verða til, `isObj` er tegundarvörður, villumynstrin fá
-  tegundina `Pattern`, og gildi sem kóðinn hefur þegar gætt er steypt á staðnum með skýringu. Engin
-  setning gerir annað en áður; `test:all` og vafraprófin eru óbreytt.
+  tegundina `Pattern`, og gildi sem kóðinn hefur þegar athugað fá tegundina tilgreinda á staðnum, með skýringu. Engin
+  skipun gerir annað en áður; `test:all` og vafraprófin eru óbreytt.
 - Flaggið er nú á í `tsconfig.json` (forritið). `server/tsconfig.json` erfir það og slekkur aftur á því
   þar til 223 villur þjónsins sjálfs eru leystar (skref 2–5 í `docs/TYPES.md`).
 - 2. skref, litlu einingar þjónsins (`store`, `reader*`, `rubric-*`, `static`, `live`, `privs`, `guard`,
@@ -720,13 +747,13 @@ ber ekki saman við þessa lýsingu gildir þessi.
   Eigandi ákvað (#249) að þær setningar séu rangar, svo að Fallaskóli gerir nú eigin athugasemd,
   `F_DIR_LOC`: „Hér á líklega að vera 'út í garðinn' eða 'úti í garðinum'“. Vinnsluferlið
   (`own_remarks` í `server/greynir_worker.py`) stingur upp á henni þar sem *út í* eða *út á* stendur á
-  undan nafnorði sem er þágufall með greini og ekkert annað, og neitunarreglan
+  undan nafnorði sem er í þágufalli með greini og getur ekki verið annað, og neitunarreglan
   (`server/greynir-veto.mjs`) heldur henni aðeins ef hreyfisögn af lista (`MOTION_VERBS`; ekki *koma*,
   ekki *gefa út*) stendur á undan og nafnorðið er útistaður af lista (`PLACES`: garður, tún, lóð,
   völlur, snjór …, og samsetningar af þeim). Staður sem er ekki á listanum fær enga athugasemd. Á
   eigin efni Fallaskóla, að #248 meðtöldu, kemur athugasemdin hvergi fram nema á setningunum fjórum í
   `MUST_FLAG`.
-- Vinnsluferlið heldur um 300 MB eftir ræsingu og um 410 MB eftir 500 texta (áður 420 og 540), og texti
+- Vinnsluferlið notar um 300 MB eftir ræsingu og um 410 MB eftir 500 texta (áður 420 og 540), og texti
   tekur nokkra hundraðshluta úr sekúndu. Vélin á Fly er áfram 1 GB.
 
 ### Ákvarðanir eigandans (#183)
@@ -758,7 +785,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   - *Málsnið: talmál og ritmál* (Málbeiting, 9. bekkur): `mb_snid_ord`, `mb_snid_finna`, `mb_snid`.
   - *n eða nn*, *y, ý og ey*, *Stór og lítill stafur* og *Greinarmerki*: `st_nn_greinir`, `st_nn`,
     `st_y`, `st_stafur_ord`, `st_stafur`, `st_merki`, `st_setning`.
-- **Stafsetning er nýr, sextándi flokkur** (`stafsetning`), í 8. bekkjar stillingunni og því kveikt á
+- **Stafsetning er nýr, sextándi flokkur** (`stafsetning`), í stillingu 8. bekkjar og því kveikt á
   honum hjá nýjum nemendum. Þetta er ákvörðun 3 í `docs/CURRICULUM.md`, tekin þegar eigandinn bað um
   efnið. Nemandi sem á vistaðar stillingar fær flokkinn eins og aðra nýja flokka; hægt er að slökkva á
   honum í *Stillingar og námsefni*. Stöðuprófið spyr nú einnar spurningar í viðbót (14 í 8. bekk; í 10.
@@ -772,7 +799,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   óháður yfirlesari (einnig gervigreind) las síðan hvert atriði og felldi út það sem hann gat ekki ábyrgst,
   um eitt atriði af hverjum fimmtán. **Enginn móðurmálshafi hefur enn lesið efnið.** Það sem ætti að
   lesa fyrst er í `content/REVIEW-NOTES.md`, og yfirlitssíðan (`node tools/review.mjs`) merkir þau atriði.
-- **Smíðin.** `pipeline/exercises_more.py` heldur nýju listunum við BÍN, Greyni og ÍNO og stöðvar
+- **Smíðin.** `pipeline/exercises_more.py` ber nýju listana saman við BÍN, Greyni og ÍNO og stöðvar
   smíðina á atriði sem stenst ekki (til dæmis: eignarfallssamsetning þar sem fyrri liðurinn er ekki
   eignarfall í BÍN; y-atriði þar sem skylda orðið hefur ekki sérhljóðið sem reglan nefnir; þrjár
   útgáfur setningar sem eru ekki sömu orðin). `pipeline/ino_phrases.py` les orðtök og orðaskiptingu úr ÍNO.
@@ -785,7 +812,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   - Spurning án setningar þekkist nú á atriðinu sem hún spyr um (`questionSig`), ekki aðeins á titlinum.
     Áður töldust tveir ólíkir málshættir „sama spurningin“ og hefðu ekki mátt koma hvor á eftir öðrum.
   - Vistuð framvinda (`tests/fixtures/saved-progress.expected.json`) fær flokkinn `stafsetning` í
-    `skills` og `enabled`; annað er óbreytt. Festu gildin í `tests/core/wordknowledge-readers.test.js`
+    `skills` og `enabled`; annað er óbreytt. Föstu gildin í `tests/core/wordknowledge-readers.test.js`
     eru endurnýjuð, því setningabankinn stækkaði og sömu fræ draga aðrar spurningar.
 - Próf: `tests/tasks/ten-nodes.test.js` (hver gerð á sínum hnút; tíðin borin saman við greininguna;
   greinirinn og *minn*-reglan; pörin í stafsetningu; röngu kostirnir í hverri gerð).
@@ -810,8 +837,8 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - `tools/manifest.mjs` telur nú með í inntaki (`INPUTS`) tvær skrár sem smíðin les en manifestið
   nefndi ekki: `sources/islensk_nutimamalsordabok_2026-02.xml` (`pipeline/build_freq.py` les
   málsniðsmerkin) og `data/ino.json` (skilgreiningarnar sem `pipeline/build_bundle.py` og
-  `pipeline/build_exercises.py` lesa). `data/ino.json` er inntak, ekki afurð: `tools/ino.mjs` skrifar
-  hana í höndunum en `scripts/build.sh` aldrei. Einnig `pipeline/phrases.py`, sem
+  `pipeline/build_exercises.py` lesa). `data/ino.json` er inntak, ekki afurð: `tools/ino.mjs`, sem er keyrt
+  í höndunum, skrifar hana en `scripts/build.sh` aldrei. Einnig `pipeline/phrases.py`, sem
   `pipeline/build_sentences.py` flytur inn.
 - Gögnin eru óbreytt; manifestið breytist aðeins um þessa þrjá inntakslykla.
 - Próf (`tests/build/manifest-inputs.test.js`) fellur ef eining í `pipeline/` er ekki í inntakinu, eða
@@ -824,7 +851,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   `secondlang`, `csp`, `static`, `log`, `admin`, `backup`, `privs`, reglurnar (`rubric-*`) og
   `greynir-veto`. Próf (`tests/build/typecheck.test.js`) fellur ef ný eining í `server/` er ekki með.
   Hegðun er óbreytt; engin villa fannst sem kæmi fram við keyrslu.
-- **Eina raunverulega villan sem fannst var í tegundalýsingu:** staða reiknings getur líka verið
+- **Eina raunverulega villan sem fannst var í tegundalýsingu:** staða aðgangs getur líka verið
   `"blocked"` (lokað af umsjónarmanni), en `Account` í `server/types.d.ts` leyfði aðeins `"active"` og
   `"pending"`. Lýsingin er leiðrétt; kóðinn fór alls staðar rétt með stöðuna.
 - Lagfært í lýsingum: JSDoc-lýsingar á `createLive`, `createTeamDuels`, `createCalibration`, `createGrading` og
@@ -838,21 +865,21 @@ ber ekki saman við þessa lýsingu gildir þessi.
   og `scripts/build.sh` athugar hana á undan gögnunum. Próf (`tests/build/reproducible.test.js`)
   fellur ef skrá í `sources/` er án gátsummu, ef summan passar ekki eða ef smíðin athugar hana ekki.
   Gögnin og manifestið eru óbreytt.
-- `docs/BUILDING.md` segir hvers vegna bæði `data/data_bundle.js` og skrárnar sem hann er gerður úr
+- `docs/BUILDING.md` segir hvers vegna bæði `data/data_bundle.js` og skrárnar sem hún er gerð úr
   (`lexicon.json`, `sentences.json`, `freq_lemmas.json`) eru í git.
 - **Tólin í `tools/` nota eitt `esc` og eitt `pct`** úr `src/js/core/html.js` og eitt `sleep` úr nýrri
   `tools/lib.mjs`, í stað afritanna. Skriftan inni í yfirlestrarsíðunni (`dist/review.html`) fær
-  töfluna sína frá sama `esc` og breytir því nú líka gæsalöppum (hún gerði það ekki, en ein köllun
+  töfluna sína frá sama `esc` og breytir því nú líka gæsalöppum (hún gerði það ekki, en eitt kall
   skrifar í eigind); skáletrið við gæsalappir helst eins. `pct` í `tools/load-test.mjs` reiknaði hundraðsmark (e. percentile)
   og heitir nú `percentile`.
 - `docs/SERVER.md` (1.5) segir hvaða línur þjónninn skrifar fyrir þann sem ræsti hann (á íslensku)
-  og hverjar eru atburðaskráin (JSON, fyrir `fly logs`).
+  og hverjar eru annállinn (JSON, fyrir `fly logs`).
 
-### Þjónninn: skriftarregla eftir tætigildi, `Origin: null` hafnað, viðvörun um slökkta öryggisrofa (#232)
-- **Content-Security-Policy forritsins leyfir ekki lengur hvaða innfellda skrift sem er**
-  (`'unsafe-inline'` er farið úr `script-src`). Í staðinn er SHA-256-tætigildi skriftarinnar í
+### Þjónninn: skriftur leyfðar eftir tætigildi, `Origin: null` hafnað, viðvörun um slökkta öryggisrofa (#232)
+- **Content-Security-Policy forritsins leyfir ekki lengur hvaða innfellda skriftu sem er**
+  (`'unsafe-inline'` er farið úr `script-src`). Í staðinn er SHA-256-tætigildi skriftunnar í
   forritsskránni reiknað þegar þjónninn les skrána (`server/csp.mjs`), svo endurbyggð skrá fær alltaf
-  rétt gildi. Skrift sem einhverjum tækist að lauma inn í síðuna keyrir ekki. Forritið hefur engin
+  rétt gildi. Skrifta sem einhverjum tækist að lauma inn í síðuna keyrir ekki. Forritið hefur engin
   `on…`-eigindi og enga `javascript:`-tengla, sem tætigildi nær ekki yfir; próf gætir þess.
   `style-src` er óbreytt. Skráin opnuð af diski (`file:`) hefur enga reglu, eins og áður.
 - **Skrifbeiðni (POST, PUT, DELETE, PATCH) með `Origin: null` er hafnað** (403). Það gildi kemur frá
@@ -872,7 +899,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   og **`ruff check`** keyrir Ruff (`ruff.toml`: pyflakes og bugbear) á `pipeline/`, `server/*.py` og
   `tools/**/*.py`. Bæði keyra í CI (`.github/actions/guards`), ESLint með athugasemdum á skrá og línu.
   Bæði eru eingöngu þróunartól: ESLint og viðbætur þess eru `devDependencies` (og því í leyfalistanum
-  með „Fylgir ekki afurðinni“), Ruff er sett upp eftir tætigildi úr `requirements/dev.lock.txt`.
+  með „Fylgir ekki forritinu“), Ruff er sett upp eftir tætigildi úr `requirements/dev.lock.txt`.
 - Lagað það sem fannst: ónotaðar breytur og innflutningar, tvítekinn lykill („ná“) í
   `pipeline/government.py` (sama gildi), athugun í `core/answer.js` sem var alltaf sönn, og fleira smálegt.
   Gögnin eru bæti fyrir bæti óbreytt; manifestið breytist aðeins í fingraförum Python-skránna og
@@ -909,7 +936,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - CI, deploy, release, setup-website og `./scripts/build.sh` keyra `node --test "tests/**/*.test.js"` (Node, ekki
   skelin, víkkar út gæsalappaða mynstrið í allar möppur) og `tools/test.mjs` finnur skrárnar í öllum möppum.
   `docs/BUILDING.md` lýsir möppunum.
-### Python-smíðin keyrir úr hvaða möppu sem er, með einingaprófum á vörðinn (#181)
+### Python-smíðin keyrir úr hvaða möppu sem er, með einingaprófum fyrir vörðinn (#181)
 - **Hvert forrit í `pipeline/` finnur `data/`, `content/` og `sources/` út frá eigin staðsetningu**
   (`Path(__file__)`), ekki út frá möppunni sem það er keyrt úr, hefur `main()` og keyrir aðeins undir
   `if __name__ == "__main__":`; innflutningur gerir ekkert. Allar skrár eru opnaðar með `with` og lesnar og
@@ -917,7 +944,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   skiptir ekki lengur um möppu).
 - **Gögnin hreyfast ekki:** `data/` er bæti fyrir bæti eins og áður; í `data/manifest.json` breytast aðeins
   fingraför Python-skránna sem breyttust.
-- **Einingapróf í `pipeline/tests/`** með `unittest` úr staðalsafninu (engin ný háðni): vörðurinn
+- **Einingapróf í `pipeline/tests/`** með `unittest` úr staðalsafninu (enginn nýr pakki): vörðurinn
   (`parse_guard.py`, á móti lítilli eftirlíkingu af BÍN), lesarinn á `content/` (`content_io.py`) og forritin
   sjálf (`pipeline/tests/test_scripts.py`). `./scripts/build.sh` keyrir þau fyrst í 3. þrepi og þar með endurgerðarprófið í CI.
   `docs/BUILDING.md` segir frá.
@@ -929,7 +956,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Orð sem verður erfitt í fyrsta sinn í lotunni (#17)** hefði fengið „Þrjár í röð“ einu sinni. Í staðinn er það
   geymt (`noteRescueWords`, `run.rescue`) og þegar nemandinn hættir býðst björgunaræfing á því, sama boð og utan
   lotu: einn borði í valinu, undir línunni sem lotan endar á, aldrei gluggi og því aldrei yfir merkjaglugga.
-  Fleiri orð en eitt eru öll í sama borðanum („Þessi orð eru í hættu: …“), með hnapp („Bjarga orðinu …“) fyrir
+  Fleiri orð en eitt eru öll í sama borðanum („Þessi orð eru í hættu: …“), með hnappi („Bjarga orðinu …“) fyrir
   hvert af fyrstu þremur, „og N til viðbótar“ um hin, og eitt „Ekki núna“. Þegar björgunaræfingu á einu þeirra
   lýkur (eða hætt er í henni) birtist borðinn aftur með orðunum sem eftir eru; aðeins „Ekki núna“ og ný lota leggja þau
   til hliðar (`offerRescue`, `restoreRescue` í `src/js/control/drill.js`). Hvert orð er boðið einu sinni, og
@@ -956,7 +983,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Þegar nemandinn hættir** (× og „Já, hætta“) kemur engin samantekt: ein lína neðst á skjánum („34 svör ·
   28 rétt · +240 XP“, `toast` í `src/js/ui/dom.js`, lesin af skjálesara), lotan er skráð í `S.runs` með `e: 1`
   og birtist fremst í „Síðustu lotur“ með ∞, og hún telst með í bekkjarmarkmiðinu þegar hún náði lágmarkinu
-  (10 svör). Vörnin um lotuskrána (`runsSlice.clean`) leyfir nú allt að 10.000 í talningum í stað 100.
+  (10 svör). Vörnin á lotuskránni (`runsSlice.clean`) leyfir nú allt að 10.000 í talningum í stað 100.
 - Vistun er óbreytt: ein vistun á hvert svar, eins og í annarri lotu. Ný útgáfa er ekki sótt á meðan lotan er
   í gangi (`safeMoment`), aðeins í valinu eftir að henni lýkur.
 - **Kynningin:** á *Merki og framvinda* eftir fyrstu Lotu dagsins bætist við, undir stigi 4: „Endalaus lota, þar
@@ -980,13 +1007,13 @@ ber ekki saman við þessa lýsingu gildir þessi.
   þegar síðasta tengingin lokast (`app.keepWorkerOnClose`).
 - `fly.toml`: `kill_signal = "SIGINT"` og `kill_timeout = 10`, svo Fly bíði lengur en þessar 8 sekúndur
   (sjálfgefin gildi Fly eru talin SIGINT og 5 s; eigandi staðfesti). `docs/HOSTING.md` segir frá línunni.
-- Próf: `tests/server/shutdown.test.js` keyrir raunverulegan þjón sem barnaferli á eigin gagnamöppu: vistun sem er í
+- Próf: `tests/server/shutdown.test.js` keyrir raunverulegan þjón sem sérstakt ferli á eigin gagnamöppu: vistun sem er í
   vinnslu þegar merkið kemur klárast og er geymd; tenging sem var í notkun er ekki notuð aftur; beiðni sem lýkur aldrei heldur ferlinu ekki lifandi; annað
   merki stöðvar strax; og harða markið með `settle` sem skilar sér aldrei.
 
 ### Þjónninn: villa 500 (ENOENT) þegar gagnamöppu var eytt undir vistun (#215)
 - Tvær keyrslur vafraprófanna fengu `PUT /state` → 500 með ENOENT úr `rename` í `writeAtomic`. Orsökin er í
-  prófunum, ekki í skrifunum: `tools/server-test.mjs` tók þjóninn niður og eyddi gagnamöppunni á meðan vistun
+  prófunum, ekki í skrifunum: `tools/server-test.mjs` stöðvaði þjóninn og eyddi gagnamöppunni á meðan vistun
   sem síða sendi um leið og hún lokaðist var enn í vinnslu. `server.close` bíður eftir tengingunum, ekki eftir
   beiðnunum sem eru í vinnslu.
 - Nýtt: `app.settle()` bíður eftir öllum beiðnum í vinnslu og öllum skrifum í biðröð geymslunnar
@@ -1002,7 +1029,6 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - Próf: `tests/server/store-stress.test.js` — 600 skrif án biðraðar í sex skrár í einu og 1.200 vistanir sex nemenda á
   tveimur tækjum hvers með endurhleðslum og 409-sameiningum: engin villa, engin vistun týnist, engin skrá hálf;
   og `app.settle()` og rofin tenging.
-  tveimur tækjum hvers með endurhleðslum og 409-sameiningum: engin villa, engin vistun týnist, engin skrá hálf.
 ### Kynningarprófið óháð klukkunni (#218)
 - `tools/tour-test.mjs` fann fimm villur í fyrstu Lotu dagsins á 390 px þegar það var keyrt að degi til, en engar
   að nóttu. Forritið sjálft var í lagi. Prófið gerði ráð fyrir að eitt rétt svar í stöðumatinu ynni merki, en þau
@@ -1014,17 +1040,14 @@ ber ekki saman við þessa lýsingu gildir þessi.
 
 ### Þjónninn svarar `HEAD` eins og `GET` (#194)
 - **`HEAD` fékk 404 á hverri slóð**, líka `/`, `/health` og `/personuvernd`, svo að vöktun sem spyr með
-  `HEAD` (t.d. UptimeRobot) og sumir skyndiminnisþjónar sáu vefinn sem niðri. Nú svarar hver slóð sem
+  `HEAD` (t.d. UptimeRobot) og sumir skyndiminnisþjónar töldu að vefurinn lægi niðri. Nú svarar hver slóð sem
   svarar `GET` líka `HEAD`, með sömu stöðu og sömu hausum (`Content-Length`, `ETag`, `Content-Encoding`,
   `Vary`) en engu meginmáli. Óþekkt slóð er áfram 404.
-- **Ekkert keyrt að óþörfu.** `HEAD /calibration` hefur ekki vikulega kvörðun af stað. Google-innskráningin,
+- **Ekkert keyrt að óþörfu.** `HEAD /calibration` setur ekki vikulega kvörðun af stað. Google-innskráningin,
   straumar lifandi umferðar og niðurhal gagna (`/account/export`, `/admin/users/:id/export`, sem skráir í
-  atvikaskrá, og `/admin/classifier/samples.json`) svara `HEAD` með 405 (`Allow: GET`), því að þar má leiðin
+  atburðaskrá, og `/admin/classifier/samples.json`) svara `HEAD` með 405 (`Allow: GET`), því að þar má leiðin
   ekki keyra fyrir það eitt að einhver gái (`docs/API.md`). Próf les allar leiðir þjónsins og stöðvar
-  `GET`-leið sem skrifar eða skráir í atvikaskrá án þess að hafna `HEAD`.
-- **Ekkert keyrt að óþörfu.** `HEAD /calibration` hefur ekki vikulega kvörðun af stað. Google-innskráningin
-  og straumar lifandi umferðar svara `HEAD` með 405 (`Allow: GET`), því að þar má leiðin ekki keyra fyrir
-  það eitt að einhver gái (`docs/API.md`).
+  `GET`-leið sem skrifar eða skráir í atburðaskrá án þess að hafna `HEAD`.
 
 ### Kynningin heldur áfram: ein ábending fyrir hvern eiginleika þegar hann á við (#153)
 - **Eftir kynninguna fær nemandinn eina stutta ábendingu um hvern eiginleika, í fyrsta sinn sem hann á við**,
@@ -1036,9 +1059,9 @@ ber ekki saman við þessa lýsingu gildir þessi.
   er til (#147): auðkennið `endless` er frátekið og `POINTER_TEXTS`/`pointerAt` í `src/js/ui/tour.js` eru staðurinn.
 - Ábending kemur aðeins þegar ekkert er í gangi: valið á Æfa á skjánum, engin lota, enginn gluggi opinn og enginn
   merkjagluggi bíður; aldrei yfir spurningu eða merkjaglugga, og á þjóni ekki fyrr en athugað hefur verið hvort
-  nemandinn eigi að fara aftur inn í beina umferð. Mest ein í hverri heimsókn: eftir ábendingu, eða eftir skref
+  nemandinn eigi að fara aftur inn í lifandi umferð. Mest ein í hverri heimsókn: eftir ábendingu, eða eftir skref
   kynningarinnar sjálfrar, bíður sú næsta þar til lota hefur verið hafin. Ábending sem ekki tekst að teikna er
-  lögð frá strax, svo að síðan verður aldrei óvirk undir engu. Á meðan hún er á skjánum bíða merkjagluggar og ný
+  felld niður strax, svo að síðan verður aldrei óvirk undir engu. Á meðan hún er á skjánum bíða merkjagluggar og ný
   útgáfa er ekki sótt (`tour.active()`). *Allt í lagi* og Escape loka henni; „Sleppa kynningunni“ lokar öllum.
 - **Skráin:** `S.tour.pointers`, listi yfir ábendingarnar sem hafa birst, skrifaður um leið og hver birtist.
   Nemandi sem sleppti kynningunni fær engar. Listinn er hreinsaður í `migrate` og í vörn þjónsins (aðeins
@@ -1052,7 +1075,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - `server/auth.mjs`, `store.mjs`, `guard.mjs`, `privacy.mjs` og `reader*.mjs` eru nú tegundaprófaðar
   (`// @ts-check`, `npm run typecheck`): aðgangar, lykilorð, setur, vistuð framvinda með skrifaskrá og
   endurstillingu, persónuverndarsíðan og athugasemdir yfirlestrarins (líka `unread`, #195).
-  Sameiginlegu lögunin eru í `server/types.d.ts`. Þjónninn er prófaður sem sérstakt verkefni
+  Sameiginlegu tegundirnar eru í `server/types.d.ts`. Þjónninn er prófaður sem sérstakt verkefni
   (`server/tsconfig.json`) með tegundum Node (`@types/node` 22, nýr þróunarpakki: hann bætist í
   leyfalistann og gagnaskrána, `data/manifest.json`, en gögnin sjálf eru óbreytt), svo að kóði sem
   keyrir í vafra sér hvorki `process` né `Buffer`. `tests/build/typecheck.test.js` gætir beggja.
@@ -1126,7 +1149,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   þessu tagi eru taldar sér, svo að þær ýta aldrei raunverulegri athugasemd út fyrir hámarkið (40).
 - Skýrslan `tests/fixtures/greynir-corpus.txt` merkir E001 nú `NOTE`; 7 á réttum texta og 16 Villuveiðaratriði
   sem fá enga athugasemd fá þessa. Orðalagið er í `content/REVIEW-NOTES.md`.
-- Próf: `tests/server/greynir-veto.test.js`, `tests/server/writing.test.js` (þjónn með gervistarfsmanni, og kjarninn) og
+- Próf: `tests/server/greynir-veto.test.js`, `tests/server/writing.test.js` (þjónn með gerviferli, og kjarninn) og
   `tools/browser-test.mjs`.
 
 
@@ -1155,13 +1178,13 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - `node tools/audit/sample-tasks.mjs` (í `docs/CONTENT.md`) hrundi á skriflegu spurningunum sem netþjónninn
   metur (þær hafa ekkert orð); nú sýnir það spurninguna. `tests/tools/audit-sample-tasks.test.js` keyrir það.
 ### Ritun: einn hægur texti fellir ekki lengur yfirlestur hinna sem bíða (#172)
-- GreynirCorrect-starfsmaðurinn les einn texta í einu, en allt að fjórir textar voru sendir til hans í
+- GreynirCorrect-vinnsluferlið les einn texta í einu, en allt að fjórir textar voru sendir til þess í
   einu og tími hvers taldist frá því að hann var sendur. Fjórði textinn eyddi því tímanum sínum í að bíða
-  eftir hinum þremur, og þegar tími einhvers textans rann út var starfsmanninum lokað og **allir** textarnir
-  í röðinni féllu. Nú bíða textarnir í röð í Node (`serial` í `server/reader.mjs`), starfsmaðurinn fær
-  einn í einu og tími hvers texta (8 s) telst frá því að starfsmaðurinn fær hann. Sá sem rennur út á tíma
-  fellur einn; hinir fá nýjan starfsmann. Mörkin eru óbreytt: fjórir textar í röð, átta sekúndur á texta.
-  Próf: `tests/server/writing.test.js` (gervistarfsmaður, fjórir textar í einu, einn hangir) og
+  eftir hinum þremur, og þegar tími einhvers textans rann út var ferlið stöðvað og **allir** textarnir
+  í röðinni féllu. Nú bíða textarnir í röð í Node (`serial` í `server/reader.mjs`), ferlið fær
+  einn í einu og tími hvers texta (8 s) telst frá því að ferlið fær hann. Sá sem fellur á tíma
+  fellur einn; hinir fá nýtt ferli. Mörkin eru óbreytt: fjórir textar í röð, átta sekúndur á texta.
+  Próf: `tests/server/writing.test.js` (gerviferli, fjórir textar í einu, einn hangir) og
   `tests/server/reader.test.js`.
 - Biðin eftir að röðin komi að texta er í mesta lagi 24 sekúndur (þrisvar sinnum tíminn á texta); eftir
   það fær nemandinn „Margir eru að láta lesa yfir núna. Reyndu aftur eftir smástund.“ Texti nemanda sem
@@ -1169,7 +1192,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   stendur *Les yfir… Það getur tekið smástund.*
 
 ### Fljótlegri prófakeyrsla: `npm test` og `npm run test:all` (#160)
-- **`npm test` er nú fljótlega keyrslan** fyrir hverja PR-beiðni: hún sleppir nokkrum tugum prófa sem eru merkt
+- **`npm test` er nú fljótlega keyrslan** fyrir hverja beiðni um sameiningu: hún sleppir nokkrum tugum prófa sem eru merkt
   `slow()` (`tests/slow.js`): yfirferðum yfir heila banka og tölfræði yfir þúsundir spurninga, hvert 2 s
   eða meira. Á tveggja kjarna vél, sem annað var keyrt á um leið: um 4 mín. í stað 14 (öll
   prófin, um tvö þúsund, í `npm run test:all`: tæpar 7 mín., því tvær skrár eru keyrðar samtímis).
@@ -1193,7 +1216,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - Nýju textarnir eru í `content/REVIEW-NOTES.md` til yfirlestrar.
 
 ### Vikulegt dulkóðað öryggisafrit utan Fly, í Cloudflare R2 (#158)
-- **Nýtt verkflæði, `Backup`** (`.github/workflows/backup.yml`), keyrir á mánudagsmorgnum og með
+- **Nýtt vinnuflæði, `Backup`** (`.github/workflows/backup.yml`), keyrir á mánudagsmorgnum og með
   hnappi. Þjónninn tekur afritið sjálfur (`server/backup.mjs taka`) og dulkóðar það þar með
   `FALLASKOLI_BACKUP_KEY`, svo lykilsetningin fer aldrei til GitHub. Skráin er sótt með `flyctl ssh sftp`,
   athugað að hún sé dulkóðað afrit og ekkert annað (`tools/offsite-backup.mjs check`) og send í lokaða
@@ -1202,8 +1225,8 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Afrit lifa ekki lengur en persónuverndarsíðan lofar.** Hver keyrsla eyðir afritum eldri en
   `FALLASKOLI_BACKUP_DAYS` − 8 daga (22 með 30 daga sjálfgefnu gildi), líka þegar afritunin sjálf mistókst,
   svo ekkert afrit í fötunni verður eldra en 29 daga — fjögur nýjustu. Í tillögu málsins stóð „tólf nýjustu“,
-  sem hefði geymt eytt aðgang í 84 daga.
-- Meðan leyndarmálin vantar gerir verkflæðið ekkert og er grænt, með athugasemd um hver vantar.
+  sem hefði geymt eyddan aðgang í 84 daga.
+- Meðan leyndarmálin vantar gerir vinnuflæðið ekkert og er grænt, með athugasemd um hver vantar.
   Leiðbeiningar fyrir eigandann eru í `docs/WEBSITE.md` („Backup outside Fly“); Cloudflare er komið
   í `docs/PRIVACY.md` §2, §4 og §6. Eigandinn þarf enn að vista vinnslusamning Cloudflare og bæta
   Cloudflare við setninguna `FALLASKOLI_HOSTING` í persónuverndartilkynningunni (og ákveða hvort
@@ -1211,11 +1234,11 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - Hvert leyndarmál fer aðeins í þau skref sem nota það, aldrei í aðgerðir utan safnsins.
 
 ### Ritun: athugasemd lendir á réttum stað á eftir broskalli (#171)
-- GreynirCorrect-starfsmaðurinn taldi staðsetningu athugasemda í Unicode-táknum (Python) en vafrinn í
+- GreynirCorrect-vinnsluferlið taldi staðsetningu athugasemda í Unicode-táknum (Python) en vafrinn í
   UTF-16-einingum (JavaScript); broskall og annað tákn utan grunnsviðsins eru eitt tákn en tvær einingar.
   Hver broskall á undan athugasemd færði merkinguna því um einn staf til vinstri, og þegar orðið kom
-  oftar fyrir í textanum var merkt fyrsta tilvik þess, ekki það sem athugasemdin átti við. Starfsmaðurinn
-  breytir nú `start`/`end` í UTF-16-einingar áður en hann sendir þær (`utf16` í `server/greynir_worker.py`);
+  oftar fyrir í textanum var merkt fyrsta tilvik þess, ekki það sem athugasemdin átti við. Ferlið
+  breytir nú `start`/`end` í UTF-16-einingar áður en það sendir þær (`utf16` í `server/greynir_worker.py`);
   `quote` er óbreytt, svo að `text.slice(start, end) === quote` í JavaScript. Próf:
   `tests/server/greynir-offsets.test.js` (broskallar á undan, inni í og á milli athugasemda, bókstafur utan
   grunnsviðsins og venjulegur íslenskur texti) og ferðin í vafranum í `tools/server-test.mjs`.
@@ -1253,9 +1276,9 @@ ber ekki saman við þessa lýsingu gildir þessi.
   án síunnar; 17 sem aðeins fengu E001 fá nú enga athugasemd. Villur sem sían má aldrei fella (*Hún lesa
   bókina*, *Við vorum út í garðinum* …) eru í safninu líka. `tests/tools/greynir-corpus.test.js` stöðvast þegar
   skýrslan breytist (aðeins þar sem reynir-correct er uppsett).
-- Starfsmaðurinn sendir `quote` með hverri staðsettri athugasemd, svo að tilvitnanaprófið í
-  `server/reader.mjs` nær líka til Greynis. Hann þáttar hverja setningu í mesta lagi einu sinni og notar
-  n-gramma-líkan GreynirCorrect sjálfs; hann notar um 40–70 MB meira minni en áður, og vélin á Fly.io fær
+- Vinnsluferlið sendir `quote` með hverri staðsettri athugasemd, svo að tilvitnanaprófið í
+  `server/reader.mjs` nær líka til Greynis. Það þáttar hverja setningu í mesta lagi einu sinni og notar
+  n-gramma-líkan GreynirCorrect sjálfs; það notar um 40–70 MB meira minni en áður, og vélin á Fly.io fær
   512 MB skiptiminni (`swap_size_mb`).
 
 ### CI og gámurinn: sömu varnir á `main`, fest útgáfa alls (#173)
@@ -1267,7 +1290,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **„Reproducible data“ keyrir aftur þegar málfræðisöfnin breytast.** Slóðasían nefndi enn
   `requirements*.txt` eftir að skrárnar fluttust í `requirements/` (#144). Nú nefnir hún
   `requirements/build.txt`, `requirements/build.lock.txt`, `tools/licenses.mjs`, `package.json` og
-  vinnuflæðið sjálft, og próf bilar ef sía í einhverju vinnuflæði nær ekki í neina skrá.
+  vinnuflæðið sjálft, og próf fellur ef sía í einhverju vinnuflæði nær ekki í neina skrá.
 - **Allt fest:** `actions/*` eftir commit-SHA með útgáfuna í athugasemd (eins og flyctl), `permissions`
   efst í hverju vinnuflæði, og Node- og Python-myndirnar eftir digest í báðum Dockerfile-skránum. Venjulega
   myndin (`plain`) notar nú sömu föstu Node-mynd (Debian slim) og annað, ekki fljótandi `node:22-alpine`.
@@ -1290,26 +1313,26 @@ ber ekki saman við þessa lýsingu gildir þessi.
   þegar þjónninn hefur staðfest vistun, svo framvinda úr öðru tæki tapast ekki þótt vistun eftir sameiningu
   mistakist (t.d. þegar þjónninn fer niður í miðri vistun). Fyrsta vistun á aðgangi sem á enga framvindu
   (`If-None-Match: *`) skrifar ekki yfir fyrstu vistun annars flipa.
-  Án grunns tekur aðeins það sem telst (XP, fjöldi svara, dagar, merki, talningar eftir tegund, hnút, villu og
-  orði, upprifjunarröðin) það hærra af tvennu; lækkað dagsmarkmið eða lækkað þrep helst lækkað.
+  Án grunns gildir hærri talan aðeins um það sem er talið (XP, fjölda svara, daga, merki, talningar eftir tegund, hnút, villu og
+  orði, upprifjunarröðina); lækkað dagsmarkmið eða lækkað þrep helst lækkað.
   Vistun sem er enn á leiðinni (t.d. þegar síðan er endurhlaðin strax eftir svar) er ekki tvítalin þótt hún
   komist til skila eftir að nýja síðan hefur spurt þjóninn.
   Síða sem er nýrri en þjónninn (eftir að þjónn var færður aftur um útgáfu) fær 503 og geymir svörin; þjónninn
   vistar ekki nýrri framvindu á eldra sniði.
 - **Endurstilling umsjónarmanns stendur.** Útgáfunúmer framvindunnar heldur áfram eftir endurstillingu, og
-  vistun opinnar síðu eða afrit í tæki sem byggir á útgáfu frá því fyrir endurstillingu er hafnað, líka eftir
+  vistun opinnar síðu eða afriti í tæki sem byggir á útgáfu frá því fyrir endurstillingu er hafnað, líka eftir
   að ný framvinda hefur verið vistuð; framvindan kemur ekki aftur. Endurstillingin geymir ekki lista yfir
   vistanir nemandans, og framvinda sem var í vafranum frá því fyrir aðganginn er ekki sett aftur á þjóninn
   eftir endurstillingu. Útrunnin afrit í vafranum (30 dagar) hverfa þegar forritið er opnað, hvaða aðgangi sem
   þau tilheyra.
   `keepalive` er aðeins notað undir 48 KB í bætum (íslenskur stafur er tvö bæti).
-- **Það sem er ekki rof er ekki reynt aftur og aftur.** Útrunnin innskráning fer á innskráningarsíðuna á
+- **Það sem er ekki rof er ekki reynt aftur og aftur.** Sé innskráningin útrunnin opnast innskráningarsíðan á
   öruggu augnabliki (afritið bíður og sameinast eftir innskráningu); aðgangur sem er horfinn tekur afritið
-  með sér; framvinda sem þjónninn tekur ekki við (413) er sögð strax og skráð í `fly logs` (`too-large`).
+  með sér; taki þjónninn ekki við framvindunni (413) er sagt frá því strax og það skráð í `fly logs` (`too-large`).
 - **Síða sem opnast meðan þjónninn er að endurræsa** sýnir „Ekkert samband“ og reynir sjálf aftur.
 - **Ekkert sést nema það vari.** Fyrstu mínútuna segir forritið ekkert; eftir það birtist ein lágstemmd lína,
   „Svörin þín eru geymd í tækinu og verða vistuð um leið og samband næst.“, sem hverfur við fyrstu vistun.
-  Villusvar (5xx) frá þjóni sem er að endurræsa er ekki lengur tekið sem „enginn þjónn hér“ (sem hefði hafið
+  Villusvar (5xx) frá þjóni sem er að endurræsa er ekki lengur túlkað sem „enginn þjónn hér“ (sem hefði hafið
   sérstaka framvindu í vafranum).
 - **Ný útgáfa tekin á öruggu augnabliki, án þess að ýtt sé á neitt.** Á valskjá Æfa-flipans, eða milli lota
   á Æfa-flipanum þegar síðan er ekki á skjánum; aldrei á öðrum flipa (hálfútfyllt eyðublað), í miðri spurningu,
@@ -1359,7 +1382,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   Aldrei notandanafn, auðkenni, gælunafn, framvinda, svör né fyrirspurnarstrengur: áður var öll `req.url`
   skrifuð við 500-villu og hún getur borið OAuth-kóða eða boðskóða. Skráarheiti framvindu (með auðkenni
   notanda) og bútar úr ólæsilegu JSON eru klipptir úr skilaboðunum (`server/log.mjs`).
-- **Óhöndluð villa eða höfnun utan beiðni** er skrifuð og þjónninn hættir með villukóða, svo Fly ræsi hann
+- **Ógripin villa eða höfnun utan beiðni** er skrifuð og þjónninn hættir með villukóða, svo Fly ræsi hann
   aftur, í stað þess að halda áfram í óvissu ástandi.
 - **Greynir-hjálparinn** skráir ræsingu, hve lengi hann var að verða tilbúinn, hrun, stöðvun eftir of
   hægan texta og endurræsingu: aðeins tölur og tíma, aldrei texta.
@@ -1390,11 +1413,11 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Vefurinn keyrir með ritunaryfirlestrinum:** `fly.toml` smíðar `greynir`-markið á 1 GB vél (þjónninn um
   230 MB og Greynir um 380 MB, mælt). Biðtími heilsuprófs eftir ræsingu er 45 s (var 15 s); vélin sefur
   áfram þegar enginn æfir.
-- `puppeteer-core` er orðið þróunarpakki (25.19.0), svo `npm audit --omit=dev` finnur ekkert. Handfestan
+- `puppeteer-core` er orðið þróunarpakki (25.19.0), svo `npm audit --omit=dev` finnur ekkert. Manifestið
   skráir aðeins nýju útgáfuna af pakkanum; `data/licenses.js` er endursmíðuð.
 
 ### Snyrtilegri möppur (#144)
-- **Efsta stig geymslunnar heldur aðeins utan um það nauðsynlega.** Smíðaskriftur eru í `scripts/`
+- **Efst í geymslunni er nú aðeins það nauðsynlegasta.** Smíðaskriftur eru í `scripts/`
   (`./scripts/build.sh`, `./scripts/build-in-container.sh`, `./scripts/test-together.sh`), smíðagámurinn í
   `docker/`, Python-pakkalistar í `requirements/` (`build.txt`, `writing.txt`, hvor með sinn læsta lista),
   tvísmellsskrár eigandans í `mac/`, `WEBSITE.md` í `docs/` og úrtaksskriftur yfirferðarinnar í `tools/audit/`.
@@ -1402,7 +1425,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Fjarlægt** (geymt í sögu git): afhendingarnótan og `dump.py` úr málfræðiyfirferðinni í nóvember,
   ónotaða `common_words.json` og `tools/content-from-py.py`, sem var til einnar notkunar.
 - `/_archive/` er hunsað af git: þangað fara gamlar smíðar og prófunaraðgangar á tölvu eigandans.
-- Gögnin eru óbreytt; handfestan skráir aðeins breyttar athugasemdir í fjórum efnisskrám og fjórum
+- Gögnin eru óbreytt; manifestið skráir aðeins breyttar athugasemdir í fjórum efnisskrám og fjórum
   Python-skrám sem nefna nýju slóðirnar.
 
 ### README styttur (#142)
@@ -1419,7 +1442,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   `S.words`, sem taldi öðruvísi.
 - **Ein spurning er eitt svar um orðið:** beygingartafla um *hestur* telst eitt svar, rétt ef taflan var
   rétt. Áður taldist hver reitur sér, svo að tíu reita tafla taldist tíu svör. Eftir slæma töflu er því
-  sjaldnar boðin björgunaræfing. Merkingarspurningin og aukasetningin teljast ekki sem svar, eins og
+  sjaldnar boðin björgunaræfing. Merkingarspurningin og aukasetningin teljast ekki svar, eins og
   í færslunum.
 - Gamla `S.words` er ekki lesin lengur (`STATE_VERSION` 13). Að ákvörðun eigandans er henni sleppt en
   ekki breytt: hún sagði aldrei hvaða spurning gaf svarið, og aðeins prófunaraðgangar höfðu hana.
@@ -1453,7 +1476,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   (`dist/review.html`), undir „Sögukortið“.
 - Allt sem les textana gerir það gegnum `src/js/tasks/texts.js`: sögur, fræðitextar, setningar,
   þættir, aðalatriði og spurningar texta. Þetta á við um Lesskilning, Frásögn og yfirlestur þjónsins.
-  `core/storymap.js` er horfin inn í hana. Lögun texta er skráð þar og í `types.d.ts` (`Text`).
+  `core/storymap.js` er horfin inn í hana. Gagnasnið texta er skráð þar og í `types.d.ts` (`Text`).
 - **Ekkert breytist fyrir nemendur:** gögnin eru endursmíðuð eins, fyrir utan nýja listann
   (`EX.sogukort`), og `tools/task-snapshot.mjs` finnur 24.588 tilvik eins.
 
@@ -1486,8 +1509,8 @@ v6.16.0 fékk aldrei merki (tag) né útgáfu á GitHub; breytingarnar hér fyri
 næstu útgáfu, ásamt þeim hér fyrir ofan.
 
 ### Frásögn, skref 4–6: nemandinn skrifar, þjónninn les yfir (#40)
-- **Þrjár nýjar spurningagerðir í Frásögn,** aðeins fyrir nemendur sem umsjónarmaður hefur leyft að
-  þjónninn lesi yfir (aðrir sjá þær aldrei): „Skrifaðu hlutann sem vantar“ (einn hluta sögukortsins
+- **Þrjár nýjar spurningagerðir í Frásögn,** aðeins hjá nemendum sem umsjónarmaður hefur veitt leyfi
+  („Leyfa spurningar sem þjónninn les“; aðrir sjá þær aldrei): „Skrifaðu hlutann sem vantar“ (einn hluta sögukortsins
   vantar í sögu og táknið hans stendur í eyðunni), „Ný saga með sama sniði“ (saga með sögukortinu sínu,
   og nemandinn skrifar nýja sögu með sömu sex hlutum) og „Þín eigin saga“ (táknin sex eru gátlisti).
 - Claude les textann á þjóninum eftir sögukortinu: hvaða hlutar eru komnir, hvort röðin gengur upp,
@@ -1506,12 +1529,12 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   til. Svarið er merkið í textaskránni (`Hún{Sara}`); hin orðin finnur smíðin sjálf, með Greyni og BÍN.
 - **Kynið fyrst, svo merkingin:** í texta af þyngd 1 eru hin orðin í öðru kyni eða tölu en fornafnið
   (*Hún … Sara*, ekki *strætó*). Frá þyngd 2 eru þau allt persónur sögunnar í sama kyni og tölu, svo að
-  merkingin ein sker úr (*Pétur lánaði honum* — ekki sjálfum sér, svo Gunnari). Fornafn sem ekkert er
-  að velja á milli er ekki spurt um.
-- Smíðin stöðvar nú líka ef Greynir les ekkert nafnorð í því sem fornafn vísar til. Tvær nýjar sögur með
+  merkingin ein sker úr (*Pétur lánaði honum* — ekki sjálfum sér, svo Gunnari). Ekki er spurt um fornafn
+  þegar ekkert er að velja á milli.
+- Smíðin stöðvast nú líka ef Greynir les ekkert nafnorð í því sem fornafn vísar til. Tvær nýjar sögur með
   tveimur persónum af sama kyni, nýr kafli á Lesefnissíðunni, nýr hnútur og villugreiningarregla.
 ### Aðalatriði og samantekt með eigin orðum, lesin yfir (#39)
-- **Fyrir nemanda sem stjórnandinn hefur kveikt á** („Leyfa spurningar sem þjónninn les“) fær
+- **Hjá nemanda sem stjórnandinn hefur veitt leyfi** („Leyfa spurningar sem þjónninn les“) fær
   Lesskilningur tvær nýjar spurningagerðir sem þjónninn lætur Claude lesa yfir eftir matskvarða:
   **Aðalatriðið með þínum orðum** (aðalatriði fræðitexta í einni setningu, um 15 orð) og
   **Sagan með þínum orðum** (stutt samantekt sögu). Allir aðrir sjá þær aldrei.
@@ -1557,7 +1580,7 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
 - Tvær nýjar sögur (Daníel og hjólið, Tómas og Una í rafmagnsleysinu), eyður í sögunum um afmæliskökuna
   og snjókarlinn: 7 tengiorð og 7 orð um hugarástand. Lesefnissíðan *Að byggja upp sögu* kennir
   tengiorðin og orðin um hugsanir og tilfinningar beint.
-- Frásögn getur nú hækkað upp í þyngd 3; stöðuprófið spyr hana áfram ekki
+- Frásögn getur nú hækkað upp í þyngd 3; stöðuprófið spyr áfram ekki úr henni
   (`UNLOCKED_BY_THYNGD` í `core/placement.js`).
 
 ### Frásögn: að raða sögu og finna það sem vantar (#35)
@@ -1573,7 +1596,7 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   Lesskilningur fær þær líka. Ný Lesefnissíða: *Að byggja upp sögu*.
 
 ### Orðakortið með frjálsum texta, og merkingarspurningin lesin yfir (#38)
-- **Fyrir nemanda sem stjórnandinn hefur kveikt á** („Leyfa spurningar sem þjónninn les“) eru skref 3–5
+- **Hjá nemanda sem stjórnandinn hefur veitt leyfi** („Leyfa spurningar sem þjónninn les“) eru skref 3–5
   á Orðakortinu frjáls texti sem þjónninn lætur Claude lesa yfir eftir matskvarða: skýringin með eigin
   orðum (#37), **mín setning** (setning um eigið líf sem notar orðið) og **þrjú skyld orð** og hvernig
   hvert tengist orðinu. Hvert kemur í stað samsvarandi valspurningar. Skref 5 fellur aldrei niður: það
@@ -1585,7 +1608,7 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   (`or_setning`) og „Þrjú skyld orð“ (`or_tengsl`) kemur hún líka í æfingu, aðeins fyrir þessa nemendur.
   Allir aðrir fá Orðakortið og „Merking orðs í setningu“ óbreytt.
 - Lota sem beðið er um eftir gerð spurninga („Æfa þetta“, hnútur á færnikortinu) fær nú líka
-  spurningar sem þjónninn les, fyrir nemanda sem kveikt er á.
+  spurningar sem þjónninn les, hjá nemanda sem hefur leyfi til þess.
 - Prófin nota handskrifuð svör á nákvæmu sniði Messages API (`tests/fixtures/claude/`);
   `tools/record-grading.mjs --kind or_setning|or_tengsl` tekur upp raunveruleg. Prófin kalla aldrei á Claude.
 
@@ -1595,15 +1618,15 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   (`core/storymap.js`, `ui/storyicons.js`) og Frásögn notar þær síðar. Lesefnissíðan sýnir kortið.
 - **Þrjár nýjar spurningategundir í Lesskilningi**: *Hvar er vandinn?* (í hvaða setningu kemur vandinn
   eða markmiðið fram), *Sögukortið* (hver setning á sinn stað í kortinu) og *Samantekt sögunnar* (veldu
-  samantektina sem fylgir kortinu; við ranga samantekt stendur hvaða hluta hún brýtur).
-- Textasniðið fær **þætti** (`= 1. þáttur`) í lengri sögum og **samantektir** með svörin í línum
-  (`+` rétt, `- [hluti]` rangt). Byggingin stöðvast, með skrá og línu, ef merki vísar ekki í söguna.
+  samantektina sem fylgir kortinu; við ranga samantekt stendur hvaða hluta kortsins hún stangast á við).
+- Textasniðið fær **þætti** (`= 1. þáttur`) í lengri sögum og **samantektir** með svörum í línum
+  (`+` rétt, `- [hluti]` rangt). Smíðin stöðvast, með skrá og línu, ef merki vísar ekki í söguna.
 - Tvær nýjar sögur, önnur í tveimur þáttum, og samantekt við söguna um týnda hundinn.
 - Lesskilningur má nú taka **tvær** af spurningunum þremur sem nýju flokkarnir deila í Lotu dagsins
   (`NEW_SKILL_MAX`), af því að hann hefur fjórar gerðir spurninga; sú þriðja fer til hinna.
 
 ### Lota dagsins: Lesskilningur tekur eina spurningu, ekki þrjár
-- Meðan Námsorð hefur enga spurningagerð var Lesskilningur eini nýi flokkurinn sem taldist og fékk allar
+- Meðan Námsorð hafa enga spurningagerð var Lesskilningur eini nýi flokkurinn sem taldist og fékk allar
   þrjár spurningarnar sem nýju flokkarnir deila: aðalatriði allra þriggja textanna, á hverjum degi.
   Nú tekur einn nýr flokkur aldrei meira en sitt hámark (`NEW_SKILL_MAX` í `core/today.js`;
   Lesskilningur: 1). Það sem hann tekur ekki skiptist á hinn hluta lotunnar eins og áður.
@@ -1620,7 +1643,7 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   sagnorð eða atviksorð og er ekki þar fyrir), og orðakortið kemur aftur á undan næstu lotu. Ef hópurinn
   var fullur víkur orðið sem kom síðast inn og kemur aftur þegar pláss losnar.
 - Orð hættir að vera erfitt þegar síðustu þrjú svör um það eru rétt, að minnsta kosti eitt þeirra á
-  seinni degi en orðið varð erfitt.
+  seinni degi en þeim þegar orðið varð erfitt.
 - **Forsjáraðili sér erfiðu orðin** undir færnikorti nemandans í Skólastofunni, hvert með ástæðu en
   engri dagsetningu. Nemandinn sér engan mun: hvorki lista né merkingu. `docs/PRIVACY.md` §1a.
 - `node tools/word-history.mjs` sýnir hvort orð er erfitt og hvers vegna.
@@ -1631,25 +1654,25 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   dögum, og síðustu þrjú svör um orðið eru rétt. Aðeins svör frá því að orðið kom í hópinn telja.
   Mörkin eru fremst í `src/js/core/wordknowledge.js`, hvert með rökum.
 - Reglan er metin við hvert svar. Lært orð færist strax undir „Ég kann“ í Orðunum mínum og fer í
-  upprifjunarröðina (1 → 3 → 7 → 21 dagur), þar sem það er spurt í „Orð í eyðu“. Nýtt orð kemur
+  upprifjunarröðina (1 → 3 → 7 → 21 dagur), þar sem spurt er um það í „Orð í eyðu“. Nýtt orð kemur
   í staðinn þegar næsta lota hefst, á eftir orðakortinu sínu.
 - `node tools/word-history.mjs` sýnir hve langt orð í námi á eftir, t.d. „rétt í 2 af 4 gerðum spurninga,
   þar af 1 án þess að sjá orðið, á 1 af 2 dögum; síðustu 3 svör rétt“.
 
 ### Claude les skýringu nemandans á þjóninum (#37)
 - **Ný spurningagerð, „Orð útskýrt með eigin orðum“ (`or_eigin`)**, sem þjónninn lætur Claude lesa yfir
-  eftir matskvarða: er merkingin rétt, og er hún sögð með eigin orðum? Hún er aðeins til fyrir nemanda
-  sem stjórnandinn hefur kveikt á („Leyfa spurningar sem þjónninn les“) og aðeins þegar lykillinn
+  eftir matskvarða: er merkingin rétt, og er hún sögð með eigin orðum? Hún er aðeins til hjá nemanda
+  sem stjórnandinn hefur veitt leyfi („Leyfa spurningar sem þjónninn les“) og aðeins þegar lykillinn
   `ANTHROPIC_API_KEY` er settur á þjóninum. Allir aðrir sjá hana aldrei.
 - **Á Orðakortinu** kemur hún í stað þess að velja rétta skýringu, fyrir þá nemendur. Skýringin sést
   ekki á meðan nemandinn skrifar. Endurgjöfin er gátlisti og ein spurning, aldrei endurskrifaður texti;
   nemandinn má bæta svarið einu sinni. XP fæst fyrir að ljúka og fyrir að bæta, ekki fyrir dóminn.
   Skýringin er vistuð á korti nemandans (eigin texti hans).
 - Á þjóninum: nöfn eru fjarlægð áður en textinn fer, textinn er hvergi geymdur, kostnaður hvers kalls er
-  skráður nafnlaust (`claude-cost.jsonl`). Claude Opus 5.5 á lágri fyrirhöfn er sjálfgefið; Claude
+  skráður nafnlaust (`claude-cost.jsonl`). Claude Opus 5.5 með lítilli fyrirhöfn (`low`) er sjálfgefið; Claude
   Fable 5.2 er stilling (`FALLASKOLI_CLAUDE_MODEL=fable`). Lesið `docs/PRIVACY.md` §1h áður en kveikt er
   á þessu fyrir nokkurn nemanda.
-- Prófin nota upptekin svör (`tests/fixtures/claude/`); `tools/record-grading.mjs` tekur upp ný með
+- Prófin nota svör sem hafa verið tekin upp (`tests/fixtures/claude/`); `tools/record-grading.mjs` tekur upp ný með
   raunverulegum lykli. Prófin kalla aldrei á Claude.
 
 ### Orðakort: fyrstu kynni af orði (#15)
@@ -1660,16 +1683,16 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   hve vel hann þekkir orðið (aldrei heyrt / heyrt það / get notað það) og velur síðan rétta skýringu
   (skýringin sést ekki á meðan), setninguna þar sem orðið er notað rétt, orð sem merkja nánast það sama,
   orðflokk og kyn. Ekkert mállíkan kemur við sögu.
-- **Hver valkostur er sóttur í BÍN, ÍNO eða handskrifaðan lista. Skref sem ekki er til nægt yfirfarið efni
-  fyrir er sleppt fyrir það orð**; reglurnar eru efst í `src/js/tasks/wordcard.js`. Röngu skýringarnar
+- **Hver valkostur er sóttur í BÍN, ÍNO eða handskrifaðan lista. Skrefi sem ekki er til nægt yfirfarið efni
+  fyrir er sleppt við það orð**; reglurnar eru efst í `src/js/tasks/wordcard.js`. Röngu skýringarnar
   (`src/js/content/wordcards.js`) og atkvæðaskiptingin (`src/js/content/syllables.js`) eru handskráðar fyrir
   fyrstu 330 orðin. `node tools/wordcards.mjs` prentar kortin til yfirlestrar.
 - Svörin og sjálfsmatið eru vistuð í framvindunni (`S.wordCards`) sem **eigin texti nemandans**: enginn
-  annar sér þau, þau fylgja útflutningi nemandans og er eytt með aðganginum.
+  annar sér þau, þau fylgja útflutningi nemandans og þeim er eytt með aðganginum.
 
 ### Námsorð: orðaferillinn verður flokkur (#19)
 - **Nýr flokkur, Námsorð**, fyrir orðin sem nemandinn er að læra (Orðin mín). Hann er á Færnikortinu
-  með stig og vald eins og aðrir flokkar, er kveiktur í 8., 9. og 10. bekk og hefur eigin þyngd: orðin sex
+  með stig og vald eins og aðrir flokkar, kveikt er á honum í 8., 9. og 10. bekk og hann hefur eigin þyngd: orðin sex
   eru valin eftir þyngd Námsorða (Orðaforða þar til Námsorð hafa eigin þyngd). Lesefni fær stutta síðu,
   „Orðin sem þú ert að læra“.
 - **Lota dagsins tekur frá um 3 af 10 spurningum fyrir nýju flokkana** (`NEW_SKILLS`, `NEW_SKILLS_SHARE`
@@ -1678,12 +1701,12 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   spurt úr honum: hann er ekki í Lotu dagsins, í vali á lotu, í stöðumati, í einvígi, í verkefnum
   kennara né í merkjum sem krefjast allra flokka.
 
-### Nýjar setningar fyrir LÍNO-2-orð sem bankinn á fáar (#23)
+### Nýjar setningar fyrir LÍNO-2-orð sem fáar setningar bankans nota (#23)
 - **Nýtt verkfæri, `tools/lino-frames/fillin.mjs`**, sem smíðin keyrir aldrei: fyrir hvert LÍNO-2-orð sem
   forritið getur sýnt í færri en 5 setningum (sagnir, lýsingarorð, atviksorð og samtengingar líka; 1.718 orð
   nú) skrifar Claude (Fable 5.2) a.m.k. 2 nýjar setningar eftir reglum setningabankans, sem fylgja
   fyrirmælunum orðrétt. Hver setning er þáttuð með Greyni og `parse_guard` eins og setningar bankans og
-  hafnað, með ástæðu, ef hún stenst ekki, ef lengdin hæfir ekki þyngdinni eða ef orðið stendur ekki í
+  henni hafnað, með ástæðu, ef hún stenst ekki, ef lengdin hæfir ekki þyngdinni eða ef orðið stendur ekki í
   henni einu sinni.
 - **Eigandinn les hverja setningu sem stenst** (`review/lino-setningar/<keyrsla>/yfirferd.tsv`, fremst á
   yfirlitssíðunni). `tools/lino-frames/fillin-accept.mjs` bætir þeim sem fá já aftast í
@@ -1707,7 +1730,7 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   gætu verið um orð í námi um eitt þeirra**, í öllum flokkum: beygingartöflum, eyðufyllingu, greiningu,
   fallstjórn, samheitum og andheitum. Orð í námi má spyrja um þótt það sé sjaldgæfara en spurningin
   tekur annars, ef það passar í rammann; orð sem passar hvergi er aldrei þvingað inn.
-- Engin breyting í einvígi, beinni kennslustund, björgunaræfingu eða upprifjun; svörin þar teljast
+- Engin breyting í einvígi, lifandi umferð, björgunaræfingu eða upprifjun; svörin þar teljast
   áfram í orðaþekkingu.
 
 ### Hvaða orð vantar? Orð í námi skrifað í eyðu (#14)
@@ -1743,20 +1766,20 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
 
 ### LÍNO-2-nafnorð í römmum: tillögur utan smíðinnar (#21)
 - **Nýtt verkfæri, `tools/lino-frames/run.mjs`**, sem smíðin keyrir aldrei: það finnur í hvaða nafnorðaramma
-  hvert LÍNO-2-nafnorð má fara málfræðinnar vegna, spyr Claude (Opus 5.5) eins orðs í einu hvar merkingin gengur
+  hvert LÍNO-2-nafnorð má fara málfræðinnar vegna, spyr Claude (Opus 5.5) um eitt orð í einu, hvar merkingin gangi
   upp, og skrifar tillögur (`candidates.tsv`) og kostnaðarskýrslu. Önnur orð listans fara á lista fyrir
   viðbótina (#23). Ekkert breytist í forritinu; tillögurnar fara aðeins í `lino-rammar.tsv` eftir yfirlestur.
 
 ### Textar og Lesskilningur (#30)
-- **Nýr flokkur, Lesskilningur**, á Færnikortinu og kveiktur í 8., 9. og 10. bekk. Fyrsta spurningagerðin, *Um hvað er textinn?*, sýnir stutta sögu eða fræðitexta og spyr um aðalatriðið. Þrír textar til að byrja með; ný Lesefnissíða, *Að finna aðalatriðið í texta*.
+- **Nýr flokkur, Lesskilningur**, á Færnikortinu, og kveikt er á honum í 8., 9. og 10. bekk. Fyrsta spurningagerðin, *Um hvað er textinn?*, sýnir stutta sögu eða fræðitexta og spyr um aðalatriðið. Þrír textar til að byrja með; ný Lesefnissíða, *Að finna aðalatriðið í texta*.
 - **Textar eru venjulegar textaskrár**, ein á hvern texta í `content/textar/`: stuttur haus (`# þyngd:`, `# tegund:`, `# orð:`), ein setning í línu með merki fremst (`[vandi] …`, `[aðalatriði] …`), vísun fornafns í slaufusviga (`Hún{Sara}`) og spurningar sem línur (`? [aðalatriði] Spurning? | rétt | rangt | rangt`, skýringin í næstu línu á eftir `!`). Sniðið er í README, „Efnið“.
 - **Smíðin athugar textana**: einn lesari í `pipeline/content_io.py` (`texts()`) stöðvar smíðina með skrá og línu ef haus vantar, texti er of langur eða stuttur fyrir þyngdina, sögu vantar hluta sögukortsins, fornafn og orðið sem það vísar til eru ekki í sama kyni og tölu í BÍN, orð í `# orð:` er ekki á LÍNO-2 eða ekki í textanum, eða spurning hefur ekki nákvæmlega eitt rétt svar. Hver setning er greind með Greyni og borin saman við BÍN eins og setningar bankans. Textarnir eru á yfirlitssíðunni.
-- **Lota dagsins**: Lesskilningur er einn af nýju flokkunum sem deila um 3 af 10 spurningum (#19). Meðan Námsorð hefur enga spurningagerð fær Lesskilningur allan þann hlut. Stöðuprófið spyr ekki úr flokki sem fylgir ekki þyngd enn.
+- **Lota dagsins**: Lesskilningur er einn af nýju flokkunum sem deila um 3 af 10 spurningum (#19). Meðan Námsorð hafa enga spurningagerð fær Lesskilningur allan þann hlut. Stöðuprófið spyr ekki úr flokki sem fylgir ekki þyngd enn.
 
 ## v6.15.0
 
 ### Færri GitHub Actions-mínútur
-- CI keyrir einu sinni á hverja beiðni um samruna (ekki á hverja sendingu), tegundaathugunin er skref í CI, vafraprófin keyra aðeins með „Run workflow“ og endursmíði gagnanna aðeins þegar breyting snertir gögnin.
+- CI keyrir einu sinni á hverja beiðni um sameiningu (ekki á hverja sendingu), tegundaathugunin er skref í CI, vafraprófin keyra aðeins með „Run workflow“ og endursmíði gagnanna aðeins þegar breyting snertir gögnin.
 
 ### Yfirlestur eiganda á efninu (24.11.2026)
 - **Athugasemdir móðurmálshafa eru komnar inn**: í „Sameina og skipta“ telst svar sem er rétt en óvenjulegt (*Af því að það var kalt úti fór ég í úlpu.*, *Ég sá það. Hurðin var opin.*) áfram rétt, en nemandinn sér líka algengari röðina; setningin *Músin var veidd af kettinum.* er farin; orðalag lagað á þremur síðum í Lesefni (Föllin fjögur, Kyn og tala nafnorða, Greinir).
@@ -1771,7 +1794,7 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   í `tasks/view.js`) í stað þess að hver spurningagerð velji sjálf, og „spurðu um þetta orð“ (björgunaræfing,
   upprifjun, rétta fallið aftur) er eitt (`view.mustAsk`). Sama fræ gefur sömu spurningar (18.242 tilvik eins).
 ### Orðaþekking: ástæða með hverri stöðu (#43)
-- **Hver staða orðs fylgir ástæða á mannamáli**, t.d. „Óstöðugt: 3 af síðustu 7 rétt, undir 50%“, og
+- **Hverri stöðu orðs fylgir ástæða á mannamáli**, t.d. „Óstöðugt: 3 af síðustu 7 rétt, undir 50%“, og
   `node tools/word-history.mjs <framvinda.json> <orð>` sýnir alla sögu eins orðs úr útfluttri framvindu
   nemanda, án þjónsins. Engin breyting sést hjá nemanda.
 ### Snemmviðvörun um stærð framvinduskrár (#44)
@@ -1794,9 +1817,9 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   spurningu, í nýrri einingu (`core/wordknowledge.js`) sem lærðu orðin og erfiðu orðin byggja á.
   Engin breyting sést. Prófnemendur byrja með tóma orðasögu (útgáfa 12): XP, merki og stig haldast.
 
-### Skemmd framvinda hrynur ekki lengur
+### Skemmd framvinda fellir ekki lengur forritið
 - **Skemmd eða fölsuð vistuð framvinda** þar sem dagsfærsla er `null` (eða ekki hlutur) felldi hleðsluna og
-  athugun þjónsins. Nú er sú færsla sleppt og aðrir dagar haldast; próf setur rusl inn í hverja færsluskrá
+  athugun þjónsins. Nú er þeirri færslu sleppt og aðrir dagar haldast; próf setur rusl inn í hverja færsluskrá
   framvindunnar. Auk þess var `lastLogin` skrifað en aldrei lesið (og alltaf hent við hleðslu): skrifið er fjarlægt.
 
 ### Framvindan: hver sneið á sínum stað (#50)
@@ -1804,9 +1827,9 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
   skilgreind í einingunni sem á hana, og hleðsla, sameining tækja og athugun þjónsins fara aðeins
   yfir listann. Vistuð framvinda hermds nemanda á tveimur tækjum kemur bæti fyrir bæti eins út og áður.
 
-### Málbeiting: sameina og skipta setningum (#29)
-- **Ný spurningagerð, „Sameina og skipta setningum“**: nemandinn gerir eina setningu úr tveimur
-  stuttum (*af því að*, *þegar*, svo *að*, svo *sem*) eða skiptir einni setningu í tvær. 49 pör
+### Málbeiting: sameina setningar og skipta þeim (#29)
+- **Ný spurningagerð, „Sameina setningar og skipta þeim“**: nemandinn gerir eina setningu úr tveimur
+  stuttum (fyrst með *af því að* og *þegar*, síðan *að* og loks *sem*) eða skiptir einni setningu í tvær. 49 pör
   úr daglegu lífi í `content/malbeiting/sameina.tsv`; Greynir greinir hverja setningu þegar
   forritið er smíðað. Svar sem er ekki á listanum er ekki merkt rangt: nemandinn sér fyrirmynd
   og svarið telst hvorki rétt né rangt.
@@ -1866,8 +1889,8 @@ næstu útgáfu, ásamt þeim hér fyrir ofan.
 
 ### Textalesari á þjóninum (#47)
 - **Ritun vikunnar er óbreytt**: yfirlestur GreynirCorrect fer nú um einn lítinn textalesara
-  (`server/reader.mjs`) sem heldur tímamörkum, „margir í einu“, stærð textans, því að textinn
-  gleymist, og því að hver athugasemd vísi í texta nemandans. GreynirCorrect er fyrsta tengið
+  (`server/reader.mjs`) sem sér um tímamörk, „margir í einu“, stærð textans, að textinn
+  gleymist og að hver athugasemd vísi í texta nemandans. GreynirCorrect er fyrsta tengið
   (`server/reader-greynir.mjs`); Claude (#37) verður annað.
 ### Tegundir spurninga
 - **Ein skrá lýsir öllum tegundum spurninga** (`src/js/core/catalogue.js`, #46): heiti, lýsing, flokkur, þyngdarþrep, `recall` og `grader` á einum stað, í röð einvíganna; ný tegund er ein færsla þar og einn smiður í skrá flokksins. Umsjónarmaður getur nú leyft „spurningar sem þjónninn les“ fyrir einn nemanda í einu (slökkt nema kveikt sé á því); engin slík tegund er til enn. Sömu spurningar koma úr sama fræi og áður.

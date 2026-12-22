@@ -60,7 +60,7 @@ const newOf = (plan) => plan.slots.filter((x) => x.kind === "new").map((x) => x.
 test("Námsorð is a skill, and the word track's þyngd is its own", () => {
   const s = skillById("namsord");
   assert.equal(s.nm, "Námsorð");
-  assert.equal(s.cur, "8.b");
+  assert.equal(s.cur, "8. bekkur");
   assert.equal(LEARNING_SKILL, "namsord");
   assert.deepEqual(NEW_SKILLS[0], "namsord");
 });

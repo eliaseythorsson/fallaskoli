@@ -38,6 +38,7 @@
  */
 
 import { addDays } from "./review.js";
+import { numText } from "./html.js";
 
 export const CLASS_GOAL = {
   kinds: ["rett", "lotur"],
@@ -146,20 +147,19 @@ export function progressOf(goal, states, monday) {
  * "fjórum". `ljúka` takes the dative. */
 
 const LOTUR = { 1: "einni lotu", 2: "tveimur lotum", 3: "þremur lotum", 4: "fjórum lotum", 5: "fimm lotum" };
-const num = (n) => Number(n).toLocaleString("is-IS");
 
 /** "2.000 rétt svör saman" / "Allir ljúka þremur lotum". */
 export function goalText(goal) {
   if (!goal) return "";
-  return goal.kind === "rett" ? `${num(goal.n)} rétt svör saman` : `Allir ljúka ${LOTUR[goal.n]}`;
+  return goal.kind === "rett" ? `${numText(goal.n)} rétt svör saman` : `Allir ljúka ${LOTUR[goal.n]}`;
 }
 
 /** The line under the bar. Built so that no word has to agree with the number. */
 export function progressText(p) {
   if (!p || p.small) return "";
   return p.kind === "rett"
-    ? `Rétt svör hópsins í vikunni: ${num(p.done)} af ${num(p.target)}.`
-    : `Nemendur sem hafa lokið ${LOTUR[p.n]} í vikunni: ${num(p.done)} af ${num(p.target)}.`;
+    ? `Rétt svör hópsins í vikunni: ${numText(p.done)} af ${numText(p.target)}.`
+    : `Nemendur sem hafa lokið ${LOTUR[p.n]} í vikunni: ${numText(p.done)} af ${numText(p.target)}.`;
 }
 
 /** How full the bar is, 0–100. */

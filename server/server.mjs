@@ -783,11 +783,11 @@ export function createApp({
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
     const reset = await store.resetOf(id);
-    if (!rec) return json(res, 404, { error: "Ekkert ástand." },
+    if (!rec) return json(res, 404, { error: "Engin framvinda er vistuð." },
       { ...extra, ...(reset != null ? { "X-State-Reset": String(reset) } : {}) });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
@@ -798,7 +798,7 @@ export function createApp({
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     const owner = u.id === id ? u : (await store.users()).find((x) => x.id === id);
     if (!owner) return json(res, 404, { error: "Notandi fannst ekki." });
 
@@ -806,7 +806,7 @@ export function createApp({
        by field, never the bytes that arrived. */
     const body = await readBody(req, MAX_STATE_BYTES);
     const clean = cleanState(body);
-    if (!clean) return json(res, 400, { error: "Ástandið vantar." });
+    if (!clean) return json(res, 400, { error: "Framvinduna vantar." });
     /* The curriculum ceiling is cached inside the state so the program obeys it
        with no network — and it therefore comes back up with the state, written
        by a browser the server does not control. It is OVERWRITTEN here from the
@@ -885,7 +885,7 @@ export function createApp({
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     /* A reset, not an erasure: the revision stays, so an open page or a copy
        on a device cannot bring the progress back (#157, store.deleteState). */
     await store.deleteState(id, { reset: true });
@@ -1435,7 +1435,7 @@ export function createApp({
            who can read every child's progress. */
         if (body.role === "admin" && u.role !== "admin" &&
             users.filter((x) => x.role === "admin").length >= MAX_ADMINS) {
-          problem = `Það mega mest vera ${MAX_ADMINS} umsjónarreikningar.`; return null;
+          problem = `Umsjónarreikningar mega ekki vera fleiri en ${MAX_ADMINS}.`; return null;
         }
         if (u.role !== body.role) did.push("hlutverk: " + body.role);
         u.role = body.role;
@@ -1467,7 +1467,7 @@ export function createApp({
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
     const id = params[0];
-    if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt sjálfum þér." });
+    if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt eigin aðgangi hér." });
     await store.eraseUser(id);
     forget(id);
     await audit(me.id, "eyddi aðgangi", id);
@@ -1523,7 +1523,7 @@ export function createApp({
     const body = await readBody(req);
     const list = Array.isArray(body?.hidden) ? body.hidden.map(String).slice(0, 500) : [];
     await store.setHidden(list);
-    await audit(me.id, "breytti földum á stigatöflu");
+    await audit(me.id, "breytti földum notendum á stigatöflu");
     return json(res, 200, { ok: true, hidden: list });
   });
 
@@ -1616,7 +1616,7 @@ export function createApp({
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
     const id = params[0];
-    if (id === DEFAULT_GROUP) return json(res, 400, { error: "Aðalhópnum er ekki eytt." });
+    if (id === DEFAULT_GROUP) return json(res, 400, { error: "Ekki er hægt að eyða aðalhópnum." });
     if ((await store.users()).some((u) => groupOf(u) === id))
       return json(res, 400, { error: "Færðu notendurna í annan hóp fyrst." });
     await store.updateGroups((g) => { delete g[id]; return g; });
@@ -1715,7 +1715,7 @@ export function createApp({
     catch (e) { return json(res, 400, { error: e.message }); }
     const entries = body?.entries;
     if (!entries || typeof entries !== "object")
-      return json(res, 400, { error: "Skráin þarf að hafa reitinn 'entries'." });
+      return json(res, 400, { error: "Skráin þarf að hafa reitinn „entries“." });
 
     /* Keyed on bin_id, with the lemma as a fallback — the same thing
        core/definitions.js asks for, so homographs get their own definition. */
@@ -2159,7 +2159,7 @@ if (isMain) {
      also runs when a browser asks for the table; this is for a server
      nobody visits for a while. */
   const calibrate = () => app.calibration.run().then((r) => {
-    if (r && r.changes.length) console.log(`  kvörðun: ${r.changes.length} gildi breyttust`);
+    if (r && r.changes.length) console.log(`  kvörðun: breytt gildi: ${r.changes.length}`);
   }).catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
   tidy(); calibrate();
 

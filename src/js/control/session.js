@@ -359,7 +359,7 @@ export function sessionControl() {
       if (!r.i) {
         this.runDone = null;
         if (empty) this.runNotice = "Engin spurning fannst í þessu efni með þeim stillingum sem eru á. " +
-          "Kveiktu á fleiri tegundum spurninga eða þyngdarstigum undir Stillingar.";
+          "Kveiktu á fleiri tegundum spurninga eða þyngdarstigum í Stillingum.";
         this.next();
         /* Badges put into it are in the cabinet already; with no summary
            to show them, their windows open now. */

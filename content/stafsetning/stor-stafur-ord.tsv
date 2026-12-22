@@ -8,7 +8,7 @@
 # Reglurnar sem orðin eru valin eftir:
 #   * Hvert orð er skrifað NÁKVÆMLEGA eins og ritreglur Íslenskrar málnefndar
 #     (2016), 1. kafli „Stór og lítill stafur“, segja til um. Greinin sem á við
-#     stendur í fyrirsögn hvers hóps og í reglur.tsv.
+#     stendur í fyrirsögn hvers hóps og í stor-stafur-reglur.tsv.
 #   * Orð sem má skrifa á báða vegu er EKKI í töflunni: norðurpóll/Norðurpóll,
 #     jörð/Jörð, gyðingur/Gyðingur, íhaldsmaður/Íhaldsmaður, heiti nefnda, ráða
 #     og ráðuneyta, starfsheiti með landsnafni (Bandaríkjaforseti) og fleiri.
@@ -25,7 +25,7 @@
 #             3 þjóðaheiti, lýsingarorð og hátíðir, 4–5 íbúaheiti, stofnanir,
 #             trúarbrögð, starfsheiti, samsett orð og tegundarheiti
 #   orð       orðið, eitt orð, skrifað rétt (með stórum eða litlum staf)
-#   regla     lykill reglunnar sem orðið æfir; reglunum er lýst í reglur.tsv
+#   regla     lykill reglunnar sem orðið æfir; reglunum er lýst í stor-stafur-reglur.tsv
 #   skýring   skýringin sem nemandinn les
 #
 # Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
@@ -95,7 +95,7 @@
 2	Laugavegur	sérnafn-örnefni	*Laugavegur* er nafn á einni tiltekinni götu. Örnefni eru sérnöfn og byrja á stórum staf.
 3	Venus	sérnafn-örnefni	*Venus* er nafn á einni tiltekinni reikistjörnu: stór stafur. En orðin *reikistjarna* og *tungl* eru samnöfn og eru með litlum staf.
 3	Júpíter	sérnafn-örnefni	*Júpíter* er nafn á einni tiltekinni reikistjörnu: stór stafur. En orðin *reikistjarna* og *tungl* eru samnöfn og eru með litlum staf.
-4	Karlsvagninn	sérnafn-örnefni	*Karlsvagninn* er nafn á einu tilteknu stjörnumerki á himninum: stór stafur. En orðið *stjarna* er samnafn og er með litlum staf.
+4	Karlsvagninn	sérnafn-örnefni	*Karlsvagninn* er nafn á sjö tilteknum stjörnum á himninum: stór stafur. En orðið *stjarna* er samnafn og er með litlum staf.
 # ---- Stór stafur: nöfn á húsum, bókum og öðrum verkum manna (gr. 1.2.2.4) ----
 2	Hallgrímskirkja	sérnafn-verk	*Hallgrímskirkja* er nafn á einni tiltekinni kirkju: stór stafur. En samnafnið *kirkja* er með litlum staf.
 3	Laugardalshöll	sérnafn-verk	*Laugardalshöll* er nafn á einni tiltekinni íþróttahöll: stór stafur. En samnafnið *íþróttahöll* er með litlum staf.
@@ -182,36 +182,36 @@
 4	vestfirskur	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf þótt þau séu dregin af sérnafni: *vestfirskur* (af *Vestfirðir*).
 4	norrænn	lýsingarorð-af-sérnafni	Lýsingarorð eru með litlum staf: *norrænn*. En *Norðurlönd* er örnefni og er með stórum staf.
 # ---- Lítill stafur: vikudagar og mánuðir (gr. 1.3.2 c) ----
-2	mánudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *mánudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	þriðjudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *þriðjudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	miðvikudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *miðvikudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	fimmtudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *fimmtudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	föstudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *föstudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	laugardagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *laugardagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	sunnudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *sunnudagur*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	janúar	dagar-mánuðir	Mánuðir eru með litlum staf: *janúar*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	febrúar	dagar-mánuðir	Mánuðir eru með litlum staf: *febrúar*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	maí	dagar-mánuðir	Mánuðir eru með litlum staf: *maí*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
-2	desember	dagar-mánuðir	Mánuðir eru með litlum staf: *desember*. Í ensku eru þeir með stórum staf, en ekki í íslensku.
+2	mánudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *mánudagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	þriðjudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *þriðjudagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	miðvikudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *miðvikudagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	fimmtudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *fimmtudagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	föstudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *föstudagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	laugardagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *laugardagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	sunnudagur	dagar-mánuðir	Vikudagar eru samnöfn og eru með litlum staf: *sunnudagur*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	janúar	dagar-mánuðir	Mánuðir eru með litlum staf: *janúar*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	febrúar	dagar-mánuðir	Mánuðir eru með litlum staf: *febrúar*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	maí	dagar-mánuðir	Mánuðir eru með litlum staf: *maí*. Í ensku eru þeir með stórum staf en ekki í íslensku.
+2	desember	dagar-mánuðir	Mánuðir eru með litlum staf: *desember*. Í ensku eru þeir með stórum staf en ekki í íslensku.
 # ---- Lítill stafur: hátíðir, tyllidagar og tímabil (gr. 1.3.3.3) ----
-3	jól	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *jól*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	páskar	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *páskar*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	hvítasunna	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *hvítasunna*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	jóladagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *jóladagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	aðfangadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *aðfangadagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	gamlárskvöld	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *gamlárskvöld*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	nýársdagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *nýársdagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	öskudagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *öskudagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	bolludagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *bolludagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	bóndadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *bóndadagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-4	skírdagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *skírdagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-4	sjómannadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *sjómannadagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-4	þjóðhátíðardagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *þjóðhátíðardagur*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-4	verslunarmannahelgi	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *verslunarmannahelgi*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-3	hrekkjavaka	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *hrekkjavaka*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
-4	landnámsöld	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *landnámsöld*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
-4	víkingaöld	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *víkingaöld*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
-4	miðaldir	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *miðaldir*. Stór stafur er aðeins ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
+3	jól	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *jól*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	páskar	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *páskar*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	hvítasunna	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *hvítasunna*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	jóladagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *jóladagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	aðfangadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *aðfangadagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	gamlárskvöld	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *gamlárskvöld*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	nýársdagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *nýársdagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	öskudagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *öskudagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	bolludagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *bolludagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	bóndadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *bóndadagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	skírdagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *skírdagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	sjómannadagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *sjómannadagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	þjóðhátíðardagur	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *þjóðhátíðardagur*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	verslunarmannahelgi	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *verslunarmannahelgi*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+3	hrekkjavaka	hátíðir	Heiti hátíða og tyllidaga eru með litlum staf: *hrekkjavaka*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Þorláksmessa*.
+4	landnámsöld	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *landnámsöld*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
+4	víkingaöld	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *víkingaöld*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
+4	miðaldir	hátíðir	Heiti tímabila í sögunni eru með litlum staf: *miðaldir*. Stór stafur er aðeins notaður ef fyrri hlutinn er sérnafn, eins og í *Sturlungaöld*.
 # ---- Lítill stafur: trúarbrögð, stefnur og fylgismenn þeirra (gr. 1.3.3.2 e og f) ----
 4	íslam	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *íslam*.
 4	búddismi	trú-og-stefnur	Heiti trúarbragða eru með litlum staf: *búddismi*.

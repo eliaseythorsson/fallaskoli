@@ -15,7 +15,7 @@ index 750f274..efd019c 100644
  | **One pupil's skill map** (v6.14; `GET /teacher/skillmap`): for every node of the curriculum map the mastery mark and what it rests on (how many recent answers at the child's level, how many right, the step of difficulty), how many reviews are due and waiting there, which error patterns are active; opened, the patterns' figures and the grammatical cells missed ("þágufall, fleirtala") with their counts — **the map the child sees** under *Framvinda*, drawn by the same code from `teacherMap` (`core/skillmap.js`) | To see where one child stands in the curriculum, not only which mistakes they make | When anything was last practised (no date, no "days ago"), the **words** the child missed, XP and stig, the raw histories — and nothing the child typed |
  | For an assignment the teacher set: questions answered, how many right, finished or not | So homework can be set and checked | When it was done, how many tries, how long it took |
 +| **Where a pupil stands on Námsleiðin** (`GET /teacher/guide`, `server/guidecontrol.mjs`; only for a pupil who has a record of the guide): the line of the pupil's own map, "Áfangi 7 af 19 · Næst: Fornöfn"; whether everything has been opened and whether the pupil or an adult opened it; the flokkur moved to the front, while it is still ahead. The teacher can put the pupil back on the guide, move one flokkur to the front, open everything, and let a pupil who was put back choose for themselves again | To lead a new pupil into the program at the class's pace, and to step in for a pupil who opened everything too early | When the pupil practised or opened anything (no day leaves the progress), the pupil's answers, and nothing the child typed |
- | **One pupil's hard words** (issue #17; beside that pupil's skill map, `GET /teacher/skillmap`, `hard`): each word the child has answered wrong three times within fourteen days and not yet put right, with its word class and a reason such as *3 röng svör innan 14 daga, í 2 gerðum spurninga; síðan 1 af 1 svar rétt* (`hardWords`, core/wordknowledge.js) | So the adult can help with the very words a child is stuck on | Any other word the child missed, the day of any answer, the dated history behind the reason, the question asked or what was answered — and nothing the child typed |
+ | **One pupil's hard words** (issue #17; beside that pupil's skill map, `GET /teacher/skillmap`, `hard`): each word the child has answered wrong three times within fourteen days and not yet put right, with its word class and a reason such as *3 röng svör innan 14 daga, í 2 tegundum spurninga; síðan 1 af 1 svar rétt* (`hardWords`, core/wordknowledge.js) | So the adult can help with the very words a child is stuck on | Any other word the child missed, the day of any answer, the dated history behind the reason, the question asked or what was answered — and nothing the child typed |
  
  **Lawful basis.** It is still consent, the same consent the account was made
 @@ -139,6 +140,21 @@ sees, so the notice should say it (*orðin sem þú átt erfiðast með*) and
@@ -30,8 +30,8 @@ index 750f274..efd019c 100644
 +erased with the account. The child sees the result: what is open, and in
 +Stillingar one line when an adult has put them back. **A classmate** who tries
 +to challenge a pupil whose duels have not opened on Námsleiðin yet is told only
-+that the pupil has not come to duels yet (*Þessi nemandi er ekki kominn að
-+einvígjum á Námsleiðinni sinni enn*), nothing more. The recipient is the same
++that the pupil has not come to duels yet (*Þessi nemandi er ekki enn kominn að
++einvígjum á Námsleiðinni sinni*), nothing more. The recipient is the same
 +teacher as for the skill map, so it needs no new lawful basis, but it is
 +something new the teacher sees and does: the in-app notice (`/personuvernd`) says it, and
 +`PRIVACY_VERSION` should move with the release that carries it (the owner's
@@ -68,8 +68,8 @@ index 986f767..5dfc2eb 100644
        gælunafnið þitt aðeins ef þú ert á stigatöflunni; annars heitir þú þar „Leikmaður“
 -      og númer.</li>
 +      og númer. Ef bekkjarfélagi reynir að skora á þig í einvígi áður en einvígin hafa
-+      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki komin(n) að
-+      einvígjum enn.</li>
++      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki enn komin(n) að
++      einvígjum.</li>
    <li><b>Allur hópurinn, ef kennarinn setur sameiginlegt markmið</b> — sér eina samtölu
        fyrir vikuna: hve mörg rétt svör hópurinn hefur gefið, eða hve margir hafa lokið
        tilteknum fjölda lota. Þín svör teljast með, líka þótt þú sért ekki á stigatöflunni,
@@ -78,7 +78,7 @@ index 986f767..5dfc2eb 100644
        <b>ekki</b> það sem þú skrifar í svörin, því það er aldrei geymt, ekki hvaða orð
        fóru úrskeiðis hjá þér og ekki hvenær eða hve lengi þú æfir þig. Undir <i>Aðgangurinn minn</i> stendur hver það er.
 +      Ef þú ert á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
-+      „Áfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
++      „Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða einhver fullorðinn hefur opnað allt efnið.
 +      Hann getur sett þig aftur á Námsleiðina, fært einn flokk fremst eða opnað allt efnið
 +      fyrir þig. Þar sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.
        Forsjáraðilar í öðrum hópum sjá ekkert um þig.</li>

@@ -322,13 +322,13 @@ test("the teacher's table: a row per pupil, a cell per pattern, Ógreint last", 
   const cols = ["ef", "thf_thgf"];
   const html = patternTableHTML(pupils, cols);
   assert.match(html, /<th scope="row" class="cpname">Anna &lt;3<\/th>/);
-  assert.match(html, /Eignarfallið forðast/);
+  assert.match(html, /Annað fall í stað eignarfalls/);
   assert.match(html, /class="cpcell active"[^>]*>.*5 af 8/s);
   assert.match(html, /class="cpcell none"[^>]*>–/, "a pattern the pupil has not met is not shown as a dash");
-  assert.match(html, /hefur ekki svarað neinu sem er greint enn/);
+  assert.match(html, /hefur engu svarað enn sem hægt er að greina/);
   assert.match(html, />Ógreint</);
   assert.match(html, /1 af 2<\/td>/);
-  assert.ok(html.indexOf("Eignarfallið") < html.indexOf("Þolfall og þágufall"), "the columns are out of order");
+  assert.ok(html.indexOf("Annað fall í stað eignarfalls") < html.indexOf("Þolfall og þágufall"), "the columns are out of order");
   assert.doesNotMatch(patternTableHTML(pupils, cols, { unread: false }), /Ógreint/);
   assert.match(patternTableHTML([], []), /Enginn nemandi/);
   assert.match(patternTableHTML([pupils[2]], []), /Enginn í hópnum hefur æft sig/);
@@ -341,9 +341,9 @@ test("the teacher's card: who has finished, the scores, the patterns", () => {
     results: [{ id: "1", name: "Anna", res: { i: 10, j: 10, c: 7, done: true } },
       { id: "2", name: "Bjarni", res: { i: 3, j: 3, c: 1, done: false } }], columns: ["ef"] };
   const html = assignmentCardHTML(a, pupils, NOW);
-  assert.match(html, /Eignarfallið forðast/);
+  assert.match(html, /Annað fall í stað eignarfalls/);
   assert.match(html, /Villumynstur · 10 spurningar · skil á morgun/);
-  assert.match(html, /<b>1 af 2<\/b> hafa lokið · meðaltal 70% rétt/);
+  assert.match(html, /<b>1 af 2<\/b> hefur lokið · meðaltal 70% rétt/);
   assert.match(html, /<td>Anna<\/td><td>lokið<\/td><td>7 af 10 \(70%\)<\/td>/);
   assert.match(html, /byrjað: 3 af 10/);
   assert.match(html, /data-adel="a1"/);

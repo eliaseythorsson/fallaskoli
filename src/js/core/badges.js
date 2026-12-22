@@ -26,6 +26,7 @@
 import { SKILLS } from "./skills.js";
 import { THEMES, KINDS, SAYINGS } from "./wordsets.js";
 import { prevKey } from "./calendar.js";
+import { numText } from "./html.js";
 import { wordRecord } from "./wordknowledge.js";
 import { obj, keys, later, counters, mergeBadge, thisDevice, n, dayStr, isObj, pairs, smallJSON } from "./slicerules.js";
 
@@ -87,8 +88,8 @@ export function buildBadges() {
   [2, 3, 5, 7, 10, 14, 21, 30, 50, 75, 100].forEach((n) => {
     B.push({
       id: `day${n}`, ico: n >= 30 ? "🏔️" : n >= 7 ? "🌳" : "🌱",
-      nm: n === 7 ? "Heil vika á markmiði" : n === 30 ? "Mánuður á markmiði" : `${n} dagar`,
-      ds: `${n} daga röð þar sem dagsmarkmiði var náð`, group: "dagar",
+      nm: n === 7 ? "Heil vika á markmiði" : n === 30 ? "Mánuður á markmiði" : n === 21 ? "21 dagur" : `${n} dagar`,
+      ds: `Dagsmarkmiði náð ${n} ${n === 21 ? "dag" : "daga"} í röð`, group: "dagar",
       fam: "daystreak", n, cap: 1,
       test: (c) => c.dayStreak === n && c.newGoalDay,
     });
@@ -146,14 +147,14 @@ export function buildBadges() {
     });
     B.push({
       id: `wkans${n}`, ico: n >= 20 ? "🏅" : n >= 8 ? "🗓️" : "✍️",
-      nm: `Svör ${n} vikur`,
+      nm: `Svör í ${n} vikur`,
       ds: `Svaraðir spurningum nógu marga daga í hverri viku til að ná vikumarkmiðinu, ${n} vikur í röð`,
       group: "dagar", fam: "weekanswer", n, once: true,
       test: (c) => c.weekAnswerStreak >= n,
     });
     B.push({
       id: `wklogin${n}`, ico: n >= 20 ? "🗝️" : n >= 8 ? "📅" : "🚪",
-      nm: `Heimsóknir ${n} vikur`,
+      nm: `Heimsóknir í ${n} vikur`,
       ds: `Opnaðir Fallaskóla nógu marga daga í hverri viku til að ná vikumarkmiðinu, ${n} vikur í röð`,
       group: "dagar", fam: "weeklogin", n, once: true, when: "login",
       test: (c) => c.weekLoginStreak >= n,
@@ -173,7 +174,7 @@ export function buildBadges() {
   [50, 250, 1000, 2500, 5000].forEach((n) => {
     B.push({
       id: `tot${n}`, ico: n >= 2500 ? "🐋" : n >= 1000 ? "🦉" : "📖",
-      nm: `${n.toLocaleString("is-IS")} rétt`, ds: `${n} rétt svör alls`,
+      nm: `${numText(n)} rétt`, ds: `${numText(n)} rétt svör alls`,
       group: "safn", fam: "total", n, once: true, test: (c) => c.totalCorrect >= n,
     });
   });
@@ -195,7 +196,7 @@ export function buildBadges() {
      formula orders it (1 < 25 < 100 < 500) rather than a hand-written guess. */
   SKILLS.forEach((s) => {
     B.push({
-      id: `first_${s.id}`, ico: "🌟", nm: `Fyrsta ${s.nm.toLowerCase()}`,
+      id: `first_${s.id}`, ico: "🌟", nm: `${s.nm}: fyrsta svarið`,
       ds: `Fyrsta rétta svarið í flokknum ${s.nm.toLowerCase()}`,
       skill: s.id, group: "fyrst", fam: "skilltotal", n: 1, once: true,
       test: (c) => (c.skillCorrect[s.id] || 0) >= 1,
@@ -228,13 +229,13 @@ export function buildBadges() {
       group: "atvik", est: 0.85, cap: 2, test: (c) => c.perfectTable },
     { id: "parse_clean", ico: "🔍", nm: "Hrein greining", ds: "Allar línur réttar í greiningu",
       group: "atvik", est: 0.72, cap: 2, test: (c) => c.perfectParse },
-    { id: "hard5", ico: "🧗", nm: "Þyngd fimm", ds: "Rétt svar við setningu í þyngd 5",
+    { id: "hard5", ico: "🧗", nm: "Þyngd fimm", ds: "Rétt svar við setningu á þyngd 5",
       group: "atvik", est: 0.50, cap: 2, test: (c) => c.hardWin },
     /* `c.comeback` counts consecutive wrongly answered QUESTIONS (app.finish),
        not record() calls — a table writes one record per cell. */
     { id: "comeback", ico: "🔄", nm: "Aftur á hestbak", ds: "Rétt svar strax eftir þrjú röng í röð",
       group: "atvik", est: 0.45, cap: 2, test: (c) => c.comeback },
-    { id: "helper", ico: "🪜", nm: "Eigin hjálparorð", ds: "Beygði rétt í heilli setningu með eigin hjálparorðum",
+    { id: "helper", ico: "🪜", nm: "Eigin hjálparorð", ds: "Beygðir rétt í heilli setningu með eigin hjálparorðum",
       group: "atvik", est: 0.30, once: true, test: (c) => c.usedHelpers },
     { id: "nohint20", ico: "🧠", nm: "Engar vísbendingar", ds: "20 rétt í röð án vísbendingar",
       group: "atvik", est: 0.26, cap: 1, test: (c) => c.correct === true && c.run >= 20 && c.hintFreeRun >= 20 },
@@ -262,7 +263,7 @@ export function buildBadges() {
     [25, 100, 250].forEach((n) => {
       B.push({
         id: `coll_${cls}_${n}`, ico: "📚", nm: `${n} ${nm}`,
-        ds: `Safnaðu ${n} ólíkum ${nm}`, group: "safnari",
+        ds: `Hittu á ${n} ólík ${nm}`, group: "safnari",
         fam: "collclass", n, once: true,
         test: (c) => (c.collection.byClass[cls] || 0) >= n,
       });
@@ -270,7 +271,7 @@ export function buildBadges() {
   });
   /* Proportion badges: the condition is a share of a word class, not a count,
      so the guess applies to the proportion itself. */
-  [[0.05, "Tuttugasti hlutinn", 0.45], [0.1, "Tíundi hlutinn", 0.22],
+  [[0.05, "Tuttugasti hluti", 0.45], [0.1, "Tíundi hluti", 0.22],
    [0.25, "Fjórðungur", 0.05], [0.5, "Helmingur", 0.006]].forEach(([frac, nm, est], i) => {
     B.push({
       id: `cov${i}`, ico: "🗺️", nm: `${nm} orðaforðans`,
@@ -319,17 +320,17 @@ export function buildBadges() {
     (c) => !!c.time.holiday, DAY);
   /* One particular red-letter day is rarer than "some red-letter day", and days
      that are also school holidays are likelier than days that are not. */
-  [["jóladagur", "🎄", "Jólalærdómur", 0.07],
-   ["þjóðhátíðardagurinn", "🇮🇸", "Sautjándi júní", 0.06],
-   ["nýársdagur", "🎆", "Nýársheit", 0.07],
-   ["páskadagur", "🐣", "Páskaegg", 0.07],
-   ["sumardagurinn fyrsti", "🌱", "Sumargjöf", 0.08],
-   ["gamlársdagur", "🧨", "Síðasta svar ársins", 0.05],
-   ["bolludagur", "🍩", "Bolla, bolla", 0.09],
-   ["öskudagur", "🎭", "Öskudagur", 0.09],
-   ["Þorláksmessa", "🐟", "Þorláksmessa", 0.05]].forEach(([day, ico, nm, est]) => {
+  [["jóladagur", "🎄", "Jólalærdómur", 0.07, "jóladag"],
+   ["þjóðhátíðardagurinn", "🇮🇸", "Sautjándi júní", 0.06, "þjóðhátíðardaginn"],
+   ["nýársdagur", "🎆", "Nýársheit", 0.07, "nýársdag"],
+   ["páskadagur", "🐣", "Páskaegg", 0.07, "páskadag"],
+   ["sumardagurinn fyrsti", "🌱", "Sumargjöf", 0.08, "sumardaginn fyrsta"],
+   ["gamlársdagur", "🧨", "Síðasta svar ársins", 0.05, "gamlársdag"],
+   ["bolludagur", "🍩", "Bolla, bolla", 0.09, "bolludag"],
+   ["öskudagur", "🎭", "Öskudagur", 0.09, "öskudag"],
+   ["Þorláksmessa", "🐟", "Þorláksmessa", 0.05, "Þorláksmessu"]].forEach(([day, ico, nm, est, onDay]) => {
     secret("s_" + day.replace(/[^a-záðéíóúýþæö]/gi, ""), ico, nm,
-      `Æfing á ${day}`, est, (c) => c.time.holiday === day, DAY);
+      `Æfing á ${onDay}`, est, (c) => c.time.holiday === day, DAY);
   });
   secret("s_13", "🐈‍⬛", "Óheillatalan", "Þrettán rétt í röð", 0.62, (c) => c.correct === true && c.run === 13);
   secret("s_comeback5", "🛟", "Upp úr öldudalnum", "Fimm rétt í röð eftir fimm röng í röð",
@@ -365,7 +366,7 @@ export function buildBadges() {
      answer as the per-session count and handed out two badges for one feat. */
   [7, 10].forEach((n) => {
     B.push({
-      id: `multi_day_${n}`, ico: "🗓️", nm: `${n} flokkar á degi`,
+      id: `multi_day_${n}`, ico: "🗓️", nm: `${n} flokkar á einum degi`,
       ds: `Rétt svar í ${n} ólíkum flokkum á einum degi`,
       group: "fjölvirkni", fam: "multiday", n, cap: 1,
       test: (c) => c.daySkills === n,
@@ -385,7 +386,7 @@ export function buildBadges() {
     B.push({
       id: `multi_streak_${n}`, ico: n >= 14 ? "🏵️" : "🌀",
       nm: n === 1 ? "Allt einn dag" : `Allt ${n} daga í röð`,
-      ds: `${n} daga röð þar sem öllum kveiktum flokkum var svarað rétt`,
+      ds: `Rétt svar í öllum flokkum sem kveikt er á, ${n} daga í röð`,
       group: "fjölvirkni", fam: "multistreak", n, once: true,
       test: (c) => c.allSkillsStreak >= n,
     });
@@ -394,7 +395,7 @@ export function buildBadges() {
   [6, 8, 10].forEach((n) => {
     B.push({
       id: `rotate${n}`, ico: "🔁", nm: `${n} í röð, aldrei sami flokkur`,
-      ds: `${n} rétt svör í röð þar sem aldrei komu tveir úr sama flokki`,
+      ds: `${n} rétt svör í röð og aldrei tvö í röð úr sama flokki`,
       group: "fjölvirkni", fam: "rotate", n, cap: 1,
       test: (c) => c.rotation === n,
     });
@@ -406,7 +407,7 @@ export function buildBadges() {
       test: (c) => c.enabledSkills.length > 1 &&
         c.enabledSkills.every((id) => (c.skillLevel[id] || 1) >= 3) },
     { id: "multi_sessions3", ico: "🧵", nm: "Þrjár heimsóknir, þrír flokkar",
-      ds: "Þrjár heimsóknir í röð þar sem að minnsta kosti þrír flokkar komu við",
+      ds: "Þrjár heimsóknir í röð þar sem að minnsta kosti þrír flokkar komu við sögu",
       group: "fjölvirkni", est: 0.40, once: true,
       test: (c) => c.multiSessionRun >= 3 },
   );
@@ -414,7 +415,7 @@ export function buildBadges() {
   /* ---- 14. Oddity badges ----
      Hidden and pointless, which is the point. `c.answer` is the SHAPE of the
      answer (length, letters), never its text. */
-  secret("s_palindrome", "🪞", "Spegilorð", "Rétt svar sem er eins fram og aftur",
+  secret("s_palindrome", "🪞", "Spegilorð", "Rétt svar sem er eins aftur á bak og áfram",
     0.30, (c) => !!c.answer?.palindrome);
   secret("s_long18", "🐍", "Langlokan", "Rétt svar sem er 18 stafir eða lengra",
     0.20, (c) => (c.answer?.len || 0) >= 18);
@@ -422,7 +423,7 @@ export function buildBadges() {
     0.55, (c) => c.answer?.len === 2);
   secret("s_allvowels", "🎵", "Sérhljóðasúpa", "Rétt svar með fimm ólíkum sérhljóðum",
     0.12, (c) => (c.answer?.vowels || 0) >= 5);
-  secret("s_thorn3", "🦅", "Þrír þornar", "Rétt svar með þremur þ eða ð",
+  secret("s_thorn3", "🦅", "Þrjú þorn", "Rétt svar með þremur þ eða ð",
     0.14, (c) => (c.answer?.thorns || 0) >= 3);
   secret("s_noaccent", "🫥", "Enginn broddur", "Tíu rétt í röð án eins einasta brodds",
     0.36, (c) => c.accentFreeRun === 10);
@@ -436,7 +437,7 @@ export function buildBadges() {
     0.004, (c) => c.time.month === 1 && c.time.date === 29, DAY);
   secret("s_friday13", "🪜", "Föstudagurinn þrettándi", "Svar á föstudegi þann þrettánda",
     0.09, (c) => c.time.weekday === 5 && c.time.date === 13, DAY);
-  secret("s_firstofmonth", "📆", "Fyrsti dagur mánaðar", "Svar þann fyrsta",
+  secret("s_firstofmonth", "📆", "Fyrsti dagur mánaðar", "Svar á fyrsta degi mánaðar",
     0.60, (c) => c.time.date === 1, DAY);
   secret("s_oddweek", "🧿", "Oddatöluvika", "Sjö rétt í röð í oddatöluviku",
     0.66, (c) => c.correct === true && c.run === 7 && c.time.week % 2 === 1);
@@ -540,7 +541,7 @@ export function buildBadges() {
    [1918, "📜", "Fullveldi", "1918, fullveldisárið"],
    [1944, "🇮🇸", "Lýðveldi", "1944, árið sem lýðveldið var stofnað"],
   ].forEach(([n, ico, nm, what]) => {
-    secret(`s_xp${n}`, ico, nm, `XP-talan stóð í nákvæmlega ${n.toLocaleString("is-IS")} — ${what}`,
+    secret(`s_xp${n}`, ico, nm, `XP-talan stóð í nákvæmlega ${numText(n)} — ${what}`,
       0.09, (c) => c.xp === n, { once: true });
   });
   secret("s_slip3", "🤏", "Sloppið fyrir horn",
@@ -568,7 +569,7 @@ export function buildBadges() {
     test: (c) => !!c.social && !!test(c.social), ...opts,
   });
   social("soc_champ", "🥇", "Vikumeistari",
-    "Flest XP allra í heila viku, frá mánudegi til sunnudags",
+    "Mest XP allra í heila viku, frá mánudegi til sunnudags",
     0.25, (s) => s.champion, { hidden: false, period: "week" });
   social("soc_overtake", "🏎️", "Framúrakstur",
     "Fórst fram úr einhverjum á vikutöflunni",
@@ -583,7 +584,7 @@ export function buildBadges() {
     "Þú átt merki sem enginn annar á þjóninum á",
     0.22, (s) => s.unique, { once: true });
   social("soc_tie", "🤝", "Hnífjafnt",
-    "Nákvæmlega jafnmörg XP og einhver annar á töflunni",
+    "Nákvæmlega jafnmikið XP og einhver annar á töflunni",
     0.03, (s) => s.tie, { once: true });
   social("soc_twins", "👯", "Samferða",
     "Þú og einhver annar funduð sama leynimerkið í sömu vikunni",
@@ -697,7 +698,7 @@ export function buildBadges() {
       ds: "Þrjár heppnaðar björgunaræfingar á sama deginum",
       test: (c) => !!(c.drill && c.drill.passed && c.drill.rescuesToday >= 3) },
     { id: "drill_kept", ico: "⚓", nm: "Haldið á floti", group: "björgun", est: 0.15, once: true,
-      ds: "Orð sem þú bjargaðir hefur síðan verið rétt í að minnsta kosti 60% af fimm svörum eða fleiri",
+      ds: "Orð sem þú bjargaðir hefur síðan verið rétt í að minnsta kosti 60% svara, og svörin eru fimm eða fleiri",
       test: (c) => (c.collection.kept || 0) >= 1 },
     { id: "drill_kept5", ico: "🏗️", nm: "Traustur grunnur", group: "björgun", est: 0.04, once: true,
       ds: "Fimm orð sem þú bjargaðir hafa haldist á floti síðan",
@@ -759,8 +760,8 @@ export function buildBadges() {
   [250, 1000, 2500].forEach((n) => {
     B.push({
       id: `vocab${n}`, ico: n >= 2500 ? "🌳" : n >= 1000 ? "🌿" : "🌱",
-      nm: `Orðaforði ${n.toLocaleString("is-IS")}`,
-      ds: `${n.toLocaleString("is-IS")} stig í orðaforða — orð í safninu, og meira fyrir orð sem þú kannt vel`,
+      nm: `Orðaforði ${numText(n)}`,
+      ds: `${numText(n)} stig í orðaforða — orð í safninu, og meira fyrir orð sem þú kannt vel`,
       group: "heilsa", fam: "vocab", n, once: true,
       test: (c) => (c.collection.score || 0) >= n,
     });
@@ -797,9 +798,9 @@ export function buildBadges() {
   [[1, "🩹", "Fyrsta viðgerðin",
     "Villa sem þú gerðir oft er horfin: tíu rétt svör í röð við því sem áður fór úrskeiðis"],
    [3, "🔧", "Verkstæðið",
-    "Þrjú ólík villumynstur löguð — hvert þeirra var algengt hjá þér og þú hefur síðan haft það rétt tíu sinnum í röð"],
+    "Þrjú ólík villumynstur löguð — hvert þeirra var algengt hjá þér en síðan svaraðir þú rétt tíu sinnum í röð"],
    [10, "🧰", "Á bak og burt",
-    "Tíu ólík villumynstur löguð — hvert þeirra var algengt hjá þér og þú hefur síðan haft það rétt tíu sinnum í röð"],
+    "Tíu ólík villumynstur löguð — hvert þeirra var algengt hjá þér en síðan svaraðir þú rétt tíu sinnum í röð"],
   ].forEach(([n, ico, nm, ds]) => better({
     id: `mend${n}`, ico, nm, ds, fam: "mend", n, title: n >= 10,
     test: (c) => (c.mended || 0) >= n,
@@ -826,7 +827,7 @@ export function buildBadges() {
      computes `c.allOtherBadges` from the catalogue minus these two. */
   B.push(
     { id: "all_badges", ico: "🏆", nm: "Öll merkin", hidden: false,
-      ds: "Öll önnur merki unnin. Nafnið þitt fær gullna litinn — líka í stigatöflunni.",
+      ds: "Öll önnur merki unnin. Nafnið þitt verður gyllt — líka á stigatöflunni.",
       group: "yfir", est: 0.002, once: true, test: (c) => c.allOtherBadges },
     { id: "all_badges_words", ico: "👑", nm: "Allt sem til er", hidden: false,
       ds: "Öll merki unnin og hvert einasta orð í safninu fundið. Kóróna við nafnið.",

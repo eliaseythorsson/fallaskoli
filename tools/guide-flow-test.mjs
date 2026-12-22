@@ -394,7 +394,7 @@ async function flow(vp, { poor }) {
   ok(h.go.length === 1, `ONE main button on the home screen, got ${JSON.stringify(h.go)}`);
   ok(h.main.includes(fill(H.go, { n: 1, m: M, what: "Nafnorð" })), `the main button names the sitting and its flokkur: ${h.main}`);
   ok(h.mini.includes(fill(L.sitting, { n: 1, m: M })), `the compact map is over it: ${h.mini}`);
-  ok(/Settu orðið í rétt horf/.test(h.note), `the button's note says what is new: ${h.note}`);
+  ok(/Settu orðið í rétta mynd/.test(h.note), `the button's note says what is new: ${h.note}`);
   ok(!h.picker, "the picker is not on the screen before “Að velja lotu” has been explained");
   ok(h.tabs.length === 0, `no tab is on the screen before the first has been explained: ${h.tabs}`);
   ok(!h.today, "Lota dagsins is not offered before the path opens it");
@@ -432,7 +432,7 @@ async function flow(vp, { poor }) {
   await waitFor(page, "document.querySelector('#task .summary')", "the summary of sitting 1");
   await closeBadges(page);
   ok((await text(page, "#task .summary .eyebrow span")).includes(fill(ST.done, { n: 1, m: M })), "the summary says which sitting is done");
-  ok((await text(page, "#task .summary .guideline")).includes("Settu orðið í rétt horf"), "…and what the pupil has now met");
+  ok((await text(page, "#task .summary .guideline")).includes("Settu orðið í rétta mynd"), "…and what the pupil has now met");
   ok((await text(page, "#task .summary .nextrow")) === `${ST.onward} →`, "it has one way on");
   s = await state(page);
   ok(s.guide.done.includes("type:fill"), `the sitting played to the end met its type${poor ? ", poor result and all" : ""}`);

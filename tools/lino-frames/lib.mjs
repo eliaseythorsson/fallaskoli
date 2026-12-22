@@ -322,7 +322,7 @@ export const CANDIDATES_HEAD = `# Tillögur: LÍNO-2-nafnorð í nafnorðarömmu
 #
 # Dálkar: orð, kyn, rammi (setningin úr setningar.tsv), nr (númer rammans í
 # þessari keyrslu), mynd (BÍN-mark eyðunnar), í eyðunni (orðið sem stendur þar
-# núna), rök (líkansins, á ensku), líkan, keyrsla (forskeyti + útgáfa fyrirmæla)
+# núna), rök (líkansins, á ensku), líkan, keyrsla (tætigildi og útgáfa fyrirmæla)
 #
 `;
 export const CANDIDATE_COLUMNS = ["orð", "kyn", "rammi", "nr", "mynd", "í eyðunni", "rök", "líkan", "keyrsla"];

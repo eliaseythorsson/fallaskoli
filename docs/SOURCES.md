@@ -20,4 +20,4 @@ Not stored in `sources/`, but in the built program:
 Because the built program contains material from BÍN and ÍNO, the built file
 as a whole is shared under **CC BY-SA 4.0**: anyone who passes it on, changed
 or not, must name these sources and keep the same licence. The app lists every
-source, with its version, under *Stillingar og námsefni* (`data/licenses.js`).
+source, with its version, under *Stillingar* (`data/licenses.js`).

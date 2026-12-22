@@ -6,6 +6,11 @@
 # Dálkar:
 #   orðflokkur  lo, no, so eða ao
 #   orð         orð sem merkja það sama, aðskilin með kommu
+#   merkingar   hvaða merking orðsins í Íslenskri nútímamálsorðabók (ÍNO) á við hér, þegar
+#               það er ekki sú sem annars er sýnd: *léttur=2* er önnur merkingin, *fljótt=-*
+#               þýðir að engin merkinganna á við, og þá er engin skýring sýnd. Autt ef sú
+#               venjulega á við: sú fyrsta í ÍNO eða sú sem content/ordabok/merkingar.tsv
+#               velur. Skýringin birtist undir „í orðabók“ þegar nemandinn hefur svarað.
 #
 # Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
 # aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
@@ -18,7 +23,7 @@
 # marked as an antonym of it.
 #
 
-orðflokkur	orð
+orðflokkur	orð	merkingar
 lo	stór, mikill
 lo	lítill, smár
 lo	glaður, kátur, hamingjusamur
@@ -36,7 +41,7 @@ lo	þreyttur, lúinn, uppgefinn
 lo	svangur, soltinn, hungraður
 lo	reiður, gramur
 lo	veikur, lasinn, sjúkur
-lo	auðveldur, léttur
+lo	auðveldur, léttur	léttur=2
 lo	gáfaður, greindur
 lo	öruggur, óhultur
 lo	hræðilegur, skelfilegur
@@ -74,18 +79,19 @@ lo	skítugur, óhreinn
 lo	mikilvægur, þýðingarmikill
 lo	algengur, almennur
 lo	fjörugur, líflegur
-lo	rangur, vitlaus
+lo	rangur, vitlaus	vitlaus=2
 lo	blíður, ljúfur
 lo	mjúkur, linur
-lo	stuttur, skammur
+lo	stuttur, skammur	stuttur=2
+lo	grannur, mjór	grannur=2
 lo	hættulegur, háskalegur
 lo	frekur, ágengur, ýtinn
 lo	tilbúinn, reiðubúinn
 lo	ráðvilltur, ringlaður
-lo	eilífur, endalaus, óendanlegur
+lo	eilífur, endalaus, óendanlegur	endalaus=2
 lo	fljótfær, hvatvís
 lo	hreinskilinn, einlægur
-lo	ánægður, sáttur
+lo	ánægður, sáttur	sáttur=2
 lo	vitur, spakur
 lo	hávær, hávaðasamur
 lo	montinn, grobbinn
@@ -106,7 +112,7 @@ no	strákur, drengur, piltur
 no	verkur, sársauki
 no	stelpa, stúlka, telpa
 no	gleði, kæti
-no	barn, krakki
+no	barn, krakki	barn=2
 no	starf, vinna
 no	draugur, vofa
 no	skrímsli, ófreskja
@@ -133,12 +139,12 @@ no	sorg, hryggð
 no	ljóð, kvæði
 no	tónlist, hljómlist
 no	köttur, kisa
-no	heimska, fávísi
-no	fjársjóður, gersemi
+no	fáfræði:kvk, fávísi
+no	dýrgripur, gersemi
 no	hrós, lof
 no	mistök, villa
 no	kraftur, afl:hk
-no	heppni, lán
+no	heppni, lán	lán=3
 so	byrja, hefja
 so	reyna, prófa
 so	hjálpa, aðstoða
@@ -181,4 +187,4 @@ ao	loksins, loks
 ao	vissulega, sannarlega
 ao	undarlega, einkennilega
 ao	kannski, máski
-ao	hratt, fljótt
+ao	hratt, fljótt	fljótt=-
