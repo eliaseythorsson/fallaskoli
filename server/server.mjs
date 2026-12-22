@@ -40,7 +40,7 @@ import {
   hashPassword, verifyPassword, passwordProblem, newToken, newId, hashToken,
   cookieHeader, clearCookie, readCookie, createThrottle, SESSION_DAYS, clientIp,
   makePassword, makeInviteCode,
-  googleConfig, googleAuthUrl, googleExchange,
+  googleConfig, googleAuthUrl, googleExchange, OAUTH_COOKIE, OAUTH_MINUTES, oauthCookie,
 } from "./auth.mjs";
 import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch, formatOf } from "./guard.mjs";
 import { withoutOwnText, keepOwnText, STATE_VERSION } from "../src/js/core/slices.js";
@@ -105,6 +105,9 @@ export function createApp({
   graderPlugs = null,
   /* Where the one-line JSON events go (server/log.mjs, #161). */
   log = createLog(),
+  /* For the tests: what exchanges Google's code (server/auth.mjs
+     `googleExchange`), so the callback can be tested without Google. */
+  googleFetch = globalThis.fetch,
 } = {}) {
   const store = createStore(dataDir);
   const lex = buildLexicon(DATA);
@@ -114,7 +117,7 @@ export function createApp({
   const google = googleConfig(env);
   const privacy = privacyConfig(env);
   const openRegistration = env.FALLASKOLI_OPEN_REGISTRATION === "1";
-  const pendingOAuth = new Map();     // state -> expires after 10 min
+  const pendingOAuth = new Map();     // state -> expires after OAUTH_MINUTES
 
   /* ---------- help ---------- */
 
@@ -529,10 +532,12 @@ export function createApp({
     if (!google.enabled)
       return json(res, 501, { error: "Google-innskráning er ekki stillt á þessum þjóni." });
     const state = newToken();
-    pendingOAuth.set(state, Date.now() + 10 * 60000);
+    pendingOAuth.set(state, Date.now() + OAUTH_MINUTES * 60000);
     for (const [k, exp] of pendingOAuth) if (exp < Date.now()) pendingOAuth.delete(k);
     const redirect = publicOrigin(req) + "/auth/google/callback";
-    res.writeHead(302, { Location: googleAuthUrl(google, redirect, state) });
+    /* The same state in this browser (#323): the callback checks the two match. */
+    res.writeHead(302, { Location: googleAuthUrl(google, redirect, state),
+      "Set-Cookie": oauthCookie(state, cookieSecure(req)) });
     res.end();
   }, { head: false });   // mints an OAuth state
 
@@ -540,16 +545,22 @@ export function createApp({
     const state = url.searchParams.get("state");
     const exp = pendingOAuth.get(state);
     pendingOAuth.delete(state);
+    /* Every answer from here clears the state cookie: it is spent either way. */
+    const spent = { "Set-Cookie": oauthCookie("", cookieSecure(req)) };
     if (!exp || exp < Date.now())
-      return json(res, 400, { error: "Innskráningin rann út. Reyndu aftur." });
+      return json(res, 400, { error: "Innskráningin rann út. Reyndu aftur." }, spent);
+    /* Only the browser that started this sign-in may finish it (#323): a
+       link to this callback opened anywhere else signs nobody in. */
+    if (readCookie(req.headers.cookie, OAUTH_COOKIE) !== state)
+      return json(res, 400, { error: "Innskráningin hófst ekki í þessum vafra. Reyndu aftur." }, spent);
     const code = url.searchParams.get("code");
-    if (!code) return json(res, 400, { error: "Google skilaði engum kóða." });
+    if (!code) return json(res, 400, { error: "Google skilaði engum kóða." }, spent);
 
     let profile;
     try {
-      profile = await googleExchange(google, code, publicOrigin(req) + "/auth/google/callback");
+      profile = await googleExchange(google, code, publicOrigin(req) + "/auth/google/callback", googleFetch);
     } catch (e) {
-      return json(res, 502, { error: e.message });
+      return json(res, 502, { error: e.message }, spent);
     }
 
     let user = /** @type {import("./types").Account|null|undefined} */ (null);   // set in the update (see `clash` above)
@@ -571,13 +582,13 @@ export function createApp({
     user = setInUpdate(user);
 
     if (user.status !== "active") {
-      res.writeHead(302, { Location: "/?bid=1" });
+      res.writeHead(302, { Location: "/?bid=1", ...spent });
       return res.end();
     }
     const token = await startSession(user);
     res.writeHead(302, {
       Location: "/",
-      "Set-Cookie": cookieHeader(token, { secure: cookieSecure(req) }),
+      "Set-Cookie": [cookieHeader(token, { secure: cookieSecure(req) }), spent["Set-Cookie"]],
     });
     res.end();
   }, { head: false });   // spends the state, may create an account
