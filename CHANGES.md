@@ -45,6 +45,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   horninu er um leið ekki lengur feitletrað, eins og til stóð í upphafi.
 - **„Skrá út“ liggur ekki lengur yfir Leiðarvísi á síma** (#329). Röð nafnsins efst er nú jafn há og hnappurinn, svo
   undirtitillinn og Leiðarvísir byrja fyrir neðan hann.
+- **Skýring á orði opnast ekki lengur yfir næstu spurningu.** Ef bendillinn var á skýringu þegar næsta spurning kom
+  opnaðist stundum glugginn með fyrra orðinu ofan á henni (`src/js/ui/dom.js`). Vafraprófið féll stundum af sömu ástæðu.
 - **Þjónninn svarar hraðar þegar margir æfa sig í einu.** Hver beiðni afritaði allan notendalistann og allar
   innskráningar; nú er lesið beint úr minni (`server/store.mjs`). Með 300 nemendur í einu opnast forritið á
   innan við helmingi þess tíma sem áður þurfti (`docs/SERVER.md` 4.4).

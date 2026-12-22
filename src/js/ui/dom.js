@@ -135,7 +135,10 @@ export function wireGlossary(enabled = () => true) {
     const el = e.target.closest(TRIG);
     if (!el || !enabled()) return;
     clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => showTip(el), hoverDelay(el));
+    /* Only if the word is still on the page: a question drawn meanwhile takes
+       it away without a mouseout, and its explanation would open over the
+       next question. */
+    hoverTimer = setTimeout(() => { if (el.isConnected) showTip(el); }, hoverDelay(el));
   });
   document.addEventListener("mouseout", (e) => {
     const el = e.target.closest(TRIG);
