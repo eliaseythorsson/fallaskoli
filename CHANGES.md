@@ -81,22 +81,23 @@ Svona er Námsleiðin í þessari útgáfu. Hún var smíðuð í mörgum skrefu
 ákvarðanir eigandans; skrefin eru óbreytt í „Smíðasögu Námsleiðarinnar“ hér fyrir neðan, en þar sem þeim
 ber ekki saman við þessa lýsingu gildir þessi.
 - **Hvað hún er.** Nýr nemandi kemst inn í forritið eftir Námsleiðinni: einn flokkur í einu, ein eða tvær
-  nýjar tegundir spurninga í hverjum áfanga og einn hluti forritsins útskýrður í einu. Leiðin er ekki
-  skrifuð í töflu heldur reiknuð út frá tegundunum (`core/catalogue.js`), eiginleikunum (`core/features.js`)
-  og einni stilliskrá, `core/guide-tuning.js` (ADR 0009). `docs/GUIDE.md` sýnir hana fyrir hvern bekk:
-  19 áfangar í 8. og 9. bekk, 20 í 10. bekk.
-- **Áfangi og lota.** Skref á Námsleiðinni heitir áfangi („Áfangi 3 af 19“, „Opnast í áfanga 4“). Hver
-  æfing heitir áfram lota (Lota dagsins, Blandað, „Lotu lokið“).
-- **Fyrsta koman:** velkomin → bekkurinn → kortið yfir leiðina → „Byrja á áfanga 1“. Engin
-  byrjunarspurningalota: nemandinn byrjar strax að æfa. Fyrsti áfangi hvers flokks finnur þyngdina í
-  honum; fyrsti flokkurinn byrjar á þyngd 2 í 8. bekk, 2,5 í 9. og 3 í 10., seinni flokkar hálfu þrepi
-  undir almennri þyngd nemandans. Þegar fyrstu þrír flokkarnir eru búnir er stungið upp á öðrum bekk
-  fyrir notandann, einu sinni, ef svörin benda til þess.
-- **Áfanginn er þrír þættir.** Á undan: útskýring ef áfanginn á eina, og boð um Lesefni flokksins („Lesa
-  fyrst“ eða „Beint í æfingu“, aldrei skylda). Æfingin: nýju tegundirnar fyrst, hver með sýnidæmi. Á
-  eftir: samantektin og útskýring þar sem árangurinn lenti. Aðeins áfangi sem er kláraður færir nemandann
-  áfram, sama hvernig gekk. Eftir 14 daga hlé kemur upprifjun fyrst; hún bætir engu nýju við og telst
-  ekki áfangi.
+  nýjar tegundir spurninga í hverjum kynningaráfanga og einn hluti forritsins útskýrður í einu. Leiðin er
+  ekki skrifuð í töflu heldur reiknuð út frá tegundunum (`core/catalogue.js`), eiginleikunum
+  (`core/features.js`) og einni stilliskrá, `core/guide-tuning.js` (ADR 0009). `docs/GUIDE.md` sýnir hana
+  fyrir hvern bekk: 19 kynningaráfangar í 8. og 9. bekk, 20 í 10. bekk.
+- **Kynningaráfangi og lota.** Skref á Námsleiðinni heitir kynningaráfangi, áður áfangi („Kynningaráfangi
+  3 af 19“, „Opnast í kynningaráfanga 4“). Hver æfing heitir áfram lota (Lota dagsins, Blandað, „Lotu
+  lokið“).
+- **Fyrsta koman:** velkomin → bekkurinn → kortið yfir leiðina → „Byrja á kynningaráfanga 1“. Engin
+  byrjunarspurningalota: nemandinn byrjar strax að æfa. Fyrsti kynningaráfangi hvers flokks finnur
+  þyngdina í honum; fyrsti flokkurinn byrjar á þyngd 2 í 8. bekk, 2,5 í 9. og 3 í 10., seinni flokkar
+  hálfu þrepi undir almennri þyngd nemandans. Þegar fyrstu þrír flokkarnir eru búnir er stungið upp á
+  öðrum bekk fyrir notandann, einu sinni, ef svörin benda til þess.
+- **Kynningaráfanginn er þrír þættir.** Á undan: útskýring ef kynningaráfanginn á eina, og boð um Lesefni
+  flokksins („Lesa fyrst“ eða „Beint í æfingu“, aldrei skylda). Æfingin: nýju tegundirnar fyrst, hver með
+  sýnidæmi. Á eftir: samantektin og útskýring þar sem árangurinn lenti. Aðeins kynningaráfangi sem er
+  kláraður færir nemandann áfram, sama hvernig gekk. Eftir 14 daga hlé kemur upprifjun fyrst; hún bætir
+  engu nýju við og telst ekki kynningaráfangi.
 - **Ekkert sést fyrr en það hefur verið útskýrt.** Flipar, teljarar, þyngd, merki, einvígi og aðrir hlutar
   forritsins birtast með útskýringu sinni, mest tvær í lotu og aldrei í miðri spurningu. Lota dagsins og
   Blandað opnast þegar þrír flokkar eru búnir. Á leiðinni spyr frjáls æfing aðeins um tegundir sem
@@ -105,7 +106,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   einvígi spyr aðeins um tegundir sem báðir hafa kynnst.
 - **Lok leiðarinnar:** lokaspjaldið „Til hamingju!“ á fullgerðu kortinu og merkið „Leiðin á enda“. Þegar
   fáir flokkar eru á og tegundirnar klárast á undan útskýringunum er afgangurinn útskýrður í hvíld eftir
-  síðasta áfangann.
+  síðasta kynningaráfangann.
 - **Ný tegund í dag** tekur við eftir leiðina: hver lokin lota sem getur borið nýjar tegundir (Lota
   dagsins, Blandað eða lota í flokki tegundanna, minnst fimm svör) færir næsta hóp, einn hóp í lotu og
   ekkert hámark á dag. Hóparnir eru 20, 29 og 35 í 8., 9. og 10. bekk (`docs/GUIDE.md`). Línan „Ný
@@ -115,17 +116,17 @@ ber ekki saman við þessa lýsingu gildir þessi.
   eru eða voru á leiðinni, kortið. Hnappurinn „Leiðarvísir“ er undir nafni forritsins og efst í Stillingum.
 - **Nemandinn** getur farið af leiðinni með „Opna allt efni núna“ neðst í Stillingum, á bak við tvær
   viðvaranir.
-- **Kennari eða forsjáraðili** sér í Skólastofunni eina línu á hvern nemanda á leiðinni („Áfangi 7 af 19
-  · Næst: Sagnorð“) og hefur stjórntæki sem spyrja öll áður en nokkuð gerist: *Færa flokk fremst* (hjá
-  einum nemanda eða öllum hópnum; spurningin segir í hvaða áfanga flokkurinn lendir), *Opna allt* og
-  *Setja aftur á Námsleiðina*. Það síðasta heldur: nemandinn getur ekki opnað allt aftur fyrr en
-  kennari eða forsjáraðili afléttir því með *Opna allt* eða *Leyfa nemandanum að velja sjálfur aftur*,
-  og í Stillingum hans stendur að hann hafi verið settur aftur. Ákvörðunin er geymd á aðgangi nemandans á þjóninum,
-  aldrei í framvindunni, og skráð í Atburðaskrá þegar eitthvað breytist. Kennari og forsjáraðili hafa
-  sömu stjórntæki.
-- **Forskoðun umsjónarmanns:** *Stillingar → Forskoða Námsleiðina (umsjón)*. Veldu bekk og stað (áfanga
-  eða hóp í Ný tegund í dag) og spilaðu sem prufunemandi; ekkert vistast og eigin framvinda er óbreytt á
-  eftir. Án þjóns: `?guide=preview` aftan við slóðina.
+- **Kennari eða forsjáraðili** sér í Skólastofunni eina línu á hvern nemanda á leiðinni („Kynningaráfangi
+  7 af 19 · Næst: Sagnorð“) og hefur stjórntæki sem spyrja öll áður en nokkuð gerist: *Færa flokk fremst*
+  (hjá einum nemanda eða öllum hópnum; spurningin segir í hvaða kynningaráfanga flokkurinn lendir), *Opna
+  allt* og *Setja aftur á Námsleiðina*. Það síðasta heldur: nemandinn getur ekki opnað allt aftur fyrr en
+  kennari eða forsjáraðili afléttir því með *Opna allt* eða *Leyfa nemandanum að velja sjálfur aftur*, og
+  í Stillingum hans stendur að hann hafi verið settur aftur. Ákvörðunin er geymd á aðgangi nemandans á
+  þjóninum, aldrei í framvindunni, og skráð í Atburðaskrá þegar eitthvað breytist. Kennari og
+  forsjáraðili hafa sömu stjórntæki.
+- **Forskoðun umsjónarmanns:** *Stillingar → Forskoða Námsleiðina (umsjón)*. Veldu bekk og stað
+  (kynningaráfanga eða hóp í Ný tegund í dag) og spilaðu sem prufunemandi; ekkert vistast og eigin
+  framvinda er óbreytt á eftir. Án þjóns: `?guide=preview` aftan við slóðina.
 - **Hver fær leiðina:** aðeins nýr nemandi. Nemandi með framvindu frá því áður fær enga leið og missir
   ekkert.
 - **Það sem er farið:** gamla kynningin (`ui/tour.js`, sem færslur #148 og #151–#153 hér neðar lýsa),
