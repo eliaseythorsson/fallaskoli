@@ -291,7 +291,7 @@ ${WRITING_NOTICE}
       <b>ekki</b> það sem þú skrifar í svörin, því það er aldrei geymt, ekki hvaða orð
       fóru úrskeiðis hjá þér og ekki hvenær eða hve lengi þú æfir þig. Undir <i>Aðgangurinn minn</i> stendur hver það er.
       Ef þú ert eða hefur verið á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
-      „Áfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
+      „Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
       Hann getur fært einn flokk fremst, opnað allt efnið fyrir þig, sett þig aftur á
       Námsleiðina og síðar leyft þér að velja sjálf(ur) aftur. Breytingin berst þér næst þegar þú
       opnar forritið. Á Námsleiðinni sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.

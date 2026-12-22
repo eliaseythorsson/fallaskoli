@@ -468,7 +468,7 @@ test("the privacy notice and docs/PRIVACY.md say what a teacher sees and does on
   const page = privacyPage(privacyConfig({ FALLASKOLI_CONTROLLER: "X", FALLASKOLI_CONTACT: "x@x.is" })).replace(/\s+/g, " ");
   /* The short version, and the teacher's part of "Hver sér hvað?". */
   assert.match(page, /færnikortið þitt og séð hvar þú stendur á Námsleiðinni/);
-  assert.match(page, /„Áfangi 7 af 19 · Næst: Fornöfn“\) og hvort þú eða fullorðinn hafi opnað allt efnið/);
+  assert.match(page, /„Kynningaráfangi 7 af 19 · Næst: Fornöfn“\) og hvort þú eða fullorðinn hafi opnað allt efnið/);
   /* The four things an adult can do, each named (ACTIONS, core/guide-control.js). */
   assert.match(page, /fært einn flokk fremst, opnað allt efnið fyrir þig, sett þig aftur á Námsleiðina og síðar leyft þér að velja sjálf\(ur\) aftur/);
   assert.match(page, /Á Námsleiðinni sér hann ekkert af svörunum þínum og ekkert sem þú skrifar/);

@@ -96,8 +96,8 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   reiknar aðeins flokk þess nemanda.
 - **Persónuvernd: Námsleiðin er komin í tilkynninguna** (ákvörðun eiganda D12; `server/privacy.mjs`,
   `docs/PRIVACY.md` §1a og skrá vinnslunnar). Drögin eru felld inn og skjalinu með þeim eytt. Tilkynningin segir
-  nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni („Áfangi 7 af 19 · Næst:
-  Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt; að hann geti fært einn flokk fremst, opnað allt,
+  nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni
+  („Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt; að hann geti fært einn flokk fremst, opnað allt,
   sett nemandann aftur á leiðina og síðar leyft honum að velja sjálfur aftur (fjórða aðgerðin vantaði í
   drögin); að hann sjái ekkert af svörum nemandans eða því sem hann skrifar; og að bekkjarfélaga sem skorar á
   nemanda sé aðeins sagt að hann sé ekki kominn að einvígjum enn, eða að þeir hafi ekki kynnst nógu mörgum sömu
