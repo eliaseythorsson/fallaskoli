@@ -170,7 +170,7 @@ export const CONSISTENCY = [
   ["multi_day_7", "multi_all_day"],
   ["multi_all_day", "multi_all_sess"],
   ["multi_all_sess", "multi_streak_2"],
-  /* Meeting one rare word is easier than meeting twenty-five. */
+  /* Meeting one rare word is easier than meeting ten. */
   ["coll_rare", "coll_rare25"],
   /* Everything is easier than everything. */
   ["run100", "all_badges"],
@@ -373,7 +373,8 @@ export function wordTier(q) {
 
 /**
  * The tier a word must reach to count as a rare find for the badges: blue and
- * above, 6% of the vocabulary. Green is a fifth of every word and no find.
+ * above, under 2% of the vocabulary (content/ordabok/algengi.tsv took the
+ * everyday words out). Green is a quarter of every word and no find.
  */
 export const RARE_WORD_TIER = "mjogsjaldgaeft";
 

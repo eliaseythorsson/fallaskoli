@@ -823,7 +823,8 @@ def main():
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     try:
-        import sentences, exercises, frame_allow, definitions
+        import sentences, exercises, frame_allow, definitions, word_rarity
+        word_rarity.raised()
         allow = frame_allow.read(sentences.S)
         read = texts()
     except ContentError as e:

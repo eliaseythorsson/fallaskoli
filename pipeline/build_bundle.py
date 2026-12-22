@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Fold lexicon + sentences + semantics + definitions into one JS payload."""
-import json, os, re, collections, noun_classes, adj_classes, definitions, vocab_filter
+import json, os, re, collections, noun_classes, adj_classes, definitions, vocab_filter, word_rarity
 from pathlib import Path
 
 # The repository root, wherever this is run from: data/ is found from here.
@@ -57,6 +57,9 @@ def main():
         # boundary is decided by a hundredth of an occurrence.
         w['q'] = round(s, 1)
     print('LÍNO-2 words with no corpus score (no rare find): %d' % len(unscored))
+    # Everyday words the corpus is wrong about (content/ordabok/algengi.tsv).
+    raised = word_rarity.apply(lex['w'])
+    print('words said to be commoner than their score (%d):' % len(raised), ' '.join(raised))
 
     # Íslensk nútímamálsorðabók, if present (data/ino.json, written by
     # tools/ino.mjs — see docs/DEFINITIONS.md). Joined on bin_id, so homographs get
@@ -241,8 +244,7 @@ def main():
 
     # Rarity bands, printed so that a build cannot quietly change how many words
     # count as rare without anyone seeing it.
-    BANDS = [('Algengt', 100), ('Óalgengt', 40), ('Sjaldgæft', 12),
-             ('Mjög sjaldgæft', 4), ('Sögulegt', 1.5), ('Goðsagnakennt', 0)]
+    BANDS = word_rarity.TIERS
     counts = collections.Counter()
     for w in lex['w']:
         if 'q' not in w:
