@@ -323,9 +323,8 @@ hunt, reading aloud) and nothing else.
   (`localService`); a browser's network voice, which would send the sentence
   to a company to be spoken, is not used, and with no on-device Icelandic
   voice the button is not shown. Nothing is sent anywhere.
-- **The glosses** come from the dictionary bundled in the program (or the
-  server's `/definitions`, which already exists); looking a word up sends
-  nothing new.
+- **The glosses** come from the dictionary bundled in the program; looking a word
+  up sends nothing.
 
 ## 1f. Ritun vikunnar: what a pupil writes (v6.14) — a separate paragraph
 

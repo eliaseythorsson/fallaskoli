@@ -24,7 +24,7 @@ import { awardBadges, writeBadge } from "./core/award.js";
 import { renderDrillBar } from "./ui/drill.js";
 import { createStore } from "./storage/index.js";
 import { createClock } from "./core/timing.js";
-import { createDefinitions, bundledSource, remoteSource } from "./core/definitions.js";
+import { createDefinitions, bundledSource } from "./core/definitions.js";
 import { serverMode, createServer, serverDriver, liftLocalState, recoverAll, asksFor } from "./core/server.js";
 import { createUnsaved, claimTab } from "./storage/unsaved.js";
 import { createQuietLine } from "./ui/saving.js";
@@ -738,10 +738,7 @@ async function init() {
   const hardness = lexHardness(app.cal);
   if (hide || hardness) app.lex = buildLexicon(DATA, { hide, hardness });
 
-  app.defs = createDefinitions([
-    ...(app.server ? [remoteSource("")] : []),
-    bundledSource(app.lex),
-  ]);
+  app.defs = createDefinitions([bundledSource()]);
   const report = applyDecay(app.S, todayKey());
   /* Before `newSession`, which reads `idleDaysOf` off `lastActive`. */
   noteLogin(app.S);

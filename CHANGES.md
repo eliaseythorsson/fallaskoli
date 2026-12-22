@@ -50,8 +50,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Þjónninn svarar hraðar þegar margir æfa sig í einu.** Hver beiðni afritaði allan notendalistann og allar
   innskráningar; nú er lesið beint úr minni (`server/store.mjs`). Með 300 nemendur í einu opnast forritið á
   innan við helmingi þess tíma sem áður þurfti (`docs/SERVER.md` 4.4).
-- **Orðskýringar af þjóninum koma úr minni.** Hafi umsjónarmaður sett upp gagnasafn var öll skráin lesin og þáttuð
-  fyrir hvert orð sem flett var upp; nú er hún lesin einu sinni og aftur aðeins þegar henni er skipt út.
+- **Ekki er lengur hægt að hlaða upp orðskýringum á þjóninn** (#348). Umsjónarsíðan sagði að slík skrá gengi framar
+  innbyggðu skýringunum en enginn nemandi sá þær nokkurn tíma. Skýringar úr ÍNO eru í forritinu sjálfu og þeim er breytt
+  í `content/ordabok/merkingar.tsv`. Eldra öryggisafrit með slíkri skrá er enn hægt að endurheimta.
 - **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): um 500 í einu í stað 300 áður. Þúsund í einu
   bíða í nokkrar sekúndur eftir vistun en engin beiðni mistekst lengur.
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að

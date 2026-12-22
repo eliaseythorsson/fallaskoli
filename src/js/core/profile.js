@@ -13,7 +13,7 @@ export const ROLES = {
     canSeeOthers: true,           // sees others' badges
     canSeeOtherAnswers: false,    // never, whatever the role
     canEditCurriculum: false, canAdminUsers: false,
-    canUploadData: false, canEditLeaderboard: false,
+    canEditLeaderboard: false,
     canTeach: false,
   },
   /* The group's own adult: a parent for a family, a teacher for a class.
@@ -22,13 +22,13 @@ export const ROLES = {
      it to the group (server/server.mjs `needTeacher`). */
   guardian: {
     canSeeOthers: true, canSeeOtherAnswers: false, canEditCurriculum: true,
-    canAdminUsers: false, canUploadData: false, canEditLeaderboard: false,
+    canAdminUsers: false, canEditLeaderboard: false,
     canTeach: true,
   },
   /* One account. The server enforces that only one exists. */
   admin: {
     canSeeOthers: true, canSeeOtherAnswers: false, canEditCurriculum: true,
-    canAdminUsers: true, canUploadData: true, canEditLeaderboard: true,
+    canAdminUsers: true, canEditLeaderboard: true,
     canTeach: true,             // any group: the administrator runs them all
   },
 };

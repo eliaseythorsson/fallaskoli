@@ -325,51 +325,6 @@ test("an administrator cannot lock themselves out", async () => {
   assert.equal((await c("DELETE", `/admin/users/${admin.id}`)).status, 400);
 });
 
-test("the data set goes up in one piece and the status is visible", async () => {
-  const c = client();
-  await c("POST", "/auth/login", { username: "umsjon", password: "lykilordid-mitt" });
-
-  const before = await c("GET", "/admin/dataset");
-  assert.equal(before.data.uploaded, false);
-
-  const up = await c("PUT", "/admin/dataset", {
-    name: "ÍNO-útdráttur", source: "ÍNO",
-    entries: {
-      7181: { def: "karlmaður sem laðast að körlum", lemma: "hommi", cls: "kk" },
-      9999: { def: "tími dagsins eftir sólsetur", lemma: "kvöld", example: "gott kvöld", cls: "hk" },
-      478812: { def: "dreifa fræi, sáðkorni, í jörð", lemma: "sá", cls: "so" },
-      1: { ekkert: true },                       // should be omitted
-    },
-  });
-  assert.equal(up.status, 200);
-  assert.equal(up.data.count, 3, "a malformed entry was counted");
-  assert.equal(up.data.uploaded, true);
-
-  const after = await c("GET", "/admin/dataset");
-  assert.equal(after.data.count, 3);
-  assert.ok(after.data.at, "no date on the upload");
-
-  const d = await c("GET", "/definitions?bin_id=9999");
-  assert.equal(d.status, 200);
-  assert.equal(d.data.example, "gott kvöld");
-  const byLemma = await c("GET", "/definitions?lemma=hommi&cls=kk");
-  assert.equal(byLemma.status, 200);
-  assert.equal((await c("GET", "/definitions?bin_id=404404")).status, 404);
-
-  /* v5.8 — the *sá* fault, at the endpoint this time.
-   *
-   * The lemma fallback is the one route by which a definition can reach a word
-   * of another class: one lemma, two word classes, one entry. It is now refused
-   * unless the class agrees, and refused outright for an entry that does not
-   * say what class it is — which is exactly what a file written by the old
-   * tools/ino.mjs looks like. */
-  assert.equal((await c("GET", "/definitions?lemma=sá&cls=fn")).status, 404,
-    "the verb sá was handed to the pronoun sá");
-  assert.equal((await c("GET", "/definitions?lemma=sá&cls=so")).status, 200);
-  assert.equal((await c("GET", "/definitions?bin_id=478812&cls=fn")).status, 404,
-    "a bin_id hit with the wrong class was served anyway");
-});
-
 test("the curriculum ceiling is the administrator's and only the administrator's", async () => {
   const admin = client();
   await admin("POST", "/auth/login", { username: "umsjon", password: "lykilordid-mitt" });
@@ -433,12 +388,6 @@ test("server grading is switched on per pupil, never in the default (#46, docs/a
   assert.equal((await child("GET", "/policy")).data.policy.serverGrading, undefined);
   await admin("PUT", `/admin/users/${jon.id}/policy`, { policy: null });
   await admin("PUT", "/admin/policy", { policy: {} });
-});
-
-test("a child may not upload a data set", async () => {
-  const c = client();
-  await c("POST", "/auth/login", { username: "jon", password: "lykilordid-mitt" });
-  assert.equal((await c("PUT", "/admin/dataset", { entries: { 1: { def: "x" } } })).status, 403);
 });
 
 test("útskráning ógildir innskráninguna", async () => {
@@ -702,7 +651,7 @@ test("/health and /heilsa carry no counts", async () => {
   await makeUser("talinn");
   for (const p of ["/health", "/heilsa"]) {
     const h = await (await fetch(base + p)).json();
-    assert.deepEqual(Object.keys(h).sort(), ["dataset", "google", "ok", "privacy", "version"], p);
+    assert.deepEqual(Object.keys(h).sort(), ["google", "ok", "privacy", "version"], p);
   }
 });
 

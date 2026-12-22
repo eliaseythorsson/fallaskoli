@@ -141,8 +141,6 @@ export function createStore(root) {
   const file = {
     users: path.join(root, "users.json"),
     sessions: path.join(root, "sessions.json"),
-    dataset: path.join(root, "dataset.json"),
-    datasetStatus: path.join(root, "dataset-status.json"),
     hidden: path.join(root, "hidden.json"),
     policies: path.join(root, "policies.json"),
     rarity: path.join(root, "rarity-history.json"),
@@ -225,8 +223,6 @@ export function createStore(root) {
 
   const usersFile = cached(file.users, /** @type {Account[]} */ ([]));
   const sessionsFile = cached(file.sessions, /** @type {Sessions} */ ({}));
-  /* A few MB when one is installed, and asked for one word at a time. */
-  const datasetFile = cached(file.dataset, /** @type {Record<string, any>|null} */ (null));
   /** @template T @param {string} p @param {T} fallback @returns {JsonFile<T>} */
   const smallFile = (p, fallback) => ({
     read: () => readJSON(p, clone(fallback)),
@@ -457,16 +453,6 @@ export function createStore(root) {
       return [...(await loadStates())].map(([id, rec]) => ({ id, state: rec.state, rev: rec.rev }));
     },
 
-    /* ---------- the data set (ÍNO and the like) ---------- */
-    dataset: () => datasetFile.read(),
-    datasetStatus: () => readJSON(file.datasetStatus, { uploaded: false }),
-    putDataset(map, status) {
-      return serial(async () => {
-        await datasetFile.write(map);
-        await writeJSON(file.datasetStatus, status);
-      });
-    },
-
     /* ---------- the curriculum ceiling (core/policy.js) ----------
      * One small file rather than a field on each user: the DEFAULT lives here
      * too, under the key `*`. `{ "*": {...}, "<userId>": {...} }`. */
@@ -650,12 +636,13 @@ export function createStore(root) {
         teamDuels: await this.teamDuels(),
         calibration: await this.calibration(), samples: await this.samples(),
         writing: await this.writing(),
-        dataset: await this.dataset(), datasetStatus: await this.datasetStatus(),
         states: st,
       };
     },
     /** Replace the data folder's contents with a backup. Sessions are dropped:
-        everybody logs in again, which is the right outcome of a restore. */
+        everybody logs in again, which is the right outcome of a restore. An
+        older backup may also hold uploaded definitions (`dataset`), which
+        the program no longer has (#348): left out. */
     async importAll(all) {
       if (!all || all.v !== 1 || !Array.isArray(all.users)) throw new Error("ógilt afrit");
       await this.init();
@@ -676,8 +663,6 @@ export function createStore(root) {
         await writeJSON(file.samples, all.samples || { list: [], seen: 0 });
         await writeJSON(file.writing, all.writing || []);
         await fs.rm(file.calibrationQuota, { force: true });
-        if (all.dataset) await datasetFile.write(all.dataset);
-        if (all.datasetStatus) await writeJSON(file.datasetStatus, all.datasetStatus);
         for (const n of await fs.readdir(dir.states).catch(() => []))
           await fs.rm(path.join(dir.states, n), { force: true });
         for (const [id, rec] of Object.entries(all.states || {}))

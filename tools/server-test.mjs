@@ -260,7 +260,6 @@ async function closeWindows(page) {
 
   const text = await page.$eval("#admin", (e) => e.innerText);
   ok(/bidur/.test(text), "a pending user is not visible in the admin page");
-  ok(/Gagnasafn/.test(text), "the data-set section is missing from the admin page");
 
   /* Admit somebody with a button, and check on the SERVER that it happened. */
   await page.click(`#admin-users button[data-act="open"][data-id="${bidur.id}"]`);
@@ -270,19 +269,6 @@ async function closeWindows(page) {
   const after = (await app.store.users()).find((u) => u.id === bidur.id);
   ok(after.status === "active", "the button did not actually admit anybody");
 
-  /* The data set: one file, one button, a status afterwards. */
-  const file = path.join(dir, "ino.json");
-  await fs.writeFile(file, JSON.stringify({
-    name: "prófsafn", source: "ÍNO",
-    entries: { 9999: { def: "tími dagsins eftir sólsetur", lemma: "kvöld" } },
-  }));
-  const input = await page.$("#ds-file");
-  await input.uploadFile(file);
-  await page.waitForFunction(
-    () => /1 skýring|Uppsett/.test(document.getElementById("admin-dataset").innerText),
-    { timeout: 10000 });
-  const status = await app.store.datasetStatus();
-  ok(status.uploaded === true && status.count === 1, "the data set did not go in through the button");
   await ctx.close();
 }
 

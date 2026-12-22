@@ -61,8 +61,8 @@ dictionary.
 1. **Fetch the extract** from Árnastofnun/CLARIN, outside this environment. This
    is manual work done once. What arrives is `islensk_nutimamalsordabok.zip`,
    and inside it one **XML** file of some tens of MB — not JSON (the one in this
-   repository is `sources/islensk_nutimamalsordabok_2026-02.xml`). The admin page
-   will not take it, and should not: see the next step.
+   repository is `sources/islensk_nutimamalsordabok_2026-02.xml`). The build
+   does not read it as it is: see the next step.
 2. **Convert it once**, on the owner's own machine:
 
    ```
@@ -79,7 +79,7 @@ dictionary.
    the same rule `pipeline/parse_guard.py` applies to grammar.
 
    It keeps only the words the program teaches, which is why the result is
-   small enough to send through a browser. `--allt` keeps the rest as well;
+   small. `--allt` keeps the rest as well;
    `--skoda` prints what is actually in the XML and changes nothing — run that
    first if Árnastofnun have renamed the elements, then name them with
    `--fletta --ord --flokkur --skyring --daemi`.
@@ -90,9 +90,6 @@ dictionary.
 3. **`pipeline/build_bundle.py` picks it up automatically** if the file exists: it is
    read, joined on `bin_id`, and `pipeline/definitions.py` decides what is shown.
    Nothing else in the build changes.
-   Or, without a rebuild: upload the same `data/ino.json` as the administrator, under **Umsjón** (the dataset box).
-   `PUT /admin/dataset` reads the identical shape, and the status line then
-   shows the count, the date and the source.
 
    **Check the build's own line.** `pipeline/build_bundle.py` prints what it found:
 
@@ -105,12 +102,10 @@ dictionary.
    the build reads either the flat map or `{"entries": …}`, and counts only
    entries that actually carry a `def`. It warns below 100 rather than
    attaching nothing in silence.
-4. **On a server**, `/definitions` serves the same data set and
-   `core/definitions.js` switches from `bundledSource` to
-   `[remoteSource, bundledSource]`: `GET /definitions?bin_id=…` answers one word
-   at a time (cached in the browser), with the bundled definition as the
-   fallback. The bundled file still carries the definitions of the words the
-   program teaches, so it works offline and opened from a file.
+
+   The definitions are in the built file, for everybody and offline, on a
+   server too. (Until December 2026 an administrator could also upload a file of
+   definitions; no page ever showed them, and the upload was removed, #348.)
 
 ## What this opened up
 

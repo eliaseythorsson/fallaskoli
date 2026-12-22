@@ -120,10 +120,10 @@ test("5xx answers are counted on /admin/health, not on /health", async () => {
   await makeUser("umsjon_log", "admin");
   const cookie = await login("umsjon_log");
   const before = (await (await fetch(base + "/admin/health", { headers: { Cookie: cookie } })).json()).errors5xx;
-  const real = app.store.datasetStatus;
-  app.store.datasetStatus = async () => { throw new Error("bilað"); };
-  try { assert.equal((await fetch(base + "/health")).status, 500); }
-  finally { app.store.datasetStatus = real; }
+  const real = app.store.rarityHistory;
+  app.store.rarityHistory = async () => { throw new Error("bilað"); };
+  try { assert.equal((await fetch(base + "/badges/stats", { headers: { Cookie: cookie } })).status, 500); }
+  finally { app.store.rarityHistory = real; }
   const pub = await (await fetch(base + "/health")).json();
   assert.equal(pub.errors5xx, undefined, "the public /health shows the count");
   const now = (await (await fetch(base + "/admin/health", { headers: { Cookie: cookie } })).json()).errors5xx;
