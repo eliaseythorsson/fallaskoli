@@ -119,6 +119,9 @@ async function openTab(page, view) {
        example, the social picture arriving) and swallow the click: try the ×
        again rather than fail on a race. */
     for (let k = 0; ; k++) {
+      /* A badge won as the program opened (the class goal, say) has its window
+         over everything: closed first, as a child would. */
+      await closeWindows(page);
       await page.click("#runstop");
       try { await page.waitForSelector("#runquit-yes", { timeout: 4000 }); break; }
       catch (e) { if (k >= 2) throw e; }

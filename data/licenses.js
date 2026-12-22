@@ -72,7 +72,7 @@ export const LICENSES={
    "url": "https://github.com/eslint/eslint",
    "what": "Yfirlestur JavaScript-kóðans (lint). Fylgir ekki forritinu.",
    "id": "eslint",
-   "ver": "10.16.0",
+   "ver": "10.17.0",
    "kind": "node"
   },
   {
@@ -92,7 +92,7 @@ export const LICENSES={
    "url": "https://github.com/sindresorhus/globals",
    "what": "Heiti innbyggðra breytna vafra og Node fyrir ESLint. Fylgir ekki forritinu.",
    "id": "globals",
-   "ver": "17.15.0",
+   "ver": "17.15.1",
    "kind": "node"
   },
   {
@@ -102,7 +102,7 @@ export const LICENSES={
    "url": "https://github.com/puppeteer/puppeteer",
    "what": "Stýring á Chrome í vafraprófunum. Fylgir ekki forritinu.",
    "id": "puppeteer-core",
-   "ver": "25.19.0",
+   "ver": "26.3.0",
    "kind": "node"
   },
   {
@@ -112,7 +112,7 @@ export const LICENSES={
    "url": "https://github.com/microsoft/TypeScript",
    "what": "Villuleit í kóðanum við smíði. Fylgir ekki forritinu.",
    "id": "typescript",
-   "ver": "7.0.2",
+   "ver": "7.1.2",
    "kind": "node"
   }
  ],

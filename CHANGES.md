@@ -62,6 +62,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   forritið er opnað (`createTally` í `src/js/core/rarity.js`). Tölurnar eru þær sömu.
 - **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): 500 í einu með góðu móti og um 1.000 í mesta
   lagi. Áður voru það um 300 og þúsund í einu gátu ekki öll opnað forritið.
+- Verkfæri til prófana og smíði uppfærð: ESLint 10.17, TypeScript 7.1 og Puppeteer 26. Þau fylgja ekki forritinu.
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að
   „Lesa yfir“ sé ekki í boði.
 
