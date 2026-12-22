@@ -326,7 +326,7 @@ ${SECOND_LANGUAGE_NOTICE}
 <ul>
   <li><b>Sjá og sækja</b> allt sem er geymt um þig, í einni skrá.</li>
   <li><b>Leiðrétta</b> gælunafnið og skipta um lykilorð.</li>
-  <li><b>Ráða</b> hvort þú sést á stigatöflunni.</li>
+  <li><b>Ráða</b> hvort þú sjáist á stigatöflunni.</li>
   <li><b>Ráða</b> hvort svörin þín eru talin með í nafnlausu talningunni.</li>
   <li><b>Eyða</b> aðganginum og öllu sem honum fylgir.</li>
 </ul>
