@@ -75,7 +75,7 @@ CMD ["node", "server/server.mjs"]
 #
 #   docker build --target greynir -t fallaskoli:greynir .
 #
-# fly.toml builds this target (`target = "greynir"` under [build]) on a 1 GB
+# fly.toml builds this target (`build-target = "greynir"` under [build]) on a 1 GB
 # machine: the checker alone holds 300 to 400 MB.
 #
 # This target adds Python, GreynirCorrect (`reynir-correct`) and the grammar

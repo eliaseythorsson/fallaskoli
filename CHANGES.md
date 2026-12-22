@@ -34,6 +34,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
 ### Lagfæringar
+- **Yfirlestur í Ritun vikunnar virkar nú á vefnum.** Rangt heiti á stillingu í `fly.toml` (`target` í stað
+  `build-target`) olli því að Fly setti upp þjóninn án GreynirCorrect, svo kennarar fengu þau skilaboð að
+  yfirlesturinn væri ekki uppsettur.
 - **Hversdagsorð eru ekki lengur „Goðsagnakennt orð“.** Orð eins og *kaffi*, *mínúta*, *systkini* og *ofsalega* voru
   sýnd á sjaldgæfustu þrepunum og töldu í merkin fyrir sjaldgæf orð, af því að orðatíðnin úr skjátextum nær ekki yfir
   þau. Öll 468 orðin á þremur sjaldgæfustu þrepunum voru lesin og 348 færð á algengara þrep; 120 teljast áfram sjaldgæfur fundur. Listinn er í

@@ -81,9 +81,9 @@ swap as well (`swap_size_mb`), so a busy moment is slower, not killed.
 
 | If | Then |
 |---|---|
-| No teacher will switch the writing check on | Delete the `target` line under `[build]` in `fly.toml`: 512 MB (≈ 3.70 USD always on) is enough for a family or a couple of classes |
+| No teacher will switch the writing check on | Delete the `build-target` line under `[build]` in `fly.toml`: 512 MB (≈ 3.70 USD always on) is enough for a family or a couple of classes |
 | More than about 150 pupils practise at the same time, or the log shows the machine swapping often | `memory = "2gb"` under `[[vm]]` in `fly.toml`, then deploy |
-| Your `fly.toml` has no `target` line and you want the writing check | Put `target = "greynir"` under `[build]` and `memory = "1gb"` under `[[vm]]` (for one deploy by hand: `fly deploy --build-target greynir`, and `fly scale memory 1024`; the next deploy from `fly.toml` undoes them) |
+| Your `fly.toml` has no `build-target` line and you want the writing check | Put `build-target = "greynir"` under `[build]` and `memory = "1gb"` under `[[vm]]` (for one deploy by hand: `fly deploy --build-target greynir`, and `fly scale memory 1024`; the next deploy from `fly.toml` undoes them) |
 
 ### 2.2 Fill in `fly.toml`
 
