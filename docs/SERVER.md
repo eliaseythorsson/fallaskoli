@@ -553,13 +553,18 @@ the server's own 60-second limit cuts them off — pupils would see the program
 fail to open. Nothing was lost on the server side: every save that arrived was
 written whole.
 
-**What gives way first, and why.** The profile (`--profile`): the largest
-single cost is `clone` in `server/store.mjs` — every request makes a full copy
-of the list of users and the list of sessions, so each request costs more the
-more accounts there are, and the total grows with the *square* of the number
-of pupils. At 500 pupils it was 40% of the time the server was busy; at 1,000,
-with the garbage collector clearing up after it, nearly two-thirds. The
-second is that every write — a save, a duel, the calibration counts, a login —
+**What gave way first, and why.** The profile (`--profile`) of that November
+run: the largest single cost was `clone` in `server/store.mjs` — every request
+made a full copy of the list of users and the list of sessions, so each request
+cost more the more accounts there were, and the total grew with the *square* of
+the number of pupils. At 500 pupils it was 40% of the time the server was busy;
+at 1,000, with the garbage collector clearing up after it, nearly two-thirds.
+Since December 2026 both lists are handed out frozen and nothing is copied. With
+300 pupils (22 December 2026, `--seconds 75 --arrive 45`, two shared CPUs, one
+run each) opening the program went from 423 to 193 ms at p95 and saving from 49
+to 22 ms; with longer progress (108 KB each) from 1,527 to 683 ms and from 78 to
+51 ms. The table above has not been measured again, nor has 500 or more. The
+second cost is that every write — a save, a duel, the calibration counts, a login —
 waits in one queue (`serial` in store.mjs), each as a chain of file
 operations. Disk is not the problem: a state is rewritten in place, so the
 data folder grows by the size of the states (≈ 40 KB per pupil after a few
@@ -573,12 +578,10 @@ top of that.
 
 **When the limit comes near, in this order:**
 
-1. *The cheap fixes, in `server/store.mjs` alone* (a day's work, measured with
-   the same script before and after): hand out the cached users and sessions
-   frozen, as the states already are, instead of copying them on every read,
-   and look a session up by its hash in a `Map`; give each file its own write
-   queue, so a pupil's save never waits behind somebody else's duel. These
-   address the two costs above and should move the ceiling well past 500.
+1. *The cheap fix that is left, in `server/store.mjs` alone* (measured with the
+   same script before and after): give each file its own write queue, so a
+   pupil's save never waits behind somebody else's duel. (The other one,
+   handing out users and sessions frozen instead of copied, is done.)
 2. *Then SQLite*, when a school wants more than one server's worth of pupils
    at once, or the JSON files pass a few hundred megabytes. The plan:
    - `node:sqlite`, which is built into Node (no package to install; check

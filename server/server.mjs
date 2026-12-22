@@ -300,12 +300,12 @@ export function createApp({
        purpose: so an account nobody uses can be erased (the retention sweep). */
     const today = dayOf();
     if (u.lastSeen !== today) {
-      u.lastSeen = today;
       await store.updateUsers((list) => {
         const x = list.find((y) => y.id === u.id);
         if (!x || x.lastSeen === today) return null;
         x.lastSeen = today; return list;
       });
+      return { ...u, lastSeen: today };
     }
     return u;
   }
