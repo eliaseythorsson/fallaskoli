@@ -13,7 +13,7 @@ import { BADGES, badgeById } from "../../src/js/core/badges.js";
 import {
   FAMILIES, TIERS, WORD_TIERS, MIN_USERS, MIN_DAYS, RARE_WORD_TIER, RARE_MAX_Q,
   estimateShare, baseRarity, rarityOf, wordRarity, tierFor, tierById, wordTier,
-  isRareScore, shareText, aggregate, contribution, activeDays, measurable,
+  isRareScore, shareText, aggregate, contribution, createTally, activeDays, measurable,
   consistencyPairs, monthKey, nextRefresh, tierMove,
   badgeWindows, windowsFor, tierRank, PLAIN_CEILING, EXTRA_AFTER_RARE,
 } from "../../src/js/core/rarity.js";
@@ -567,4 +567,22 @@ test("the end of a session celebrates what it held, once, within the ceiling", (
   const end = badgeWindows(held, null);
   assert.equal(end.show.length + end.quiet.length, held.length, "nothing is lost on the way");
   assert.ok(end.show.length <= Math.max(PLAIN_CEILING, held.length));
+});
+
+test("the running tally is always what adding everybody up gives", () => {
+  const rng = seededRng(343);
+  const pick = (list) => list.filter(() => rng() < 0.4);
+  const B = ["day7", "day30", "words_100", "all_badges"], W = ["hestur|kk", "ganga|so", "kýr|kvk", "blár|lo", "sá|fn"];
+  const users = new Map();
+  const tally = createTally();
+  let rev = 0, worked = 0;
+  for (let step = 0; step < 400; step++) {
+    const id = "u" + Math.floor(rng() * 12);
+    const roll = rng();
+    if (roll < 0.15) { users.delete(id); if (roll < 0.05) tally.forget(id); }
+    else users.set(id, { rev: ++rev, part: { badges: pick(B), words: pick(W), days: Math.floor(rng() * 2 * MIN_DAYS) } });
+    const now = [...users].map(([k, u]) => ({ id: k, rev: u.rev, part: () => { worked++; return u.part; } }));
+    assert.deepEqual(tally.sync(now), aggregate([...users.values()].map((u) => u.part)), "step " + step);
+  }
+  assert.ok(worked <= rev, "only users who changed are worked out again");
 });

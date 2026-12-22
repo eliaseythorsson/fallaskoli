@@ -58,8 +58,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   í `content/ordabok/merkingar.tsv`. Eldra öryggisafrit með slíkri skrá er enn hægt að endurheimta.
 - **Vistun bíður ekki lengur eftir óskyldum skrifum á þjóninum.** Öll skrif biðu í einni röð; nú hefur hver skrá sína
   röð (`server/store.mjs`). Endurheimt öryggisafrits hefur áfram gagnamöppuna alla fyrir sig á meðan.
-- **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): um 500 í einu í stað 300 áður. Þúsund í einu
-  bíða í nokkrar sekúndur eftir vistun en engin beiðni mistekst lengur.
+- **Sjaldgæfni merkja er talin jafnóðum á þjóninum** í stað þess að telja upp á nýtt hjá öllum í hvert sinn sem
+  forritið er opnað (`createTally` í `src/js/core/rarity.js`). Tölurnar eru þær sömu.
+- **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): 500 í einu með góðu móti og um 1.000 í mesta
+  lagi. Áður voru það um 300 og þúsund í einu gátu ekki öll opnað forritið.
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að
   „Lesa yfir“ sé ekki í boði.
 

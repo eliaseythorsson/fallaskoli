@@ -64,7 +64,7 @@ import { createLog, requestId, errorFields, exitOnCrash } from "./log.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { scorecard, rank, METRICS, DEFAULT_METRIC } from "../src/js/core/leaderboard.js";
-import { aggregate, contribution, MIN_USERS, MIN_DAYS, measurable, monthKey, nextRefresh }
+import { createTally, contribution, MIN_USERS, MIN_DAYS, measurable, monthKey, nextRefresh }
   from "../src/js/core/rarity.js";
 import { ROLES, can } from "../src/js/core/profile.js";
 import { weekKey, prevWeekKey, weekXp, newThisWeek, firstFinders, weekResult }
@@ -900,8 +900,8 @@ export function createApp({
      nothing can fall out of step with what is actually stored. */
 
   const cardCache = new Map();      // id -> { key, card }
-  const partCache = new Map();      // id -> { rev, part }   (rarity contribution)
-  const forget = (id) => { cardCache.delete(id); partCache.delete(id); };
+  const tally = createTally();      // the rarity counts, one contribution per saved revision
+  const forget = (id) => { cardCache.delete(id); tally.forget(id); };
 
   /**
    * The states `viewer` may see. ONE function decides this, so the board, the
@@ -984,14 +984,8 @@ export function createApp({
   async function rarityNow() {
     const users = await store.users();
     const active = new Set(users.filter((x) => x.status === "active").map((x) => x.id));
-    const parts = (await store.allStates())
-      .filter((s) => active.has(s.id))
-      .map((s) => {
-        let hit = partCache.get(s.id);
-        if (!hit || hit.rev !== s.rev) { hit = { rev: s.rev, part: contribution(s.state) }; partCache.set(s.id, hit); }
-        return hit.part;
-      });
-    return aggregate(parts);
+    return tally.sync((await store.allStates()).filter((s) => active.has(s.id))
+      .map(({ id, rev, state }) => ({ id, rev, part: () => contribution(state) })));
   }
 
   on("GET", "/badges/stats", async (req, res) => {
