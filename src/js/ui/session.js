@@ -216,7 +216,7 @@ export function renderPicker(app) {
   const H = TEXTS.home;
   /* Every sitting done, but what a narrow ceiling left to explain (the
      path's tail, core/guide.js) still comes at rest: the compact map stays,
-     with no button, and says so ("Öllum M áföngum lokið · Næst: …"). */
+     with no button, and says so ("Öllum M kynningaráföngum lokið · Næst: …"). */
   const tailing = !!(home && home.on && !sc && !home.finished && home.standing.path);
   const guideBox = sc ? `<div class="guidehome${sc.away ? " away" : ""}" id="guidehome">
       <div id="guidemap"></div>
@@ -406,7 +406,7 @@ export function renderRunBar(app) {
   }
 }
 
-/** The name of the session in its line. A guided sitting: "Áfangi 3 af 19". */
+/** The name of the session in its line. A guided sitting: "Kynningaráfangi 3 af 19". */
 const runName = (r) => (r.guide && r.guide.kind === "sitting" && r.guide.n
   ? fillText(TEXTS.labels.sitting, { n: r.guide.n, m: r.guide.m })
   : r.assignment ? `${ASSIGNED.nm}: ${targetName(r.assignment.target)}`
@@ -607,7 +607,7 @@ export function renderSummary(app) {
   const g = d.sitting || null;
   const counted = !!(g && d.guide && d.guide.kind === "sitting");
   const S_ = TEXTS.sitting;
-  /* A guided sitting is an "áfangi" (the owner's D8). */
+  /* A guided sitting is a "kynningaráfangi" (the owner's D8). */
   const metNames = counted ? (d.guide.met || []).map((id) => `„${typeName(id)}“`) : [];
   const guideLine = !g ? ""
     : !counted ? S_.quit

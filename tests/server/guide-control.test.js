@@ -133,7 +133,7 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
      the pupil's own road, flokkar whose guided sittings are behind left out. */
   const lands = Object.fromEntries(FRONT_SKILLS.map((k) => [k, frontLands(S, fullPolicy(S), k)]).filter(([, n]) => n));
   assert.ok(Object.values(lands).every((n) => n >= 7) && lands.sagnord === 7, JSON.stringify(lands));
-  assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Áfangi 7 af ${st.m} · Næst: ${next}`,
+  assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Kynningaráfangi 7 af ${st.m} · Næst: ${next}`,
     n: 7, m: st.m, finished: false, front: null, held: false });
   /* Where each flokkur would land is worked out only when asked for (the owner's D14). */
   const one = await C.kennA("GET", `/teacher/guide?lands=${U.anna.id}`);
@@ -141,7 +141,7 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
   const byOne = Object.fromEntries(one.data.pupils.map((p) => [p.name, p.guide]));
   assert.deepEqual(byOne.Anna.lands, lands);
   assert.equal("lands" in byOne.Bjarni, false, "only the pupil asked for");
-  assert.equal(by.Bjarni.line, `Áfangi 1 af ${st.m} · Næst: Nafnorð`);
+  assert.equal(by.Bjarni.line, `Kynningaráfangi 1 af ${st.m} · Næst: Nafnorð`);
   assert.deepEqual(Object.keys(r.data.pupils[0]).sort(), ["guide", "id", "name"]);
   assert.doesNotMatch(r.text, /\d{4}-\d{2}-\d{2}/, "a day left the pupil's progress");
   /* the administrator, for any group */
@@ -210,7 +210,7 @@ test("one flokkur to the front: for a pupil, replaced by the next choice, cleare
   /* the answer carries the fresh lines */
   const anna = r.data.pupils.find((p) => p.id === U.anna.id).guide;
   assert.equal(anna.front, "stafsetning");
-  assert.match(anna.line, /^Áfangi 7 af \d+ · Næst: Stafsetning$/);
+  assert.match(anna.line, /^Kynningaráfangi 7 af \d+ · Næst: Stafsetning$/);
   let log = await trail();
   assert.equal(log.length, t0 + 1);
   assert.deepEqual([log.at(-1).by, log.at(-1).act, log.at(-1).target, log.at(-1).note],

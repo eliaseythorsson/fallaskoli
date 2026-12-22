@@ -6,26 +6,26 @@
      * the first run: welcome → the year → the map of the journey → the
        first sitting. No placement round; `startGuide` has been called;
      * the home screen of a pupil on the guide: the compact map, ONE main
-       button ("Áfangi N af M: flokkur"), free practice below it from what is
+       button ("Kynningaráfangi N af M: flokkur"), free practice below it from what is
        open, and what is not open named with the sitting that opens it;
      * sittings 1–4, three beats each: the moment before (spotlights on the
        real screen), the offer of the flokkur's Lesefni page BOTH ways
        ("Lesa fyrst" and back, "Beint í æfingu"), the practice with the new
-       types first and their worked example, "Áfangi N af M" in the line, the
+       types first and their worked example, "Kynningaráfangi N af M" in the line, the
        summary with one way on, the moment after where the result landed;
      * the first question's parts are pointed at, once;
      * a flokkur's first sitting places it;
      * leaving midway does not advance, and the sitting played again shows
        the worked example again; a poor result advances all the same;
      * the gate holds in free practice between sittings;
-     * the map advances; the Færnikort says "Opnast í áfanga N" and "Nýr flokkur";
+     * the map advances; the Færnikort says "Opnast í kynningaráfanga N" and "Nýr flokkur";
      * after a long break the next sitting says it is a refresher;
      * a pupil with progress from before the guide sees no guide, and a saved
        state with the old `tour` record loads.
 
-   And the whole path, every áfangi to the closing card and Ný tegund í dag
+   And the whole path, every kynningaráfangi to the closing card and Ný tegund í dag
    after it (`whole`), for a pupil of year 8 at both sizes, and of years 9
-   and 10 (`whole9`, `whole10`: year 10 has 20 áfangar, with Setningafræði
+   and 10 (`whole9`, `whole10`: year 10 has 20 kynningaráfangar, with Setningafræði
    and Setningagerðir) at 1280 px; at 390 px too with `FLOW=all` or when
    named (`FLOW=whole10`, or one size: `FLOW=whole10@390`).
 
@@ -296,7 +296,7 @@ async function flow(vp, { poor }) {
   through.vp = vp;
   const { ctx, page } = await open(vp);
 
-  /* ---- 1. the first run: welcome → year → map → Áfangi 1 ---- */
+  /* ---- 1. the first run: welcome → year → map → Kynningaráfangi 1 ---- */
   await waitBeat(page, "the welcome");
   let b = await beat(page);
   ok(b && b.kind === "card" && b.title === TEXTS.welcome.title, `the first thing a new pupil sees is the welcome, got ${JSON.stringify(b)}`);
@@ -314,7 +314,7 @@ async function flow(vp, { poor }) {
   const M = await page.evaluate(() => window.FALLASKOLI.guide && document.querySelectorAll("#guide .gstop").length);
   ok(M > 10, `the map shows the sittings of the path (${M})`);
   ok(b.title === TEXTS.welcome.mapTitle && b.text.includes(TEXTS.features.namsleidin.text), "the map explains what Námsleiðin is");
-  ok(b.text.includes(`${M} áfangar`), `the number of sittings in the text is the path's own (${M}): ${b.text}`);
+  ok(b.text.includes(`${M} kynningaráfanga `), `the number of sittings in the text is the path's own (${M}): ${b.text}`);
   ok(b.next === fill(TEXTS.welcome.start, { n: 1 }), `the map's button starts the first sitting: ${b.next}`);
   ok(await page.evaluate(() => window.FALLASKOLI.S.enabled.setningafraedi === false), "the year chosen set the pupil's material to year 8");
   await shot(page, vp, "02-map");
@@ -327,7 +327,7 @@ async function flow(vp, { poor }) {
   ok(s.guide.told.includes("feature:namsleidin"), "the map's explanation is written down as shown");
   ok(s.placing && s.placing.skill === "nafnord" && s.placing.from === 2, `the flokkur's first sitting places it, from year 8's start: ${JSON.stringify(s.placing)}`);
   const line = await page.$eval("#runbar .runline", (e) => e.getAttribute("aria-label"));
-  ok(line.startsWith(fill(L.sitting, { n: 1, m: M })), `the session's line says “Áfangi 1 af ${M}”: ${line}`);
+  ok(line.startsWith(fill(L.sitting, { n: 1, m: M })), `the session's line says “Kynningaráfangi 1 af ${M}”: ${line}`);
   ok(await shown(page, "#task .workedex"), "the new type opens with its worked example");
   leak = await closedShown(page);
   ok(!leak.length, `nothing closed is on the first question — no “þyngd N” before Þyngd is explained (review M2): ${leak.join(", ")}`);
@@ -400,6 +400,15 @@ async function flow(vp, { poor }) {
   ok(!h.today, "Lota dagsins is not offered before the path opens it");
   ok(h.later.length >= 8 && h.later[0].includes("Lýsingarorð") && h.later[0].includes(fill(H.opens, { n: 4 })),
     `what is not open is named with the sitting that opens it: ${h.later[0]}`);
+  /* …and the flokkur's name is whole beside or above it, on a phone too. */
+  const was = page.viewport();
+  for (const width of [320, 375, 700, 1000]) {
+    await page.setViewport({ ...was, width });
+    const cut = await page.evaluate(() => [...document.querySelectorAll("#task .laterlist b")]
+      .filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent));
+    ok(!cut.length, `at ${width} px these names are cut short in what opens later: ${cut}`);
+  }
+  await page.setViewport(was);
   ok(!h.later.some((x) => /Setningafræði|Setningagerðir/.test(x)), "a flokkur year 8 does not have is not promised");
   ok(!h.wide, "the home screen does not scroll sideways");
   ok(h.focus === "guidestart", "the main button has the focus");
@@ -500,7 +509,7 @@ async function flow(vp, { poor }) {
     if (sheet) sheet.querySelector(".sheetx").click();
     return { node: b.dataset.node, text: t };
   });
-  ok(offNode && !/Opnast í áfanga/.test(offNode.text) && /lokað í námsefninu/.test(offNode.text),
+  ok(offNode && !/Opnast í kynningaráfanga/.test(offNode.text) && /lokað í námsefninu/.test(offNode.text),
     `an off-year node in a waiting lane says it is switched off, not when it opens: ${JSON.stringify(offNode)}`);
   await page.keyboard.press("Escape");
   await shot(page, vp, "11-faernikort");
@@ -789,7 +798,7 @@ async function whole(vp, { year = 8 } = {}) {
   await click(page, `#guide .gyear[data-year="${year}"]`);
   await waitFor(page, "document.querySelector('#guide [data-kind=map]')", "the map of the journey");
   const M = await page.evaluate(() => document.querySelectorAll("#guide .gstop").length);
-  ok(M === want.m, `the map shows year ${year}'s path: ${M} áfangar, computed ${want.m}`);
+  ok(M === want.m, `the map shows year ${year}'s path: ${M} kynningaráfangar, computed ${want.m}`);
   const mat = await page.evaluate(() => { const S = window.FALLASKOLI.S; return { enabled: { ...S.enabled }, levels: S.policy && S.policy.levels ? { ...S.policy.levels } : {} }; });
   ok(want.skills.every((x) => mat.enabled[x.id] !== false), `every flokkur of year ${year}'s path is switched on: ${JSON.stringify(mat.enabled)}`);
   await shot(page, vp, "00-map");
@@ -829,7 +838,7 @@ async function whole(vp, { year = 8 } = {}) {
         ok(b.kind === "map" || (await page.$("#guide [data-kind=map]")), "the closing card is on the finished map");
         ok(b.text.includes(C.more.slice(0, 40)), `it says that new types keep arriving: ${b.text.slice(0, 160)}`);
         ok(b.text.includes("Leiðin á enda"), "…and names the one badge of Námsleiðin");
-        ok(b.text.includes(fill(C.text[0], { m: M })), `…and counts year ${year}'s ${M} áfangar: ${b.text.slice(0, 80)}`);
+        ok(b.text.includes(C.text[0]), `…and says that every kynningaráfangi is done: ${b.text.slice(0, 80)}`);
         await shot(page, vp, "closing");
         closed = true;
       }
@@ -871,14 +880,14 @@ async function whole(vp, { year = 8 } = {}) {
         lastNo = s.run.no; sittings++;
         const sk = await page.evaluate(() => window.FALLASKOLI.run.guide.skill || null);
         const planned = want.sittings[lastNo - 1];
-        ok(planned && sk === planned.skill, `áfangi ${lastNo} is the path's own: ${sk}, computed ${planned && planned.skill}`);
+        ok(planned && sk === planned.skill, `kynningaráfangi ${lastNo} is the path's own: ${sk}, computed ${planned && planned.skill}`);
         if (sk && !YEAR8_SKILLS.has(sk) && !shotSkills.has(sk)) {
           shotSkills.add(sk);
           await sleep(200);
           await shot(page, vp, `new-flokkur-${lastNo}-${sk}`);
           const types = await page.evaluate(() => window.FALLASKOLI.run.guide.types || []);
-          ok(planned && types.join() === planned.types.join(), `áfangi ${lastNo} (${sk}) brings its new types: ${types}`);
-          ok(await shown(page, "#task .workedex"), `áfangi ${lastNo} (${sk}): its new type opens with its worked example`);
+          ok(planned && types.join() === planned.types.join(), `kynningaráfangi ${lastNo} (${sk}) brings its new types: ${types}`);
+          ok(await shown(page, "#task .workedex"), `kynningaráfangi ${lastNo} (${sk}): its new type opens with its worked example`);
         }
       }
       if (s.run.i === 1 || s.run.i === 6) {
@@ -1197,9 +1206,9 @@ async function narrowTail(vp) {
     const l = await label();
     if (left.length) {
       const home = await page.evaluate(() => { const e = document.querySelector("#guidehome #guidemap"); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; });
-      ok(home.includes(fill(TEXTS.map.allDone, { m: path.m })) && !(await page.$("#guidestart")),
+      ok(home.includes(fill(path.m % 10 === 1 && path.m % 100 !== 11 ? TEXTS.map.allDoneOne : TEXTS.map.allDone, { m: path.m })) && !(await page.$("#guidestart")),
         `day ${day}: the home screen keeps the compact map, with no sitting to start: ${home.slice(0, 100)}`);
-      ok(l.includes(fill(TEXTS.map.allDone, { m: path.m })) && !l.includes(TEXTS.map.finished),
+      ok(l.includes(fill(path.m % 10 === 1 && path.m % 100 !== 11 ? TEXTS.map.allDoneOne : TEXTS.map.allDone, { m: path.m })) && !l.includes(TEXTS.map.finished),
         `day ${day}: with ${left.length} of the tail still to explain the map says every Lota is done, not that the guide is over: ${l.slice(0, 120)}`);
       if (day === 1) { await page.evaluate(() => scrollTo(0, 0)); await shot(page, vp, "tail-home-day-1"); }
     }
@@ -1524,7 +1533,7 @@ async function yearOffer(vp, { take }) {
   const mNow = Number((/af (\d+)/.exec(after.main) || [])[1]);
   const want = take ? computePath(createPolicy(null, { ...presetPolicy(9) })).m : path.m;
   ok(mNow === want, `the path is computed for the material chosen (M ${path.m} → ${mNow}, expected ${want})`);
-  ok(new RegExp(`Áfangi ${upTo + 1} af`).test(after.main), `…and the pupil goes on from where they are: ${after.main.trim()}`);
+  ok(new RegExp(`Kynningaráfangi ${upTo + 1} af`).test(after.main), `…and the pupil goes on from where they are: ${after.main.trim()}`);
   /* Home again: it is not offered a second time. */
   await page.evaluate(() => window.FALLASKOLI.next());
   await sleep(400);

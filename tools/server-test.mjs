@@ -1041,7 +1041,7 @@ async function closeWindows(page) {
     front: (r.querySelector(".tgd-front") || {}).textContent || "",
     acts: [...r.querySelectorAll(".tgd-acts button")].map((b) => b.dataset.act).join(","), ask: r.querySelector(".tgd-ask").childElementCount })));
   let g = await rows();
-  ok(g.length === 2 && g[0].name === "leid" && /^Áfangi 7 af \d+ · Næst: \S/.test(g[0].line) && g[0].acts === "front,open",
+  ok(g.length === 2 && g[0].name === "leid" && /^Kynningaráfangi 7 af \d+ · Næst: \S/.test(g[0].line) && g[0].acts === "front,open",
     "the teacher's line for a pupil on Námsleiðin: " + JSON.stringify(g));
   ok(g[1] && g[1].name === "opin" && g[1].line === GT.control.teacher.openedPupil && g[1].acts === "back",
     "a pupil who opened everything: only the way back is offered: " + JSON.stringify(g[1]));
@@ -1072,12 +1072,12 @@ async function closeWindows(page) {
   await T.page.waitForFunction((sel) => (document.querySelector(sel + " .tgd-land") || {}).textContent, { timeout: 10000 }, row);
   const land = await T.page.$eval(`${row} .tgd-land`, (e) => e.textContent);
   ok(landAsks.length >= 1 && landAsks.every((x) => x === leid.id), "where the flokkur lands was not asked for this pupil alone: " + JSON.stringify(landAsks));
-  ok(land === "Stafsetning verður næsti áfangi hjá leid, áfangi 7.", "the question does not say where the flokkur will come: " + land);
+  ok(land === "Stafsetning verður næsti kynningaráfangi hjá leid, númer 7.", "the question does not say where the flokkur will come: " + land);
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-front.png` });
   await T.page.click(`${row} .tgd-yes`);
   await T.page.waitForFunction((sel) => !!document.querySelector(sel + " .tgd-front"), { timeout: 10000 }, row);
   g = await rows();
-  ok(g[0].front === "Fremst: Stafsetning" && /^Áfangi 7 af \d+ · Næst: Stafsetning$/.test(g[0].line) && posts.length === 1,
+  ok(g[0].front === "Fremst: Stafsetning" && /^Kynningaráfangi 7 af \d+ · Næst: Stafsetning$/.test(g[0].line) && posts.length === 1,
     "the flokkur moved to the front is not what comes next: " + JSON.stringify(g[0]));
   ok(JSON.stringify((await app.store.users()).find((u) => u.id === leid.id).guide) === '{"front":["stafsetning"]}', "the decision is not on the pupil's account");
   ok(/Breytingin er vistuð/.test(await T.page.$eval("#tc-guide-msg", (e) => e.innerText)), "the teacher is not told the change was saved");
@@ -1092,7 +1092,7 @@ async function closeWindows(page) {
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="back"]`);
   ok(/Setja opin aftur á Námsleiðina\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Setja aftur\" did not ask first");
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-yes`);
-  await T.page.waitForFunction((id) => /^Áfangi 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
+  await T.page.waitForFunction((id) => /^Kynningaráfangi 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
   ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "the pupil was not put back on the guide");
   /* Put back, the pupil can be let choose again (the owner's D6): only for her, and it asks first. */
   const freeBtn = `#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="free"]`;

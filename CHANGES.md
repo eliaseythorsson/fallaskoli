@@ -14,6 +14,20 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **„Skrá út“ liggur ekki lengur yfir Leiðarvísi á síma** (#329). Röð nafnsins efst er nú jafn há og hnappurinn, svo
   undirtitillinn og Leiðarvísir byrja fyrir neðan hann.
 
+### Námsleiðin: yfirlestur eigandans á fyrstu textunum
+- **Áfangi heitir nú kynningaráfangi** (ákvörðun eigandans 22. desember; framhald af D8). „Kynningaráfangi 3 af 19“,
+  „Opnast í kynningaráfanga 4“, „Byrja á kynningaráfanga 1“. Eldri færslur hér neðar nota eldra heitið.
+- **Tölur sem enda á 1 fá eintölu** (`core/guide.js` `takesSingular`, `fillCount`): „6 af 21 kynningaráfanga lokið“,
+  „hjá 1 nemanda“, „1 af 5 komin“, „21 niðurstaða“. Allar aðrar tölur, líka 11, fá fleirtölu. Dagsmarkmiðið
+  beygist eins (`goalWords`): „20 svör … eru komin 5“ en „21 svar … er komið 1“.
+- „Á leiðinni eru {m} áfangar“ → „Leiðin skiptist í {m} kynningaráfanga“.
+- Lokaspjaldið nefnir enga tölu: „Þú hefur lokið öllum kynningaráföngunum. Vel gert!“
+- Einvígi: „Fyrsta einvígið er æfing á móti tölvunni“ var ekki satt (æfingin er boðin, ekki skylda)
+  → „Fyrst geturðu prófað æfingaeinvígi á móti tölvunni.“
+- Kennarinn: „svo engu breytist“ → „svo að ekkert breytist“.
+- Forskoðun umsjónarmanns: hnappurinn segir hvað hann spilar, „Spila næsta kynningaráfanga“ á Námsleiðinni og
+  „Spila næstu lotu“ eftir hana.
+
 ### Kóðarýni 12. desember (#315)
 - **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
   gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.

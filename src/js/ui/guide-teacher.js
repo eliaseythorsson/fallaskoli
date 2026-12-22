@@ -1,13 +1,13 @@
 /* Námsleiðin in the teacher's part of Skólastofan (#285, spec #278 section 6).
 
-   One line per pupil of the group who is on Námsleiðin — "Áfangi 7 af 19 ·
+   One line per pupil of the group who is on Námsleiðin — "Kynningaráfangi 7 af 19 ·
    Næst: Sagnorð", the line of the pupil's own map — and beside it what a
    teacher or guardian can decide for that pupil:
 
      Færa flokk fremst            one flokkur comes next, as soon as it can
                                   (for one pupil, or for the whole group at
                                   once); the question says in which sitting
-                                  ("í áfanga N", core/guide-control.js
+                                  ("í kynningaráfanga N", core/guide-control.js
                                   `frontSays`), before anything is sent
      Opna allt                    everything open for a pupil who does not
                                   need the guide
@@ -38,7 +38,7 @@
 
 import { $ } from "./dom.js";
 import { TEXTS } from "../core/guide-tuning.js";
-import { fillText } from "../core/guide.js";
+import { fillText, fillCount } from "../core/guide.js";
 import { FRONT_SKILLS, skillName, frontSays } from "../core/guide-control.js";
 
 const T = TEXTS.control.teacher;
@@ -173,7 +173,7 @@ export async function drawTeacherGuide(app, group) {
       try {
         const r = await app.server.setTeacherGuide({ group, ...form });
         draw({ ...data, pupils: r.pupils });
-        say(!r.changed ? T.unchanged : form.all ? fillText(T.changedAll, { n: r.changed }) : T.changed, "good");
+        say(!r.changed ? T.unchanged : form.all ? fillCount(r.changed, T.changedAllOne, T.changedAll, { n: r.changed }) : T.changed, "good");
       } catch (e) { say(e.message, "bad"); }
     }, async (who) => (await app.server.teacherGuide(group, who)).pupils);
     box.replaceChildren(...(view ? [view] : []));
