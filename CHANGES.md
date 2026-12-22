@@ -90,8 +90,8 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - **Fyrsta koman:** velkomin → bekkurinn → kortið yfir leiðina → „Byrja á áfanga 1“. Engin
   byrjunarspurningalota: nemandinn byrjar strax að æfa. Fyrsti áfangi hvers flokks finnur þyngdina í
   honum; fyrsti flokkurinn byrjar á þyngd 2 í 8. bekk, 2,5 í 9. og 3 í 10., seinni flokkar hálfu þrepi
-  undir almennri þyngd nemandans. Þegar fyrstu þrír flokkarnir eru búnir er öðrum bekk stungið upp á,
-  einu sinni, ef svörin benda til þess.
+  undir almennri þyngd nemandans. Þegar fyrstu þrír flokkarnir eru búnir er stungið upp á öðrum bekk
+  fyrir notandann, einu sinni, ef svörin benda til þess.
 - **Áfanginn er þrír þættir.** Á undan: útskýring ef áfanginn á eina, og boð um Lesefni flokksins („Lesa
   fyrst“ eða „Beint í æfingu“, aldrei skylda). Æfingin: nýju tegundirnar fyrst, hver með sýnidæmi. Á
   eftir: samantektin og útskýring þar sem árangurinn lenti. Aðeins áfangi sem er kláraður færir nemandann
@@ -104,7 +104,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   útskýrð þegar það fyrsta kemur. Einvígi er kennt með æfingaeinvígi á móti tölvunni, og raunverulegt
   einvígi spyr aðeins um tegundir sem báðir hafa kynnst.
 - **Lok leiðarinnar:** lokaspjaldið „Til hamingju!“ á fullgerðu kortinu og merkið „Leiðin á enda“. Þegar
-  fáir flokkar eru á og tegundirnar þrýtur á undan útskýringunum er afgangurinn útskýrður í hvíld eftir
+  fáir flokkar eru á og tegundirnar klárast á undan útskýringunum er afgangurinn útskýrður í hvíld eftir
   síðasta áfangann.
 - **Ný tegund í dag** tekur við eftir leiðina: hver lokin lota sem getur borið nýjar tegundir (Lota
   dagsins, Blandað eða lota í flokki tegundanna, minnst fimm svör) færir næsta hóp, einn hóp í lotu og
@@ -119,8 +119,8 @@ ber ekki saman við þessa lýsingu gildir þessi.
   · Næst: Sagnorð“) og hefur stjórntæki sem spyrja öll áður en nokkuð gerist: *Færa flokk fremst* (hjá
   einum nemanda eða öllum hópnum; spurningin segir í hvaða áfanga flokkurinn lendir), *Opna allt* og
   *Setja aftur á Námsleiðina*. Það síðasta heldur: nemandinn getur ekki opnað allt aftur fyrr en
-  fullorðinn aflétti því með *Opna allt* eða *Leyfa nemandanum að velja sjálfur aftur*, og í Stillingum
-  hans stendur að hann hafi verið settur aftur. Ákvörðunin er geymd á aðgangi nemandans á þjóninum,
+  kennari eða forsjáraðili afléttir því með *Opna allt* eða *Leyfa nemandanum að velja sjálfur aftur*,
+  og í Stillingum hans stendur að hann hafi verið settur aftur. Ákvörðunin er geymd á aðgangi nemandans á þjóninum,
   aldrei í framvindunni, og skráð í Atburðaskrá þegar eitthvað breytist. Kennari og forsjáraðili hafa
   sömu stjórntæki.
 - **Forskoðun umsjónarmanns:** *Stillingar → Forskoða Námsleiðina (umsjón)*. Veldu bekk og stað (áfanga
@@ -528,7 +528,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 - Annar umsjónarmaður er valkostur í `docs/HOSTING.md` §2.5 og `docs/SERVER.md` §4.1, ekki ráðlegging;
   §7 segir að eigandinn ákvað að hafa engan.
 - `CONTRIBUTING.md`, „Releasing (owner)“: útgáfa er pull request sem setur útgáfunúmerið og endurnefnir
-  `## Unreleased`. Eftir sameiningu fær sameinaða færslan á `main` merki (tag) og aðeins merkinu er ýtt,
+  `## Unreleased`. Eftir sameiningu fær sameinaða færslan á `main` merki (tag) og aðeins merkið er sent á GitHub,
   svo eigandinn þarf ekki að fara framhjá vernd `main`. Þar stendur líka hvað `release.yml` athugar og
   hengir við útgáfuna.
 - Hér að ofan: ein lýsing á Námsleiðinni eins og hún er; eldri færslurnar standa óbreyttar undir henni.
