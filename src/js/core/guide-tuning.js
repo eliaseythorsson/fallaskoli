@@ -418,7 +418,7 @@ export const TEXTS = Object.freeze({
     name: "Námsleiðin",
     /** The offer of the flokkur's Lesefni page before the practice. */
     readTitle: "Lesefni: {what}",
-    readText: "Áður en þú æfir geturðu lesið stutta síðu um efnið. Þú ræður hvort þú lest hana núna eða ferð beint í æfinguna.",
+    readText: "Áður en þú æfir geturðu lesið stutta síðu um efnið. Þú ræður hvort þú lesir hana núna eða farir beint í æfinguna.",
     /** On the Lesefni page, while the sitting waits. */
     readWaiting: "Kynningaráfanginn bíður á meðan þú lest.",
     readGo: "Byrja æfinguna",
@@ -645,9 +645,9 @@ export const TEXTS = Object.freeze({
       none: { text: "Forritið tekur eftir villum sem koma aftur og aftur hjá þér og spyr þá oftar um einmitt þær. Þegar það finnur slíka villu birtist hnappurinn Villurnar mínar á síðunni Æfa, og þar æfir þú hana sérstaklega." },
     },
     thrjar_i_rod: {
-      here: { text: "Þessi villa hefur komið fyrir áður hjá þér. Hér býðst þér að svara strax þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
+      here: { text: "Þessi villa hefur komið fyrir áður hjá þér. Hér býðst þér að svara strax þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggir þær." },
       /** At its place on the path, when nothing is being offered. */
-      later: { text: "Þegar sama villan kemur aftur hjá þér býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggur þær." },
+      later: { text: "Þegar sama villan kemur aftur hjá þér býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um einmitt hana. Þær teljast ekki með í lotunni og þú ræður hvort þú þiggir þær." },
     },
     lota_dagsins: {
       today: { text: "Á hverjum degi velur forritið {n} spurningar handa þér: upprifjun og það sem þarf að æfa betur. Lota dagsins er góð leið til að halda öllu við." },
@@ -718,7 +718,7 @@ export const TEXTS = Object.freeze({
     erfid_ord: {
       here: { text: "Þetta orð hefur reynst þér erfitt. Hér býðst þér að svara strax þremur stuttum spurningum um það, svo að það festist betur." },
       /** At its place on the path, when nothing is being offered. */
-      later: { text: "Ef sama orðið reynist þér erfitt aftur og aftur býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um það, svo að það festist betur. Þú ræður hvort þú þiggur það." },
+      later: { text: "Ef sama orðið reynist þér erfitt aftur og aftur býðst þér, beint undir svarinu, að svara þremur stuttum spurningum um það, svo að það festist betur. Þú ræður hvort þú þiggir það." },
     },
   }),
   /* The practice duel (ui/guide-shows.js, control/duel.js `startPracticeDuel`).
@@ -800,7 +800,7 @@ export const TEXTS = Object.freeze({
     villurnar_minar: { nm: "Villurnar mínar",
       text: "Forritið tekur eftir villum sem koma oft fyrir hjá þér. Í Villunum mínum æfir þú einmitt þær." },
     thrjar_i_rod: { nm: "Þrjár í röð",
-      text: "Þegar sama villan kemur aftur býðst þér að svara þremur spurningum í röð um hana. Þú ræður hvort þú þiggur það." },
+      text: "Þegar sama villan kemur aftur býðst þér að svara þremur spurningum í röð um hana. Þú ræður hvort þú þiggir það." },
     lota_dagsins: { nm: "Lota dagsins",
       text: "Í Lotu dagsins eru spurningar valdar fyrir þig á hverjum degi: upprifjun, það sem þarf að æfa betur og, eftir Námsleiðina, eitthvað nýtt." },
     blandad: { nm: "Blandað",
