@@ -1,4 +1,4 @@
-/* Orðaforði, "Hvert á ekki heima í hópnum?" (or_utundan): the explanation
+/* Orðaforði, "Hvert orðanna sker sig úr?" (or_utundan): the explanation
    is grammatical and the groups are what it says they are.
 
    Until then the explanation was "*a, b, c* eru öll ${KIND}", which agrees

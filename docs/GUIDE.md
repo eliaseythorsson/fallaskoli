@@ -72,7 +72,7 @@ the path computed for them by the same rules.
 
 | Kynningaráfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétt horf (`fill`) | `fill` | Færnikort |
+| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétta mynd (`fill`) | `fill` | Færnikort |
 | 2 of 19 | Nafnorð | Fliparnir and Lesefni; Lesefni: Nafnorð | Veldu rétt fall (`no_val`) | `choice` |  |
 | 3 of 19 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 19 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
@@ -109,7 +109,7 @@ the path computed for them by the same rules.
 | 11 | Málbeiting | Villuveiðar (`villur`); Sameina setningar og skipta þeim (`sameina`) | `villur` |
 | 12 | Lesskilningur | Besta samantektin (`les_kjarni`); Hvar er aðalatriðið? (`les_setning`) |  |
 | 13 | Stafsetning | n eða nn í greininum (`st_nn_greinir`); Hvaða setning er rétt skrifuð? (`st_setning`) |  |
-| 14 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert á ekki heima? (`or_utundan`) |  |
+| 14 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert orðanna sker sig úr? (`or_utundan`) |  |
 | 15 | Töluorð | Töluorð með fleirtöluorðum (`to_flt`) |  |
 | 16 | Óbeygjanleg orð | Flokkaðu óbeygjanleg orð (`ob_flokka`) |  |
 | 17 | Lesskilningur | Hvað styður aðalatriðið? (`les_smaatridi`); Til hvers vísar fornafnið? (`les_visun`) |  |
@@ -125,7 +125,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
 | Kynningaráfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétt horf (`fill`) | `fill` | Færnikort |
+| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétta mynd (`fill`) | `fill` | Færnikort |
 | 2 of 19 | Nafnorð | Fliparnir and Lesefni; Lesefni: Nafnorð | Veldu rétt fall (`no_val`) | `choice` |  |
 | 3 of 19 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 19 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
@@ -166,7 +166,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 15 | Málbeiting | Villuveiðar (`villur`); Sameina setningar og skipta þeim (`sameina`) | `villur` |
 | 16 | Lesskilningur | Besta samantektin (`les_kjarni`); Hvar er aðalatriðið? (`les_setning`) |  |
 | 17 | Stafsetning | n eða nn í greininum (`st_nn_greinir`); Hvaða setning er rétt skrifuð? (`st_setning`) |  |
-| 18 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert á ekki heima? (`or_utundan`) |  |
+| 18 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert orðanna sker sig úr? (`or_utundan`) |  |
 | 19 | Töluorð | Töluorð með fleirtöluorðum (`to_flt`) |  |
 | 20 | Óbeygjanleg orð | Veldu samtenginguna (`ob_st`); Hvað segir setningin? (`ob_skilja`) |  |
 | 21 | Sagnorð | Samsett tíð (`so_samsett`) |  |
@@ -187,7 +187,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
 | Kynningaráfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 of 20 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétt horf (`fill`) | `fill` | Færnikort |
+| 1 of 20 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétta mynd (`fill`) | `fill` | Færnikort |
 | 2 of 20 | Nafnorð | Fliparnir and Lesefni; Lesefni: Nafnorð | Veldu rétt fall (`no_val`) | `choice` |  |
 | 3 of 20 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 20 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
@@ -233,7 +233,7 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 19 | Setningafræði | Finndu forsetningarliðinn (`lid_finna`); Hver gerði hvað? (`hver_gerdi`) | `hver` |
 | 20 | Lesskilningur | Besta samantektin (`les_kjarni`); Hvar er aðalatriðið? (`les_setning`) |  |
 | 21 | Stafsetning | n eða nn í greininum (`st_nn_greinir`); Hvaða setning er rétt skrifuð? (`st_setning`) |  |
-| 22 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert á ekki heima? (`or_utundan`) |  |
+| 22 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert orðanna sker sig úr? (`or_utundan`) |  |
 | 23 | Töluorð | Töluorð með fleirtöluorðum (`to_flt`) |  |
 | 24 | Óbeygjanleg orð | Veldu samtenginguna (`ob_st`); Hvað segir setningin? (`ob_skilja`) |  |
 | 25 | Sagnorð | Samsett tíð (`so_samsett`) |  |

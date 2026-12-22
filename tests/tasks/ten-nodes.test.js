@@ -92,7 +92,7 @@ test("the ten nodes have their types, a page of their own, a pattern and a worke
 
 test("Stafsetning is a skill of year 8, and no category is only planned any more", () => {
   const s = skillById("stafsetning");
-  assert.ok(s && s.cur === "8.b");
+  assert.ok(s && s.cur === "8. bekkur");
   assert.deepEqual(PLANNED_CATEGORIES, []);
   assert.deepEqual(NODES.filter((n) => n.cat === "stafsetning").map((n) => n.id),
     ["st-n-nn", "st-y", "st-stor-stafur", "st-greinarmerki"]);
@@ -316,6 +316,15 @@ test("adverbForms: no word is asked for a degree it is in already, and none of B
     if (/lega$/.test(x.o)) assert.deepEqual([x.mst, x.est], [[x.o + "r"], [x.o + "st"]], x.o);   // *leinkenniegar*
   }
   for (const o of ["síðar", "frekar", "aftar", "nærri", "varla"]) assert.ok(!EX.adverbForms.some((x) => x.o === o), o);
+});
+
+test("ob_ao_stig: *erfiðara* counts beside BÍN's *erfiðar*, for an adjective's neuter and nothing else", () => {
+  const mst = (o) => EX.adverbForms.find((x) => x.o === o).mst;
+  assert.deepEqual(["erfitt", "skýrt", "létt", "ljóst"].map(mst),
+    [["erfiðar", "erfiðara"], ["skýrar", "skýrara"], ["léttar", "léttara"], ["ljósar", "ljósara"]]);
+  assert.deepEqual(mst("oft"), ["oftar"]);      // no adjective behind it
+  assert.deepEqual(mst("seint"), ["seinna"]);
+  for (const x of EX.adverbDegree) if (x.o === "skýrt" && x.stig === "miðstig") assert.deepEqual(x.a, ["skýrar", "skýrara"]);
 });
 
 /* ---------- Orðtök, málshættir, orðasambönd ----------------------------------- */

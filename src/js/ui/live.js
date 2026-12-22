@@ -445,7 +445,7 @@ function coverCard() {
   const box = $("task");
   if (!box) return;
   if (!box.querySelector(":scope > .livewaitmsg")) {
-    box.insertAdjacentHTML("afterbegin", `<div class="livewaitmsg" role="status"><p><b>Svarið þitt er komið til skila.</b></p>
+    box.insertAdjacentHTML("afterbegin", `<div class="livewaitmsg" role="status"><p><b>Svarið þitt er skráð.</b></p>
       <p>Rétta svarið birtist þegar tíminn er búinn eða allir hafa svarað.</p></div>`);
   }
   box.classList.add("livewait");
@@ -506,7 +506,7 @@ export function renderLiveBar(app) {
     need = `Þú ert með. Bíddu eftir að kennarinn byrji. ${as}`;
   } else if (v.phase === "open") {
     title = `Spurning ${v.q + 1} af ${v.n} · <span class="lbclock">${secsLeft(run.clock)}</span> sek.`;
-    nums = run.answered ? "Svarið þitt er komið til skila. Bíddu eftir hinum…" : "Svaraðu áður en tíminn rennur út.";
+    nums = run.answered ? "Svarið þitt er skráð. Bíddu eftir hinum…" : "Svaraðu áður en tíminn rennur út.";
     need = run.error ? esc(run.error) : place;
   } else if (v.phase === "shown") {
     const m = v.result && v.result.mine;

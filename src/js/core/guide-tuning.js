@@ -296,7 +296,7 @@ export const TEXTS = Object.freeze({
         title: "Viltu opna allt í einu?",
         text: Object.freeze([
           "Að opna allt efnið í einu er eins og að reyna að drekka úr brunahana: það kemur miklu meira en nokkur getur tekið við.",
-          "Á Námsleiðinni kemur eitt í einu: ný tegund spurninga með sýnidæmi, nýr flokkur eða nýr hluti forritsins. Þú æfir það sem þú þekkir og bætir smám saman við.",
+          "Á Námsleiðinni bætist aðeins eitt við í einu: ný tegund spurninga með sýnidæmi, nýr flokkur eða nýr hluti forritsins. Þú æfir það sem þú þekkir og bætir smám saman við.",
         ]),
         go: "Ég vil samt opna allt",
       }),
@@ -345,8 +345,8 @@ export const TEXTS = Object.freeze({
           come (core/guide-control.js `frontSays`, review N4). A move waits a
           sitting rather than bring two new answer layouts at once, and
           never displaces a pupil's very first sitting. */
-      frontNext: "{skill} verður næsti kynningaráfangi hjá {name}, númer {n}.",
-      frontLater: "{skill} kemur í kynningaráfanga {n} hjá {name}, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontNext: "{name} fær flokkinn {skill} í næsta kynningaráfanga, númer {n}.",
+      frontLater: "{name} fær flokkinn {skill} í kynningaráfanga {n}, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
       frontDone: "{name} er þegar með flokkinn {skill}, svo að ekkert breytist.",
       frontNone: "Flokkarnir koma þá í venjulegri röð.",
       frontAllNext: "{skill} verður næsti kynningaráfangi hjá hverjum nemanda.",
@@ -446,7 +446,7 @@ export const TEXTS = Object.freeze({
     lesson: { nm: "Lesefni",
       text: "Þessi hnappur opnar síðuna í Lesefni sem útskýrir regluna á bak við spurninguna. Lotan bíður á meðan þú lest." },
     hint: { nm: "Vísbending",
-      text: "Ef þú veist ekki svarið geturðu beðið um vísbendingu. Þá færðu helmingi minna XP fyrir svarið, en vísbendingin telst ekki villa." },
+      text: "Ef þú veist ekki svarið geturðu beðið um vísbendingu. Þá færðu helmingi minna XP fyrir svarið, en vísbendingin telst ekki sem villa." },
     flag: { nm: "Tilkynna villu",
       text: "Ef eitthvað er rangt í spurningunni eða setningin hljómar undarlega geturðu látið vita með fánanum." },
     explain: { nm: "Skýringin",
@@ -711,9 +711,9 @@ export const TEXTS = Object.freeze({
       card: { text: "Á Orðakorti kynnist þú nýju orði skref fyrir skref: hvað það merkir, hvernig það beygist og hvernig það er notað. Þegar kortið er búið bætist orðið við Orðin mín." },
     },
     bjorgun: {
-      strip: { text: "Orð er „í hættu“ þegar svörin þín um það eru oft röng. Björgunaræfing er nokkrar spurningar um það eina orð; þegar meira en helmingur svaranna er réttur er orðinu bjargað." },
+      strip: { text: "Orð er „í hættu“ þegar þér gengur oft illa með það. Björgunaræfing er nokkrar spurningar um það eina orð; þegar meira en helmingur svaranna er réttur er orðinu bjargað." },
       /** At its place on the path, when no word is in danger. */
-      later: { text: "Orð er „í hættu“ þegar svörin þín um það eru oft röng. Þá býðst þér björgunaræfing á síðunni Æfa: nokkrar spurningar um það eina orð. Þegar meira en helmingur svaranna er réttur er orðinu bjargað." },
+      later: { text: "Orð er „í hættu“ þegar þér gengur oft illa með það. Þá býðst þér björgunaræfing á síðunni Æfa: nokkrar spurningar um það eina orð. Þegar meira en helmingur svaranna er réttur er orðinu bjargað." },
     },
     erfid_ord: {
       here: { text: "Þetta orð hefur reynst þér erfitt. Hér býðst þér að svara strax þremur stuttum spurningum um það, svo að það festist betur." },
@@ -729,7 +729,7 @@ export const TEXTS = Object.freeze({
     go: "Byrja æfingaeinvígi",
     later: "Seinna",
     strip: "Æfingaeinvígi á móti tölvunni",
-    rule: "Þetta er æfing: hún telst hvergi með. Sá vinnur sem svarar fleiri spurningum rétt.",
+    rule: "Þetta er æfing: hún telst hvergi með. Sá vinnur sem svarar fleirum rétt.",
     count: "Spurning {i} af {n} · {c} rétt",
     quit: "Hætta",
     won: "Þú vannst æfingaeinvígið!",
@@ -821,9 +821,9 @@ export const TEXTS = Object.freeze({
     ritun_vikunnar: { nm: "Ritun vikunnar",
       text: "Í Ritun vikunnar skrifar þú nokkrar setningar og færð yfirlestur á þær." },
     stigatafla: { nm: "Stigatafla",
-      text: "Á stigatöflunni í Skólastofunni sérðu hvernig þeim í hópnum þínum gengur sem hafa valið að vera með." },
+      text: "Á stigatöflunni í Skólastofunni sérðu hvernig þeim gengur sem hafa valið að vera með á töflunni." },
     hopmarkmid: { nm: "Markmið hópsins",
-      text: "Kennarinn getur sett hópnum markmið fyrir vikuna og þið náið því saman. Þegar því er náð fá allir í hópnum merki." },
+      text: "Kennarinn getur sett hópnum markmið fyrir vikuna sem þið vinnið að saman. Þegar því er náð fá allir í hópnum merki." },
     ordin_min: { nm: "Orðin mín",
       text: "Orðin mín eru orð sem þú ert að læra sérstaklega vel. Þau koma oftar fyrir í spurningunum þangað til þú kannt þau." },
     ordakort: { nm: "Orðakort",

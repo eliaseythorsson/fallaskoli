@@ -69,7 +69,7 @@ AMBIGUOUS_GOVERNORS = {p for p, c in PREP_CASES.items() if len(c) > 1}
 
 VERB_CASES = {
     # accusative
-    "sjá": {"þf"}, "lesa": {"þf"}, "skrifa": {"þf"}, "borða": {"þf"},
+    "sjá": {"þf"}, "lesa": {"þf"}, "skrifa": {"þf"}, "borða": {"þf"}, "éta": {"þf"},
     "kaupa": {"þf"}, "taka": {"þf"}, "fá": {"þf"}, "skoða": {"þf"},
     "spyrja": {"þf", "ef"}, "muna": {"þf"}, "heimsækja": {"þf"}, "keyra": {"þf"},
     "elska": {"þf"}, "hitta": {"þf"}, "finna": {"þf"}, "opna": {"þf"}, "biðja": {"þf", "ef"},

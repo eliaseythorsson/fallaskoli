@@ -18,6 +18,7 @@ import { blankState, newSession } from "../../src/js/core/state.js";
 import { SKILL_IDS } from "../../src/js/core/skills.js";
 import { createPolicy } from "../../src/js/core/policy.js";
 import { fsVerb, fsPrepNoun, fsMotion, motionPairs } from "../../src/js/tasks/fallstjorn.js";
+import { gradeForm } from "../../src/js/core/grading.js";
 import { obConj } from "../../src/js/tasks/obeygjanleg.js";
 import { show } from "../helpers.js";
 import { freshView } from "../pools.js";
@@ -50,6 +51,19 @@ test("item 5: no VERB_CASE item has a preposition right before the blank", () =>
     const before = w[w.indexOf("___") - 1];
     assert.ok(!PREPS.has(before), `${x.t}: '${before}' governs the case, not the verb '${x.verb}'`);
   }
+});
+
+test("a noun with its possessive is asked for and graded as one answer: *vin minn*", () => {
+  const of = (noun, c) => EX.verbCase.find((x) => x.ph && x.noun === noun && x.case === c);
+  const seen = (noun) => ["ÞF", "ÞGF", "EF"].map((c) => of(noun, c).a[0]);
+  assert.deepEqual(seen("vinur"), ["vin minn", "vini mínum", "vinar míns"]);
+  assert.deepEqual(seen("vinkona"), ["vinkonu mína", "vinkonu minni", "vinkonu minnar"]);
+  const x = of("vinur", "ÞGF");
+  assert.equal(x.cue, "vinur minn");
+  /* another case of the phrase is recognised as that case, not as a misspelling */
+  const g = gradeForm("vin minn", { accepted: x.a, paradigm: EX.para[`${x.ph}|${x.g}`] });
+  assert.equal(g.verdict, "otherform");
+  assert.deepEqual(g.otherMarks, ["ÞFET"]);
 });
 
 test("item 5: hlakka til is not explained as a verb that governs the genitive", () => {

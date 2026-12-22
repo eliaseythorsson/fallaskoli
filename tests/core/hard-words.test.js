@@ -52,13 +52,13 @@ test("three wrong answers within fourteen days, in any types: hard", () => {
   assert.equal(r.times, 1);
   assert.equal(r.fresh, true, "the last entry made it");
   assert.deepEqual(hardDetections(list), [{ at: 3, day: D(13), types: ["fill", "tbl_no", "or_eyda"] }]);
-  assert.equal(r.why, "3 röng svör innan 14 daga, í 3 gerðum spurninga; ekkert svar síðan");
+  assert.equal(r.why, "3 röng svör innan 14 daga, í 3 tegundum spurninga; ekkert svar síðan");
 });
 
 test("three in one type count as well: across types means whatever type", () => {
   const r = hardRule([e(D(0), "fill"), e(D(0), "fill"), e(D(1), "fill")]);
   assert.equal(r.status, "hard");
-  assert.match(r.why, /í 1 gerð spurninga/);
+  assert.match(r.why, /í 1 tegund spurninga/);
 });
 
 test("misses further apart than fourteen days are not hard", () => {
@@ -93,11 +93,11 @@ test("it stops being hard after three right in a row since, one of them on a lat
   /* The three of "Þrjár í röð" the same afternoon: still hard. */
   const same = hardRule([...hard, e(D(0), "fill", R), e(D(0), "parse", R), e(D(0), "tbl_no", R)]);
   assert.equal(same.status, "hard");
-  assert.equal(same.why, "3 röng svör innan 14 daga, í 1 gerð spurninga; síðan síðustu 3 svör rétt, en öll sama dag");
+  assert.equal(same.why, "3 röng svör innan 14 daga, í 1 tegund spurninga; síðan síðustu 3 svör rétt, en öll sama dag");
   const later = hardRule([...hard, e(D(0), "fill", R), e(D(0), "parse", R), e(D(2), "tbl_no", R)]);
   assert.equal(later.status, "not-hard");
   assert.equal(later.times, 1, "the detection is not forgotten");
-  assert.equal(later.why, "var erfitt: 3 röng svör innan 14 daga, í 1 gerð spurninga; síðan síðustu 3 svör rétt");
+  assert.equal(later.why, "var erfitt: 3 röng svör innan 14 daga, í 1 tegund spurninga; síðan síðustu 3 svör rétt");
   const mixed = hardRule([...hard, e(D(1), "fill", R), e(D(2), "parse"), e(D(3), "tbl_no", R)]);
   assert.equal(mixed.status, "hard");
   assert.match(mixed.why, /síðan 2 af síðustu 3 rétt$/);

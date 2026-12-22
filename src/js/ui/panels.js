@@ -903,7 +903,7 @@ function renderLicenses() {
     ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>` : ""}
   </div>`;
   box.innerHTML = `
-    <p class="note">Þetta forrit er ekki markaðssett og ekkert gjald er tekið fyrir það.
+    <p class="note">Þetta forrit er ekki markaðssett og það kostar ekkert að nota það.
       Það byggist samt á vinnu annarra og hér er hennar getið. Beygingar,
       þáttun, tíðniröðun, leturgerðir og orðskýringar eru allt verk annarra;
       forritið sjálft bætir aðeins spurningunum við.</p>

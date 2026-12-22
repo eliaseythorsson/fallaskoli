@@ -190,7 +190,8 @@ export function fsVerb(lex, view, rng) {
   const { s, i } = textSentence(x.t);
   return built({
     type: "gap", skill: "fallstjorn", s, i, cue: x.cue, answers: x.a, m: x.m,
-    paradigm: EX.para[`${x.noun}|${x.g}`] || null,
+    /* `ph`: a noun with its possessive, *vinur minn*, written as one answer */
+    paradigm: EX.para[`${x.ph || x.noun}|${x.g}`] || null,
     title: "Sögnin ræður fallinu", lemmaLabel: "nafnorð",
     hint: `Hvaða falli stýrir sögnin *${x.verb}*?`,
     why: `Sögnin *${x.verb}* stýrir **${caseWord(x.case)}i**: *${x.a[0]}*. Prófaðu: *${x.verb} ${{ ÞF: "mig", ÞGF: "mér", EF: "mín" }[x.case]}*.`,

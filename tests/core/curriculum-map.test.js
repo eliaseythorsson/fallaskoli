@@ -131,7 +131,7 @@ test("the lookups agree with the list", () => {
 });
 
 test("the label on each category is the year the map says it starts", () => {
-  for (const s of SKILLS) assert.equal(s.cur, `${firstYearOf(s.id)}.b`, s.id);
+  for (const s of SKILLS) assert.equal(s.cur, `${firstYearOf(s.id)}. bekkur`, s.id);
   /* a category of its own since #247; a category nobody planned has no year */
   assert.equal(firstYearOf("stafsetning"), 8);
   assert.equal(firstYearOf("ekki-til"), null);

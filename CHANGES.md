@@ -8,7 +8,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ### Yfirlestur á allri íslensku í verkefninu
 Öll íslenska í forritinu, efninu og skjölunum var lesin þrisvar og borin saman við BÍN, Íslenska nútímamálsorðabók
-(ÍNO) og ritreglurnar. Eigandinn fær þau orð og setningar sem vafi leikur á til úrskurðar.
+(ÍNO) og ritreglurnar. Þar sem vafi lék á orðalagi skar eigandinn úr (50 atriði, 22. desember).
 - **Rétt íslenska var talin röng.** Miðstigið af *einkennilega* var „leinkenniegar“, ritvilla úr BÍN, og ekkert annað
   svar var tekið gilt. *Ég þori það ekki* var sýnt sem villa þótt ÍNO gefi hvort tveggja fallið. „af“ í *af því að* var
   talið forsetning þótt forritið kenni *af því að* sem eina samtengingu. Þátíðin *vissi ekki hvort hann væri …* var
@@ -22,10 +22,15 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   „ef skylt orð hefur *u* er skrifað *y*“ (en *finna – fundum*).
 - **Setningar sem merktu ekkert:** nafnorð og lýsingarorð fara aðeins í þær eyður þar sem þau eiga heima („Þrír forsetar
   úr bekknum mínum fóru saman heim“ er farið). Fimm setningum í bankanum var breytt og *framhjá* er skrifað *fram hjá*.
-- **Tölur og dagsetningar:** 21, 31 … fá eintölu alls staðar og nöfn standa ekki lengur óbeygð á eftir forsetningu, nema
-  þar sem eigandinn á eftir að velja orðalagið. Chrome kann ekki íslenskt snið og sýndi „1,043“ og „December 23“; nú
-  stendur 1.043 og 23. desember.
-- `server/privacy.mjs` er óbreytt; tillögur um það eru hjá eigandanum.
+- **Tölur og dagsetningar:** 21, 31 … fá eintölu alls staðar og nöfn standa ekki lengur óbeygð á eftir forsetningu.
+  Chrome kann ekki íslenskt snið og sýndi „1,043“ og „December 23“; nú stendur 1.043 og 23. desember.
+- **Tvær réttar myndir miðstigs:** *erfiðara*, *skýrara* og *léttara* eru nú líka rétt svör í Stigbreytingu atviksorða.
+  BÍN gefur aðeins *erfiðar*, *skýrar* og *léttar* en hvort tveggja við *hratt* og *hægt*. Myndin í *-ara* er tekin
+  gild þegar BÍN hefur hana í lýsingarorðinu sjálfu.
+- **Nafnorð með eignarfornafni:** í Fallstjórn er nú spurt um *vinur minn* og *vinkona mín* sem eitt svar (*vini mínum*).
+- **Persónuverndarsíðan** (`server/privacy.mjs`) segir nú rétt frá: kennarinn sér orðin sem nemandinn á erfiðast með
+  núna, og texta úr Ritun vikunnar ef hann hefur kveikt á því að geyma þá. Áður stóð að hann sæi ekki hvaða orð
+  fóru úrskeiðis. Dagsetning síðunnar (`PRIVACY_VERSION`) er óbreytt.
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
 ### Lagfæringar

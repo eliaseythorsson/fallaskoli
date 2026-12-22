@@ -28,7 +28,7 @@ const byText = (t) => {
 };
 const SETNINGARHLUTAR = ["frumlag", "umsögn", "andlag", "óbeint andlag", "sagnfylling"];
 
-/** "[Hesturinn]frumlag [borðar]umsögn [gras]andlag ." — a structure as text. */
+/** "[Hesturinn]frumlag [étur]umsögn [gras]andlag ." — a structure as text. */
 function written(s, st = sentenceStructure(s)) {
   const open = {}, close = {};
   for (const c of st.clauses) { (open[c.a] ||= []).push("{" + c.kind + ": "); (close[c.b] ||= []).unshift("}"); }
@@ -116,7 +116,7 @@ test("25: the function is pure — the same sentence gives the same marks and is
 
 test("25: sentences read by hand come out as a teacher would mark them", () => {
   const cases = [
-    ["Hesturinn borðar gras.", "[Hesturinn]frumlag [borðar]umsögn [gras]andlag ."],
+    ["Hesturinn étur gras.", "[Hesturinn]frumlag [étur]umsögn [gras]andlag ."],
     ["Á túninu stendur hestur.", "[Á túninu]forsetningarliður [stendur]umsögn [hestur]frumlag ."],
     ["Pabbi minn er kennari.", "[Pabbi minn]frumlag [er]umsögn [kennari]sagnfylling ."],
     ["Bíllinn er rauður.", "[Bíllinn]frumlag [er]umsögn [rauður]sagnfylling ."],
@@ -295,7 +295,7 @@ test("25: no two marks share a kind of line — colour is never the only differe
 const pupil = () => { const S = blankState(); S.enabled.setningafraedi = true; return { S, sess: newSession(S) }; };
 
 test("25: the structure hint halves the XP of a syntax answer and is not an error", () => {
-  const s = byText("Hesturinn borðar gras.");
+  const s = byText("Hesturinn étur gras.");
   const t = { type: "syntax", skill: "setningafraedi", s, askRole: "andlag", base: 12, lvl: 1, cell: "setn:andlag" };
   const plain = judge(t, { picked: 2 }, pupil());
   const hinted = judge(t, { picked: 2, hinted: true }, pupil());

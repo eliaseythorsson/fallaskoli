@@ -261,7 +261,7 @@ MOTION_SETS = _motion_sets()
 VERB_CASE = _table("fallstjorn/sagnir.tsv", [
     ("þyngd", "int"), ("setning", "text"), ("sögn", "text"), ("fall", "text"), ("dálkur", "text"),
     ("nafnorð", "list")])
-_VC = _dict("fallstjorn/sagnir-hopar.tsv", [("hópur", "text"), ("nafnorð", "words:2")])
+_VC = _dict("fallstjorn/sagnir-hopar.tsv", [("hópur", "text"), ("nafnorð", "words:2-3")])
 
 
 def _vc(name):
@@ -316,7 +316,7 @@ def _adv_prep_frames():
     out = []
     for w, rs in _C.groups("obeygjanleg/fs-ao-rammar.tsv", "orð", [
             ("orð", "text"), ("gerð", "text"), ("setning", "text"), ("fall", "str"),
-            ("nafnorð", "words:2")]).items():
+            ("nafnorð", "words:2-3")]).items():
         preps, advs = [], []
         for r in rs:
             if r["gerð"] == "forsetning" and r["fall"] and r["nafnorð"]:

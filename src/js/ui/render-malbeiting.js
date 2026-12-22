@@ -276,7 +276,7 @@ RENDER.umritun = function (app) {
     $("hint").disabled = true;
     $("verdict").innerHTML = `<div class="verdict neutral"><h3>Vísbending</h3>
       <p>${fmt(t.hint || TRANSFORM_HINT[t.kind] || "")}</p>
-      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki villa.</p></div>`;
+      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki sem villa.</p></div>`;
   };
 };
 

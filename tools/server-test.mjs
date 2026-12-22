@@ -1072,7 +1072,7 @@ async function closeWindows(page) {
   await T.page.waitForFunction((sel) => (document.querySelector(sel + " .tgd-land") || {}).textContent, { timeout: 10000 }, row);
   const land = await T.page.$eval(`${row} .tgd-land`, (e) => e.textContent);
   ok(landAsks.length >= 1 && landAsks.every((x) => x === leid.id), "where the flokkur lands was not asked for this pupil alone: " + JSON.stringify(landAsks));
-  ok(land === "Stafsetning verður næsti kynningaráfangi hjá leid, númer 7.", "the question does not say where the flokkur will come: " + land);
+  ok(land === "leid fær flokkinn Stafsetning í næsta kynningaráfanga, númer 7.", "the question does not say where the flokkur will come: " + land);
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-front.png` });
   await T.page.click(`${row} .tgd-yes`);
   await T.page.waitForFunction((sel) => !!document.querySelector(sel + " .tgd-front"), { timeout: 10000 }, row);

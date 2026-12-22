@@ -94,7 +94,7 @@ export const NEEDS = Object.freeze(["words"]);
 /** @type {CatalogueEntry[]} */
 const LIST = [
   { id: "fill", skill: "nafnord",
-    nm: "Settu orðið í rétt horf",
+    nm: "Settu orðið í rétta mynd",
     ds: "Nafnorð (og stundum lýsingarorð eða fornafn) sett í eyðu í setningu",
     renderer: "fill", weight: 26, recall: false, grader: "app",
     tags: ["agree:kyn", "case:EF", "case:NF", "case:ÞF", "case:ÞGF", "form", "noun", "num"],
@@ -368,8 +368,8 @@ const LIST = [
     tags: ["wordform"],
     bands: [1, 3, 4, 5] },
   { id: "or_utundan", skill: "ordaford",
-    nm: "Hvert á ekki heima?",
-    ds: "Fjögur orð, eitt sker sig úr",
+    nm: "Hvert orðanna sker sig úr?",
+    ds: "Fjögur orð, þrjú þeirra eiga eitthvað sameiginlegt",
     renderer: "choice", weight: 3, recall: false, grader: "app",
     tags: ["vocab"],
     bands: [1, 2, 3, 4, 5] },

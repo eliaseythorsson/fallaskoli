@@ -63,11 +63,11 @@
 1	Veðrið er gott í dag.	veður	none
 1	Bróðir minn kemur í kvöld.	bróðir	person		pinned by minn
 1	Blómið er fallegt.	blóm	plant|animal|item|building|struct|nature|settlement		rk hk
-1	Hesturinn borðar gras.	hestur	none
+1	Hesturinn étur gras.	hestur	none
 1	Skólinn er búinn í dag.	skóli	event
 1	Hestarnir standa þarna.	hestur	living
 1	Dagurinn leið mjög hratt.	dagur	time|event
-1	Hönd mín er köld.	hönd	body		pinned by mín
+1	Höndin mín er köld.	hönd	body		pinned by mín
 1	Hamingjan skiptir mestu máli.	hamingja	any
 1	Kennarinn breytist aldrei.	kennari	any
 1	Veturinn er alltaf langur.	vetur	time|event		rk kk

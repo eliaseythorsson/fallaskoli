@@ -161,7 +161,7 @@ evidence above. Later years keep practising it.
 
 | Node | Efni | Hæfniviðmið | Skill (flokkur) | Question types | Lesefni | Covered |
 | --- | --- | --- | --- | --- | --- | --- |
-| `no-foll` | Föllin fjögur | Orðflokkar | Nafnorð | Settu orðið í rétt horf (`fill`); Veldu rétt fall (`no_val`); Beygingartafla — nafnorð (`tbl_no`) | Föllin fjögur (`foll`) | yes |
+| `no-foll` | Föllin fjögur | Orðflokkar | Nafnorð | Settu orðið í rétta mynd (`fill`); Veldu rétt fall (`no_val`); Beygingartafla — nafnorð (`tbl_no`) | Föllin fjögur (`foll`) | yes |
 | `no-kyn-tala` | Kyn og tala nafnorða | Orðflokkar | Nafnorð | Greindu orðið sem er merkt (`parse`) | Kyn og tala nafnorða (`kyn-tala`) | in part |
 | `no-beyging` | Sterk og veik beyging nafnorða og kenniföll | Orðflokkar | Nafnorð | Sterkt eða veikt nafnorð (`no_beyging`) | Sterk og veik beyging nafnorða (`nafnord-beyging`) | yes |
 | `lo-beyging` | Sterk og veik beyging lýsingarorða | Orðflokkar | Lýsingarorð | Sterk eða veik beyging (`lo_beyging`); Beygingartafla — lýsingarorð (`tbl_lo`); Greindu beygðu myndina (`revform`) | Sterk og veik beyging lýsingarorða (`lo-beyging`) | yes |
@@ -181,7 +181,7 @@ evidence above. Later years keep practising it.
 | `fs-forsetningar` | Fallstjórn forsetninga | Orðflokkar | Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Forsetning + nafnorð (`fs_fsno`) | Fallstjórn (`fallstjorn`) | yes |
 | `fs-hreyfing` | Hreyfing eða kyrrstaða | Orðflokkar | Fallstjórn | Hreyfing eða kyrrstaða (`fs_hreyf`) | Fallstjórn (`fallstjorn`) | yes |
 | `fs-sagnir` | Fallstjórn sagna | Orðflokkar | Fallstjórn | Hvaða falli stýrir orðið? (`govern`); Sögn stýrir falli (`fs_sogn`) | Fallstjórn (`fallstjorn`) | yes |
-| `or-merking` | Merking orða, samheiti og andheiti | Fjölbreytt málnotkun | Orðaforði | Hvað þýðir orðið? (`meaning`); Samheiti og andheiti (`or_heiti`); Orð í samhengi (`or_samhengi`); Hvert á ekki heima? (`or_utundan`); Hvaða orð vantar? (`or_eyda`); Merking orðs í setningu (`or_merking`); Orð útskýrt með eigin orðum (`or_eigin`); Hvað þýðir orðið? (lesið yfir) (`or_skyring`); Mín setning (`or_setning`); Þrjú skyld orð (`or_tengsl`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
+| `or-merking` | Merking orða, samheiti og andheiti | Fjölbreytt málnotkun | Orðaforði | Hvað þýðir orðið? (`meaning`); Samheiti og andheiti (`or_heiti`); Orð í samhengi (`or_samhengi`); Hvert orðanna sker sig úr? (`or_utundan`); Hvaða orð vantar? (`or_eyda`); Merking orðs í setningu (`or_merking`); Orð útskýrt með eigin orðum (`or_eigin`); Hvað þýðir orðið? (lesið yfir) (`or_skyring`); Mín setning (`or_setning`); Þrjú skyld orð (`or_tengsl`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
 | `or-myndun` | Orðmyndun með forskeytum og viðskeytum | Sköpunarkraftur | Orðaforði | Orðmyndun (`or_myndun`) | Að útskýra orð með eigin orðum (`ordafordi`) | yes |
 | `or-ordtok` | Orðtök, málshættir og föst orðasambönd | Orðtök og málshættir | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Málshættir (`or_malshattur`); Föst orðasambönd (`or_samband`) | Orðtök, málshættir og föst orðasambönd (`ordtok`) | yes |
 | `nams-ordin` | Orðin sem ég er að læra | Fjölbreytt málnotkun | Námsorð | none yet | Orðin sem þú ert að læra (`namsord`) | **no** |

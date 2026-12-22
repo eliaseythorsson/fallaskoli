@@ -347,8 +347,8 @@ export async function renderAccount(app) {
     ${info && info.teachers && info.teachers.length ? `<p class="sub">${info.teachers.length === 1
       ? `<b>${esc(info.teachers[0])}</b> er kennari eða forsjáraðili hópsins þíns og sér`
       : `<b>${info.teachers.map(esc).join(", ")}</b> eru kennarar eða forsjáraðilar hópsins þíns og sjá`}
-      hvaða villumynstur koma fram hjá þér og hvernig þér gengur í verkefnum, til að geta hjálpað þér. Ekkert sem þú skrifar
-      í svörin sést, því að það er aldrei geymt.</p>` : ""}
+      hvaða villumynstur koma fram hjá þér og hvernig þér gengur í verkefnum, til að geta hjálpað þér. Þar sjást
+      líka orðin sem þú átt erfiðast með núna, en aldrei það sem þú skrifar í svörin.</p>` : ""}
 
     <div class="setrow">
       <label for="ac-name">Gælunafn — það sem aðrir sjá. Ekki nota fullt nafn.</label>
@@ -363,7 +363,7 @@ export async function renderAccount(app) {
     ${counting ? `<div class="filters">
       <label><input type="checkbox" id="ac-stats"${counted ? " checked" : ""}> Telja svörin mín með í
         nafnlausri talningu</label>
-      <p class="helpnote">Fallaskóli telur hve oft hverri gerð spurninga er svarað rétt og rangt og notar
+      <p class="helpnote">Fallaskóli telur hve oft hverri tegund spurninga er svarað rétt og rangt og notar
         tölurnar til að stilla þyngd spurninganna sjálfkrafa. Aðeins er talið hvort svarið var rétt eða
         rangt — ekki hvað þú skrifaðir og ekki hver svaraði.</p>
       ${cal.samples ? `<p class="helpnote" id="ac-samples"><b>Kennari hópsins þíns hefur kveikt á sýni af röngum

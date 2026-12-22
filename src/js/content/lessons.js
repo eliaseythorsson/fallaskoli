@@ -1086,7 +1086,7 @@ export const LESSONS = [
     lead: "Langar málsgreinar eru oft settar saman úr mörgum setningum. Hér lærir þú að þekkja aðalsetningar, aukasetningar og nafnháttarsetningar og skipta málsgrein í setningar.",
     blocks: [
       { h: "Hvað er setning?" },
-      { p: "Í hverri setningu er **ein umsögn**, það er sögn sem beygist í persónu. Teldu slíkar sagnir. Þá veistu hvað setningarnar eru margar. Allt frá stórum staf að punkti kallast **málsgrein**. Í einni málsgrein geta verið margar setningar." },
+      { p: "Í hverri setningu er **ein umsögn**, það er sögn sem beygist í persónu. Teldu slíkar sagnir. Þá veistu hvað setningarnar eru margar. Nafnháttarsetning er undantekning. Um hana lærir þú hér á eftir. Allt frá stórum staf að punkti kallast **málsgrein**. Í einni málsgrein geta verið margar setningar." },
       { h: "Aðalsetning" },
       { p: "**Aðalsetning** getur staðið ein og sér: *Ég las bókina.* Tvær aðalsetningar eru oft tengdar saman með *og*, *en* eða *eða*." },
       { ex: [
@@ -1128,7 +1128,7 @@ export const LESSONS = [
       ] },
     ],
     check: [
-      { q: "Hvernig sérðu hvað setningar eru margar í málsgrein?", a: "Með því að telja sagnirnar sem beygjast í persónu (umsagnirnar)." },
+      { q: "Hvernig sérðu hvað setningar eru margar í málsgrein?", a: "Með því að telja sagnirnar sem beygjast í persónu (umsagnirnar). Nafnháttarsetningar eru taldar sér." },
       { q: "Hvort er „þegar ég kom heim“ aðalsetning eða aukasetning?", a: "Aukasetning. Hún getur ekki staðið ein." },
       { q: "Finndu aukasetninguna: „Ég held að hann sé veikur.“", a: "Að hann sé veikur." },
       { q: "Hvaða setningagerð er „að spila fótbolta“ í „Mér finnst gaman að spila fótbolta“?", a: "Nafnháttarsetning." },
@@ -1223,7 +1223,7 @@ export const LESSONS = [
       { p: "Þú breytir setningu á einn ákveðinn hátt. Þá þarf oft að breyta fleiri orðum en þú heldur." },
       { list: [
         "**Þátíð**: aðeins sagnirnar sem beygjast í persónu breytast. *Strákurinn hlær* → *Strákurinn hló*.",
-        "**Fleirtala**: frumlagið fer í fleirtölu og allt sem lagar sig að því fylgir: sögnin, lýsingarorð og fornöfn. *Hönd mín er köld* → *Hendur mínar eru kaldar*.",
+        "**Fleirtala**: frumlagið fer í fleirtölu og allt sem lagar sig að því fylgir: sögnin, lýsingarorð og fornöfn. *Höndin mín er köld* → *Hendurnar mínar eru kaldar*.",
         "**Þolmynd**: andlagið verður frumlag og fer í nefnifall. Sögnin verður *vera* + lýsingarháttur þátíðar. *Amma bakaði köku* → *Kaka var bökuð (af ömmu)*. Andlag í þágufalli heldur fallinu: *Ég hjálpaði kennaranum* → *Kennaranum var hjálpað*.",
         "**Orðaröð**: í fullyrðingarsetningu er sögnin sem beygist **í öðru sæti**. Ef annað en frumlagið stendur fremst fer frumlagið aftur fyrir sögnina. *Ég sá hest* → *Í gær sá ég hest*.",
       ] },

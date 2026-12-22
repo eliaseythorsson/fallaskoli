@@ -7,7 +7,8 @@
 #   gerð     forsetning eða atviksorð
 #   setning  setningin (forsetning: ___ er nafnorðið sem orðið stýrir)
 #   fall     fallið sem forsetningin stýrir; autt fyrir atviksorð
-#   nafnorð  nafnorðin: uppflettimynd|tala og greinir, aðskilin með kommu; autt fyrir atviksorð
+#   nafnorð  nafnorðin: uppflettimynd|tala og greinir, aðskilin með kommu; autt fyrir atviksorð;
+#            með |minn fyrir aftan stendur eignarfornafnið með (vinur|ET|minn: *vini mínum*)
 #
 # Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
 # aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
@@ -51,7 +52,7 @@ undir	forsetning	Kötturinn skreið undir ___.	ÞF	rúm|ETgr, borð|ETgr, sófi|
 undir	forsetning	Boltinn lá undir ___.	ÞGF	rúm|ETgr, borð|ETgr, bekkur|ETgr
 undir	atviksorð	Liðið okkar var undir í hálfleik.
 undir	atviksorð	Liðið okkar er undir.
-með	forsetning	Ég fór í bíó með ___.	ÞGF	frændi|ET, frænka|ET, amma|ET, afi|ET, mamma|ET, pabbi|ET
+með	forsetning	Ég fór í bíó með ___.	ÞGF	vinur|ET|minn, vinkona|ET|minn, amma|ET, afi|ET, mamma|ET, pabbi|ET
 með	forsetning	Hún kom með ___ í skólann.	ÞF	nesti|ETgr, bolti|ETgr, hundur|ETgr
 með	atviksorð	Má ég koma með?
 með	atviksorð	Ég tók nestið með.
@@ -59,7 +60,7 @@ eftir	forsetning	Við fórum út eftir ___.	ÞF	matur|ETgr, leikur|ETgr, tími|E
 eftir	atviksorð	Ekkert er eftir.
 eftir	atviksorð	Hann varð eftir heima.
 eftir	atviksorð	Kakan er búin og ekkert er eftir.
-frá	forsetning	Ég fékk bréf frá ___.	ÞGF	amma|ET, afi|ET, frændi|ET, kennari|ETgr, mamma|ET, pabbi|ET, frænka|ET
+frá	forsetning	Ég fékk bréf frá ___.	ÞGF	amma|ET, afi|ET, vinur|ET|minn, kennari|ETgr, mamma|ET, pabbi|ET, vinkona|ET|minn
 frá	atviksorð	Farðu frá!
 frá	atviksorð	Færðu þig frá!
 við	forsetning	Hún talaði lengi við ___.	ÞF	kennari|ETgr, amma|ET, nágranni|ETgr, vinkona|ETgr, mamma|ET, pabbi|ET, þjálfari|ETgr

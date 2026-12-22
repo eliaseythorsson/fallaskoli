@@ -289,7 +289,7 @@ test("the story map is whole in one sample, so the six marks are all in use", ()
 test("Lesskilningur is a skill of year 8, on by default, on the map and in every year's preset", () => {
   const s = skillById("lesskilningur");
   assert.equal(s.nm, "Lesskilningur");
-  assert.equal(s.cur, "8.b");
+  assert.equal(s.cur, "8. bekkur");
   assert.equal(defaultEnabled().lesskilningur, true);
   for (const y of [8, 9, 10]) {
     assert.ok(presetContent(y).skills.includes("lesskilningur"), y + ". bekkur");

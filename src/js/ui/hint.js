@@ -50,7 +50,7 @@ export function wireHint(t, redraw, text = null) {
     $("verdict").innerHTML = `<div class="verdict neutral"><h3>Vísbending</h3>
       <p>${text || `Nú er bygging málsgreinarinnar sýnd: hver hluti hefur sinn lit, sína línu og sitt heiti.
         Aðeins það sem er öruggt er merkt. Það sem spurt er um er ekki merkt.`}</p>
-      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki villa.</p></div>`;
+      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki sem villa.</p></div>`;
   };
 }
 

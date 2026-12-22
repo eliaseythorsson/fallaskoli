@@ -88,7 +88,7 @@ test("known rewrites come out as a person would write them", () => {
   const find = (t) => lex.sentences.find((s) => s.t === t);
   const one = (kind, t) => TRANSFORMS[kind].build(lex, find(t));
   assert.ok(one("past", "Strákurinn hlær hátt.").answers.includes("Strákurinn hló hátt."));
-  assert.ok(one("plural", "Hönd mín er köld.").answers.includes("Hendur mínar eru kaldar."));
+  assert.ok(one("plural", "Höndin mín er köld.").answers.includes("Hendurnar mínar eru kaldar."));
   assert.ok(one("plural", "Litli strákurinn hljóp.").answers.includes("Litlu strákarnir hlupu."));
   const p = one("passive", "Amma bakaði köku handa tveimur strákum í dag.");
   assert.ok(p.answers.includes("Kaka var bökuð handa tveimur strákum í dag."));

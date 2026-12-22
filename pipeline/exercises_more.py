@@ -166,7 +166,21 @@ def build(out, h):
             p[stig] = [right if f == typo else f for f in p[stig]]
         if where and not (p.get("FST") and p.get("MST") and p.get("EST")):
             fail(f"{where}: BÍN does not have all three degrees of the adverb '{adv}'")
-        return p.get("FST") or [], p.get("MST") or [], p.get("EST") or []
+        mst = p.get("MST") or []
+        return p.get("FST") or [], mst + neuter_comparative(adv, mst), p.get("EST") or []
+
+    def neuter_comparative(adv, mst):
+        """The miðstig in *-ara* beside BÍN's in *-ar*. BÍN lists both for some
+        adverbs that are an adjective's neuter (*hratt: hraðar, hraðara*) and
+        only *-ar* for others (*erfitt: erfiðar*), but people write *erfiðara*,
+        *skýrara*, *léttara* no less, and it is the adjective's own neuter
+        comparative. It counts as right where BÍN has it in that adjective."""
+        if not adv.endswith("t"): return []
+        out = []
+        for lemma in sorted({e.ord for e in h.bin.lookup(adv)[1] if e.ofl == "lo" and e.mark == "FSB-HK-NFET"}):
+            for f in soft_paradigm(lemma, "lo").get("MST-HK-NFET", []):
+                if f in [m + "a" for m in mst] and f not in mst + out: out.append(f)
+        return out
 
     items = []
     for t, adv, stig in X.ADVERB_DEGREE:

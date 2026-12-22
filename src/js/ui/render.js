@@ -402,7 +402,7 @@ RENDER.fill = function (app) {
     : esc(n.o);
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu orðið í rétta mynd · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(s, i, '<span class="blank">?</span>')}</p>
     ${t.lead ? `<p class="gloss">${fmt(t.lead)}</p>` : ""}
     <div class="prompt-row">
@@ -434,7 +434,7 @@ RENDER.fill = function (app) {
     $("verdict").innerHTML = `<div class="verdict neutral"><h3>Vísbending</h3>
       <p>Þetta er ${fmt(caseName(a.fall))}, ${fmt(a.tala)}, ${fmt(a.greinir ? "með greini" : "án greinis")}.
       Svarið byrjar á <span class="forms">${esc(x.slice(0, Math.max(2, x.indexOf(" ") + 3)))}…</span></p>
-      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki villa.</p></div>`;
+      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki sem villa.</p></div>`;
   };
 };
 
@@ -585,7 +585,7 @@ RENDER.verbslot = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu sögnina í rétta mynd</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(t.s, t.i, '<span class="blank">?</span>')}</p>
     <div class="prompt-row">
       <div class="lemma-box">
@@ -619,7 +619,7 @@ RENDER.verbslot = function (app) {
       <p>${t.conj ? `Sögnin <em>${esc(t.shown || t.v.o)}</em> er ${fmt(
         t.conj === "sterk" ? "sterk sögn" : t.conj === "veik" ? "veik sögn" : "núþáleg sögn")}. ` : ""}
       Svarið byrjar á <span class="forms">${esc(x.slice(0, Math.max(2, Math.ceil(x.length / 2))))}…</span></p>
-      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki villa.</p></div>`;
+      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki sem villa.</p></div>`;
   };
 };
 

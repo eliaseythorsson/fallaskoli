@@ -32,7 +32,7 @@ Field types (what a column's cells are turned into):
   word    lemma|class|mark — a tuple of the parts between the bars;
           "word:3" also checks that there are exactly three parts
   words   several of those, separated by commas: a list of tuples
-          ("words:2": each of exactly two parts)
+          ("words:2": each of exactly two parts; "words:2-3": two or three)
   list    words or phrases separated by commas: a list of strings;
           "(ekkert)" stands for an empty phrase ("nothing follows the blank")
   ints    whole numbers separated by commas
@@ -84,9 +84,10 @@ def _parse(kind, cell, where):
         raise ContentError("%s: %s (%r)" % (where, why, cell))
     if ":" in kind:                                   # word:3, words:2
         kind, n = kind.split(":")
+        least, _, most = n.partition("-")
         v = _parse(kind, cell, where)
         for t in ([v] if kind == "word" else v):
-            if len(t) != int(n):
+            if not int(least) <= len(t) <= int(most or least):
                 bad("á að vera %s hlutar aðskildir með | / expected %s parts separated by |" % (n, n))
         return v
     if kind == "int":

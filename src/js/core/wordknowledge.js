@@ -384,11 +384,11 @@ export const isJudged = (entry) => !!entry && (entry.outcome === RIGHT || entry.
  *                 from `S.learning` (#12)
  *   learned       learning · learned: `learnedRule` below (#16), from the
  *                 entries since the word entered the six, e.g.
- *                 `because("learned", "rétt í 4 gerðum spurninga, þar af 1
+ *                 `because("learned", "rétt í 4 tegundum spurninga, þar af 1
  *                 upprifjun, á 2 dögum; síðustu 3 svör rétt")`
  *   hard          hard · not-hard: `hardRule` below (#17), from all the
  *                 word's entries, e.g. `because("hard", "3 röng svör innan
- *                 14 daga, í 2 gerðum spurninga; ekkert svar síðan")`
+ *                 14 daga, í 2 tegundum spurninga; ekkert svar síðan")`
  *
  * `node tools/word-history.mjs <progress.json> <word>` prints a word's
  * entries with its status and reason (README, "Why does the app think that
@@ -592,8 +592,8 @@ export function leaveLearning(S, word, today) {
  * (#15), which is shown before a session. The next `fillLearning` (when a
  * session starts, or the app loads) brings it in, card first.            */
 
-/** "1 gerð", "2 gerðum" (dative, after "í" / "af N"). */
-const typesText = (k) => (k % 10 === 1 && k % 100 !== 11 ? "gerð" : "gerðum");
+/** "1 tegund", "2 tegundum" (dative, after "í" / "af N"). */
+const typesText = (k) => (k % 10 === 1 && k % 100 !== 11 ? "tegund" : "tegundum");
 /** "1 degi", "2 dögum" (dative). */
 const daysText = (k) => (k % 10 === 1 && k % 100 !== 11 ? "degi" : "dögum");
 

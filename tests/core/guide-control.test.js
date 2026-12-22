@@ -388,8 +388,8 @@ test("where a flokkur moved to the front comes is computed by the pupil's own ro
 
   /* The question's line, for one pupil and for the group. */
   const g = (n, lands) => ({ name: "Ari", guide: { on: true, n, lands } });
-  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 })]), "Frásögn kemur í kynningaráfanga 3 hjá Ari, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
-  assert.equal(frontSays("nafnord", [g(2, { nafnord: 2 })]), "Nafnorð verður næsti kynningaráfangi hjá Ari, númer 2.");
+  assert.equal(frontSays("frasogn", [g(2, { frasogn: 3 })]), "Ari fær flokkinn Frásögn í kynningaráfanga 3, eins fljótt og hægt er án þess að of margt nýtt komi í einu.");
+  assert.equal(frontSays("nafnord", [g(2, { nafnord: 2 })]), "Ari fær flokkinn Nafnorð í næsta kynningaráfanga, númer 2.");
   assert.equal(frontSays("nafnord", [g(7, {})]), fillTextOf(C.frontDone, { skill: "Nafnorð", name: "Ari" }));
   assert.equal(frontSays(null, [g(2, {})]), C.frontNone);
   assert.equal(frontSays("frasogn", [g(2, { frasogn: 2 }), g(5, { frasogn: 5 })], { all: true }), "Frásögn verður næsti kynningaráfangi hjá hverjum nemanda.");

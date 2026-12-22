@@ -205,7 +205,7 @@ af gervigreind og hafa ekki verið lesin af móðurmálshafa. Í hverri eyðu á
   *En kveikti hann*) — sömu rök og í tengiorðum máls #28.
 - *Af því að snjórinn var of þurr …* sem rangur kostur: setning sem stendur ein
   með *af því að*.
-- *teyma hjólið*, *skipti um slöngu*, *Allt í einu fór rafmagnið*, *voru ein heima*.
+- *leiða hjólið*, *skipti um slöngu*, *Allt í einu fór rafmagnið*, *voru ein heima*.
 - *hélt* er kennt á Lesefnissíðunni en ekki spurt í eyðu: engin eyða fannst þar sem
   aðeins *hélt* passaði og öll röngu orðin væru rétt mynduð.
 
@@ -227,7 +227,7 @@ sögunnar), svo að merkingin ein á að skera úr. Þetta ætti að skoða sér
   hitt orðið *Mamma*) og *Lísa var glöð, því að nú átti hún vinkonu í nýja
   skólanum* (svarið *Lísa*, hitt orðið *Embla*). Ef einhver þeirra er tvíræð
   þarf að breyta setningunni í textaskránni.
-- *Pétur átti nóg af peningum og lánaði honum fyrir miðanum* og *Daginn eftir
+- *Pétur var með næga peninga og lánaði honum fyrir miðanum* og *Daginn eftir
   borgaði Gunnar honum til baka og bauð honum upp á ís*: eðlilegt?
 - *Einn daginn gekk Lísa til stelpu sem hét Embla og spurði hana hvort hún
   vildi koma í fótbolta*: Greynir réð ekki við *til Emblu úr bekknum*, svo að
@@ -426,8 +426,8 @@ enginn virðist vera). Leiðrétta þarf það sem er rangt.
 Leita: `Að hika er sama` `Kemst þó` `Bylur hæst` `Margur er knár` `Sjaldséðir eru` `Sjaldan veldur einn` `Sjaldan fellur eplið` `Sinn er siður` `Ekki er sopið kálið þó í ausuna`
 Úr: #247 (höfundur og yfirlesari)
 
-Spurningin „Hvernig endar málshátturinn?“ þarf einn endi. Mestu skiptir *Að hika er sama og tapa*: gerðin *… og að tapa* er
-jafn algeng og breytir endinum. *Kemst þótt hægt fari* og *Hæst bylur í tómri tunnu* heyrast ekki síður en gerðirnar hér, en
+Spurningin „Hvernig endar málshátturinn?“ þarf einn endi. Mestu skipti *Að hika er sama og að tapa*: gerðin *… og tapa* er
+jafn algeng og breytir endinum. Eigandinn valdi gerðina með *að*. *Kemst þótt hægt fari* og *Hæst bylur í tómri tunnu* heyrast ekki síður en gerðirnar hér, en
 endirinn er sá sami. *Margur er knár þótt hann sé smár* er líka til með *þó*, og ÍNO hefur *sjaldséðir hvítir hrafnar* án
 *eru*. Hin gerðin er nefnd í athugasemd fyrir ofan hverja línu í skránni. Eigandinn velur þá gerð sem hann þekkir best eða
 eyðir línunni.
@@ -800,7 +800,7 @@ smelltu á það og skrifaðu það rétt.“) og reglan um sögn í öðru sæt
 Texti kennarans, markmið bekkjarins, einvígi og forgjöf, lifandi umferð,
 færnikortið og nýju efnisgreinarnar í persónuverndartilkynningunni.
 
-## „Hvert á ekki heima í hópnum?“: skýringin og hóparnir
+## „Hvert orðanna sker sig úr?“: skýringin og hóparnir
 Úr: fix/review-content (rýni M2)
 
 Skýringin er nú „*hundur*, *köttur* og *hestur*: þetta eru allt dýr. *Stóll*

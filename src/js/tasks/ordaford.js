@@ -541,7 +541,7 @@ export function ordOdd(lex, view, rng) {
     const odd = pick(!first && rare(B).length ? rare(B) : B, rng);
     return built({
       type: "choice", skill: "ordaford", s: null,
-      title: "Hvert á ekki heima í hópnum?", question: "Þrjú orðanna eiga eitthvað sameiginlegt. Hvert á **ekki** heima í hópnum?",
+      title: "Hvert orðanna sker sig úr?", question: "Þrjú orðanna eiga eitthvað sameiginlegt. Hvert á **ekki** heima í hópnum?",
       options: shuffle([...three, odd].map((w) => w.o), rng), answer: odd.o,
       why: `*${three[0].o}*, *${three[1].o}* og *${three[2].o}*: þetta ${KIND[A].all}. `
         + `*${cap1(odd.o)}* er ekki ${KIND[A].sg}.`,

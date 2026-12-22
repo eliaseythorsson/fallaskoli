@@ -169,6 +169,10 @@ function isFormOf(form, m, entries, paradigm = null) {
   /* A phrase ("góðu sýningarinnar": adjective and noun) is right when its LAST
      word is the form asked and every word in front is a word of the lexicon. */
   const parts = key(form).split(" ");
+  /* A noun with its possessive (*vin minn*, fs_sogn): the item brings the
+     phrase's own paradigm, and its FIRST word is the form asked. */
+  if (m && parts.length > 1 && paradigm && (paradigm[m] || []).some((f) => key(f) === key(form)))
+    return isFormOf(parts[0], m, entries) && parts.slice(1).every((p) => lex.analyse(p).length > 0);
   if (parts.length > 1) {
     return parts.slice(0, -1).every((p) => lex.analyse(p).length > 0) && isFormOf(parts[parts.length - 1], m, entries, paradigm);
   }

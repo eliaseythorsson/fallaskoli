@@ -144,6 +144,19 @@ def main():
         lemma = lemma.split(":")[0]
         PARA[f"{lemma}|{ofl}"] = paradigm(lemma, ofl)
 
+    def noun_phrase(lemma, ofl, col, poss, where):
+        """{mark: [forms]} of a noun as a frame's group lists it: the noun alone,
+        or with a possessive that agrees with it (`vinur|ET|minn`: *vin minn*,
+        *vini mínum*, *vinar míns*). A phrase holds only the cells of its own
+        column."""
+        if not poss:
+            return paradigm(lemma.split(":")[0], ofl)
+        if col not in ("ET", "FT"):
+            fail(f"{where}: '{lemma} {poss}': only a noun without the article takes a possessive here")
+        return {case + col: [f"{n} {p}" for n in form(lemma, ofl, case + col, where)
+                             for p in form(poss, "fn", f"{ofl.upper()}-{case}{col}", where)]
+                for case in ("NF", "ÞF", "ÞGF", "EF")}
+
     out = {"v": 1}
 
     # ---------------------------------------------------------------- Fornöfn
@@ -651,11 +664,12 @@ def main():
         lvl = sentence_level(t) + 1 + (case == "EF") + bonus
         if lvl > 4: fail(f"{where}: level {lvl} — VERB_CASE stops at 4")
         first = True
-        for noun, col in group:
+        for noun, col, *poss in group:
             g = noun_gender(noun, where)
             if not g: continue
-            a = form(noun, g, case + col, where)
-            cue = form(noun, g, "NF" + col, where)[0]
+            cells = noun_phrase(noun, g, col, poss and poss[0], where)
+            a, cue = cells.get(case + col), (cells.get("NF" + col) or [None])[0]
+            if not a or not cue: fail(f"{where}: BÍN has no {case + col} of '{noun}'"); continue
             if cue in a or (t, noun) in _old: continue
             text = t.replace("___", a[0])
             check_words(text, where)
@@ -663,8 +677,12 @@ def main():
             if first and not parses_once(text): fail(f"{where}: Greynir cannot parse '{text}'")
             first = False
             keep(noun, g)
-            items.append({"t": t, "verb": verb, "case": case, "noun": noun, "g": g,
-                          "m": case + col, "a": a, "cue": cue, "lvl": lvl})
+            item = {"t": t, "verb": verb, "case": case, "noun": noun, "g": g,
+                    "m": case + col, "a": a, "cue": cue, "lvl": lvl}
+            if poss:   # the phrase's own cells, so that another case of it is recognised
+                PARA[f"{cue}|{g}"] = cells
+                item["ph"] = cue
+            items.append(item)
     out["verbCase"] = items
 
     # Impersonal verbs: frames × subjects × tense, every form
@@ -741,10 +759,12 @@ def main():
         for frame, case, nouns in preps:
             if not re.search(r"\b" + w + r" ___", frame): fail(f"{where}: {frame}: '{w}' must stand right before the blank")
             first = True
-            for noun, col in nouns:
+            for noun, col, *poss in nouns:
                 g = noun_gender(noun, where)
                 if not g: continue
-                t = frame.replace("___", form(noun, g, case + col, where)[0])
+                cells = noun_phrase(noun, g, col, poss and poss[0], where)
+                if not cells.get(case + col): fail(f"{where}: BÍN has no {case + col} of '{noun}'"); continue
+                t = frame.replace("___", cells[case + col][0])
                 keep(noun, g)
                 check_words(t, where)
                 if blocked_words(t): fail(f"{where}: {t}: a word on the block list")
