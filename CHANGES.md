@@ -54,6 +54,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   fyrir hvert orð sem flett var upp; nú er hún lesin einu sinni og aftur aðeins þegar henni er skipt út.
 
 ### Námsleiðin: yfirlestur eigandans á fyrstu textunum
+- **Viðtengingarháttur á eftir „þú ræður hvort“** (ákvörðun eigandans 22. desember): „Þú ræður hvort þú lesir hana
+  núna eða farir beint í æfinguna“ og „þú ræður hvort þú þiggir þær/það“ (fjórir textar um björgunaræfingu, erfið orð
+  og Þrjár í röð).
 - **Áfangi heitir nú kynningaráfangi** (ákvörðun eigandans 22. desember; framhald af D8). „Kynningaráfangi 3 af 19“,
   „Opnast í kynningaráfanga 4“, „Byrja á kynningaráfanga 1“. Eldri færslur hér neðar nota eldra heitið.
 - **Tölur sem enda á 1 fá eintölu** (`core/guide.js` `takesSingular`, `fillCount`): „6 af 21 kynningaráfanga lokið“,
