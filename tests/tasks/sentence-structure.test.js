@@ -172,10 +172,15 @@ test("25: a conjunction of several words is never half marked", () => {
 });
 
 test("25: a subject the parse calls a predicative is not marked as one", () => {
-  /* *að prófið væri á föstudaginn*: the data has *prófið* as sagnfylling. */
+  /* *að prófið væri á föstudaginn*: the parse has *prófið* as sagnfylling and
+     the build puts that right (pipeline/build_sentences.py, refine_roles 4), so
+     the bank's sentence marks it as the subject … */
   const s = byText("Kennarinn sagði að prófið væri á föstudaginn.");
   const j = s.tok.findIndex((t) => t.w === "prófið");
-  assert.equal(sentenceStructure(s).roleAt[j], null);
+  assert.equal(sentenceStructure(s).roleAt[j], "frumlag");
+  /* … and a sentence that still had the parse's role would leave it unmarked. */
+  const raw = { ...s, tok: s.tok.map((t, k) => (k === j ? { ...t, r: "sagnfylling" } : t)) };
+  assert.equal(sentenceStructure(raw).roleAt[j], null);
   /* made up: the predicative first, the subject after the verb — kept */
   const t = { tok: [
     { w: "Kennari", c: "nafnorð", r: "sagnfylling", k: "aðalsetning" },

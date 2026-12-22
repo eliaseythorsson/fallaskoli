@@ -55,7 +55,7 @@ export const CRITERIA = [
   /* Issue #30: the texts of Lesskilningur. The heading and the section are
      the aðalnámskrá's; the wording was read in a school's plan, not on the
      official page (docs/CURRICULUM.md says so beside it). */
-  { id: "lesskilningur", flokkur: "Lestur og bókmenntir", nm: "Lesskilningur", scope: "part" },
+  { id: "lesskilningur", flokkur: "Lestur og lesskilningur", nm: "Lesskilningur", scope: "part" },
 ];
 
 export const YEARS = [8, 9, 10];
@@ -230,7 +230,7 @@ export const NODES = [
     types: ["raeda"], lesson: "raeda", cover: "full" },
   /* Issue #29: two short sentences into one and one into two. Year 8 with
      the rest of Málbeiting: it is writing, not naming the clause. */
-  { id: "mb-sameina", nm: "Að sameina og skipta setningum", cat: "malbeiting", year: 8, hv: "einkenni",
+  { id: "mb-sameina", nm: "Að sameina setningar og skipta þeim", cat: "malbeiting", year: 8, hv: "einkenni",
     types: ["sameina"], lesson: "malbeiting", cover: "full" },
 
   /* ---- Setningafræði ---- */

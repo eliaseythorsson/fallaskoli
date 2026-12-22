@@ -59,9 +59,9 @@ test("a multi-word answer is recognised as a whole", () => {
 });
 
 test("both BÍN variants are correct", () => {
-  const acc = ["hurðum", "hurðunum"];
-  assert.equal(gradeForm("hurðum", { accepted: acc }).verdict, "correct");
-  assert.equal(gradeForm("hurðunum", { accepted: acc }).verdict, "correct");
+  const acc = ["hurðir", "hurðar"];
+  assert.equal(gradeForm("hurðir", { accepted: acc }).verdict, "correct");
+  assert.equal(gradeForm("hurðar", { accepted: acc }).verdict, "correct");
 });
 
 test("an empty answer is neither right nor wrong", () => {

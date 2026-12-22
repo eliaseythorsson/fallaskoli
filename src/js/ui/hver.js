@@ -29,7 +29,7 @@ import { $, esc, fmt, cheer, CHEERS_OK } from "./dom.js";
 
 /* What is shown is the grammar; what is asked is who did it. Said with the
    marks, so that "frumlag" is not read as "the one who did it". */
-const REMINDER = "Mundu: frumlagið er ekki alltaf sá sem gerir.";
+const REMINDER = "Mundu: frumlagið er ekki alltaf sá sem gerir eitthvað.";
 const SHOWN = "Bygging málsgreinarinnar er sýnd: hver hluti hefur sinn lit, sína línu og sitt heiti. " + REMINDER;
 
 /** The sentence, the verb asked about in bold; with its structure where the

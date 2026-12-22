@@ -62,13 +62,13 @@ test("a share lands in the tier it belongs to", () => {
 
 test("the percentage is written to two decimals, and says so when it cannot", () => {
   /* The owner's format, verbatim: *"the ~x% with the true proportion … down to
-     two decimal places i.e. 0.12% or <0.01%"*. */
-  assert.equal(shareText(0.0012), "0.12%");
-  assert.equal(shareText(0.0417), "4.17%");
-  assert.equal(shareText(0.00005), "<0.01%");
+     two decimal places i.e. 0.12% or <0.01%"*, with the decimal comma of Icelandic. */
+  assert.equal(shareText(0.0012), "0,12%");
+  assert.equal(shareText(0.0417), "4,17%");
+  assert.equal(shareText(0.00005), "<0,01%");
   assert.equal(shareText(0.5), "50%");
-  assert.equal(shareText(0.543), "54.3%");
-  assert.equal(shareText(0.0001), "0.01%");
+  assert.equal(shareText(0.543), "54,3%");
+  assert.equal(shareText(0.0001), "0,01%");
   assert.equal(shareText(0), "0%");
   assert.equal(shareText(null), "óþekkt");
 });

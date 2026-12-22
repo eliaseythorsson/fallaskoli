@@ -739,14 +739,14 @@ def read_text(path, rel, lookup=None, lino=None):
             stop(q["line"], "spurninguna vantar skýringu í næstu línu (! …) / the question has no explanation")
         if q["mark"] == "samantekt":
             if kind != "saga":
-                stop(q["line"], "samantekt eftir sögukorti er bara spurð um sögu / a summary question is for a story")
+                stop(q["line"], "[samantekt] eftir sögukorti á bara við um sögu / a summary question is for a story")
             for brot, no in q["br"]:
                 if brot != ORDER_MARK and brot not in have:
                     stop(no, "röng samantekt brýtur [%s], en sagan hefur engan þann hluta / "
                              "the wrong summary breaks a part the story does not have" % brot)
         if q["mark"] == "kjarni":
             if kind != "fræðitexti":
-                stop(q["line"], "kjarni er bara spurður um fræðitexta / a gist question is for a subject text")
+                stop(q["line"], "[kjarni] á bara við um fræðitexta / a gist question is for a subject text")
             if sorted(b for b, _no in q["br"]) != sorted(GIST_KINDS):
                 stop(q["line"], "[kjarni]: eitt rangt svar af hverri tegund, [þröngt], [vítt] og [rangt] / "
                                 "a gist question has one wrong answer of each kind")
@@ -822,7 +822,7 @@ def main():
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     try:
-        import sentences, exercises, frame_allow
+        import sentences, exercises, frame_allow, definitions
         allow = frame_allow.read(sentences.S)
         read = texts()
     except ContentError as e:
@@ -831,8 +831,8 @@ def main():
     n_ex = sum(len(v) for k, v in vars(exercises).items()
                if k.isupper() and isinstance(v, (list, dict)) and not k.startswith("VC_"))
     print("Allt lesið / all read: %d setningar, %d orð leyfð í einstaka ramma, %d atriði í Villuveiðum, "
-          "%d færslur í öðrum listum."
-          % (len(sentences.S), len(allow), len(exercises.HUNT), n_ex - len(exercises.HUNT)))
+          "%d færslur í öðrum listum, %d orð með valda skýringu."
+          % (len(sentences.S), len(allow), len(exercises.HUNT), n_ex - len(exercises.HUNT), len(definitions.CHOICES)))
     print("%d textar (content/textar/)%s." % (len(read), "" if texts.bin_checked else
           " — án BÍN: kyn fornafna og „# orð:“ eru ekki athuguð hér / without BÍN: pronoun gender and # orð: not checked here"))
     print("Keyrðu ./scripts/build.sh: þá er efnið borið saman við BÍN og greint með Greyni / "

@@ -1,5 +1,5 @@
 export const LICENSES={
- "built": "2026-12-03",
+ "built": "2026-12-22",
  "app": {
   "nm": "Fallaskóli",
   "lic": "engin markaðssetning, engin gjaldtaka"
@@ -30,7 +30,7 @@ export const LICENSES={
    "who": "Miðeind ehf.",
    "lic": "MIT",
    "url": "https://github.com/mideind/Tokenizer",
-   "what": "Tákngreining íslensks texta.",
+   "what": "Skipting íslensks texta í orð, tölur og greinarmerki.",
    "id": "tokenizer",
    "ver": "3.6.4",
    "kind": "python"
@@ -40,7 +40,7 @@ export const LICENSES={
    "who": "OpenJS Foundation og aðrir",
    "lic": "MIT",
    "url": "https://github.com/eslint/eslint",
-   "what": "Grunnreglur ESLint. Fylgir ekki afurðinni.",
+   "what": "Grunnreglur ESLint. Fylgir ekki forritinu.",
    "id": "@eslint/js",
    "ver": "10.0.1",
    "kind": "node"
@@ -50,7 +50,7 @@ export const LICENSES={
    "who": "DefinitelyTyped",
    "lic": "MIT",
    "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
-   "what": "Lýsing á Node fyrir villuleit í kóða þjónsins við smíði. Fylgir ekki afurðinni.",
+   "what": "Lýsing á Node fyrir villuleit í kóða þjónsins við smíði. Fylgir ekki forritinu.",
    "id": "@types/node",
    "ver": "22.20.7",
    "kind": "node"
@@ -70,7 +70,7 @@ export const LICENSES={
    "who": "OpenJS Foundation og aðrir",
    "lic": "MIT",
    "url": "https://github.com/eslint/eslint",
-   "what": "Yfirlestur JavaScript-kóðans (lint). Fylgir ekki afurðinni.",
+   "what": "Yfirlestur JavaScript-kóðans (lint). Fylgir ekki forritinu.",
    "id": "eslint",
    "ver": "10.16.0",
    "kind": "node"
@@ -80,7 +80,7 @@ export const LICENSES={
    "who": "Mozilla (Frederik Braun o.fl.)",
    "lic": "MPL-2.0",
    "url": "https://github.com/mozilla/eslint-plugin-no-unsanitized",
-   "what": "Gætir þess að texti fari ekki óhreinsaður inn í innerHTML. Fylgir ekki afurðinni.",
+   "what": "Gætir þess að texti fari ekki óhreinsaður inn í innerHTML. Fylgir ekki forritinu.",
    "id": "eslint-plugin-no-unsanitized",
    "ver": "4.1.5",
    "kind": "node"
@@ -90,7 +90,7 @@ export const LICENSES={
    "who": "Sindre Sorhus",
    "lic": "MIT",
    "url": "https://github.com/sindresorhus/globals",
-   "what": "Heiti innbyggðra breyta vafra og Node fyrir ESLint. Fylgir ekki afurðinni.",
+   "what": "Heiti innbyggðra breytna vafra og Node fyrir ESLint. Fylgir ekki forritinu.",
    "id": "globals",
    "ver": "17.15.0",
    "kind": "node"
@@ -100,7 +100,7 @@ export const LICENSES={
    "who": "Google LLC",
    "lic": "Apache-2.0",
    "url": "https://github.com/puppeteer/puppeteer",
-   "what": "Stýring á Chrome í vafraprófunum. Fylgir ekki afurðinni.",
+   "what": "Stýring á Chrome í vafraprófunum. Fylgir ekki forritinu.",
    "id": "puppeteer-core",
    "ver": "25.19.0",
    "kind": "node"
@@ -110,7 +110,7 @@ export const LICENSES={
    "who": "Microsoft Corp.",
    "lic": "Apache-2.0",
    "url": "https://github.com/microsoft/TypeScript",
-   "what": "Villuleit í kóðanum við smíði. Fylgir ekki afurðinni.",
+   "what": "Villuleit í kóðanum við smíði. Fylgir ekki forritinu.",
    "id": "typescript",
    "ver": "7.0.2",
    "kind": "node"
@@ -143,7 +143,7 @@ export const LICENSES={
    "who": "Hermit Dave, byggt á OpenSubtitles",
    "lic": "MIT / CC BY-SA 4.0",
    "url": "https://github.com/hermitdave/FrequencyWords",
-   "what": "Tíðniröðun orða — hvaða orð barnið sér fyrst. Afritið er í zip-inu með sha256."
+   "what": "Tíðniröðun orða — hvaða orð nemandinn sér fyrst. Skráin er í sources/ með sha256."
   },
   {
    "nm": "Listi yfir íslenskan námsorðaforða í lagi 2 (LÍNO-2), v. 1.0",

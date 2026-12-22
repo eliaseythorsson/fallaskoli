@@ -101,7 +101,7 @@ test("it stops being hard after three right in a row since, one of them on a lat
   const mixed = hardRule([...hard, e(D(1), "fill", R), e(D(2), "parse"), e(D(3), "tbl_no", R)]);
   assert.equal(mixed.status, "hard");
   assert.match(mixed.why, /síðan 2 af síðustu 3 rétt$/);
-  assert.match(hardRule([...hard, e(D(1), "fill", R)]).why, /síðan 1 af 1 svar rétt$/);
+  assert.match(hardRule([...hard, e(D(1), "fill", R)]).why, /síðan 1 af 1 rétt$/);
 });
 
 test("the reason never names a day (the guardian reads it)", () => {

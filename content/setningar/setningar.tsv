@@ -65,13 +65,13 @@
 1	Blómið er fallegt.	blóm	plant|animal|item|building|struct|nature|settlement		rk hk
 1	Hesturinn borðar gras.	hestur	none
 1	Skólinn er búinn í dag.	skóli	event
-1	Hestarnir standa þarna.	hestur	being
+1	Hestarnir standa þarna.	hestur	living
 1	Dagurinn leið mjög hratt.	dagur	time|event
 1	Hönd mín er köld.	hönd	body		pinned by mín
 1	Hamingjan skiptir mestu máli.	hamingja	any
 1	Kennarinn breytist aldrei.	kennari	any
 1	Veturinn er alltaf langur.	vetur	time|event		rk kk
-1	Hundurinn fylgir stráknum.	strákur	being
+1	Hundurinn fylgir stráknum.	strákur	living
 1	Gamli maðurinn sefur.	maður	=person|job		pinned
 1	Gamla konan les bók.	kona	=person|job		pinned
 1	Litla barnið sefur.	barn	child		pinned
@@ -103,7 +103,7 @@
 # ---- nominative plural ------------------------------------------------------
 1	Bækurnar eru þarna.	bók	item|living|plant
 1	Tveir strákar hlaupa úti.	strákur	living		pinned by tveir
-1	Þrír hestar standa þarna.	hestur	being		pinned
+1	Þrír hestar standa þarna.	hestur	living		pinned
 1	Fjórar stelpur sungu saman.	stelpa	person		pinned
 1	Þrjú börn biðu úti.	barn	living		pinned
 1	Tvær konur komu inn.	kona	living		pinned
@@ -193,8 +193,8 @@
 1	Ég sá kennarana í morgun.	kennari	sight
 1	Þetta er saga um krakka.	krakki	being|critter
 1	Við töluðum um dagana.	dagur	any
-1	Ég hugsa oft um krakkana.	krakki	any
-1	Ég hugsa oft um hugmyndir.	hugmynd	any
+1	Ég hugsa oft um krakkana.	krakki	being|abstract|event|time|text|film|music|money|=place|settlement|nature
+1	Ég hugsa oft um hugmyndir.	hugmynd	being|abstract|event|time|text|film|music|money|=place|settlement|nature
 2	Við töluðum lengi um hugmyndir.	hugmynd	any
 # ---- dative singular --------------------------------------------------------
 1	Ég hjálpa kennaranum í dag.	kennari	being
@@ -203,10 +203,10 @@
 1	Ég gleymdi töskunni heima.	taska	small
 1	Ég sagði frá ferðinni.	ferð	any
 1	Ég sagði frá hugmynd.	hugmynd	abstract|event|place|being|weather|film|music|text
-1	Hún hefur áhuga á tónlist.	tónlist	any
-1	Ég man vel eftir ferðinni.	ferð	any
+1	Hún hefur áhuga á tónlist.	tónlist	none
+1	Ég man vel eftir ferðinni.	ferð	being|critter|abstract|event|time|text|film|music|money|=place|settlement|nature|building|room|object|book|vehicle
 1	Ég gaf hesti vatn.	hestur	living
-1	Ég fór út án lykils.	lykill	small
+1	Ég fór út án lykils.	lykill	object|clothing|book
 2	Ég er að leita að lykli.	lykill	item|living|food
 1	Ég fór heim án vinar.	vinur	person
 1	Ég treysti þeim.
@@ -222,9 +222,9 @@
 1	Hún borgaði með korti.	kort	none
 1	Ég gleymi aldrei andlitum.	andlit	person|settlement|building|animal
 1	Ég sagði frá hugmyndum.	hugmynd	abstract|event|place|being|weather|film|music|text
-1	Hún hefur áhuga á hestum.	hestur	any
+1	Hún hefur áhuga á hestum.	hestur	none
 1	Ég man vel eftir dögunum.	dagur	any
-1	Ég fór út án lykla.	lykill	small
+1	Ég fór út án lykla.	lykill	object|clothing|book
 2	Ég er að leita að lyklum.	lykill	item|living|food
 # ---- genitive singular ------------------------------------------------------
 1	Bíll pabba bilaði.	pabbi	person
@@ -276,15 +276,15 @@
 1	Fjölskyldan skiptir mig miklu máli.	fjölskylda	being|thing|spot|weather|sky|money|text|film|music|event|abstract
 # Wanting and getting (accusative, no article).
 1	Mig vantar blýant.	blýantur	item|food|drink|substance
-1	Ég fékk hund í jólagjöf.	hundur	small|animal
+1	Ég fékk hund í jólagjöf.	hundur	object|clothing|book|animal
 # Talking, knowing, learning (um + accusative).
-2	Við lærðum um eldfjöll í skólanum.	eldfjall	concrete|abstract|event|weather|sky|music|film|text
+2	Við lærðum um eldfjöll í skólanum.	eldfjall	being|critter|plant|body|food|vehicle|nature|sky|place|abstract|event|weather|music|film|text|money
 1	Bókin fjallar um drauga.	draugur	concrete|abstract|event|weather|sky|music|film|text
-1	Bókin fjallar um eldfjall.	eldfjall	concrete|abstract|event|weather|sky|music|film|text|money		v6.13 (S2): eina ÞFET-ramminn fyrir veður, himin, peninga og myndir eftir að „saga um“ var þrengd
+1	Bókin fjallar um eldfjall.	eldfjall	concrete|abstract|event|weather|sky|music|film|text|money		v6.13 (S2): eini ÞFET-ramminn fyrir veður, himin, peninga og myndir eftir að „saga um“ var þrengd
 1	Ég veit ekkert um hesta.	hestur	concrete|abstract|event|weather|sky|music|film|text
 1	Ég veit ekkert um hestana.	hestur	any
 1	Mamma spurði mig um hestana.	hestur	any
-1	Við ræddum hugmyndirnar í tímanum.	hugmynd	any
+1	Við ræddum hugmyndirnar í tímanum.	hugmynd	abstract|event|text|film|book
 1	Við fórum að skoða hestana.	hestur	animal|critter|vehicle|building|plant|item|nature|struct
 # Pictures, stories, telling, forgetting (af / frá + dative, gleyma).
 1	Ég teiknaði mynd af hesti.	hestur	being|critter|plant|body|food|clothing|vehicle|furniture|object|book|spot|sky
@@ -301,15 +301,15 @@
 # the sky after *vegna* ("vegna hamingjunnar", "vegna himinsins"): abstract
 # nouns are kept out of the genitive-with-article frame on purpose. Not a
 # place or a town after *án*: "án lands", "án hverfa" read wrong.
-1	Ég kom heim án lykils.	lykill	item|animal|food|drink
+1	Ég kom heim án lykils.	lykill	object|clothing|book|animal|food|drink
 2	Við komumst ekki af án vatns.	vatn	being|thing|building|room|substance|money
 2	Við komumst ekki af án bíla.	bíll	being|thing|building|room|money
-2	Ég gæti ekki verið án tónlistar.	tónlist	being|thing|music|money|text|film
-2	Ég gæti ekki verið án vina.	vinur	being|thing|music|text|film
+2	Ég gæti ekki verið án tónlistar.	tónlist	living|food|drink|object|clothing|text|film|music
+2	Ég gæti ekki verið án vina.	vinur	living|food|drink|object|clothing|text|film|music
 1	Leiknum var frestað vegna veðurs.	veður	weather|event
 1	Þetta gerðist allt vegna bílsins.	bíll	being|thing|spot|weather|money|text|film|music|event
 1	Þetta gerðist allt vegna bílanna.	bíll	being|thing|spot|weather|money|text|film|music|event
-2	Kötturinn faldi sig á milli bílanna.	bíll	vehicle|struct|building|furniture|object|plant
+2	Kötturinn faldi sig á milli bílanna.	bíll	vehicle|struct|building|furniture|plant
 2	Ég man ekki lengur lit bílsins.	bíll	item|food|plant|animal|struct|building|nature
 # ---- a verb or preposition that governs one case ----------
 # Short sentences for "Hvaða falli stýrir orðið?" at þyngd 1: every one has a
@@ -346,7 +346,7 @@
 1	Við nutum sólarinnar.
 1	Ég henti ruslinu.
 1	Hún hrósaði stráknum.
-1	Við gengum framhjá kirkjunni.
+1	Við gengum fram hjá kirkjunni.
 # and eighteen more (pool of govern at þyngd 1 was 159, too near 150): only
 # verbs and prepositions government.py lists with one case
 1	Ég sakna afa míns.
@@ -372,10 +372,10 @@
 # =============================================================================
 # ---- nominative ------------------------------------------------------------
 2	Kötturinn liggur á stólnum.	köttur	living
-2	Glasið stendur á borðinu.	glas	small
+2	Glasið stendur á borðinu.	glas	none
 2	Hann hjólaði í skólann í morgun.	skóli	building|settlement|=place		í: prep convention
-2	Mamma talaði við kennarann.	kennari	being
-2	Hundurinn hljóp á eftir kettinum.	köttur	being
+2	Mamma talaði við kennarann.	kennari	person
+2	Hundurinn hljóp á eftir kettinum.	köttur	living
 2	Bíllinn stoppaði fyrir utan húsið.	hús	building
 2	Kennarinn skrifaði á töfluna.	kennari	person
 2	Sólin skein á gluggann.	gluggi	nature
@@ -428,16 +428,16 @@
 2	Upphaf dagsins var rólegt.	dagur	time|event
 2	Verð bókanna kom mér á óvart.	bók	thing
 3	Hljóðið í vélum bátanna heyrðist um allan bæinn.	bátur	vehicle
-2	Hestar standa úti á túni.	hestur	being
+2	Hestar standa úti á túni.	hestur	living
 2	Hófar hests eru harðir.	hestur	none
 2	Hópur hesta stóð á túninu.	hestur	living
 2	Þyngd steins fer eftir stærð hans.	steinn	none
 2	Fjöldi steina lá í fjörunni.	steinn	object
-2	Hann kom heim í lok dags.	dagur	time|event
+2	Hann kom heim í lok dags.	dagur	none
 2	Skólinn er til hægri handar.	hönd	none
 2	Bókin hafði gleymst uppi í hillu.	bók	small
 2	Bíllinn hefur verið þveginn í dag.	bíll	vehicle|clothing		rk kk
-2	Krakkarnir söfnuðust saman úti á vellinum.	krakki	being
+2	Krakkarnir söfnuðust saman úti á vellinum.	krakki	living
 2	Bækur þeirra lágu eftir á borðinu.	bók	small		pinned
 2	Þú lest bókina alltaf á kvöldin.	bók	text
 2	Þið komið of seint í tímann aftur.	tími	none
@@ -459,10 +459,10 @@
 2	Við hittum krakkana í bænum.	krakki	person
 2	Ég borðaði morgunmat með pabba.	pabbi	person		nofill: með
 2	Við borðuðum kvöldmat með ömmu.	amma	person		nofill: með
-2	Þeir léku sér að boltanum.	bolti	object
+2	Þeir léku sér að boltanum.	bolti	none
 2	Amma prjónaði peysu handa mér.	peysa	none
 2	Við gengum upp á fjallið.	fjall	none
-2	Við lékum okkur í garðinum.	garður	place		í
+2	Við lékum okkur í garðinum.	garður	=place|settlement		í
 2	Við fórum í sund eftir skóla.	sund	event		í
 2	Við förum í skólann á morgun.	skóli	building		í
 2	Ég hjálpaði mömmu með uppvaskið.	mamma	person
@@ -484,13 +484,13 @@
 2	Ég sá steinana í fjörunni.	steinn	small|animal
 2	Við hittum tvo stráka í búðinni.	strákur	person		pinned
 2	Mamma keypti þrjár bækur handa mér.	bók	small		pinned
-2	Ég talaði við þrjár stelpur í frímínútum.	stelpa	person		pinned
+2	Ég talaði við þrjár stelpur í frímínútum.	stelpa	none		pinned
 2	Kennarinn talaði við þessa stelpu í gær.	stelpa	person		pinned
 2	Ég hitti þær fyrir utan skólann.	skóli	building
-2	Ég mætti barni á leiðinni.	barn	being
+2	Ég mætti barni á leiðinni.	barn	living
 2	Ég sagði frá bókunum í gær.	bók	any
 2	Ég sá kennarana í gær.	kennari	sight
-2	Við hugsum mikið um kennarann.	kennari	any
+2	Við hugsum mikið um kennarann.	kennari	being|abstract|event|time|text|film|music|money|=place|settlement|nature
 2	Ég skil ekki þessa hugmynd.	hugmynd	any		pinned
 2	Þetta er saga um krakkana.	krakki	being|critter
 2	Við ræddum hugmyndina lengi.	hugmynd	abstract|event|text
@@ -498,11 +498,11 @@
 2	Hann nefndi aldrei vandamálið.	vandamál	abstract|event|text
 # ---- dative ----------------------------------------------------------------
 2	Ég gleymdi lyklinum heima.	lykill	small
-2	Mamma gaf barninu mjólk.	barn	being
-2	Hundurinn beið eftir stráknum.	strákur	being
+2	Mamma gaf barninu mjólk.	barn	child|animal
+2	Hundurinn beið eftir stráknum.	strákur	living
 2	Systir mín býr í borginni.	borg	settlement
 2	Ég man ekki eftir myndinni.	mynd	any
-2	Krakkarnir léku sér með boltum.	bolti	none		nofill: með
+2	Krakkarnir léku sér að boltum.	bolti	none
 2	Hún borgaði með seðlum.	seðill	none
 2	Við mættum kennurum á ganginum.	kennari	person
 2	Ég sagði frá kennurunum í gær.	kennari	any
@@ -512,16 +512,16 @@
 2	Ég gaf þremur börnum kökur í dag.	barn	person
 2	Kennarinn talaði við þrjár konur í morgun.	kona	person		pinned
 2	Ég sagði systur minni frá þessu.	systir	being		pinned
-2	Ég hef ekki áhuga á fótbolta.	fótbolti	any
-2	Ég hef mikinn áhuga á hestum.	hestur	any
-2	Ég hef mikinn áhuga á sögu.	saga	any
-2	Ég hef lengi haft áhuga á myndinni.	mynd	any
+2	Ég hef ekki áhuga á fótbolta.	fótbolti	none
+2	Ég hef mikinn áhuga á hestum.	hestur	none
+2	Ég hef mikinn áhuga á sögu.	saga	none
+2	Ég hef lengi haft áhuga á myndinni.	mynd	none
 2	Við höfum alltaf haft gaman af krökkunum.	krakki	living
 2	Þú lofaðir mér nýju hjóli.	hjól	thing		pinned
 2	Ég gaf gömlum manni sætið mitt.	maður	=person|job		pinned
 2	Ég talaði við litlu stelpuna í gær.	stelpa	child		pinned
 2	Litlu börnin sofnuðu strax eftir matinn.	barn	child		pinned
-2	Ég talaði lengi við kennarann.	kennari	being
+2	Ég talaði lengi við kennarann.	kennari	person
 # ---- genitive --------------------------------------------------------------
 2	Ég man ekki nafn kennarans.	kennari	named
 2	Ég man ekki nafn myndarinnar.	mynd	named
@@ -558,7 +558,7 @@
 3	Kötturinn faldi sig undir rúminu allan daginn.	köttur	living
 3	Stelpan æfir fótbolta þrisvar í viku.	stelpa	person
 3	Bróðir minn spilar á gítar á hverjum degi.	bróðir	person		pinned
-3	Mamma vinnur á sjúkrahúsinu á kvöldin.	sjúkrahús	building|room
+3	Mamma vinnur á sjúkrahúsinu á kvöldin.	sjúkrahús	building
 3	Hundurinn okkar er hræddur við þrumur.	þruma	animal|critter
 3	Við hjóluðum saman niður að sjónum.	sjór	nature|building
 3	Við fórum í göngutúr meðfram ánni.	á	nature
@@ -580,19 +580,19 @@
 3	Hesturinn er hvergi sjáanlegur í dag.	hestur	living|item
 3	Steinarnir í fjörunni eru sléttir og fallegir.	steinn	none
 3	Hendur barnanna voru kaldar.	hönd	none
-3	Við fluttum til bæjar úti á landi.	bær	none
+3	Við hjóluðum til næsta bæjar eftir hádegi í gær.	bær	none
 3	Við keyrðum milli bæja allan daginn.	bær	none
 3	Hestarnir hlupu um allt túnið í morgun.	hestur	living
 3	Bækurnar standa í röð uppi í hillunni.	bók	=book
 # ---- accusative ------------------------------------------------------------
-3	Kennarinn spurði mig um bókina í tímanum.	bók	any
+3	Kennarinn spurði mig um bókina í tímanum.	bók	being|critter|plant|nature|sky|settlement|abstract|event|text|film|music
 3	Við töluðum um myndina alla leiðina heim.	mynd	any
 3	Pabbi keypti nýjan síma handa systur minni.	sími	thing		pinned
 3	Ég las bókina áður en ég fór að sofa.	bók	text
 3	Kennarinn skrifaði nafnið mitt á töfluna.	nafn	none		pinned
-3	Hundurinn hljóp á eftir bílnum niður götuna.	bíll	vehicle|living
+3	Hundurinn hljóp á eftir bílnum niður götuna.	bíll	living
 3	Strákurinn gleymdi peysunni sinni heima í morgun.	peysa	small		pinned
-3	Hundurinn hljóp á eftir boltanum niður brekkuna.	bolti	vehicle|living
+3	Hundurinn hljóp á eftir boltanum niður brekkuna.	bolti	living
 3	Ég las alla bókina á einu kvöldi.	bók	text		pinned
 3	Stelpan las söguna upphátt fyrir bekkinn.	saga	text
 3	Kennarinn sýndi okkur myndir frá Íslandi.	mynd	none
@@ -610,31 +610,31 @@
 3	Við tíndum ber uppi í hlíðinni í ágúst.	ber	none
 3	Ég setti peysuna mína í þvottavélina.	peysa	clothing		pinned
 3	Stelpan gaf hestinum epli yfir girðinguna.	hestur	none
-3	Ég gaf tveimur strákum blöðrur á afmælinu.	strákur	person
-3	Kennarinn spurði fjóra nemendur um verkefnið í tímanum.	nemandi	person		pinned
+3	Ég gaf tveimur strákum blöðrur á afmælinu.	strákur	child
+3	Kennarinn spurði fjóra nemendur um verkefnið í tímanum.	nemandi	child		pinned
 3	Í garðinum sá ég þrjá ketti sitja saman.	köttur	living		pinned
 3	Ég hitti engan nemanda á ganginum eftir tímann.	nemandi	person
 3	Hún talaði við gamlan mann úti á götu.	maður	person		pinned
 4	Ég hitti eldri bróður minn fyrir utan skólann í dag.	bróðir	person		pinned
-3	Hann á stærstan bíl allra í bænum.	bíll	thing		pinned
+3	Hann á stærsta bílinn í öllum bænum.	bíll	thing		pinned
 3	Ég sá gamlan hest standa úti á túni.	hestur	living		pinned
 4	Í gær hitti ég góða vinkonu mína fyrir utan búðina.	vinkona	person		pinned
 3	Mamma keypti falleg blóm handa ömmu í dag.	blóm	thing		pinned
 3	Þetta er dýrasta hjólið í allri búðinni.	hjól	thing		pinned
 3	Ég sá steina í fjörunni.	steinn	object|animal
 3	Ég sá steininn í fjörunni.	steinn	object|animal
-3	Ég sé skólana út um gluggann.	skóli	building|vehicle|living|plant|nature
+3	Ég sé skólana út um gluggann.	skóli	building|vehicle|living|plant
 3	Ég sá borgir úr flugvélinni.	borg	settlement|nature|building
-3	Ég sá hesta úti á túni.	hestur	being
+3	Ég sá hesta úti á túni.	hestur	living
 3	Ég sá hönd á myndinni.	hönd	concrete
 3	Ég sá höndina á myndinni.	hönd	concrete
 3	Ég henti steinunum í sjóinn.	steinn	none
-3	Ég hitti barnið á leiðinni heim.	barn	being
-3	Kennarinn talaði um börnin í bekknum.	barn	any
+3	Ég hitti barnið á leiðinni heim.	barn	living
+3	Kennarinn talaði um börnin í bekknum.	barn	child
 3	Við ræddum vandamálið lengi í gærkvöldi.	vandamál	abstract|event|text
-3	Ég hugsaði mikið um ferðina í nótt.	ferð	any
-3	Þrjár stelpur úr bekknum mínum fóru saman í sund.	stelpa	person		pinned
-3	Þrír strákar úr bekknum mínum fóru saman heim.	strákur	person		pinned
+3	Ég hugsaði mikið um ferðina í nótt.	ferð	being|abstract|event|time|text|film|music|money|=place|settlement|nature
+3	Þrjár stelpur úr bekknum mínum fóru saman í sund.	stelpa	none		pinned
+3	Þrír strákar úr bekknum mínum fóru saman heim.	strákur	child		pinned
 3	Ég sá tvö hús standa alveg við sjóinn.	hús	struct|place		pinned
 3	Í gær keypti mamma fjögur hjól handa okkur.	hjól	thing		pinned
 3	Fjögur börn hlupu út í garð eftir matinn.	barn	living		pinned
@@ -671,12 +671,12 @@
 3	Hann sagði frá skólum í sveitinni.	skóli	living|building
 3	Við gengum saman að skólanum.	skóli	building|vehicle|nature
 3	Mamma bað mig um að loka glugganum strax.	gluggi	none
-3	Við bíðum eftir svari frá skólanum.	svar	text|person
+3	Við bíðum eftir svari frá skólanum.	svar	text
 3	Hann gleymdi bókum sínum heima í morgun.	bók	small		pinned
 3	Kennarinn hjálpaði mér með verkefnið í dag.	kennari	person
 3	Ég sagði kennaranum frá hugmyndinni minni.	hugmynd	any		pinned
 3	Við höfum lítinn áhuga á gömlu bílunum.	bíll	any		pinned
-3	Ég hef alltaf haft áhuga á bílum.	bíll	any
+3	Ég hef alltaf haft áhuga á bílum.	bíll	none
 # ---- genitive --------------------------------------------------------------
 3	Þetta er bíll gamals manns.	maður	person		pinned
 3	Þetta er taska gamallar konu.	kona	person		pinned
@@ -686,12 +686,12 @@
 3	Þetta er taska gömlu konunnar.	kona	person		pinned
 3	Þetta er leikfang litla barnsins.	barn	person		pinned
 3	Kennarinn skrifaði nöfn allra á blaðið.	nafn	none
-3	Bækur þriggja nemenda lágu eftir inni í stofunni.	nemandi	person		pinned
+3	Bækur þriggja nemenda lágu eftir inni í stofunni.	nemandi	child		pinned
 3	Nöfn hestanna standa á blaðinu.	hestur	named
 3	Nafn hestsins stendur á blaðinu.	hestur	named
 3	Þetta er þak stærstu byggingarinnar í bænum.	bygging	struct|place		pinned
 3	Nöfn barnanna voru skrifuð á töfluna í morgun.	barn	named
-4	Ég man ekki nöfn þriggja kennara sem kenndu mér í fyrra.	kennari	person		pinned
+4	Ég man ekki nöfn þriggja kennara sem kenndu mér í fyrra.	kennari	none		pinned
 3	Við töluðum lengi um mikilvægi hvíldar.	hvíld	none
 3	Við töluðum lengi um mikilvægi vinanna.	vinur	none
 3	Ferðin féll niður vegna veðursins.	veður	weather|event
@@ -723,7 +723,7 @@
 4	Ef þú ferð út í búð þarftu að muna eftir mjólkinni.	mjólk	food|drink
 4	Á meðan við borðuðum kvöldmat talaði pabbi um vinnuna sína.	vinna	any		pinned
 4	Þótt veðrið væri vont fórum við samt út að leika okkur.	veður	none
-4	Ég veit ekki hvort hundurinn kemur heim í kvöld.	hundur	being
+4	Ég veit ekki hvort hundurinn kemur heim í kvöld.	hundur	living
 4	Systir mín segir að hún hafi séð hestinn í gær.	hestur	sight
 4	Þegar tíminn var búinn fóru allir krakkarnir út í frímínútur.	krakki	person		pinned
 4	Mamma bað mig um að hjálpa henni með matinn í kvöld.	matur	food		nofill: með
@@ -731,12 +731,12 @@
 4	Þegar ég kom heim var maturinn tilbúinn.	matur	food		rk kk
 4	Mamma sagði að við ættum að fara snemma að sofa.	mamma	none
 4	Ef veðrið verður gott förum við í útilegu.	veður	none
-4	Kennarinn spurði hvort við hefðum lokið verkefninu.	verkefni	text
+4	Kennarinn spurði hvort við hefðum lokið verkefninu.	verkefni	none
 4	Ég man þegar við bjuggum í gamla húsinu.	hús	place		pinned
 4	Hundurinn geltir alltaf þegar einhver kemur að dyrunum.	hundur	none
 4	Þótt ég væri þreyttur kláraði ég heimanámið.	heimanám	any
 4	Ég held að þessi bók sé betri en hin.	bók	any		pinned
-4	Við biðum þangað til rútan kom loksins.	rúta	being|vehicle
+4	Við biðum þangað til rútan kom loksins.	rúta	living|vehicle
 4	Pabbi sagði mér að hann hefði gleymt lyklunum.	lykill	small
 4	Amma spurði hvort mig langaði í kakó.	kakó	food|drink
 4	Þegar snjórinn bráðnar kemur grasið í ljós.	snjór	none
@@ -746,13 +746,13 @@
 4	Þótt bókin væri löng las ég hana til enda.	bók	text
 4	Mamma vill að ég taki til í herberginu mínu.	herbergi	place		pinned
 4	Við hlógum þegar hundurinn hljóp á eftir skottinu á sér.	hundur	none
-4	Ef þú hjálpar mér með heimanámið hjálpa ég þér á morgun.	heimanám	text		nofill: með
+4	Ef þú hjálpar mér með heimanámið hjálpa ég þér á morgun.	heimanám	none		nofill: með
 4	Ég sá að einhver hafði skilið gluggann eftir opinn.	gluggi	none
 4	Krakkarnir voru glaðir þegar skólanum lauk.	skóli	event
 4	Ég ætla að klára verkefnið áður en ég fer út.	verkefni	text|food
 4	Stelpan sem vann keppnina æfir á hverjum degi.	keppni	none
 4	Við vorum úti í garðinum þangað til það varð dimmt.	garður	=place|settlement		í
-4	Ég les alltaf bækur þegar það rignir úti.	bók	text
+4	Ég les alltaf bækur þegar það rignir úti.	bók	=book
 4	Kennarinn sagði okkur að skila verkefninu á morgun.	kennari	person
 4	Þegar ég vakna á morgnana drekk ég vatn.	vatn	drink
 4	Ég ætla að læra þangað til ég skil þetta dæmi almennilega.	dæmi	any		pinned
@@ -768,20 +768,20 @@
 4	Erfiðasta prófið í vetur var í íslensku.	próf	event		pinned
 4	Fallegasta myndin á sýningunni var af fjöllunum.	mynd	thing		pinned
 4	Ef ég væri þú myndi ég lesa bókina aftur.	bók	text
-4	Mamma bað mig að þvo bílinn áður en gestirnir kæmu.	bíll	vehicle|clothing
+4	Mamma bað mig að þvo bílinn áður en gestirnir kæmu.	bíll	clothing
 4	Krakkarnir klæddust hlýjum fötum áður en þeir fóru út.	krakki	person
 4	Kennarinn spurði hvort einhver hefði lesið kaflann.	kafli	text
 4	Ég hefði farið í bíó ef ég hefði vitað af myndinni.	mynd	film
 4	Hvorugur bíllinn komst upp brekkuna í snjónum.	bíll	vehicle		pinned
 4	Sumir krakkar í bekknum höfðu aldrei séð sjóinn.	krakki	person		pinned
 4	Þessir skór eru of litlir á mig núna.	skór	clothing		pinned
-4	Eftir að tíminn var búinn fóru krakkarnir heim til sín.	krakki	person
+4	Eftir að tíminn var búinn fóru krakkarnir heim til sín.	krakki	child
 4	Í byrjun vetrar var snjórinn þegar kominn í fjöllin.	vetur	none
 4	Í morgun komu þrír kennarar í heimsókn í skólann okkar.	kennari	person		pinned
 4	Í gær sá ég þrjá fugla sitja uppi á þakinu.	fugl	none
 3	Í gær hjálpaði ég þremur strákum með heimalærdóminn.	strákur	child
 4	Kennarinn sagði okkur frá þremur bókum sem við ættum að lesa.	bók	text		pinned
-4	Þegar tíminn var búinn fóru fjórar stelpur beint út í frímínútur.	stelpa	person		pinned
+4	Þegar tíminn var búinn fóru fjórar stelpur beint út í frímínútur.	stelpa	none		pinned
 4	Ég veit ekki hvort einhver krakki í bekknum á þessa tösku.	krakki	person		pinned
 4	Systir mín man ekki nöfn þessara stelpna úr gamla skólanum.	stelpa	person		pinned
 4	Kennarinn sagði að við ættum að hittast aftur eftir hádegi.	hádegi	none
@@ -797,14 +797,14 @@
 4	Ég held að þetta sé fallegasta húsið í öllu hverfinu okkar.	hús	struct|place		pinned
 4	Mamma sagði að gamla hjólið mitt væri alveg ónýtt núna.	hjól	thing		pinned
 4	Í gær sagði mamma mér frá tveimur stelpum sem hún þekkti.	stelpa	person		pinned
-4	Kennarinn tók saman bækur þriggja nemenda eftir tímann í dag.	nemandi	person		pinned
+4	Kennarinn tók saman bækur þriggja nemenda eftir tímann í dag.	nemandi	child		pinned
 4	Í morgun sá ég fjögur börn hlaupa út á völlinn saman.	barn	living		pinned
 4	Ég man eftir garði fyrir aftan húsið.	garður	=place|building
 4	Ég man eftir hestinum sem stóð hérna.	hestur	living|building|furniture|vehicle|plant|struct
 4	Ég man eftir steininum sem lá hérna.	steinn	small|animal
 4	Ég man vel eftir einum degi í fyrra.	dagur	none
 2	Það rigndi dögum saman í fyrra.	dagur	none
-4	Ég man vel eftir ferðinni í fyrra.	ferð	any
+4	Ég man vel eftir ferðinni í fyrra.	ferð	event|weather
 4	Ég man dag sem var mjög kaldur.	dagur	time
 4	Ég man daga sem voru mjög kaldir.	dagur	time
 4	Hann hélt á boltanum með annarri hendi.	hönd	none
@@ -816,7 +816,7 @@
 4	Ég sagði frá bæjunum úti á landi.	bær	settlement|building|living
 4	Hann kom með steina heim úr fjörunni.	steinn	none		nofill: með
 4	Hann sagði frá stærstu byggingunni í bænum.	bygging	struct|place		pinned
-4	Kennarinn hafði lengi haft áhuga á hugmyndinni.	hugmynd	any
+4	Kennarinn hafði lengi haft áhuga á hugmyndinni.	hugmynd	none
 4	Hann sagði okkur frá mikilvægi hreyfingar.	hreyfing	none
 4	Við töluðum um gildi þessara hugmynda.	hugmynd	any		pinned
 # =============================================================================
@@ -824,11 +824,11 @@
 # =============================================================================
 5	Þegar ég var lítill fannst mér alltaf skemmtilegast að horfa á hestana á sumrin.	hestur	none
 5	Kennarinn útskýrði fyrir okkur í gær hvernig maður á að skrifa góða ritgerð.	ritgerð	text		pinned
-5	Eftir að við höfðum beðið lengi kom í ljós að rútan var farin.	rúta	being|vehicle
+5	Eftir að við höfðum beðið lengi kom í ljós að rútan var farin.	rúta	living|vehicle
 5	Vinur minn sagði mér að hann hefði aldrei séð svona stóran hund.	hundur	living
 5	Mamma sagði að við gætum farið í bíó ef við kláruðum heimalærdóminn fyrst.	bíó	event|place		í
 5	Ég veit að þú getur þetta ef þú æfir þig á hverjum degi.	dagur	none
-5	Við fórum inn í húsið af því að það byrjaði að rigna.	hús	building|room		í
+5	Við fórum inn í húsið af því að það byrjaði að rigna.	hús	building		í
 5	Þegar ég kom heim úr skólanum sá ég að einhver hafði skilið dyrnar eftir opnar.	skóli	building
 5	Mamma sagði að ef við kláruðum heimanámið mættum við horfa á mynd.	mynd	film
 5	Ég ætlaði að hringja í ömmu í gærkvöldi en ég gleymdi því alveg.	amma	person
@@ -836,18 +836,18 @@
 5	Þótt veðrið væri leiðinlegt ákváðum við að fara í göngutúr niður að sjónum.	veður	none
 5	Bróðir minn sem býr í Reykjavík kemur í heimsókn um helgina.	helgi	none
 5	Ég man ekki hvort ég setti bækurnar í töskuna eða skildi þær eftir heima.	taska	none
-5	Við biðum úti í kuldanum þangað til rútan kom loksins að stoppistöðinni.	rúta	being|vehicle
+5	Við biðum úti í kuldanum þangað til rútan kom loksins að stoppistöðinni.	rúta	person
 5	Amma sagði okkur frá því þegar hún var lítil og bjó úti á landi.	land	none
 5	Ég held að þessi æfing sé erfiðari en sú sem við gerðum í síðustu viku.	æfing	any		pinned
 5	Krakkarnir hlupu út á völl um leið og skólabjallan hringdi.	völlur	none
 5	Pabbi sagðist ætla að laga hjólið mitt þegar hann kæmi heim úr vinnunni.	hjól	thing		pinned
 5	Þegar snjórinn bráðnar á vorin kemur grænt grasið smám saman í ljós.	gras	none
-5	Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.	verkefni	text
-5	Stelpan sem situr við hliðina á mér í tímum er nýflutt til landsins.	stelpa	person
-5	Við sáum norðurljósin dansa yfir fjöllunum þegar við keyrðum heim í gærkvöldi.	fjall	nature|settlement
+5	Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.	verkefni	none
+5	Stelpan sem situr við hliðina á mér í tímum er nýflutt til landsins.	stelpa	none
+5	Við sáum norðurljósin dansa yfir fjöllunum þegar við keyrðum heim í gærkvöldi.	fjall	none
 5	Hundurinn okkar verður alltaf hræddur þegar það eru flugeldar á gamlárskvöld.	hundur	living		pinned
 5	Ég ætla að æfa mig á hverjum degi þangað til ég get spilað lagið villulaust.	lag	music
-5	Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.	ritgerð	text
+5	Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.	ritgerð	none
 5	Þótt ég hefði lært vel fyrir prófið var ég samt taugaóstyrkur um morguninn.	próf	none
 5	Þegar við komum upp á fjallið horfðum við yfir allan bæinn og út á sjó.	bær	place		pinned
 5	Ég man vel eftir deginum þegar við fluttum í nýja húsið okkar.	dagur	none
@@ -858,7 +858,7 @@
 5	Strákurinn sem vann hlaupið hafði æft á hverjum morgni allan veturinn.	hlaup	event
 5	Ég las alla bókina á einu kvöldi af því að ég gat ekki hætt.	kvöld	none		pinned
 5	Þegar rafmagnið fór af sátum við í myrkrinu og sögðum draugasögur.	myrkur	none
-4	Mér finnst skemmtilegast að lesa bók þegar ég er einn heima.	bók	text
+4	Mér finnst skemmtilegast að lesa bók þegar ég er einn heima.	bók	=book
 5	Kennarinn sagði okkur að skila ritgerðinni fyrir lok vikunnar.	vika	none
 5	Ég ætla að spara peningana mína þangað til ég á fyrir nýju hjóli.	peningur	none		pinned
 5	Þegar amma kom í heimsókn bakaði hún pönnukökur handa öllum krökkunum.	pönnukaka	none
@@ -868,7 +868,7 @@
 5	Amma sagði mér söguna af gamla manninum sem bjó úti á nesinu.	maður	person
 5	Ég hafði aldrei séð svona stórt skip fyrr en við fórum niður á höfn.	skip	thing|struct
 5	Kennarinn útskýrði erfiðasta dæmið tvisvar fyrir okkur í tímanum.	dæmi	any		pinned
-5	Þótt bókin væri þykk las ég hana á tveimur dögum.	bók	text
+5	Þótt bókin væri þykk las ég hana á tveimur dögum.	bók	=book
 5	Litla barnið sofnaði í bílnum áður en við komum upp í sumarbústaðinn.	barn	person		pinned
 5	Skemmtilegasta ferðin í sumar var gangan upp á fjallið.	ferð	event		pinned
 5	Nýju skórnir mínir voru orðnir alveg blautir eftir gönguna í snjónum.	skór	clothing		pinned
@@ -879,7 +879,7 @@
 5	Vinur minn á miklu stærra herbergi en ég og hann kvartar samt alltaf.	herbergi	place		pinned
 5	Þegar við komum út stóðu fjórir bílar fyrir framan húsið okkar.	bíll	vehicle		pinned
 5	Mamma sagði að hún hefði keypt fjóra miða á tónleikana í kvöld.	miði	none		pinned
-5	Kennarinn útskýrði fyrir fjórum nemendum hvernig þeir ættu að leysa dæmið.	nemandi	person		pinned
+5	Kennarinn útskýrði fyrir fjórum nemendum hvernig þeir ættu að leysa dæmið.	nemandi	child		pinned
 4	Ég hafði aldrei áður séð þrjár konur vinna svona vel saman.	kona	person
 5	Í blaðinu í gær var mynd af tveimur hestum sem stóðu úti í snjónum.	hestur	living		pinned
 5	Vinur minn sagði mér að hann ætti þrjú hjól heima hjá sér í bílskúrnum.	hjól	item		pinned
@@ -896,13 +896,13 @@
 5	Ég veit ekki hvort nýi kennarinn okkar er strangari en sá gamli.	kennari	person		pinned
 5	Kennarinn sagði okkur að hann myndi taka saman verkefni allra nemendanna.	nemandi	person		pinned
 5	Mamma útskýrði fyrir mér í gærkvöldi af hverju litur himinsins breytist.	himinn	none
-5	Þegar ég kom heim úr skólanum lágu bækur systkina minna út um allt gólf.	bók	small		pinned
-5	Amma sagði mér að hún hefði átt þrjá hesta þegar hún var ung.	hestur	animal|item		pinned
+5	Þegar ég kom heim úr skólanum lágu bækur systkina minna út um allt gólf.	bók	object|clothing|book		pinned
+5	Amma sagði mér að hún hefði átt þrjá hesta þegar hún var ung.	hestur	animal		pinned
 5	Ég veit ekki hvort þrjár bækur duga fyrir alla krakkana í bekknum.	bók	small		pinned
-5	Þegar við komum heim stóðu þrjú hjól fyrir utan dyrnar hjá okkur.	hjól	vehicle		pinned
-5	Kennarinn sagði að hann hefði talað við fjóra nemendur um verkefnið.	nemandi	person		pinned
+5	Þegar við komum heim stóðu þrjú hjól fyrir utan dyrnar hjá okkur.	hjól	none		pinned
+5	Kennarinn sagði að hann hefði talað við fjóra nemendur um verkefnið.	nemandi	child		pinned
 5	Þótt hann segðist vera búinn með heimalærdóminn var bókin enn ólesin.	bók	text		rk kvk
-5	Systir mín sagði að hún myndi hjálpa mér með verkefnið um kvöldið.	verkefni	text		nofill: með
+5	Systir mín sagði að hún myndi hjálpa mér með verkefnið um kvöldið.	verkefni	none		nofill: með
 2	Ég meiddi mig á hendinni í gær.	hönd	none
 5	Kennarinn sagði okkur í gær frá mikilvægi hvíldarinnar fyrir prófið.	hvíld	none
 4	Í lok þessara daga voru allir krakkarnir orðnir mjög þreyttir.	dagur	none
@@ -1218,7 +1218,7 @@
 4	Ég skil þetta ekki þótt ég hafi lesið kaflann tvisvar.
 3	Þótt húsið sé lítið búa þar sex manns.
 3	Þó að ég væri veikur kláraði ég verkefnið.
-4	Strákurinn hélt áfram að hlaupa þó að hann væri orðinn svangur.
+4	Strákurinn hélt áfram að hlaupa þó að hann væri orðinn þreyttur.
 3	Þó að bíllinn sé gamall gengur hann vel.
 2	Hún brosti þó að hún væri leið.
 3	Enda þótt veðrið væri vont komu allir á æfingu.

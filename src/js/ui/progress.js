@@ -8,6 +8,7 @@ import { weeksInARow } from "../core/calendar.js";
 import { fmtDuration } from "../core/timing.js";
 import { bandOf } from "../core/difficulty.js";
 import { $, esc } from "./dom.js";
+import { numText } from "../core/html.js";
 import { crestOf } from "../core/profile.js";
 import { holidayName } from "../core/calendar.js";
 import { dueEntries, dueLine } from "../core/review.js";
@@ -56,7 +57,7 @@ function tallyGroup(done, size) {
 
 export function tallyHTML(done, goal) {
   const text = done >= goal
-    ? `Dagsmarkmiði náð, ${done} svör`
+    ? `Dagsmarkmiði náð, svör í dag: ${done}`
     : `${done} af ${goal} svörum í dag`;
   if (goal > TALLY_MAX) return `<span class="tallytext">${text}</span>`;
   let groups = "";
@@ -80,7 +81,7 @@ export function weekLine({ done, goal, met }) {
 export function renderHeader(app) {
   const S = app.S;
   const d = S.days[todayKey()] || { a: 0, c: 0 };
-  $("s-xp").textContent = S.xp.toLocaleString("is-IS");
+  $("s-xp").textContent = numText(S.xp);
   $("s-acc").textContent = d.a ? Math.round(100 * d.c / d.a) + "%" : "—";
   $("s-run").textContent = S.run;
   /* The streak is weeks in which the weekly goal was met. */
@@ -105,7 +106,7 @@ export function renderHeader(app) {
       ? "Öll merki unnin og hvert orð fundið."
       : cr.legendary ? "Öll önnur merki unnin." : "";
   }
-  $("lvlnext").textContent = (L.need - L.into).toLocaleString("is-IS") + " XP í stig " + (L.level + 1);
+  $("lvlnext").textContent = numText(L.need - L.into) + " XP í stig " + (L.level + 1);
   /* What the XP decay used to say, said with the queue instead. */
   const due = $("duenow");
   if (due) due.textContent = dueLine(dueNow(S));
@@ -145,13 +146,13 @@ function lastDays(S, k) {
 }
 
 /* ---------- almennt graf ------------------------------------------------
-   Gröfin voru þrjú handskrifuð SVG. Nú eru þau fjögur í viðbót, svo þau eiga
-   sameiginlegan smið: einn súlusmiður og einn línusmiður sem taka svið og
+   Gröfin voru þrjú handskrifuð SVG. Nú hafa fjögur bæst við, svo þau eiga
+   sameiginlega smiði: einn súlusmið og einn línusmið sem taka svið og
    sniðfall. Nýtt graf er ein lína í renderStats.                          */
 
 const CHART = { W: 860, H: 150, PL: 40, PR: 20, PB: 26, PT: 12 };
 
-function barChart(rows, { value, title, colour = "var(--lupine)", format = String,
+function barChart(rows, { value, title, label, colour = "var(--lupine)", format = String,
                           cumulative = false, height = CHART.H } = {}) {
   const { W, PL, PR, PB, PT } = CHART;
   const H = height;
@@ -173,7 +174,7 @@ function barChart(rows, { value, title, colour = "var(--lupine)", format = Strin
       ticks += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" font-size="9" ` +
         `fill="var(--slate)" text-anchor="middle" font-family="IBM Plex Mono">${r.label}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(String(max))}">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     <line x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}" stroke="var(--line)"/>
     <text x="${PL - 6}" y="${PT + 8}" font-size="9" fill="var(--slate)" text-anchor="end"
       font-family="IBM Plex Mono">${esc(format(max))}</text>
@@ -190,7 +191,7 @@ function activityChart(S, rows) {
   rows.forEach((r, i) => {
     const x = PL + i * bw;
     if (r.a) {
-      bars += `<rect x="${x + bw * 0.18}" y="${y(r.a)}" width="${bw * 0.64}" height="${H - PB - y(r.a)}" fill="var(--lupine)" opacity="${r.a >= S.goal ? 1 : 0.45}"><title>${r.key}: ${r.a} svör, ${r.c} rétt</title></rect>`;
+      bars += `<rect x="${x + bw * 0.18}" y="${y(r.a)}" width="${bw * 0.64}" height="${H - PB - y(r.a)}" fill="var(--lupine)" opacity="${r.a >= S.goal ? 1 : 0.45}"><title>${r.key}: svör ${r.a}, rétt ${r.c}</title></rect>`;
       pts.push([x + bw / 2, PT + (H - PT - PB) * (1 - r.c / r.a)]);
     }
     if (i % 5 === 0 || i === rows.length - 1)
@@ -229,31 +230,31 @@ export function renderStats(app) {
   const active = Object.values(S.days).filter((x) => x.a > 0).length;
   const L = overallLevel(S.xp);
   $("tiles").innerHTML = `
-    <div class="tile"><span>Í dag</span><b>${d.c} / ${d.a}</b><small>${d.a ? Math.round(100 * d.c / d.a) : 0}% rétt<span data-feature="xp"> · ${d.xp} XP</span><span data-feature="dagsmarkmid"> · markmið ${S.goal}</span></small></div>
-    <div class="tile"><span>Alls</span><b>${acc}%</b><small>${S.totalCorrect} rétt af ${S.totalAnswers} · ${active} virkir dagar</small></div>
-    <div class="tile" data-feature="dagsmarkmid"><span>Vikur í röð</span><b>${weekStreak(S)}</b><small>${weekLine(weekProgress(S))} · margfaldari ×${dayMult(dayStreak(S)).toFixed(2)}</small></div>
-    <div class="tile" data-feature="xp"><span>Heildarstig</span><b>${L.level}</b><small>${overallRank(L.level)} · ${(L.need - L.into).toLocaleString("is-IS")} XP í næsta</small></div>`;
+    <div class="tile"><span>Í dag</span><b>${d.c} / ${d.a}</b><small>${d.a ? Math.round(100 * d.c / d.a) : 0}% rétt<span data-feature="xp"> · ${numText(d.xp)} XP</span><span data-feature="dagsmarkmid"> · markmið ${S.goal}</span></small></div>
+    <div class="tile"><span>Alls</span><b>${acc}%</b><small>${S.totalCorrect} rétt af ${S.totalAnswers} · virkir dagar: ${active}</small></div>
+    <div class="tile" data-feature="dagsmarkmid"><span>Vikur í röð</span><b>${weekStreak(S)}</b><small>${weekLine(weekProgress(S))} · margfaldari ×${dayMult(dayStreak(S)).toFixed(2).replace(".", ",")}</small></div>
+    <div class="tile" data-feature="xp"><span>Heildarstig</span><b>${L.level}</b><small>${overallRank(L.level)} · ${numText(L.need - L.into)} XP í næsta</small></div>`;
   const rows = lastDays(S, 30);
   $("chart1").innerHTML = activityChart(S, rows);
   $("chart2").innerHTML = xpChart(rows);
   /* Time, new words and new badges — the same 30 days on the same axis, so
      they can be compared by eye against the XP chart above. */
   $("chart3").innerHTML = barChart(rows, {
-    value: (r) => r.ms, colour: "var(--moss)",
+    label: "Tími við æfingar", value: (r) => r.ms, colour: "var(--moss)",
     format: (v) => fmtDuration(v),
     title: (r, v) => fmtDuration(v) + " við skjáinn",
   });
   $("chart4").innerHTML = barChart(rows, {
-    value: (r) => r.nw, colour: "var(--sulphur)",
-    title: (r, v) => v + (v === 1 ? " nýtt orð" : " ný orð"),
+    label: "Ný orð á dag", value: (r) => r.nw, colour: "var(--sulphur)",
+    title: (r, v) => v + (v % 10 === 1 && v % 100 !== 11 ? " nýtt orð" : " ný orð"),
   });
   $("chart5").innerHTML = barChart(rows, {
-    value: (r) => r.nb, colour: "var(--rust)",
-    title: (r, v) => v + (v === 1 ? " nýtt merki" : " ný merki"),
+    label: "Ný merki á dag", value: (r) => r.nb, colour: "var(--rust)",
+    title: (r, v) => v + (v % 10 === 1 && v % 100 !== 11 ? " nýtt merki" : " ný merki"),
   });
   const totMs = Object.values(S.days).reduce((a, d) => a + (d.ms || 0), 0);
   $("timesub").textContent =
-    `Alls ${fmtDuration(totMs)} við skjáinn. Tíminn telur aðeins á milli svara, ` +
-    `stöðvast þegar flipinn fer úr sýn og telur mest tvær mínútur á hvert svar — ` +
-    `svo opinn flipi yfir nótt verði ekki að æfingu.`;
+    `Alls ${fmtDuration(totMs)} við skjáinn. Tíminn er aðeins talinn á milli svara. ` +
+    `Talningin stöðvast þegar flipinn fer úr sýn og mest eru taldar tvær mínútur á hvert svar — ` +
+    `svo að flipi sem er opinn yfir nótt teljist ekki sem æfing.`;
 }

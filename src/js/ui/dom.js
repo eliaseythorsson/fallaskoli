@@ -48,10 +48,10 @@ function defTipHTML(d) {
      says the same thing twice and explains nothing. Say what is actually true:
      the dictionary has no meaning for this word because it does not have one. */
   const body = !d.def
-    ? "Engin skýring er komin fyrir þetta orð. Flettu því upp — tenglarnir hér undir fara beint á það."
+    ? "Engin skýring er komin fyrir þetta orð. Flettu því upp — tenglarnir hér fyrir neðan vísa beint á það."
     : d.grammar
-      ? `Þetta er <b>${esc(d.def)}</b>. Orðabókin gefur enga merkingu — orð úr þessum `
-        + `flokkum hafa hlutverk í setningu frekar en merkingu sem hægt er að lýsa.`
+      ? `Þetta er <b>${esc(d.def)}</b>. Orðabókin gefur enga merkingu — orð af þessu `
+        + `tagi hafa hlutverk í setningu frekar en merkingu sem hægt er að lýsa.`
       : markdown(esc(d.def));
   return `<h4>${esc(d.nm)}${d.fl ? ` <i>${esc(d.fl)}</i>` : ""}</h4>
     <p>${body}</p>
@@ -410,8 +410,8 @@ function whenLine(key) {
   const [y, m, d] = String(key).split("-").map(Number);
   if (!y || !m || !d) return "";
   return `<p class="modalwhen">Unnið <b>${d}. ${MODAL_MONTHS[m - 1]}</b>.
-    Skilyrðið snýst um heilan dag, svo dagurinn þurfti að klárast áður en
-    hægt var að dæma hann. Dagsetningin á merkinu er dagurinn sjálfur.</p>`;
+    Skilyrðið á við um heilan dag, svo dagurinn þurfti að klárast áður en
+    hægt var að veita merkið. Dagsetningin á merkinu er dagurinn sjálfur.</p>`;
 }
 
 /* Somebody who wants the badge windows held for now (ui/sitting.js): a function
@@ -451,7 +451,7 @@ function alsoLine(list) {
   const names = list.map((b) => `${b.ico} ${esc(b.nm)}`).join(", ");
   return `<p class="modalalso">Og ${list.length === 1 ? "eitt merki" :
     list.length + " merki"} í viðbót: ${names}. ${list.length === 1 ? "Það bíður" :
-    "Þau bíða"} í <b>Merkin þín</b>.</p>`;
+    "Þau bíða"} í flipanum <b>Merki</b>.</p>`;
 }
 
 /** `fn` once no badge window is open or waiting: now, if none is; else
@@ -518,7 +518,7 @@ export const CHEERS_OK = ["Frábært!", "Rétt hjá þér!", "Nákvæmlega!", "V
   "Flott!", "Flott hjá þér!", "Alveg rétt!", "Snilld!"];
 export const CHEERS_NO = ["Ekki alveg — skoðum þetta saman.",
   "Þetta er erfitt, við tökum annað dæmi.", "Góð tilraun.", "Ekki rétt í þetta sinn."];
-export const CHEERS_TRY = ["Flott hjá þér að reyna!", "Góð tilraun — þú ert að hugsa rétt.",
+export const CHEERS_TRY = ["Flott hjá þér að reyna!", "Góð tilraun — haltu svona áfram.",
   "Vel gert að útskýra með eigin orðum!"];
 
 /* ---------- a larger window for reading and forms ---------------------

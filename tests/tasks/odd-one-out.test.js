@@ -96,7 +96,9 @@ test("or_utundan: no kind holds two spellings of one word", () => {
   }
 });
 
+/* These words used to carry the explanation of another sense or another word
+   and so printed none. content/ordabok/merkingar.tsv now chooses the sense. */
 test("or_utundan: no wrong-sense definition is printed for the odd word", () => {
-  for (const t of TASKS) for (const d of t.defs || [])
-    assert.ok(!["kaffi", "verslun", "búð", "blóm", "hjól", "bolur", "kisa", "hross", "þumall", "vör", "kviður"].includes(d.o), d.o);
+  const wrong = /viðkvæmur fyrir kulda|lendingarstaður báta|bækistöðvar til bráðabirgða|hasta, óþýða framkomu/;
+  for (const t of TASKS) for (const d of t.defs || []) assert.doesNotMatch(d.d, wrong, d.o);
 });

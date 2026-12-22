@@ -337,6 +337,51 @@ export function textSentence(text) {
   return { s: { tok, t: text }, i: tok.findIndex((t) => t.w === "___") };
 }
 
+/* ---------- fixed phrases no word of which is asked for its class ----------
+ *
+ * The parse takes *af því að* apart (preposition, pronoun, conjunction); the
+ * lessons, the conjunction questions and the clause questions teach it as ONE
+ * samtenging. A pupil who has learnt that and calls *af* a samtenging would
+ * be marked wrong by the program that taught it — and one who calls it a
+ * forsetning has not read the lesson. *Af hverju* is one spurnarorð there in
+ * the same way, *þess vegna* one tengiorð. In *á milli bílanna* and *kom mér á
+ * óvart* the parse calls *á* an adverb with nothing after it, which no pupil
+ * can see. A wrong question is worse than no question, so a question that asks
+ * the CLASS of a word (orðflokkur, or the kind of an adverb) leaves every word
+ * of these phrases out.
+ *
+ * *Því að* is not on the list: in the bank it is *trúa því að …*, where *því*
+ * is a pronoun and the verb's object. */
+
+/** The connectives of more than one word that open a clause, as they are
+    taught; tasks/setningagerd.js names the opening of a clause by them. */
+export const FIXED_CONNECTIVES = ["um leið og", "af því að", "vegna þess að", "til þess að", "enda þótt",
+  "jafnvel þótt", "þangað til", "áður en", "eftir að", "á meðan", "fyrr en", "þó að", "svo að", "þar sem",
+  "eins og", "af hverju"];
+const FIXED_PHRASES = [...FIXED_CONNECTIVES, "þess vegna", "á milli", "á óvart"].map((p) => p.split(" "));
+
+/** Sentence → for each token, the fixed phrase it is a word of, or null. */
+const PHRASE_OF = new WeakMap();
+function phrasesIn(s) {
+  const hit = PHRASE_OF.get(s);
+  if (hit) return hit;
+  /** @type {(string|null)[]} */
+  const of = s.tok.map(() => null);
+  /* A token may be more than one word (*á meðan*): `at` says whose each is. */
+  const at = [], words = [];
+  s.tok.forEach((t, j) => String(t.w).toLowerCase().split(" ").forEach((w) => { words.push(w); at.push(j); }));
+  for (const p of FIXED_PHRASES)
+    for (let k = 0; k + p.length <= words.length; k++)
+      if (p.every((w, n) => words[k + n] === w)) p.forEach((_, n) => { of[at[k + n]] = p.join(" "); });
+  PHRASE_OF.set(s, of);
+  return of;
+}
+
+/** The fixed phrase the token at `i` is a word of (*því* → "af því að"), or
+    null. A builder that asks a word's class does not ask where this is set.
+    @type {(s: {tok: {w: string}[]}, i: number) => ?string} */
+export const fixedPhraseAt = (s, i) => phrasesIn(s)[i];
+
 /* ---------- hand-written items: not the same one straight away ------------
  *
  * Recently asked hand-written items (data/exercises.js) are not asked again
@@ -475,14 +520,15 @@ export function headsTimePhrase(lex, s, i) {
  * why, m, paradigm, optMarks, miss). `core/answer.js` `JUDGES.choice` grades
  * both; `ui/render-more.js` `RENDER.choice` draws both. A task without
  * `second` is unchanged. */
-export const PAIR_LEAD = "Tvær setningar með sama orðið. Báðar þurfa að vera réttar.";
+export const PAIR_LEAD = "Tvær setningar með sama orðinu. Báðar þurfa að vera réttar.";
 
 /** The fields of one half of a pair, taken off a built choice task. */
 const HALF = ["s", "i", "mark", "gloss", "question", "options", "answer", "why", "m", "paradigm", "optMarks", "miss"];
 export const halfOf = (t) => Object.fromEntries(HALF.filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
 
 /** `first` and `second` are two choice tasks made by the type's single-question
-    code; the pair is `first` with `second` attached, and a lead line. */
-export const pairOf = (first, second) => ({ ...first, second: halfOf(second), lead: PAIR_LEAD });
+    code; the pair is `first` with `second` attached, and a lead line — `lead`
+    where "the same word in two sentences" is not what the card shows. */
+export const pairOf = (first, second, lead = PAIR_LEAD) => ({ ...first, second: halfOf(second), lead });
 /** The lead of a pair whose two sentences are not about one word (spelling). */
 export const PAIR_LEAD_TWO = "Tvær setningar. Báðar þurfa að vera réttar.";

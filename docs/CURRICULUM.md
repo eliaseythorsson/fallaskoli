@@ -106,13 +106,13 @@ kafli 19). Wording as retrieved; see the caution above.
 | Stafsetning og greinarmerkjasetning | Ritun | beitt helstu atriðum stafsetningar og greinarmerkjasetningar og notað til þess reglur um réttritun og önnur hjálpartæki |
 
 **Lesskilningur** (issue #30) is the one criterion on the map from another
-section, *Lestur og bókmenntir*: the texts of the skill Lesskilningur fall
-under it. Its heading was read in a school plan for 2025–2026 (Víkurskóli),
-which gives the year-10 wording as *skilið og fjallað um fjölbreytta texta,
+section, *Lestur og lesskilningur*: the texts of the skill Lesskilningur fall
+under it. The section and the heading were read on the official page; the
+year-10 wording comes from a school plan for 2025–2026 (Víkurskóli): *skilið og fjallað um fjölbreytta texta,
 greint þá og borið saman á margvíslegan hátt og lagt rökstutt og gagnrýnið
-mat á inntak þeirra og eiginleika*. **Neither the heading nor the wording was
-read on the official page**; compare both before relying on them. The other
-criteria of that section (lesfimi, lestraraðferðir, bókmenntir …) are not on
+mat á inntak þeirra og eiginleika*. **The wording was not
+compared with the official page**; compare it before relying on it. The other
+criteria of that section (lesfimi, lestraraðferðir, orðaforði, lestrarmenning) are not on
 the map: the app does nothing about them.
 
 For comparison, the year-7 criterion *Orðflokkar* expects the pupil to see how
@@ -136,7 +136,7 @@ every year.
 | Orðtök og málshættir | Mál og málnotkun | partly | 1 | 1 | 1 |
 | Gögn og hjálpartæki | Mál og málnotkun | no: outside what a drill program does | 0 | 0 | 0 |
 | Stafsetning og greinarmerkjasetning | Ritun | partly | 4 | 4 | 4 |
-| Lesskilningur | Lestur og bókmenntir | partly | 3 | 3 | 3 |
+| Lesskilningur | Lestur og lesskilningur | partly | 3 | 3 | 3 |
 <!-- curriculum:criteria:end -->
 
 Reading the table: *Orðflokkar* is the app's home ground. *Einkenni málsins*
@@ -188,7 +188,7 @@ evidence above. Later years keep practising it.
 | `mb-villur` | Villuveiðar | Einkenni málsins | Málbeiting | Villuveiðar (`villur`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `mb-smidja` | Setningasmiðja | Einkenni málsins | Málbeiting | Setningasmiðja (`smidja`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `mb-umritun` | Umritun | Einkenni málsins | Málbeiting | Umritun (`umritun`) | Málfræðin í notkun (`malbeiting`) | yes |
-| `mb-sameina` | Að sameina og skipta setningum | Einkenni málsins | Málbeiting | Sameina og skipta setningum (`sameina`) | Málfræðin í notkun (`malbeiting`) | yes |
+| `mb-sameina` | Að sameina setningar og skipta þeim | Einkenni málsins | Málbeiting | Sameina setningar og skipta þeim (`sameina`) | Málfræðin í notkun (`malbeiting`) | yes |
 | `les-adalatridi` | Aðalatriði texta | Lesskilningur | Lesskilningur | Um hvað er textinn? (`les_adal`); Hvar er aðalatriðið? (`les_setning`); Hvað styður aðalatriðið? (`les_smaatridi`); Besta samantektin (`les_kjarni`); Aðalatriðið með þínum orðum (`les_kjarni_eigin`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
 | `les-sogukort` | Sögukort: hlutar sögu | Lesskilningur | Lesskilningur | Hvar er vandinn? (`les_hluti`); Sögukortið (`les_kort`); Samantekt sögunnar (`les_samantekt`); Sagan með þínum orðum (`les_saga_eigin`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
 | `les-visun` | Til hvers vísar fornafnið? | Lesskilningur | Lesskilningur | Til hvers vísar fornafnið? (`les_visun`) | Að finna aðalatriðið í texta (`lesskilningur`) | yes |
@@ -625,7 +625,7 @@ and which words were missed; `docs/PRIVACY.md` §1a says why.
    Whether Fallaskóli should teach it was a question of scope, not of code.
    **Taken on 8 December 2026:** the owner asked for the four spelling nodes
    to be filled, so Stafsetning is a category, on in the year-8 preset. It
-   can be switched off like any other in *Stillingar og námsefni*.
+   can be switched off like any other in *Stillingar*.
 
 ## For a teacher to check
 

@@ -36,7 +36,7 @@ test("a lemma finds every word class it is saved under", () => {
   assert.match(r.stdout, /^hestur\|kk$/m);
   assert.match(r.stdout, /^hestur\|lo$/m);
   assert.match(r.stdout, /strong \(Á valdi þínu\): 9 af síðustu 10 rétt, 80% eða meira/);
-  assert.match(r.stdout, /new \(Nýtt\): aðeins 1 svar, of fá til að meta/);
+  assert.match(r.stdout, /new \(Nýtt\): aðeins 1 svar, of lítið til að meta/);
 });
 
 test("--json gives the same for a script", () => {

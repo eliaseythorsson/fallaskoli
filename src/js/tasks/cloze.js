@@ -108,7 +108,7 @@ const clozeTask = (s, n, a) => {
     type: "fill", skill: "nafnord", s, i: s.slot, n, m: t.m, a,
     answers: n.forms[t.m], lvl: s.lvl, base: 10,
     cell: t.m, word: wordKey(n.o, n.c),
-    why: explainSlot(s, s.slot, { time: isTimeNoun(n) }),
+    why: explainSlot(s, s.slot, { time: isTimeNoun(n) && !substitutable(s) }),
     paradigm: n.forms,
   };
 };

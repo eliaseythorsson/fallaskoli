@@ -36,7 +36,7 @@
 [útkoma] _Síðan_ kveikti hann{Tómas} á vasaljósinu og þá varð bjart aftur.
 ~ [tengiorð] *Síðan* segir hvað gerðist næst: fyrst fann Tómas vasaljósið og svo kveikti hann á því.
 ~ Af því að | Á eftir *af því að* kemur frumlagið á undan sögninni: *af því að hann kveikti*. Hér kemur sögnin *kveikti* strax.
-~ En | Á eftir *en* kemur sögnin ekki strax: *en hann kveikti*, ekki *en kveikti hann*.
+~ En | Á eftir *en* kemur frumlagið á undan sögninni: *en hann kveikti*, ekki *en kveikti hann*.
 [viðbrögð] Una varð _fegin_ og hætti að gráta.
 ~ [hugarástand] *Fegin* passar: ljósið var komið aftur og Una hætti að gráta. Sá sem er feginn er glaður af því að eitthvað slæmt er búið.
 ~ hrædd | Nú var orðið bjart aftur, svo að Una var ekki lengur hrædd. Og sá sem verður hræddur hættir ekki að gráta.
@@ -46,4 +46,4 @@
 + Rafmagnið fór og Una varð hrædd, en Tómas fann vasaljós og þá varð bjart aftur.
 - [útkoma] Rafmagnið fór og Tómas fann ekkert vasaljós, svo að þau sátu í myrkrinu allt kvöldið.
 - [viðbrögð] Rafmagnið fór, en Tómas fann vasaljós og Una varð reið við hann.
-! Rafmagnið fer og Una verður hrædd (vandi), Tómas leitar að vasaljósi (tilraun) og finnur það (útkoma). Una verður fegin (viðbrögð). Rétta samantektin fylgir þessu.
+! Rafmagnið fer og Una verður hrædd (vandi), Tómas finnur vasaljós (tilraun) og þá verður bjart aftur (útkoma). Una verður fegin (viðbrögð). Rétta samantektin fylgir þessu.

@@ -441,7 +441,7 @@ test("a child may not upload a data set", async () => {
   assert.equal((await c("PUT", "/admin/dataset", { entries: { 1: { def: "x" } } })).status, 403);
 });
 
-test("útskráning ógildir lotuna", async () => {
+test("útskráning ógildir innskráninguna", async () => {
   const c = client();
   await c("POST", "/auth/login", { username: "jon", password: "lykilordid-mitt" });
   assert.equal((await c("GET", "/auth/me")).status, 200);

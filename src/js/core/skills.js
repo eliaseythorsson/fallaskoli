@@ -54,7 +54,7 @@ export const SKILLS = [
   { id: "malbeiting",   nm: "Málbeiting",       cur: "8.b", ico: "✍️",
     ds: "Villuveiðar, setningasmiðja og umritun: tíð, tala, þolmynd, orðaröð" },
   /* Year 10. Off by default like everything outside year 8, until the
-     adult switches it on in the Stillingar og námsefni tab. */
+     adult switches it on in the Stillingar tab. */
   { id: "setningagerd", nm: "Setningagerðir",   cur: "10.b", ico: "🪜",
     ds: "Aðalsetning, aukasetning og nafnháttarsetning" },
   /* Issue #19 (docs/DLD-PLAN.md §1, §5): the word track as a skill of its

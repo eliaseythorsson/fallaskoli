@@ -181,9 +181,9 @@ export function teacherL2CardHTML(info) {
   if (!info) return "";
   const pupils = info.pupils || [];
   return `<h3 class="sec2">Íslenska sem annað mál</h3>
-    <p class="sub">Fyrir nemendur sem eru að læra íslensku sem annað mál. Þá er hægt að ýta á hvert orð í
-      setningunni og fá skýringu úr Íslenskri nútímamálsorðabók, setningin er lesin upphátt ef tækið á
-      íslenska rödd, þyngdin hækkar hægar og villuveiðarnar eru af því tagi sem hentar. Nemandinn getur
+    <p class="sub">Fyrir nemendur sem eru að læra íslensku sem annað mál. Þá er hægt að ýta á orð í
+      setningunni og fá skýringu úr Íslenskri nútímamálsorðabók og láta lesa setninguna upphátt ef tækið er
+      með íslenska rödd. Þyngdin hækkar hægar og villuveiðarnar eru af því tagi sem hentar. Nemandinn getur
       líka kveikt á þessu sjálfur í Stillingum; það sem þú kveikir á getur hann ekki slökkt á.</p>
     ${pupils.length ? `<div class="filters l2pupils">${pupils.map((p) =>
       `<label><input type="checkbox" data-l2pupil="${esc(p.id)}"${p.on ? " checked" : ""}> ${esc(p.name)}</label>`).join("")}</div>`

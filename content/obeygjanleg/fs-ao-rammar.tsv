@@ -46,10 +46,12 @@ niður	atviksorð	Ég beygði mig niður.
 yfir	forsetning	Við gengum yfir ___.	ÞF	brú|ETgr, gata|ETgr, tún|ETgr, á:kvk|ETgr, völlur|ETgr, bílastæði|ETgr
 yfir	forsetning	Hesturinn stökk yfir ___.	ÞF	girðing|ETgr, lækur|ETgr, steinn|ETgr
 yfir	atviksorð	Óveðrið gekk yfir.
+yfir	atviksorð	Liðið okkar er yfir.
 undir	forsetning	Kötturinn skreið undir ___.	ÞF	rúm|ETgr, borð|ETgr, sófi|ETgr
 undir	forsetning	Boltinn lá undir ___.	ÞGF	rúm|ETgr, borð|ETgr, bekkur|ETgr
 undir	atviksorð	Liðið okkar var undir í hálfleik.
-með	forsetning	Ég fór í bíó með ___.	ÞGF	vinur|ETgr, vinkona|ETgr, amma|ET, afi|ET, mamma|ET, pabbi|ET
+undir	atviksorð	Liðið okkar er undir.
+með	forsetning	Ég fór í bíó með ___.	ÞGF	frændi|ET, frænka|ET, amma|ET, afi|ET, mamma|ET, pabbi|ET
 með	forsetning	Hún kom með ___ í skólann.	ÞF	nesti|ETgr, bolti|ETgr, hundur|ETgr
 með	atviksorð	Má ég koma með?
 með	atviksorð	Ég tók nestið með.
@@ -57,11 +59,9 @@ eftir	forsetning	Við fórum út eftir ___.	ÞF	matur|ETgr, leikur|ETgr, tími|E
 eftir	atviksorð	Ekkert er eftir.
 eftir	atviksorð	Hann varð eftir heima.
 eftir	atviksorð	Kakan er búin og ekkert er eftir.
-framhjá	forsetning	Hann gekk framhjá ___.	ÞGF	hús|ETgr, búð|ETgr, skóli|ETgr, kirkja|ETgr, bakarí|ETgr, sundlaug|ETgr, bókasafn|ETgr
-framhjá	atviksorð	Bíllinn keyrði framhjá.
-framhjá	atviksorð	Strákurinn hljóp framhjá.
-frá	forsetning	Ég fékk bréf frá ___.	ÞGF	amma|ET, afi|ET, vinur|ETgr, kennari|ETgr, mamma|ET, pabbi|ET, vinkona|ETgr
+frá	forsetning	Ég fékk bréf frá ___.	ÞGF	amma|ET, afi|ET, frændi|ET, kennari|ETgr, mamma|ET, pabbi|ET, frænka|ET
 frá	atviksorð	Farðu frá!
+frá	atviksorð	Færðu þig frá!
 við	forsetning	Hún talaði lengi við ___.	ÞF	kennari|ETgr, amma|ET, nágranni|ETgr, vinkona|ETgr, mamma|ET, pabbi|ET, þjálfari|ETgr
 við	atviksorð	Ég kom við í búðinni.
 við	atviksorð	Pabbi kom við hjá ömmu.

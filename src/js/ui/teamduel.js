@@ -8,6 +8,7 @@
 
 import { $, esc } from "./dom.js";
 import { TEAM } from "../core/teamduel.js";
+import { dayMonth } from "../core/calendar.js";
 
 const one = (n) => n % 10 === 1 && n % 100 !== 11;
 const days = (d) => `${d} ${one(d) ? "dagur" : "dagar"}`;
@@ -35,7 +36,7 @@ export function teamCardHTML(d) {
     <div class="assignhead">
       <div><b>${esc(d.teams.a.name)} gegn ${esc(d.teams.b.name)}</b>
         <span class="faint">${esc(d.name)} · ${d.n} spurningar · ${esc(STATUS[d.status] || "")}${
-          d.status === "open" && d.deadline ? ` · til ${new Date(d.deadline).toLocaleDateString("is-IS", { day: "numeric", month: "long" })}` : ""}</span></div>
+          d.status === "open" && d.deadline ? ` · til ${dayMonth(d.deadline)}` : ""}</span></div>
       <div class="assigncount">${win}</div>
       ${d.canAccept ? `<button type="button" class="go small" data-taccept="${esc(d.id)}">Samþykkja</button>` : ""}
       <button type="button" class="ghost small danger" data-tdel="${esc(d.id)}">${d.status === "done" ? "Eyða" : "Hætta við"}</button>
@@ -61,7 +62,7 @@ export async function drawTeamTeacher(app, group, optionsHTML, msg = "") {
   box.innerHTML = `<h3 class="sec2">Bekkjareinvígi</h3>
     <p class="sub">Hálfur hópurinn gegn hinum helmingnum, eða hópurinn gegn öðrum hópi. Hver nemandi spilar
       einvígið sjálfur, þegar honum hentar áður en tíminn rennur út, og fær jafnþungar spurningar og hinir
-      en ekki þær sömu. Liðið með hærra meðaltal rétta svara vinnur, svo öll svör telja — líka þeirra sem
+      en ekki þær sömu. Liðið með hærra meðaltal réttra svara vinnur, svo öll svör telja — líka þeirra sem
       fá færri rétt. Liðin eru jöfnuð eftir stigi og liðið á lægra stiginu fær forgjöf. Nemendur sjá
       sína eigin niðurstöðu og meðaltal liðanna, ekki einstaka bekkjarfélaga. Kennari hins hópsins þarf
       að samþykkja áskorun.</p>

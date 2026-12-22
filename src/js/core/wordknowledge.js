@@ -766,7 +766,7 @@ export function hardRule(entries, today) {
     + (det.length > 1 ? ` (${det.length}. skiptið)` : "");
   const since = cleared ? `síðan síðustu ${HARD_CLEAR} svör rétt`
     : !after.length ? "ekkert svar síðan"
-    : tail.length < HARD_CLEAR ? `síðan ${right} af ${answersText(tail.length)} rétt`
+    : tail.length < HARD_CLEAR ? `síðan ${right} af ${tail.length} rétt`
     : right === HARD_CLEAR ? `síðan síðustu ${HARD_CLEAR} svör rétt, en öll sama dag`
     : `síðan ${lastRightText(right, HARD_CLEAR)}`;
   return { ...because(cleared ? "not-hard" : "hard", `${cleared ? "var erfitt: " : ""}${what}; ${since}`),

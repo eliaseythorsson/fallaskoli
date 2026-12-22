@@ -193,7 +193,7 @@ const LIST = [
      recall, so these three together weigh about as much as the cloze. */
   { id: "umritun", skill: "malbeiting",
     nm: "Umritun",
-    ds: "Settu setningu í þátíð, fleirtölu eða þolmynd, eða byrjaðu hana á Í gær / Á morgun",
+    ds: "Settu setningu í þátíð, fleirtölu eða þolmynd, eða byrjaðu hana á „Í gær“ eða „Á morgun“",
     renderer: "umritun", weight: 10, recall: false, grader: "app",
     tags: ["num", "passive", "speech", "v2", "verb:agree", "verb:tense", "verb:vh"],
     bands: [1, 2, 3, 4, 5, 6, 7] },
@@ -255,7 +255,7 @@ const LIST = [
     bands: [1, 2, 3, 4] },
   { id: "fn_stad", skill: "fornofn",
     nm: "Fornafn í stað nafnorðs",
-    ds: "Nafnorð í setningu leyst af hólmi með persónufornafni",
+    ds: "Persónufornafn sett í stað nafnorðs í setningu",
     renderer: "gap", weight: 6, recall: false, grader: "app",
     tags: ["agree:kyn", "case:EF", "case:NF", "case:ÞF", "case:ÞGF", "form", "num"],
     bands: [1, 2, 3, 4, 5, 6] },
@@ -450,7 +450,7 @@ const LIST = [
     bands: [1, 3, 5, 6] },
   { id: "lid_finna", skill: "setningafraedi",
     nm: "Finndu forsetningarliðinn",
-    ds: "Smelltu á öll orð forsetningarliðar; frá þyngd 4 geta þeir verið tveir",
+    ds: "Smelltu á öll orð forsetningarliðar; frá þyngd 4 geta liðirnir verið tveir",
     renderer: "tap", weight: 4, recall: false, grader: "app",
     tags: ["lidir"],
     bands: [1, 3, 4, 6] },
@@ -471,7 +471,7 @@ const LIST = [
     bands: [1] },
   { id: "ob_skilja", skill: "obeygjanleg",
     nm: "Hvað segir setningin?",
-    ds: "Að skilja hvorki … né og ekki aðeins … heldur einnig",
+    ds: "Að skilja „hvorki … né“ og „ekki aðeins … heldur einnig“",
     renderer: "choice", weight: 2, recall: false, grader: "app",
     tags: ["tengi"],
     bands: [1] },
@@ -481,7 +481,7 @@ const LIST = [
      (core/hint.js: shown to þyngd 2, offered to 5 — which is also a step at 3). */
   { id: "hver_gerdi", skill: "setningafraedi",
     nm: "Hver gerði hvað?",
-    ds: "Hver gerði það og hver varð fyrir því? Fyrst í þolmynd (var bitinn af …), frá þyngd 3 í tilvísunarsetningum (sem …), frá þyngd 5 þegar sem er þolandinn",
+    ds: "Hver gerði það og hver varð fyrir því? Fyrst í þolmynd (var bitinn af …), frá þyngd 3 í tilvísunarsetningum (sem …), frá þyngd 5 þegar „sem“ vísar til þolandans",
     renderer: "hver", weight: 6, recall: false, grader: "app",
     tags: [],
     bands: [1, 3, 5, 6] },
@@ -489,7 +489,7 @@ const LIST = [
      clause, and one into two. An answer the build did not list is shown the
      model and counted neither right nor wrong (tasks/malbeiting.js). */
   { id: "sameina", skill: "malbeiting",
-    nm: "Sameina og skipta setningum",
+    nm: "Sameina setningar og skipta þeim",
     ds: "Gerðu eina setningu úr tveimur stuttum (af því að, þegar, að, sem) eða skiptu einni setningu í tvær",
     renderer: "umritun", weight: 6, recall: false, grader: "app",
     tags: [],
@@ -686,7 +686,7 @@ const LIST = [
      the same questions from there up. */
   { id: "fr_hluti", skill: "frasogn",
     nm: "Skrifaðu hlutann sem vantar",
-    ds: "Einn hluta sögukortsins vantar í sögu: skrifaðu hann, lesið yfir á þjóninum",
+    ds: "Einn hluta sögukortsins vantar í sögu: þú skrifar hann og hann er lesinn yfir á þjóninum",
     renderer: "meaning", weight: 4, recall: false, grader: "server",
     tags: [],
     bands: [1, 4], door: true },

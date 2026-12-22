@@ -391,6 +391,12 @@ CONNECTIVES = {"af því að": False, "þess vegna": True, "þegar": False, "sí
 # distractor is never taken from the same group or from an antonym.
 #   SYNONYMS  {class: [[word, word, ...], ...]}
 #   ANTONYMS  {class: [(word, opposite), ...]}
+# The files' last column names the ÍNO sense a word has in its line, where that
+# is not the first one ("léttur=2"), or that none fits ("kisa=-"):
+#   SYNONYM_SENSES, ANTONYM_SENSES  {class: [{word: "2" or "-"}, ...]}, one
+#   dict a line, in the order of the lists above.
+# NEVER_TOGETHER (aldrei-saman.tsv): near-synonyms in no group together, never a
+# wrong option beside each other: {class: [(word, word), ...]}.
 def _by_class(rel, cols, item):
     out = {}
     for r in _C.rows(rel, cols):
@@ -398,9 +404,18 @@ def _by_class(rel, cols, item):
     return out
 
 
-SYNONYMS = _by_class("ordafordi/samheiti.tsv", [("orðflokkur", "text"), ("orð", "list")], lambda r: r["orð"])
-ANTONYMS = _by_class("ordafordi/andheiti.tsv", [("orðflokkur", "text"), ("orð", "text"), ("andheiti", "text")],
-                     lambda r: (r["orð"], r["andheiti"]))
+def _senses(r):
+    return dict(x.partition("=")[::2] for x in r["merkingar"])
+
+
+_SYN = ("ordafordi/samheiti.tsv", [("orðflokkur", "text"), ("orð", "list"), ("merkingar", "list")])
+_ANT = ("ordafordi/andheiti.tsv", [("orðflokkur", "text"), ("orð", "text"), ("andheiti", "text"), ("merkingar", "list")])
+SYNONYMS = _by_class(*_SYN, lambda r: r["orð"])
+SYNONYM_SENSES = _by_class(*_SYN, _senses)
+ANTONYMS = _by_class(*_ANT, lambda r: (r["orð"], r["andheiti"]))
+ANTONYM_SENSES = _by_class(*_ANT, _senses)
+NEVER_TOGETHER = _by_class("ordafordi/aldrei-saman.tsv", [("orðflokkur", "text"), ("orð", "text"), ("aldrei með", "text"),
+                                                          ("ástæða", "text")], lambda r: (r["orð"], r["aldrei með"]))
 
 # Word in context: exactly one option makes sense, every option a noun in the
 # same BÍN mark. Hand-written (content/ordafordi/samhengi.tsv) and generated
@@ -431,7 +446,9 @@ SORT_SKIP = {"ríða", "byssa", "guð", "almáttugur", "gær", "konar", "öllsö
              "mestallur", "eður", "uns", "áhyggja", "neðanjarðar", "snemmt", "brott",
              "lítt", "senn", "beinlínis", "aldeilis", "vitaskuld", "bandarískur", "eilífur",
              "fremja", "deyja", "eyðileggja", "náungi", "sundur", "frammi", "mis", "margur",
-             "hve", "samstundis", "sömuleiðis", "skulu", "hljóta"}
+             "hve", "samstundis", "sömuleiðis", "skulu", "hljóta",
+             # *meðfram ánni*: a preposition to the pupil, an adverb only to BÍN
+             "meðfram"}
 
 # ---------------------------------------------------------------- Villuveiðar
 

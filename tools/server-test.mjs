@@ -482,12 +482,12 @@ async function closeWindows(page) {
     `the weekly order is ${seen.three.join()}, not anna,ceci,bui`);
   ok(seen.title === "Spegilorð", `anna's chosen title shows as "${seen.title}"`);
   ok(seen.shelf === 1, `anna's shelf shows ${seen.shelf} badges, not the one she pinned`);
-  ok(/XP.*fram úr anna/.test(seen.weekline), "the week line does not say how far it is to the next person");
+  ok(/anna.*XP/.test(seen.weekline), "the week line does not say how far it is to the next person");
   ok(/bui/.test(seen.weekline) && /Vikumeistari/.test(seen.weekline),
     "last week's champion (bui) is not announced");
   ok(seen.rumourText && seen.rumourText.includes("Spegilorð") && seen.rumourText.includes("???"),
     "a secret badge on somebody else's shelf is not shown as a rumour");
-  ok(seen.rumourTitle && !seen.rumourTitle.includes("fram og aftur"),
+  ok(seen.rumourTitle && !seen.rumourTitle.includes("aftur á bak"),
     "the rumour gives away how the secret badge is won");
   ok(seen.rumourTitle && /1 af \d+ hér/.test(seen.rumourTitle),
     "the rumour does not say how many here have found it");
@@ -978,7 +978,7 @@ async function closeWindows(page) {
   await T.page.waitForSelector("#tc-list .assigncard:not([data-stale])", { timeout: 10000 });
   await T.page.evaluate(() => { document.querySelector("#tc-list .assigncard details").open = true; });
   const seen = await T.page.$eval("#tc-list .assigncard", (e) => e.innerText);
-  ok(/1 af 2/.test(seen) && /hafa lokið/.test(seen), "the teacher does not see who finished: " + seen);
+  ok(/1 af 2/.test(seen) && /hefur lokið/.test(seen), "the teacher does not see who finished: " + seen);
   ok(/4 af 5 \(80%\)/.test(seen), "the teacher does not see the score");
   ok(/ekki byrjað/.test(seen), "the pupil who has not started is not shown as such");
   ok(/Þolfall og þágufall ruglast/.test(seen), "the class's patterns on the material are missing");
@@ -995,7 +995,7 @@ async function closeWindows(page) {
     label: document.querySelector('#tc-map .smtrail .smnode[data-node="no-foll"]')?.getAttribute("aria-label") || "",
     dates: document.querySelectorAll("#tc-map .smlast").length,
     /* The nodes and the heads of the trails — not the legend, which says
-       what the number on a yellow disc counts ("upprifjanir í dag"). */
+       what the number on a yellow disc counts ("fjöldi upprifjana í dag"). */
     text: [...document.querySelectorAll("#tc-map .smnode, #tc-map .smhead, #tc-map .smnext")].map((e) => e.innerText).join(" | "),
     legend: document.querySelector("#tc-map .smlegend")?.innerText || "",
     overflow: document.documentElement.scrollWidth - innerWidth,
@@ -1012,7 +1012,7 @@ async function closeWindows(page) {
     text: p.innerText.replace(/\s+/g, " "), go: !!p.querySelector("[data-nodego]"), facts: p.querySelectorAll(".smfact").length }; });
   ok(/Þolfall og þágufall ruglast/.test(tnode.text) && /Bíður nemandans/.test(tnode.text) && tnode.facts === 2 && !tnode.go,
     `the node the teacher opened should show the pattern and no session button: ${tnode.text.slice(0, 200)}`);
-  ok(!/hestur|Síðast æft/.test(tnode.text) && /ekki hvenær nemandinn æfði sig/.test(tnode.text), "the teacher's node shows a word or a date, or does not say what is left out");
+  ok(!/hestur|Síðast æft/.test(tnode.text) && /ekki hvenær hann æfði sig/.test(tnode.text), "the teacher's node shows a word or a date, or does not say what is left out");
   if (process.env.BT_SHOT) await T.page.screenshot({ path: process.env.BT_SHOT + "-node.png" });
   await T.page.keyboard.press("Escape");
   /* A pupil is refused the route, for a classmate and for themselves. */
@@ -1060,7 +1060,7 @@ async function closeWindows(page) {
   await T.page.waitForSelector(`${row} .tgd-ask .tgd-pick`);
   const asked = await T.page.evaluate((sel) => { const r = document.querySelector(sel); return { q: r.querySelector(".tgd-q").textContent,
     options: r.querySelectorAll(".tgd-pick option").length, first: r.querySelector(".tgd-pick option").textContent, focus: document.activeElement.className }; }, row);
-  ok(/Hvaða flokkur á að koma næst hjá leid\?/.test(asked.q) && asked.options > 10 && asked.first === GT.control.teacher.noFront && asked.focus === "tgd-pick",
+  ok(/Hvaða flokk á leid að fá næst\?/.test(asked.q) && asked.options > 10 && asked.first === GT.control.teacher.noFront && asked.focus === "tgd-pick",
     "\"Færa flokk fremst\" does not ask which flokkur: " + JSON.stringify(asked));
   await T.page.click(`${row} .tgd-no`);
   await sleep(200);
@@ -1083,14 +1083,14 @@ async function closeWindows(page) {
   ok(/Breytingin er vistuð/.test(await T.page.$eval("#tc-guide-msg", (e) => e.innerText)), "the teacher is not told the change was saved");
   /* "Opna allt" asks; confirmed, the row offers the way back, which asks too. */
   await T.page.click(`${row} [data-act="open"]`);
-  ok(/Opna allt efni fyrir leid\?/.test(await T.page.$eval(`${row} .tgd-q`, (e) => e.textContent)) && posts.length === 1, "\"Opna allt\" did not ask first");
+  ok(/Á leid að fá aðgang að öllu efni\?/.test(await T.page.$eval(`${row} .tgd-q`, (e) => e.textContent)) && posts.length === 1, "\"Opna allt\" did not ask first");
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-open.png` });
   await T.page.click(`${row} .tgd-yes`);
   await T.page.waitForFunction((sel) => !!document.querySelector(sel + ' [data-act="back"]'), { timeout: 10000 }, row);
   g = await rows();
   ok(g[0].line === GT.control.teacher.openedTeacher && g[0].acts === "back", "after \"Opna allt\": " + JSON.stringify(g[0]));
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="back"]`);
-  ok(/Setja opin aftur á Námsleiðina\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Setja aftur\" did not ask first");
+  ok(/Á opin að fara aftur á Námsleiðina\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Setja aftur\" did not ask first");
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-yes`);
   await T.page.waitForFunction((id) => /^Kynningaráfangi 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
   ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "the pupil was not put back on the guide");
@@ -1098,7 +1098,7 @@ async function closeWindows(page) {
   const freeBtn = `#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="free"]`;
   ok(!!(await T.page.$(freeBtn)) && !(await T.page.$(`${row} [data-act="free"]`)), "\"Leyfa nemandanum að velja sjálfur aftur\" is not shown for exactly the pupil put back");
   await T.page.click(freeBtn);
-  ok(/Leyfa opin að velja sjálfur aftur\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Leyfa … aftur\" did not ask first");
+  ok(/Á opin að fá að velja aftur\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Leyfa … aftur\" did not ask first");
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-no`);
   await sleep(200);
   ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "\"Hætta við\" lifted the way back");

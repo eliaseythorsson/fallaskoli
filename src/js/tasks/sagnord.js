@@ -846,8 +846,8 @@ export function soBodhattur(lex, view, rng) {
     type: "slots", skill: "sagnord", v, word: wordKey(v.o, v.c), lesson: "hattur",
     title: "Boðháttur",
     question: plural
-      ? "Skrifaðu sögnina í **boðhætti**: skipun við einn (*þú*) og við fleiri en einn (*þið*)."
-      : "Skrifaðu sögnina í **boðhætti**, skipun við einn: fornafnið *þú* festist aftan á sögnina.",
+      ? "Skrifaðu sögnina í **boðhætti**: fyrst eins og þú talir við einn (*þú*), svo við fleiri en einn (*þið*)."
+      : "Skrifaðu sögnina í **boðhætti**, eins og þú talir við einn: fornafnið *þú* festist aftan á sögnina.",
     show: [{ h: "að", f: v.forms["GM-NH"][0] },
       ...(b < 3 && !plural && bodhatturBase(v) ? [{ h: "", f: `${bodhatturBase(v)} + þú → ?` }] : [])],
     slots, paradigm: v.forms, options: null, answer: null,

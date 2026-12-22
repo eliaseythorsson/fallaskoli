@@ -126,7 +126,7 @@ test("a good text: the marks, the words, the referent's place, the question", { 
   assert.deepEqual(text.spurningar.map((q) => [q.mark, q.q, q.a, q.w, q.why]),
     [["aðalatriði", "Um hvað er sagan?", "Um hund.", ["Um kött.", "Um hest."], "Sagan er um hund."]]);
   /* the two names of one part: kveikja is vandi, tilfinning is viðbrögð */
-  const two = readOne(HEAD + "[kveikja] Jón sá hund.\n[útkoma] Jón tók hundinn.\n[tilfinning] Jón sá konan.\n" + Q);
+  const two = readOne(HEAD + "[kveikja] Jón sá hund.\n[útkoma] Jón tók hundinn.\n[tilfinning] Jón sá konuna.\n" + Q);
   assert.deepEqual(two.text.setningar.map((s) => [s.mark, s.part]),
     [["kveikja", "vandi"], ["útkoma", "útkoma"], ["tilfinning", "viðbrögð"]]);
   /* a referent of several words, and another form of the same noun */

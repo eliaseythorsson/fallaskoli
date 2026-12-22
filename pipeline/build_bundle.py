@@ -77,11 +77,18 @@ def main():
         raw = load_json('ino.json')
         INO = raw['entries'] if isinstance(raw.get('entries'), dict) else raw
         INO_FORMAT = raw.get('format', 0) if isinstance(raw, dict) else 0
-        INO = {k: v for k, v in INO.items() if isinstance(v, dict) and v.get('def')}
-        print('ÍNO found: %d entries (format %d)' % (len(INO), INO_FORMAT))
-        if len(INO) < 100:
+        INO = {k: v for k, v in INO.items() if isinstance(v, dict) and (v.get('def') or v.get('chosen'))}
+        n_def = sum(1 for v in INO.values() if v.get('def'))
+        print('ÍNO found: %d entries (format %d)' % (n_def, INO_FORMAT))
+        if n_def < 100:
             print('  WARNING: that is far fewer than expected. Is data/ino.json the '
                   'file tools/ino.mjs wrote? See docs/DEFINITIONS.md.')
+
+    # The choices a person made (content/ordabok/merkingar.tsv) must be the ones
+    # data/ino.json was written with.
+    bad = definitions.mismatches(lex['w'], INO)
+    if bad:
+        raise SystemExit('content/%s:\n  %s\n%s' % (definitions.CHOICES_FILE, '\n  '.join(bad), definitions.REREAD))
 
     # Helper nouns for the adjective table (adj_classes.py). Every one of them
     # has to be a noun of the vocabulary with all sixteen forms, or a table would
@@ -125,14 +132,9 @@ def main():
             elif cls is None and w['c'] not in LEGACY_TRUSTED:
                 ino, ino_rejected['unverifiable, function word'] = \
                     None, ino_rejected['unverifiable, function word'] + 1
-        if ino and ino.get('def'):
-            w['d'], w['x'] = ino['def'], ino.get('example') or ''
-            w['ds'] = 'ino'
-        else:
-            d = definitions.D.get(w['o'])
-            if d:
-                w['d'], w['x'] = d
-                w['ds'] = 'hand'
+        d = definitions.definition(w, ino)
+        if d:
+            w['d'], w['x'], w['ds'] = d
 
     if INO and INO_FORMAT < 2:
         print()
@@ -183,18 +185,6 @@ def main():
         return out
     _COARSE = _coarse_forms()
     _words = lambda s: re.findall('[a-záðéíóúýþæö]+', str(s).lower())
-    # Definitions that tools/ino.mjs attached to the wrong sense, where the wrong
-    # sense is one a child should not be shown: *bera* the verb got ÍNO's *bera
-    # sig* ("láta sjást í nekt sína", "hún beraði brjóst sín") instead of "to
-    # carry". Dropped, definition and example, until the converter picks the
-    # right entry; the app asks no meaning question about a word without one.
-    WRONG_SENSE = {('bera', 'so')}
-    for w in lex['w']:
-        if (w['o'], w['c']) in WRONG_SENSE and w.get('d'):
-            print('definition dropped (wrong sense): %s·%s: %s' % (w['o'], w['c'], w['d']))
-            for k in ('d', 'x', 'ds'):
-                w.pop(k, None)
-
     dropped_examples, coarse_defs = [], []
     for w in lex['w']:
         if w['o'] in vocab_filter.BLOCK or (w['o'], w['c']) in vocab_filter.BLOCK_PAIRS:

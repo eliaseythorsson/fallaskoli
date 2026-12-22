@@ -52,7 +52,7 @@ for (const [id, build] of Object.entries(BUILDERS)) {
       /* A contrast: the two answers are different things, so the card teaches
          the difference and not the same fact twice. */
       assert.notEqual(t.answer, t.second.answer, `${id}: ${t.s.t} / ${t.second.s.t}`);
-      assert.ok(t.lead && /Báðar/.test(t.lead));
+      assert.ok(t.lead && /Báðar þurfa að vera réttar|Bæði svörin þurfa að vera rétt/.test(t.lead));
     }
   });
 

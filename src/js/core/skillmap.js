@@ -427,7 +427,7 @@ export function needsText(st) {
   if (!st || st.locked) return "";
   const bits = [];
   if (st.due) bits.push(`${st.due} atriði ${one(st.due) ? "bíður" : "bíða"} upprifjunar`);
-  if (st.active.length) bits.push(`${st.active.length} villumynstur algengt núna`);
+  if (st.active.length) bits.push(`${st.active.length} villumynstur ${one(st.active.length) ? "algengt" : "algeng"} núna`);
   return bits.join(" · ");
 }
 
@@ -437,7 +437,8 @@ export function needsText(st) {
 export function nodeSentence(node, st, { teacher = false } = {}) {
   if (st.locked) return `${node.nm}. Læst: engar spurningar eru um þetta enn.`;
   const mastery = /** @type {NonNullable<typeof st.mastery>} */ (st.mastery);   // set unless locked
-  const bits = [`${node.nm}${mastery.band ? `, þyngd ${mastery.band}` : ""}. Vald: ${mastery.label}.`];
+  const name = `${node.nm}${mastery.band ? `, þyngd ${mastery.band}` : ""}`;
+  const bits = [`${name}${name.endsWith("?") ? "" : "."} Vald: ${mastery.label}.`];
   if (!teacher) bits.push(st.last == null ? "Ekki æft enn." : `Síðast æft ${lastText(st.lastDays)}.`);
   const needs = needsText(st);
   if (needs) bits.push(`${teacher ? "Bíður nemandans" : "Bíður þín"}: ${needs}.`);

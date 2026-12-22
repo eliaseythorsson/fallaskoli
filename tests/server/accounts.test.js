@@ -155,11 +155,11 @@ test("the administrator makes an account from the page; a learner needs consent 
   const bad = await a("POST", "/admin/users", { username: "ekkert-samthykki" });
   assert.equal(bad.status, 400);
 
-  const ok = await a("POST", "/admin/users", { username: "kari", name: "Kári", guardian: "Sigga pabbi" });
+  const ok = await a("POST", "/admin/users", { username: "kari", name: "Kári", guardian: "Siggi pabbi" });
   assert.equal(ok.status, 200);
   assert.match(ok.data.password, /^\S+-\S+-\S+-\S+$/, "a generated, readable password");
   assert.equal(ok.data.user.hash, undefined);
-  assert.equal(ok.data.user.consent.by, "Sigga pabbi");
+  assert.equal(ok.data.user.consent.by, "Siggi pabbi");
   assert.equal((await client().login("kari", ok.data.password)).status, 200);
 });
 

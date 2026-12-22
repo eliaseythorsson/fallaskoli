@@ -467,7 +467,7 @@ function wireSettings() {
       note.textContent = "Framvinda flutt inn.";
       box.hidden = true;
     } catch (err) {
-      note.textContent = "Tókst ekki að lesa framvinduna: " + err.message;
+      note.textContent = "Ekki tókst að lesa framvinduna: " + err.message;
     }
   };
   $("export").onclick = async () => {

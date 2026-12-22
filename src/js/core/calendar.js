@@ -16,6 +16,17 @@ export const utcDay = (when = Date.now()) => new Date(when).toISOString().slice(
 
 export const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
+const MONTH_NAMES = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí",
+  "ágúst", "september", "október", "nóvember", "desember"];
+
+/** "23. desember", on the device's clock. Written out here and not left to
+    `toLocaleDateString("is-IS")`: Chrome has no Icelandic locale and wrote
+    "December 23". @param {number|Date} when */
+export const dayMonth = (when) => {
+  const d = new Date(when);
+  return `${d.getDate()}. ${MONTH_NAMES[d.getMonth()]}`;
+};
+
 /** The day before this one, as a key. String in, string out — no time zones.
     (Moved from core/state.js, which re-exports it, so that core/badges.js can
     use it without importing state.js: issue #50.) */

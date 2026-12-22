@@ -13,6 +13,7 @@ content/setningar/lino-rammar.tsv   words allowed into one frame each (word, fra
 content/villuveidar/villur.tsv      the real errors of Villuveiðar
 content/malbeiting/sameina.tsv      pairs for Sameina og skipta: two short sentences and one joined
 content/lysingarord/ …/ordafordi/   exercise items and frames, by category
+content/ordabok/merkingar.tsv       which dictionary explanation a word is shown with, where ÍNO's first sense is not the one (docs/DEFINITIONS.md)
 content/setningafraedi/             „Hver gerði hvað?“: sentences with who did what to whom
 content/stafsetning/                spelling and punctuation: n/nn, y/ý/ey, capitals, marks, and the rules each item names
 content/textar/*.txt                the texts of Lesskilningur (its stories also Frásögn's): one short story or subject text per file
@@ -44,6 +45,12 @@ claim the government table contradicts or — in „Hver gerði hvað?“ — a 
 or þolandi the parse does not give, and names the file and line or the
 sentence. The manifest then stops once more on purpose: read what it lists and
 accept it (`./scripts/build.sh --accept`).
+
+**A wrong explanation beside a word.** Add or correct the word's line in
+`content/ordabok/merkingar.tsv`. `node tools/ino.mjs <the ÍNO .xml> --ord <word>`
+prints every explanation ÍNO has, as lines to paste. Then run
+`node tools/ino.mjs <the ÍNO .xml>` before the build; only a new wording of our own
+text (`eigin`) does not need it (`docs/DEFINITIONS.md`).
 
 **Adding sentences.** Add a line to `content/setningar/setningar.tsv`. The build
 refuses a sentence that does not parse, that is longer than its level allows,
@@ -172,7 +179,7 @@ is the text's id). No TABs and no columns — it reads as the text does:
   - [þröngt] Sumir litlir jöklar eru horfnir.
   - [vítt] Náttúran breytist með tímanum.
   - [rangt] Jöklar á Íslandi stækka af því að það snjóar meira en áður.
-  ! Allur textinn fjallar um að jöklarnir minnka og hvers vegna. …
+  ! Textinn fjallar um að jöklarnir minnka og hvers vegna það gerist. …
   ```
 - **Subject-text questions from the marks** (issue #32). In a *fræðitexti*
   the marks are the answers of two more question types, with no question

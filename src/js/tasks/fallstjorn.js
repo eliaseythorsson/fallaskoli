@@ -230,8 +230,8 @@ export function impersonalItems() {
       const vf = f.v["*"] || f.v[sb.p];
       const t = f.t.replace("{V}", vf);
       const why = f.case === "NF"
-        ? `${CASE_IS.NF}: *${cue} ${vf}* — ekki *${sb.f.ÞGF[0]} ${f.v["3ET"]}*. Sögnin lagar sig að frumlaginu.`
-        : `${CASE_IS[f.case]}: *${a[0]} ${vf}${f.x ? " " + f.x : ""}*.`;
+        ? `${CASE_IS.NF}i: *${cue} ${vf}* — ekki *${sb.f.ÞGF[0]} ${f.v["3ET"]}*. Sögnin lagar sig að frumlaginu.`
+        : `${CASE_IS[f.case]}i: *${a[0]} ${vf}${f.x ? " " + f.x : ""}*.`;
       out.push({
         key: `${t}|${sb.l}|${sb.col}`, t, verb: f.verb, l: sb.l, c: sb.c,
         m: f.case + sb.col, a, cue, why, trap: f.case === "NF",
@@ -259,8 +259,8 @@ export function fsImpers(lex, view, rng) {
     type: "gap", skill: "fallstjorn", s, i, cue: x.cue, answers: x.a.map(cap1), m: x.m,
     paradigm: EX.para[`${x.l}|${x.c}`] || null,
     title: "Frumlag í réttu falli", lemmaLabel: x.c === "pfn" ? "fornafn" : "nafnorð",
-    hint: "Sumar sagnir vilja ekki frumlag í nefnifalli.",
-    why: `*${x.verb}*: ${x.why}`,
+    hint: "Sumar sagnir taka frumlag í aukafalli, aðrar í nefnifalli.",
+    why: `Með *${x.verb}* stendur frumlagið hér í ${x.why}`,
     base: 11, lvl: levelFor(P, x.lvl), cell: "stjórn:" + x.verb, word: lexWord(lex, x.l, x.c),
     item: x.key,
     tags: ["impers"], cap: true, missOther: ["opersonuleg"],

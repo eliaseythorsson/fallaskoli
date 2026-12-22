@@ -30,7 +30,7 @@ export const EXAMPLES = {
   no_val: {
     q: "Strákurinn gleymdi ___. Veldu: *taskan · töskuna · töskunni · töskunnar*",
     a: "töskunni",
-    how: "Spyrðu: Strákurinn gleymdi **hverju**? *Hverju* er þágufall, því sögnin *gleyma* stýrir þágufalli.",
+    how: "Spyrðu: Strákurinn gleymdi **hverju**? *Hverju* er þágufall, því að sögnin *gleyma* stýrir þágufalli.",
     forms: ["taska|kvk|NFETgr=taskan", "taska|kvk|ÞFETgr=töskuna", "taska|kvk|ÞGFETgr=töskunni",
       "taska|kvk|EFETgr=töskunnar"],
   },
@@ -179,7 +179,7 @@ export const EXAMPLES = {
     forms: ["byggja|so|LHÞT-SB-HK-NFET=byggt", "byggja|so|GM-FH-ÞT-3P-FT=byggðu"],
   },
   so_bodhattur: {
-    q: "Skrifaðu boðhátt, skipun við einn: *koma* (*kom* + *þú* → ?)",
+    q: "Skrifaðu boðhátt, eins og þú talir við einn: *koma* (*kom* + *þú* → ?)",
     a: "komdu",
     how: "Fornafnið *þú* festist aftan á sögnina: *kom* + *þú* verður *komdu*. Við fleiri en einn er sagt *komið*.",
     forms: ["koma|so|GM-BH-ET=komdu", "koma|so|GM-BH-FT=komið", "koma|so|GM-BH-ST=kom"],
@@ -224,7 +224,7 @@ export const EXAMPLES = {
   ob_fsao: {
     q: "Flugvélin flaug **yfir**. Er *yfir* forsetning eða atviksorð?",
     a: "atviksorð",
-    how: "Ekkert fallorð fylgir *yfir* hér. Í *Fuglinn flaug yfir húsið* væri það forsetning, því þar stýrir það falli á *húsið*.",
+    how: "Ekkert fallorð fylgir *yfir* hér. Í *Fuglinn flaug yfir húsið* væri það forsetning, því að þar stýrir það falli orðsins *húsið*.",
     forms: [],
   },
   ob_st: {
@@ -456,7 +456,7 @@ export const EXAMPLES = {
   or_merking: {
     q: "Í hvaða setningu er orðið *hugmynd* notað rétt? *Hugmyndin gelti alla nóttina. · Hún fékk góða hugmynd að afmælisgjöf. · Ég burstaði tennurnar með hugmynd.*",
     a: "Hún fékk góða hugmynd að afmælisgjöf.",
-    how: "*Hugmynd* er það sem manni dettur í hug. Hugmynd geltir ekki og enginn burstar tennurnar með henni, svo að í hinum setningunum passar orðið ekki.",
+    how: "*Hugmynd* er það sem manni dettur í hug. Hugmynd geltir ekki og enginn burstar tennurnar með henni, svo að orðið passar ekki í hinum setningunum.",
     forms: ["hugmynd|kvk|ÞFET=hugmynd"],
   },
   /* #37: shown only to a pupil whose answers the server reads. *hamar* is
@@ -649,7 +649,7 @@ export const EXAMPLES = {
       tilvísun: {
         q: "*Strákurinn sem hundurinn elti datt.* Hver datt?",
         a: "Strákurinn",
-        how: "*sem hundurinn elti* er tilvísunarsetning, innskot um orðið *Strákurinn*. Taktu hana út og þá stendur eftir: *Strákurinn datt.* Hundurinn elti, en strákurinn datt.",
+        how: "*sem hundurinn elti* er tilvísunarsetning um orðið *Strákurinn*. Taktu hana út og þá stendur eftir: *Strákurinn datt.* Hundurinn elti, en strákurinn datt.",
         forms: ["strákur|kk|NFETgr=strákurinn", "hundur|kk|NFETgr=hundurinn", "elta|so|GM-FH-ÞT-3P-ET=elti",
           "detta|so|GM-FH-ÞT-3P-ET=datt"],
       },
@@ -809,7 +809,7 @@ export const EXAMPLES = {
     forms: [],
   },
   les_kjarni: {
-    q: "Texti segir að hvalir anda með lungum og gefa afkvæmum mjólk, og séu því spendýr. Hvaða samantekt er best?",
+    q: "Texti segir að hvalir andi með lungum og gefi afkvæmum mjólk, og séu því spendýr. Hvaða samantekt er best?",
     a: "Hvalir eru spendýr af því að þeir anda með lungum og gefa afkvæmum mjólk.",
     how: "*Hvalir anda með lungum* er of þröngt, *Mörg dýr lifa í sjónum* of vítt og *Hvalir eru fiskar* rangt.",
     forms: [],
@@ -836,7 +836,7 @@ export const EXAMPLES = {
     forms: [],
   },
   les_saga_eigin: {
-    q: "Óli týnir húfunni sinni í frímínútum. Hann leitar á skólalóðinni og spyr kennarann, og húfan finnst í óskilamunum. Segðu söguna stutt.",
+    q: "Óli týnir húfunni sinni í frímínútum. Hann leitar á skólalóðinni og spyr kennarann, og húfan finnst í óskilamunum. Segðu frá sögunni í stuttu máli.",
     a: "Óli týnir húfunni sinni, leitar að henni og finnur hana í óskilamunum.",
     how: "Segðu hver vandinn var, hvað persónan gerði og hvernig fór, í sömu röð og í sögunni. Ekki afrita setningar úr sögunni.",
     forms: [],
@@ -845,7 +845,7 @@ export const EXAMPLES = {
   les_visun: {
     q: "*Kári og Jón fóru í sund. Kári gleymdi handklæðinu, svo að Jón lánaði honum sitt.* Til hvers vísar *honum*?",
     a: "Kára",
-    how: "Bæði *Kári* og *Jón* eru karlkyn, eins og *honum*. En Jón lánar ekki sjálfum sér, svo að *honum* er Kári.",
+    how: "Bæði *Kári* og *Jón* eru í karlkyni, eins og *honum*. En Jón lánar ekki sjálfum sér, svo að *honum* er Kári.",
     forms: [],
   },
   /* issue #40: steps 4–6, shown only to a pupil whose answers the server
@@ -900,8 +900,8 @@ export const EXAMPLES = {
     forms: [],
   },
   or_ordtak: {
-    q: "„Við spiluðum til að drepa tímann.“ Hvað merkir *að drepa tímann*? *koma of seint · gera eitthvað svo að biðin líði hraðar · skemma klukku*",
-    a: "gera eitthvað til að biðin líði hraðar",
+    q: "„Við spiluðum á flugvellinum til að drepa tímann.“ Hvað merkir *að drepa tímann*? *koma of seint · gera eitthvað svo að biðin líði hraðar · skemma klukku*",
+    a: "gera eitthvað svo að biðin líði hraðar",
     how: "Ekki lesa orðtak orð fyrir orð: enginn getur drepið tíma. Skoðaðu setninguna í kring. Fólkið bíður á flugvelli og spilar á meðan, svo að orðtakið merkir að **stytta sér biðina**.",
     forms: [],
   },
@@ -989,7 +989,7 @@ export const EXAMPLES = {
   },
   mb_snid: {
     q: "Þú sendir íþróttafélagi tölvupóst. Hvað hæfir best? *Ég vil skrá mig á námskeiðið.* · *Hæ, ég er sko til í þetta.* · *Skráið mig, þetta verður geðveikt!*",
-    a: "Ég vil skrá mig á námskeiðið í sumar.",
+    a: "Ég vil skrá mig á námskeiðið.",
     how: "Spyrðu: Hver les? Hvert er tilefnið? Íþróttafélag er ekki vinur þinn, og þá hæfa heil setning og hlutlaus orð. *Hæ*, *sko* og *geðveikt* eru talmál og eiga heima í spjalli við vini.",
     forms: [],
   },
@@ -1002,13 +1002,13 @@ export const EXAMPLES = {
   st_nn: {
     q: "Bókin er ___. Veldu: *lesin · lesinn*",
     a: "lesin",
-    how: "Finndu orðið sem lýst er: *bókin*. Það er kvenkyn. Prófaðu *mín*: *bókin mín* hefur eitt *n* og þá líka *lesin*. Um karlkynsorð væri það *lesinn*: *textinn minn* er *lesinn*.",
+    how: "Finndu orðið sem lýst er: *bókin*. Það er kvenkynsorð. Prófaðu *mín*: *bókin mín* hefur eitt *n* og þá líka *lesin*. Um karlkynsorð væri það *lesinn*: *textinn minn* er *lesinn*.",
     forms: ["lesa|so|LHÞT-SB-KVK-NFET=lesin", "lesa|so|LHÞT-SB-KK-NFET=lesinn"],
   },
   st_y: {
     q: "Veldu rétta orðið í báðar setningarnar. Ég þarf að ___ vatnsflöskuna: *fylla* eða *filla*. Hún er besta ___ mín: *vinkona* eða *vynkona*.",
     a: "fylla · vinkona",
-    how: "Finndu skylt orð. *Fylla* er skylt *fullur*, með *u*, og þá er skrifað *y*. Ekkert orð skylt *vinkona* hefur *u*, *o*, *ú*, *jú*, *jó* eða *au*, og þá er skrifað *i*.",
+    how: "Finndu skylt orð. *Fylla* er skylt *fullur*, með *u*, og þá er skrifað *y*. *Vinkona* er skylt *vinur* og *vinátta*: fyrsta sérhljóðið breytist aldrei í *u*, *o*, *ú*, *jú*, *jó* eða *au*, og þá er skrifað *i*.",
     forms: ["fylla|so|GM-NH=fylla", "fullur|lo|FSB-KK-NFET=fullur", "vinkona|kvk|NFET=vinkona"],
   },
   st_stafur_ord: {
@@ -1020,13 +1020,13 @@ export const EXAMPLES = {
   st_stafur: {
     q: "Smelltu á orðin sem eiga að byrja á stórum staf: *Í október fór embla til noregs að læra norsku.*",
     a: "Embla · Noregs",
-    how: "*Embla* er nafn á einni tiltekinni manneskju og *Noregs* nafn á einu landi: sérnöfn. Mánuðurinn *október* og tungumálið *norsku* eru ekki nöfn og eru með litlum staf.",
+    how: "*Embla* er nafn á einni tiltekinni manneskju og *Noregs* nafn á einu landi: sérnöfn. Heiti mánaða og tungumála eru ekki sérnöfn og eru með litlum staf: *október*, *norsku*.",
     forms: [],
   },
   st_merki: {
     q: "Hvaða greinarmerki á að standa í eyðunni? *Anna spurði hvort við kæmum___* Veldu: *punktur · spurningarmerki · komma · ekkert greinarmerki*",
     a: "punktur",
-    how: "Lestu upphátt: er einhver spurður beint? Nei, hér er sagt frá því að Anna spurði. Það er **óbein spurning** og á eftir henni kemur punktur, ekki spurningarmerki.",
+    how: "Lestu upphátt: Er einhver spurður beint? Nei, hér er sagt frá því að Anna spurði. Það er **óbein spurning** og á eftir henni kemur punktur, ekki spurningarmerki.",
     forms: [],
   },
   st_setning: {

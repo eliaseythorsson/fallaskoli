@@ -683,35 +683,36 @@ for _name in CLASSES[:-1]:
 # ---------------------------------------------------------------------------
 # í or á — the convention for places and events, in the sense "fara í/á X" and
 # "vera í/á X". Only the nouns where one of the two is clearly the usual choice.
-# Nouns with no entry are never substituted under í or á.
+# Nouns with no entry are never substituted under í or á. *land* has none: it is
+# *úti á landi* but *í landinu*, and neither goes for every sentence.
 PREP_I = _s("""
 afmæli apótek auðn bakarí bakherbergi banki bardagi barnaherbergi baðherbergi
 borg borðstofa brúðkaup byrgi bær bíll bílskúr bíó bókabúð búningsherbergi
-bústaður búð dalur dans dýflissa eldhús eyðimörk fangaklefi fangelsi ferð
+bústaður búð dalur dans dýflissa dýragarður eldhús eyðimörk fangaklefi fangelsi ferð
 ferðalag flug flugvél framhaldsskóli frumskógur frí fundarherbergi fótbolti
 gagnfræðaskóli garður gestaherbergi grunnskóli gönguferð heimsókn hellir
 helvíti herbergi hesthús himnaríki hlaða hverfi hádegismatur háskóli hólmur
 höll hús jarðarför kapphlaup kastali keppni kirkja kjallari klaustur kofi
-kvikmyndahús kvöldmatur land leikhús leit lest menntaskóli messa miðskóli
-morgunmatur mötuneyti mýri paradís próf rúta setustofa skáli skógur skóli
+kvikmyndahús kvöldmatur leikhús leit lest matsalur menntaskóli messa miðskóli
+morgunmatur mötuneyti mýri paradís próf réttarsalur rúta setustofa skemmtigarður skáli skógur skóli
 skúr snjóhús stofa strætó stríð sumarbústaður sumarfrí sumarhús sund sundlaug
-svefnherbergi sveit veisla verslun verslunarmiðstöð vinna vinnustofa virki
-íbúð útför útilega útland þorp þvottahús
+svefnherbergi sveit veisla verksmiðja verslun verslunarmiðstöð vinna vinnustofa virki
+íbúð útför útilega þorp þvottahús
 """)
 
 PREP_A = _s("""
 akur ball bar bensínstöð biðstofa blaðamannafundur braut brautarpallur brekka
-bryggja bás bílastæði bókasafn dansgólf dansleikur dýragarður elliheimili
+bryggja bás bílastæði bókasafn dansgólf dansleikur elliheimili
 eyja fjall fjara flugbraut flugvöllur flöt frumsýning fundur fyrirlestur
 gangstétt gata geðsjúkrahús gistiheimili gistihús grasflöt gólf haf heimavist
 herstöð hlíð hraðbraut háaloft hátíð hæli hæð hóll hótel hótelherbergi höfn
 jökull kaffihús kaffistofa klettur klósett kosning krá lager leikvangur
-leikvöllur lestarstöð listasafn læknastofa lögreglustöð matsalur mótel
+leikvöllur lestarstöð listasafn læknastofa lögreglustöð mótel
 norðurpóll námskeið næturklúbbur næturvakt pallur pósthús rannsóknarstofa
-rannsóknastofa ráðstefna réttarhald réttarsalur safn samkoma sjór sjúkrahús
-sjúkrastofa skemmtigarður skrifstofa skurðstofa skólaball spítali stefnumót
+rannsóknastofa ráðstefna réttarhald safn samkoma sjór sjúkrahús
+sjúkrastofa skrifstofa skurðstofa skólaball spítali stefnumót
 stræti strönd stöð stúka svæði sýning tindur torg tún uppboð vakt vatn
-veitingahús veitingastaður verksmiðja verkstæði verönd vitnastúka völlur
+veitingahús veitingastaður verkstæði verönd vitnastúka völlur
 æfing útsala þak þilfar
 """)
 
@@ -865,7 +866,7 @@ altari gátt hvelfing hásæti legsteinn loka
 
 austurströnd bás bækistöð föðurland fylki gettó gullnáma heimsveldi herbúð
 hestbak hlið hola horn hvíla höfuðstöð konungsríki kró kví nýlenda plantekra
-rúst síki skutur stafn stjórnstöð stúka svínastía umdæmi undankomuleið
+rúst síki skutur stafn stjórnstöð stúka svínastía umdæmi undankomuleið útland
 vesturland vitnastúka víti ættjörð
 
 eldflaug flaug fleki geimfar geimflaug geimskip hestvagn loftfar

@@ -309,7 +309,7 @@ def _gender_of_terminal(t):
 
 
 def refine_roles(toks, terms, paths):
-    """Three places where the parse's role is not the one a teacher would give.
+    """Four places where the parse's role is not the one a teacher would give.
 
     1. *Það eru fjögur börn í hópnum*: the parse makes the expletive *það* the
        subject and the children a predicative. School grammar calls *það* a
@@ -342,6 +342,19 @@ def refine_roles(toks, terms, paths):
                 for i in subj + prd:
                     toks[i]['r'] = None
                 subj = []
+        # 4. *ef hann væri hér*, *að prófið væri á föstudaginn*: with no subject
+        #    in the clause, a nominative noun or pronoun standing right before
+        #    the finite verb of being is the subject; the parse called it the
+        #    predicative.
+        if not subj:
+            for i in idx:
+                if toks[i]['r'] == 'sagnfylling' and toks[i]['c'] in ('nafnorð', 'fornafn') \
+                        and i + 1 in idx and toks[i + 1]['c'] == 'sagnorð' \
+                        and toks[i + 1]['l'] in ('vera', 'verða') \
+                        and any(x in (toks[i + 1].get('m') or '') for x in ('-FH-', '-VH-')):
+                    toks[i]['r'] = 'frumlag'
+                    subj = [i]
+                    break
         if subj:
             continue
         path0 = paths.get(idx[0], [])
@@ -1073,7 +1086,7 @@ def main():
         if _text in _seen_text:
             raise SystemExit(
                 'Sama setningin tvisvar í content/setningar/setningar.tsv: %r (eyður: %s og %s).\n'
-                'Handfestan er lykluð eftir texta, svo afrit fela breytingar. '
+                'Skráin data/manifest.json er lykluð eftir texta, svo tvítekin setning felur breytingar. '
                 'Breyttu textanum eða fjarlægðu aðra færsluna.'
                 % (_text, _seen_text[_text], _slot))
         _seen_text[_text] = _slot
@@ -1111,7 +1124,7 @@ def main():
     check_numeral_predicative(out)
 
     if guard.relemma:
-        print('ÓLÍKLEG LEMMA — greining tekin úr umferð:', len(guard.relemma))
+        print('ÓLÍKLEGAR LEMMUR — greining tekin úr umferð:', len(guard.relemma))
         for (s_, i_, w_, l_, m_, why) in guard.relemma:
             print(f'   {w_!r} -> {l_!r} ({m_}) í {s_[:60]!r}: {why}')
     guard.check_overrides_all_used()
@@ -1150,7 +1163,7 @@ def main():
     for (lvl, text, slot, *_r), o in zip(sentences.S, out):
         if slot and o['slot'] is None:
             print('   SLOT NOT FOUND:', repr(slot), 'in', repr(text))
-    print('eyður sem eru ekki spurðar sem eyðufylling (nf):',
+    print('eyður sem ekki er spurt um í eyðufyllingu (nf):',
           sum(1 for o in out if o.get('nf')))
 
     # A slot under í or á is not a template — section 6. Printed so the number

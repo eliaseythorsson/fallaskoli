@@ -30,8 +30,8 @@ index 750f274..efd019c 100644
 +erased with the account. The child sees the result: what is open, and in
 +Stillingar one line when an adult has put them back. **A classmate** who tries
 +to challenge a pupil whose duels have not opened on Námsleiðin yet is told only
-+that the pupil has not come to duels yet (*Þessi nemandi er ekki kominn að
-+einvígjum á Námsleiðinni sinni enn*), nothing more. The recipient is the same
++that the pupil has not come to duels yet (*Þessi nemandi er ekki enn kominn að
++einvígjum á Námsleiðinni sinni*), nothing more. The recipient is the same
 +teacher as for the skill map, so it needs no new lawful basis, but it is
 +something new the teacher sees and does: the in-app notice (`/personuvernd`) says it, and
 +`PRIVACY_VERSION` should move with the release that carries it (the owner's
@@ -68,8 +68,8 @@ index 986f767..5dfc2eb 100644
        gælunafnið þitt aðeins ef þú ert á stigatöflunni; annars heitir þú þar „Leikmaður“
 -      og númer.</li>
 +      og númer. Ef bekkjarfélagi reynir að skora á þig í einvígi áður en einvígin hafa
-+      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki komin(n) að
-+      einvígjum enn.</li>
++      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki enn komin(n) að
++      einvígjum.</li>
    <li><b>Allur hópurinn, ef kennarinn setur sameiginlegt markmið</b> — sér eina samtölu
        fyrir vikuna: hve mörg rétt svör hópurinn hefur gefið, eða hve margir hafa lokið
        tilteknum fjölda lota. Þín svör teljast með, líka þótt þú sért ekki á stigatöflunni,
@@ -78,7 +78,7 @@ index 986f767..5dfc2eb 100644
        <b>ekki</b> það sem þú skrifar í svörin, því það er aldrei geymt, ekki hvaða orð
        fóru úrskeiðis hjá þér og ekki hvenær eða hve lengi þú æfir þig. Undir <i>Aðgangurinn minn</i> stendur hver það er.
 +      Ef þú ert á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
-+      „Áfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
++      „Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða einhver fullorðinn hefur opnað allt efnið.
 +      Hann getur sett þig aftur á Námsleiðina, fært einn flokk fremst eða opnað allt efnið
 +      fyrir þig. Þar sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.
        Forsjáraðilar í öðrum hópum sjá ekkert um þig.</li>

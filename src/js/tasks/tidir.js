@@ -108,7 +108,9 @@ function tenseSlots(lex) {
     } else if (!found.length && verbs.length === 1) {
       const t = s.tok[verbs[0]];
       const m = /^GM-FH-(NT|ÞT)-/.exec(t.m);
-      if (m && !t.rj && !["munu", "skulu"].includes(t.l))
+      /* not a form the build could not settle the tense of: *Ég hitti barnið*
+         is past to every reader, and *hitti* is the present as well */
+      if (m && !t.rj && !(t.u || []).includes("tíð") && !["munu", "skulu"].includes(t.l))
         list.push({ s, tense: m[1] === "NT" ? "nútíð" : "þátíð", marks: verbs, aux: null, verb: t, key: `${s.t}#${verbs[0]}` });
     }
   }

@@ -295,7 +295,7 @@ export function createCalibration({ store, env = process.env, lex, cellMarks, au
       return c;
     });
     if (entry && entry.changes.length)
-      await audit("kerfi", "kvörðun", null, `${entry.changes.length} gildi breyttust`);
+      await audit("kerfi", "kvörðun", null, `breytt gildi: ${entry.changes.length}`);
     return entry;
   }
 

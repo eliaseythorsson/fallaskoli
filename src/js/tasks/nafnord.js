@@ -15,7 +15,7 @@ import { diffOf } from "../core/difficulty.js";
 import { skillLevel } from "../core/progress.js";
 import { wordKey } from "../core/state.js";
 import { explainAdjective } from "./explain.js";
-import { showable, fittingAdjectives } from "./frames.js";
+import { showable, addedAdjectives, mayAddModifier } from "./frames.js";
 import { built } from "./effects.js";
 import { nounCloze } from "./cloze.js";
 import { pick, wpick, shuffle, askable, bandFor, forcedCell, cellWeight, cellEase, cap1, topByRank } from "./shared.js";
@@ -41,19 +41,20 @@ function fillWith(lex, view, rng, noun) {
      and only where one can stand. Beside a numeral, a pronoun, an adjective
      or the article it cannot: "Tveir þessir hestar", "Ég á góða þessa vini",
      "Sú góð kona". And *þessi* is not put before a word that is the
-     predicative of *þetta* ("Þetta er þessi hugmynd"). */
+     predicative ("Þetta er þessi hugmynd"). Nor is anything added to a
+     sentence that is not a frame: "þegar þessi mamma hafði mokað", "Góða
+     fundinum var frestað" (frames.js `mayAddModifier`). */
   const mayAdj = P.skill("lysingarord");
   const mayDem = P.skill("fornofn");
   const MODIFIER = ["töluorð", "lýsingarorð", "fornafn", "greinir"];
   const prev = s.tok[s.slot - 1], next = s.tok[s.slot + 1];
   const crowded = s.fixed || (prev && (MODIFIER.includes(prev.c) || prev.rj))
     || (next && (MODIFIER.includes(next.c) || next.rj));
-  const afterThetta = t.r === "sagnfylling";
   /* A review (tasks/review.js) asks for the noun as it was missed, bare. */
-  if (!view.force && !crowded && (mayAdj || mayDem) && rng() < pPhrase) {
+  if (!view.force && !crowded && (mayAdj || mayDem) && mayAddModifier(s) && rng() < pPhrase) {
     const kyn = n.c.toUpperCase();
     const cn = (a.fall === "ÞG" ? "ÞGF" : a.fall) + (a.tala === "fleirtala" ? "FT" : "ET");
-    if (mayDem && rng() < pDem && !a.greinir && !afterThetta) {
+    if (mayDem && rng() < pDem && !a.greinir && !n.na) {
       const d = lex.lookup("þessi", "fn");
       const dm = `${kyn}-${cn}`;
       const f = d && askable(P, dm) && d.forms[dm];
@@ -65,10 +66,11 @@ function fillWith(lex, view, rng, noun) {
         task.why = "Ábendingarfornafnið *þessi* lagar sig að nafnorðinu: það stendur í sama kyni, sömu tölu og sama falli. Nafnorð sem stendur með *þessi* fær ekki greini.";
       }
     } else if (mayAdj) {
-      /* Not any adjective: one that suits this kind of noun. A random one
-         out of 980 gave "óléttir lyklar". A noun of a class with no fitting
-         adjective (an abstract, a body part, weather) is asked bare. */
-      const pool = fittingAdjectives(n.s).map((o) => lex.lookup(o, "lo")).filter(Boolean);
+      /* Not any adjective: one that suits this kind of noun and can be added
+         to a sentence written without it. A random one out of 980 gave
+         "óléttir lyklar". A noun of a class with no such adjective (an
+         abstract, an event, food) is asked bare. */
+      const pool = addedAdjectives(n).map((o) => lex.lookup(o, "lo")).filter(Boolean);
       const adj = pool.length ? pick(pool, rng) : null;
       const deg = a.greinir ? "FVB" : "FSB";
       const am = `${deg}-${kyn}-${cn}`;
@@ -117,6 +119,12 @@ export function noChoice(lex, view, rng) {
    EVERY cell in it is allowed. Filtering the rows instead would produce a table
    with a hole in it, which teaches the wrong shape of the paradigm — the point
    of the table is that it is complete. */
+/* BÍN lists a singular for these, but they are used in the plural:
+   "hér er viðskipti" is not Icelandic, and no table asks for *viðskiptis*.
+   The data has no general mark for such words; this list holds the ones found
+   in the pool by reading it. */
+const NOUN_PLURAL_IN_USE = new Set(["viðskipti", "áhrif"]);
+
 export function tableNoun(lex, view, rng) {
   const { S } = view;
   const P = view.policy;
@@ -125,7 +133,7 @@ export function tableNoun(lex, view, rng) {
      the column must be showable for the word (no plural of *friður*), and
      the policy must allow every cell in it. */
   const colsOf = (n) => COLS.filter((c) => CASES.every((cs) => n.forms[mark(cs.k, c.k)])
-    && showable(n, mark("NF", c.k))
+    && showable(n, mark("NF", c.k)) && !(NOUN_PLURAL_IN_USE.has(n.o) && c.k.startsWith("ET"))
     && P.marks(CASES.map((cs) => mark(cs.k, c.k))));
   /* A review asks for the column its cell is in. */
   const fc = forcedCell(view);
@@ -169,10 +177,6 @@ export function tableNoun(lex, view, rng) {
    never asked. */
 const VOWEL_END = /[aeiouyáéíóúýæö]$/i;
 const NOUN_IRREGULAR = new Set(["faðir", "móðir", "bróðir", "systir", "dóttir"]);
-/* BÍN lists a singular for these, but they are used in the plural:
-   "hér er viðskipti" is not Icelandic. The data has no general mark for such
-   words; this list holds the ones found in the pool by reading it. */
-const NOUN_PLURAL_IN_USE = new Set(["viðskipti", "áhrif"]);
 const SG = ["NFET", "ÞFET", "ÞGFET", "EFET"];
 /* The helper words of the lesson's own examples: hér er hestur — til hests. */
 const SG_HELPER = { NFET: "hér er", ÞFET: "um", ÞGFET: "frá", EFET: "til" };

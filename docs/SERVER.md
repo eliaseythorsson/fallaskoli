@@ -180,7 +180,7 @@ the first time they log in **in the same browser they practised in**: the progre
 up to the server and the local copy is left untouched.
 
 If it is a different browser or a different computer: open the old file there, go
-to **Stillingar og námsefni → Færa milli tækja** and press **Afrita framvindu**
+to **Stillingar → Færa milli tækja** and press **Afrita framvindu**
 (the progress is copied as text; save it in a file), then log in on the server,
 open the same place and press **Líma inn framvindu** or **Lesa inn skrá** with it.
 
@@ -306,14 +306,14 @@ thing is switched on or off.
 
 ### 4.1 The admin page
 
-It is the **Umsjón** section of **Stillingar og námsefni** and **only you can see it**. It holds:
+It is the **Umsjón** section of **Stillingar** and **only you can see it**. It holds:
 
 - **The data set** — one button, *Hlaða upp skrá*. You choose the JSON file once and it goes up
   whole. After that every word definition comes from there and the program
   **never** sends a request per word. The status shows what is installed, when,
   and how many definitions.
 - **Users** — everyone, with a status. *Hleypa inn* (admit), *Útiloka* (block),
-  *Fela úr stigatöflu* (hide from the leaderboard). Blocking takes nothing away
+  *Taka af stigatöflu* (hide from the leaderboard). Blocking takes nothing away
   from the progress; it waits intact.
 
 | What you want | Where |

@@ -136,7 +136,7 @@ function submitHunt(app) {
     if (alt && g.viaAlt.includes(key)) {
       list.push(`<li><span class="mk ok">✓</span>
         <span class="forms">${esc(alt.w)}</span> → <span class="forms">${esc(t.edits[alt.key])}</span>
-        <span class="faint">— þú lagaðir hinn enda villunnar, og það er rétt. Hin leiðin:
+        <span class="faint">— þú lagaðir hitt orðið, og það er líka rétt. Hin leiðin:
         <span class="forms">${esc(tk.w)}</span> → <span class="forms">${esc(tk.err.answers[0])}</span>.</span>
         <br><span class="huntwhy">${fmt(tk.err.why)}</span></li>`);
       return;
@@ -158,7 +158,7 @@ function submitHunt(app) {
     document.querySelector("#task .hunt").outerHTML = marked;
     $("huntedits").innerHTML = "";
     $("verdict").innerHTML = `<div class="verdict ${g.ok ? "ok" : "no"}">${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${g.ok ? cheer(CHEERS_OK) : `${fixed} af ${n} villum lagaðar`}</h3>
+    <h3>${g.ok ? cheer(CHEERS_OK) : `Þú lagaðir ${fixed} af ${n} ${n === 1 ? "villu" : "villum"}`}</h3>
     <ul class="huntlist">${list.join("")}${alarmList.join("")}</ul>
     ${g.ok ? "" : `<p class="streakline">Textinn stendur nú réttur. Grænt: villa sem þú lagaðir. Rautt: villa sem stóð eftir. Yfirstrikað: rétt orð sem þú breyttir.</p>`}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
@@ -178,7 +178,7 @@ RENDER.smidja = function (app) {
     <p class="eyebrow"><span>Setningasmiðja</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <div class="wcards">${t.cards.map((c) => cardHTML(c)).join('<span class="wdash">–</span>')}</div>
     <p class="gloss">Búðu til eina setningu úr orðunum, í þessari röð. Beygðu hvert orð svo það passi
-      í setninguna. Tíð sagnarinnar og tala nafnorðanna standa á spjöldunum; fallið finnur þú sjálf(ur).</p>
+      í setninguna. Tíð sagnarinnar og tala nafnorðanna standa á spjöldunum; fallið þarft þú að finna.</p>
     <div class="answer">
       <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="skrifaðu setninguna…">
       <button class="go" id="check">Athuga</button></div>
@@ -207,8 +207,8 @@ function submitWorkshop(app) {
   answer(app, t, j, draw, {
     response, why: "",
     prompt: "Lagaðu orðin á rauðu spjöldunum og skrifaðu setninguna aftur.",
-    note: `<div class="why"><b>athugið</b>${right} af ${total} orðum rétt beygð.${g.extra.length
-      ? ` Þessi orð áttu ekki heima í setningunni: ${g.extra.map(esc).join(", ")}` : ""}</div>`,
+    note: `<div class="why"><b>athugið</b>Þú beygðir ${right} af ${total} orðum rétt.${g.extra.length
+      ? ` Þetta átti ekki heima í setningunni: ${g.extra.map(esc).join(", ")}.` : ""}</div>`,
     inputs: [$("ans")],
     onMiss: () => { document.querySelector("#task .wcards").innerHTML = t.cards.map((c, k) =>
       cardHTML(c, !c.fixed && !g.per[k].ok ? "wrongpick" : "")).join('<span class="wdash">–</span>'); },
@@ -230,13 +230,13 @@ function drawWorkshop(app, t, j) {
   const slips = g.per.filter((p) => p.ok && p.slip);
   const head = ok && j.retry ? retryRightHTML(xp)
     : `${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${ok ? cheer(CHEERS_OK) : `${right} af ${total} orðum rétt beygð`}</h3>`;
+    <h3>${ok ? cheer(CHEERS_OK) : `Þú beygðir ${right} af ${total} orðum rétt`}</h3>`;
   $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}">${head}
     <p>${ok && g.inOrder && !j.retry ? "" : "Rétt: "}<b>${esc(model)}</b></p>
     ${ok && !g.inOrder ? `<p class="streakline">Öll orðin eru rétt beygð. Röðin hér að ofan er sú sem spjöldin sýndu.</p>` : ""}
     ${misses ? `<ul class="huntlist">${misses}</ul>` : ""}
     ${slips.length ? `<p class="streakline">Gáðu að broddunum: ${slips.map((p) => `<span class="forms">${esc(p.typed)}</span> → <span class="forms">${esc(p.form)}</span>`).join(", ")}</p>` : ""}
-    ${g.extra.length ? `<p class="streakline">Þessi orð áttu ekki heima í setningunni: ${g.extra.map(esc).join(", ")}</p>` : ""}
+    ${g.extra.length ? `<p class="streakline">Þetta átti ekki heima í setningunni: ${g.extra.map(esc).join(", ")}.</p>` : ""}
     ${whyBox(structureNote(t.s), "bygging")}
     ${ok && j.retry ? RETRY_STILL_MISS : ""}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
@@ -276,7 +276,7 @@ RENDER.umritun = function (app) {
     $("hint").disabled = true;
     $("verdict").innerHTML = `<div class="verdict neutral"><h3>Vísbending</h3>
       <p>${fmt(t.hint || TRANSFORM_HINT[t.kind] || "")}</p>
-      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki sem villa.</p></div>`;
+      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki villa.</p></div>`;
   };
 };
 
@@ -288,9 +288,9 @@ const TRANSFORM_NAME = {
 const TRANSFORM_HINT = {
   past: "Finndu sagnirnar sem beygjast í persónu og settu þær í þátíð. Annað breytist ekki.",
   plural: "Frumlagið fer í fleirtölu. Hvaða orð laga sig að því? Sögnin gerir það alltaf, og lýsingarorð eða fornöfn sem standa með því.",
-  passive: "Andlagið verður frumlag og stendur fremst. Svo kemur *vera* í sömu tíð og sögnin var og lýsingarháttur þátíðar.",
-  igaer: "Sögnin stendur alltaf í öðru sæti. Ef *Í gær* er fremst, hvar lendir þá frumlagið? Og í hvaða tíð er sögnin?",
-  amorgun: "Sögnin stendur alltaf í öðru sæti. Ef *Á morgun* er fremst, hvar lendir þá frumlagið? Um framtíð notum við oftast nútíð.",
+  passive: "Andlagið verður frumlag og stendur fremst. Svo koma *vera*, í sömu tíð og sögnin var, og lýsingarháttur þátíðar.",
+  igaer: "Í fullyrðingarsetningu er sögnin sem beygist í öðru sæti. Ef *Í gær* er fremst, hvar lendir þá frumlagið? Og í hvaða tíð er sögnin?",
+  amorgun: "Í fullyrðingarsetningu er sögnin sem beygist í öðru sæti. Ef *Á morgun* er fremst, hvar lendir þá frumlagið? Um framtíð notum við oftast nútíð.",
   active: "Hver gerði það? Sá sem stendur á eftir *af* verður frumlag og fer í nefnifall. Sögnin beygist sjálf, í sömu tíð og *er* eða *var*.",
   question: "Í já/nei-spurningu kemur sögnin fremst og frumlagið strax á eftir. Annað stendur óbreytt.",
   join: "Á eftir aukatengingu (*þegar, ef, áður en* …) stendur frumlagið á undan sögninni. Ef aukasetningin er fremst kemur sögnin í aðalsetningunni strax á eftir henni.",
@@ -352,7 +352,7 @@ function drawTransform(app, t, j, val) {
     return;
   }
   const other = t.kind === "passive"
-    ? `<p class="streakline">${fmt("Gerandinn (*af* …) má fylgja eða sleppa: hvort tveggja er rétt.")}</p>` : "";
+    ? `<p class="streakline">${fmt("Gerandinn (*af* …) má fylgja eða falla brott: hvort tveggja er rétt.")}</p>` : "";
   /* After a second try, every sentence the pupil wrote that was wrong. */
   const wrote = t.retried ? (t.tries || []).map((x) => x.typed.trim()) : [val.trim()];
   const head = ok && j.retry ? retryRightHTML(xp)

@@ -20,7 +20,7 @@
 import { EX } from "../../../data/exercises.js";
 import { built, FX } from "./effects.js";
 import { pick, wpick, bandFor, levelFor, nearBand, pickItem, textSentence, cap1, clean, fresh, forcedCell,
-         lexWord, tokenKey } from "./shared.js";
+         lexWord, tokenKey, fixedPhraseAt } from "./shared.js";
 
 const SKILL = "obeygjanleg";
 const KIND = new Map(EX.adverbKinds.map((x) => [x.o, x.k]));
@@ -44,7 +44,7 @@ function adverbSlots(lex) {
   for (const s of lex.sentences) {
     if (!clean(s)) continue;
     s.tok.forEach((t, i) => {
-      const kind = t.c === "atviksorð" && !t.rj ? KIND.get(t.l) : null;
+      const kind = t.c === "atviksorð" && !t.rj && !fixedPhraseAt(s, i) ? KIND.get(t.l) : null;
       if (kind) list.push({ s, i, t, kind, key: `${s.t}#${i}` });
     });
   }
@@ -80,6 +80,9 @@ export function obAdverbKind(lex, view, rng) {
 /* The three members of a set by what they answer. */
 const ROLE = ["hvert", "hvar", "hvaðan"];
 const ROLE_SAYS = ["**hvert** (hreyfing á staðinn)", "**hvar** (kyrrstaða)", "**hvaðan** (hreyfing frá staðnum)"];
+/* One set is the question words themselves, and "*Hvert* segir hvert" says
+   nothing: of them the pupil is told what each asks about. */
+const ROLE_ASKS = ["hreyfingu á staðinn", "kyrrstöðu", "hreyfingu frá staðnum"];
 
 /** inn, inni eða innan? The options are the set, always in the order
     hvert – hvar – hvaðan. */
@@ -90,13 +93,19 @@ export function obAdverbPlace(lex, view, rng) {
   const first = i === 0;
   const fix = (f) => (first ? cap1(f) : f);
   const whyNot = {};
-  x.set.forEach((o, k) => { if (o !== x.a) whyNot[fix(o)] = `*${cap1(o)}* segir ${ROLE_SAYS[k]}. Hér er spurt **${ROLE[x.role]}**.`; });
+  const asking = x.set[0] === ROLE[0];
+  x.set.forEach((o, k) => {
+    if (o !== x.a) whyNot[fix(o)] = asking ? `*${cap1(o)}* spyr um ${ROLE_ASKS[k]}. Hér er spurt um **${ROLE_ASKS[x.role]}**.`
+      : `*${cap1(o)}* segir ${ROLE_SAYS[k]}. Hér er spurt **${ROLE[x.role]}**.`;
+  });
   return built({
     type: "choice", skill: SKILL, s, i, lesson: "atviksord",
     title: `${cap1(x.set[0])}, ${x.set[1]} eða ${x.set[2]}?`, question: "Hvaða atviksorð passar í eyðuna?",
     options: x.set.map(fix), answer: fix(x.a),
-    why: `Spurðu: **${ROLE[x.role]}?** *${cap1(x.a)}* segir ${ROLE_SAYS[x.role]}. `
-      + `*${cap1(x.set[0])}* segir hvert, *${x.set[1]}* hvar og *${x.set[2]}* hvaðan.`,
+    why: asking
+      ? `Hér er spurt um **${ROLE_ASKS[x.role]}**: *${x.a}*. *Hvert* spyr um ${ROLE_ASKS[0]}, *hvar* um ${ROLE_ASKS[1]} og *hvaðan* um ${ROLE_ASKS[2]}.`
+      : `Spyrðu: **${ROLE[x.role]}?** *${cap1(x.a)}* segir ${ROLE_SAYS[x.role]}. `
+        + `*${cap1(x.set[0])}* segir hvert, *${x.set[1]}* hvar og *${x.set[2]}* hvaðan.`,
     whyNot,
     base: 8, lvl: levelFor(view.policy, x.lvl), cell: "aostadur:" + ROLE[x.role], word: lexWord(lex, x.a, "ao"),
     item: x.t, tags: ["aostadur"], miss: ["ao_stadur"],
@@ -107,8 +116,12 @@ const STIG_OF = { MST: "miðstig", EST: "efsta stig" };
 const degreeWhy = (f, stig, regular) => `*${f[0]}* stigbreytist ${regular ? "reglulega" : "**óreglulega**"}: `
   + `*${f[0]} – ${f[1]} – ${f[2]}*. ${cap1(stig)} er *${stig === "miðstig" ? f[1] : f[2]}*.`;
 
-/** Does the comparison keep the stem of the adverb (*oft – oftar*)? */
-const regularDegrees = (f) => f[1].startsWith(f[0].slice(0, 2)) && f[2].startsWith(f[0].slice(0, 2));
+/** Is the comparison regular, as the lesson says it: *-ar* and *-ast* added to
+    the adverb's own stem (*oft – oftar – oftast*, *hratt – hraðar – hraðast*)?
+    Not *lengi – lengur – lengst*, *inni – innar – innst* or *vel – betur – best*.
+    `f` is [frumstig, miðstig, efsta stig]. BÍN gives some a miðstig in *-ara*
+    first (*hraðara*), which is as regular. Exported for the tests. */
+export const regularDegrees = (f) => f[1][0] === f[0][0] && f[2][0] === f[0][0] && /ara?$/.test(f[1]) && /ast$/.test(f[2]);
 
 /**
  * The miðstig or efsta stig of an adverb, written. Half the time in a

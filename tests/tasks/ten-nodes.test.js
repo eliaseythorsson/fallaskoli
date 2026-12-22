@@ -34,6 +34,7 @@ import { judge } from "../../src/js/core/answer.js";
 import { questionSig } from "../../src/js/core/run.js";
 import { typeById } from "../../src/js/tasks/index.js";
 import { TENSES, tenseWhy } from "../../src/js/tasks/tidir.js";
+import { regularDegrees } from "../../src/js/tasks/atviksord.js";
 import { buildFresh, freshView, poolLex } from "../pools.js";
 import { seeded } from "../../src/js/core/duel.js";
 import { slow } from "../slow.js";
@@ -298,6 +299,25 @@ test("ob_ao_stig: the form asked is BÍN's, in a sentence and beside the adverb"
   assert.ok(inSentence > 150 && alone > 150, `${inSentence}, ${alone}`);
 });
 
+test("ob_ao_stig: only a comparison in -ar, -ast on the adverb's own stem is called regular", () => {
+  const all = [...EX.adverbForms.map((x) => [x.o, x.mst[0], x.est[0]]), ...EX.adverbDegree.map((x) => x.f)];
+  /* Every adverb of the data that is not regular, read by hand. A new one
+     fails here: read its three forms and put it on the list if it belongs. */
+  const irregular = `djúpt fjarri frammi gjarna gjarnan grunnt hlýtt hreint hátt illa inni langt lengi lágt lítið mikið
+    mjög niðri norður seint skammt smátt snemma snöggt stutt suður uppi vel þröngt þungt úti`.split(/\s+/);
+  const got = [...new Set(all.filter((f) => !regularDegrees(f)).map((f) => f[0]))].sort();
+  assert.deepEqual(got, [...irregular].sort());
+  for (const f of all.filter(regularDegrees)) assert.notEqual(f[0], f[1], `${f[0]} is a miðstig already`);
+});
+
+test("adverbForms: no word is asked for a degree it is in already, and none of BÍN's typing errors passes", () => {
+  for (const x of EX.adverbForms) {
+    assert.ok(!x.mst.includes(x.o) && !x.est.includes(x.o), `${x.o} is a miðstig already (*síðar, frekar*)`);
+    if (/lega$/.test(x.o)) assert.deepEqual([x.mst, x.est], [[x.o + "r"], [x.o + "st"]], x.o);   // *leinkenniegar*
+  }
+  for (const o of ["síðar", "frekar", "aftar", "nærri", "varla"]) assert.ok(!EX.adverbForms.some((x) => x.o === o), o);
+});
+
 /* ---------- Orðtök, málshættir, orðasambönd ----------------------------------- */
 
 test("or_ordtak, or_malshattur, or_samband: the item's own options, the right one among them, nothing made up", () => {
@@ -306,7 +326,7 @@ test("or_ordtak, or_malshattur, or_samband: the item's own options, the right on
     assert.deepEqual([...t.options].sort(), [x.d, ...x.w].sort());
     assert.equal(t.answer, x.d);
     assert.equal(t.s.t, x.ex, "the idiom is shown at work in its sentence");
-    assert.ok(t.question.includes(`*að ${x.o}*`));
+    assert.ok(t.question.includes(`*${x.o}*`));
   }
   const kinds = new Set();
   for (const t of sample("or_malshattur", 200)) {
@@ -416,7 +436,7 @@ test("or_hljodbreyting: hljóðskipti from the lexicon are between kennimyndir o
     const [a, b] = t.item.split("–");
     const v = lex.lookup(a, "so");
     assert.ok(v && v.forms["GM-FH-ÞT-1P-ET"].includes(b), `${a} – ${b}`);
-    const vowel = (w) => /^[^aáeéiíoóuúyýæö]*(au|ei|ey|[aáeéiíoóuúyýæö])/.exec(w)[1];
+    const vowel = (w) => /^[^aáeéiíoóuúyýæö]*?(au|ei|ey|j?[óú]|[aáeéiíoóuúyýæö])/.exec(w)[1];
     assert.ok(rows.has(`${vowel(a)}>${vowel(b)}`), `${a} – ${b}`);
   }
   assert.ok(derived > 20, `${derived} from the lexicon`);

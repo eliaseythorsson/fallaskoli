@@ -3,7 +3,7 @@
  * it, who sees whom, and how somebody leaves. */
 
 import { $, esc } from "./dom.js";
-import { pct } from "../core/html.js";
+import { pct, numText } from "../core/html.js";
 import { passwordProblem } from "../core/profile.js";
 import { renderPolicyEditor } from "./policyui.js";
 import { renderReportsPanel } from "./reports.js";
@@ -77,7 +77,7 @@ export function renderChoosePassword(app, { onDone } = {}) {
         <button class="go" id="cp-save">Vista og halda áfram</button>
         <button class="ghost" id="cp-out">Skrá út</button>
       </div>
-      <p class="helpnote">Ráð: nokkur orð saman eru bæði löng og auðmunuð, t.d. „blár-hestur-borðar-ís“.</p>
+      <p class="helpnote">Ráð: nokkur orð saman mynda langt lykilorð sem auðvelt er að muna, t.d. „blár-hestur-borðar-ís“.</p>
       <div id="cp-note"></div>
     </div>
   </div>`;
@@ -197,7 +197,7 @@ export function renderLogin(app, { onDone, googleUrl, pending = false, config = 
   function wireLogin() {
     $("lg-in").onclick = async () => {
       const username = $("lg-user").value.trim(), password = $("lg-pass").value;
-      if (!username || !password) return note("Fylltu út bæði reitina.");
+      if (!username || !password) return note("Fylltu út báða reitina.");
       $("lg-in").disabled = true;
       try { await logIn(username, password); }
       catch (e) { note(e.message || "Innskráning tókst ekki."); }
@@ -247,7 +247,7 @@ export function renderLogin(app, { onDone, googleUrl, pending = false, config = 
         mode = "login";
         draw(verdict((r && r.message) || "Beiðnin er komin. Umsjónarmaður hleypir þér inn.", "neutral"));
       } catch (e) {
-        note(e.message || "Tókst ekki að búa til aðgang.");
+        note(e.message || "Ekki tókst að búa til aðgang.");
         if ($("rg-go")) $("rg-go").disabled = false;
       }
     };
@@ -276,8 +276,8 @@ export function renderShareCard(app) {
   box.innerHTML = `<div class="sharecard">
     <b>Þú ert ekki á stigatöflunni.</b>
     <p class="sub">Enginn í hópnum sér gælunafnið þitt eða merkin þín fyrr en þú ákveður það.
-      Ef þú ert með sjá hinir gælunafn, stig, XP og merki — ekkert annað. Þú getur hætt
-      hvenær sem er undir <b>Stillingar → Aðgangurinn minn</b>.</p>
+      Ef þú ert með, sjá hinir gælunafn, stig, XP og merki — ekkert annað. Þú getur hætt
+      hvenær sem er í <b>Stillingum</b>, undir <b>Aðgangurinn minn</b>.</p>
     <div class="answer"><button type="button" class="go" id="share-on">Vera með á töflunni</button></div>
     <div id="share-note"></div></div>`;
   $("share-on").onclick = async () => {
@@ -347,8 +347,8 @@ export async function renderAccount(app) {
     ${info && info.teachers && info.teachers.length ? `<p class="sub">${info.teachers.length === 1
       ? `<b>${esc(info.teachers[0])}</b> er kennari eða forsjáraðili hópsins þíns og sér`
       : `<b>${info.teachers.map(esc).join(", ")}</b> eru kennarar eða forsjáraðilar hópsins þíns og sjá`}
-      hvernig þér gengur í villumynstrum og verkefnum, til að geta hjálpað þér. Ekkert sem þú skrifar
-      í svörin sést, því það er aldrei geymt.</p>` : ""}
+      hvaða villumynstur koma fram hjá þér og hvernig þér gengur í verkefnum, til að geta hjálpað þér. Ekkert sem þú skrifar
+      í svörin sést, því að það er aldrei geymt.</p>` : ""}
 
     <div class="setrow">
       <label for="ac-name">Gælunafn — það sem aðrir sjá. Ekki nota fullt nafn.</label>
@@ -367,7 +367,7 @@ export async function renderAccount(app) {
         tölurnar til að stilla þyngd spurninganna sjálfkrafa. Aðeins er talið hvort svarið var rétt eða
         rangt — ekki hvað þú skrifaðir og ekki hver svaraði.</p>
       ${cal.samples ? `<p class="helpnote" id="ac-samples"><b>Kennari hópsins þíns hefur kveikt á sýni af röngum
-        svörum.</b> Þegar þú skrifar ranga beygingarmynd getur orðið sem þú skrifaðir verið geymt — án
+        svörum.</b> Þegar þú skrifar ranga beygingarmynd kann orðið sem þú skrifaðir að vera geymt — án
         nafns, svo enginn sér hver skrifaði það. Sýnið er aðeins notað til að prófa hvort villugreiningin
         flokkar villur rétt. Ef þú tekur hakið af hér að ofan er ekkert geymt frá þér.</p>` : ""}
     </div>` : ""}
@@ -447,7 +447,7 @@ export async function renderAccount(app) {
       try {
         await app.server.setPassword($("ac-pw-old").value, $("ac-pw-new").value);
         $("ac-pw-old").value = ""; $("ac-pw-new").value = "";
-        note("Lykilorðinu er breytt. Önnur tæki þurfa að skrá sig inn aftur.", "good");
+        note("Lykilorðinu er breytt. Þú þarft að skrá þig aftur inn á öðrum tækjum.", "good");
       } catch (e) { note(e.message); }
     };
   }
@@ -593,8 +593,8 @@ async function policyPanel(app) {
     const clear = $("pol-clear");
     if (clear) clear.onclick = async () => {
       await app.server.setUserPolicy(target, null);
-      draw(await load(), `<div class="verdict good"><p>Notandinn fer aftur á
-        sjálfgefna þakið.</p></div>`);
+      draw(await load(), `<div class="verdict good"><p>Sjálfgefna þakið
+        gildir aftur um notandann.</p></div>`);
     };
   };
 
@@ -621,8 +621,8 @@ async function datasetPanel(app) {
   })();
 
   const builtLine = built
-    ? `Innbyggt í forritið: <b>${built.have.toLocaleString("is-IS")}</b> skýringar
-       af ${built.total.toLocaleString("is-IS")} orðum
+    ? `Innbyggt í forritið: skýringar á <b>${numText(built.have)}</b>
+       af ${numText(built.total)} orðum
        (${(100 * built.pct).toFixed(1).replace(".", ",")}%), settar inn með
        <code>./scripts/build.sh</code>. Ekki þarf að hlaða neinu upp.`
     : "Ekkert gagnasafn er uppsett. Forritið notar handskrifaðar skýringar á meðan.";
@@ -632,7 +632,7 @@ async function datasetPanel(app) {
     el.innerHTML = `<h3 class="sec2">Gagnasafn (orðskýringar)</h3>
       <p class="sub">${done
         ? `Uppsett hér á þjóninum: <b>${esc(status.name || "gagnasafn")}</b> —
-           ${status.count.toLocaleString("is-IS")} skýringar,
+           ${numText(status.count)} skýringar,
            ${esc(String(status.at || "").slice(0, 10))}, heimild ${esc(status.source || "?")}.
            ${built ? "Það gengur framar innbyggða safninu." : ""}`
         : builtLine}</p>
@@ -641,7 +641,7 @@ async function datasetPanel(app) {
           : built ? "Hlaða upp skrá samt" : "Hlaða upp skrá"}</label>
         <input type="file" id="ds-file" accept="application/json,.json" hidden>
       </div>
-      <p class="helpnote">Ein skrá, einu sinni. Forritið sendir aldrei beiðni á
+      <p class="helpnote">Ein skrá, einu sinni. Forritið sendir aldrei sérstaka beiðni fyrir
         hvert orð — skýringarnar koma héðan eftir það. Skrá sem er hlaðið upp
         hér gildir fyrir alla notendur þjónsins og gengur framar því safni sem
         fylgir forritinu; það er leiðin til að uppfæra orðabókina án þess að
@@ -658,12 +658,12 @@ async function datasetPanel(app) {
         payload.name = payload.name || file.name;
         const next = await app.server.putDataset(payload);
         draw(next, `<div class="verdict good"><p>Komið inn:
-          ${next.count.toLocaleString("is-IS")} skýringar.</p></div>`);
+          ${numText(next.count)} skýringar.</p></div>`);
         /* Any explanations already on screen are stale the moment this happens. */
         app.refreshDefinitions?.();
       } catch (err) {
         $("ds-note").innerHTML =
-          `<div class="verdict bad"><p>${esc(err.message || "Tókst ekki að lesa skrána.")}</p></div>`;
+          `<div class="verdict bad"><p>${esc(err.message || "Ekki tókst að lesa skrána.")}</p></div>`;
       }
     };
   };
@@ -742,7 +742,7 @@ async function usersPanel(app) {
 
     el.innerHTML = `<h3 class="sec2">Notendur</h3>
       <p class="sub">Nýir notendur koma inn með boðskóða (hér fyrir neðan) eða þú býrð þá til.
-        Að útiloka tekur ekkert af framvindunni; að eyða tekur allt.</p>
+        Sá sem er útilokaður heldur framvindu sinni; ef aðgangi er eytt hverfur allt.</p>
       <div style="overflow-x:auto"><table class="admintable">
         <tr><th>Nafn</th><th>Staða</th><th>Hlutverk</th><th></th></tr>${rows}</table></div>
       <div id="au-note">${flash}</div>
@@ -834,7 +834,7 @@ async function usersPanel(app) {
           group: $("nu-group").value, role: role.value,
           over16: $("nu-over").checked, guardian: $("nu-guardian").value.trim(),
         });
-        flash = `<div class="verdict good"><p>Aðgangur til: <b>${esc(r.user.username)}</b>.
+        flash = `<div class="verdict good"><p>Nýr aðgangur: <b>${esc(r.user.username)}</b>.
           Lykilorð: <code class="secret">${esc(r.password)}</code> — skrifaðu það niður, það birtist
           ekki aftur. Við fyrstu innskráningu velur notandinn sér sitt eigið.</p></div>`;
         await reload();
@@ -902,7 +902,7 @@ async function groupsPanel(app) {
   const draw = async (msg = "") => {
     const groups = await app.server.groups();
     el.innerHTML = `<h3 class="sec2">Hópar</h3>
-      <p class="sub">Hópur er þeir sem sjá hver annan: fjölskylda, bekkur, vinahópur. Stigataflan og
+      <p class="sub">Í hópi eru þeir sem sjá hver annan: fjölskylda, bekkur, vinahópur. Stigataflan og
         bekkjarfélagarnir ná aldrei út fyrir hópinn. Notandi er færður milli hópa undir „Meira“ hér að ofan.</p>
       <div class="chips">${groups.map((g) => `<span class="groupchip"><b>${esc(g.name)}</b>
         <i>${g.users}</i>${g.id !== "default" && !g.users
@@ -921,7 +921,7 @@ async function groupsPanel(app) {
     $("gr-go").onclick = async () => {
       try {
         await app.server.createGroup($("gr-name").value.trim());
-        await draw(verdict("Hópurinn er til.", "good"));
+        await draw(verdict("Hópurinn er tilbúinn.", "good"));
         usersPanel(app); invitesPanel(app);
       } catch (e) { $("gr-note").innerHTML = verdict(e.message); }
     };
@@ -936,13 +936,13 @@ async function backupPanel(app) {
   el.innerHTML = `<h3 class="sec2">Öryggisafrit</h3>
     <p class="sub">Ein skrá með öllu: notendum, framvindu og stillingum. Hún er dulkóðuð með
       lykilsetningu sem þú velur hér og er hvergi geymd — án hennar er ekki hægt að opna skrána,
-      og það er ekki hægt að endurheimta hana ef hún gleymist. Geymdu skrána annars staðar en á þjóninum.</p>
+      og gleymd lykilsetning verður ekki endurheimt. Geymdu skrána annars staðar en á þjóninum.</p>
     <div class="polactions">
       <input type="password" id="bk-pass" placeholder="Lykilsetning, minnst 12 stafir" autocomplete="new-password" class="pwin">
       <button class="go" id="bk-go">Sækja dulkóðað afrit</button>
     </div>
     <p class="helpnote">Afritið er lesið inn aftur með <code>node server/backup.mjs lesa</code> (sjá docs/HOSTING.md).
-      Eyddu afritum sem eru eldri en 30 daga: þau innihalda líka þá sem hafa látið eyða aðganginum sínum.</p>
+      Eyddu afritum sem eru eldri en 30 daga: í þeim eru líka gögn þeirra sem hafa látið eyða aðganginum sínum.</p>
     <div id="bk-note"></div>`;
   $("bk-go").onclick = async () => {
     $("bk-go").disabled = true;
@@ -981,7 +981,7 @@ export function calibrationHTML(r, samplesUrl = "") {
   const c = r.classifier || { kept: 0, byPattern: [] };
   const pctText = (x) => num(pct(x, 1, 1)) + " %";
   return `<p class="sub">Þjónninn telur nafnlaust hve oft spurningum er svarað rétt og rangt, reiknar
-      einu sinni á ${r.periodDays} daga fresti hve erfiðar þær reynast og stillir þyngdina eftir því —
+      á ${r.periodDays} daga fresti hve erfiðar þær reynast og stillir þyngdina eftir því —
       lítið í einu og aldrei langt frá innbyggðu gildunum. <b>Hér þarf ekkert að gera</b>; þetta er skrá
       yfir það sem gerðist.</p>
     <p class="sub">Síðasta keyrsla: <b>${r.lastRun ? esc(day(r.lastRun)) : "engin enn"}</b>${

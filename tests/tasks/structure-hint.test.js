@@ -194,7 +194,7 @@ test("26: the shared renderers draw the hint where a task has one, and send `hin
   assert.equal((SRC.match(/\.\.\.\(t\.hinted \? \{ hinted: true \} : \{\}\)/g) || []).length, 3, "a judge is not told of the hint");
   assert.equal((SRC.match(/if \(codedOn\(t\)\) redrawSentence/g) || []).length, 3, "the whole structure is not drawn after the answer");
   /* the half-XP line is the one every hint in the program shows */
-  assert.match(HINT, /Vísbending gefur helmingi minna XP — hún telst ekki sem villa\./);
+  assert.match(HINT, /Vísbending gefur helmingi minna XP — hún telst ekki villa\./);
   /* Setningafræði types are drawn by these renderers and syntax */
   /* … and „Hver gerði hvað?“ (#27) by its own, ui/hver.js, with the same helpers */
   for (const id of SETN_TYPES) assert.ok(["choice", "tap", "sort", "syntax", "hver"].includes(CATALOGUE.find((t) => t.id === id).renderer), id);

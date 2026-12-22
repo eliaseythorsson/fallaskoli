@@ -61,7 +61,6 @@ f	Annaðhvort mamma sem	0
 f	Að mínu	12774
 f	Að sjálfsögðu	22780
 f	Aðferðin datt	0
-f	Aðstoðin flaug	0
 f	Barnið flokkaði	0
 f	Barnið flokkaði vært	0
 f	Breytingin mjálmaði	0
@@ -126,8 +125,8 @@ f	Fingurnir voru	4
 f	Forsendan flaug	0
 f	Frelsið gelti	0
 f	Frásögnin synti	0
-f	Fuglinn verndaði	0
-f	Fuglinn verndaði yfir	0
+f	Fuglinn útskýrði	0
+f	Fuglinn útskýrði yfir	0
 f	Fyrst þú	155
 f	Fæturnar á	0
 f	Fæturnir á	51
@@ -170,15 +169,15 @@ f	Hann verndaði heim	0
 f	Hann útskýrði	679
 f	Hann útskýrði boltann	0
 f	Hefðin synti	0
-f	Heimildin synti	0
+f	Heilsan gelti	0
 f	Hendin á	5
 f	Henni dreymdi	0
 f	Henni kvíðir	0
 f	Henni langar	17
-f	Hesturinn borðaði blek	0
-f	Hesturinn borðaði gler	0
-f	Hesturinn borðaði hey	0
-f	Hesturinn borðaði járn	0
+f	Hesturinn át blek	0
+f	Hesturinn át gler	0
+f	Hesturinn át hey	0
+f	Hesturinn át járn	0
 f	Hljómsveitin hélt tvenna	3
 f	Hljómsveitin hélt tvo	0
 f	Hlutverkið mjálmaði	0
@@ -233,13 +232,11 @@ f	Hvorugur strákanna	0
 f	Hvorugur þeirra vildi	14
 f	Hvorugur þeirra vildu	0
 f	Höndin á	30
-f	Hún bakaði heilsu	0
 f	Hún bakaði menntun	0
-f	Hún bakaði merkingu	0
 f	Hún borðaði hraða	0
-f	Hún burstaði eldavélarnar	0
-f	Hún burstaði gluggana	0
+f	Hún burstaði skýin	0
 f	Hún burstaði stjörnurnar	0
+f	Hún burstaði súpurnar	0
 f	Hún burstaði tennurnar	0
 f	Hún drakk staðreynd	0
 f	Hún er komin	541
@@ -257,19 +254,19 @@ f	Hún hló	289
 f	Hún hló að	14
 f	Hún hlóg	0
 f	Hún hlóg að	0
+f	Hún hrærði orsök	0
+f	Hún hrærði tillögu	0
 f	Hún hvatti	793
 f	Hún hvatti heim	0
-f	Hún klippti skilyrðið	0
+f	Hún klippti heilsuna	0
 f	Hún kvíðir	33
 f	Hún líkist móðir	0
 f	Hún líkist móður	0
 f	Hún opnaði hurðina	5
-f	Hún opnaði mjólkina	0
+f	Hún opnaði skeiðina	0
 f	Hún opnaði skýið	0
 f	Hún opnaði sólina	0
 f	Hún prjónaði aðstoð	0
-f	Hún prjónaði fyrirmynd	0
-f	Hún prjónaði tillögu	0
 f	Hún safnaði	109
 f	Hún safnaði hurðinni	0
 f	Hún sagði að	7749
@@ -279,6 +276,7 @@ f	Hún sagði nema	0
 f	Hún sagði sem	8
 f	Hún saknar hann	0
 f	Hún saknar hans	0
+f	Hún sauð heimild	0
 f	Hún skar orsökina	0
 f	Hún skar samhengið	0
 f	Hún spurði að	7
@@ -403,7 +401,6 @@ f	Mér minnir	0
 f	Mér syfjar	0
 f	Mér vantar	0
 f	Notkunin mjálmaði	0
-f	Orsökin mjálmaði	0
 f	Pabbi lagaði hjólið	0
 f	Pabbi lagaði hunangið	0
 f	Pabbi lagaði hurðina	0
@@ -444,6 +441,7 @@ f	Siggi en Gunna	0
 f	Siggi eða Gunna	0
 f	Siggi né Gunna	0
 f	Siggi og Gunna	2
+f	Skilyrðið mjálmaði	0
 f	Skorturinn mjálmaði	0
 f	Smiðurinn negldi bollana	0
 f	Smiðurinn negldi eggin	0
@@ -463,7 +461,6 @@ f	Stelpuna langaði	0
 f	Stelpunni langaði	0
 f	Strákana langar	4
 f	Strákunum langar	0
-f	Svæðið hringdi	0
 f	Sólin skein en	2
 f	Sólin skein hvort	0
 f	Sólin skein þegar	3
@@ -475,7 +472,6 @@ f	Tveir læknirar	0
 f	Tveir læknirar vinna	0
 f	Tölvan mín	28
 f	Upphafið gelti	0
-f	Vandamálið át	0
 f	Veturnar á	0
 f	Veturnir á	10
 f	Viltu sína	0
@@ -570,7 +566,7 @@ f	að stólnum sem	2
 f	að synda hvort	0
 f	að synda nema	2
 f	að synda þótt	0
-f	að sólin stakk	0
+f	að súpan stakk	0
 f	að ég taki	839
 f	að ég tek	1109
 f	að ég vil	3152
@@ -618,7 +614,6 @@ f	aðstoðaðir mín	0
 f	aðstoðaðir þig	0
 f	aðstoðaðir þér	0
 f	aðstoðaðir þín	0
-f	aðstoðin flaug	0
 f	aðstoðið hana	0
 f	aðstoðið hennar	0
 f	aðstoðið henni	0
@@ -669,11 +664,9 @@ f	aðstoðuðuð mín	0
 f	aðstoðuðuð þig	0
 f	aðstoðuðuð þér	0
 f	aðstoðuðuð þín	0
-f	bakaði heilsu í	0
 f	bakaði kökuna nema	0
 f	bakaði kökuna þótt	0
 f	bakaði menntun í	0
-f	bakaði merkingu í	0
 f	bakaði penna í	0
 f	bakaði smákökur í	0
 f	bakaði sokka í	0
@@ -836,13 +829,11 @@ f	blaðið með skærum	0
 f	blaðið með skýjum	0
 f	blaðið með sokkum	0
 f	borðaði aðferð með	0
-f	borðaði blek í	0
-f	borðaði gler í	0
 f	borðaði hafragraut í	0
 f	borðaði hamar í	0
-f	borðaði hey í	0
 f	borðaði hraða með	0
-f	borðaði járn í	0
+f	borðaði kynslóð með	0
+f	borðaði merkingu með	0
 f	borðaði notkun í	0
 f	borðaði skort í	0
 f	borðaði stól í	0
@@ -864,9 +855,9 @@ f	borðuðum súpu í	0
 f	boðið mér í	45
 f	braut hraðann saman	0
 f	brauð í bakaríinu	5
-f	brauð í bókasafninu	0
-f	brauð í fjósinu	0
-f	brauð í kirkjunni	0
+f	brauð í sófanum	0
+f	brauð í ísskápnum	0
+f	brauð í þvottavélinni	0
 f	brauðið með hnífnum	0
 f	brauðið með koddanum	0
 f	brauðið með pennanum	0
@@ -885,7 +876,7 @@ f	bréfið með skó	0
 f	bréfið nema ég	0
 f	bréfið áður en	13
 f	bréfið í fjallið	0
-f	bréfið í skýið	0
+f	bréfið í regnbogann	0
 f	bréfið í tunglið	0
 f	bréfið í umslagið	0
 f	bréfið þótt ég	0
@@ -894,15 +885,15 @@ f	bróðir minn eða	6
 f	bróðir minn né	0
 f	bróðir minn og	254
 f	bróðir minn sem	89
-f	burstaði eldavélarnar fyrir	0
-f	burstaði gluggana fyrir	0
+f	burstaði skýin fyrir	0
 f	burstaði stjörnurnar fyrir	0
+f	burstaði súpurnar fyrir	0
 f	burstaði tennurnar fyrir	0
 f	burstaði tennurnar hvort	0
 f	burstaði tennurnar nema	0
 f	byggði sér bíl	0
+f	byggði sér epli	0
 f	byggði sér hreiður	0
-f	byggði sér kirkju	0
 f	byggði sér sundlaug	0
 f	bæði Siggi en	0
 f	bæði Siggi eða	0
@@ -1030,7 +1021,6 @@ f	drakk brauð úr	0
 f	drakk breytingu úr	0
 f	drakk forsendu úr	0
 f	drakk gos úr	0
-f	drakk grjót úr	0
 f	drakk hamar úr	0
 f	drakk hefð úr	0
 f	drakk kaffi úr	7
@@ -1043,6 +1033,7 @@ f	drakk sokk úr	0
 f	drakk staðreynd úr	0
 f	drakk stein úr	0
 f	drakk stól úr	0
+f	drakk sundlaug úr	0
 f	drakk svæði með	0
 f	drakk vandamál með	0
 f	drakk vatn úr	7
@@ -1066,7 +1057,7 @@ f	eftir að bókin	141
 f	eftir að flugan	8
 f	eftir að mamma	309
 f	eftir að skeiðin	0
-f	eftir að sólin	62
+f	eftir að súpan	0
 f	eftir að við	5420
 f	eftir að ég	9852
 f	einkennin hlupu	0
@@ -1100,14 +1091,6 @@ f	ekki þegar skólinn	0
 f	ekki þegar strætó	0
 f	ekki þegar sundlaugin	0
 f	ekki þegar við	352
-f	ekki þótt amma	0
-f	ekki þótt búðin	0
-f	ekki þótt hún	36
-f	ekki þótt nýi	0
-f	ekki þótt skólinn	0
-f	ekki þótt strætó	0
-f	ekki þótt sundlaugin	0
-f	ekki þótt við	57
 f	eldaði blýant handa	0
 f	eldaði bíl handa	0
 f	eldaði fisk handa	0
@@ -1321,7 +1304,7 @@ f	fara heim fyrst	4
 f	fara heim víst	0
 f	fara út en	160
 f	fara út hvort	0
-f	fellur brauð af	0
+f	fellur epli af	0
 f	fellur gras af	0
 f	fellur snjór af	0
 f	fellur stóll af	0
@@ -1341,10 +1324,10 @@ f	fingurnar voru	0
 f	fingurnir voru	28
 f	fisk eða kjöt	38
 f	fisk né kjöt	2
-f	fjallinu með eldavél	0
-f	fjallinu með myndavél	0
-f	fjallinu með skeið	0
-f	fjallinu með þvottavél	0
+f	fjallinu með eldavélinni	0
+f	fjallinu með myndavélinni	0
+f	fjallinu með skeiðinni	0
+f	fjallinu með þvottavélinni	0
 f	fljótari ef bíllinn	0
 f	fljótari ef hjólið	0
 f	fljótari en bíllinn	0
@@ -1368,8 +1351,8 @@ f	frímerki á bréfið	0
 f	frímerki á eplið	0
 f	frímerki á fjallið	0
 f	frímerki á rúmið	0
-f	fuglinn verndaði	0
-f	fuglinn verndaði yfir	0
+f	fuglinn útskýrði	0
+f	fuglinn útskýrði yfir	0
 f	fylgdi hana	0
 f	fylgdi hennar	4
 f	fylgdi henni	1378
@@ -1480,6 +1463,7 @@ f	fæturnir á	81
 f	fékk bolta í	19
 f	fékk bók í	5
 f	fékk eldfjall í	0
+f	fékk fjall í	0
 f	fékk glugga í	0
 f	fékk góðar einkannir	0
 f	fékk góðar einkunnir	15
@@ -1508,9 +1492,9 @@ f	fékk verk í	22
 f	fékk úr í	0
 f	fór með brauðið	0
 f	fór með bílinn	46
-f	fór með eplið	0
 f	fór með hjólið	5
 f	fór með mjólkina	0
+f	fór með rigninguna	0
 f	fór með skýið	0
 f	fór með snjóinn	0
 f	fór með símann	6
@@ -1519,32 +1503,32 @@ f	fór með tölvuna	7
 f	fór með úrið	0
 f	fór til læknirs	0
 f	fór til læknis	249
-f	fór í bókasafnið	0
+f	fór í blýant	0
 f	fór í búðina	40
+f	fór í disk	0
 f	fór í eldavél	0
 f	fór í fjallið	3
 f	fór í gaffal	0
+f	fór í hamar	0
 f	fór í hefð	0
 f	fór í heimild	0
 f	fór í jakka	2
 f	fór í kartöflu	0
 f	fór í kirkjuna	11
 f	fór í kápu	2
-f	fór í köku	5
 f	fór í matvöruverslunina	2
 f	fór í peysu	3
 f	fór í sjóinn	362
-f	fór í sundlaugina	8
-f	fór í sófa	0
-f	fór í súpu	0
+f	fór í skóginn	2
 f	fór í upphaf	0
 f	fór í verslunina	14
+f	fór í ísskápinn	7
 f	fór í úlpu	7
 f	fórum með blýantinn	0
 f	fórum með ferjunni	0
 f	fórum með hundinn	0
 f	fórum með kökunni	0
-f	fórum með skeiðinni	0
+f	fórum með peysunni	0
 f	fórum með snjóinn	0
 f	fórum með sápunni	0
 f	fórum með sófann	0
@@ -1678,8 +1662,8 @@ f	gefur mér	3414
 f	gefur mín	0
 f	gefur okkur bensín	0
 f	gefur okkur blek	0
+f	gefur okkur gler	0
 f	gefur okkur mjólk	0
-f	gefur okkur sápu	0
 f	gefur þig	48
 f	gefur þér	1127
 f	gefur þín	0
@@ -1952,7 +1936,6 @@ f	gætum þér	0
 f	gætum þín	0
 f	gólfið með breytingu	0
 f	gólfið með diski	0
-f	gólfið með kynslóð	0
 f	gólfið með kústi	0
 f	gólfið með osti	0
 f	gólfið með síma	0
@@ -2023,6 +2006,7 @@ f	heilsa mín	107
 f	heilsa þig	0
 f	heilsa þér	145
 f	heilsa þín	76
+f	heilsan gelti	0
 f	heilsar hana	0
 f	heilsar hennar	0
 f	heilsar henni	18
@@ -2105,7 +2089,6 @@ f	heilsuðuð þér	0
 f	heilsuðuð þín	0
 f	heim fyrst það	0
 f	heim víst það	0
-f	heimildin synti	0
 f	heimsæki hana	25
 f	heimsæki hennar	0
 f	heimsæki henni	0
@@ -2274,15 +2257,13 @@ f	hendum þig	0
 f	hendum þér	0
 f	hendum þín	0
 f	hendurnar með bleki	0
-f	hendurnar með hunangi	0
-f	hendurnar með mjólk	0
+f	hendurnar með blýanti	0
+f	hendurnar með hamri	0
 f	hendurnar með sápu	9
 f	hengdi bílinn upp	0
-f	hengdi heilsuna á	0
 f	hengdi menntunina upp	0
 f	hengdi snjóinn upp	0
 f	hengdi sófann upp	0
-f	hengdi árangurinn á	0
 f	hengdi þvottinn upp	0
 f	henni dreymdi	2
 f	henni kvíðir	0
@@ -2338,10 +2319,10 @@ f	hentuð mín	0
 f	hentuð þig	0
 f	hentuð þér	0
 f	hentuð þín	0
-f	hesturinn borðaði blek	0
-f	hesturinn borðaði gler	0
-f	hesturinn borðaði hey	0
-f	hesturinn borðaði járn	0
+f	hesturinn át blek	0
+f	hesturinn át gler	0
+f	hesturinn át hey	0
+f	hesturinn át járn	0
 f	heyrði eitthvað hljóð	6
 f	heyrði eitthvert hljóð	2
 f	hita . en	0
@@ -2495,15 +2476,18 @@ f	horfðum á teppið	0
 f	horfðum á ísskápinn	0
 f	horfðum á þáttinn	2
 f	hraðinn sofnaði	0
+f	hrærði aðstoð út	0
+f	hrærði orsök út	0
+f	hrærði tillögu út	0
 f	hrósað honum fyrir	48
 f	hugmyndin gelti	0
 f	hund eða kött	96
 f	hund né kött	5
-f	hundinn í bakarí	0
+f	hundinn í blýant	0
 f	hundinn í eldhús	0
+f	hundinn í gaffal	0
 f	hundinn í gönguferð	0
 f	hundinn í göngutúr	7
-f	hundinn í sundlaug	0
 f	hundinn í ísskáp	0
 f	hundinn í þvottavél	0
 f	hundurinn að	55
@@ -2525,7 +2509,6 @@ f	hundurinn staðfesti	0
 f	hundurinn staðfesti á	0
 f	hundurinn þegar	0
 f	hundurinn þegar ég	0
-f	hurðinni með áhrifum	0
 f	hver ykkar	11
 f	hvor við annan	381
 f	hvor ykkar	19
@@ -2623,15 +2606,13 @@ f	höfum haldið fjögur	0
 f	höfuðið á gaffalinn	0
 f	höfuðið á hnífinn	0
 f	höfuðið á koddann	33
-f	höfuðið á ofninn	0
+f	höfuðið á regnbogann	0
 f	höndin á	170
-f	hún bakaði heilsu	0
 f	hún bakaði menntun	0
-f	hún bakaði merkingu	0
 f	hún borðaði hraða	0
-f	hún burstaði eldavélarnar	0
-f	hún burstaði gluggana	0
+f	hún burstaði skýin	0
 f	hún burstaði stjörnurnar	0
+f	hún burstaði súpurnar	0
 f	hún burstaði tennurnar	0
 f	hún drakk staðreynd	0
 f	hún er komin	1397
@@ -2649,19 +2630,19 @@ f	hún hló	215
 f	hún hló að	9
 f	hún hlóg	0
 f	hún hlóg að	0
+f	hún hrærði orsök	0
+f	hún hrærði tillögu	0
 f	hún hvatti	586
 f	hún hvatti heim	0
-f	hún klippti skilyrðið	0
+f	hún klippti heilsuna	0
 f	hún kvíðir	20
 f	hún líkist móðir	0
 f	hún líkist móður	2
 f	hún opnaði hurðina	13
-f	hún opnaði mjólkina	0
+f	hún opnaði skeiðina	0
 f	hún opnaði skýið	0
 f	hún opnaði sólina	0
 f	hún prjónaði aðstoð	0
-f	hún prjónaði fyrirmynd	0
-f	hún prjónaði tillögu	0
 f	hún safnaði	212
 f	hún safnaði hurðinni	0
 f	hún sagði að	1762
@@ -2671,6 +2652,7 @@ f	hún sagði nema	0
 f	hún sagði sem	13
 f	hún saknar hann	0
 f	hún saknar hans	5
+f	hún sauð heimild	0
 f	hún skar orsökina	0
 f	hún skar samhengið	0
 f	hún skömmuð fyrir	3
@@ -2688,10 +2670,10 @@ f	inn en ég	115
 f	inn hvort sem	12
 f	inn nema ég	5
 f	inn til þess	493
-f	inn í gluggann	10
 f	inn í hattinn	0
 f	inn í hellinn	222
 f	inn í hellirinn	0
+f	inn í skóinn	2
 f	inn í sófann	4
 f	inn í ísskápinn	32
 f	inn þegar ég	66
@@ -2787,11 +2769,11 @@ f	keypti blóm í	0
 f	keypti brauð í	0
 f	keypti bíl í	3
 f	keypti bíla í	0
-f	keypti fiska í	0
 f	keypti hamar í	0
 f	keypti hamra í	0
 f	keypti hest í	0
 f	keypti hjól í	0
+f	keypti hurðir í	0
 f	keypti kleinu í	0
 f	keypti köku í	0
 f	keypti plöntur í	0
@@ -2822,7 +2804,7 @@ f	klappa mín	0
 f	klappa þig	5
 f	klappa þér	38
 f	klappa þín	0
-f	klippti skilyrðið með	0
+f	klippti heilsuna með	0
 f	komu einhverjir krakkar	0
 f	komu eitthverjir krakkar	0
 f	komumst af því	0
@@ -2852,7 +2834,7 @@ f	kvaddir þig	0
 f	kvaddir þér	0
 f	kvaddir þín	0
 f	kveiktum á eggjunum	0
-f	kveiktum á eplunum	0
+f	kveiktum á fjöllunum	0
 f	kveiktum á kertunum	0
 f	kveiktum á skærunum	0
 f	kveð hana	345
@@ -3406,9 +3388,6 @@ f	mamma vökvaði skóna	0
 f	mamma vökvaði stólana	0
 f	mamma vökvaði símana	0
 f	mamma vökvaði trén	0
-f	man ekki ef	0
-f	man ekki hvort	588
-f	man ekki þótt	0
 f	man niðurstöðuna	0
 f	man regluna	0
 f	man reglurnar	0
@@ -3437,8 +3416,7 @@ f	með bílinn í	257
 f	með bók .	51
 f	með diski .	2
 f	með eggjum .	40
-f	með eldavél sinni	0
-f	með eplið í	0
+f	með eldavélinni sinni	0
 f	með ferjunni yfir	10
 f	með frelsi .	6
 f	með gaffli eftir	0
@@ -3449,20 +3427,17 @@ f	með hjólið í	16
 f	með hníf .	900
 f	með hnífnum .	220
 f	með hugmynd .	31
-f	með hunangi .	18
 f	með hundinn til	32
-f	með kartöflu .	0
+f	með hurð .	8
+f	með klukku .	7
 f	með kodda .	30
 f	með koddanum .	0
 f	með krít .	11
-f	með kynslóð .	0
-f	með köku .	6
 f	með kökunni yfir	0
 f	með kústi .	8
 f	með lykli eftir	0
-f	með mjólk .	44
 f	með mjólkina í	8
-f	með myndavél sinni	8
+f	með myndavélinni sinni	7
 f	með mér disk	0
 f	með mér eldavél	0
 f	með mér kodda	0
@@ -3475,11 +3450,12 @@ f	með osti .	56
 f	með peningum .	329
 f	með penna .	41
 f	með pennanum .	11
+f	með peysu .	2
+f	með peysunni yfir	0
+f	með rigninguna í	4
 f	með rjóma hvort	0
 f	með rjóma þótt	0
-f	með samningi .	250
-f	með skeið sinni	0
-f	með skeiðinni yfir	0
+f	með skeiðinni sinni	0
 f	með skærum .	57
 f	með skó .	11
 f	með skýið í	0
@@ -3491,6 +3467,7 @@ f	með sokknum .	0
 f	með sokkum .	0
 f	með steini eftir	0
 f	með steinum .	14
+f	með stól .	29
 f	með svæði .	0
 f	með systir minni	0
 f	með systur minni	121
@@ -3503,9 +3480,8 @@ f	með súpuna í	0
 f	með teppi .	26
 f	með tölvuna í	45
 f	með tússpenna .	22
-f	með áhrifum .	2
 f	með úrið í	4
-f	með þvottavél sinni	0
+f	með þvottavélinni sinni	0
 f	mig . en	0
 f	mig . síðan	0
 f	mig af þessu	46
@@ -3564,12 +3540,12 @@ f	minni og fíllinn	0
 f	minni og hesturinn	0
 f	minni og hvalurinn	0
 f	mitt með blýanti	0
-f	mitt með kartöflu	0
+f	mitt með hurð	0
 f	mitt með kodda	0
 f	mitt með krít	0
-f	mitt með osti	0
 f	mitt með penna	0
 f	mitt með sokk	0
+f	mitt með stól	0
 f	mitt með teppi	0
 f	mitt með tússpenna	0
 f	miðasölunni eftir að	0
@@ -3783,15 +3759,15 @@ f	mér um fæturnar	0
 f	mér vantar	12
 f	mér vatn nema	0
 f	mínum í afmæli	0
-f	mínum í egg	0
-f	mínum í gras	0
+f	mínum í blek	0
+f	mínum í gler	0
 f	mínum í ský	0
 f	móðgaðist af ástæðulausu	0
 f	móðgaðist að ástæðulausu	0
-f	mömmu úr gaffli	0
-f	mömmu úr kodda	0
-f	mömmu úr sokk	0
-f	mömmu úr síma	0
+f	mömmu úr gafflinum	0
+f	mömmu úr koddanum	0
+f	mömmu úr sokknum	0
+f	mömmu úr símanum	0
 f	nagaði bein úti	0
 f	nagaði himin úti	0
 f	nagaði regnboga úti	0
@@ -3834,7 +3810,6 @@ f	negldi plankana saman	0
 f	negldi skýin saman	0
 f	negldi spýturnar saman	0
 f	negldi súpurnar saman	0
-f	negldi viðhorfið á	0
 f	nenni það ekki	0
 f	nenni því ekki	168
 f	njóta hana	0
@@ -3944,9 +3919,9 @@ f	okkur . en	0
 f	okkur . síðan	0
 f	okkur bensín .	0
 f	okkur blek .	0
+f	okkur gler .	0
 f	okkur mjólk .	0
 f	okkur sagt að	539
-f	okkur sápu .	0
 f	okkur á eldavélum	0
 f	okkur á gluggum	0
 f	okkur á klukkum	0
@@ -3982,9 +3957,9 @@ f	opnaði henni	4
 f	opnaði honum	26
 f	opnaði hurðina með	2
 f	opnaði mig	136
-f	opnaði mjólkina með	0
 f	opnaði mér	54
 f	opnaði mín	0
+f	opnaði skeiðina með	0
 f	opnaði skýið með	0
 f	opnaði sólina með	0
 f	opnaði þig	0
@@ -4050,7 +4025,6 @@ f	opnuðuð mín	0
 f	opnuðuð þig	0
 f	opnuðuð þér	0
 f	opnuðuð þín	0
-f	orsökin mjálmaði	0
 f	pabbi lagaði hjólið	0
 f	pabbi lagaði hunangið	0
 f	pabbi lagaði hurðina	0
@@ -4079,9 +4053,7 @@ f	plásturinn á skýið	0
 f	plásturinn á sárið	0
 f	plásturinn á tunglið	0
 f	prjónaði aðstoð úr	0
-f	prjónaði fyrirmynd úr	0
 f	prjónaði sér vandamál	0
-f	prjónaði tillögu úr	0
 f	pítsu . en	0
 f	pítsu . síðan	0
 f	rak bækurnar af	0
@@ -4214,6 +4186,8 @@ f	samloku svo að	0
 f	samloku til þess	0
 f	samningurinn gelti	0
 f	samvinnan mjálmaði	0
+f	sauð heimild í	0
+f	sauð svæði í	0
 f	segi hana	50
 f	segi hennar	0
 f	segi henni	394
@@ -4309,9 +4283,9 @@ f	sjö en ég	7
 f	sjö þegar ég	6
 f	sjö þess vegna	0
 f	skammað hana fyrir	16
-f	skar frelsið í	0
 f	skar orsökina í	0
 f	skar samhengið í	0
+f	skar áhrifin í	0
 f	skein af því	0
 f	skein en það	0
 f	skein hvort við	0
@@ -4319,6 +4293,7 @@ f	skein svo að	0
 f	skein til þess	0
 f	skein þegar það	0
 f	skein þess vegna	0
+f	skilyrðið mjálmaði	0
 f	skorturinn mjálmaði	0
 f	skrifaði bréfið hvort	0
 f	skrifaði bréfið nema	0
@@ -4340,9 +4315,12 @@ f	smiðurinn negldi spýturnar	0
 f	smiðurinn negldi súpurnar	0
 f	smurði einstaklingi á	0
 f	smurði frásögn á	0
+f	smurði fyrirmynd á	0
 f	smurði heimild á	0
 f	smurði samhengi á	0
+f	smurði samningi á	0
 f	smurði áætlun á	0
+f	smurði íbúa á	0
 f	snemma af því	17
 f	snemma enda ná	0
 f	snemma svo að	14
@@ -4481,14 +4459,14 @@ f	spyrðu kennarann hvort	0
 f	spáð í það	166
 f	spáð í því	78
 f	stakk brauðristinni í	0
-f	stakk eplinu í	0
 f	stakk hestinum í	0
 f	stakk hleðslutækinu í	0
+f	stakk koddanum í	0
 f	stakk kökunni í	0
 f	stakk lampanum í	0
 f	stakk ostinum í	0
 f	stakk sokknum í	0
-f	stakk steininum í	0
+f	stakk sápunni í	0
 f	stakk símanum í	6
 f	stakk tölvunni í	0
 f	stal hana	0
@@ -4512,6 +4490,8 @@ f	stalst þig	0
 f	stalst þér	0
 f	stalst þín	0
 f	staðreyndin gelti	0
+f	steikti vandamálið á	0
+f	steikti viðhorfið á	0
 f	stel hana	0
 f	stel hennar	0
 f	stel henni	0
@@ -4574,6 +4554,8 @@ f	strákana langar	4
 f	strákunum langar	0
 f	strákurinn sem að	3
 f	strákurinn sem ég	26
+f	stráði frelsi yfir	0
+f	stráði árangri yfir	0
 f	strítt henni í	0
 f	ströndina af því	0
 f	ströndina hvort sem	2
@@ -4720,7 +4702,6 @@ f	svo þreytt að	47
 f	svo þreytt nema	0
 f	svo þreytt sem	0
 f	svo þreytt þótt	0
-f	svæðið hringdi	0
 f	svöng , enda	6
 f	svörum hana	0
 f	svörum hennar	129
@@ -4770,7 +4751,7 @@ f	synti í bókahillunni	0
 f	synti í eyðimörkinni	0
 f	synti í sjónum	24
 f	synti í sófanum	0
-f	sá diska á	0
+f	sá blýanta á	0
 f	sá einhvern mann	0
 f	sá eitthvern mann	0
 f	sá gaffla á	0
@@ -4831,10 +4812,9 @@ f	sækjum þig	0
 f	sækjum þér	0
 f	sækjum þín	0
 f	sér bíl í	22
+f	sér epli í	0
 f	sér hreiður í	107
-f	sér kirkju í	0
 f	sér með frelsi	0
-f	sér með samningi	44
 f	sér með svæði	2
 f	sér sundlaug í	0
 f	sér vandamál úr	0
@@ -5173,10 +5153,10 @@ f	tók reiknivélina með	0
 f	tók sjóinn með	0
 f	tók skýið með	0
 f	tók töskuna með	0
+f	töfluna með hurð	0
+f	töfluna með klukku	0
 f	töfluna með krít	0
-f	töfluna með köku	0
-f	töfluna með mjólk	0
-f	töfluna með sápu	0
+f	töfluna með peysu	0
 f	töluðu hvor við	3
 f	töluðu við hvorn	2
 f	tölvan mín	62
@@ -5317,7 +5297,6 @@ f	vaktir mín	0
 f	vaktir þig	0
 f	vaktir þér	0
 f	vaktir þín	0
-f	vandamálið át	0
 f	vann þrenn verðlaun	37
 f	vann þrjú verðlaun	0
 f	var boðið mér	0
@@ -5431,7 +5410,7 @@ f	vetur af því	18
 f	vetur hvort ég	4
 f	vetur svo að	11
 f	vetur til þess	85
-f	veturna fellur brauð	0
+f	veturna fellur epli	0
 f	veturna fellur gras	0
 f	veturna fellur snjór	0
 f	veturna fellur stóll	0
@@ -5584,6 +5563,8 @@ f	Áætlunin gelti	0
 f	Ég borðaði aðferð	0
 f	Ég borðaði hafragraut	0
 f	Ég borðaði hamar	0
+f	Ég borðaði kynslóð	0
+f	Ég borðaði merkingu	0
 f	Ég borðaði notkun	0
 f	Ég borðaði skort	0
 f	Ég borðaði stól	0
@@ -5597,7 +5578,6 @@ f	Ég drakk brauð	0
 f	Ég drakk breytingu	0
 f	Ég drakk forsendu	0
 f	Ég drakk gos	0
-f	Ég drakk grjót	0
 f	Ég drakk hamar	0
 f	Ég drakk kaffi	10
 f	Ég drakk mjólk	0
@@ -5607,6 +5587,7 @@ f	Ég drakk skilyrði	0
 f	Ég drakk sokk	0
 f	Ég drakk stein	0
 f	Ég drakk stól	0
+f	Ég drakk sundlaug	0
 f	Ég drakk vandamál	0
 f	Ég drakk vatn	0
 f	Ég drakk vísbendingu	0
@@ -5619,6 +5600,7 @@ f	Ég flokkaði heim	0
 f	Ég fékk bolta	2
 f	Ég fékk bók	2
 f	Ég fékk eldfjall	0
+f	Ég fékk fjall	0
 f	Ég fékk glugga	0
 f	Ég fékk haf	0
 f	Ég fékk himin	0
@@ -5636,22 +5618,21 @@ f	Ég hellti fyrirmynd	0
 f	Ég hellti hlutverki	0
 f	Ég hellti samvinnu	0
 f	Ég hellti ábyrgð	0
-f	Ég hengdi heilsuna	0
 f	Ég hengdi menntunina	0
-f	Ég hengdi árangurinn	0
 f	Ég heyrði eitthvað	18
 f	Ég heyrði eitthvert	3
 f	Ég hlakka svo	182
 f	Ég hlakka til	3483
+f	Ég hrærði aðstoð	0
 f	Ég keypti blóm	0
 f	Ég keypti brauð	0
 f	Ég keypti bíl	4
 f	Ég keypti bíla	0
-f	Ég keypti fiska	0
 f	Ég keypti hamar	0
 f	Ég keypti hamra	0
 f	Ég keypti hest	0
 f	Ég keypti hjól	0
+f	Ég keypti hurðir	0
 f	Ég keypti kleinu	0
 f	Ég keypti köku	0
 f	Ég keypti plöntur	0
@@ -5683,13 +5664,13 @@ f	Ég las sögu	2
 f	Ég las ævintýri	2
 f	Ég leitaði af	0
 f	Ég leitaði að	84
-f	Ég negldi viðhorfið	0
 f	Ég nenni það	0
 f	Ég nenni því	49
 f	Ég safnaði	192
 f	Ég safnaði yfir	0
 f	Ég sakna þig	0
 f	Ég sakna þín	727
+f	Ég sauð svæði	0
 f	Ég sendi bréf	18
 f	Ég sendi fjall	0
 f	Ég sendi hús	0
@@ -5710,24 +5691,31 @@ f	Ég setti rúm	0
 f	Ég setti sjónvarp	0
 f	Ég setti sófa	0
 f	Ég setti ís	0
-f	Ég skar frelsið	0
+f	Ég skar áhrifin	0
 f	Ég smurði einstaklingi	0
 f	Ég smurði frásögn	0
+f	Ég smurði fyrirmynd	0
 f	Ég smurði samhengi	0
+f	Ég smurði samningi	0
+f	Ég smurði íbúa	0
 f	Ég stakk brauðristinni	0
-f	Ég stakk eplinu	0
 f	Ég stakk hestinum	0
 f	Ég stakk hleðslutækinu	0
+f	Ég stakk koddanum	0
 f	Ég stakk kökunni	0
 f	Ég stakk lampanum	0
 f	Ég stakk ostinum	0
 f	Ég stakk sokknum	0
-f	Ég stakk steininum	0
+f	Ég stakk sápunni	0
 f	Ég stakk símanum	0
 f	Ég stakk tölvunni	0
 f	Ég staðfesti	144
 f	Ég staðfesti yfir	0
-f	Ég sá diska	0
+f	Ég steikti vandamálið	0
+f	Ég steikti viðhorfið	0
+f	Ég stráði frelsi	0
+f	Ég stráði árangri	0
+f	Ég sá blýanta	0
 f	Ég sá einhvern	30
 f	Ég sá eitthvern	0
 f	Ég sá gaffla	0
@@ -5755,6 +5743,8 @@ f	Ég týndi símanum	3
 f	Ég vaknaði nema	0
 f	Ég vaknaði þótt	0
 f	Ég varð daglegur	0
+f	Ég verndaði	10
+f	Ég verndaði mjólk	0
 f	Ég vil	192752
 f	Ég vil ekki	5964
 f	Ég vil fá	1451
@@ -5765,17 +5755,12 @@ f	Ég vona að	14706
 f	Ég vona hvort	0
 f	Ég vona nema	0
 f	Ég vona sem	10
-f	Ég útskýrði	337
-f	Ég útskýrði tennurnar	0
-f	Ég þori það	6
-f	Ég þori því	14
 f	Ég þvoði bolina	0
 f	Ég þvoði bollana	0
 f	Ég þvoði buxurnar	0
 f	Ég þvoði bækurnar	0
 f	Ég þvoði diskana	0
 f	Ég þvoði eggin	0
-f	Ég þvoði eplin	0
 f	Ég þvoði gafflana	0
 f	Ég þvoði glösin	0
 f	Ég þvoði handklæðin	0
@@ -5783,19 +5768,18 @@ f	Ég þvoði kökurnar	0
 f	Ég þvoði peysurnar	0
 f	Ég þvoði pottana	0
 f	Ég þvoði skálarnar	0
-f	Ég þvoði skóna	0
+f	Ég þvoði skýin	0
 f	Ég þvoði sokkana	0
 f	Ég þvoði stólana	0
-f	Ég þvoði símana	0
-f	Í bakaríinu	31
-f	Í bakaríinu eru	3
+f	Ég þvoði súpurnar	0
 f	Í bókasafninu	25
 f	Í bókasafninu eru	3
 f	Í fjósinu	106
 f	Í fjósinu eru	5
-f	Í sundlauginni	82
-f	Í sundlauginni eru	0
-f	Íbúinn bráðnaði	0
+f	Í ísskápnum	36
+f	Í ísskápnum eru	0
+f	Í þvottavélinni	5
+f	Í þvottavélinni eru	0
 f	Óli grætur en	0
 f	Óli grætur þegar	0
 f	Það komu einhverjir	9
@@ -5823,9 +5807,9 @@ f	á eldavélum .	0
 f	á eldhúsið .	22
 f	á eldhúsið í	3
 f	á eplið og	2
-f	á eplunum þegar	0
 f	á fiðlu á	34
 f	á fjallið og	152
+f	á fjöllunum þegar	2
 f	á flautu á	0
 f	á flugvellinum .	1564
 f	á fætur hvort	0
@@ -5861,8 +5845,8 @@ f	á morgun nema	43
 f	á morgun þegar	1515
 f	á morgun þótt	28
 f	á myndina í	148
-f	á ofninn og	21
 f	á píanó á	72
+f	á regnbogann og	2
 f	á regnbogann í	0
 f	á rúmið .	147
 f	á rúmið og	157
@@ -5920,6 +5904,10 @@ f	ára nema ég	0
 f	ára þegar ég	1259
 f	ára þótt ég	2
 f	árangurinn gelti	0
+f	át blek í	0
+f	át gler í	0
+f	át hey í	0
+f	át járn í	0
 f	áætlunin gelti	0
 f	áður en mamma	69
 f	áður en við	8518
@@ -5927,6 +5915,8 @@ f	áður en ég	11701
 f	ég borðaði aðferð	0
 f	ég borðaði hafragraut	0
 f	ég borðaði hamar	0
+f	ég borðaði kynslóð	0
+f	ég borðaði merkingu	0
 f	ég borðaði notkun	0
 f	ég borðaði skort	0
 f	ég borðaði stól	0
@@ -5940,7 +5930,6 @@ f	ég drakk brauð	0
 f	ég drakk breytingu	0
 f	ég drakk forsendu	0
 f	ég drakk gos	0
-f	ég drakk grjót	0
 f	ég drakk hamar	0
 f	ég drakk kaffi	2
 f	ég drakk mjólk	0
@@ -5950,6 +5939,7 @@ f	ég drakk skilyrði	0
 f	ég drakk sokk	0
 f	ég drakk stein	0
 f	ég drakk stól	0
+f	ég drakk sundlaug	0
 f	ég drakk vandamál	0
 f	ég drakk vatn	2
 f	ég drakk vísbendingu	0
@@ -5964,6 +5954,7 @@ f	ég flokkaði heim	0
 f	ég fékk bolta	0
 f	ég fékk bók	5
 f	ég fékk eldfjall	0
+f	ég fékk fjall	0
 f	ég fékk glugga	0
 f	ég fékk haf	0
 f	ég fékk himin	0
@@ -5983,22 +5974,21 @@ f	ég hellti fyrirmynd	0
 f	ég hellti hlutverki	0
 f	ég hellti samvinnu	0
 f	ég hellti ábyrgð	0
-f	ég hengdi heilsuna	0
 f	ég hengdi menntunina	0
-f	ég hengdi árangurinn	0
 f	ég heyrði eitthvað	18
 f	ég heyrði eitthvert	0
 f	ég hlakka svo	53
 f	ég hlakka til	2443
+f	ég hrærði aðstoð	0
 f	ég keypti blóm	0
 f	ég keypti brauð	0
 f	ég keypti bíl	3
 f	ég keypti bíla	0
-f	ég keypti fiska	0
 f	ég keypti hamar	0
 f	ég keypti hamra	0
 f	ég keypti hest	0
 f	ég keypti hjól	0
+f	ég keypti hurðir	0
 f	ég keypti kleinu	0
 f	ég keypti köku	0
 f	ég keypti plöntur	0
@@ -6030,7 +6020,6 @@ f	ég las sögu	8
 f	ég las ævintýri	0
 f	ég leitaði af	5
 f	ég leitaði að	91
-f	ég negldi viðhorfið	0
 f	ég nenni það	0
 f	ég nenni því	97
 f	ég né bróðir	2
@@ -6039,6 +6028,7 @@ f	ég safnaði	167
 f	ég safnaði yfir	2
 f	ég sakna þig	0
 f	ég sakna þín	719
+f	ég sauð svæði	0
 f	ég sendi bréf	18
 f	ég sendi fjall	0
 f	ég sendi hús	0
@@ -6059,24 +6049,31 @@ f	ég setti rúm	0
 f	ég setti sjónvarp	0
 f	ég setti sófa	0
 f	ég setti ís	0
-f	ég skar frelsið	0
+f	ég skar áhrifin	0
 f	ég smurði einstaklingi	0
 f	ég smurði frásögn	0
+f	ég smurði fyrirmynd	0
 f	ég smurði samhengi	0
+f	ég smurði samningi	0
+f	ég smurði íbúa	0
 f	ég stakk brauðristinni	0
-f	ég stakk eplinu	0
 f	ég stakk hestinum	0
 f	ég stakk hleðslutækinu	0
+f	ég stakk koddanum	0
 f	ég stakk kökunni	0
 f	ég stakk lampanum	0
 f	ég stakk ostinum	0
 f	ég stakk sokknum	0
-f	ég stakk steininum	0
+f	ég stakk sápunni	0
 f	ég stakk símanum	0
 f	ég stakk tölvunni	0
 f	ég staðfesti	117
 f	ég staðfesti yfir	0
-f	ég sá diska	0
+f	ég steikti vandamálið	0
+f	ég steikti viðhorfið	0
+f	ég stráði frelsi	0
+f	ég stráði árangri	0
+f	ég sá blýanta	0
 f	ég sá einhvern	26
 f	ég sá eitthvern	0
 f	ég sá gaffla	0
@@ -6106,6 +6103,8 @@ f	ég týndi símanum	0
 f	ég vaknaði nema	0
 f	ég vaknaði þótt	0
 f	ég varð daglegur	0
+f	ég verndaði	6
+f	ég verndaði mjólk	0
 f	ég vil	74908
 f	ég vil ekki	3739
 f	ég vil frekar	264
@@ -6118,17 +6117,12 @@ f	ég vona að	9987
 f	ég vona hvort	0
 f	ég vona nema	0
 f	ég vona sem	5
-f	ég útskýrði	328
-f	ég útskýrði tennurnar	0
-f	ég þori það	7
-f	ég þori því	20
 f	ég þvoði bolina	0
 f	ég þvoði bollana	0
 f	ég þvoði buxurnar	0
 f	ég þvoði bækurnar	0
 f	ég þvoði diskana	0
 f	ég þvoði eggin	0
-f	ég þvoði eplin	0
 f	ég þvoði gafflana	0
 f	ég þvoði glösin	0
 f	ég þvoði handklæðin	0
@@ -6136,16 +6130,16 @@ f	ég þvoði kökurnar	0
 f	ég þvoði peysurnar	0
 f	ég þvoði pottana	0
 f	ég þvoði skálarnar	0
-f	ég þvoði skóna	0
+f	ég þvoði skýin	0
 f	ég þvoði sokkana	0
 f	ég þvoði stólana	0
-f	ég þvoði símana	0
+f	ég þvoði súpurnar	0
 f	í afmæli á	14
-f	í bakarí í	34
-f	í bakaríinu	869
 f	í bakaríinu .	124
-f	í bakaríinu eru	5
 f	í bakaríið til	22
+f	í blek á	0
+f	í blýant .	0
+f	í blýant í	0
 f	í bíó en	130
 f	í bíó eða	227
 f	í bíó né	5
@@ -6158,7 +6152,7 @@ f	í bókasafninu .	52
 f	í bókasafninu eru	3
 f	í bókasafnið til	2
 f	í búðina til	177
-f	í egg á	2
+f	í disk .	2
 f	í eldavél .	6
 f	í eldavélinni .	3
 f	í eldhús í	32
@@ -6166,16 +6160,16 @@ f	í eyðimörkinni .	246
 f	í fjallið .	158
 f	í fjallið til	21
 f	í fjósinu	1504
-f	í fjósinu .	243
 f	í fjósinu eru	9
 f	í gaffal .	3
-f	í gluggann svo	6
-f	í gras á	22
+f	í gaffal í	0
+f	í gler á	3
 f	í gönguferð ef	0
 f	í gönguferð hvort	0
 f	í gönguferð í	131
 f	í gönguferð þótt	0
 f	í göngutúr í	233
+f	í hamar .	2
 f	í hamri .	0
 f	í hattinn svo	0
 f	í hefð því	0
@@ -6187,11 +6181,9 @@ f	í hlýtt magn	0
 f	í jakka .	24
 f	í kartöflu .	0
 f	í kirkjuna til	53
-f	í kirkjunni .	1647
 f	í klukkunni .	15
 f	í kodda .	6
 f	í kápu .	9
-f	í köku .	36
 f	í matvöruverslunina til	0
 f	í miðasölunni nema	0
 f	í miðasölunni þótt	0
@@ -6201,25 +6193,22 @@ f	í morgun þegar	3936
 f	í morgun þótt	35
 f	í orsökina .	0
 f	í peysu .	44
+f	í regnbogann .	3
 f	í samvinnuna .	0
 f	í sjóinn til	132
 f	í sjónauka .	9
 f	í sjónum .	2407
 f	í skápinn til	7
+f	í skóginn til	26
+f	í skóinn svo	2
 f	í skólann nema	32
 f	í ský á	0
-f	í skýið .	42
 f	í sokk .	7
-f	í sundlaug í	113
 f	í sundlaugina til	11
-f	í sundlauginni	2442
 f	í sundlauginni .	256
-f	í sundlauginni eru	0
 f	í sveit hvort	0
-f	í sófa .	259
 f	í sófann svo	2
 f	í sófanum .	441
-f	í súpu .	50
 f	í tunglið .	4
 f	í umslagið .	26
 f	í upphaf því	0
@@ -6229,14 +6218,17 @@ f	í vor nema	11
 f	í ísskáp í	465
 f	í ísskápinn svo	2
 f	í ísskápinn til	18
+f	í ísskápnum	2501
 f	í ísskápnum .	332
+f	í ísskápnum eru	5
 f	í úlpu .	25
 f	í úlpu nema	0
 f	í það .	10450
 f	í þvottavél í	50
+f	í þvottavélinni	114
 f	í þvottavélinni .	18
+f	í þvottavélinni eru	0
 f	í því .	19913
-f	íbúinn bráðnaði	0
 f	óli grætur en	0
 f	óli grætur þegar	0
 f	óttast hana	110
@@ -6265,10 +6257,10 @@ f	úlpuna á sandinn	0
 f	úlpuna á snagann	0
 f	úlpuna á snjóinn	0
 f	úlpuna á súpuna	0
-f	úr gaffli mínum	0
-f	úr kodda mínum	0
-f	úr sokk mínum	0
-f	úr síma mínum	3
+f	úr gafflinum mínum	0
+f	úr koddanum mínum	0
+f	úr sokknum mínum	0
+f	úr símanum mínum	23
 f	út af veðrinu	79
 f	út af því	7608
 f	út en það	746
@@ -6630,8 +6622,6 @@ f	þjálfarinn réð	0
 f	þjálfarinn réð því	0
 f	þjálfarinn réði	0
 f	þjálfarinn réði því	0
-f	þori það ekki	11
-f	þori því ekki	51
 f	þreytt af því	9
 f	þreytt að hún	12
 f	þreytt en ég	13
@@ -6650,7 +6640,6 @@ f	þvoði buxurnar í	0
 f	þvoði bækurnar í	0
 f	þvoði diskana í	0
 f	þvoði eggin í	0
-f	þvoði eplin í	0
 f	þvoði gafflana í	0
 f	þvoði glösin í	0
 f	þvoði handklæðin í	0
@@ -6658,10 +6647,10 @@ f	þvoði kökurnar í	0
 f	þvoði peysurnar í	0
 f	þvoði pottana í	0
 f	þvoði skálarnar í	0
-f	þvoði skóna í	0
+f	þvoði skýin í	0
 f	þvoði sokkana í	0
 f	þvoði stólana í	0
-f	þvoði símana í	0
+f	þvoði súpurnar í	0
 f	því að borðaði	0
 f	því að bíllinn	423
 f	því að fengum	0

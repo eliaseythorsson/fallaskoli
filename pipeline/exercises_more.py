@@ -45,6 +45,23 @@ WORD = re.compile(r"[A-Za-zÁÉÍÓÚÝÞÆÖÐáéíóúýþæöð]+")
 VOWELS = "aáeéiíoóuúyýæö"
 MARKED = re.compile(r"_([^_\s]+(?: [^_\s]+)?)_")
 
+# Typing errors in BÍN itself, corrected here and nowhere else: (adverb, degree)
+# → (what BÍN has, what it should be). When BÍN mends one, the build stops and
+# asks for the line to be taken out.
+BIN_TYPOS = {("einkennilega", "MST"): ("leinkenniegar", "einkennilegar")}
+
+# Adverbs BÍN compares and the question without a sentence leaves out. (The ones
+# that ARE a miðstig, such as *síðar* and *frekar*, need no list: BÍN gives them no
+# frumstig, and `build` drops them for that.)
+ADVERBS_NOT_COMPARED = set((
+    # BÍN sets *síður – síst* beside *varla*; no one would call them one word
+    "varla "
+    # another miðstig is as good as BÍN's or better: *minna* beside *miður*,
+    # *framar* beside *framarlegar*
+    "lítt framarlega "
+    # the meaning has no degrees: a thing is not *endanlegar* done than another
+    "endanlega raunverulega einfaldlega mögulega tæplega löglega öfugt skiljanlega nauðsynlega trúlega").split())
+
 
 def prose(text):
     """An explanation without the words it speaks OF (*italic*): what is left
@@ -141,10 +158,15 @@ def build(out, h):
 
     def degrees(adv, where=None):
         """(frumstig, [miðstig forms], [efsta stig forms]) of an adverb, from BÍN."""
-        p = soft_paradigm(adv, "ao")
-        if where and not (p.get("MST") and p.get("EST")):
-            fail(f"{where}: BÍN has no miðstig and efsta stig of the adverb '{adv}'")
-        return p.get("FST") or [adv], p.get("MST") or [], p.get("EST") or []
+        p = {k: list(v) for k, v in soft_paradigm(adv, "ao").items()}
+        for (word, stig), (typo, right) in BIN_TYPOS.items():
+            if word != adv: continue
+            if typo not in p.get(stig, []):
+                fail(f"BIN_TYPOS {word}: BÍN no longer has '{typo}'; take the line out"); continue
+            p[stig] = [right if f == typo else f for f in p[stig]]
+        if where and not (p.get("FST") and p.get("MST") and p.get("EST")):
+            fail(f"{where}: BÍN does not have all three degrees of the adverb '{adv}'")
+        return p.get("FST") or [], p.get("MST") or [], p.get("EST") or []
 
     items = []
     for t, adv, stig in X.ADVERB_DEGREE:
@@ -154,7 +176,7 @@ def build(out, h):
             fail(f"{where}: stig must be one of {', '.join(X.ADVERB_DEGREES)}"); continue
         fst, mst, est = degrees(adv, where)
         a = mst if X.ADVERB_DEGREES[stig] == "MST" else est
-        if not a: continue
+        if not (fst and mst and est): continue
         check_words(filled(t, a[0]), where)
         must_parse(filled(t, a[0]), where)
         # the irregular ones a step harder: the form does not begin as the adverb does
@@ -165,12 +187,15 @@ def build(out, h):
     out["adverbDegree"] = items
 
     # Every adverb of the lexicon that BÍN compares, for the question without
-    # a sentence (*oft* → miðstig): the forms are BÍN's, nothing is written.
+    # a sentence (*oft* → miðstig): the forms are BÍN's, nothing is written. Left
+    # out: a word that is a miðstig already (*síðar, frekar, aftar, nærri*: BÍN has no
+    # frumstig for them) and those of ADVERBS_NOT_COMPARED.
     forms = []
     for w in sorted(h.lexicon["w"], key=lambda w: w.get("r", 1e9)):
         if w["c"] != "ao" or not re.fullmatch(r"[a-záéíóúýþæöð]+", w["o"]): continue
+        if w["o"] in ADVERBS_NOT_COMPARED: continue
         fst, mst, est = degrees(w["o"])
-        if mst and est and fst[0] == w["o"]:
+        if mst and est and fst[:1] == [w["o"]]:
             forms.append({"o": w["o"], "r": w.get("r", 9999), "mst": mst, "est": est})
     out["adverbForms"] = forms
 

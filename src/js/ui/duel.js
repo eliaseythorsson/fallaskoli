@@ -19,7 +19,7 @@ const left = (v, now = Date.now()) => {
   /* A team duel can run for a week (core/teamduel.js). */
   if (h >= 48) { const d = Math.floor(h / 24); return `${d} ${d % 10 === 1 && d % 100 !== 11 ? "dagur" : "dagar"} eftir`; }
   const n = Math.floor(h);
-  return `${n} ${n === 1 ? "klukkustund" : "klukkustundir"} eftir`;
+  return `${n} ${n % 10 === 1 && n % 100 !== 11 ? "klukkustund" : "klukkustundir"} eftir`;
 };
 const score = (r) => (r ? `${r.c}/${r.n}` : "—");
 
@@ -34,7 +34,7 @@ const score = (r) => (r ? `${r.c}/${r.n}` : "—");
  * The word is *forgjöf*, as in golf and chess. Names stay in the nominative
  * (see RESULT below), so every sentence is built around "þú" or has the name
  * as its subject. */
-const answers = (h) => (h === 1 ? "1 rétt svar" : `${h} rétt svör`);
+const answers = (h) => `${h} rétt ${h % 10 === 1 && h % 100 !== 11 ? "svar" : "svör"}`;
 const given = (v) => (v && v.handicap) || { mine: 0, theirs: 0 };
 
 /* ---- team duels (core/teamduel.js) --------------------------------
@@ -46,7 +46,7 @@ const teamTitle = (v) => `Bekkjareinvígi · ${esc(v.myTeam)} gegn ${esc(v.oppon
 const playedText = (t) => (t ? `${t.played} af ${t.of} ${t.played % 10 === 1 && t.played % 100 !== 11 ? "hefur" : "hafa"} spilað` : "");
 function teamAhead(v) {
   const h = given(v);
-  const rule = "Liðin fá jafnþungar spurningar en ekki þær sömu. Meðaltal rétta svara liðsins gildir, svo öll svör telja.";
+  const rule = "Liðin fá jafnþungar spurningar en ekki þær sömu. Meðaltal réttra svara liðsins gildir, svo öll svör telja.";
   if (h.mine) return `${rule} Liðið þitt fær ${answers(h.mine)} á mann í forgjöf af því að það er á lægra stigi í þessu efni.`;
   if (h.theirs) return `${rule} ${esc(v.opponent.name)} er á lægra stigi í þessu efni og fær því ${answers(h.theirs)} á mann í forgjöf.`;
   return rule;
@@ -113,7 +113,7 @@ export function renderDuelBar(app) {
           : `Einvígi · <em>${esc(v.opponent.name)}</em> · ${esc(topicName(v.topic))}`}</b>
         <span class="drillnums">Spurning ${Math.min(run.i + 1, run.tasks.length)} af ${run.tasks.length} · ${run.c} rétt</span>
         ${dots(run)}
-        <span class="drillneed">${v.team ? teamAhead(v) : `Þið fáið jafnþungar spurningar en ekki þær sömu. Fleiri rétt svör vinna.
+        <span class="drillneed">${v.team ? teamAhead(v) : `Þið fáið jafnþungar spurningar en ekki þær sömu. Sá vinnur sem svarar fleirum rétt.
           ${handicapAhead(v)}`}</span></div>
       <button type="button" class="ghost" id="duelquit">Hætta</button></div>`;
     $("duelquit").onclick = () => app.quitDuel();
@@ -179,7 +179,7 @@ export function renderDuelBar(app) {
       <button type="button" class="ghost" data-duelskip="${esc(v.id)}">Seinna</button></div>`);
   });
   if (waiting.length > 2) {
-    parts.push(`<p class="duelmore">${waiting.length - 2} einvígi í viðbót bíða — sjá <b>Skólastofuna</b>.</p>`);
+    parts.push(`<p class="duelmore">Fleiri einvígi bíða (${waiting.length - 2}) — sjá <b>Skólastofuna</b>.</p>`);
   }
   el.innerHTML = parts.join("");
   el.onclick = (e) => {
@@ -241,7 +241,7 @@ export function renderDuelRoom(app) {
       <td>${state}</td></tr>`;
   }).join("");
   box.innerHTML = `${form}
-    ${rows ? `<table class="board duels"><tr><th class="th">Við</th><th class="th">Efni</th>
+    ${rows ? `<table class="board duels"><tr><th class="th">Mótherji</th><th class="th">Efni</th>
       <th class="th right">Spurn.</th><th class="th right">Þú</th><th class="th right">Hinn</th><th class="th"></th></tr>${rows}</table>`
       : `<p class="sub faint">Engin einvígi enn.</p>`}`;
 
@@ -267,7 +267,7 @@ export function renderDuelRoom(app) {
         const m = $("duelmsg");
         if (m) m.innerHTML = app.duelMsgHTML;
       } catch (err) {
-        msg.textContent = err.message || "Tókst ekki.";
+        msg.textContent = err.message || "Það tókst ekki.";
       } finally { btn.disabled = false; }
     }
   };

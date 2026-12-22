@@ -344,7 +344,7 @@ export function masteryLine(m) {
     const k = m.reviewsOnTime;
     bits.push(`${k} ${k % 10 === 1 && k % 100 !== 11 ? "upprifjun" : "upprifjanir"} á réttum tíma`);
   }
-  if (m.overdue) bits.push(`${m.overdue} ${m.overdue % 10 === 1 && m.overdue % 100 !== 11 ? "upprifjun bíður" : "upprifjanir bíða"} of lengi`);
+  if (m.overdue) bits.push(`${m.overdue} ${m.overdue % 10 === 1 && m.overdue % 100 !== 11 ? "upprifjun hefur" : "upprifjanir hafa"} beðið of lengi`);
   return bits.join(" · ");
 }
 
