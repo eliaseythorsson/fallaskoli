@@ -136,7 +136,7 @@ test("a deploy takes a snapshot of the data first, and stops if it fails", () =>
 
 test("fly.toml builds the image with the writing check, on 1 GB", () => {
   const toml = read("fly.toml");
-  assert.match(toml, /^\[build\][^[]*^\s*target = "greynir"/m);
+  assert.match(toml, /^\[build\][^[]*^\s*build-target = "greynir"/m);
   assert.match(toml, /^\s*memory = "1gb"/m);
   assert.match(toml, /^\s*auto_stop_machines = "stop"/m);
 });
