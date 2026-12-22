@@ -1267,27 +1267,6 @@ export function createApp({
     return json(res, 200, { ok: true, policy: clean, own: true });
   });
 
-  /* --- word definitions from the installed data set --- */
-
-  on("GET", "/definitions", async (req, res, { url }) => {
-    const map = await store.dataset();
-    if (!map) return json(res, 404, { error: "Ekkert gagnasafn uppsett." });
-    const binId = url.searchParams.get("bin_id");
-    const lemma = (url.searchParams.get("lemma") || "").toLowerCase();
-    const cls = url.searchParams.get("cls") || "";
-    let hit = (binId && map[binId]) || null;
-    /* The lemma fallback is where the *sá* fault could come back: one lemma, two
-       word classes, one definition. It is only used when the class agrees — and
-       an entry that does not record its class is not trusted for it at all. */
-    if (!hit && lemma) {
-      const byLemma = map["l:" + lemma];
-      if (byLemma && byLemma.cls && (!cls || byLemma.cls === cls)) hit = byLemma;
-    }
-    if (hit && hit.cls && cls && hit.cls !== cls) hit = null;
-    if (!hit) return json(res, 404, { error: "Engin skýring." });
-    return json(res, 200, hit);
-  });
-
   /* --- error reports (src/js/ui/reports.js) -----------------------------
    * A child (or anybody logged in) flags a question that looks wrong. What is
    * kept: their own words, the kind of problem, and the question as the
@@ -1697,59 +1676,6 @@ export function createApp({
     return sendFile(res, `fallaskoli-afrit-${dayOf()}.json`, envelope);
   });
 
-  /* --- the data set: ONE button, ONCE ---
-     One button to upload the data set once and
-     see whether it has been done — no API requests per word. Hence one PUT with
-     the whole file and one GET with a status. */
-
-  on("GET", "/admin/dataset", async (req, res) => {
-    if (!(await needAdmin(req, res, "canUploadData"))) return;
-    return json(res, 200, await store.datasetStatus());
-  });
-
-  on("PUT", "/admin/dataset", async (req, res) => {
-    const me = await needAdmin(req, res, "canUploadData");
-    if (!me) return;
-    let body;
-    try { body = await readBody(req, 64 * 1024 * 1024); }
-    catch (e) { return json(res, 400, { error: e.message }); }
-    const entries = body?.entries;
-    if (!entries || typeof entries !== "object")
-      return json(res, 400, { error: "Skráin þarf að hafa reitinn „entries“." });
-
-    /* Keyed on bin_id, with the lemma as a fallback — the same thing
-       core/definitions.js asks for, so homographs get their own definition. */
-    const map = {};
-    let n = 0;
-    for (const [k, v] of Object.entries(entries)) {
-      if (!v || typeof v !== "object" || !v.def) continue;
-      map[String(k)] = {
-        def: String(v.def).slice(0, 600),
-        example: v.example ? String(v.example).slice(0, 300) : null,
-        source: String(v.source || body.source || "ÍNO").slice(0, 80),
-        /* Kept so `/definitions` can refuse to hand a pronoun a verb's
-           definition. A file written before tools/ino.mjs recorded it has none,
-           and the lemma fallback is then simply not used. */
-        cls: typeof v.cls === "string" ? v.cls.slice(0, 8) : null,
-      };
-      if (v.lemma) map["l:" + String(v.lemma).toLowerCase()] = map[String(k)];
-      n += 1;
-    }
-    if (!n) return json(res, 400, { error: "Engin nothæf færsla í skránni." });
-
-    const status = {
-      uploaded: true,
-      count: n,
-      at: new Date().toISOString(),
-      by: me.username,
-      name: String(body.name || "gagnasafn").slice(0, 80),
-      source: String(body.source || "ÍNO").slice(0, 80),
-      sha: crypto.createHash("sha256").update(JSON.stringify(map)).digest("hex").slice(0, 16),
-    };
-    await store.putDataset(map, status);
-    return json(res, 200, status);
-  });
-
   /* --- calibration from real answers, and the answer sample ------
    * Everything is in server/calibrate.mjs — who is
    * counted, the caps, the weekly run, the routes — so that this file only
@@ -1829,7 +1755,6 @@ export function createApp({
   on("GET", "/health", async (req, res) => json(res, 200, {
     ok: true,
     version: VERSION,
-    dataset: (await store.datasetStatus()).uploaded === true,
     google: google.enabled,
     /* false until FALLASKOLI_CONTROLLER and FALLASKOLI_CONTACT are set: a
        privacy notice with nobody's name on it is not one. */

@@ -278,8 +278,6 @@ export function createServer(base = "", { fetchImpl = globalThis.fetch, onBuild 
     removeGroup: (id) => call("DELETE", `/admin/groups/${enc(id)}`),
     audit: () => call("GET", "/admin/audit"),
     backup: (passphrase) => call("POST", "/admin/backup", { passphrase }),
-    datasetStatus: () => call("GET", "/admin/dataset"),
-    putDataset: (payload) => call("PUT", "/admin/dataset", payload),
     hiddenBoard: () => call("GET", "/admin/leaderboard"),
     setHiddenBoard: (hidden) => call("POST", "/admin/leaderboard", { hidden }),
 

@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   isGrammarGloss, stripGrammarLead, stripClassLead, presentable,
-  bundledSource, createDefinitions, remoteSource,
+  bundledSource, createDefinitions,
 } from "../../src/js/core/definitions.js";
 import { defBox } from "../../src/js/ui/dom.js";
 import { CLASSNAME } from "../../src/js/core/marks.js";
@@ -230,22 +230,11 @@ test("getSync never returns a promise — the renderer cannot await", () => {
   /* Kept from v5.6: this exists only to stop a future 'simplification' of
      getSync into something asynchronous. The definition line is written during
      a synchronous render; a promise there shows up as [object Promise]. */
-  const slow = { name: "remote", get: async () => ({ def: "aldrei" }) };
+  const slow = { name: "slow", get: async () => ({ def: "aldrei" }) };
   const defs = createDefinitions([slow, bundledSource()]);
   const v = defs.getSync({ o: "hestur", d: "gott dýr", ds: "ino" });
   assert.equal(v.def, "gott dýr");
   assert.equal(typeof v.then, "undefined");
-});
-
-test("the remote source asks for the word class, not just the lemma", () => {
-  /* A lemma-only lookup cannot tell the pronoun *sá* from the verb *sá*, which
-     is the whole of the fault above — so the class travels with the request. */
-  let asked = null;
-  const src = remoteSource("", { fetchImpl: async (u) => { asked = u; return { ok: false }; } });
-  return src.get({ o: "sá", c: "fn", i: 478812 }).then(() => {
-    assert.ok(asked.includes("cls=fn"), asked);
-    assert.ok(asked.includes("bin_id=478812"), asked);
-  });
 });
 
 /* ================= 4. the data actually shipped ========================= */

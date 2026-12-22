@@ -267,7 +267,7 @@ not configured, the program says so plainly instead of breaking.
 
 ## Part 3 — the data
 
-All the data — users, progress, badges, the data set — is in **one folder**,
+All the data — users, progress, badges — is in **one folder**,
 the one `FALLASKOLI_DATA` names: `server/data/` on your own computer, `/data`
 (the disk) on Fly.io, `/var/lib/fallaskoli` on a machine of your own set up as
 in `docs/HOSTING.md` §5. That is deliberate: a backup plan you can actually
@@ -308,10 +308,6 @@ thing is switched on or off.
 
 It is the **Umsjón** section of **Stillingar** and **only you can see it**. It holds:
 
-- **The data set** — one button, *Hlaða upp skrá*. You choose the JSON file once and it goes up
-  whole. After that every word definition comes from there and the program
-  **never** sends a request per word. The status shows what is installed, when,
-  and how many definitions.
 - **Users** — everyone, with a status. *Hleypa inn* (admit), *Útiloka* (block),
   *Taka af stigatöflu* (hide from the leaderboard). Blocking takes nothing away
   from the progress; it waits intact.

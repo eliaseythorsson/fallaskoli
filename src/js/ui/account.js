@@ -3,7 +3,7 @@
  * it, who sees whom, and how somebody leaves. */
 
 import { $, esc } from "./dom.js";
-import { pct, numText } from "../core/html.js";
+import { pct } from "../core/html.js";
 import { passwordProblem } from "../core/profile.js";
 import { renderPolicyEditor } from "./policyui.js";
 import { renderReportsPanel } from "./reports.js";
@@ -497,7 +497,6 @@ export async function renderAdmin(app) {
     <div id="admin-invites" class="adminbox"></div>
     <div id="admin-groups" class="adminbox"></div>
     <div id="admin-policy" class="adminbox"></div>
-    <div id="admin-dataset" class="adminbox"></div>
     <div id="admin-backup" class="adminbox"></div>
     <div id="admin-reports" class="adminbox"></div>
     <div id="admin-calibration" class="adminbox"></div>
@@ -512,7 +511,7 @@ export async function renderAdmin(app) {
   });
 
   await Promise.all([usersPanel(app), invitesPanel(app), groupsPanel(app),
-    policyPanel(app), datasetPanel(app), backupPanel(app), auditPanel(app),
+    policyPanel(app), backupPanel(app), auditPanel(app),
     calibrationPanel(app), renderReportsPanel(app, $("admin-reports"))]);
 }
 
@@ -600,76 +599,6 @@ async function policyPanel(app) {
 
   try { draw(await load()); }
   catch { el.innerHTML = `<p class="sub">Náði ekki í stillingarnar.</p>`; }
-}
-
-/* --- the data set: one button, one status ---
- * Reports what is actually answering definitions: an uploaded file if there
- * is one, otherwise the dictionary bundled into the built file, and "ekkert
- * gagnasafn er uppsett" only when there is neither. */
-
-async function datasetPanel(app) {
-  const el = $("admin-dataset");
-
-  /* What the built file itself carries. Read through the same object the
-     renderer reads, not out of the bundle directly, so a future source appears
-     here without this file being told about it. */
-  const built = (() => {
-    try {
-      const c = app.defs && app.defs.coverage ? app.defs.coverage(app.lex) : null;
-      return c && c.have > 0 ? c : null;
-    } catch { return null; }
-  })();
-
-  const builtLine = built
-    ? `Innbyggt í forritið: skýringar á <b>${numText(built.have)}</b>
-       af ${numText(built.total)} orðum
-       (${(100 * built.pct).toFixed(1).replace(".", ",")}%), settar inn með
-       <code>./scripts/build.sh</code>. Ekki þarf að hlaða neinu upp.`
-    : "Ekkert gagnasafn er uppsett. Forritið notar handskrifaðar skýringar á meðan.";
-
-  const draw = (status, msg = "") => {
-    const done = status?.uploaded;
-    el.innerHTML = `<h3 class="sec2">Gagnasafn (orðskýringar)</h3>
-      <p class="sub">${done
-        ? `Uppsett hér á þjóninum: <b>${esc(status.name || "gagnasafn")}</b> —
-           ${numText(status.count)} skýringar,
-           ${esc(String(status.at || "").slice(0, 10))}, heimild ${esc(status.source || "?")}.
-           ${built ? "Það gengur framar innbyggða safninu." : ""}`
-        : builtLine}</p>
-      <div class="answer">
-        <label class="go filelabel" for="ds-file">${done ? "Skipta um skrá"
-          : built ? "Hlaða upp skrá samt" : "Hlaða upp skrá"}</label>
-        <input type="file" id="ds-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="helpnote">Ein skrá, einu sinni. Forritið sendir aldrei sérstaka beiðni fyrir
-        hvert orð — skýringarnar koma héðan eftir það. Skrá sem er hlaðið upp
-        hér gildir fyrir alla notendur þjónsins og gengur framar því safni sem
-        fylgir forritinu; það er leiðin til að uppfæra orðabókina án þess að
-        byggja forritið upp á nýtt.</p>
-      <div id="ds-note">${msg}</div>`;
-
-    $("ds-file").onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      $("ds-note").innerHTML = `<p class="sub">Les skrána…</p>`;
-      try {
-        const parsed = JSON.parse(await file.text());
-        const payload = parsed.entries ? parsed : { entries: parsed };
-        payload.name = payload.name || file.name;
-        const next = await app.server.putDataset(payload);
-        draw(next, `<div class="verdict good"><p>Komið inn:
-          ${numText(next.count)} skýringar.</p></div>`);
-        /* Any explanations already on screen are stale the moment this happens. */
-        app.refreshDefinitions?.();
-      } catch (err) {
-        $("ds-note").innerHTML =
-          `<div class="verdict bad"><p>${esc(err.message || "Ekki tókst að lesa skrána.")}</p></div>`;
-      }
-    };
-  };
-
-  try { draw(await app.server.datasetStatus()); }
-  catch { el.innerHTML = `<p class="sub">Náði ekki í stöðu gagnasafnsins.</p>`; }
 }
 
 /* --- users ----------------------------------------------------------------

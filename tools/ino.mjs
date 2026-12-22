@@ -1,4 +1,4 @@
-/* ÍNO (XML, from CLARIN) -> the data set the program already accepts.
+/* ÍNO (XML, from CLARIN) -> data/ino.json, which the build reads.
  *
  *   node tools/ino.mjs sources/islensk_nutimamalsordabok_2026-02.xml
  *   node tools/ino.mjs <skrá> --skoda          # look at the file, change nothing
@@ -14,19 +14,17 @@
  * there is to choose from, as lines ready to paste. The conversion stops when a
  * chosen explanation is no longer in ÍNO, word for word.
  *
- * WHY THIS FILE AND NOT A CHANGE TO THE UPLOAD:
+ * WHY THIS FILE:
  *
  * docs/DEFINITIONS.md already settled the shape the definitions arrive in —
  * `{ "<bin_id>": { def, example } }`, keyed on bin_id so that *ljós* the noun
  * and *ljós* the adjective do not share a definition. `pipeline/build_bundle.py` reads
- * it, `PUT /admin/dataset` accepts it, `/definitions` serves it and
- * `core/definitions.js` asks for it. Four places already agree.
+ * it and puts the definitions into the program.
  *
  * The one step nobody wrote is the one between the download and that shape.
- * Árnastofnun publish ÍNO as one 38 MB XML file. Teaching the browser, or the
- * server, to read XML would put a parser in the child's path for the sake of a
- * conversion that happens ONCE, so it happens here instead, on the maintainer's
- * own machine, and the result is the file both paths already know.
+ * Árnastofnun publish ÍNO as one 38 MB XML file. It is converted
+ * ONCE, here, on the maintainer's own machine, so that neither the program nor
+ * its build needs to read XML.
  *
  * ---------------------------------------------------------------------------
  * THREE FAULTS FIXED IN v5.8, ALL OF THEM VISIBLE ON SCREEN
@@ -65,7 +63,7 @@
  * WHAT IT DOES WITH bin_id: the XML has none. It has lemmas. `data/lexicon.json`
  * has both — `i` is the bin_id, `o` the lemma, `c` the word class — so the join
  * happens on lemma + word class, and only for the words the program actually
- * teaches. That also keeps the upload small: the child never needed the other
+ * teaches. That also keeps the file small: the child never needed the other
  * ~50,000 entries.
  *
  * No third-party packages, on purpose (see the header of server/server.mjs).
@@ -857,5 +855,5 @@ missing   ${unmatched.length} vocabulary words still have no ÍNO definition (li
 wrote     ${OUT}  (${(size / 1e6).toFixed(1)} MB)
           ${REPORT}  (what was rejected, and why)
 
-Next: upload it on the Gögn tab, or leave it at data/ino.json and run ./scripts/build.sh
+Next: leave it at data/ino.json and run ./scripts/build.sh
 to bake it into the file the child opens. Both read the same file.`);
