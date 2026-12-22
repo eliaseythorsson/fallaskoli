@@ -1,0 +1,183 @@
+# Orðabók: hversu algengt orðið er sagt vera
+#
+# Við hvert orð stendur hversu sjaldgæft það er („Algengt orð“ … „Goðsagnakennt orð“), og sjaldgæf
+# orð telja í merkin fyrir sjaldgæf orð. Þrepið er reiknað úr orðatíðni í skjátextum kvikmynda
+# (sources/freq_raw.txt). Þar vantar sum hversdagsorð alveg (*sumarbústaður*), smíðin telur ekki orð
+# sem BÍN flokkar sem mat eða tíma (*kaffi*, *mínúta*), og atviksorð eins og *ofsalega* fá of lága
+# tölu af því að lýsingarorðið á sömu mynd. Orðin hér eru þess vegna sett á algengara þrep.
+#
+# Þrepið er mat, stutt af tíðni orðanna í íslensku ritmáli (Icegrams frá Miðeind).
+# Hingað fara aðeins orð sem eru algengari en tíðnin segir; ekkert orð er gert sjaldgæfara.
+#
+# Dálkar:
+#   orð       orðið í uppflettimynd
+#   flokkur   kk, kvk eða hk (nafnorð eftir kyni), so, lo, ao, fs, rt …
+#   þrep      algengt   = orð sem nemendur nota eða heyra nær daglega
+#             óalgengt  = orð sem flestir nemendur þekkja vel
+#             sjaldgæft = orð sem sjást oft í texta en eru ekki hversdagsleg (telja ekki í merkin)
+#   ástæða    af hverju línan er hér (má vera autt)
+orð	flokkur	þrep	ástæða
+# --- algengt ---
+áberandi	lo	algengt	
+extra	ao	algengt	
+heimanám	hk	algengt	
+hinsegin	lo	algengt	
+kaffi	hk	algengt	
+kakó	hk	algengt	
+mismunandi	lo	algengt	
+mínúta	kvk	algengt	
+náttúrlega	ao	algengt	
+nesti	hk	algengt	
+ofboðslega	ao	algengt	
+ofsalega	ao	algengt	
+sumarbústaður	kk	algengt	
+systkini	hk	algengt	
+ýmist	ao	algengt	
+þrettándi	rt	algengt	
+# --- óalgengt ---
+afgangs	ao	óalgengt	
+agalega	ao	óalgengt	
+alfarið	ao	óalgengt	
+barnalega	ao	óalgengt	
+bjánalega	ao	óalgengt	
+dónalega	ao	óalgengt	
+duglega	ao	óalgengt	
+einna	ao	óalgengt	
+faglega	ao	óalgengt	
+fagmannlega	ao	óalgengt	
+félagslega	ao	óalgengt	
+fiðla	kvk	óalgengt	
+flatt	ao	óalgengt	
+flétta	so	óalgengt	
+frjálslega	ao	óalgengt	
+gangandi	kk	óalgengt	
+gáfulega	ao	óalgengt	
+gefins	ao	óalgengt	
+glaðlega	ao	óalgengt	
+grunnt	ao	óalgengt	
+grunsamlega	ao	óalgengt	
+hallærislega	ao	óalgengt	
+hiklaust	ao	óalgengt	
+hjartanlega	ao	óalgengt	
+hvasst	ao	óalgengt	
+jafnan	ao	óalgengt	
+komandi	kk	óalgengt	
+krefjandi	kk	óalgengt	
+langs	ao	óalgengt	
+lárétt	ao	óalgengt	
+leiðandi	kk	óalgengt	
+lífshættulega	ao	óalgengt	
+lóðrétt	ao	óalgengt	
+lýsandi	kk	óalgengt	
+mánaðarlega	ao	óalgengt	
+minnkandi	kvk	óalgengt	
+misjafnt	ao	óalgengt	
+munnlega	ao	óalgengt	
+norðvestur	ao	óalgengt	
+notalega	ao	óalgengt	
+orðrétt	ao	óalgengt	
+óbeint	ao	óalgengt	
+óheiðarlega	ao	óalgengt	
+ósjálfrátt	ao	óalgengt	
+óskýrt	ao	óalgengt	
+óþægilega	ao	óalgengt	
+passlega	ao	óalgengt	
+rennandi	ao	óalgengt	
+samanlagt	ao	óalgengt	
+samhliða	ao	óalgengt	
+samsíða	ao	óalgengt	
+skapandi	kk	óalgengt	
+skipulega	ao	óalgengt	
+skriflega	ao	óalgengt	
+snjóhús	hk	óalgengt	
+snyrtilega	ao	óalgengt	
+suðaustur	ao	óalgengt	
+suðvestur	ao	óalgengt	
+talsins	ao	óalgengt	
+tilheyrandi	kk	óalgengt	
+umtalsvert	ao	óalgengt	
+upprunalega	ao	óalgengt	
+vandræðalega	ao	óalgengt	
+verðandi	kvk	óalgengt	
+vinalega	ao	óalgengt	
+þægilega	ao	óalgengt	
+# --- sjaldgæft ---
+afdráttarlaust	ao	sjaldgæft	
+afskekkt	ao	sjaldgæft	
+andstyggilega	ao	sjaldgæft	
+auðsjáanlega	ao	sjaldgæft	
+árangurslaust	ao	sjaldgæft	
+átakalaust	ao	sjaldgæft	
+blindandi	ao	sjaldgæft	
+blint	ao	sjaldgæft	
+blíðlega	ao	sjaldgæft	
+blítt	ao	sjaldgæft	
+dapurlega	ao	sjaldgæft	
+dauft	ao	sjaldgæft	
+eindregið	ao	sjaldgæft	
+elskulega	ao	sjaldgæft	
+fimmfalt	ao	sjaldgæft	
+fjarska	ao	sjaldgæft	
+fjórfalt	ao	sjaldgæft	
+friðsamlega	ao	sjaldgæft	
+gegnt	fs	sjaldgæft	
+glöggt	ao	sjaldgæft	
+grimmt	ao	sjaldgæft	
+guðdómlega	ao	sjaldgæft	
+harðlega	ao	sjaldgæft	
+hetjulega	ao	sjaldgæft	
+hraustlega	ao	sjaldgæft	
+hressilega	ao	sjaldgæft	
+hroðalega	ao	sjaldgæft	
+hugsunarlaust	ao	sjaldgæft	
+hæfilega	ao	sjaldgæft	
+hörmulega	ao	sjaldgæft	
+innbyrðis	ao	sjaldgæft	
+innbyrðis	lo	sjaldgæft	
+innvortis	ao	sjaldgæft	
+jafnaður	lo	sjaldgæft	
+kerfisbundið	ao	sjaldgæft	
+kæruleysislega	ao	sjaldgæft	
+laumulega	ao	sjaldgæft	
+lauslega	ao	sjaldgæft	
+margfalt	ao	sjaldgæft	
+mátulega	ao	sjaldgæft	
+miskunnarlaust	ao	sjaldgæft	
+myndarlega	ao	sjaldgæft	
+nett	ao	sjaldgæft	
+opinskátt	ao	sjaldgæft	
+óaðfinnanlega	ao	sjaldgæft	
+óðum	ao	sjaldgæft	
+ógnandi	ao	sjaldgæft	
+ógurlega	ao	sjaldgæft	
+óheppilega	ao	sjaldgæft	
+óhjákvæmilega	ao	sjaldgæft	
+óhóflega	ao	sjaldgæft	
+ólíklega	ao	sjaldgæft	
+óneitanlega	ao	sjaldgæft	
+óreglulega	ao	sjaldgæft	
+ótvírætt	ao	sjaldgæft	
+ríflega	ao	sjaldgæft	
+ríkulega	ao	sjaldgæft	
+samfellt	ao	sjaldgæft	
+samfleytt	ao	sjaldgæft	
+samhljóða	so	sjaldgæft	
+sáran	ao	sjaldgæft	
+siðferðislega	ao	sjaldgæft	
+skammarlega	ao	sjaldgæft	
+skilyrðislaust	ao	sjaldgæft	
+skuggalega	ao	sjaldgæft	
+sláandi	ao	sjaldgæft	
+snilldarlega	ao	sjaldgæft	
+sóðalega	ao	sjaldgæft	
+sterklega	ao	sjaldgæft	
+stórfenglega	ao	sjaldgæft	
+tíðum	ao	sjaldgæft	
+tífalt	ao	sjaldgæft	
+umhorfs	ao	sjaldgæft	
+vant	ao	sjaldgæft	
+vestra	ao	sjaldgæft	
+viðbjóðslega	ao	sjaldgæft	
+virðulega	ao	sjaldgæft	
+vært	ao	sjaldgæft	
+ýkja	ao	sjaldgæft	

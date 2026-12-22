@@ -34,6 +34,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
 ### Lagfæringar
+- **Hversdagsorð eru ekki lengur „Goðsagnakennt orð“.** Orð eins og *kaffi*, *mínúta*, *systkini* og *ofsalega* voru
+  sýnd á sjaldgæfustu þrepunum og töldu í merkin fyrir sjaldgæf orð, af því að orðatíðnin úr skjátextum nær ekki yfir
+  þau. Öll 205 orðin á tveimur sjaldgæfustu þrepunum voru lesin og 161 fært á algengara þrep. Listinn er í
+  `content/ordabok/algengi.tsv` og er auðvelt að breyta. Orð sem nemandi hefur þegar safnað fylgja nýja þrepinu.
 - **Nafn nemandans er aftur á skírteininu** (#331). Hornið með nafni og „Skrá út“ efst til hægri (#272) notaði sama
   heiti í útlitsreglunum og nöfn nemenda, svo nafnið á skírteininu undir „Merki og framvinda“ og nöfnin í
   Skólastofunni voru teiknuð efst í hægra horni síðunnar en ekki á sínum stað. Hornið hefur nú eigið heiti; nafnið í

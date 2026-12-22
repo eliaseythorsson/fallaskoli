@@ -14,6 +14,7 @@ content/villuveidar/villur.tsv      the real errors of Villuveiðar
 content/malbeiting/sameina.tsv      pairs for Sameina og skipta: two short sentences and one joined
 content/lysingarord/ …/ordafordi/   exercise items and frames, by category
 content/ordabok/merkingar.tsv       which dictionary explanation a word is shown with, where ÍNO's first sense is not the one (docs/DEFINITIONS.md)
+content/ordabok/algengi.tsv         everyday words the subtitle score calls rare, and the rarity tier they get instead (pipeline/word_rarity.py)
 content/setningafraedi/             „Hver gerði hvað?“: sentences with who did what to whom
 content/stafsetning/                spelling and punctuation: n/nn, y/ý/ey, capitals, marks, and the rules each item names
 content/textar/*.txt                the texts of Lesskilningur (its stories also Frásögn's): one short story or subject text per file

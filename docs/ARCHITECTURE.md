@@ -53,6 +53,8 @@ pipeline/             the Python half of the build, run from the
                       check every pair of Sameina og skipta passes (issue #29)
   definitions.py      which definition a word is shown with: ÍNO's (data/ino.json), or
                       as content/ordabok/merkingar.tsv says
+  word_rarity.py      raises the rarity score of the everyday words listed in
+                      content/ordabok/algengi.tsv (kaffi, mínúta, ofsalega …)
   exercises.py        reads the hand-written items for the v6.11 question types
                       (pronouns, numerals, dates, government, synonyms …) and
                       the frames build_exercises.py fills in from BÍN (v6.14)
