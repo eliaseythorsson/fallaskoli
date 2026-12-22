@@ -225,8 +225,9 @@ export const QUESTION_PARTS = Object.freeze([
    is counted is filled in from the computed path ({n}, {m}).
 
    Two words, never mixed (the owner's D8): a GUIDED sitting of Námsleiðin
-   is an "áfangi" (áfangi, áfanga, áfanga, áfanga; áfangar, áfanga,
-   áföngum, áfanga): "Áfangi 3 af 19", "í áfanga 4", "næsti áfangi". Any
+   is a "kynningaráfangi" (the owner, 22 December; before that "áfangi"):
+   "Kynningaráfangi 3 af 19", "í kynningaráfanga 4", "næsti
+   kynningaráfangi", "öllum kynningaráföngum". Any
    practice session is a "lota": "Lota dagsins", "Byrja lotu", "Síðustu
    lotur", "Lotu lokið", "í næstu lotu". tests/ui/guide-texts.test.js
    holds it.
@@ -236,7 +237,7 @@ export const QUESTION_PARTS = Object.freeze([
 export const TEXTS = Object.freeze({
   labels: Object.freeze({
     guide: "Námsleiðin",
-    sitting: "Áfangi {n} af {m}",
+    sitting: "Kynningaráfangi {n} af {m}",
     newToday: "Ný tegund í dag",
     lookup: "Leiðarvísir",
   }),
@@ -247,7 +248,7 @@ export const TEXTS = Object.freeze({
     /** What comes next, in the map's one line: "Næst: Lýsingarorð". */
     next: "Næst: {what}",
     /** One stop of the road. */
-    stop: "Áfangi {n}",
+    stop: "Kynningaráfangi {n}",
     /** The three states of a stop, said in words beside it. */
     done: "Lokið",
     now: "Næst",
@@ -260,15 +261,15 @@ export const TEXTS = Object.freeze({
     and: "og",
     /** The progress bar, for a screen reader. `progressOne` when {m} takes
         the singular (1, 21, 31: core/guide.js `takesSingular`). */
-    progress: "{done} af {m} áföngum lokið",
-    progressOne: "{done} af {m} áfanga lokið",
+    progress: "{done} af {m} kynningaráföngum lokið",
+    progressOne: "{done} af {m} kynningaráfanga lokið",
     /** The whole guided part is done. */
     finished: "Námsleiðinni er lokið",
     /** Every sitting is done, but some of the program is still to be
         explained, at rest, a little each day (a narrow ceiling: core/guide.js
         `tail`); "Næst:" then names it. */
-    allDone: "Öllum {m} áföngum lokið",
-    allDoneOne: "Öllum {m} áfanga lokið",
+    allDone: "Öllum {m} kynningaráföngum lokið",
+    allDoneOne: "Öllum {m} kynningaráfanga lokið",
     /** Under the road: what happens after the last stop. */
     after: "Eftir Námsleiðina bætast fleiri tegundir spurninga við, ein eða tvær í einu.",
     /** The heading of stops that belong to no flokkur (features only). */
@@ -322,7 +323,7 @@ export const TEXTS = Object.freeze({
     teacher: Object.freeze({
       heading: "Námsleiðin",
       intro: "Nemendur á Námsleiðinni fá efnið í litlum skrefum. Hér sést hvar hver og einn er staddur. Þú getur fært einn flokk fremst, til dæmis þann sem hópurinn er að læra núna, opnað allt efni fyrir nemanda sem þarf ekki leiðsögnina eða sett nemanda aftur á Námsleiðina. Breytingin berst nemandanum næst þegar hann opnar forritið.",
-      /** A pupil who is not on the guide any more, in place of "Áfangi n af m". */
+      /** A pupil who is not on the guide any more, in place of "Kynningaráfangi n af m". */
       openedPupil: "Opnaði allt efni",
       openedTeacher: "Allt efni opið (kennari eða forsjáraðili opnaði)",
       /** Beside the line, when a flokkur was moved to the front. */
@@ -344,17 +345,17 @@ export const TEXTS = Object.freeze({
           come (core/guide-control.js `frontSays`, review N4). A move waits a
           sitting rather than bring two new answer layouts at once, and
           never displaces a pupil's very first sitting. */
-      frontNext: "{skill} verður næsti áfangi hjá {name}, áfangi {n}.",
-      frontLater: "{skill} kemur í áfanga {n} hjá {name}, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontNext: "{skill} verður næsti kynningaráfangi hjá {name}, númer {n}.",
+      frontLater: "{skill} kemur í kynningaráfanga {n} hjá {name}, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
       frontDone: "Flokkurinn {skill} er þegar kominn hjá {name}, svo að ekkert breytist.",
       frontNone: "Flokkarnir koma þá í venjulegri röð.",
-      frontAllNext: "{skill} verður næsti áfangi hjá hverjum nemanda.",
-      frontAllSoon: "{skill} kemur í næsta eða þarnæsta áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
-      frontAllWithin: "{skill} kemur innan {k} áfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontAllNext: "{skill} verður næsti kynningaráfangi hjá hverjum nemanda.",
+      frontAllSoon: "{skill} kemur í næsta eða þarnæsta kynningaráfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
+      frontAllWithin: "{skill} kemur innan {k} kynningaráfanga hjá hverjum nemanda, eins fljótt og hægt er án þess að of margt nýtt komi í einu.",
       frontAllDone: "Hjá {d} af {all} er flokkurinn þegar kominn.",
       /** In the teacher's line, after the move, when the flokkur in front is
-          not the next sitting: "Áfangi 2 af 19 · Næst: Nafnorð · Frásögn í áfanga 3". */
-      frontAt: "{skill} í áfanga {n}",
+          not the next sitting: "Kynningaráfangi 2 af 19 · Næst: Nafnorð · Frásögn í kynningaráfanga 3". */
+      frontAt: "{skill} í kynningaráfanga {n}",
       askBack: "Setja {name} aftur á Námsleiðina? Það sem nemandinn hefur lokið helst, en efnið sem er ekki komið að lokast aftur. Nemandinn getur ekki opnað allt efni aftur fyrr en þú leyfir það.",
       askFree: "Leyfa {name} að velja sjálfur aftur? Nemandinn helst á Námsleiðinni en getur þá sjálfur opnað allt efni í Stillingum.",
       askOpen: "Opna allt efni fyrir {name}? Þá opnast allir flokkar, allar tegundir spurninga og allir hlutar forritsins í einu. Þú getur sett nemandann aftur á Námsleiðina seinna.",
@@ -395,20 +396,20 @@ export const TEXTS = Object.freeze({
     unknown: "Ég veit það ekki",
     mapTitle: "Leiðin þín",
     /** After the feature's own explanation (features.namsleidin.text). */
-    mapText: "Leiðin skiptist í {m} áfanga og þú byrjar á flokknum {what}. Þú ræður hraðanum: taktu einn áfanga í einu eða fleiri sama daginn.",
-    start: "Byrja á áfanga {n}",
+    mapText: "Leiðin skiptist í {m} kynningaráfanga og þú byrjar á flokknum {what}. Þú ræður hraðanum: taktu einn kynningaráfanga í einu eða fleiri sama daginn.",
+    start: "Byrja á kynningaráfanga {n}",
   }),
   /* The home screen (Æfa) of a pupil on the guide (ui/session.js). DRAFTS. */
   home: Object.freeze({
-    /** The one main button: "Áfangi 3 af 19: Nafnorð". */
-    go: "Áfangi {n} af {m}: {what}",
+    /** The one main button: "Kynningaráfangi 3 af 19: Nafnorð". */
+    go: "Kynningaráfangi {n} af {m}: {what}",
     /** Over the picker below it. */
     free: "Eða æfðu það sem þú hefur þegar opnað",
-    /** Over what is not open yet, and one line of it: "Lýsingarorð · opnast í áfanga 4". */
+    /** Over what is not open yet, and one line of it: "Lýsingarorð · opnast í kynningaráfanga 4". */
     later: "Opnast seinna á Námsleiðinni",
-    opens: "opnast í áfanga {n}",
+    opens: "opnast í kynningaráfanga {n}",
     /** The 14-day rule: the next sitting is a refresher. */
-    refresher: "Það er langt síðan þú æfðir síðast, svo að fyrst kemur upprifjun á því sem þú hefur lært. Ekkert nýtt bætist við í henni og næsti áfangi bíður þín á sínum stað.",
+    refresher: "Það er langt síðan þú æfðir síðast, svo að fyrst kemur upprifjun á því sem þú hefur lært. Ekkert nýtt bætist við í henni og næsti kynningaráfangi bíður þín á sínum stað.",
   }),
   /* A sitting (ui/sitting.js, ui/session.js). {n}, {m}: from the path;
      {what}: the name of a Lesefni page or a flokkur. DRAFTS. */
@@ -419,22 +420,22 @@ export const TEXTS = Object.freeze({
     readTitle: "Lesefni: {what}",
     readText: "Áður en þú æfir geturðu lesið stutta síðu um efnið. Þú ræður hvort þú lest hana núna eða ferð beint í æfinguna.",
     /** On the Lesefni page, while the sitting waits. */
-    readWaiting: "Áfanginn bíður á meðan þú lest.",
+    readWaiting: "Kynningaráfanginn bíður á meðan þú lest.",
     readGo: "Byrja æfinguna",
     /** Over the summary of a sitting played to the end. */
-    done: "Áfanga {n} af {m} lokið",
+    done: "Kynningaráfanga {n} af {m} lokið",
     doneNew: "Nú hefur þú kynnst: {list}.",
     onward: "Áfram",
     /** Over the summary of any session: left midway, or played to the end. */
     quitHead: "Lotu hætt",
     doneHead: "Lotu lokið",
     /** A sitting that was left before its end. */
-    quit: "Áfanginn telst ekki fyrr en þú klárar hann. Þú getur byrjað á honum aftur hvenær sem þú vilt.",
+    quit: "Kynningaráfanginn telst ekki fyrr en þú klárar hann. Þú getur byrjað á honum aftur hvenær sem þú vilt.",
     /** Over the summary of a sitting left before its end. */
-    quitSitting: "Hætt í áfanga {n} af {m}",
+    quitSitting: "Hætt í kynningaráfanga {n} af {m}",
     back: "Aftur á Námsleiðina",
     /** A refresher (the 14-day rule) played to the end. */
-    refreshed: "Þetta var upprifjun. Næsti áfangi á Námsleiðinni bíður þín.",
+    refreshed: "Þetta var upprifjun. Næsti kynningaráfangi á Námsleiðinni bíður þín.",
   }),
   /* The parts of a question, pointed at once on the first question of the
      first sitting (QUESTION_PARTS below). DRAFTS. */
@@ -473,7 +474,7 @@ export const TEXTS = Object.freeze({
      I4; core/guide-flow.js `lessonGuide`). {n}: the sitting that brings the
      first of them. Said instead of the button. DRAFTS. */
   lessons: Object.freeze({
-    opens: "„Æfa þetta“ opnast í áfanga {n} á Námsleiðinni.",
+    opens: "„Æfa þetta“ opnast í kynningaráfanga {n} á Námsleiðinni.",
     later: "„Æfa þetta“ kemur seinna á Námsleiðinni.",
   }),
   /* Skólastofan before the room of the group is explained (with Einvígi). DRAFT. */
@@ -483,7 +484,7 @@ export const TEXTS = Object.freeze({
     waitsAlone: "Einvígin koma hingað seinna á Námsleiðinni.",
   }),
   skillmap: Object.freeze({
-    opens: "Opnast í áfanga {n}",
+    opens: "Opnast í kynningaráfanga {n}",
     later: "kemur seinna",
     laterSaid: "Kemur seinna á Námsleiðinni.",
     fresh: "Nýr flokkur",
@@ -513,7 +514,7 @@ export const TEXTS = Object.freeze({
     sections: Object.freeze({ app: "Forritið", types: "Tegundir spurninga", path: "Leiðin" }),
     appLead: "Hlutar forritsins, í sömu röð og Námsleiðin kynnir þá.",
     typesLead: "Allar tegundir spurninga sem þú getur fengið, flokkur fyrir flokk. Þú mátt skoða dæmi um hverja þeirra, líka þær sem eru ekki komnar.",
-    pathLead: "Leiðin þín í gegnum Námsleiðina, áfanga fyrir áfanga.",
+    pathLead: "Leiðin þín í gegnum Námsleiðina, einn kynningaráfangi í einu.",
     /** A pupil who opened everything: why there is no map. */
     opened: "Allt efni er opið hjá þér, svo að Námsleiðin heldur engu eftir lengur.",
     /** The two actions. */
@@ -558,8 +559,8 @@ export const TEXTS = Object.freeze({
     /** The state of a feature for a pupil on the guide. */
     feature: Object.freeze({
       explained: "Opið",
-      sitting: "Opnast í áfanga {n}",
-      sittingOrEvent: "Opnast í áfanga {n} eða fyrr",
+      sitting: "Opnast í kynningaráfanga {n}",
+      sittingOrEvent: "Opnast í kynningaráfanga {n} eða fyrr",
       soon: "Opnast bráðum",
       later: "Opnast seinna",
     }),
@@ -576,7 +577,7 @@ export const TEXTS = Object.freeze({
     /** The state of a question type for a pupil on the guide. */
     type: Object.freeze({
       met: "Komin",
-      sitting: "Kemur í áfanga {n}",
+      sitting: "Kemur í kynningaráfanga {n}",
       today: "Kemur seinna sem „{what}“",
       door: "Kemur þegar þyngdin í flokknum nær {x}",
       never: "Kemur ekki sem spurning í lotu",
@@ -608,7 +609,7 @@ export const TEXTS = Object.freeze({
     },
     flipar: {
       intro: { nm: "Fliparnir", text: "Með flipunum ferðu á milli hluta forritsins. Lítum á þá, einn í einu." },
-      practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsti áfangi á Námsleiðinni bíður þín alltaf efst, og neðst sérðu síðustu loturnar þínar." },
+      practice: { nm: "Æfa", text: "Hér byrjar þú hverja lotu. Næsti kynningaráfangi á Námsleiðinni bíður þín alltaf efst, og neðst sérðu síðustu loturnar þínar." },
       lessons: { nm: "Lesefni", text: "Stuttar síður sem útskýra efnið með dæmum. Þú getur lesið þær hvenær sem er." },
       progress: { nm: "Framvinda", text: "Hér sérðu hvað þú hefur æft og hvernig þér gengur frá degi til dags." },
       class: { nm: "Skólastofan", text: "Hér er hópurinn þinn." },
@@ -634,7 +635,7 @@ export const TEXTS = Object.freeze({
       later: { text: "Það sem þú svarar rangt kemur aftur eftir nokkra daga, svo að það festist. Það kemur af sjálfu sér í lotunum þínum, og efst á skjánum sérðu hve margt bíður." },
     },
     dagsmarkmid: {
-      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt, svör á dag: {goal}. Svör í dag: {done}. Hvert strik er eitt svar, upp að markmiðinu." },
+      goal: { nm: "Dagsmarkmið", text: "Dagsmarkmiðið þitt er {goal} {answers} á dag og í dag {came} {done}. Hvert strik er eitt svar, upp að markmiðinu." },
       weeks: { nm: "Vikur í röð", text: "Vika telst með þegar þú nærð dagsmarkmiðinu {days} daga í vikunni. Hér sérðu hve margar vikur í röð það hefur tekist. Það er betra að æfa lítið og oft en mikið og sjaldan." },
     },
     villurnar_minar: {
@@ -670,7 +671,7 @@ export const TEXTS = Object.freeze({
       pane: { nm: "Merkin þín", text: "Öll merkin sem þú hefur unnið eru hér, undir Merki og framvinda. Þú ert með {n}. Merki sem þú átt eftir sjást líka, svo að þú vitir að hverju má stefna. Á nemendaskírteininu velur þú þér titil og hvaða merki eru á hillunni." },
     },
     einvigi: {
-      room: { text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar úr því sem þið hafið bæði lært og sá vinnur sem svarar fleirum rétt. Einvígin eru hér, í Skólastofunni." },
+      room: { text: "Í einvígi keppir þú við bekkjarfélaga. Þið fáið jafnþungar spurningar úr því sem þið hafið bæði lært og sá vinnur sem svarar fleirum rétt. Einvígin eru hér, í Skólastofunni." },
       practice: { nm: "Æfingaeinvígi", text: "Prófaðu fyrst æfingaeinvígi á móti tölvunni: {n} spurningar úr því sem þú hefur lært. Það telst hvergi með, hvorki á stigatöflu né í markmiðum hópsins." },
       /** Without a server there are no classmates to challenge (review M6). */
       roomAlone: { text: "Í einvígi keppir þú við bekkjarfélaga, en það er aðeins hægt þegar forritið er tengt skólanum þínum. Þá eru einvígin hér, í Skólastofunni." },
@@ -749,11 +750,9 @@ export const TEXTS = Object.freeze({
     /** Paragraphs; `more` goes between the two only when something is
         still to arrive as Ný tegund í dag (core/guide-flow.js `closingText`). */
     text: Object.freeze([
-      "Þú hefur lokið öllum {m} áföngunum. Vel gert!",
+      "Þú hefur lokið öllum kynningaráföngunum. Vel gert!",
       "Leiðina alla og allar útskýringarnar finnur þú hvenær sem er í Leiðarvísinum.",
     ]),
-    /** The first paragraph when {m} takes the singular (1, 21, 31). */
-    doneOne: "Þú hefur lokið öllum {m} áfanganum. Vel gert!",
     more: "Héðan í frá bætast fleiri tegundir spurninga við, ein eða tvær í einu. Þær eru kynntar sem „Ný tegund í dag“.",
     /** …and when nothing is: every type of the pupil's material has come. */
     all: "Nú hefur þú kynnst öllum tegundum spurninga í námsefninu þínu.",
@@ -775,7 +774,7 @@ export const TEXTS = Object.freeze({
   /** @type {Readonly<Record<string, { nm: string, text: string }>>} */
   features: Object.freeze({
     namsleidin: { nm: "Námsleiðin",
-      text: "Námsleiðin fylgir þér fyrstu vikurnar. Í hverjum áfanga kemur eitthvað nýtt og þú æfir það sem þú hefur þegar lært." },
+      text: "Námsleiðin fylgir þér fyrstu vikurnar. Í hverjum kynningaráfanga kemur eitthvað nýtt og þú æfir það sem þú hefur þegar lært." },
     faernikort: { nm: "Færnikort",
       text: "Á Færnikortinu sérðu flokkana og stigið þitt í hverjum þeirra. Stigið hækkar þegar þú æfir flokkinn." },
     flipar: { nm: "Fliparnir",
@@ -811,7 +810,7 @@ export const TEXTS = Object.freeze({
     endalaus_lota: { nm: "Endalaus lota",
       text: "Í endalausri lotu halda spurningarnar áfram þangað til þú hættir. Veldu ∞ í stað fjölda spurninga." },
     einvigi: { nm: "Einvígi",
-      text: "Í einvígi keppir þú við bekkjarfélaga: þið fáið jafnþungar spurningar og sá vinnur sem svarar fleirum rétt. Fyrst geturðu prófað æfingaeinvígi á móti tölvunni." },
+      text: "Í einvígi keppir þú við bekkjarfélaga. Þið fáið jafnþungar spurningar og sá vinnur sem svarar fleirum rétt. Fyrst geturðu prófað æfingaeinvígi á móti tölvunni." },
     /* The app's own name for a team duel (ui/duel.js, ui/teamduel.js). */
     lidaeinvigi: { nm: "Bekkjareinvígi",
       text: "Kennarinn getur sett af stað bekkjareinvígi þar sem tvö lið keppa. Öll svör telja fyrir liðið." },

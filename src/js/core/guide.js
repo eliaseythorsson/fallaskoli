@@ -18,7 +18,7 @@
 
    ---- what is computed (`computePath`) ---------------------------------------
 
-   SITTINGS, in order, "Áfangi n af m". Each has
+   SITTINGS, in order, "Kynningaráfangi n af m". Each has
 
      - one or two new question types (exactly one in the first sitting), all
        of one skill, in the order of the tuning file: skill by skill, and
@@ -42,7 +42,7 @@
    there, and the features left are the TAIL: explained one after another,
    each once its needs are met, at rest after the last sitting (as moments
    whose place has passed are, core/guide-queue.js), and counted in no
-   "Áfangi". `m` is the number of sittings.
+   "Kynningaráfangi". `m` is the number of sittings.
 
    REST: what remains after the guided part, in the order it arrives as
    Ný tegund í dag — groups made by the same rules as a sitting, one from
@@ -97,7 +97,7 @@ import { LIMITS, ORDER, FEATURE_ORDER, TEXTS } from "./guide-tuning.js";
 /**
  * One guided sitting.
  * @typedef {object} Sitting
- * @property {number} n          its number, from 1 ("Áfangi n af m"). A position, not an id.
+ * @property {number} n          its number, from 1 ("Kynningaráfangi n af m"). A position, not an id.
  * @property {string} id         "sitting:…", from its types (see the head)
  * @property {?string} skill     the skill of its new types; null when it has none
  * @property {boolean} opens     the skill's first sitting: the skill opens when it is done
@@ -142,7 +142,7 @@ import { LIMITS, ORDER, FEATURE_ORDER, TEXTS } from "./guide-tuning.js";
 /**
  * @typedef {object} Path
  * @property {Sitting[]} sittings   the guided part
- * @property {number} m             how many sittings it has ("Áfangi n af m")
+ * @property {number} m             how many sittings it has ("Kynningaráfangi n af m")
  * @property {string[]} start       the moments shown before the first sitting
  * @property {string[]} tail        the moments still to explain when the types have run out,
  *           in order: shown at rest after the last sitting, not sittings (see the head)
@@ -188,7 +188,7 @@ export const fillText = (template, values) =>
   template.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
 
 /** Does a count take the singular in Icelandic? 1, 21, 31, 101 do ("21
-    áfangi", "hjá 21 nemanda"); 11, 111 and every other count take the
+    kynningaráfangi", "hjá 21 nemanda"); 11, 111 and every other count take the
     plural. Chooses between a text's `…One` form and its plural one (as
     ui/duel.js, core/calendar.js `weeksWord` do).
     @param {number} n */
@@ -198,6 +198,12 @@ export const takesSingular = (n) => n % 10 === 1 && n % 100 !== 11;
     @param {number} n @param {string} one @param {string} many
     @param {Record<string, string|number>} values */
 export const fillCount = (n, one, many, values) => fillText(takesSingular(n) ? one : many, values);
+
+/** What the daily goal's explanation is filled with: the two counts, and the
+    noun and verb that agree with them ("21 svar", "er komið 1").
+    @param {number} goal @param {number} done */
+export const goalWords = (goal, done) => ({ goal, done,
+  answers: takesSingular(goal) ? "svar" : "svör", came: takesSingular(done) ? "er komið" : "eru komin" });
 
 /* ---------- reading the declarations ------------------------------------------- */
 

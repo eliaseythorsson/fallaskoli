@@ -8,7 +8,7 @@
    real chooser (tests/guide-sim.js: core/today.js `planSitting`, the session,
    core/guide-record.js `noteSession`), and after each step the preview at
    the same point must agree: the same question types met, the same next
-   sitting and moments, the same "Áfangi N af M". The preview's points past
+   sitting and moments, the same "Kynningaráfangi N af M". The preview's points past
    the guided part (one session of Ný tegund í dag each) are not walked here;
    only the first group due is compared. */
 import { test } from "node:test";
@@ -19,7 +19,7 @@ import { standing, metTypes } from "../../src/js/core/guide-record.js";
 import { fullPolicy } from "../../src/js/core/state.js";
 
 /* Where a pupil stands, as the screens read it: the types met, the next
-   sitting with its moments before and after, the moments owed, "Áfangi N
+   sitting with its moments before and after, the moments owed, "Kynningaráfangi N
    af M", whether the guided part is over, and the group of Ný tegund í dag. */
 const where = (S, day) => {
   const st = standing(S, fullPolicy(S), day);

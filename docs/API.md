@@ -409,17 +409,17 @@ a formula is prefixed with `'`.
 `GET /teacher/guide` lists the active learners of the group by name. `guide` is `null` for a pupil
 with no record of Námsleiðin (nothing is shown for them), otherwise
 `{ on, opened, openedBy, line, n, m, finished, front, held }`: `line` is the line of the pupil's own map,
-"Áfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
+"Kynningaráfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
 holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
 `front` is the flokkur moved to the front while it is still ahead; `held` says a teacher or
 guardian has put the pupil back and it holds (the action `"free"` is offered for them). Only when
 asked with `lands=` (a pupil id of the group, or `all`) does a pupil's `guide` also carry `lands`:
-for each flokkur that can be moved, the number of the sitting ("Áfangi N") it would come in if
+for each flokkur that can be moved, the number of the sitting ("Kynningaráfangi N") it would come in if
 moved to the front now, worked out on the pupil's own road (`core/guide-control.js`
 `frontLands`; a flokkur with nothing ahead is left out, `{}` for a pupil with everything open).
 It is a road per flokkur per pupil, so the teacher's page asks for it only when the "Færa flokk
 fremst" picker opens, for that pupil or the group; the plain GET and the POST never work it out.
-The line itself still says where the flokkur in front comes ("· Frásögn í áfanga 3"). Same
+The line itself still says where the flokkur in front comes ("· Frásögn í kynningaráfanga 3"). Same
 rights as the plain GET. No day leaves the pupil's
 progress, and nothing they wrote. `may` is the actions the caller may take.
 

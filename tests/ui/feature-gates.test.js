@@ -88,7 +88,7 @@ test("every feature has an explanation: its words, a show of its own, and words 
 });
 
 test("no explanation leaves a blank unfilled or says „stofa“", () => {
-  const known = /\{(xp|total|level|next|left|band|goal|done|days|n|pattern|badge|m|i|c|o|list|skill)\}/g;
+  const known = /\{(xp|total|level|next|left|band|goal|done|answers|came|days|n|pattern|badge|m|i|c|o|list|skill)\}/g;
   const all = JSON.stringify([TEXTS.shows, TEXTS.practiceDuel, TEXTS.closing, TEXTS.newToday]);
   assert.deepEqual(all.replace(known, "").match(/\{[a-z]+\}/g) || [], []);
   assert.doesNotMatch(all, /stof[au]\b/i);
