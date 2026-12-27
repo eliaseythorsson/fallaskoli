@@ -600,6 +600,7 @@ export function createApp({
     const policies = await store.policies();
     const hidden = await store.hidden();
     const groups = await groupsNow();
+    await store.checkState(u.id);
     const rec = await store.stateRec(u.id);
     return {
       about: "Allt sem Fallaskóli geymir um þennan aðgang. Sjá /personuvernd.",
@@ -784,6 +785,7 @@ export function createApp({
     const u = await currentUser(req);
     const id = params[0];
     if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
+    await store.checkState(id);
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
     const reset = await store.resetOf(id);
@@ -1767,6 +1769,8 @@ export function createApp({
       active: users.filter((u) => u.status === "active").length,
       pending: users.filter((u) => u.status === "pending").length,
       progress: await largestProgress(),
+      /* Progress files that cannot be read (store.mjs `damaged`). */
+      damaged: store.damaged(),
       /* Answers with a 5xx status since this process started (#161). */
       errors5xx: serverErrors,
     });

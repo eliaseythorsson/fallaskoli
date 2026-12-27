@@ -300,6 +300,19 @@ export function createStore(root) {
   let states = null;
   /** @type {Map<string, ResetRecord>|null} id -> a reset progress, no state */
   let resets = null;
+  /** The pupils whose file could not be read. Only they are stopped: nothing
+      is written over such a file (`putState`), and it is tried again when the
+      pupil is asked for, so mending or removing it needs no restart.
+      @type {Set<string>} */
+  const damaged = new Set();
+  /** @param {Map<string, StateRecord>} m @param {Map<string, ResetRecord>} r
+      @param {string} id @param {any} raw */
+  const keep = (m, r, id, raw) => {
+    const rec = unwrap(raw);
+    if (!rec) return;
+    if (rec.state === null) r.set(id, /** @type {ResetRecord} */ (deepFreeze(rec)));
+    else m.set(id, /** @type {StateRecord} */ (deepFreeze(rec)));
+  };
   /** @typedef {{ m: Map<string, StateRecord>, r: Map<string, ResetRecord> }} Loaded */
   /** @type {Promise<Loaded>|null} */
   let loading = null;
@@ -312,18 +325,29 @@ export function createStore(root) {
       /** @type {Map<string, ResetRecord>} */
       const r = new Map();
       let names = [];
-      try { names = await fs.readdir(dir.states); } catch { /* no folder yet */ }
+      try { names = await fs.readdir(dir.states); }
+      catch (e) { if (e.code !== "ENOENT") throw e; /* no folder yet */ }
       for (const n of names.filter((x) => x.endsWith(".json"))) {
-        const rec = unwrap(await readJSON(path.join(dir.states, n), null));
-        if (!rec) continue;
-        if (rec.state === null) r.set(n.replace(/\.json$/, ""), /** @type {ResetRecord} */ (deepFreeze(rec)));
-        else m.set(n.replace(/\.json$/, ""), /** @type {StateRecord} */ (deepFreeze(rec)));
+        const id = n.replace(/\.json$/, "");
+        try { keep(m, r, id, await readJSON(path.join(dir.states, n), null)); }
+        catch { damaged.add(id); }
       }
       resets = r;
       states = m;
       return { m, r };
     })();
+    /* A failure is not remembered: the next request tries again. */
+    loading.catch(() => { loading = null; });
     return loading;
+  }
+  /** Throws if this pupil's file cannot be read; reads it again first.
+      @param {string} id */
+  async function readable(id) {
+    const { m, r } = await loadAll();
+    if (!damaged.has(id)) return;
+    const raw = await readJSON(statePath(id), null);
+    /* Still ours to settle? A save or an erasure may have got there first. */
+    if (damaged.delete(id)) keep(m, r, id, raw);
   }
   /** @returns {Promise<Map<string, StateRecord>>} */
   async function loadStates() { return (await loadAll()).m; }
@@ -340,7 +364,7 @@ export function createStore(root) {
     settle: () => Promise.all([gate, ...queues.values()]).then(() => {}),
 
     /** Forget everything held in memory — after a restore, and in tests. */
-    forget() { states = null; resets = null; loading = null; },
+    forget() { states = null; resets = null; loading = null; damaged.clear(); },
 
     /* ---------- users ---------- */
     users: () => usersFile.read(),
@@ -354,6 +378,13 @@ export function createStore(root) {
     updateSessions: (fn) => sessionsFile.update(fn),
 
     /* ---------- the children's state ---------- */
+    /** How many progress files could not be read (/admin/health). */
+    damaged: () => damaged.size,
+    /** Throws if this pupil's progress is there but cannot be read. Whoever
+        hands a pupil their own progress asks first: "none is stored" would
+        make the page start afresh. To everybody else (the class's pages) such
+        a pupil is one without progress. @param {string} id */
+    async checkState(id) { if (safeId(id)) await readable(String(id)); },
     /** @param {string} id @returns {Promise<StateRecord|null>} */
     async stateRec(id) {
       if (!safeId(id)) return null;
@@ -414,6 +445,7 @@ export function createStore(root) {
     async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
       return serial(statePath(id), async () => {
+        await readable(String(id));
         const { m, r } = await loadAll();
         const cur = m.get(String(id)) || null;
         const tomb = cur ? null : r.get(String(id)) || null;
@@ -451,7 +483,7 @@ export function createStore(root) {
       await serial(statePath(id), async () => {
         const { m, r } = await loadAll();
         const cur = m.get(String(id)) || r.get(String(id)) || null;
-        m.delete(String(id)); r.delete(String(id));
+        m.delete(String(id)); r.delete(String(id)); damaged.delete(String(id));
         if (reset && cur) {
           /* No write list: the times of a child's writes are activity
              history, and a reset leaves nothing about the pupil. */
@@ -640,6 +672,10 @@ export function createStore(root) {
     /* ---------- backup: everything, as one object ---------- */
     async exportAll() {
       const st = {};
+      await loadAll();
+      for (const id of [...damaged]) await readable(id).catch(() => {});
+      /* Without them the backup would lose them at a restore. */
+      if (damaged.size) throw new Error(`framvinduskrár sem eru ólæsilegar: ${damaged.size}`);
       for (const [id, rec] of await loadStates()) st[id] = rec;
       return {
         v: 1, at: new Date().toISOString(),

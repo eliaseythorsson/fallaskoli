@@ -62,6 +62,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   forritið er opnað (`createTally` í `src/js/core/rarity.js`). Tölurnar eru þær sömu.
 - **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): 500 í einu með góðu móti og um 1.000 í mesta
   lagi. Áður voru það um 300 og þúsund í einu gátu ekki öll opnað forritið.
+- **Ein skemmd framvinduskrá stöðvar aðeins þann nemanda sem á hana.** Áður gat enginn opnað framvindu sína fyrr en
+  þjónninn var endurræstur, þótt skráin væri löguð. Aldrei er skrifað yfir skemmda skrá, hún er lesin aftur um leið
+  og hún hefur verið löguð og `/admin/health` segir hve margar þær eru (`damaged`).
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að
   „Lesa yfir“ sé ekki í boði.
 

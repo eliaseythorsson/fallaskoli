@@ -1019,7 +1019,7 @@ every route module for it.
 ```
 GET /health         -> { ok, version, google, privacy }
 GET /heilsa         -> the same (the original name, kept so existing monitoring works)
-GET /admin/health   -> { users, active, pending, progress }       canAdminUsers
+GET /admin/health   -> { users, active, pending, progress, damaged, errors5xx }  canAdminUsers
 ```
 
 `/health` requires no session, so it says whether the server is well and
