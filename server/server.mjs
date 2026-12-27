@@ -787,9 +787,13 @@ export function createApp({
     res.end();
   });
 
-  /* --- state --- */
+  /* --- state ---
+     Nobody logged in is 401 (`needUser`), somebody else's progress 403. The
+     page tells them apart (core/server.js `refusal`): after 401 it keeps the
+     pupil's answers and goes to the login; 403 means there is no account to
+     save to, and it lets them go. */
 
-  const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
+  const ownsState = (u, id) => (u.id === id || can(u, "canAdminUsers"));
   /* With the revision, the state format held and the build running (#157):
      the page uses them to tell a deploy and a newer state (core/server.js). */
   /** @param {number} rev @param {any} state @param {number|null} [reset] */
@@ -807,9 +811,10 @@ export function createApp({
     .filter((n) => Number.isInteger(n) && n > 0).slice(0, 16);
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
-    const u = await currentUser(req);
+    const u = await needUser(req, res);
+    if (!u) return;
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
+    if (!ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     await store.checkState(id);
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
@@ -823,9 +828,10 @@ export function createApp({
   });
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
-    const u = await currentUser(req);
+    const u = await needUser(req, res);
+    if (!u) return;
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
+    if (!ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     const owner = u.id === id ? u : (await store.users()).find((x) => x.id === id);
     if (!owner) return json(res, 404, { error: "Notandi fannst ekki." });
 
@@ -912,9 +918,10 @@ export function createApp({
   });
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
-    const u = await currentUser(req);
+    const u = await needUser(req, res);
+    if (!u) return;
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
+    if (!ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     /* A reset, not an erasure: the revision stays, so an open page or a copy
        on a device cannot bring the progress back (#157, store.deleteState). */
     await store.deleteState(id, { reset: true });
