@@ -844,7 +844,9 @@ export function createApp({
     const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
     /* `If-None-Match: *`: a page's first write, only if nothing is stored. */
     const fresh = !m && String(req.headers["if-none-match"] || "").trim() === "*";
-    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
+    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh, account: true });
+    /* Erased while this save was on its way (store.mjs `hasUser`). */
+    if (out.ok === false && out.gone) return json(res, 404, { error: "Notandi fannst ekki." });
     /* Reset by an administrator since this page's revision: what it holds
        was counted from progress that is gone, and is not written back. */
     /* `=== false`, not `!out.ok`: without strictNullChecks, tsc tells PutResult's two shapes apart only by it. */
@@ -1285,7 +1287,10 @@ export function createApp({
     const now = Date.now(), dayAgo = now - 86400000;
     let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
     let made = /** @type {Record<string, any>|null} */ (null);
-    await store.updateReports((list) => {
+    let gone = false;
+    await store.updateReports(async (list) => {
+      /* Erased while the report was on its way (store.mjs `hasUser`). */
+      if (!(await store.hasUser(u.id))) { gone = true; return null; }
       if (list.filter((r) => r.by === u.id && r.at > dayAgo).length >= REPORT_PER_DAY) {
         problem = "Þú hefur sent margar tilkynningar í dag. Takk! Reyndu aftur á morgun."; return null;
       }
@@ -1303,6 +1308,7 @@ export function createApp({
       }
       return next;
     });
+    if (gone) return json(res, 401, { error: "Ekki innskráð(ur)." });
     if (problem) return json(res, 429, { error: problem });
     return json(res, 200, { ok: true, id: setInUpdate(made).id });
   });

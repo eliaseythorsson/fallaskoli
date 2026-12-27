@@ -109,10 +109,11 @@ export interface ResetRecord {
 export type StoredRecord = StateRecord | ResetRecord;
 
 /** `putState`'s answer. Refused: what is stored (null after a reset), and
-    `reset` when the write was counted from progress that is gone. */
+    `reset` when the write was counted from progress that is gone; `gone` when
+    the account itself is. */
 export type PutResult =
   | { ok: true; rev: number }
-  | { ok: false; rev: number; state: State | null; reset?: number | null };
+  | { ok: false; rev: number; state: State | null; reset?: number | null; gone?: boolean };
 
 /* ---------- the text reader (server/reader.mjs) ---------- */
 

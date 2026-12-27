@@ -267,10 +267,11 @@ export function createTeacher(o) {
       const now = Date.now();
       let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` in server.mjs `/auth/register`)
       let view = /** @type {ReturnType<typeof viewForPupil>|null} */ (null);
-      await store.updateAssignments((cur) => {
+      await store.updateAssignments(async (cur) => {
         const list = pruneAssignments(cur, now);
         const a = list.find((x) => x.id === params[0]);
-        if (!a || a.group !== groupOf(u) || u.role !== "learner") {
+        /* `hasUser`: erased while the result was on its way (store.mjs). */
+        if (!a || a.group !== groupOf(u) || u.role !== "learner" || !(await store.hasUser(u.id))) {
           problem = [404, "Verkefnið er ekki til."]; return null;
         }
         if (!isOpen(a, now)) { problem = [409, "Skiladagurinn er liðinn."]; return null; }
