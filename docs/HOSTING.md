@@ -564,6 +564,10 @@ On a machine of your own: §5.9.
 - **Did an update go through?** The repository's *Actions* page: a green ✓ under
   *Deploy website* means that version is live.
 - **On Fly.io:** <https://fly.io/dashboard> → your app → *Monitoring*.
+- **Progress files that cannot be read:** `/admin/health` (`damaged`, normally 0).
+  Only those pupils are stopped, and nothing is written over the file. Put a
+  whole copy in its place in `states/` (the server reads it again by itself),
+  or reset the pupil's progress. No backup is made until it is settled.
 - **Errors since the last start:** `/admin/health` (`errors5xx`), when you are
   logged in as administrator. It counts every answer the server could not give,
   including the writing check's "too many at once, try again" (busy) and "took
