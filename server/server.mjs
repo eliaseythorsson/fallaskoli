@@ -387,6 +387,10 @@ export function createApp({
     privacyReady: privacy.ready,
   }));
 
+  /** Not expired, and not used up. */
+  const inviteLive = (i, now = Date.now()) => new Date(i.exp).getTime() > now && (i.uses || 0) < i.max;
+  const NO_INVITE = "Boðskóðinn er ekki til, er útrunninn eða fullnýttur.";
+
   on("POST", "/auth/register", async (req, res) => {
     /* Every attempt counts, successful or not: the limit is on how often one
        address may knock, which also bounds guessing at invite codes. */
@@ -412,10 +416,8 @@ export function createApp({
     /** @type {Record<string, any>|null} */
     let invite = null;
     if (code) {
-      const now = Date.now();
-      invite = (await store.invites()).find((i) =>
-        i.code === code && new Date(i.exp).getTime() > now && (i.uses || 0) < i.max) || null;
-      if (!invite) return json(res, 400, { error: "Boðskóðinn er ekki til, er útrunninn eða fullnýttur." });
+      invite = (await store.invites()).find((i) => i.code === code && inviteLive(i)) || null;
+      if (!invite) return json(res, 400, { error: NO_INVITE });
     }
 
     if (body?.consent !== true)
@@ -427,6 +429,29 @@ export function createApp({
     const group = invite ? invite.group : DEFAULT_GROUP;
     const name = tidyName(body?.name) || username;
     const { salt, hash } = await hashPassword(password);
+    const id = newId();
+    /* The invitation's use is taken BEFORE the account is made, and asked for
+       again inside the write: several who register at the same moment have all
+       passed the check above. It is given back if no account comes of it. */
+    if (invite) {
+      let took = false;
+      await store.updateInvites((list) => {
+        const i = list.find((x) => x.id === invite.id);
+        if (!i || !inviteLive(i)) return null;
+        i.uses = (i.uses || 0) + 1;
+        i.usedBy = [...(i.usedBy || []), id];
+        took = true;
+        return list;
+      });
+      if (!took) return json(res, 400, { error: NO_INVITE });
+    }
+    const giveBack = () => store.updateInvites((list) => {
+      const i = invite && list.find((x) => x.id === invite.id);
+      if (!i || !(i.usedBy || []).includes(id)) return null;
+      i.uses -= 1;
+      i.usedBy = i.usedBy.filter((x) => x !== id);
+      return list;
+    });
     /* Set inside the update below: the brackets make the type the variable's
        own, so tsc does not take it for null after the call. */
     let clash = /** @type {string|null} */ (null);
@@ -436,7 +461,7 @@ export function createApp({
       clash = nameProblem(name, users, null, group);
       if (clash) return null;
       created = {
-        id: newId(), username, name, role: "learner",
+        id, username, name, role: "learner",
         /* With an invitation the door is already open; without one (only when
            the administrator has switched open registration on) the account waits. */
         status: invite ? "active" : "pending",
@@ -445,17 +470,10 @@ export function createApp({
       };
       users.push(created);
       return users;
-    });
-    if (clash) return json(res, 409, { error: clash });
+    }).catch(async (e) => { await giveBack(); throw e; });
+    if (clash) { await giveBack(); return json(res, 409, { error: clash }); }
     const account = setInUpdate(created);
     if (invite) {
-      await store.updateInvites((list) => {
-        const i = list.find((x) => x.id === invite.id);
-        if (!i) return null;
-        i.uses = (i.uses || 0) + 1;
-        i.usedBy = [...(i.usedBy || []), account.id];
-        return list;
-      });
       await audit(account.id, "skráning með boði", account.id);
     }
     return json(res, 200, invite
@@ -1524,7 +1542,7 @@ export function createApp({
     return json(res, 200, (await store.invites()).map((i) => ({
       id: i.id, code: i.code, group: i.group, note: i.note || "", max: i.max,
       uses: i.uses || 0, exp: i.exp, created: i.created,
-      live: new Date(i.exp).getTime() > now && (i.uses || 0) < i.max,
+      live: inviteLive(i, now),
     })));
   });
 

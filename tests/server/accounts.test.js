@@ -186,6 +186,36 @@ test("a made-up invitation code is refused, and guessing is limited per address"
   assert.equal((await app.store.users()).some((u) => u.username.startsWith("giskari")), false);
 });
 
+test("an invitation for one lets one in, also when several register at the same moment", async () => {
+  const a = await admin();
+  const made = (await a("POST", "/admin/invites", { max: 1, days: 7 })).data.invite;
+  const invite = async () => (await app.store.invites()).find((i) => i.id === made.id);
+  const register = (username, name = username) => client()("POST", "/auth/register",
+    { invite: made.code, username, name, password: "langtlykilord", over16: true, consent: true });
+
+  /* A nickname that is taken costs the family nothing: the code still works. */
+  await makeUser("upptekid", { name: "Upptekin" });
+  assert.equal((await register("ny-1", "Upptekin")).status, 409);
+  assert.deepEqual([(await invite()).uses, (await invite()).usedBy], [0, []]);
+
+  const all = await Promise.all(["samtimis-1", "samtimis-2", "samtimis-3", "samtimis-4"].map((n) => register(n)));
+  assert.deepEqual(all.map((r) => r.status).sort(), [200, 400, 400, 400]);
+  const inn = (await app.store.users()).filter((u) => u.username.startsWith("samtimis-"));
+  assert.equal(inn.length, 1);
+  assert.deepEqual([(await invite()).uses, (await invite()).usedBy], [1, [inn[0].id]]);
+});
+
+test("an invitation is given back when the account could not be written", async () => {
+  const a = await admin();
+  const made = (await a("POST", "/admin/invites", { max: 1, days: 7 })).data.invite;
+  const register = () => client()("POST", "/auth/register",
+    { invite: made.code, username: "diskur", password: "langtlykilord", over16: true, consent: true });
+  const real = app.store.updateUsers;
+  app.store.updateUsers = async () => { throw new Error("diskurinn er fullur"); };
+  try { assert.equal((await register()).status, 500); } finally { app.store.updateUsers = real; }
+  assert.equal((await register()).status, 200);
+});
+
 test("the administrator makes an account from the page; a learner needs consent recorded", async () => {
   const a = await admin();
   const bad = await a("POST", "/admin/users", { username: "ekkert-samthykki" });
