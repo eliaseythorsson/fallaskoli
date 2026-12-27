@@ -60,6 +60,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   röð (`server/store.mjs`). Endurheimt öryggisafrits hefur áfram gagnamöppuna alla fyrir sig á meðan.
 - **Sjaldgæfni merkja er talin jafnóðum á þjóninum** í stað þess að telja upp á nýtt hjá öllum í hvert sinn sem
   forritið er opnað (`createTally` í `src/js/core/rarity.js`). Tölurnar eru þær sömu.
+- **Boðskóði fyrir einn hleypir aðeins einum inn.** Ef nokkrir skráðu sig með sama kóða á sama augnabliki komust þeir
+  allir inn. Nú er notkunin tekin frá áður en aðgangurinn er búinn til, og henni skilað ef ekkert verður af
+  skráningunni.
 - **Mælt á ný hve marga nemendur þjónninn ber** (`docs/SERVER.md` 4.4): 500 í einu með góðu móti og um 1.000 í mesta
   lagi. Áður voru það um 300 og þúsund í einu gátu ekki öll opnað forritið.
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að
