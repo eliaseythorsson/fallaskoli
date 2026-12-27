@@ -160,8 +160,7 @@ other pupil gets the same 404). The child sees the result: what is open, and,
 if they had opened everything before an adult put them back, one line in
 Stillingar saying an adult has. **A classmate** who tries to challenge a pupil
 whose duels have not opened on Námsleiðin yet is told only that the pupil has
-not come to duels yet (*Þessi nemandi er ekki kominn að einvígjum á
-Námsleiðinni sinni enn*); a pair who have not both met enough of the same
+not come to duels yet (*Þessi nemandi er ekki enn kominn að einvígjum á Námsleiðinni sinni*); a pair who have not both met enough of the same
 question types are told only that (*Enn eru of fáar tegundir spurninga komnar hjá ykkur báðum til að þið getið keppt*). Nothing more of the other's progress is
 said. The recipient is the same teacher as for the skill map, so it needs no
 new lawful basis, but it is something new the teacher sees and does: the
