@@ -186,6 +186,8 @@ export function readCookie(header, name = COOKIE) {
 export function createThrottle({ max = 8, windowMs = 15 * 60 * 1000 } = {}) {
   /** @type {Map<string, { n: number, until: number }>} key -> failures in this window */
   const hits = new Map();
+  /** @type {Map<string, Promise<unknown>>} key -> its last attempt, while one is under way */
+  const turns = new Map();
   const sweep = () => {
     if (hits.size < 5000) return;
     const now = Date.now();
@@ -211,6 +213,19 @@ export function createThrottle({ max = 8, windowMs = 15 * 60 * 1000 } = {}) {
     },
     /** @param {string} key */
     ok(key) { hits.delete(key); },
+    /** Attempts with the same key, one after another. A password takes a
+        moment to check, and the failure is counted only after it: asked all
+        at once, every one of a thousand guesses would find the limit not yet
+        reached. So `blocked`, the check and `fail` go in here together. They
+        wait rather than being turned away, because a class logging in at the
+        same moment comes from one address.
+        @template T @param {string} key @param {() => Promise<T>} fn @returns {Promise<T>} */
+    turn(key, fn) {
+      const run = (turns.get(key) || Promise.resolve()).then(fn);
+      const last = run.catch(() => {}).then(() => { if (turns.get(key) === last) turns.delete(key); });
+      turns.set(key, last);
+      return run;
+    },
   };
 }
 

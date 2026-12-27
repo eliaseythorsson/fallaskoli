@@ -469,6 +469,15 @@ export function createApp({
   let dummy = null;
   const dummyHash = () => (dummy ||= hashPassword(newToken()));
 
+  /** Is it them? `check` under the limit on wrong answers for `key`.
+      @param {string} key @param {() => Promise<boolean>} check @returns {Promise<boolean|"blocked">} */
+  const proves = (key, check) => throttle.turn(key, async () => {
+    if (throttle.blocked(key)) return "blocked";
+    const ok = await check();
+    if (!ok) throttle.fail(key);
+    return ok;
+  });
+
   on("POST", "/auth/login", async (req, res) => {
     const body = await readBody(req);
     const username = String(body?.username || "").trim().toLowerCase();
@@ -478,19 +487,19 @@ export function createApp({
        bounded, from one address at any names. Neither is keyed on the name
        alone — that would let anybody lock a child out by guessing badly. */
     const kUser = "u|" + username + "|" + ip, kIp = "ip|" + ip;
-    if (throttle.blocked(kUser) || throttle.blocked(kIp, 40))
-      return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-
-    const users = await store.users();
-    const u = users.find((x) => x.username === username);
-    /* The same answer whether the user does not exist or the password is
-       wrong — otherwise the usernames can be enumerated. */
-    const against = u && u.hash ? u : await dummyHash();
-    const okPw = await verifyPassword(password, against.salt, against.hash) && !!(u && u.hash);
-    if (!u || !okPw) {
+    const tried = await throttle.turn(kIp, async () => {
+      if (throttle.blocked(kUser) || throttle.blocked(kIp, 40)) return "blocked";
+      const found = (await store.users()).find((x) => x.username === username);
+      /* The same answer whether the user does not exist or the password is
+         wrong — otherwise the usernames can be enumerated. */
+      const against = found && found.hash ? found : await dummyHash();
+      if (await verifyPassword(password, against.salt, against.hash) && found && found.hash) return found;
       throttle.fail(kUser); throttle.fail(kIp);
-      return json(res, 401, { error: "Notandanafn eða lykilorð stemmir ekki." });
-    }
+      return null;
+    });
+    if (tried === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
+    if (!tried) return json(res, 401, { error: "Notandanafn eða lykilorð stemmir ekki." });
+    const u = tried;
     if (u.status === "pending")
       return json(res, 403, { error: "Beðið eftir samþykki umsjónarmanns.", status: "pending" });
     if (u.status !== "active")
@@ -696,14 +705,13 @@ export function createApp({
     const body = await readBody(req);
     if (!me.hash) return json(res, 400, { error: "Þessi aðgangur skráir sig inn með Google." });
     const key = "pw|" + me.id;
-    if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
     /* Right after logging in with a password somebody else handed over (#273)
        the user has just typed it: they are not asked for it a second time.
        Otherwise the current password proves it is them. */
-    if (!me.mustChange && !(await verifyPassword(String(body?.current || ""), me.salt, me.hash))) {
-      throttle.fail(key);
-      return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
-    }
+    const proven = await proves(key, async () =>
+      me.mustChange || verifyPassword(String(body?.current || ""), me.salt, me.hash));
+    if (proven === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
+    if (!proven) return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
     const problem = passwordProblem(String(body?.password || ""));
     if (problem) return json(res, 400, { error: problem });
     if (me.mustChange && await verifyPassword(String(body.password), me.salt, me.hash))
@@ -746,12 +754,11 @@ export function createApp({
     /* The password again (or, for a Google account, the username typed out):
        a phone left unlocked on a table must not be enough to erase a year. */
     const key = "del|" + me.id;
-    if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-    const proven = me.hash
-      ? await verifyPassword(String(body?.password || ""), me.salt, me.hash)
-      : String(body?.username || "").trim().toLowerCase() === me.username;
+    const proven = await proves(key, async () => (me.hash
+      ? verifyPassword(String(body?.password || ""), me.salt, me.hash)
+      : String(body?.username || "").trim().toLowerCase() === me.username));
+    if (proven === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
     if (!proven) {
-      throttle.fail(key);
       return json(res, 403, { error: me.hash ? "Lykilorðið stemmir ekki." : "Skrifaðu notandanafnið þitt til að staðfesta." });
     }
     await store.eraseUser(me.id);
