@@ -20,7 +20,7 @@ import { built, FX } from "./effects.js";
 import { tapTask } from "./tap.js";
 import { obAdverbKind, obAdverbPlace, obAdverbDegree } from "./atviksord.js";
 import { pairOf, pick, shuffle, bandFor, levelFor, sentPool, nearBand, itemsForBand, tokenKey, tokensOf, cap1, textSentence, lexWord,
-         clean, forcedItem, fresh, cellWanted } from "./shared.js";
+         clean, forcedItem, fresh, cellWanted, fixedPhraseAt } from "./shared.js";
 
 /** The fewest items or sentences a band chooses among:
     ob_st and ob_flokka have too few at the low levels for a window of the
@@ -33,7 +33,7 @@ const INDECL = { atviksorð: "ao", forsetning: "fs", samtenging: "st",
                  upphrópun: "uh", nafnháttarmerki: "nhm" };
 
 export function taskIndecl(lex, view, rng) {
-  const idxOf = (s) => s.tok.map((t, j) => (INDECL[t.c] ? j : -1)).filter((j) => j >= 0);
+  const idxOf = (s) => s.tok.map((t, j) => (INDECL[t.c] && !fixedPhraseAt(s, j) ? j : -1)).filter((j) => j >= 0);
   for (let k = 0; k < 40; k++) {
     /* #13: a sentence with an adverb in learning, a share of the time
        (tasks/view.js `preferLearning`), and then that word. */
@@ -57,7 +57,7 @@ export function taskIndecl(lex, view, rng) {
 /* The word first, wherever it stands in the sentence bank — a rescue drill
    (tasks/drill.js). */
 export function taskIndeclWord(lex, view, rng, entry) {
-  const hits = tokensOf(lex, view, entry, (t) => !!INDECL[t.c]);
+  const hits = tokensOf(lex, view, entry, (t) => !!INDECL[t.c]).filter((h) => !fixedPhraseAt(h.s, h.i));
   if (!hits.length) return null;
   const { s, i, t } = pick(hits, rng);
   return built({
@@ -78,8 +78,8 @@ let BOTH = null;
 function bothClasses(lex) {
   if (BOTH && BOTH.lex === lex) return BOTH.set;
   const seen = {};
-  lex.sentences.forEach((s) => s.tok.forEach((t) => {
-    if (t.c === "atviksorð" || t.c === "forsetning") (seen[t.l] ||= new Set()).add(t.c);
+  lex.sentences.forEach((s) => s.tok.forEach((t, i) => {
+    if ((t.c === "atviksorð" || t.c === "forsetning") && !fixedPhraseAt(s, i)) (seen[t.l] ||= new Set()).add(t.c);
   }));
   const set = new Set(Object.keys(seen).filter((l) => seen[l].size === 2 && l !== "að"));
   BOTH = { lex, set };
@@ -133,7 +133,7 @@ export function obAdvPrep(lex, view, rng) {
   lex.sentences.forEach((s) => {
     if (!P.level(s.lvl)) return;
     s.tok.forEach((t, i) => {
-      if (!(both.has(t.l) && OPTS.includes(t.c) && !t.rj)) return;
+      if (!(both.has(t.l) && OPTS.includes(t.c) && !t.rj) || fixedPhraseAt(s, i)) return;
       if (!byWord.has(t.l)) byWord.set(t.l, { fs: [], ao: [] });
       byWord.get(t.l)[t.c === "forsetning" ? "fs" : "ao"].push({ s, i, t });
     });
@@ -257,9 +257,10 @@ export function obSense(lex, view, rng) {
 /* The words of a sentence that may be sorted: at least three indeclinable
    words of at least two classes. The same word twice (*að … að*) would leave
    the child guessing which row is which: only its first occurrence is
-   asked. Null when the sentence has too few. */
+   asked. Null when the sentence has too few, or when a fixed phrase in it
+   (*af því að*, shared.js `fixedPhraseAt`) leaves too few. */
 function sortable(s) {
-  const idx = s.tok.map((t, j) => (INDECL_CLASSES.includes(t.c) ? j : -1)).filter((j) => j >= 0);
+  const idx = s.tok.map((t, j) => (INDECL_CLASSES.includes(t.c) && !fixedPhraseAt(s, j) ? j : -1)).filter((j) => j >= 0);
   const kinds = new Set(idx.map((j) => s.tok[j].c));
   if (idx.length < 3 || kinds.size < 2) return null;
   const once = idx.filter((j, k) => idx.findIndex((x) => s.tok[x].w.toLowerCase() === s.tok[j].w.toLowerCase()) === k);

@@ -87,7 +87,7 @@ function main() {
     }
     fs.writeFileSync(file("batch.json"), JSON.stringify({ ...batch, status: d.redo ? "redo" : "accepted",
       verdicts: { by: o.by, sample: d.sample, disagreements: d.disagreements, redo: d.redo, added, skipped } }, null, 1) + "\n");
-    if (added) console.log("Næst: ./scripts/build.sh (smíðin athugar hvert par; handfestan breytist, sjá README í tools/lino-frames).");
+    if (added) console.log("Næst: ./scripts/build.sh (smíðin athugar hvert par; data/manifest.json breytist, sjá README í tools/lino-frames).");
   }
   if (d.redo) {
     console.log("Endurgerð: hertu fyrirmælin í tools/lino-frames/lib.mjs (INSTRUCTIONS), hækkaðu PROMPT_VERSION og keyrðu run.mjs og check.mjs aftur.");

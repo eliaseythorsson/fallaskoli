@@ -64,7 +64,7 @@
     "6": 14,
     "7": 7
    },
-   "tokens": 350,
+   "tokens": 349,
    "missing": [
     "FSB-KVK-EFFT",
     "FSB-HK-EFFT",
@@ -88,6 +88,7 @@
     "MST-HK-ÞGFFT",
     "MST-HK-EFET",
     "MST-HK-EFFT",
+    "ESB-KK-ÞFET",
     "ESB-KK-ÞFFT",
     "ESB-KK-ÞGFET",
     "ESB-KK-EFET",
@@ -104,8 +105,7 @@
     "ESB-HK-ÞFFT",
     "ESB-HK-ÞGFFT",
     "ESB-HK-EFET",
-    "ESB-HK-EFFT",
-    "EVB-KK-ÞFET"
+    "ESB-HK-EFFT"
    ]
   },
   "sagnorð": {
@@ -182,7 +182,7 @@
     "6": 20,
     "7": 16
    },
-   "tokens": 1351,
+   "tokens": 1352,
    "missing": []
   },
   "töluorð": {

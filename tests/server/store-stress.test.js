@@ -132,7 +132,7 @@ test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing
       }
     };
 
-    /* Meanwhile, other files are written through the same queue. */
+    /* Meanwhile, other files are written too. */
     let stop = false;
     const others = (async () => {
       let i = 0;
@@ -173,6 +173,115 @@ test("1,200 saves from 6 pupils on 2 devices each, with reloads: no 500, nothing
     await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+/* ---------- the queues: one per file, and a restore alone ---------- */
+
+test("a slow write to one file holds up that file only; settle() waits for them all", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    const done = [];
+    /** @type {() => void} */
+    let go = () => {};
+    const hold = new Promise((r) => { go = () => r(undefined); });
+    const slow1 = store.updateGroups(async (g) => { await hold; done.push("groups 1"); return { ...g, a: { name: "A" } }; });
+    const slow2 = store.updateGroups((g) => { done.push("groups 2"); return { ...g, b: { name: "B" } }; });
+    const settled = store.settle().then(() => done.push("settled"));
+    await store.putState("nemi1", /** @type {any} */ ({ v: STATE_VERSION, xp: 1 }));
+    await store.saveUsers(/** @type {any} */ ([{ id: "a", name: "Anna" }]));
+    assert.deepEqual(done, [], "the save and the users did not wait for the groups");
+    go();
+    await Promise.all([slow1, slow2, settled]);
+    assert.deepEqual(done, ["groups 1", "groups 2", "settled"], "one file's writes stay in order");
+    assert.deepEqual(Object.keys(await store.groups()), ["a", "b"], "and neither is lost");
+    /* A write that fails holds up nothing after it. */
+    await assert.rejects(store.updateGroups(() => { throw new Error("bilað"); }), /bilað/);
+    await store.updateGroups((g) => ({ ...g, c: { name: "C" } }));
+    assert.deepEqual(Object.keys(await store.groups()), ["a", "b", "c"]);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+test("a restore waits for the writes before it, and the writes after it wait for the restore", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    const state = (xp) => /** @type {any} */ ({ v: STATE_VERSION, xp });
+    await store.putState("nemi1", state(5));
+    const backup = JSON.parse(JSON.stringify({ ...(await store.exportAll()), users: [{ id: "a", name: "Anna" }] }));
+    await store.putState("nemi1", state(6));
+
+    const order = [];
+    /** @type {() => void} */
+    let go = () => {};
+    const hold = new Promise((r) => { go = () => r(undefined); });
+    const before = store.updateGroups(async () => { await hold; order.push("before"); return { x: { name: "X" } }; });
+    const restore = store.importAll(backup).then(() => order.push("restore"));
+    /* Queued during the restore, on a file with nothing else waiting. Based on
+       the revision the backup holds: it must meet the restored progress. */
+    const after = store.putState("nemi1", state(7), { expectRev: 1 }).then((r) => { order.push("after"); return r; });
+    const users = store.updateUsers((l) => [...l, /** @type {any} */ ({ id: "b", name: "Björn" })]);
+    go();
+    const [, , put] = await Promise.all([before, restore, after, users]);
+    assert.deepEqual(order.slice(0, 1), ["before"]);
+    assert.ok(order.indexOf("restore") >= 0 && order.length === 3);
+    assert.deepEqual(put, { ok: true, rev: 2 }, "the save met the restored revision, not the one before it");
+    assert.deepEqual((await store.users()).map((u) => u.id), ["a", "b"]);
+    assert.deepEqual(await store.groups(), {}, "the write before the restore was replaced by it");
+    const fresh = createStore(root);
+    assert.equal((await fresh.state("nemi1"))?.xp, 7);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+/* ---------- users and sessions: read without a copy ---------- */
+
+test("users() and sessions() hand out one frozen copy; an update gets its own to edit", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    await store.saveUsers(/** @type {any} */ ([{ id: "a", name: "Anna", consent: { by: "self" } }]));
+    await store.updateSessions((s) => ({ ...s, h: { userId: "a", exp: 1 } }));
+
+    const users = await store.users();
+    assert.equal(await store.users(), users, "a second read copies nothing");
+    assert.throws(() => { users[0].name = "Bára"; }, TypeError);
+    assert.throws(() => { /** @type {any} */ (users[0].consent).by = "x"; }, TypeError);
+    assert.throws(() => { users.push(users[0]); }, TypeError);
+    const sessions = await store.sessions();
+    assert.equal(await store.sessions(), sessions);
+    assert.throws(() => { delete sessions.h; }, TypeError);
+
+    /* An update that gives up after editing has changed nothing. */
+    await store.updateUsers((list) => { list[0].name = "Bára"; return null; });
+    assert.equal((await store.users())[0].name, "Anna");
+    /* One that goes through is seen by the next read, not by the list handed out before. */
+    await store.updateUsers((list) => { list[0].name = "Bára"; return list; });
+    assert.equal((await store.users())[0].name, "Bára");
+    assert.equal(users[0].name, "Anna");
+
+    /* A file another process wrote (admin.mjs) is read afresh, and frozen too. */
+    await fs.writeFile(store.file.users, JSON.stringify([{ id: "b", name: "Björn Ari" }]));
+    const again = await store.users();
+    assert.equal(again[0].name, "Björn Ari");
+    assert.throws(() => { again[0].name = "x"; }, TypeError);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+test("an older backup that holds uploaded definitions restores without them (#348)", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    await store.saveUsers(/** @type {any} */ ([{ id: "a", name: "Anna" }]));
+    const old = { ...JSON.parse(JSON.stringify(await store.exportAll())),
+      dataset: { 1: { def: "hús" } }, datasetStatus: { uploaded: true, count: 1 } };
+    assert.deepEqual(await store.importAll(old), { users: 1, states: 0 });
+    assert.equal((await store.users())[0].name, "Anna");
+    assert.deepEqual((await fs.readdir(root)).filter((n) => /dataset/.test(n)), []);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
 
 /* ---------- the cause: a data folder removed under a live server ---------- */
@@ -345,6 +454,80 @@ test("a save whose connection drops in the middle of its body: a quiet 400, not 
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+test("one unreadable progress file stops that pupil only, is never written over, and works again once mended", async () => {
+  const { dir, app, u, port, cookie, lines } = await onePupil();
+  const file = path.join(dir, "data", "states", u.id + ".json");
+  const at = "http://127.0.0.1:" + port;
+  const get = (p) => fetch(at + p, { headers: { Cookie: cookie } });
+  const save = () => fetch(at + "/state/" + u.id, { method: "PUT", headers: { Cookie: cookie, "If-None-Match": "*" },
+    body: JSON.stringify({ v: STATE_VERSION, xp: 1 }) });
+  try {
+    await app.store.putState(u.id, /** @type {any} */ ({ v: STATE_VERSION, xp: 70 }));
+    await app.store.putState("annar", /** @type {any} */ ({ v: STATE_VERSION, xp: 5 }));
+    const whole = await fs.readFile(file, "utf8");
+    const cut = whole.slice(0, 20);
+    await fs.writeFile(file, cut);
+    app.store.forget();   // as after a restart
+
+    /* Everybody else is as before, and pages about the whole class still open. */
+    assert.equal((await app.store.state("annar"))?.xp, 5);
+    assert.deepEqual((await app.store.allStates()).map((x) => x.id), ["annar"]);
+    assert.equal((await get("/badges/stats")).status, 200);
+    /* The pupil's own page is told it failed, not that there is no progress:
+       it would start afresh. And nothing is written over the file. */
+    assert.equal((await get("/state/" + u.id)).status, 500);
+    assert.equal((await get("/account/export")).status, 500);
+    assert.equal((await save()).status, 500);
+    assert.equal(await fs.readFile(file, "utf8"), cut);
+    assert.equal(app.store.damaged(), 1);
+    assert.doesNotMatch(JSON.stringify(lines), new RegExp(u.id), "the log names the pupil");
+    /* A backup without them would lose them at a restore: refused, as before. */
+    await assert.rejects(app.store.exportAll(), /ólæsileg/);
+
+    /* Put right by hand: read again, without a restart. */
+    await fs.writeFile(file, whole);
+    assert.equal((await (await get("/state/" + u.id)).json()).xp, 70);
+    assert.equal(app.store.damaged(), 0);
+    assert.equal(Object.keys((await app.store.exportAll()).states).length, 2);
+  } finally {
+    await new Promise((r) => { app.server.close(r); app.server.closeAllConnections(); });
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("an unreadable progress file goes with a reset and with the account", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    const file = (id) => path.join(root, "states", id + ".json");
+    await fs.writeFile(file("a"), "{");
+    await fs.writeFile(file("b"), "{");
+    await store.deleteState("a", { reset: true });
+    await store.eraseUser("b");
+    assert.deepEqual(await fs.readdir(path.join(root, "states")), []);
+    assert.equal(store.damaged(), 0);
+    assert.equal((await store.putState("a", /** @type {any} */ ({ v: STATE_VERSION, xp: 1 }))).ok, true);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+test("a states folder that cannot be read is an error, not a school without progress, and is tried again", async () => {
+  const root = await tempDir();
+  try {
+    const store = createStore(root);
+    await store.init();
+    await store.putState("a", /** @type {any} */ ({ v: STATE_VERSION, xp: 9 }));
+    store.forget();
+    const states = path.join(root, "states");
+    await fs.rename(states, states + "-x");
+    await fs.writeFile(states, "ekki mappa");
+    await assert.rejects(store.stateRec("a"), /ENOTDIR/);
+    await fs.rm(states);
+    await fs.rename(states + "-x", states);
+    assert.equal((await store.state("a"))?.xp, 9);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
 
 test("app.settle(): a store write that never finishes is waited for no longer than asked, and named", async () => {

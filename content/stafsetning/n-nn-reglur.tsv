@@ -34,7 +34,7 @@ no-inn-nf	Karlkynsorð eins og *himinn* og *morgunn* í nefnifalli	Karlkynsorð 
 no-inn-thf	Karlkynsorð eins og *himinn* og *morgunn* í þolfalli	Karlkynsorð sem enda á *-inn* og *-unn* beygjast eins og *steinn*: í þolfalli er eitt *n*, um *stein* og um *morgun*, til dæmis *í morgun* og *á morgun*.	gr. 12.4.1
 no-inn-gr	*Himinninn* og *himininn*	Fyrst er orðið beygt eins og *steinn* og svo bætist greinirinn *-inn* við: *himinn* verður *himinninn* og *himin* verður *himininn*.	gr. 12.5
 no-un	Kvenkynsorð sem enda á *-un* og *-an*	Kvenkynsnafnorð sem enda á *-un* eða *-an* hafa alltaf eitt *n*: *skoðun*, *verslun*, *líðan*.	gr. 12.6.1
-no-hk	Hvorugkynsorð sem enda á *-an* og *-in*	Hvorugkynsnafnorð sem enda á *-an* eða *-in* hafa alltaf eitt *n*: *gaman*, *hinum megin*.	gr. 12.6.1
+no-hk	Hvorugkynsorð sem enda á *-an* og *-in*	Hvorugkynsnafnorð sem enda á *-an* eða *-in* hafa alltaf eitt *n*: *gaman*, *mæðgin*. Orðið *megin* er líka með einu *n*: *hinum megin*.	gr. 12.6.1
 no-kunn	Orð sem enda á *-kunn*	Orðin *einkunn*, *miskunn* og *vorkunn* hafa alltaf tvö *n*: góð *einkunn*, margar *einkunnir*.	gr. 12.6.2
 nafn-kk-nf	Karlmannsnöfn sem enda á *-inn* í nefnifalli	Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: tvö *n* eru aðeins í nefnifalli, hér er *Þórarinn*.	gr. 12.4.2
 nafn-kk-thf	Karlmannsnöfn sem enda á *-inn* í öðrum föllum	Karlmannsnöfn sem enda á *-inn* beygjast eins og *steinn*: eitt *n* í þolfalli og eignarfalli, um *Þórarin*, til *Þórarins*.	gr. 12.4.2

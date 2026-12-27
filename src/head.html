@@ -1099,12 +1099,12 @@ details.about[open]>summary{color:var(--ink);font-weight:600;margin-bottom:10px}
 /* ================= sími og spjaldtölva =================================
    Skráin er opnuð með tvísmelli á tölvu í dag, en sama skrá á að vera nothæf
    í símanum þegar hún kemur á vefþjón. Þrennt skiptir mestu: ekkert má fara
-   út fyrir skjábreiddina, allt sem er ýtt á þarf að vera minnst 44px, og
+   út fyrir skjábreiddina, allt sem ýtt er á þarf að vera minnst 44px, og
    innsláttarsvið verða að vera 16px eða stærri — annars þysjar iOS inn í hvert
    sinn sem barnið byrjar að skrifa.                                       */
 
 /* ================= fingur, ekki mús =====================================
-   Þangað til í v5.7 réðst stærð á því sem ýtt er á af BREIDD skjásins: reglurnar
+   Þangað til í v5.7 réðst stærð þess sem ýtt er á af BREIDD skjásins: reglurnar
    fyrir 44px þumalfleti stóðu allar inni í `max-width:600px`. iPad er 744–1080
    px breiður, svo hann fékk enga þeirra — flipar voru 33px, íslensku stafirnir
    30px og hnapparnir í nýju valröðunum 31px, allt á tæki sem er eingöngu snert.
@@ -1160,7 +1160,7 @@ details.about[open]>summary{color:var(--ink);font-weight:600;margin-bottom:10px}
   .stat span{font-size:11px;display:block;line-height:1.15}
   .levelmeta{font-size:11.5px}
 
-  /* flipar: allir fjórir sjást alltaf. Löngu nöfnin brotna í tvær línur í
+  /* flipar: þeir sjást allir alltaf. Löngu nöfnin brotna í tvær línur í
      stað þess að ýta síðasta flipanum út af skjánum — flipi sem þarf að skruna
      að er flipi sem enginn finnur. */
   nav.tabs{gap:3px;margin:14px 0 16px}
@@ -1199,7 +1199,7 @@ details.about[open]>summary{color:var(--ink);font-weight:600;margin-bottom:10px}
   .heat{font-size:11.5px}
   .heat th.row{font-size:11px;white-space:nowrap}
 
-  /* merki: tvær súlur í stað fjögurra */
+  /* merki: tveir dálkar í stað fjögurra */
   .badgegrid.inner{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
   .badge{padding:10px 8px}
   .badge .nm{font-size:12px}
@@ -1528,9 +1528,9 @@ button.todaygo{font-size:18px;padding:14px 28px}
 
 /* ---- spurningin fær skjáinn ----
    Á meðan lota stendur yfir víkur allt sem er ofan við spurninguna — nafnið,
-   tölurnar fjórar, stigaslánin, fliparnir, dagsetningin — fyrir einni mjórri
-   línu á töflunni: efni, 3/10 og lítill ×. Í 390 px síma byrjaði spurningin
-   590 px niðri. Samantektin sýnir allt aftur. ui/session.js setur klasann,
+   tölurnar fjórar, stigasláin, fliparnir, dagsetningin — fyrir einni mjórri
+   línu á töflunni: efni, 3/10 og lítill ×. Í 390 px breiðum síma byrjaði spurningin
+   590 px frá efri brún. Samantektin sýnir allt aftur. ui/session.js setur klasann,
    og aðeins meðan taflan sjálf er opin (📖-tengill í spurningu opnar
    Lesefni, og þar eru fliparnir leiðin til baka). */
 body.insession .topbar,body.insession .levelbar,body.insession .levelmeta,

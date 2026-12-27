@@ -6,7 +6,7 @@
   },
   "src/js/ui/account.js": {
     "no-unsanitized/property": {
-      "count": 21
+      "count": 20
     }
   },
   "src/js/ui/answer-flow.js": {

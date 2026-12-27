@@ -913,17 +913,6 @@ DELETE /admin/reports/:id    -> { ok }                            audited
 `src/js/ui/reports.js`) at 60 kB. Reports are in `/account/export` as
 `errorReports`, are erased with the account, and are part of the backup.
 
-## Word definitions
-
-```
-GET /definitions?bin_id=7181&lemma=hommi -> 200 { def, example, source }
-                                         -> 404 no data set / no definition
-```
-
-See `docs/DEFINITIONS.md`. The endpoint takes `bin_id` rather than the lemma, so
-that homographs (*ljós* the noun and *ljós* the adjective) get their own
-definitions. `lemma` is only a fallback.
-
 ## Administration
 
 Every route here requires the corresponding right; without it the answer is 403.
@@ -954,8 +943,6 @@ GET    /admin/policy               -> the default ceiling            (administra
 PUT    /admin/policy               { policy }                        (administrator only)
 GET    /admin/users/:id/policy     -> that user's ceiling
 PUT    /admin/users/:id/policy     { policy | null }
-GET    /admin/dataset              -> { uploaded, entries?, uploadedAt? }
-PUT    /admin/dataset              <- the whole definition map -> 200 { ok, entries }
 ```
 
 An administrator cannot block, demote or delete themselves, and there are at
@@ -972,9 +959,6 @@ another group. Until v6.3 a guardian could change the default for everybody.
 Taking a user off the leaderboard touches the display only, and works in one
 direction: the administrator can hide somebody, and cannot show somebody who
 has not chosen to be shown.
-
-The data set goes up in **one** PUT with the whole map, and its status comes back
-from **one** GET: one button, used once, and no request per word.
 
 ## Retention
 
@@ -1034,9 +1018,9 @@ every route module for it.
 ## Health
 
 ```
-GET /health         -> { ok, version, dataset, google, privacy }
+GET /health         -> { ok, version, google, privacy }
 GET /heilsa         -> the same (the original name, kept so existing monitoring works)
-GET /admin/health   -> { users, active, pending, progress }       canAdminUsers
+GET /admin/health   -> { users, active, pending, progress, damaged, errors5xx }  canAdminUsers
 ```
 
 `/health` requires no session, so it says whether the server is well and

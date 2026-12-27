@@ -1,0 +1,863 @@
+# Orðaforði: orð sem mega aldrei mætast
+#
+# Orðin tvö í hverri línu eru svo lík að merkingu að annað má aldrei vera rangur kostur
+# þegar spurt er um hitt eða það er rétta svarið. Ef spurt er hvað merki það sama og
+# *glaður* og rétta svarið er *kátur* má *ánægður* ekki vera meðal röngu kostanna:
+# nemandi sem velur það hefur nokkuð til síns máls.
+#
+# Listinn á við spurninguna „Samheiti og andheiti“. Orð í sama hópi í samheiti.tsv og
+# orð í sömu línu í andheiti.tsv þarf ekki að skrá hér: þau mætast aldrei hvort sem er.
+#
+# Dálkar:
+#   orðflokkur  lo, no, so eða ao
+#   orð         orðið
+#   aldrei með  orðið sem má ekki standa með því; röðin skiptir ekki máli
+#   ástæða      af hverju; aðeins fyrir þann sem les listann, nemandinn sér hana ekki
+#
+# Bæði orðin eiga að vera í samheiti.tsv eða andheiti.tsv, í þessum orðflokki.
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
+# breyting á skránni er prófuð og skoðuð.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Near-synonyms that are in no group together. tasks/ordaford.js `ordSynAnt`
+# takes no wrong option that has a line here with the asked word or with the
+# right answer. build_exercises.py refuses a word that is in neither list, a
+# pair written twice, and a pair the two lists already keep apart.
+#
+
+orðflokkur	orð	aldrei með	ástæða
+lo	stór	hár	bæði notuð um mikla stærð
+lo	stór	langur	bæði notuð um mikla stærð
+lo	stór	víður	bæði notuð um mikla stærð
+lo	stór	breiður	bæði notuð um mikla stærð
+lo	mikill	hár	bæði notuð um mikla stærð
+lo	mikill	langur	bæði notuð um mikla stærð
+lo	mikill	víður	bæði notuð um mikla stærð
+lo	mikill	breiður	bæði notuð um mikla stærð
+lo	stór	risastór	bæði geta merkt: mjög stór
+lo	stór	gríðarstór	bæði geta merkt: mjög stór
+lo	stór	stórkostlegur	bæði geta merkt: mjög stór
+lo	mikill	risastór	bæði geta merkt: mjög stór
+lo	mikill	gríðarstór	bæði geta merkt: mjög stór
+lo	mikill	stórkostlegur	bæði geta merkt: mjög stór
+lo	risastór	stórkostlegur	bæði geta merkt: mjög stór
+lo	risastór	hár	bæði geta merkt: mjög stór
+lo	gríðarstór	stórkostlegur	bæði geta merkt: mjög stór
+lo	gríðarstór	hár	bæði geta merkt: mjög stór
+lo	stór	feitur	stór og mikill geta merkt feitlaginn
+lo	mikill	feitur	stór og mikill geta merkt feitlaginn
+lo	lítill	lágur	bæði notuð um litla stærð
+lo	lítill	stuttur	bæði notuð um litla stærð
+lo	lítill	skammur	bæði notuð um litla stærð
+lo	lítill	grannur	bæði notuð um litla stærð
+lo	lítill	mjór	bæði notuð um litla stærð
+lo	lítill	þröngur	bæði notuð um litla stærð
+lo	lítill	þunnur	bæði notuð um litla stærð
+lo	smár	lágur	bæði notuð um litla stærð
+lo	smár	stuttur	bæði notuð um litla stærð
+lo	smár	skammur	bæði notuð um litla stærð
+lo	smár	grannur	bæði notuð um litla stærð
+lo	smár	mjór	bæði notuð um litla stærð
+lo	smár	þröngur	bæði notuð um litla stærð
+lo	smár	þunnur	bæði notuð um litla stærð
+lo	langur	hár	bæði notuð um hávaxinn mann
+lo	langur	varanlegur	bæði notuð um það sem varir lengi
+lo	langur	eilífur	bæði notuð um það sem varir lengi
+lo	langur	endalaus	bæði notuð um það sem varir lengi
+lo	langur	óendanlegur	bæði notuð um það sem varir lengi
+lo	stuttur	lágur	bæði notuð um lágvaxinn mann
+lo	skammur	lágur	bæði notuð um lágvaxinn mann
+lo	stuttur	tímabundinn	bæði notuð um það sem varir ekki lengi
+lo	skammur	tímabundinn	bæði notuð um það sem varir ekki lengi
+lo	lágur	djúpur	lágur og djúpur geta bæði talist andstæð hár
+lo	lágur	grunnur	nálæg merking: nær ekki langt upp eða niður
+lo	hár	grunnur	hár getur talist andstætt djúpur
+lo	hár	hávær	bæði notuð um mikið hljóð
+lo	hár	hávaðasamur	bæði notuð um mikið hljóð
+lo	lágur	þögull	bæði notuð um lítið hljóð
+lo	lágur	hljóður	bæði notuð um lítið hljóð
+lo	ungur	nýr	bæði andstæð gamall
+lo	breiður	víður	nálæg merking: mikill á þverveginn
+lo	breiður	þykkur	nálæg merking: mikill á þverveginn
+lo	breiður	feitur	nálæg merking: mikill á þverveginn
+lo	grannur	þröngur	nálæg merking: lítill á þverveginn
+lo	grannur	þunnur	nálæg merking: lítill á þverveginn
+lo	mjór	þröngur	nálæg merking: lítill á þverveginn
+lo	mjór	þunnur	nálæg merking: lítill á þverveginn
+lo	þykkur	feitur	nálæg merking
+lo	þykkur	víður	nálæg merking
+lo	þunnur	þröngur	nálæg merking
+lo	þungur	erfiður	bæði andstæð léttur
+lo	þungur	feitur	nálæg merking: þungur á vigt eða erfiður viðfangs
+lo	þungur	flókinn	nálæg merking: þungur á vigt eða erfiður viðfangs
+lo	auðveldur	einfaldur	nálæg merking: ekki erfiður
+lo	léttur	einfaldur	nálæg merking: ekki erfiður
+lo	léttur	grannur	bæði notuð um þann sem vegur lítið
+lo	erfiður	flókinn	nálæg merking: ekki auðveldur
+lo	einfaldur	heimskur	einfaldur getur merkt grunnhygginn
+lo	glaður	ánægður	nálæg merking: góð líðan eða létt lund
+lo	glaður	sáttur	nálæg merking: góð líðan eða létt lund
+lo	glaður	jákvæður	nálæg merking: góð líðan eða létt lund
+lo	glaður	bjartsýnn	nálæg merking: góð líðan eða létt lund
+lo	kátur	ánægður	nálæg merking: góð líðan eða létt lund
+lo	kátur	sáttur	nálæg merking: góð líðan eða létt lund
+lo	kátur	jákvæður	nálæg merking: góð líðan eða létt lund
+lo	kátur	bjartsýnn	nálæg merking: góð líðan eða létt lund
+lo	hamingjusamur	ánægður	nálæg merking: góð líðan eða létt lund
+lo	hamingjusamur	sáttur	nálæg merking: góð líðan eða létt lund
+lo	hamingjusamur	jákvæður	nálæg merking: góð líðan eða létt lund
+lo	hamingjusamur	bjartsýnn	nálæg merking: góð líðan eða létt lund
+lo	hamingjusamur	heppinn	nálæg merking: gæfusamur
+lo	hamingjusamur	lánsamur	nálæg merking: gæfusamur
+lo	glaður	fjörugur	nálæg merking: kátur og fjörugur
+lo	glaður	líflegur	nálæg merking: kátur og fjörugur
+lo	kátur	fjörugur	nálæg merking: kátur og fjörugur
+lo	kátur	líflegur	nálæg merking: kátur og fjörugur
+lo	hamingjusamur	fjörugur	nálæg merking: kátur og fjörugur
+lo	hamingjusamur	líflegur	nálæg merking: kátur og fjörugur
+lo	glaður	stoltur	stoltur merkir líka ánægður
+lo	glaður	hreykinn	stoltur merkir líka ánægður
+lo	kátur	stoltur	stoltur merkir líka ánægður
+lo	kátur	hreykinn	stoltur merkir líka ánægður
+lo	hamingjusamur	stoltur	stoltur merkir líka ánægður
+lo	hamingjusamur	hreykinn	stoltur merkir líka ánægður
+lo	ánægður	stoltur	nálæg merking: ánægður
+lo	ánægður	hreykinn	nálæg merking: ánægður
+lo	ánægður	jákvæður	nálæg merking: ánægður
+lo	sáttur	stoltur	nálæg merking: ánægður
+lo	sáttur	hreykinn	nálæg merking: ánægður
+lo	sáttur	jákvæður	nálæg merking: ánægður
+lo	dapur	óánægður	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	fúll	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	reiður	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	gramur	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	svartsýnn	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	kvíðinn	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	áhyggjufullur	nálæg merking: slæm líðan, andstætt glaður
+lo	dapur	neikvæður	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	óánægður	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	fúll	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	reiður	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	gramur	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	svartsýnn	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	kvíðinn	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	áhyggjufullur	nálæg merking: slæm líðan, andstætt glaður
+lo	hryggur	neikvæður	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	óánægður	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	fúll	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	reiður	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	gramur	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	svartsýnn	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	kvíðinn	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	áhyggjufullur	nálæg merking: slæm líðan, andstætt glaður
+lo	sorgmæddur	neikvæður	nálæg merking: slæm líðan, andstætt glaður
+lo	óánægður	fúll	nálæg merking: ekki ánægður
+lo	óánægður	reiður	nálæg merking: ekki ánægður
+lo	óánægður	gramur	nálæg merking: ekki ánægður
+lo	óánægður	neikvæður	nálæg merking: ekki ánægður
+lo	fúll	reiður	nálæg merking: í vondu skapi
+lo	fúll	gramur	nálæg merking: í vondu skapi
+lo	fúll	súr	nálæg merking: í vondu skapi
+lo	fúll	neikvæður	nálæg merking: í vondu skapi
+lo	súr	reiður	súr getur merkt fúll
+lo	súr	gramur	súr getur merkt fúll
+lo	súr	óánægður	súr getur merkt fúll
+lo	vondur	reiður	að vera vondur eða illur út í einhvern er að vera reiður
+lo	vondur	gramur	að vera vondur eða illur út í einhvern er að vera reiður
+lo	illur	reiður	að vera vondur eða illur út í einhvern er að vera reiður
+lo	illur	gramur	að vera vondur eða illur út í einhvern er að vera reiður
+lo	slæmur	reiður	að vera vondur eða illur út í einhvern er að vera reiður
+lo	slæmur	gramur	að vera vondur eða illur út í einhvern er að vera reiður
+lo	æstur	reiður	nálæg merking: ekki rólegur
+lo	æstur	gramur	nálæg merking: ekki rólegur
+lo	æstur	kvíðinn	nálæg merking: ekki rólegur
+lo	æstur	áhyggjufullur	nálæg merking: ekki rólegur
+lo	æstur	hræddur	nálæg merking: ekki rólegur
+lo	æstur	smeykur	nálæg merking: ekki rólegur
+lo	æstur	óttasleginn	nálæg merking: ekki rólegur
+lo	æstur	óþolinmóður	nálæg merking: ekki rólegur
+lo	æstur	fjörugur	nálæg merking: ekki rólegur
+lo	æstur	líflegur	nálæg merking: ekki rólegur
+lo	rólegur	hægur	nálæg merking: rólegur
+lo	rólegur	þögull	nálæg merking: rólegur
+lo	rólegur	hljóður	nálæg merking: rólegur
+lo	rólegur	spakur	nálæg merking: rólegur
+lo	rólegur	þolinmóður	nálæg merking: rólegur
+lo	friðsæll	hægur	nálæg merking: rólegur
+lo	friðsæll	þögull	nálæg merking: rólegur
+lo	friðsæll	hljóður	nálæg merking: rólegur
+lo	friðsæll	spakur	nálæg merking: rólegur
+lo	friðsæll	þolinmóður	nálæg merking: rólegur
+lo	rólegur	blíður	nálæg merking: rólegur og þægilegur
+lo	rólegur	ljúfur	nálæg merking: rólegur og þægilegur
+lo	rólegur	hlýðinn	nálæg merking: rólegur og þægilegur
+lo	rólegur	notalegur	nálæg merking: rólegur og þægilegur
+lo	rólegur	huggulegur	nálæg merking: rólegur og þægilegur
+lo	friðsæll	blíður	nálæg merking: rólegur og þægilegur
+lo	friðsæll	ljúfur	nálæg merking: rólegur og þægilegur
+lo	friðsæll	hlýðinn	nálæg merking: rólegur og þægilegur
+lo	friðsæll	notalegur	nálæg merking: rólegur og þægilegur
+lo	friðsæll	huggulegur	nálæg merking: rólegur og þægilegur
+lo	hægur	þögull	hægur merkir líka rólegur
+lo	hægur	hljóður	hægur merkir líka rólegur
+lo	hægur	spakur	hægur merkir líka rólegur
+lo	þögull	spakur	nálæg merking: rólegur
+lo	hljóður	spakur	nálæg merking: rólegur
+lo	fljótur	fljótfær	nálæg merking: fljótur
+lo	fljótur	hvatvís	nálæg merking: fljótur
+lo	fljótur	röskur	nálæg merking: fljótur
+lo	fljótur	fimur	nálæg merking: fljótur
+lo	fljótur	liðugur	nálæg merking: fljótur
+lo	hraður	fljótfær	nálæg merking: fljótur
+lo	hraður	hvatvís	nálæg merking: fljótur
+lo	hraður	röskur	nálæg merking: fljótur
+lo	hraður	fimur	nálæg merking: fljótur
+lo	hraður	liðugur	nálæg merking: fljótur
+lo	snöggur	fljótfær	nálæg merking: fljótur
+lo	snöggur	hvatvís	nálæg merking: fljótur
+lo	snöggur	röskur	nálæg merking: fljótur
+lo	snöggur	fimur	nálæg merking: fljótur
+lo	snöggur	liðugur	nálæg merking: fljótur
+lo	skjótur	fljótfær	nálæg merking: fljótur
+lo	skjótur	hvatvís	nálæg merking: fljótur
+lo	skjótur	röskur	nálæg merking: fljótur
+lo	skjótur	fimur	nálæg merking: fljótur
+lo	skjótur	liðugur	nálæg merking: fljótur
+lo	óþolinmóður	fljótfær	nálæg merking: gefur sér ekki tíma
+lo	óþolinmóður	hvatvís	nálæg merking: gefur sér ekki tíma
+lo	fallegur	sætur	sætur og huggulegur merkja líka fallegur
+lo	fallegur	huggulegur	sætur og huggulegur merkja líka fallegur
+lo	fagur	sætur	sætur og huggulegur merkja líka fallegur
+lo	fagur	huggulegur	sætur og huggulegur merkja líka fallegur
+lo	fríður	sætur	sætur og huggulegur merkja líka fallegur
+lo	fríður	huggulegur	sætur og huggulegur merkja líka fallegur
+lo	fallegur	góður	hrósyrði, bæði geta talist andstæð ljótur
+lo	fallegur	æðislegur	hrósyrði, bæði geta talist andstæð ljótur
+lo	fallegur	stórkostlegur	hrósyrði, bæði geta talist andstæð ljótur
+lo	fagur	góður	hrósyrði, bæði geta talist andstæð ljótur
+lo	fagur	æðislegur	hrósyrði, bæði geta talist andstæð ljótur
+lo	fagur	stórkostlegur	hrósyrði, bæði geta talist andstæð ljótur
+lo	ljótur	vondur	nálæg merking: ljótur merkir líka slæmur
+lo	ljótur	illur	nálæg merking: ljótur merkir líka slæmur
+lo	ljótur	slæmur	nálæg merking: ljótur merkir líka slæmur
+lo	ljótur	ógeðslegur	nálæg merking: ljótur merkir líka slæmur
+lo	ljótur	viðbjóðslegur	nálæg merking: ljótur merkir líka slæmur
+lo	ljótur	hræðilegur	nálæg merking: ljótur merkir líka slæmur
+lo	ljótur	skelfilegur	nálæg merking: ljótur merkir líka slæmur
+lo	vondur	hræðilegur	nálæg merking: slæmur
+lo	vondur	skelfilegur	nálæg merking: slæmur
+lo	vondur	ógeðslegur	nálæg merking: slæmur
+lo	vondur	viðbjóðslegur	nálæg merking: slæmur
+lo	vondur	fjandsamlegur	nálæg merking: slæmur
+lo	vondur	neikvæður	nálæg merking: slæmur
+lo	illur	hræðilegur	nálæg merking: slæmur
+lo	illur	skelfilegur	nálæg merking: slæmur
+lo	illur	ógeðslegur	nálæg merking: slæmur
+lo	illur	viðbjóðslegur	nálæg merking: slæmur
+lo	illur	fjandsamlegur	nálæg merking: slæmur
+lo	illur	neikvæður	nálæg merking: slæmur
+lo	slæmur	hræðilegur	nálæg merking: slæmur
+lo	slæmur	skelfilegur	nálæg merking: slæmur
+lo	slæmur	ógeðslegur	nálæg merking: slæmur
+lo	slæmur	viðbjóðslegur	nálæg merking: slæmur
+lo	slæmur	fjandsamlegur	nálæg merking: slæmur
+lo	slæmur	neikvæður	nálæg merking: slæmur
+lo	vondur	erfiður	illur viðureignar er erfiður
+lo	illur	erfiður	illur viðureignar er erfiður
+lo	slæmur	erfiður	illur viðureignar er erfiður
+lo	hræðilegur	ógeðslegur	nálæg merking
+lo	hræðilegur	viðbjóðslegur	nálæg merking
+lo	hræðilegur	hættulegur	nálæg merking
+lo	hræðilegur	háskalegur	nálæg merking
+lo	skelfilegur	ógeðslegur	nálæg merking
+lo	skelfilegur	viðbjóðslegur	nálæg merking
+lo	skelfilegur	hættulegur	nálæg merking
+lo	skelfilegur	háskalegur	nálæg merking
+lo	góður	frábær	nálæg merking: góður
+lo	góður	æðislegur	nálæg merking: góður
+lo	góður	stórkostlegur	nálæg merking: góður
+lo	góður	jákvæður	nálæg merking: góður
+lo	góður	blíður	nálæg merking: góður
+lo	góður	ljúfur	nálæg merking: góður
+lo	góður	vingjarnlegur	nálæg merking: góður
+lo	góður	vinsamlegur	nálæg merking: góður
+lo	góður	hollur	nálæg merking: góður
+lo	góður	gómsætur	góður á bragðið
+lo	góður	ljúffengur	góður á bragðið
+lo	sætur	gómsætur	bæði notuð um gott bragð
+lo	sætur	ljúffengur	bæði notuð um gott bragð
+lo	hræddur	kvíðinn	nálæg merking: finnur til ótta
+lo	hræddur	áhyggjufullur	nálæg merking: finnur til ótta
+lo	hræddur	huglaus	nálæg merking: finnur til ótta
+lo	hræddur	ragur	nálæg merking: finnur til ótta
+lo	smeykur	kvíðinn	nálæg merking: finnur til ótta
+lo	smeykur	áhyggjufullur	nálæg merking: finnur til ótta
+lo	smeykur	huglaus	nálæg merking: finnur til ótta
+lo	smeykur	ragur	nálæg merking: finnur til ótta
+lo	óttasleginn	kvíðinn	nálæg merking: finnur til ótta
+lo	óttasleginn	áhyggjufullur	nálæg merking: finnur til ótta
+lo	óttasleginn	huglaus	nálæg merking: finnur til ótta
+lo	óttasleginn	ragur	nálæg merking: finnur til ótta
+lo	huglaus	kvíðinn	nálæg merking: finnur til ótta
+lo	huglaus	áhyggjufullur	nálæg merking: finnur til ótta
+lo	ragur	kvíðinn	nálæg merking: finnur til ótta
+lo	ragur	áhyggjufullur	nálæg merking: finnur til ótta
+lo	hugrakkur	duglegur	nálæg merking: duglegur og kjarkmikill
+lo	hugrakkur	sterkur	nálæg merking: duglegur og kjarkmikill
+lo	hugrakkur	öflugur	nálæg merking: duglegur og kjarkmikill
+lo	hugrakkur	kraftmikill	nálæg merking: duglegur og kjarkmikill
+lo	djarfur	duglegur	nálæg merking: duglegur og kjarkmikill
+lo	djarfur	sterkur	nálæg merking: duglegur og kjarkmikill
+lo	djarfur	öflugur	nálæg merking: duglegur og kjarkmikill
+lo	djarfur	kraftmikill	nálæg merking: duglegur og kjarkmikill
+lo	kjarkaður	duglegur	nálæg merking: duglegur og kjarkmikill
+lo	kjarkaður	sterkur	nálæg merking: duglegur og kjarkmikill
+lo	kjarkaður	öflugur	nálæg merking: duglegur og kjarkmikill
+lo	kjarkaður	kraftmikill	nálæg merking: duglegur og kjarkmikill
+lo	duglegur	sterkur	duglegur merkir líka kraftmikill
+lo	duglegur	öflugur	duglegur merkir líka kraftmikill
+lo	duglegur	kraftmikill	duglegur merkir líka kraftmikill
+lo	röskur	sterkur	duglegur merkir líka kraftmikill
+lo	röskur	öflugur	duglegur merkir líka kraftmikill
+lo	röskur	kraftmikill	duglegur merkir líka kraftmikill
+lo	sterkur	harður	bæði geta talist andstæð linur
+lo	veikur	linur	bæði merkja kraftlítill
+lo	öruggur	tryggur	tryggur merkir líka öruggur
+lo	öruggur	trúr	tryggur merkir líka öruggur
+lo	öruggur	dyggur	tryggur merkir líka öruggur
+lo	öruggur	hollur	hollur merkir líka tryggur
+lo	óhultur	tryggur	tryggur merkir líka öruggur
+lo	óhultur	trúr	tryggur merkir líka öruggur
+lo	óhultur	dyggur	tryggur merkir líka öruggur
+lo	óhultur	hollur	hollur merkir líka tryggur
+lo	hættulegur	óhollur	geta talist andstæð öruggur
+lo	hættulegur	hræddur	geta talist andstæð öruggur
+lo	hættulegur	smeykur	geta talist andstæð öruggur
+lo	hættulegur	óttasleginn	geta talist andstæð öruggur
+lo	háskalegur	óhollur	geta talist andstæð öruggur
+lo	hreinn	snyrtilegur	nálæg merking: hreinn og vel hirtur
+lo	skítugur	subbulegur	nálæg merking: óhreinn
+lo	skítugur	ógeðslegur	nálæg merking: óhreinn
+lo	skítugur	viðbjóðslegur	nálæg merking: óhreinn
+lo	óhreinn	subbulegur	nálæg merking: óhreinn
+lo	óhreinn	ógeðslegur	nálæg merking: óhreinn
+lo	óhreinn	viðbjóðslegur	nálæg merking: óhreinn
+lo	subbulegur	ógeðslegur	nálæg merking
+lo	subbulegur	viðbjóðslegur	nálæg merking
+lo	subbulegur	ljótur	nálæg merking
+lo	snyrtilegur	huggulegur	nálæg merking: snotur
+lo	snyrtilegur	fallegur	nálæg merking: snotur
+lo	opinn	hreinskilinn	bæði notuð um þann sem segir hug sinn
+lo	opinn	einlægur	bæði notuð um þann sem segir hug sinn
+lo	beinn	hreinskilinn	hreinn og beinn merkir hreinskilinn
+lo	beinn	einlægur	hreinn og beinn merkir hreinskilinn
+lo	beinn	sléttur	nálæg merking: án ójöfnu eða skekkju
+lo	beinn	réttur	nálæg merking: án ójöfnu eða skekkju
+lo	mjúkur	sléttur	nálæg merking: mjúkur
+lo	mjúkur	blíður	nálæg merking: mjúkur
+lo	mjúkur	ljúfur	nálæg merking: mjúkur
+lo	mjúkur	liðugur	nálæg merking: mjúkur
+lo	linur	sléttur	nálæg merking: mjúkur
+lo	linur	blíður	nálæg merking: mjúkur
+lo	linur	ljúfur	nálæg merking: mjúkur
+lo	linur	liðugur	nálæg merking: mjúkur
+lo	harður	hrjúfur	nálæg merking: ekki mjúkur
+lo	hrjúfur	fjandsamlegur	hrjúfur merkir líka óvingjarnlegur
+lo	hrjúfur	dónalegur	hrjúfur merkir líka óvingjarnlegur
+lo	hrjúfur	ókurteis	hrjúfur merkir líka óvingjarnlegur
+lo	hrjúfur	ruddalegur	hrjúfur merkir líka óvingjarnlegur
+lo	kaldur	fjandsamlegur	kaldur merkir líka óvinsamlegur
+lo	réttur	sannur	nálæg merking: réttur
+lo	réttur	sanngjarn	nálæg merking: réttur
+lo	réttur	réttlátur	nálæg merking: réttur
+lo	rangur	ósannur	nálæg merking: ekki réttur
+lo	vitlaus	ósannur	nálæg merking: ekki réttur
+lo	vitlaus	heimskur	vitlaus merkir líka heimskur
+lo	vitlaus	heimskulegur	vitlaus merkir líka heimskur
+lo	vitlaus	bjánalegur	vitlaus merkir líka heimskur
+lo	vitlaus	kjánalegur	vitlaus merkir líka heimskur
+lo	vitlaus	hlægilegur	vitlaus merkir líka heimskur
+lo	vitlaus	fáránlegur	vitlaus merkir líka heimskur
+lo	heimskur	heimskulegur	nálæg merking: ber vott um heimsku
+lo	heimskur	bjánalegur	nálæg merking: ber vott um heimsku
+lo	heimskur	kjánalegur	nálæg merking: ber vott um heimsku
+lo	heimskur	hlægilegur	nálæg merking: ber vott um heimsku
+lo	heimskur	fáránlegur	nálæg merking: ber vott um heimsku
+lo	heimskulegur	hlægilegur	nálæg merking: kjánalegur og fáránlegur
+lo	heimskulegur	fáránlegur	nálæg merking: kjánalegur og fáránlegur
+lo	bjánalegur	hlægilegur	nálæg merking: kjánalegur og fáránlegur
+lo	bjánalegur	fáránlegur	nálæg merking: kjánalegur og fáránlegur
+lo	kjánalegur	hlægilegur	nálæg merking: kjánalegur og fáránlegur
+lo	kjánalegur	fáránlegur	nálæg merking: kjánalegur og fáránlegur
+lo	gáfaður	vitur	nálæg merking: vitur
+lo	gáfaður	spakur	nálæg merking: vitur
+lo	gáfaður	skynsamlegur	nálæg merking: vitur
+lo	gáfaður	viturlegur	nálæg merking: vitur
+lo	greindur	vitur	nálæg merking: vitur
+lo	greindur	spakur	nálæg merking: vitur
+lo	greindur	skynsamlegur	nálæg merking: vitur
+lo	greindur	viturlegur	nálæg merking: vitur
+lo	vitur	skynsamlegur	nálæg merking: ber vott um vit
+lo	vitur	viturlegur	nálæg merking: ber vott um vit
+lo	spakur	skynsamlegur	nálæg merking: ber vott um vit
+lo	spakur	viturlegur	nálæg merking: ber vott um vit
+lo	ljós	bjartur	nálæg merking: ljós og bjartur
+lo	dökkur	dimmur	nálæg merking: dökkur og dimmur
+lo	dökkur	myrkur	nálæg merking: dökkur og dimmur
+lo	kurteis	vingjarnlegur	nálæg merking: prúður í framkomu
+lo	kurteis	vinsamlegur	nálæg merking: prúður í framkomu
+lo	kurteis	hógvær	nálæg merking: prúður í framkomu
+lo	kurteis	auðmjúkur	nálæg merking: prúður í framkomu
+lo	kurteis	hlýðinn	nálæg merking: prúður í framkomu
+lo	dónalegur	fjandsamlegur	nálæg merking: slæm framkoma
+lo	dónalegur	frekur	nálæg merking: slæm framkoma
+lo	dónalegur	ágengur	nálæg merking: slæm framkoma
+lo	dónalegur	ýtinn	nálæg merking: slæm framkoma
+lo	dónalegur	óþekkur	nálæg merking: slæm framkoma
+lo	dónalegur	hrokafullur	nálæg merking: slæm framkoma
+lo	dónalegur	drambsamur	nálæg merking: slæm framkoma
+lo	ókurteis	fjandsamlegur	nálæg merking: slæm framkoma
+lo	ókurteis	frekur	nálæg merking: slæm framkoma
+lo	ókurteis	ágengur	nálæg merking: slæm framkoma
+lo	ókurteis	ýtinn	nálæg merking: slæm framkoma
+lo	ókurteis	óþekkur	nálæg merking: slæm framkoma
+lo	ókurteis	hrokafullur	nálæg merking: slæm framkoma
+lo	ókurteis	drambsamur	nálæg merking: slæm framkoma
+lo	ruddalegur	fjandsamlegur	nálæg merking: slæm framkoma
+lo	ruddalegur	frekur	nálæg merking: slæm framkoma
+lo	ruddalegur	ágengur	nálæg merking: slæm framkoma
+lo	ruddalegur	ýtinn	nálæg merking: slæm framkoma
+lo	ruddalegur	óþekkur	nálæg merking: slæm framkoma
+lo	ruddalegur	hrokafullur	nálæg merking: slæm framkoma
+lo	ruddalegur	drambsamur	nálæg merking: slæm framkoma
+lo	vingjarnlegur	blíður	nálæg merking: hlýlegur
+lo	vingjarnlegur	ljúfur	nálæg merking: hlýlegur
+lo	vingjarnlegur	notalegur	nálæg merking: hlýlegur
+lo	vingjarnlegur	huggulegur	nálæg merking: hlýlegur
+lo	vinsamlegur	blíður	nálæg merking: hlýlegur
+lo	vinsamlegur	ljúfur	nálæg merking: hlýlegur
+lo	vinsamlegur	notalegur	nálæg merking: hlýlegur
+lo	vinsamlegur	huggulegur	nálæg merking: hlýlegur
+lo	blíður	notalegur	nálæg merking: þægilegur
+lo	blíður	huggulegur	nálæg merking: þægilegur
+lo	ljúfur	notalegur	nálæg merking: þægilegur
+lo	ljúfur	huggulegur	nálæg merking: þægilegur
+lo	fjandsamlegur	neikvæður	nálæg merking: ekki vinsamlegur
+lo	fjandsamlegur	reiður	nálæg merking: ekki vinsamlegur
+lo	fjandsamlegur	gramur	nálæg merking: ekki vinsamlegur
+lo	óþekkur	frekur	nálæg merking: ekki hlýðinn
+lo	óþekkur	ágengur	nálæg merking: ekki hlýðinn
+lo	óþekkur	ýtinn	nálæg merking: ekki hlýðinn
+lo	óþekkur	þrjóskur	nálæg merking: ekki hlýðinn
+lo	óþekkur	þrár	nálæg merking: ekki hlýðinn
+lo	þrjóskur	frekur	nálæg merking: gefur ekki eftir
+lo	þrjóskur	ágengur	nálæg merking: gefur ekki eftir
+lo	þrjóskur	ýtinn	nálæg merking: gefur ekki eftir
+lo	þrár	frekur	nálæg merking: gefur ekki eftir
+lo	þrár	ágengur	nálæg merking: gefur ekki eftir
+lo	þrár	ýtinn	nálæg merking: gefur ekki eftir
+lo	eigingjarn	nískur	nálæg merking: hugsar mest um sjálfan sig
+lo	eigingjarn	frekur	nálæg merking: hugsar mest um sjálfan sig
+lo	eigingjarn	ágengur	nálæg merking: hugsar mest um sjálfan sig
+lo	eigingjarn	ýtinn	nálæg merking: hugsar mest um sjálfan sig
+lo	sjálfselskur	nískur	nálæg merking: hugsar mest um sjálfan sig
+lo	sjálfselskur	frekur	nálæg merking: hugsar mest um sjálfan sig
+lo	sjálfselskur	ágengur	nálæg merking: hugsar mest um sjálfan sig
+lo	sjálfselskur	ýtinn	nálæg merking: hugsar mest um sjálfan sig
+lo	hógvær	auðmjúkur	bæði andstæð hrokafullur
+lo	hrokafullur	montinn	nálæg merking: telur sig merkilegan
+lo	hrokafullur	grobbinn	nálæg merking: telur sig merkilegan
+lo	hrokafullur	stoltur	nálæg merking: telur sig merkilegan
+lo	hrokafullur	hreykinn	nálæg merking: telur sig merkilegan
+lo	drambsamur	montinn	nálæg merking: telur sig merkilegan
+lo	drambsamur	grobbinn	nálæg merking: telur sig merkilegan
+lo	drambsamur	stoltur	nálæg merking: telur sig merkilegan
+lo	drambsamur	hreykinn	nálæg merking: telur sig merkilegan
+lo	montinn	stoltur	montinn merkir líka hreykinn
+lo	montinn	hreykinn	montinn merkir líka hreykinn
+lo	grobbinn	stoltur	montinn merkir líka hreykinn
+lo	grobbinn	hreykinn	montinn merkir líka hreykinn
+lo	lifandi	fjörugur	lifandi merkir líka líflegur
+lo	lifandi	líflegur	lifandi merkir líka líflegur
+lo	bjartsýnn	jákvæður	nálæg merking
+lo	svartsýnn	neikvæður	nálæg merking
+lo	svartsýnn	kvíðinn	nálæg merking
+lo	svartsýnn	áhyggjufullur	nálæg merking
+lo	sjaldgæfur	skrýtinn	nálæg merking: óvenjulegur
+lo	sjaldgæfur	undarlegur	nálæg merking: óvenjulegur
+lo	sjaldgæfur	furðulegur	nálæg merking: óvenjulegur
+lo	sjaldgæfur	einkennilegur	nálæg merking: óvenjulegur
+lo	fágætur	skrýtinn	nálæg merking: óvenjulegur
+lo	fágætur	undarlegur	nálæg merking: óvenjulegur
+lo	fágætur	furðulegur	nálæg merking: óvenjulegur
+lo	fágætur	einkennilegur	nálæg merking: óvenjulegur
+lo	algengur	þekktur	það sem er algengt er oft þekkt
+lo	algengur	kunnur	það sem er algengt er oft þekkt
+lo	algengur	vinsæll	það sem er algengt er oft þekkt
+lo	almennur	þekktur	það sem er algengt er oft þekkt
+lo	frægur	vinsæll	nálæg merking: margir þekkja og dá
+lo	þekktur	vinsæll	nálæg merking: margir þekkja og dá
+lo	kunnur	vinsæll	nálæg merking: margir þekkja og dá
+lo	eilífur	varanlegur	nálæg merking: tekur ekki enda
+lo	endalaus	varanlegur	nálæg merking: tekur ekki enda
+lo	óendanlegur	varanlegur	nálæg merking: tekur ekki enda
+lo	tryggur	hollur	hollur og sannur vinur er tryggur
+lo	tryggur	hreinskilinn	hollur og sannur vinur er tryggur
+lo	tryggur	einlægur	hollur og sannur vinur er tryggur
+lo	tryggur	sannur	hollur og sannur vinur er tryggur
+lo	trúr	hollur	hollur og sannur vinur er tryggur
+lo	trúr	hreinskilinn	hollur og sannur vinur er tryggur
+lo	trúr	einlægur	hollur og sannur vinur er tryggur
+lo	trúr	sannur	hollur og sannur vinur er tryggur
+lo	dyggur	hollur	hollur og sannur vinur er tryggur
+lo	dyggur	hreinskilinn	hollur og sannur vinur er tryggur
+lo	dyggur	einlægur	hollur og sannur vinur er tryggur
+lo	dyggur	sannur	hollur og sannur vinur er tryggur
+lo	sannur	hreinskilinn	nálæg merking: einlægur er sannur og heill
+lo	sannur	einlægur	nálæg merking: einlægur er sannur og heill
+lo	mögulegur	líklegur	nálæg merking: getur orðið
+lo	mögulegur	sennilegur	nálæg merking: getur orðið
+lo	hugsanlegur	líklegur	nálæg merking: getur orðið
+lo	hugsanlegur	sennilegur	nálæg merking: getur orðið
+lo	fyrirsjáanlegur	líklegur	nálæg merking: hægt að sjá fyrir
+lo	fyrirsjáanlegur	sennilegur	nálæg merking: hægt að sjá fyrir
+lo	fyrirsjáanlegur	augljós	nálæg merking: hægt að sjá fyrir
+lo	fyrirsjáanlegur	greinilegur	nálæg merking: hægt að sjá fyrir
+lo	augljós	sýnilegur	nálæg merking: sést vel
+lo	greinilegur	sýnilegur	nálæg merking: sést vel
+lo	dýr	dýrmætur	nálæg merking: mikils virði
+lo	dýr	verðmætur	nálæg merking: mikils virði
+lo	dýrmætur	mikilvægur	dýrmætur merkir líka mikilsverður
+lo	dýrmætur	þýðingarmikill	dýrmætur merkir líka mikilsverður
+lo	verðmætur	mikilvægur	dýrmætur merkir líka mikilsverður
+lo	verðmætur	þýðingarmikill	dýrmætur merkir líka mikilsverður
+lo	mikilvægur	nauðsynlegur	nálæg merking
+lo	mikilvægur	ómissandi	nálæg merking
+lo	þýðingarmikill	nauðsynlegur	nálæg merking
+lo	þýðingarmikill	ómissandi	nálæg merking
+lo	hentugur	mátulegur	nálæg merking: hentar vel
+lo	hentugur	hæfilegur	nálæg merking: hentar vel
+lo	heppilegur	mátulegur	nálæg merking: hentar vel
+lo	heppilegur	hæfilegur	nálæg merking: hentar vel
+lo	fáránlegur	skrýtinn	nálæg merking: skrýtinn eða broslegur
+lo	fáránlegur	undarlegur	nálæg merking: skrýtinn eða broslegur
+lo	fáránlegur	furðulegur	nálæg merking: skrýtinn eða broslegur
+lo	fáránlegur	einkennilegur	nálæg merking: skrýtinn eða broslegur
+lo	fáránlegur	fyndinn	nálæg merking: skrýtinn eða broslegur
+lo	fáránlegur	skondinn	nálæg merking: skrýtinn eða broslegur
+lo	hlægilegur	skrýtinn	nálæg merking: skrýtinn eða broslegur
+lo	hlægilegur	undarlegur	nálæg merking: skrýtinn eða broslegur
+lo	hlægilegur	furðulegur	nálæg merking: skrýtinn eða broslegur
+lo	hlægilegur	einkennilegur	nálæg merking: skrýtinn eða broslegur
+lo	hlægilegur	fyndinn	nálæg merking: skrýtinn eða broslegur
+lo	hlægilegur	skondinn	nálæg merking: skrýtinn eða broslegur
+lo	fyndinn	skrýtinn	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	fyndinn	undarlegur	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	fyndinn	furðulegur	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	fyndinn	einkennilegur	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	skondinn	skrýtinn	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	skondinn	undarlegur	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	skondinn	furðulegur	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+lo	skondinn	einkennilegur	fyndinn og skondinn eru líka notuð um það sem er skrýtið
+no	vinur	vinátta	orð af sama stofni, of nálæg
+no	félagi	vinátta	orð af sama stofni, of nálæg
+no	vinátta	ást	nálæg merking
+no	vinátta	friður	nálæg merking
+no	óvinátta	hatur	nálæg merking: fjandskapur
+no	óvinátta	stríð	nálæg merking: fjandskapur
+no	óvinátta	styrjöld	nálæg merking: fjandskapur
+no	ótti	hugleysi	bæði geta talist andstæð hugrekki
+no	hræðsla	hugleysi	bæði geta talist andstæð hugrekki
+no	verkur	sorg	sársauki getur verið í líkama eða huga
+no	verkur	hryggð	sársauki getur verið í líkama eða huga
+no	verkur	veikindi	sársauki getur verið í líkama eða huga
+no	sársauki	sorg	sársauki getur verið í líkama eða huga
+no	sársauki	hryggð	sársauki getur verið í líkama eða huga
+no	sársauki	veikindi	sársauki getur verið í líkama eða huga
+no	strákur	barn	strákur er barn
+no	strákur	krakki	strákur er barn
+no	drengur	barn	strákur er barn
+no	drengur	krakki	strákur er barn
+no	piltur	barn	strákur er barn
+no	piltur	krakki	strákur er barn
+no	stelpa	barn	stelpa er barn
+no	stelpa	krakki	stelpa er barn
+no	stúlka	barn	stelpa er barn
+no	stúlka	krakki	stelpa er barn
+no	telpa	barn	stelpa er barn
+no	telpa	krakki	stelpa er barn
+no	gleði	hamingja	nálæg merking: góð líðan
+no	kæti	hamingja	nálæg merking: góð líðan
+no	hamingja	heppni	hamingja og lán merkja líka gæfa
+no	hamingja	lán	hamingja og lán merkja líka gæfa
+no	óhamingja	sorg	nálæg merking
+no	óhamingja	hryggð	nálæg merking
+no	óhamingja	óheppni	nálæg merking
+no	draugur	skrímsli	nálæg merking: óvættur
+no	draugur	ófreskja	nálæg merking: óvættur
+no	vofa	skrímsli	nálæg merking: óvættur
+no	vofa	ófreskja	nálæg merking: óvættur
+no	þakklæti	hrós	lof og þökk eru nálæg (guði sé lof, guði sé þökk)
+no	þakklæti	lof	lof og þökk eru nálæg (guði sé lof, guði sé þökk)
+no	þökk	hrós	lof og þökk eru nálæg (guði sé lof, guði sé þökk)
+no	þökk	lof	lof og þökk eru nálæg (guði sé lof, guði sé þökk)
+no	saga	fortíð	saga merkir líka það sem gerðist áður
+no	frásögn	fortíð	saga merkir líka það sem gerðist áður
+no	bardagi	stríð	nálæg merking: átök
+no	bardagi	styrjöld	nálæg merking: átök
+no	bardagi	rifrildi	nálæg merking: átök
+no	bardagi	deila	nálæg merking: átök
+no	orrusta	stríð	nálæg merking: átök
+no	orrusta	styrjöld	nálæg merking: átök
+no	orrusta	rifrildi	nálæg merking: átök
+no	orrusta	deila	nálæg merking: átök
+no	stríð	rifrildi	nálæg merking: átök
+no	stríð	deila	nálæg merking: átök
+no	styrjöld	rifrildi	nálæg merking: átök
+no	styrjöld	deila	nálæg merking: átök
+no	vandi	spurning	nálæg merking: spurning getur verið vandamál
+no	vandi	galli	nálæg merking: galli getur verið vandamál
+no	vandamál	spurning	nálæg merking: spurning getur verið vandamál
+no	vandamál	galli	nálæg merking: galli getur verið vandamál
+no	mistök	galli	nálæg merking: það sem er að
+no	villa	galli	nálæg merking: það sem er að
+no	ósigur	tap	nálæg merking: að tapa
+no	sigur	gróði	bæði andstæð tap
+no	gróði	ríkidæmi	nálæg merking: fé
+no	tap	fátækt	nálæg merking: fjárskortur
+no	nótt	kvöld	nálæg merking: dimmur hluti sólarhrings
+no	nótt	myrkur	nálæg merking: dimmur hluti sólarhrings
+no	dagur	morgunn	nálæg merking: bjartur hluti sólarhrings
+no	dagur	ljós	nálæg merking: bjartur hluti sólarhrings
+no	sólarupprás	morgunn	nálæg merking: upphaf dags
+no	sólsetur	kvöld	nálæg merking: lok dags
+no	sumar	vor	nálæg merking: hlýr hluti árs
+no	sumar	hiti	nálæg merking: hlýr hluti árs
+no	vetur	haust	nálæg merking: kaldur hluti árs
+no	vetur	kuldi	nálæg merking: kaldur hluti árs
+no	upphaf	inngangur	inngangur merkir líka upphaf rits
+no	endir	útgangur	nálæg merking: þar sem eitthvað endar
+no	frelsi	leyfi	bæði geta talist andstæð bann eða ánauð
+no	ánauð	bann	bæði geta talist andstæð frelsi eða leyfi
+so	hætta	ljúka	nálæg merking: að hætta
+so	hætta	klára	nálæg merking: að hætta
+so	hætta	stoppa	nálæg merking: að hætta
+so	hætta	stöðva	nálæg merking: að hætta
+so	ljúka	stoppa	nálæg merking: að klára eða enda
+so	ljúka	stöðva	nálæg merking: að klára eða enda
+so	ljúka	tæma	nálæg merking: að klára eða enda
+so	klára	stoppa	nálæg merking: að klára eða enda
+so	klára	stöðva	nálæg merking: að klára eða enda
+so	klára	tæma	nálæg merking: að klára eða enda
+so	byrja	kveikja	að setja af stað
+so	byrja	opna	að setja af stað
+so	hefja	kveikja	að setja af stað
+so	hefja	opna	að setja af stað
+so	hjálpa	ráðleggja	leiðbeining er hjálp
+so	hjálpa	leiðbeina	leiðbeining er hjálp
+so	aðstoða	ráðleggja	leiðbeining er hjálp
+so	aðstoða	leiðbeina	leiðbeining er hjálp
+so	kenna	ráðleggja	nálæg merking: að fræða
+so	kenna	leiðbeina	nálæg merking: að fræða
+so	kenna	útskýra	nálæg merking: að fræða
+so	kenna	skýra	nálæg merking: að fræða
+so	ráðleggja	útskýra	nálæg merking: að segja til
+so	ráðleggja	skýra	nálæg merking: að segja til
+so	leiðbeina	útskýra	nálæg merking: að segja til
+so	leiðbeina	skýra	nálæg merking: að segja til
+so	öskra	gráta	nálæg merking: að láta í sér heyra
+so	öskra	skæla	nálæg merking: að láta í sér heyra
+so	öskra	kvarta	nálæg merking: að láta í sér heyra
+so	öskra	kveina	nálæg merking: að láta í sér heyra
+so	öskra	skamma	nálæg merking: að láta í sér heyra
+so	öskra	tala	nálæg merking: að láta í sér heyra
+so	æpa	gráta	nálæg merking: að láta í sér heyra
+so	æpa	skæla	nálæg merking: að láta í sér heyra
+so	æpa	kvarta	nálæg merking: að láta í sér heyra
+so	æpa	kveina	nálæg merking: að láta í sér heyra
+so	æpa	skamma	nálæg merking: að láta í sér heyra
+so	æpa	tala	nálæg merking: að láta í sér heyra
+so	hrópa	gráta	nálæg merking: að láta í sér heyra
+so	hrópa	skæla	nálæg merking: að láta í sér heyra
+so	hrópa	kvarta	nálæg merking: að láta í sér heyra
+so	hrópa	kveina	nálæg merking: að láta í sér heyra
+so	hrópa	skamma	nálæg merking: að láta í sér heyra
+so	hrópa	tala	nálæg merking: að láta í sér heyra
+so	gráta	kvarta	að kveina er að væla
+so	gráta	kveina	að kveina er að væla
+so	skæla	kvarta	að kveina er að væla
+so	skæla	kveina	að kveina er að væla
+so	skamma	kvarta	bæði geta talist andstæð hrósa
+so	skamma	kveina	bæði geta talist andstæð hrósa
+so	skamma	stríða	bæði geta talist andstæð hrósa
+so	skamma	hrekkja	bæði geta talist andstæð hrósa
+so	skamma	meiða	bæði geta talist andstæð hrósa
+so	skamma	særa	bæði geta talist andstæð hrósa
+so	stríða	meiða	nálæg merking: að gera einhverjum illt
+so	stríða	særa	nálæg merking: að gera einhverjum illt
+so	stríða	hræða	nálæg merking: að gera einhverjum illt
+so	stríða	skelfa	nálæg merking: að gera einhverjum illt
+so	hrekkja	meiða	nálæg merking: að gera einhverjum illt
+so	hrekkja	særa	nálæg merking: að gera einhverjum illt
+so	hrekkja	hræða	nálæg merking: að gera einhverjum illt
+so	hrekkja	skelfa	nálæg merking: að gera einhverjum illt
+so	henda	losa	nálæg merking: að losa sig við
+so	henda	eyða	nálæg merking: að losa sig við
+so	fleygja	losa	nálæg merking: að losa sig við
+so	fleygja	eyða	nálæg merking: að losa sig við
+so	kasta	losa	nálæg merking: að losa sig við
+so	kasta	eyða	nálæg merking: að losa sig við
+so	hugsa	muna	bæði geta talist andstæð gleyma
+so	íhuga	muna	bæði geta talist andstæð gleyma
+so	muna	finna	bæði geta talist andstæð gleyma
+so	muna	geyma	bæði geta talist andstæð gleyma
+so	muna	varðveita	bæði geta talist andstæð gleyma
+so	ganga	fara	nálæg merking: að fara um
+so	ganga	koma	nálæg merking: að fara um
+so	ganga	flakka	nálæg merking: að fara um
+so	ganga	ráfa	nálæg merking: að fara um
+so	labba	fara	nálæg merking: að fara um
+so	labba	koma	nálæg merking: að fara um
+so	labba	flakka	nálæg merking: að fara um
+so	labba	ráfa	nálæg merking: að fara um
+so	fara	flakka	nálæg merking: að fara um
+so	fara	ráfa	nálæg merking: að fara um
+so	eyðileggja	rífa	nálæg merking: að skemma
+so	eyðileggja	eyða	nálæg merking: að skemma
+so	eyðileggja	meiða	nálæg merking: að skemma
+so	eyðileggja	særa	nálæg merking: að skemma
+so	skemma	rífa	nálæg merking: að skemma
+so	skemma	eyða	nálæg merking: að skemma
+so	skemma	meiða	nálæg merking: að skemma
+so	skemma	særa	nálæg merking: að skemma
+so	rífa	eyða	nálæg merking: að eyðileggja
+so	velja	samþykkja	bæði geta talist andstæð hafna
+so	kjósa	samþykkja	bæði geta talist andstæð hafna
+so	týna	tapa	nálæg merking: að missa
+so	týna	gleyma	nálæg merking: að missa
+so	glata	tapa	nálæg merking: að missa
+so	glata	gleyma	nálæg merking: að missa
+so	tapa	eyða	nálæg merking: að missa fé
+so	finna	vinna	bæði geta talist andstæð tapa
+so	finna	sigra	bæði geta talist andstæð tapa
+so	vinna	sigra	nálæg merking: bæði andstæð tapa
+so	geyma	spara	nálæg merking: að geyma
+so	geyma	fela	nálæg merking: að geyma
+so	geyma	hylja	nálæg merking: að geyma
+so	varðveita	spara	nálæg merking: að geyma
+so	varðveita	fela	nálæg merking: að geyma
+so	varðveita	hylja	nálæg merking: að geyma
+so	stoppa	slökkva	nálæg merking: að stöðva
+so	stoppa	banna	nálæg merking: að stöðva
+so	stoppa	loka	nálæg merking: að stöðva
+so	stöðva	slökkva	nálæg merking: að stöðva
+so	stöðva	banna	nálæg merking: að stöðva
+so	stöðva	loka	nálæg merking: að stöðva
+so	loka	slökkva	nálæg merking: að loka
+so	loka	festa	nálæg merking: að loka
+so	opna	kveikja	nálæg merking: að opna
+so	opna	losa	nálæg merking: að opna
+so	svara	útskýra	nálæg merking: að svara
+so	svara	skýra	nálæg merking: að svara
+so	svara	mótmæla	nálæg merking: að svara
+so	svara	andmæla	nálæg merking: að svara
+so	svara	tala	nálæg merking: að svara
+so	spyrja	tala	nálæg merking: að tala
+so	mótmæla	hafna	nálæg merking: að vera á móti
+so	mótmæla	kvarta	nálæg merking: að vera á móti
+so	mótmæla	kveina	nálæg merking: að vera á móti
+so	andmæla	hafna	nálæg merking: að vera á móti
+so	andmæla	kvarta	nálæg merking: að vera á móti
+so	andmæla	kveina	nálæg merking: að vera á móti
+so	hafna	banna	nálæg merking: að neita
+so	leyfa	samþykkja	nálæg merking: að segja já
+so	leyfa	gefa	bæði geta merkt að veita: gefa leyfi er að leyfa
+so	gefa	hafna	bæði geta talist andstæð þiggja eða kaupa
+so	gefa	selja	bæði geta talist andstæð þiggja eða kaupa
+so	þiggja	samþykkja	nálæg merking: að taka við
+so	þiggja	kaupa	nálæg merking: að fá eitthvað
+so	kaupa	eyða	bæði geta talist andstæð spara
+so	byggja	laga	bæði geta talist andstæð rífa
+so	byggja	lagfæra	bæði geta talist andstæð rífa
+so	reisa	laga	bæði geta talist andstæð rífa
+so	reisa	lagfæra	bæði geta talist andstæð rífa
+so	sofna	sofa	nálæg merking
+so	vakna	vaka	nálæg merking
+so	hækka	stækka	nálæg merking: að auka eða lyfta
+so	hækka	reisa	nálæg merking: að auka eða lyfta
+so	lækka	minnka	nálæg merking: að draga úr
+so	kveikja	hita	nálæg merking: að kveikja upp
+so	tæma	losa	nálæg merking: að tæma
+so	tæma	eyða	nálæg merking: að tæma
+ao	oft	alltaf	iðulega merkir nánast alltaf
+ao	oft	ávallt	iðulega merkir nánast alltaf
+ao	oft	mikið	mikið getur merkt oft
+ao	iðulega	alltaf	iðulega merkir nánast alltaf
+ao	iðulega	ávallt	iðulega merkir nánast alltaf
+ao	iðulega	mikið	mikið getur merkt oft
+ao	sjaldan	aldrei	nálæg merking: ekki oft
+ao	sjaldan	lítið	nálæg merking: ekki oft
+ao	strax	hratt	nálæg merking: innan skamms
+ao	strax	fljótt	nálæg merking: innan skamms
+ao	strax	bráðum	nálæg merking: innan skamms
+ao	strax	senn	nálæg merking: innan skamms
+ao	strax	skyndilega	nálæg merking: innan skamms
+ao	strax	snögglega	nálæg merking: innan skamms
+ao	strax	snemma	nálæg merking: innan skamms
+ao	umsvifalaust	hratt	nálæg merking: innan skamms
+ao	umsvifalaust	fljótt	nálæg merking: innan skamms
+ao	umsvifalaust	bráðum	nálæg merking: innan skamms
+ao	umsvifalaust	senn	nálæg merking: innan skamms
+ao	umsvifalaust	skyndilega	nálæg merking: innan skamms
+ao	umsvifalaust	snögglega	nálæg merking: innan skamms
+ao	umsvifalaust	snemma	nálæg merking: innan skamms
+ao	bráðum	hratt	nálæg merking: innan skamms
+ao	bráðum	fljótt	nálæg merking: innan skamms
+ao	bráðum	síðar	nálæg merking: innan skamms
+ao	bráðum	snemma	nálæg merking: innan skamms
+ao	senn	hratt	nálæg merking: innan skamms
+ao	senn	fljótt	nálæg merking: innan skamms
+ao	senn	síðar	nálæg merking: innan skamms
+ao	senn	snemma	nálæg merking: innan skamms
+ao	hratt	skyndilega	nálæg merking: með hraði
+ao	hratt	snögglega	nálæg merking: með hraði
+ao	hratt	snemma	nálæg merking: með hraði
+ao	fljótt	skyndilega	nálæg merking: með hraði
+ao	fljótt	snögglega	nálæg merking: með hraði
+ao	fljótt	snemma	nálæg merking: með hraði
+ao	snemma	áður	bæði geta talist andstæð seint eða síðar
+ao	seint	síðar	nálæg merking: eftir langan tíma
+ao	seint	hægt	nálæg merking: eftir langan tíma
+ao	seint	loksins	nálæg merking: eftir langan tíma
+ao	seint	loks	nálæg merking: eftir langan tíma
+ao	loksins	síðar	nálæg merking: að lokum
+ao	loks	síðar	nálæg merking: að lokum
+ao	sennilega	kannski	mismikil vissa, of nálæg
+ao	sennilega	máski	mismikil vissa, of nálæg
+ao	sennilega	örugglega	mismikil vissa, of nálæg
+ao	sennilega	áreiðanlega	mismikil vissa, of nálæg
+ao	líklega	kannski	mismikil vissa, of nálæg
+ao	líklega	máski	mismikil vissa, of nálæg
+ao	líklega	örugglega	mismikil vissa, of nálæg
+ao	líklega	áreiðanlega	mismikil vissa, of nálæg
+ao	örugglega	vissulega	nálæg merking: án efa
+ao	örugglega	sannarlega	nálæg merking: án efa
+ao	áreiðanlega	vissulega	nálæg merking: án efa
+ao	áreiðanlega	sannarlega	nálæg merking: án efa
+ao	mjög	mikið	nálæg merking: til áherslu
+ao	afar	mikið	nálæg merking: til áherslu
+ao	ákaflega	mikið	nálæg merking: til áherslu
+ao	hátt	mikið	nálæg merking: hátt uppi
+ao	hátt	upp	nálæg merking: hátt uppi
+ao	hátt	uppi	nálæg merking: hátt uppi
+ao	lágt	lítið	nálæg merking: ekki hátt
+ao	lágt	niður	nálæg merking: ekki hátt
+ao	lágt	niðri	nálæg merking: ekki hátt
+ao	lágt	hægt	nálæg merking: ekki hátt
+ao	upp	uppi	stefna og dvöl á sama stað
+ao	niður	niðri	stefna og dvöl á sama stað
+ao	inn	inni	stefna og dvöl á sama stað
+ao	út	úti	stefna og dvöl á sama stað

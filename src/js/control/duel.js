@@ -168,7 +168,7 @@ export function duelControl() {
       catch (err) {
         this.duelStarting = null;
         return refuse(err && err.status ? err.message
-          : "Náði ekki sambandi við þjóninn. Reyndu aftur eftir smástund.");
+          : "Ekki náðist samband við þjóninn. Reyndu aftur eftir smástund.");
       }
       this.duelStarting = null;
       const view = r.duel || v;
@@ -179,7 +179,7 @@ export function duelControl() {
       /* The server says what it will grade. If this browser built something
          else, better to hear it now than after twenty answers. */
       if (r.sig && r.sig !== sig) {
-        return refuse("Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og reyndu aftur.");
+        return refuse("Spurningarnar stemma ekki við þær sem þjónninn er með. Endurhladdu síðuna (F5) og reyndu aftur.");
       }
       this.drill = null; this.drillOffer = null; this.drillDone = null;
       this.duelSent = null;

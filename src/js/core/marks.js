@@ -65,7 +65,7 @@ const TOKENS = {
   SAGNB: { háttur: "sagnbót" },
   LHNT: { háttur: "lýsingarháttur nútíðar" },
   LHÞT: { háttur: "lýsingarháttur þátíðar" },
-  /* BÍN's "GM-BH-ST": the shortened imperative, *ræt* beside *rætaðu*. It is a
+  /* BÍN's "GM-BH-ST": the shortened imperative, *ræt* beside *rættu*. It is a
      mood like any other in the mark, but a form the child will not meet outside
      poetry — see `STYFDUR_BH` below. */
   ST: { stýfður: true },
@@ -113,7 +113,7 @@ export const MOODS = (() => {
   return out;
 })();
 
-/* The shortened imperative, BÍN's `GM-BH-ST` (*ræt* beside *rætaðu*): a real
+/* The shortened imperative, BÍN's `GM-BH-ST` (*ræt* beside *rættu*): a real
  * cell, archaic outside verse. `isStyfdur` lets tasks/shared.js drop it before
  * a question is built; `describeMark` names it wherever it is still shown. It
  * is not deleted from the data — that would be a claim about Icelandic. */

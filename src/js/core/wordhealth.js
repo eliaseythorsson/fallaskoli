@@ -99,7 +99,7 @@ export function recentOf(rec) {
  * `{ status, why }`, status "new" | "weak" | "shaky" | "ok" | "strong".
  *
  *   { status: "new",    why: "aldrei svarað" }
- *   { status: "new",    why: "aðeins 2 svör, of fá til að meta" }
+ *   { status: "new",    why: "aðeins 2 svör, of lítið til að meta" }
  *   { status: "weak",   why: "1 af síðustu 7 rétt, undir 20%" }
  *   { status: "shaky",  why: "2 af síðustu 5 rétt, undir 50%" }
  *   { status: "ok",     why: "6 af síðustu 10 rétt" }
@@ -120,7 +120,7 @@ export function statusOf(rec) {
     return because("strong", `${score}, ${percent(HEALTH.strongMinAcc)}% eða meira`);
   if (r.seen >= HEALTH.shakyMinSeen && r.acc < HEALTH.shakyMaxAcc)
     return because("shaky", `${score}, undir ${percent(HEALTH.shakyMaxAcc)}%`);
-  if (r.seen < HEALTH.shakyMinSeen) return because("new", `aðeins ${answersText(r.seen)}, of fá til að meta`);
+  if (r.seen < HEALTH.shakyMinSeen) return because("new", `aðeins ${answersText(r.seen)}, of lítið til að meta`);
   return because("ok", score);
 }
 

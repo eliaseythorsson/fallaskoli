@@ -1,12 +1,95 @@
 # -*- coding: utf-8 -*-
-"""Orðskýringar.
+"""Orðskýringar: which explanation a word is shown with.
 
-Íslensk nútímamálsorðabók is the right source for this and it is not reachable
-from the build environment, so these are written by hand for the most frequent
-concrete nouns. The app only asks a meaning question about a word that has an
-entry here, so coverage gaps are silent rather than wrong. If the dictionary
-data becomes available, drop it in with the same shape and delete this file.
+The explanations are ÍNO's (data/ino.json, written by tools/ino.mjs): the first
+sense of the word's first entry, unless content/ordabok/merkingar.tsv says
+otherwise. That file is the one place where a person chooses:
+
+  velja    another text of ÍNO's. tools/ino.mjs has put it into data/ino.json
+           already (`chosen`: the entry's id); here it is held against the file.
+  sleppa   none is shown.
+  eigin    an explanation of our own, written in the file.
+
+`D` at the bottom is the older hand-written table, for a word ÍNO has nothing
+for; `definition()` is the one answer, for build_bundle.py and
+build_exercises.py alike.
 """
+import re
+
+import content_io
+
+CHOICES_FILE = "ordabok/merkingar.tsv"
+COLUMNS = [("orð", "text"), ("flokkur", "text"), ("val", "text"), ("færsla", "str"),
+           ("skýring", "str"), ("dæmi", "str"), ("ástæða", "str")]
+REREAD = ("Lestu ÍNO aftur / read ÍNO again: "
+          "node tools/ino.mjs sources/islensk_nutimamalsordabok_2026-02.xml")
+
+
+def choices():
+    """{(word, class): Row} of content/ordabok/merkingar.tsv, each line checked."""
+    out = {}
+    for r in content_io.rows(CHOICES_FILE, COLUMNS):
+        def bad(why, r=r):
+            raise content_io.ContentError("%s:%d: %s (%s): %s" % (r.file, r.line, r["orð"], r["flokkur"], why))
+        key = (r["orð"], r["flokkur"])
+        if key in out:
+            bad("orðið er í tveimur línum / the word has two lines")
+        if r["val"] == "velja":
+            if not re.fullmatch(r"isord_\d+", r["færsla"]) or not r["skýring"]:
+                bad("velja þarf færslu (isord_…) og skýringu / velja needs an entry and its text")
+            if not re.fullmatch(r"-?|[1-9]\d*", r["dæmi"]):
+                bad("dæmi á að vera autt, tala eða - / dæmi must be empty, a number or -")
+        elif r["val"] == "sleppa":
+            if r["færsla"] or r["skýring"] or r["dæmi"]:
+                bad("sleppa hefur hvorki færslu, skýringu né dæmi / sleppa takes no entry, text or example")
+        elif r["val"] == "eigin":
+            if r["færsla"] or not r["skýring"]:
+                bad("eigin þarf skýringu en enga færslu / eigin needs a text and no entry")
+        else:
+            bad("val á að vera velja, sleppa eða eigin / val must be velja, sleppa or eigin")
+        out[key] = r
+    return out
+
+
+CHOICES = choices()
+
+
+def mismatches(words, ino):
+    """What in merkingar.tsv and data/ino.json does not agree: a list of lines.
+    `words` are the lexicon's, `ino` the entries of data/ino.json by bin_id."""
+    by_key = {(w["o"], w["c"]): w for w in words}
+    out = []
+    for key, r in CHOICES.items():
+        where = "%s:%d: %s (%s)" % (r.file, r.line, *key)
+        if key not in by_key:
+            out.append(where + ": orðið er ekki í orðaforðanum / not a word of the lexicon")
+            continue
+        if not ino:
+            continue
+        e = ino.get(str(by_key[key].get("i"))) or {}
+        want = r["færsla"] if r["val"] == "velja" else r["val"]
+        if e.get("chosen") != want or (r["val"] == "velja" and e.get("def") != r["skýring"]):
+            out.append(where + ": data/ino.json hefur annað / data/ino.json has something else")
+    for w in words:
+        if (ino.get(str(w.get("i"))) or {}).get("chosen") and (w["o"], w["c"]) not in CHOICES:
+            out.append("%s (%s): valið í data/ino.json en ekki í content/%s / chosen in data/ino.json, no line in the file"
+                       % (w["o"], w["c"], CHOICES_FILE))
+    return out
+
+
+def definition(word, entry):
+    """(explanation, example, source) for a word of the lexicon, or None.
+    `entry` is its entry in data/ino.json, or None where there is none to trust."""
+    r = CHOICES.get((word["o"], word["c"]))
+    if r and r["val"] == "sleppa":
+        return None
+    if r and r["val"] == "eigin":
+        return r["skýring"], r["dæmi"], "hand"
+    if entry and entry.get("def"):
+        return entry["def"], entry.get("example") or "", "ino"
+    return D[word["o"]] + ("hand",) if word["o"] in D else None
+
+
 D = {
 "maður":   ("fullorðin manneskja", "Maðurinn í búðinni var mjög hjálpsamur."),
 "dagur":   ("tíminn frá morgni til kvölds", "Þessi dagur var óvenju langur."),
@@ -41,7 +124,7 @@ D = {
 "garður":  ("svæði með grasi og gróðri við hús", "Við borðuðum úti í garði."),
 "herbergi":("afmarkað rými inni í húsi", "Herbergið mitt er uppi á lofti."),
 "eldhús":  ("herbergi þar sem matur er eldaður", "Mamma stendur í eldhúsinu."),
-"gata":    ("vegur með húsum við", "Það var mikil umferð á götunni."),
+"gata":    ("vegur í bæ eða borg", "Það var mikil umferð á götunni."),
 "búð":     ("staður þar sem vörur eru seldar", "Ég fór í búðina eftir mjólk."),
 "bíll":    ("farartæki á fjórum hjólum", "Við keyrðum í bílnum til Akureyrar."),
 "sími":    ("tæki til að hringja og senda skilaboð", "Síminn minn varð rafmagnslaus."),
@@ -61,7 +144,7 @@ D = {
 "tré":     ("há planta með stofni og greinum", "Fuglinn settist á greinina í trénu."),
 "blóm":    ("planta með litríkum krónublöðum", "Blómin í garðinum eru að springa út."),
 "gras":    ("lágur grænn gróður á jörðinni", "Grasið var blautt eftir rigninguna."),
-"fjall":   ("hátt landslag sem rís yfir umhverfið", "Fjallið var hulið snjó."),
+"fjall":   ("land sem rís hátt yfir umhverfið", "Fjallið var hulið snjó."),
 "veður":   ("hiti, vindur og úrkoma á hverjum tíma", "Veðrið var vont í morgun."),
 "jörð":    ("hnötturinn sem við búum á; líka moldin", "Jörðin snýst um sólina."),
 "auga":    ("líffæri sem við sjáum með", "Hann lokaði augunum og taldi upp að tíu."),
@@ -70,11 +153,11 @@ D = {
 "höfuð":   ("efsti hluti líkamans", "Hann sló höfðinu í hurðina."),
 "hjarta":  ("líffæri sem dælir blóði um líkamann", "Hjartað sló hratt eftir hlaupin."),
 "nafn":    ("það sem einhver eða eitthvað heitir", "Nafnið mitt er skrifað á blaðið."),
-"orð":     ("minnsta eining máls sem hefur merkingu", "Ég skildi ekki eitt einasta orð."),
+"orð":     ("eining máls sem hefur merkingu og getur staðið ein", "Ég skildi ekki eitt einasta orð."),
 "saga":    ("frásögn af atburðum", "Amma sagði okkur sögu fyrir svefninn."),
 "leikur":  ("skemmtun með reglum", "Leikurinn endaði með jafntefli."),
 "vika":    ("sjö dagar í röð", "Vikan leið hratt."),
-"nótt":    ("tíminn þegar dimmt er", "Nóttin var löng og köld."),
+"nótt":    ("tíminn milli kvölds og morguns", "Nóttin var löng og köld."),
 "kvöld":   ("síðasti hluti dagsins", "Við horfðum á mynd um kvöldið."),
 "morgunn": ("fyrsti hluti dagsins", "Morgunninn byrjaði með rigningu."),
 "tími":    ("það sem líður; einnig kennslustund", "Tíminn leið hratt í frímínútum."),

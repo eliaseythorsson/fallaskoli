@@ -47,7 +47,7 @@ test("four types, one of them recall, on two days, the last three right: learned
   const r = learnedRule(EARNED);
   assert.equal(r.status, "learned");
   assert.equal(r.recallType, "or_eyda");
-  assert.equal(r.why, "rétt í 4 gerðum spurninga, þar af 1 án þess að sjá orðið, á 2 dögum; síðustu 3 svör rétt");
+  assert.equal(r.why, "rétt í 4 tegundum spurninga, þar af 1 án þess að sjá orðið, á 2 dögum; síðustu 3 svör rétt");
 });
 
 test("all on one day is not learned, however many types", () => {
@@ -60,7 +60,7 @@ test("without a recall type it is not learned", () => {
   const r = learnedRule([e(D1, "fill"), e(D1, "no_val"), e(D2, "or_merking"), e(D2, "umritun"), e(D3, "lo_beyging")]);
   assert.equal(r.status, "learning");
   assert.equal(r.recallType, null);
-  assert.equal(r.why, "rétt í 5 gerðum spurninga, engin þeirra án þess að sjá orðið, á 3 dögum; síðustu 3 svör rétt");
+  assert.equal(r.why, "rétt í 5 tegundum spurninga, engin þeirra án þess að sjá orðið, á 3 dögum; síðustu 3 svör rétt");
   /* A recall answer that was wrong is no recall type. */
   assert.equal(learnedRule([e(D1, "or_eyda", W), e(D1, "fill"), e(D2, "no_val"), e(D2, "or_merking"),
     e(D2, "umritun"), e(D2, "fill"), e(D2, "fill")]).status, "learning");
@@ -89,7 +89,7 @@ test("fewer than three judged answers is never learned", () => {
 test("types are counted by catalogue id: the same type twice is one, an unknown id is none", () => {
   const same = [e(D1, "or_eyda"), e(D1, "fill"), e(D2, "fill"), e(D2, "fill"), e(D2, "no_val")];
   assert.equal(learnedRule(same).status, "learning");
-  assert.match(learnedRule(same).why, /rétt í 3 af 4 gerðum/);
+  assert.match(learnedRule(same).why, /rétt í 3 af 4 tegundum/);
   const gone = [e(D1, "or_eyda"), e(D1, "fill"), e(D2, "no_val"), e(D2, "not_a_type")];
   assert.equal(learnedRule(gone).status, "learning", "an id the catalogue lacks counts for nothing");
 });

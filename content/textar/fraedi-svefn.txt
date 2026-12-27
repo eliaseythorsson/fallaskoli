@@ -18,4 +18,4 @@
 [smáatriði] Hún{Birtan} getur haldið fólki vakandi langt fram á nótt.
 
 ? [aðalatriði] Hvert er aðalatriði textans? | Unglingar þurfa góðan svefn. | Heilinn vinnur á nóttunni. | Símar og tölvur gefa frá sér birtu. | Unglingar eiga ekki að nota síma.
-! Allar setningarnar segja eitthvað um svefn unglinga, og fyrsta setningin segir það beint. Hin svörin eru smáatriði eða standa ekki í textanum.
+! Allar setningarnar segja eitthvað um svefn, og fyrsta setningin segir beint að hann sé mikilvægur fyrir unglinga. Hin svörin eru smáatriði eða standa ekki í textanum.

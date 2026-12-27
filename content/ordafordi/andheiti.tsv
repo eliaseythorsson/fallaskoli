@@ -7,6 +7,12 @@
 #   orðflokkur  lo, no, so eða ao
 #   orð         orðið
 #   andheiti    andheiti þess
+#   merkingar   hvaða merking orðsins í Íslenskri nútímamálsorðabók (ÍNO) á við hér, þegar
+#               það er ekki sú sem annars er sýnd: *veikur=3* er þriðja merkingin, og *-* í
+#               stað tölu þýðir að engin merkinganna á við, og þá er engin skýring sýnd.
+#               Autt ef sú venjulega á við: sú fyrsta í ÍNO eða sú sem
+#               content/ordabok/merkingar.tsv velur. Skýringin birtist undir „í orðabók“
+#               þegar nemandinn hefur svarað.
 #
 # Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
 # aðskildir með TAB-staf. Í README.md, kaflanum „Efnið“, stendur hvernig
@@ -18,7 +24,7 @@
 # are kept away from the wrong options.
 #
 
-orðflokkur	orð	andheiti
+orðflokkur	orð	andheiti	merkingar
 lo	stór	lítill
 lo	heitur	kaldur
 lo	gamall	ungur
@@ -27,7 +33,7 @@ lo	fljótur	hægur
 lo	langur	stuttur
 lo	hár	lágur
 lo	þungur	léttur
-lo	sterkur	veikur
+lo	sterkur	veikur	veikur=3
 lo	ríkur	fátækur
 lo	dýr	ódýr
 lo	hreinn	skítugur
@@ -87,7 +93,7 @@ so	kaupa	selja
 so	koma	fara
 so	muna	gleyma
 so	hlæja	gráta
-so	vinna	tapa
+so	vinna	tapa	vinna=5
 so	sofna	vakna
 so	finna	týna
 so	hækka	lækka
@@ -100,7 +106,7 @@ so	ýta	toga
 so	hrósa	skamma
 so	leyfa	banna
 so	samþykkja	hafna
-so	byggja	rífa
+so	byggja	rífa	rífa=2
 so	fylla	tæma
 so	festa	losa
 so	hita	kæla
@@ -108,7 +114,7 @@ so	sökkva	fljóta
 so	þegja	tala
 so	vaka	sofa
 so	kenna	læra
-so	spara	eyða
+so	spara	eyða	eyða=2
 so	hefja	ljúka
 so	sigra	tapa
 no	dagur	nótt

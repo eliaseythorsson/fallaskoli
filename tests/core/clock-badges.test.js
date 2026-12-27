@@ -64,7 +64,7 @@ test("every badge about the clock or the calendar is bounded by one", () => {
      a different badge with the same cause. */
   const clockish = BADGES.filter((b) =>
     b.group === "leyni" && !b.when &&
-    /Æfing|Svar klukkan|Svar á|Svar þann|Svar 29/.test(b.ds));
+    /Æfing|Svar klukkan|Svar á|Svar 29/.test(b.ds));
   assert.ok(clockish.length >= 15, `only ${clockish.length} found — the filter drifted`);
   const unbounded = clockish.filter((b) => !b.period);
   assert.deepEqual(unbounded.map((b) => b.id), []);

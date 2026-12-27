@@ -35,7 +35,7 @@ export const LESSONS = [
       { tip: "Sum orð eru eins í mörgum föllum, til dæmis *bók*. Þá er gott að setja orðið *hestur* í staðinn. *Ég las bók* verður *Ég las hest*. Setningin verður skrítin, en þú heyrir strax að þetta er þolfall." },
       { h: "Af hverju skiptir fallið máli?" },
       { p: "Fallið sýnir hlutverk orðsins. Sá sem gerir eitthvað er oftast í nefnifalli. Sagnir og forsetningar ráða svo í hvaða falli önnur orð standa. Lýsingarorð, fornöfn og greinir fara í sama fall og nafnorðið sem þau standa með." },
-      { warn: "Nefnifall, þolfall og þágufall eru oft eins. Ekki giska eftir útliti orðsins. Spyrðu alltaf með: *hver, hvern, hverjum* og *hvers* eða prófaðu orðið *hestur*." },
+      { warn: "Nefnifall, þolfall og þágufall eru oft eins. Ekki giska eftir útliti orðsins. Spyrðu alltaf með *hver*, *hvern*, *hverjum* og *hvers* eða prófaðu orðið *hestur*." },
     ],
     check: [
       { q: "Hvað eru föllin mörg og hvað heita þau?", a: "Fjögur: nefnifall, þolfall, þágufall og eignarfall." },
@@ -54,7 +54,7 @@ export const LESSONS = [
     lead: "Hvert nafnorð hefur sitt kyn og getur staðið í eintölu eða fleirtölu. Þú þarft að þekkja kyn og tölu nafnorðs til að beygja orðin í kring rétt.",
     blocks: [
       { h: "Kynin þrjú" },
-      { p: "Íslensk nafnorð eru í **karlkyni** (kk.), **kvenkyni** (kvk.) eða **hvorugkyni** (hk.). Hvert nafnorð hefur **fast kyn**. Það þýðir að kynið breytist aldrei. Orðið *hestur* er alltaf karlkyn og orðið *bók* er alltaf kvenkyn." },
+      { p: "Íslensk nafnorð eru í **karlkyni** (kk.), **kvenkyni** (kvk.) eða **hvorugkyni** (hk.). Hvert nafnorð hefur **fast kyn**. Það þýðir að kynið breytist aldrei. Orðið *hestur* er alltaf í karlkyni og orðið *bók* er alltaf í kvenkyni." },
       { h: "Hvernig finn ég kynið?" },
       { p: "Settu greini á orðið og prófaðu hvort *hann*, *hún* eða *það* passar við það." },
       { list: [
@@ -62,7 +62,7 @@ export const LESSONS = [
         "**hún** *bókin* → kvenkyn",
         "**það** *barnið* → hvorugkyn",
       ] },
-      { tip: "Þú getur líka talið einn: **einn** hestur (karlkyn), **ein** bók (kvenkyn), **eitt** barn (hvorugkyn)." },
+      { tip: "Þú getur líka notað töluorðið *einn*: **einn** hestur (karlkyn), **ein** bók (kvenkyn), **eitt** barn (hvorugkyn)." },
       { p: "Endingin gefur stundum vísbendingu. Mörg karlkynsorð enda á *-ur* eða *-i*: *hestur*, *skóli*. Mörg kvenkynsorð enda á *-a*: *kona*, *taska*. Mörg hvorugkynsorð hafa enga endingu: *hús*, *borð*. En þetta er bara vísbending." },
       { warn: "Kyn orðsins er málfræðilegt. Það segir ekki alltaf til um kyn þess sem talað er um. *Krakki* er karlkynsorð þótt krakkinn sé stelpa. *Hetja* er kvenkynsorð þótt hetjan sé strákur. Og *auga* og *hjarta* enda á *-a* en eru samt hvorugkynsorð." },
       { h: "Eintala og fleirtala" },
@@ -74,8 +74,8 @@ export const LESSONS = [
       { p: "Sum orð eru oftast bara notuð í eintölu, til dæmis *mjólk* og *sykur*. Önnur eru bara til í fleirtölu, til dæmis *buxur*, *skæri* og *jól*." },
     ],
     check: [
-      { q: "Hvaða kyn er orðið taska? Hvernig sérðu það?", a: "Kvenkyn: hún taskan (ein taska)." },
-      { q: "Hvaða kyn er orðið auga?", a: "Hvorugkyn: það augað (eitt auga)." },
+      { q: "Í hvaða kyni er orðið taska? Hvernig sérðu það?", a: "Í kvenkyni: hún taskan (ein taska)." },
+      { q: "Í hvaða kyni er orðið auga?", a: "Í hvorugkyni: það augað (eitt auga)." },
       { q: "Hver er fleirtalan af orðinu barn?", a: "Börn." },
       { q: "Breytist kyn nafnorðs þegar það fer í fleirtölu?", a: "Nei. Nafnorð hefur fast kyn." },
     ],
@@ -103,7 +103,7 @@ export const LESSONS = [
         "kvenkyn: *bók* → bók**in**",
         "hvorugkyn: *barn* → barn**ið**",
       ] },
-      { p: "Ef nafnorðið endar á sérhljóði dettur *i* úr greininum: *skóli* → *skólinn*, *kona* → *konan*, *auga* → *augað*." },
+      { p: "Ef nafnorðið endar á *-a*, *-i* eða *-u* dettur *i* úr greininum: *skóli* → *skólinn*, *kona* → *konan*, *auga* → *augað*." },
       { p: "Greinirinn beygist í föllum og tölu með nafnorðinu. Bæði orðið og greinirinn breytast. Þú sérð það í töflunni." },
       { table: "noun", w: "hundur", c: "kk", cap: "Orðið hundur án greinis og með greini" },
       { h: "Laus greinir" },
@@ -201,7 +201,7 @@ export const LESSONS = [
       ] },
       { p: "Vinstra megin er **sterk beyging**. Hægra megin er **veik beyging**. Nafnorð er annaðhvort sterkt eða veikt, en lýsingarorð getur verið hvort tveggja." },
       { h: "Sterk beyging" },
-      { p: "Lýsingarorðið er sterkt þegar nafnorðið er **án greinis**:" },
+      { p: "Lýsingarorðið er oftast sterkt þegar nafnorðið er **án greinis**:" },
       { ex: [
         "Þetta er **góður** hestur.",
         "Ég á **stóran** hund.",
@@ -216,7 +216,7 @@ export const LESSONS = [
         "á undan er lausi greinirinn: *hinn stóri hestur*",
         "með fylgir eignarfornafn: *litli bróðir minn*",
       ] },
-      { p: "Veikar myndir enda **alltaf á sérhljóði**: *stóri*, *stóra*, *stóru*. Í fleirtölu enda þær alltaf á *-u*: *stóru hestarnir*, *um stóru hestana*." },
+      { p: "Veikar myndir enda **alltaf á sérhljóði**: *stóri*, *stóra*, *stóru*. Í fleirtölu enda þær á *-u*: *stóru hestarnir*, *um stóru hestana*." },
       { table: "adj", w: "stór", deg: "FVB", num: "ET", cap: "Veik beyging í eintölu" },
       { tip: "Leitaðu að greininum. Er greinir á nafnorðinu? Þá er lýsingarorðið á undan því veikt: *rauði bíllinn*. Er enginn greinir? Þá er það oftast sterkt: *rauður bíll*." },
       { warn: "Lýsingarorð sem stendur á eftir sögninni *vera* er sterkt, líka þegar nafnorðið er með greini. Við segjum „Hesturinn er **stór**“, ekki *Hesturinn er stóri*." },
@@ -294,7 +294,7 @@ export const LESSONS = [
         "**falli**: *stór hestur*, *um stóran hest*, *frá stórum hesti*, *til stórs hests*",
       ] },
       { h: "Aðferð" },
-      { p: "Finndu fyrst nafnorðið. Spyrðu svo þriggja spurninga: Hvaða kyn er það? Er það í eintölu eða fleirtölu? Í hvaða falli er það? Lýsingarorðið fær sama kyn, sömu tölu og sama fall." },
+      { p: "Finndu fyrst nafnorðið. Spyrðu svo þriggja spurninga: Í hvaða kyni er það? Er það í eintölu eða fleirtölu? Í hvaða falli er það? Lýsingarorðið fær sama kyn, sömu tölu og sama fall." },
       { ex: [
         "Ég keypti **rauðan** bíl. (karlkyn, eintala, þolfall)",
         "Hún býr í **rauðu** húsi. (hvorugkyn, eintala, þágufall)",
@@ -322,7 +322,7 @@ export const LESSONS = [
       { warn: "Stundum er langt á milli nafnorðsins og lýsingarorðsins. Samræmið gildir samt: „**Bækurnar** sem ég keypti í gær eru **skemmtilegar**.“" },
     ],
     check: [
-      { q: "Í hverju þrennu samræmist lýsingarorð nafnorði?", a: "Í kyni, tölu og falli." },
+      { q: "Í hverju samræmist lýsingarorð nafnorði? Nefndu þrennt.", a: "Í kyni, tölu og falli." },
       { q: "Settu rétta mynd af stór: „Ég sé ___ hest.“", a: "Stóran (karlkyn, eintala, þolfall)." },
       { q: "Hvort er rétt: „Stelpurnar eru glaðir“ eða „Stelpurnar eru glaðar“?", a: "Stelpurnar eru glaðar (kvenkyn, fleirtala)." },
       { q: "Settu rétta mynd af tveir: „Ég á ___ bækur.“", a: "Tvær (kvenkyn, þolfall)." },
@@ -357,7 +357,7 @@ export const LESSONS = [
       { table: "verb", w: "vera", tenses: ["GM-FH-NT", "GM-FH-ÞT"], cap: "Sögnin vera í öllum persónum" },
       { h: "Hvernig greini ég persónu og tölu?" },
       { p: "Finndu frumlagið. Settu fornafn í staðinn fyrir það. *Hundurinn geltir* verður *hann geltir*. Það er 3. persóna eintölu. *Ég og Anna förum* verður *við förum*. Það er 1. persóna fleirtölu." },
-      { tip: "*Ég og einhver annar* er sama og *við*. *Þú og einhver annar* er sama og *þið*. Þess vegna segjum við: „Ég og Anna **förum**“, „Þú og Jón **farið**“." },
+      { tip: "*Ég og einhver annar* er það sama og *við*. *Þú og einhver annar* er það sama og *þið*. Þess vegna segjum við: „Ég og Anna **förum**“, „Þú og Jón **farið**“." },
       { warn: "Þegar frumlagið er í fleirtölu á sögnin líka að vera í fleirtölu. Það er „Strákarnir **fóru** heim“, ekki *Strákarnir fór heim*." },
       { p: "Nokkrar sagnir eru alltaf í 3. persónu eintölu, sama hver á í hlut: *mig langar*, *okkur langar*. Þær kallast ópersónulegar sagnir. Þú lest meira um þær á síðunni um fallstjórn." },
     ],
@@ -451,7 +451,7 @@ export const LESSONS = [
         "**Sagnbót**: stendur með *hafa* og beygist ekki: „Ég hef **lesið** bókina.“",
       ] },
       { tip: "Spyrðu: Er þetta staðreynd eða bein spurning? Þá er það framsöguháttur. Er þetta ósk, óvissa eða eitthvað ímyndað? Þá er það viðtengingarháttur. Er þetta skipun? Þá er það boðháttur." },
-      { warn: "Orðið *ef* þýðir ekki alltaf viðtengingarhátt. Í „Ef þú **kemur** förum við í sund“ er sögnin í framsöguhætti. Horfðu á myndina á sögninni sjálfri." },
+      { warn: "Orðið *ef* kallar ekki alltaf á viðtengingarhátt. Í „Ef þú **kemur** förum við í sund“ er sögnin í framsöguhætti. Horfðu á myndina á sögninni sjálfri." },
     ],
     check: [
       { q: "Hvað heita persónuhættirnir þrír?", a: "Framsöguháttur, viðtengingarháttur og boðháttur." },
@@ -482,10 +482,10 @@ export const LESSONS = [
       { p: "Miðmynd getur merkt ýmislegt:" },
       { list: [
         "Verknaðurinn beinist að frumlaginu sjálfu: „Hún **settist** á stólinn.“",
-        "Tveir eða fleiri gera eitthvað hvor við annan: „Þau **hittust** í sundi.“ „Við **sjáumst** á morgun.“",
+        "Fólk gerir eitthvað hvert við annað: „Þau **hittust** í sundi.“ „Við **sjáumst** á morgun.“",
         "Eitthvað gerist án þess að sagt sé hver gerir það: „Hurðin **opnaðist**.“",
       ] },
-      { p: "Sumar sagnir eru bara til í miðmynd, til dæmis *ferðast*, *óttast* og *nálgast*." },
+      { p: "Sumar sagnir eru bara til í miðmynd, til dæmis *ferðast*, *óttast* og *heppnast*." },
       { warn: "Ekki eru öll orð sem enda á *-st* í miðmynd. „Þú **lest**“ og „þú **veist**“ eru germynd í 2. persónu. Prófaðu nafnháttinn: *að lesa* endar ekki á *-st*, en *að hittast* gerir það." },
       { h: "Þolmynd" },
       { p: "**Þolmynd** er mynduð með tveimur orðum: hjálparsögninni *vera* eða *verða* og **lýsingarhætti þátíðar**. Frumlagið gerir þá ekkert sjálft. Það verður fyrir verknaðinum." },
@@ -544,7 +544,7 @@ export const LESSONS = [
         "lýsingarháttur þátíðar eða sagnbót: *(ég hef) farið*",
       ] },
       { table: "kennimyndir", w: ["fara", "taka", "grípa", "syngja", "drekka"], cap: "Kennimyndir sterkra sagna" },
-      { p: "Veikar sagnir hafa þrjár kennimyndir: nafnhátt, þátíð og lýsingarhátt þátíðar: *kalla – kallaði – kallað*. Fleirtalan í þátíð er regluleg og þess vegna er hún ekki talin með. Taflan sýnir hana samt." },
+      { p: "Veikar sagnir hafa þrjár kennimyndir: nafnhátt, þátíð og lýsingarhátt þátíðar, til dæmis *kalla – kallaði – kallað*. Fleirtalan í þátíð er regluleg og þess vegna er hún ekki talin með. Taflan sýnir hana samt." },
       { table: "kennimyndir", w: ["kalla", "heyra", "kenna", "kaupa"], cap: "Kennimyndir veikra sagna" },
       { p: "Fáeinar sagnir passa í hvorugan hópinn, til dæmis *vita*, *mega* og *kunna*. Þær kallast núþálegar sagnir og þú lærir þær sérstaklega." },
     ],
@@ -650,7 +650,7 @@ export const LESSONS = [
       { p: "**Raðtölur** sýna röð. Þær svara spurningunni *hvar í röðinni?*: *fyrsti*, *annar*, *þriðji*, *fjórði*, *fimmti*." },
       { p: "Raðtölur beygjast í kyni, tölu og falli. Þær beygjast eins og **veik lýsingarorð**: *þriðji dagurinn*, *þriðja vikan*, *þriðja árið*." },
       { table: "pron", w: "þriðji", num: "ET", cap: "Raðtalan þriðji í eintölu" },
-      { p: "Ein raðtala er undantekning. *Annar* beygist sterkt, eins og fornafnið *annar*: *annar dagur*, *önnur vika*, *annað ár*." },
+      { p: "Ein raðtala er undantekning. *Annar* beygist alltaf sterkt, eins og fornafnið *annar*: *annar dagur*, *önnur vika*, *annað ár*." },
       { table: "pron", w: "annar", num: "ET", cap: "Raðtalan annar í eintölu" },
       { ex: [
         "Hún býr á **fjórðu** hæð.",
@@ -673,7 +673,7 @@ export const LESSONS = [
       { q: "Hvaða frumtölur beygjast?", a: "Einn, tveir, þrír og fjórir." },
       { q: "Settu rétta mynd af þrír: „Ég á ___ systur.“", a: "Þrjár (kvenkyn, þolfall)." },
       { q: "Er orðið fimmti frumtala eða raðtala?", a: "Raðtala." },
-      { q: "Hvaða raðtala beygist sterkt?", a: "Annar." },
+      { q: "Hvaða raðtala beygist alltaf sterkt?", a: "Annar." },
       { q: "Settu rétta mynd af fjórir: „___ börn“.", a: "Fjögur (hvorugkyn)." },
     ],
     related: ["samraemi", "lo-beyging", "ordflokkar"],
@@ -732,7 +732,7 @@ export const LESSONS = [
         "Fuglinn flaug **yfir** húsið. (forsetning — stýrir þolfalli á *húsið*)",
         "Flugvélin flaug **yfir**. (atviksorð — ekkert fallorð fylgir)",
       ] },
-      { warn: "Orðið *að* er í þremur flokkum. Í „Ég ætla **að** lesa“ er það nafnháttarmerki. Í „Ég veit **að** hann kemur“ er það samtenging. Í „Hún gekk **að** húsinu“ er það forsetning." },
+      { warn: "Orðið *að* er í fleiri en einum flokki. Í „Ég ætla **að** lesa“ er það nafnháttarmerki. Í „Ég veit **að** hann kemur“ er það samtenging. Í „Hún gekk **að** húsinu“ er það forsetning." },
     ],
     check: [
       { q: "Hvaða fimm orðflokkar eru óbeygjanlegir?", a: "Atviksorð, forsetningar, samtengingar, upphrópanir og nafnháttarmerki." },
@@ -855,7 +855,7 @@ export const LESSONS = [
       ] },
       { table: "pron", w: "ég", cap: "Fornafnið ég í öllum föllum" },
       { warn: "Segðu „**mig** langar“ og „**mig** vantar“, ekki *mér langar* eða *mér vantar*. Og segðu „**ég** hlakka til“, ekki *mig hlakkar* eða *mér hlakkar*." },
-      { tip: "Spyrðu sögnina eða forsetninguna með *einhver*: að hjálpa **einhverjum** (þágufall), að sakna **einhvers** (eignarfall), að sjá **einhvern** (þolfall)." },
+      { tip: "Prófaðu sögnina eða forsetninguna með *einhver*: að hjálpa **einhverjum** (þágufall), að sakna **einhvers** (eignarfall), að sjá **einhvern** (þolfall)." },
     ],
     check: [
       { q: "Hvaða falli stýrir forsetningin til?", a: "Eignarfalli (til skólans)." },
@@ -882,7 +882,7 @@ export const LESSONS = [
         "**Notaðu orðið.** Búðu til setningu um eitthvað úr þínu eigin lífi.",
       ] },
       { h: "Þegar þú kannt orðið" },
-      { p: "Orð sem þú kannt færist í listann **Ég kann**, og nýtt orð kemur í staðinn." },
+      { p: "Orð sem þú kannt færist á listann **Ég kann**, og nýtt orð kemur í staðinn." },
       { tip: "Það er í lagi að giska og hafa rangt fyrir sér. Orðið kemur aftur og þá manstu það betur." },
     ],
     check: [
@@ -907,7 +907,7 @@ export const LESSONS = [
       ] },
       { ex: [
         "**Hamar** er verkfæri (flokkur) sem er notað til að negla nagla (sérkenni).",
-        "**Jökull** er stór ísbreiða (flokkur) á landi sem bráðnar ekki á sumrin (sérkenni).",
+        "**Jökull** er stór ísbreiða (flokkur) á landi sem hverfur ekki á sumrin (sérkenni).",
       ] },
       { h: "Skýringin fer eftir orðflokki" },
       { p: "Nafnorð eru útskýrð eins og hér að ofan. Sagnorð er best að útskýra með annarri sögn og lýsingarorð með því að lýsa þeim sem orðið á við." },
@@ -970,7 +970,7 @@ export const LESSONS = [
       { p: "*Strákurinn gleymdi töskunni.* Hver gleymdi? **Strákurinn**. Það er frumlagið." },
       { warn: "Frumlagið er ekki alltaf fremst. Í setningunni „Í gær las **Anna** bókina“ er frumlagið *Anna*, því að hún las." },
       { h: "Andlag" },
-      { p: "**Andlagið** er það sem verknaðurinn beinist að. Það stendur í aukafalli, það er þolfalli, þágufalli eða eignarfalli. Sögnin ræður fallinu. Spyrðu með frumlagi og umsögn og bættu við **hvern**, **hvað**, **hverjum** eða **hvers**." },
+      { p: "**Andlagið** er það sem verknaðurinn beinist að. Það stendur í aukafalli: þolfalli, þágufalli eða eignarfalli. Sögnin ræður fallinu. Spyrðu með frumlagi og umsögn og bættu við **hvern**, **hvað**, **hverjum**, **hverju** eða **hvers**." },
       { ex: [
         "Anna las **bókina**. (Anna las hvað?)",
         "Strákurinn gleymdi **töskunni**. (Strákurinn gleymdi hverju?)",
@@ -1086,7 +1086,7 @@ export const LESSONS = [
     lead: "Langar málsgreinar eru oft settar saman úr mörgum setningum. Hér lærir þú að þekkja aðalsetningar, aukasetningar og nafnháttarsetningar og skipta málsgrein í setningar.",
     blocks: [
       { h: "Hvað er setning?" },
-      { p: "Í hverri setningu er **ein umsögn**, það er sögn sem beygist í persónu. Teldu slíkar sagnir. Þá veistu hvað setningarnar eru margar. Allt frá stórum staf að punkti kallast **málsgrein**. Í einni málsgrein geta verið margar setningar." },
+      { p: "Í hverri setningu er **ein umsögn**, það er sögn sem beygist í persónu. Teldu slíkar sagnir. Þá veistu hvað setningarnar eru margar. Nafnháttarsetning er undantekning. Um hana lærir þú hér á eftir. Allt frá stórum staf að punkti kallast **málsgrein**. Í einni málsgrein geta verið margar setningar." },
       { h: "Aðalsetning" },
       { p: "**Aðalsetning** getur staðið ein og sér: *Ég las bókina.* Tvær aðalsetningar eru oft tengdar saman með *og*, *en* eða *eða*." },
       { ex: [
@@ -1109,7 +1109,7 @@ export const LESSONS = [
         "Mér finnst gaman **að lesa bækur**.",
         "Hún lofaði **að koma snemma**.",
       ] },
-      { warn: "Orðið *að* er ekki alltaf eins. Í „Ég veit **að** þú kemur“ er *að* samtenging. Á eftir kemur frumlag og beygð sögn, svo þetta er aukasetning. Í „Hún lofaði **að** koma“ stendur *að* fyrir framan nafnhátt. Það er nafnháttarsetning." },
+      { warn: "Orðið *að* er ekki alltaf eins. Í „Ég veit **að** þú kemur“ er *að* samtenging. Á eftir kemur frumlag og beygð sögn, svo að þetta er aukasetning. Í „Hún lofaði **að** koma“ stendur *að* fyrir framan nafnhátt. Það er nafnháttarsetning." },
       { h: "Að skipta málsgrein í setningar" },
       { list: [
         "Finndu allar sagnir sem beygjast í persónu. Hver þeirra á sína setningu.",
@@ -1128,7 +1128,7 @@ export const LESSONS = [
       ] },
     ],
     check: [
-      { q: "Hvernig sérðu hvað setningar eru margar í málsgrein?", a: "Með því að telja sagnirnar sem beygjast í persónu (umsagnirnar)." },
+      { q: "Hvernig sérðu hvað setningar eru margar í málsgrein?", a: "Með því að telja sagnirnar sem beygjast í persónu (umsagnirnar). Nafnháttarsetningar eru taldar sér." },
       { q: "Hvort er „þegar ég kom heim“ aðalsetning eða aukasetning?", a: "Aukasetning. Hún getur ekki staðið ein." },
       { q: "Finndu aukasetninguna: „Ég held að hann sé veikur.“", a: "Að hann sé veikur." },
       { q: "Hvaða setningagerð er „að spila fótbolta“ í „Mér finnst gaman að spila fótbolta“?", a: "Nafnháttarsetning." },
@@ -1187,7 +1187,7 @@ export const LESSONS = [
         "Finndu aukasetninguna. Hún getur ekki staðið ein.",
         "Horfðu á fyrsta orðið eða fyrstu orðin. Það er tengingin.",
         "*Að*: skýringarsetning. *Hvort* eða spurnarorð: spurnarsetning. *Sem*: tilvísunarsetning.",
-        "Annars er þetta atvikssetning. Spyrðu hvað hún segir: hvenær, með hvaða skilyrði, af hverju, þrátt fyrir hvað, til hvers eða hvað leiddi af.",
+        "Annars er þetta atvikssetning. Spyrðu hvað hún segir: hvenær, með hvaða skilyrði, af hverju, þrátt fyrir hvað, til hvers eða hvað leiddi af því.",
       ] },
     ],
     check: [
@@ -1204,13 +1204,13 @@ export const LESSONS = [
     id: "malbeiting",
     skill: "malbeiting",
     nm: "Málfræðin í notkun",
-    lead: "Málfræði er ekki bara að kunna heitin. Hún er að skrifa rétt: að sjá villuna í skilaboðum, beygja orðin þegar þú býrð til setningu og breyta setningu án þess að hún hrynji. Hér eru þrjár æfingar sem reyna á allt í einu.",
+    lead: "Málfræði er ekki bara að kunna heitin. Hún er að skrifa rétt: að sjá villuna í skilaboðum, beygja orðin þegar þú býrð til setningu og breyta setningu án þess að hún hrynji. Hér eru fjórar æfingar sem reyna á allt í einu.",
     blocks: [
       { h: "Villuveiðar" },
       { p: "Í tveimur setningum er ein villa eða tvær í **falli** eða **samræmi**. Smelltu á orðið sem er rangt og skrifaðu það rétt. Ekki breyta orðum sem eru rétt — það telst líka villa." },
       { p: "Samræmisvillu má stundum laga á tvo vegu: *Kennarinn sögðu* verður rétt hvort sem þú skrifar *Kennarinn sagði* eða *Kennararnir sögðu*. Þá er nóg að breyta öðru orðinu." },
       { list: [
-        "**Fall eftir forsetningu**: *af*, *frá*, *hjá*, *úr* stýra þágufalli; *um* og *við* þolfalli; *til* og *án* eignarfalli. „Þetta er mynd af **hestum**“, ekki *af hesta*.",
+        "**Fall eftir forsetningu**: *af*, *frá*, *hjá*, *úr* stýra þágufalli; *um* og oftast *við* þolfalli; *til* og *án* eignarfalli. „Þetta er mynd af **hestum**“, ekki *af hesta*.",
         "**Fall andlags**: sögnin ræður. „Ég heyrði **fuglinn**“ (þolfall), „Ég hjálpa **kennaranum**“ (þágufall).",
         "**Sögn og frumlag**: sögnin lagar sig að frumlaginu í persónu og tölu. „Húsin **eru** hvít“, ekki *Húsin er hvít*.",
         "**Lýsingarorð og nafnorð**: lýsingarorðið fylgir nafnorðinu í kyni, tölu og falli. „Ég hef **mikinn** áhuga“ (karlkyn), ekki *mikið áhuga*.",
@@ -1223,7 +1223,7 @@ export const LESSONS = [
       { p: "Þú breytir setningu á einn ákveðinn hátt. Þá þarf oft að breyta fleiri orðum en þú heldur." },
       { list: [
         "**Þátíð**: aðeins sagnirnar sem beygjast í persónu breytast. *Strákurinn hlær* → *Strákurinn hló*.",
-        "**Fleirtala**: frumlagið fer í fleirtölu og allt sem lagar sig að því fylgir: sögnin, lýsingarorð og fornöfn. *Hönd mín er köld* → *Hendur mínar eru kaldar*.",
+        "**Fleirtala**: frumlagið fer í fleirtölu og allt sem lagar sig að því fylgir: sögnin, lýsingarorð og fornöfn. *Höndin mín er köld* → *Hendurnar mínar eru kaldar*.",
         "**Þolmynd**: andlagið verður frumlag og fer í nefnifall. Sögnin verður *vera* + lýsingarháttur þátíðar. *Amma bakaði köku* → *Kaka var bökuð (af ömmu)*. Andlag í þágufalli heldur fallinu: *Ég hjálpaði kennaranum* → *Kennaranum var hjálpað*.",
         "**Orðaröð**: í fullyrðingarsetningu er sögnin sem beygist **í öðru sæti**. Ef annað en frumlagið stendur fremst fer frumlagið aftur fyrir sögnina. *Ég sá hest* → *Í gær sá ég hest*.",
       ] },
@@ -1232,7 +1232,7 @@ export const LESSONS = [
         "Við **lékum** okkur í garðinum. → Í gær **lékum við** okkur í garðinum.",
       ] },
       { warn: "Í þolmynd lagar lýsingarhátturinn sig að nýja frumlaginu: *Bókin var lesin*, *Bréfið var lesið*, *Kakan var bökuð*." },
-      { h: "Að sameina og skipta setningum" },
+      { h: "Að sameina setningar og skipta þeim" },
       { p: "Tvær stuttar setningar geta orðið að einni, og ein löng setning að tveimur stuttum. Tengingin sýnir hvernig setningarnar hanga saman: *af því að* segir hvers vegna, *þegar* segir hvenær, *að* segir hvað það var og *sem* segir meira um orðið á undan." },
       { ex: [
         "Við fórum inn. Bjallan hringdi. → Við fórum inn **þegar** bjallan hringdi.",
@@ -1351,12 +1351,12 @@ export const LESSONS = [
       /* issue #33: pronoun reference */
       { h: "Til hvers vísar fornafnið?" },
       { p: "Í sögu er ekki alltaf sagt *Kári, Kári, Kári*. Í staðinn kemur fornafn: *hann*, *hún*, *það*, *þeir*, *þær* eða *þau*. Til að skilja söguna þarftu að vita til hvers fornafnið vísar." },
-      { p: "Fornafnið er í **sama kyni og tölu** og orðið sem það vísar til. *Sara missti af strætó. Hún hljóp í skólann.* Hér getur *hún* bara vísað til *Söru*, því að *strætó* er karlkyn." },
+      { p: "Fornafnið er í **sama kyni og tölu** og orðið sem það vísar til. *Sara missti af strætó. Hún hljóp í skólann.* Hér getur *hún* bara vísað til *Söru*, því að *strætó* er karlkynsorð." },
       { p: "Stundum passa fleiri en eitt orð. Þá ræður **merkingin**." },
       { ex: [
         "Kári og Jón fóru í sund. Kári gleymdi handklæðinu, svo að Jón lánaði honum sitt.",
       ] },
-      { p: "Bæði *Kári* og *Jón* eru karlkyn, eins og *honum*. En Jón lánar ekki sjálfum sér. Það er Kári sem gleymdi handklæðinu, svo að *honum* vísar til **Kára**." },
+      { p: "Bæði *Kári* og *Jón* eru í karlkyni, eins og *honum*. En Jón lánar ekki sjálfum sér. Það er Kári sem gleymdi handklæðinu, svo að *honum* vísar til **Kára**." },
       { tip: "Lestu setninguna aftur og settu nafnið í stað fornafnsins. Passar það við það sem gerist í sögunni?" },
     ],
     check: [
@@ -1386,7 +1386,7 @@ export const LESSONS = [
       { storymap: true },
       { h: "Röð atburða" },
       { p: "Atburðir sögu gerast í röð. Þrennt hjálpar þér að finna hana:" },
-      { p: "**Fornöfn vísa aftur á bak.** Setning sem byrjar á *Hann* eða *Hún* getur ekki verið fyrst, því fyrst þarf að segja hver það er." },
+      { p: "**Fornöfn vísa aftur á bak.** Setning sem byrjar á *Hann* eða *Hún* getur ekki verið fyrst, því að fyrst þarf að segja hver það er." },
       { p: "**Orsök kemur á undan afleiðingu.** Fyrst týnist eitthvað, svo er leitað að því." },
       { p: "**Lítil orð segja hvernig setningarnar tengjast:** *en*, *þá*, *svo*, *stuttu síðar*." },
       { ex: [
@@ -1394,7 +1394,7 @@ export const LESSONS = [
       ] },
       { p: "*Dísa átti að passa litla bróður sinn* segir hver og hvar: **aðstæður**. *Allt í einu var hann horfinn* er **vandinn**. *Dísa bað konu á kassanum um hjálp* er **tilraunin**. *Þær fundu hann* er **útkoman** og *Dísa var mjög fegin* eru **viðbrögðin**. Markmiðið stendur ekki í sögunni, en það sést: Dísa vill finna bróður sinn." },
       { h: "Hvað vantar?" },
-      { p: "Ef einn hlutann vantar verður sagan skrýtin. Ef útkomuna vantar veistu ekki hvernig fór. Ef vandann vantar skilurðu ekki af hverju persónan gerir það sem hún gerir." },
+      { p: "Ef einn hlutann vantar verður sagan skrítin. Ef útkomuna vantar veistu ekki hvernig fór. Ef vandann vantar skilurðu ekki af hverju persónan gerir það sem hún gerir." },
       { tip: "Farðu yfir hlutana sex í huganum: Hver og hvar? Hvað gerðist? Hvað vildi persónan? Hvað gerði hún? Hvernig fór? Hvernig leið henni? Það sem þú finnur ekki er það sem vantar." },
       /* issue #36: taught directly (DLD-PLAN §5) — connectives and words for
          inner states. The example story is not one of content/textar/. */
@@ -1411,7 +1411,7 @@ export const LESSONS = [
       { p: "Góð saga segir ekki bara hvað persónurnar **gera**, heldur líka hvað þær **vilja**, **halda** og **finna**:" },
       { p: "*vildi* (markmið) · *hélt* (það sem persónan trúir, sem getur verið rangt) · *ákvað* · *varð hrædd* · *varð glaður* · *var fegin* (glöð af því að eitthvað slæmt er búið) · *var stoltur*." },
       { ex: [
-        "Gummi hélt að strætó væri ekki farinn. Hann varð leiður þegar hann sá að hann var farinn.",
+        "Gummi hélt að strætó væri ekki farinn. Hann varð leiður þegar hann sá að strætó var farinn.",
       ] },
       { tip: "Lestu það sem kemur á undan og á eftir. Ef persónan reynir mikið til að ná einhverju, þá vildi hún það. Ef allt fór vel er hún ekki reið eða hrædd." },
     ],
@@ -1421,7 +1421,7 @@ export const LESSONS = [
       { q: "Hvaða hluta sögunnar vantar ef þú veist ekki hvernig fór?", a: "Útkomuna." },
       { q: "Hvaða hluta vantar ef þú veist ekki hvað persónan gerði?", a: "Tilraunina." },
       { q: "Hvort segir *af því að* eða *þess vegna* hvers vegna eitthvað gerðist?", a: "*Af því að*. *Þess vegna* segir hvað leiddi af því." },
-      { q: "Hvað er munurinn á *hélt* og *vissi*?", a: "Sá sem *hélt* eitthvað getur haft rangt fyrir sér. Það sem maður *vissi* var satt." },
+      { q: "Hver er munurinn á *hélt* og *vissi*?", a: "Sá sem *hélt* eitthvað getur haft rangt fyrir sér. Það sem maður *vissi* var satt." },
     ],
     related: ["lesskilningur"],
   },
@@ -1507,7 +1507,7 @@ export const LESSONS = [
       { h: "Hvað er atviksorð?" },
       { p: "**Atviksorð** beygjast hvorki í föllum né tíðum. Þau standa með sagnorði, lýsingarorði eða öðru atviksorði og segja nánar frá því. Á síðunni um óbeygjanleg orð sérðu hvernig atviksorð þekkjast frá forsetningum og samtengingum. Hér skoðum við atviksorðin sjálf." },
       { h: "Flokkar atviksorða" },
-      { p: "Atviksorðum er skipt í flokka eftir merkingu. Spurðu um setninguna. Spurningin sem atviksorðið svarar segir þér flokkinn." },
+      { p: "Atviksorðum er skipt í flokka eftir merkingu. Spyrðu um setninguna. Spurningin sem atviksorðið svarar segir þér flokkinn." },
       {
         list: [
           "**Háttaratviksorð** svara spurningunni *hvernig?*: *vel*, *illa*, *hratt*, *varlega*.",
@@ -1625,9 +1625,9 @@ export const LESSONS = [
           "**slá tvær flugur í einu höggi**: ná tvennu með einu verki",
         ],
       },
-      { tip: "Þekkir þú ekki orðtakið? Gerðu þrennt. Sjáðu myndina fyrir þér. Lestu setninguna í kring og spyrðu: hvað er að gerast hér? Ertu enn ekki viss? Flettu þá aðalorðinu upp í orðabók, því að þar stendur orðtakið. 📖 hnappurinn er við hverja spurningu." },
+      { tip: "Þekkir þú ekki orðtakið? Gerðu þrennt. Sjáðu myndina fyrir þér. Lestu setninguna í kring og spyrðu: Hvað er að gerast hér? Ertu enn ekki viss? Flettu þá aðalorðinu upp í orðabók, því að þar stendur orðtakið." },
       { h: "Málshættir: myndin og lærdómurinn" },
-      { p: "Málsháttur er heil setning sem margir kunna utan að. Oft lýsir hann einhverju af sjó eða úr sveit, en lærdómurinn á við um lífið allt. Spyrðu: hvað sést á myndinni, og hvað segir hún um fólk?" },
+      { p: "Málsháttur er heil setning sem margir kunna utan að. Oft lýsir hann einhverju af sjó eða úr sveit, en lærdómurinn á við um lífið allt. Spyrðu: Hvað sést á myndinni, og hvað segir hún um fólk?" },
       {
         ex: [
           "**Sjaldan er ein báran stök.** Þegar eitt óhapp verður fylgir oft annað á eftir.",
@@ -1653,7 +1653,7 @@ export const LESSONS = [
     ],
     check: [
       { q: "Hver er munurinn á orðtaki og málshætti?", a: "Málsháttur er heil setning sem stendur ein og geymir speki um lífið. Orðtak er oftast hluti af setningu og merkir annað en orðin segja." },
-      { q: "Er „taka þátt í“ orðtak eða fast orðasamband? Hvernig sérðu það?", a: "Fast orðasamband. Orðin merkja það sem þau segja, þau standa bara alltaf saman." },
+      { q: "Er „taka þátt í“ orðtak eða fast orðasamband? Hvernig sérðu það?", a: "Fast orðasamband. Orðin merkja það sem þau segja en standa alltaf saman." },
       { q: "Hvað merkir málshátturinn „Brennt barn forðast eldinn“?", a: "Sá sem hefur einu sinni meitt sig á einhverju varar sig á því eftir það." },
       { q: "Hvort er rétt: „gera ákvörðun“ eða „taka ákvörðun“?", a: "Taka ákvörðun. Föst orðasambönd þarf að læra í heilu lagi." },
     ],
@@ -1677,7 +1677,7 @@ export const LESSONS = [
         ],
       },
       { h: "Hvernig finn ég hlutana?" },
-      { p: "Beygðu orðið: *hestur, hest, hesti, hests*. Það sem breytist aftast er beygingarendingin. Það sem er alltaf eins er rótin." },
+      { p: "Beygðu orðið: *hestur, hest, hesti, hests*. Það sem breytist aftast er beygingarendingin. Það sem er alltaf eins, *hest-*, er rótin í þessu orði." },
       { p: "Leitaðu svo að orði sem þú þekkir inni í orðinu. Í orðinu *óvinur* sérðu orðið *vinur*. Þá er *ó-* forskeyti. Í orðinu *kennari* sérðu sögnina *kenna*. Þá er *-ari* viðskeyti." },
       { p: "Í orðinu *samtengingar* eru allir fjórir hlutarnir:" },
       {
@@ -1692,7 +1692,7 @@ export const LESSONS = [
       { h: "Ósamsett, afleidd og samsett orð" },
       {
         list: [
-          "**Ósamsett orð** hefur eina rót og ekkert skeyti: *hestur*, *bók*, *stór*.",
+          "**Ósamsett orð** hefur eina rót en hvorki forskeyti né viðskeyti: *hestur*, *bók*, *stór*.",
           "**Afleitt orð** er myndað með forskeyti eða viðskeyti: *óvinur*, *kennari*.",
           "**Samsett orð** er búið til úr tveimur orðum: *skóli* + *taska* verður *skólataska*. Fyrra orðið heitir **fyrri liður** og það seinna **seinni liður**.",
         ],
@@ -1703,7 +1703,7 @@ export const LESSONS = [
         list: [
           "**Eignarfallssamsetning**: fyrri liðurinn er í eignarfalli. *lands-lið* (til *lands*), *sólar-lag* (til *sólar*), *tölvu-leikur* (til *tölvu*).",
           "**Stofnsamsetning**: fyrri liðurinn er stofn orðsins, án nokkurrar endingar. *snjó-bolti*, *hús-dýr*, *fót-bolti*.",
-          "**Tengihljóðssamsetning**: á milli liðanna er aukahljóð sem er ekki fallending, *a*, *i*, *u* eða *s*. *rusl-a-fata*, *eld-i-viður*, *keppni-s-grein*.",
+          "**Tengihljóðssamsetning**: á milli liðanna er aukahljóð, *a*, *i*, *u* eða *s*, sem er ekki fallending. *rusl-a-fata*, *eld-i-viður*, *keppni-s-grein*.",
         ],
       },
       { tip: "Segðu *til* og fyrra orðið. Til *lands*: *landslið* er eignarfallssamsetning. Til *húss*: en orðið er *húsdýr*, ekki *hússdýr*, svo að það er stofnsamsetning. Til *rusls*: *rusla* er engin beygingarmynd af *rusl*, svo að *a* í *ruslafata* er tengihljóð." },
@@ -1738,7 +1738,7 @@ export const LESSONS = [
     lead: "Mörg orð eru skyld þó að sérhljóðið í þeim sé ekki það sama. Þegar þú þekkir hljóðbreytingarnar fjórar finnur þú skyldu orðin. Þá veistu líka oft hvort á að skrifa i eða y.",
     blocks: [
       { h: "Skyld orð" },
-      { p: "**Skyld orð** eru orð af sömu rót. Þau líkjast hvort öðru og merking þeirra tengist: *fullur* og *fylla*, *dómur* og *dæma*. Sérhljóðið er samt oft ekki það sama. Það hefur breyst eftir fastri reglu. Slík regla kallast **hljóðbreyting**. Hér lærir þú fjórar." },
+      { p: "**Skyld orð** eru orð af sömu rót. Þau líkjast hvort öðru og merking þeirra tengist: *fullur* og *fylla*, *dómur* og *dæma*. Sérhljóðið er samt oft ekki það sama. Það hefur breyst eftir fastri reglu. Slík breyting kallast **hljóðbreyting**. Hér lærir þú fjórar." },
       { h: "I-hljóðvarp" },
       { p: "Í **i-hljóðvarpi** breyttist sérhljóð af því að *i* eða *j* kom á eftir því. Oft er þetta *i* löngu horfið en breytingin stendur eftir." },
       {
@@ -1928,10 +1928,10 @@ export const LESSONS = [
       { h: "Gildrurnar" },
       { warn: "Þolfall í karlkyni er ekki alltaf eins. Lýsingarorð sem endar á *-inn* heldur báðum: ég á *fyndinn* bróður. Lýsingarorð sem endar á *-an* hefur eitt: ég á *stóran* bróður. Og fornafnið *enginn* verður *engan*." },
       { warn: "Þegar greinir bætist við *himinn* og *morgunn* gilda báðar reglurnar í einu. Fyrst steins-reglan um orðið, svo minn-reglan um greininn: *himinninn* er blár, en ég horfi upp í *himininn*." },
-      { warn: "Í kvenkyni er ekki alltaf eitt *n*. Þágufall og eignarfall hafa tvö, eins og *minni* og *minnar*: hjá *feiminni* stelpu, hjá ömmu *minni*, til ömmu *minnar*." },
+      { warn: "Í kvenkyni er ekki alltaf eitt *n*. Þágufall og eignarfall eintölu hafa tvö, eins og *minni* og *minnar*: hjá *feiminni* stelpu, hjá ömmu *minni*, til ömmu *minnar*." },
     ],
     check: [
-      { q: "Hvort er rétt: „Sara er farin“ eða „Sara er farinn“? Hvernig sérðu það?", a: "Sara er farin. Sara er kvenkyn: Sara mín, með einu n." },
+      { q: "Hvort er rétt: „Sara er farin“ eða „Sara er farinn“? Hvernig sérðu það?", a: "Sara er farin. Nafnið Sara er í kvenkyni: Sara mín, með einu n." },
       { q: "Hvað eru mörg n í enda orðsins í „Ég sá hestinn“? Hvaða orð hjálpar þér?", a: "Tvö. Orðið minn: hestinn minn." },
       { q: "Hvort er rétt: „Ég vakna snemma á morgun“ eða „á morgunn“?", a: "Á morgun. Þetta er þolfall, eins og stein, og þá er eitt n." },
       { q: "Hvort á að skrifa en eða enn í „Hún er ___ að læra“?", a: "Enn. Það er hægt að segja „enn þá“ í staðinn." },
@@ -1961,7 +1961,7 @@ export const LESSONS = [
         ],
       },
       { tip: "Prófaðu aðrar myndir af orðinu: þátíð sagnar (*spyrja* – *spurði*, *flytja* – *flutti*), eintölu nafnorðs (*synir* – *sonur*) eða frumstig lýsingarorðs (*þyngri* – *þungur*)." },
-      { p: "Finnur þú ekkert skylt orð með þessum sérhljóðum? Þá skrifar þú *i*, *í* eða *ei*:" },
+      { p: "Finnur þú ekkert skylt orð með þessum sérhljóðum? Þá skrifar þú oftast *i*, *í* eða *ei*:" },
       {
         ex: [
           "Við erum **fimm** í hópnum.",
@@ -1971,7 +1971,7 @@ export const LESSONS = [
       },
       { h: "Viðtengingarháttur þátíðar" },
       { p: "Sterkar sagnir fá *y* í viðtengingarhætti þátíðar ef *u* er í þátíð fleirtölu: *við urðum* – *þótt ég yrði*, *við fundum* – *ef ég fyndi*, *við flugum* – *ef ég flygi*." },
-      { warn: "Í nafnhætti og nútíð þessara sagna er *i*: *finna*, *hann finnur*, *binda*, *hún bindur*, *vinna*, *hann vinnur*. Aðeins viðtengingarháttur þátíðar fær *y*." },
+      { warn: "Í nafnhætti og nútíð sagna eins og *finna*, *binda* og *vinna* er *i*: *hann finnur*, *hún bindur*, *hann vinnur*. Aðeins viðtengingarháttur þátíðar fær *y*." },
       { h: "Orð sem hljóma eins" },
       { p: "Sum orð hljóma eins en eru skrifuð á tvo vegu og merkja ekki það sama. Þá þarftu að lesa setninguna og spyrja: Hvað merkir orðið hér?" },
       {
@@ -2010,7 +2010,7 @@ export const LESSONS = [
         list: [
           "nöfn manna, dýra og vætta: *Katrín*, *Jónsdóttir*, *Sámur*, *Freyja*",
           "örnefni: *Ísland*, *Reykjavík*, *Esja*, *Laugavegur*",
-          "nöfn reikistjarna og stjörnumerkja: *Venus*, *Júpíter*, *Karlsvagninn*",
+          "nöfn reikistjarna og stjörnuhópa: *Venus*, *Júpíter*, *Karlsvagninn*",
           "nöfn á húsum, bókum og öðrum verkum: *Hallgrímskirkja*, *Völuspá*",
           "nöfn stofnana, félaga og fyrirtækja: *Alþingi*, *Landsbjörg*",
           "heiti þjóða og íbúa: *Íslendingur*, *Dani*, *Reykvíkingur*, *Norðlendingur*",
@@ -2052,7 +2052,7 @@ export const LESSONS = [
       { tip: "Sum orð má skrifa á báða vegu og ekki eru öll orð nefnd hér. Ef þú ert í vafa skaltu fletta orðinu upp, til dæmis á málið.is." },
     ],
     check: [
-      { q: "Hvaða orð eiga að byrja á stórum staf í „á föstudaginn fór anna til ísafjarðar“?", a: "Á (fyrsta orðið), Anna og Ísafjarðar. Vikudagurinn föstudaginn er með litlum staf." },
+      { q: "Hvaða orð eiga að byrja á stórum staf í „á föstudaginn fór anna til ísafjarðar“?", a: "Á (fyrsta orðið), Anna og Ísafjarðar. Orðið föstudaginn er vikudagur og er með litlum staf." },
       { q: "Hvort er rétt: „Hún talar Dönsku“ eða „Hún talar dönsku“?", a: "Hún talar dönsku. Heiti tungumála eru með litlum staf." },
       { q: "Hvort orðið er með stórum staf: Íslendingur eða íslenskur?", a: "Íslendingur. Það er heiti þjóðar. Lýsingarorðið íslenskur er með litlum staf." },
       { q: "Af hverju er Þorláksmessa með stórum staf en jól með litlum?", a: "Fyrri hluti orðsins Þorláksmessa er mannsnafn. Orðið jól er ekki dregið af sérnafni." },
@@ -2077,7 +2077,7 @@ export const LESSONS = [
       {
         ex: [
           "Sara er í 8**.** bekk og á afmæli 2**.** júní.",
-          "Búðin opnar kl**.** 10. Þar fást ávextir, t**.**d**.** epli og perur.",
+          "Búðin er opnuð kl**.** 10. Þar fást ávextir, t**.**d**.** epli og perur.",
           "Pokinn er 3 kg og kostar 400 kr**.**",
         ],
       },
@@ -2086,7 +2086,7 @@ export const LESSONS = [
       { p: "**Spurningarmerki** kemur á eftir **beinni spurningu**, þegar einhver er spurður beint. Bein spurning byrjar oft á spurnarorði (*hver, hvað, hvar, hvenær*) eða á sögninni." },
       { ex: ["Hvar er úlpan mín**?**", "Kemur þú með**?**"] },
       { h: "Upphrópunarmerki" },
-      { p: "**Upphrópunarmerki** má setja á eftir upphrópun, skipun eða kveðju: *Passaðu þig!* Það er aldrei skylda, því punktur er líka réttur. Notaðu það sparlega." },
+      { p: "**Upphrópunarmerki** má setja á eftir upphrópun, skipun eða kveðju: *Passaðu þig!* Það er aldrei skylda, því að punktur er líka réttur. Notaðu það sparlega." },
       { h: "Komma: þar sem hún á að vera" },
       {
         list: [
@@ -2101,7 +2101,7 @@ export const LESSONS = [
       { h: "Komma: þar sem hún á ekki að vera" },
       { p: "Algengasta villan er komma á undan *að* og *sem*. Þegar *að*, *hvort* eða *sem* tengir setningar kemur **engin komma** á undan því." },
       { ex: ["Ég veit að þú kemur.", "Stelpan sem vann heitir Sara."] },
-      { warn: "*Sem*-setning sem segir hver eða hvað er átt við má ekki missa sig og fær enga kommu: *Bíllinn sem pabbi keypti er rauður.* Aðeins innskot sem má taka burt er afmarkað með kommum." },
+      { warn: "*Sem*-setning sem segir við hvern eða hvað er átt má ekki missa sig og fær enga kommu: *Bíllinn sem pabbi keypti er rauður.* Aðeins innskot sem má taka burt er afmarkað með kommum." },
       { p: "Í löngum málsgreinum má stundum setja kommu til að textinn verði skýrari. Það er smekksatriði og um það er ekki spurt í æfingunum." },
       { h: "Tvípunktur" },
       { p: "**Tvípunktur** kemur á undan **beinni ræðu**. Hann kemur líka á undan **upptalningu** þegar fyrst er sagt hvað á að telja upp." },

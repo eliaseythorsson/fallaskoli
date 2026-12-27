@@ -180,7 +180,7 @@ the first time they log in **in the same browser they practised in**: the progre
 up to the server and the local copy is left untouched.
 
 If it is a different browser or a different computer: open the old file there, go
-to **Stillingar og námsefni → Færa milli tækja** and press **Afrita framvindu**
+to **Stillingar → Færa milli tækja** and press **Afrita framvindu**
 (the progress is copied as text; save it in a file), then log in on the server,
 open the same place and press **Líma inn framvindu** or **Lesa inn skrá** with it.
 
@@ -267,7 +267,7 @@ not configured, the program says so plainly instead of breaking.
 
 ## Part 3 — the data
 
-All the data — users, progress, badges, the data set — is in **one folder**,
+All the data — users, progress, badges — is in **one folder**,
 the one `FALLASKOLI_DATA` names: `server/data/` on your own computer, `/data`
 (the disk) on Fly.io, `/var/lib/fallaskoli` on a machine of your own set up as
 in `docs/HOSTING.md` §5. That is deliberate: a backup plan you can actually
@@ -306,14 +306,10 @@ thing is switched on or off.
 
 ### 4.1 The admin page
 
-It is the **Umsjón** section of **Stillingar og námsefni** and **only you can see it**. It holds:
+It is the **Umsjón** section of **Stillingar** and **only you can see it**. It holds:
 
-- **The data set** — one button, *Hlaða upp skrá*. You choose the JSON file once and it goes up
-  whole. After that every word definition comes from there and the program
-  **never** sends a request per word. The status shows what is installed, when,
-  and how many definitions.
 - **Users** — everyone, with a status. *Hleypa inn* (admit), *Útiloka* (block),
-  *Fela úr stigatöflu* (hide from the leaderboard). Blocking takes nothing away
+  *Taka af stigatöflu* (hide from the leaderboard). Blocking takes nothing away
   from the progress; it waits intact.
 
 | What you want | Where |
@@ -328,10 +324,13 @@ It is the **Umsjón** section of **Stillingar og námsefni** and **only you can 
 | A backup | *Öryggisafrit* (Part 3) |
 | Who did what | *Atburðaskrá* |
 
-Make a **second administrator** (create a user, then *Meira* → *Hlutverk* →
-*umsjón*) for somebody you trust, or for yourself with a different password
-kept somewhere else. Two is the maximum, and one is one lost password away from
-needing the command line again (1.4, or `docs/HOSTING.md` §6 on a hosted server).
+A **second administrator** is optional (create a user, then *Meira* →
+*Hlutverk* → *umsjón*): somebody you trust, or yourself with a different
+password kept somewhere else. Two is the maximum. With one, a lost password
+means the command line again (1.4, or `docs/HOSTING.md` §6 on a hosted server),
+and while you are away nobody else can reset a password or erase a family's
+data. Either answer is fine; record it in `docs/PRIVACY.md` §0. (The owner's
+own website has one administrator, by decision: `docs/HOSTING.md` §7.)
 
 You cannot lock yourself out or remove your own administrator rights — the server
 refuses. Otherwise nobody could get in to undo it.
@@ -502,13 +501,14 @@ as `tests/fixtures/wrong-answers.json` it becomes part of the test suite.
 
 ### 4.4 How many pupils one server carries (v6.14)
 
-**In one sentence:** one server carries **about 300 pupils practising in the
-same few minutes** with every answer saved in well under a second; around 500
-it starts to make pupils wait, and at 1,000 at once it fails. Only pupils
+**In one sentence:** one server carries **500 pupils practising in the
+same few minutes** with every answer saved in a tenth of a second; 1,000 at
+once is the edge, where nothing fails but a save can take half a second. Only pupils
 practising *at the same time* count — a school of 1,000 whose classes practise
-in different lessons is a few hundred at once. Memory runs out before the
-processor does (below); what that means for the size of the machine is in
-`docs/HOSTING.md` §2.1.
+in different lessons is a few hundred at once. These are pupils with up to three
+months of practice; with longer progress (108 KB each) 300 at once opened the
+program in 0.7 s at p95, where 0.2 s is usual. What it means for the size of the
+machine is in `docs/HOSTING.md` §2.1.
 
 **How it was measured.** `node tools/load-test.mjs` (the method is written at
 the top of that file) starts the real server on a fresh temporary data folder,
@@ -528,76 +528,70 @@ node tools/load-test.mjs --pupils 30,300 --seconds 150 --arrive 60
 node tools/load-test.mjs --pupils 1000 --profile      # where the CPU goes
 ```
 
-**What it measured** (November 2026, v6.14 before release; a container with
-2 CPUs, Node 22.23.4, which other jobs were sharing — two runs of the same size
-differed by a factor of ten at the slow end, so read the table as sizes):
+**What it measured** (22 December 2026; a container with 2 CPUs, Node 22.24.0,
+`--seconds 150 --arrive 60`, one run of each size, so read the table as sizes):
 
 | pupils at once | errors | saving an answer, p95 | opening the program, p95 | server CPU, mean / busiest second | memory, peak |
 |---:|---:|---:|---:|---:|---:|
-| 30 | 0 | 73 ms | 0.2 s | 3% / 42% | 314 MB |
-| 150 | 0 | 78 ms | 0.4 s | 10% / 42% | 375 MB |
-| 300 | 0 | 94 ms (2.3 s in a run while the machine was busy with other work) | 0.2 s (0.6 s) | 32% / 100% | 467–556 MB |
-| 500 | 0 | 301 ms | 1.1 s | 42% / 98% | 628 MB |
-| 1,000 | ≈ 3,100 requests; 14% of pupils could not open the program | 2.9–3.6 s | 82 s | 53–58% / 100% | 1.1 GB |
+| 30 | 0 | 16 ms | 0.08 s | 4% / 71% | 374 MB |
+| 150 | 0 | 28 ms | 0.1 s | 12% / 55% | 419 MB |
+| 300 | 0 | 55 ms | 0.1 s | 22% / 82% | 509 MB |
+| 500 | 0 | 75 ms | 0.2 s | 32% / 101% | 753 MB |
+| 500, Node's heap capped at 512 MB | 0 | 72 ms | 0.1 s | 31% / 96% | 491 MB |
+| 1,000 | 0 | 0.4 s | 0.4 s | 61% / 111% | 983 MB |
 
 (Saving: after everybody had arrived. Opening: all eleven requests of a page
 load. CPU: of one core — Node answers on one thread, so a second at 100% is a
-second in which everybody waits.)
+second in which everybody waits. Memory: Node takes what it is given before it
+clears up, so the peak is lower where there is less, as the capped run shows.)
 
-At 1,000 the first minute is the end of it: a thousand page loads arrive
-faster than one thread can answer them, requests queue for over a minute, and
-the server's own 60-second limit cuts them off — pupils would see the program
-fail to open. Nothing was lost on the server side: every save that arrived was
-written whole.
+**What changed since November 2026.** Then 500 at once opened the program in
+1.1 s, and at 1,000 about 3,100 requests failed and 14% of the pupils could not
+open it. Three costs that grew with the number of pupils are gone:
 
-**What gives way first, and why.** The profile (`--profile`): the largest
-single cost is `clone` in `server/store.mjs` — every request makes a full copy
-of the list of users and the list of sessions, so each request costs more the
-more accounts there are, and the total grows with the *square* of the number
-of pupils. At 500 pupils it was 40% of the time the server was busy; at 1,000,
-with the garbage collector clearing up after it, nearly two-thirds. The
-second is that every write — a save, a duel, the calibration counts, a login —
-waits in one queue (`serial` in store.mjs), each as a chain of file
-operations. Disk is not the problem: a state is rewritten in place, so the
-data folder grows by the size of the states (≈ 40 KB per pupil after a few
-months; 1,000 pupils ≈ 40 MB), not by the number of answers.
+- every request made a full copy of the list of users and the list of sessions;
+  both are now handed out frozen and nothing is copied (#343);
+- every write, whatever the file, waited in one queue; now each file has its own
+  (`serial` in `server/store.mjs`, #351);
+- badge rarity was added up over everybody on each page load; now the counts are
+  kept, and a save changes only that pupil's part (`createTally` in
+  `src/js/core/rarity.js`).
 
-**Memory is the limit before the processor is.** The server holds
+**What gives way first now.** The processor: at 1,000 pupils it is busy
+two-thirds of the time, and the profile (`--profile`) has no single large cost
+left. The data folder grows by the size of the states (≈ 40 KB per pupil after a
+few months; 1,000 pupils ≈ 40 MB), not by the number of answers.
+
+**Memory is the first thing to watch on a small machine.** The server holds
 every pupil's state in memory along with what it works out from them (the
 board, rarity): about 250 MB for the program and its vocabulary, and roughly
 0.7–1 MB more per pupil practising. The writing check's worker (§4.6) comes on
 top of that.
 
-**When the limit comes near, in this order:**
+**When the limit comes near:** SQLite, when a school wants more than one
+server's worth of pupils at once, or the JSON files pass a few hundred
+megabytes. (The cheaper fixes that stood here first are done, above.) The plan:
 
-1. *The cheap fixes, in `server/store.mjs` alone* (a day's work, measured with
-   the same script before and after): hand out the cached users and sessions
-   frozen, as the states already are, instead of copying them on every read,
-   and look a session up by its hash in a `Map`; give each file its own write
-   queue, so a pupil's save never waits behind somebody else's duel. These
-   address the two costs above and should move the ceiling well past 500.
-2. *Then SQLite*, when a school wants more than one server's worth of pupils
-   at once, or the JSON files pass a few hundred megabytes. The plan:
-   - `node:sqlite`, which is built into Node (no package to install; check
-     its status in the Node version of the day — it was still marked
-     experimental in Node 22). One file, `fallaskoli.db`, in the same data
-     folder, in WAL mode. Tables: users, sessions, states (id, rev, at, json),
-     duels, assignments, groups, policies, invites, audit, reports, calibration,
-     the calibration quota and the samples — one per JSON file today.
-   - `server/store.mjs` is the only file that changes: everything the server
-     does with data already passes through it, and its functions keep their
-     names and promises, so the whole test suite runs unchanged against it.
-     A save becomes one synchronous transaction (well under a millisecond);
-     the revision check becomes `UPDATE … WHERE rev = ?`.
-   - Moving over: on the first start with no `fallaskoli.db`, everything in
-     the JSON files is read in one transaction, and the files are renamed
-     `*.pre-sqlite` and deleted after 30 days (the privacy notice's promise
-     about copies). Backups keep their format (`backup.mjs` goes through
-     `exportAll`/`importAll`), so an old backup restores into the new store.
-   - Still one machine and one process: SQLite does not change
-     "never `fly scale count 2`".
-   - Then `tools/load-test.mjs` again, with 1,000 at once on 1 GB as the
-     target, and this section rewritten with what it measures.
+- `node:sqlite`, which is built into Node (no package to install; check
+  its status in the Node version of the day — it was still marked
+  experimental in Node 22). One file, `fallaskoli.db`, in the same data
+  folder, in WAL mode. Tables: users, sessions, states (id, rev, at, json),
+  duels, assignments, groups, policies, invites, audit, reports, calibration,
+  the calibration quota and the samples — one per JSON file today.
+- `server/store.mjs` is the only file that changes: everything the server
+  does with data already passes through it, and its functions keep their
+  names and promises, so the whole test suite runs unchanged against it.
+  A save becomes one synchronous transaction (well under a millisecond);
+  the revision check becomes `UPDATE … WHERE rev = ?`.
+- Moving over: on the first start with no `fallaskoli.db`, everything in
+  the JSON files is read in one transaction, and the files are renamed
+  `*.pre-sqlite` and deleted after 30 days (the privacy notice's promise
+  about copies). Backups keep their format (`backup.mjs` goes through
+  `exportAll`/`importAll`), so an old backup restores into the new store.
+- Still one machine and one process: SQLite does not change
+  "never `fly scale count 2`".
+- Then `tools/load-test.mjs` again, with 1,000 at once on 1 GB as the
+  target, and this section rewritten with what it measures.
 
 ### 4.5 Íslenska sem annað mál (v6.14)
 

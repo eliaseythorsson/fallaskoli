@@ -114,7 +114,7 @@ test("a policy that leaves nothing to ask is refused, not obeyed", () => {
   assert.equal(policyProblem(null, null), null);
   const noSkills = blankPolicy();
   SKILLS.forEach((s) => { noSkills.skills[s.id] = false; });
-  assert.match(policyProblem(noSkills, null), /flokkur/);
+  assert.match(policyProblem(noSkills, null), /einum flokki/);
   const noCases = blankPolicy();
   noCases.attrs.fall = { NF: false, "ÞF": false, "ÞGF": false, EF: false };
   assert.match(policyProblem(noCases, null), /Föll/);

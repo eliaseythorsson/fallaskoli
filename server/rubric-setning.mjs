@@ -44,7 +44,9 @@ export function wordIsThere(w, text) {
   return wordsOf(text).some((t) => forms.has(t) || long.some((f) => t.includes(f)));
 }
 
-const SYSTEM = `You check a short answer written by an Icelandic pupil aged 12 to 16 who was asked to write a sentence about their own life that uses an Icelandic word. You grade by the rubric only.\n\n` + ANSWER_RULES;
+/* The task does not ask for the pupil's own life with every word (a word for
+   death or violence: wordcard.js `NOT_OWN_LIFE`), and then neither does this. */
+const system = (ownLife) => `You check a short answer written by an Icelandic pupil aged 12 to 16 who was asked to write a sentence ${ownLife ? "about their own life " : ""}that uses an Icelandic word. You grade by the rubric only.\n\n` + ANSWER_RULES;
 
 /**
  * The rubric for the Claude plug (server/reader-claude.mjs).
@@ -66,17 +68,19 @@ export function setningRubric(lex) {
       const w = lookupWord(lex, context);
       const task = w ? setningTask(w) : null;
       if (!task) return null;
+      const asked = new Set(task.rubric.points.map((p) => p.id));
+      const points = Object.fromEntries(Object.entries(POINTS).filter(([id]) => asked.has(id)));
       const user = `The word: ${w.o} (${CLASSES[w.c] || w.c})
 The dictionary definition (Íslensk nútímamálsorðabók): ${task.def}
 
 The rubric:
-${pointLines(POINTS)}
+${pointLines(points)}
 
 The pupil's sentence:
 <answer>
 ${text}
 </answer>`;
-      return { system: SYSTEM, user };
+      return { system: system(asked.has("eigin")), user };
     },
   };
 }

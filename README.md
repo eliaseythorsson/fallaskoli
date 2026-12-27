@@ -71,7 +71,7 @@ fails on any difference. Every stage is described in `docs/BUILDING.md`.
 | Node.js, [esbuild](https://github.com/evanw/esbuild), TypeScript, puppeteer-core | build, type check, browser tests | MIT / Apache-2.0 |
 | Bricolage Grotesque, Public Sans, IBM Plex Mono | the typefaces, bundled | SIL OFL 1.1 |
 
-The full list, with versions, is in `data/licenses.js`, and the app shows it under *Stillingar og námsefni*.
+The full list, with versions, is in `data/licenses.js`, and the app shows it under *Stillingar*.
 
 ## Repository layout
 

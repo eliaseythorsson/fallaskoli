@@ -446,7 +446,7 @@ OVERRIDES = {
     ('eiga', 'so'): 5, ('mega', 'so'): 5, ('unna', 'so'): 5, ('kunna', 'so'): 5,
     ('muna', 'so'): 5, ('munu', 'so'): 5, ('skulu', 'so'): 5, ('þurfa', 'so'): 5,
     ('vita', 'so'): 5,
-    # Suppletive: three unrelated stems (er, var, verið). Measured 5 already;
+    # Suppletive: two unrelated roots (er, sé beside var, verið). Measured 5 already;
     # listed so that a change to the measurement cannot lower it.
     ('vera', 'so'): 5,
 }

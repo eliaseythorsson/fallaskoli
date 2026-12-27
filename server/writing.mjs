@@ -202,12 +202,17 @@ export function createWriting({ store, groupOf, groupsNow, audit, env = process.
       let kept = false;
       if (sw.keep) {
         const week = weekKey(new Date());
-        await store.updateWriting((cur) => pruneKept([...(cur || []), {
-          id: crypto.randomBytes(9).toString("base64url"), user: u.id, group, week,
-          /* The remarks: a sentence the checker could not read is no error (#195). */
-          topic: topicFor(week), text, n: annotations.filter((a) => !isUnread(a)).length, at: new Date().toISOString(),
-        }]));
-        kept = true;
+        /* The check takes seconds. Asked again inside the write: keeping may
+           have been switched off meanwhile, or the account erased, and both
+           have then already deleted what was kept (store.mjs `hasUser`). */
+        await store.updateWriting(async (cur) => {
+          kept = (await switchesFor(group)).keep && await store.hasUser(u.id);
+          return kept ? pruneKept([...(cur || []), {
+            id: crypto.randomBytes(9).toString("base64url"), user: u.id, group, week,
+            /* The remarks: a sentence the checker could not read is no error (#195). */
+            topic: topicFor(week), text, n: annotations.filter((a) => !isUnread(a)).length, at: new Date().toISOString(),
+          }]) : null;
+        });
       }
       return json(res, 200, { sentences: out.sentences, annotations, kept });
     });

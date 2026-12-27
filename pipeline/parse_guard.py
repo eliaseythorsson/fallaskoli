@@ -238,7 +238,7 @@ class Guard:
             return True
         if self._ov and self._ov.lemma_rejected(tok["w"], tok["l"]):
             self.relemma.append((sent, i, tok["w"], tok["l"], tok.get("m"),
-                                 "yfirlýst í pipeline/parse_overrides.py: þetta lemma á ekki við hér"))
+                                 "yfirlýst í pipeline/parse_overrides.py: þessi lemma á ekki við hér"))
             tok["m"] = None
             tok["rj"] = True
             return False
@@ -280,7 +280,7 @@ class Guard:
                 if max(mine) * self.LEMMA_RATIO < best:
                     who = sorted(f"{o}·{c}" for (o, c), v in rivals.items() if v == best)
                     reason = (f"{form!r} er lesið sem {tok['l']!r} (tíðni {max(mine):.0f}) "
-                              f"en er miklu líklegar mynd af {who!r} (tíðni {best:.0f})")
+                              f"en er miklu líklegra til að vera mynd af {who!r} (tíðni {best:.0f})")
         if reason is None:
             return True
         self.relemma.append((sent, i, tok["w"], tok["l"], tok.get("m"), reason))

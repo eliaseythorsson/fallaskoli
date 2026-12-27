@@ -263,7 +263,7 @@ function submitChoice(app) {
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     ${t.second ? pairBody()
       : `${!t.mark && t.s && t.i >= 0 ? solvedSentence(t, t.answer)
-        : `<p>Rétt svar: <span class="forms">${t.iconOpts ? storyPartHTML(t.answer) : esc(t.answer)}</span>${/[.?!]$/.test(String(t.answer)) ? "" : "."}</p>`}
+        : `<p>Rétt svar: <span class="forms">${t.iconOpts ? storyPartHTML(t.answer) : esc(t.answer)}</span>${/[.?!]“?$/.test(String(t.answer)) ? "" : "."}</p>`}
     ${whyNotBox(t, ok)}${whyBox(t.why)}`}
     ${Array.isArray(t.story) ? wholeStoryHTML(t.story) : ""}
     ${defs ? `<div class="why"><b>í orðabók</b><ul class="deflist">${defs}</ul></div>` : ""}
@@ -455,7 +455,7 @@ function drawSlots(app, t, j, ins) {
   const solution = (t.solution || []).map((x) => `${x.h ? esc(x.h) + " " : ""}<span class="forms">${esc(x.f)}</span>`).join(" · ");
   const head = ok ? cheer(CHEERS_OK)
     : !t.options || (!kindOk && !formsOk) ? "Ekki alveg"
-    : !kindOk ? `Rétt skrifað, en sögnin er ${esc(t.answer)}`
+    : !kindOk ? `${items.length ? "Rétt skrifað, en sögnin" : "Sögnin"} er ${esc(t.answer)}`
     : "Rétt valið, en athugaðu myndirnar";
   const near = items.map((it) => it.v).find((v) => v && v.near) || null;
   /* After a second try, what the pupil wrote first, beside the boxes that
@@ -552,7 +552,7 @@ function submitTap(app) {
       $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p><b>${esc(what)}:</b></p>${sents(t.targets)}
-    ${missed.length ? `<p>Þú misstir af:</p>${sents(missed)}` : ""}
+    ${missed.length ? `<p>Þetta vantaði:</p>${sents(missed)}` : ""}
     ${extra.length ? `<p>Ekki ${esc(t.cls)}:</p>${sents(extra)}` : ""}
     ${whyBox(t.why)}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
@@ -564,7 +564,7 @@ function submitTap(app) {
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p>${t.whole ? `${esc(what.charAt(0).toUpperCase() + what.slice(1))}: ${words(t.targets)}.`
       : `${t.targets.length === 1 ? "Rétt orð" : "Réttu orðin"} (${esc(t.cls)}): ${words(t.targets)}.`}</p>
-    ${missed.length ? `<p>Þú misstir af: ${words(missed)}.</p>` : ""}
+    ${missed.length ? `<p>Þetta vantaði: ${words(missed)}.</p>` : ""}
     ${extra.length ? `<p>Ekki ${esc(t.cls)}: ${words(extra)}${t.whole ? "" : ` — ${extra.map((j) => `*${t.s.tok[j].w}* er ${t.s.tok[j].c || "?"}`).map(fmt).join(", ")}`}.</p>` : ""}
     ${whyBox(t.why)}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
@@ -619,7 +619,7 @@ function submitSort(app) {
   const t = app.cur;
   const j = judge(t, { picks: t.picks, ...(t.hinted ? { hinted: true } : {}) }, app);
   if (j.pending) {
-    $("verdict").innerHTML = `<div class="verdict neutral"><p>Settu hvert orð í flokk fyrst.</p></div>`;
+    $("verdict").innerHTML = `<div class="verdict neutral"><p>Veldu fyrst svar í hverri línu.</p></div>`;
     return;
   }
   t.done = true;
@@ -639,7 +639,7 @@ function submitSort(app) {
   answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : `${good} af ${t.items.length} rétt`}</h3>
-    ${wrong.length ? `<ul class="exlist">${wrong.map((x) => `<li><span class="forms">${esc(x.it.w)}</span> er <b>${t.icons ? storyPartHTML(x.it.cls) : esc(x.it.cls)}</b>, ekki ${t.icons ? storyPartHTML(x.said) : esc(x.said)}.</li>`).join("")}</ul>` : ""}
+    ${wrong.length ? `<ul class="exlist">${wrong.map((x) => `<li><span class="forms">${/[.?!]$/.test(x.it.w) ? `„${esc(x.it.w)}“` : esc(x.it.w)}</span> er <b>${/^\d+$/.test(x.it.cls) ? "númer " : ""}${t.icons ? storyPartHTML(x.it.cls) : esc(x.it.cls)}</b>, ekki ${t.icons ? storyPartHTML(x.said) : esc(x.said)}.</li>`).join("")}</ul>` : ""}
     ${Array.isArray(t.story) ? wholeStoryHTML(t.story) : ""}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
   });

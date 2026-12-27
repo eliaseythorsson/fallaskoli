@@ -114,18 +114,6 @@ if (!stopped) {
   console.log("    it too, the browser is showing an older file.");
 }
 
-console.log("\n5. the server's own copy, if one was uploaded on the Gögn tab");
-{
-  const raw = await read(p("server", "data", "dataset.json"));
-  const st = await read(p("server", "data", "dataset-status.json"));
-  if (!raw) console.log("  – none uploaded (that is fine if the definitions are in the file above)");
-  else {
-    const map = JSON.parse(raw);
-    ok(`${Object.keys(map).length.toLocaleString("is-IS")} keys in server/data/dataset.json`);
-    if (st) console.log("    status: " + st.trim().slice(0, 160));
-  }
-}
-
 console.log(stopped
   ? `\nThe chain breaks at step ${stopped}. Everything above it is fine.\n`
   : `\nAll four are in order. If a word still says "skýring ekki komin":

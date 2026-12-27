@@ -1,0 +1,328 @@
+# Orðabók: hvaða skýring er sýnd við orðið
+#
+# Nemandinn sér eina skýringu við hvert orð („í orðabók“, á Orðakortinu og í spurningum um
+# merkingu). Hún er úr Íslenskri nútímamálsorðabók (ÍNO), og sé ekkert sagt hér er það
+# fyrsta merkingin í fyrstu færslu orðsins. Stundum er það ekki sú merking sem nemendur
+# þekkja (*villa* er þar fyrst „stórt og glæsilegt einbýlishús“). Þá er lína um orðið hér.
+#
+# Dálkar:
+#   orð       orðið í uppflettimynd
+#   flokkur   kk, kvk eða hk (nafnorð eftir kyni), so, lo, ao, fn, st …
+#   val       velja  = skýringin er þessi texti úr ÍNO
+#             sleppa = engin skýring er sýnd (ekkert í ÍNO á við eða hæfir nemendum)
+#             eigin  = okkar eigin skýring, þar sem engin skýring ÍNO kemur að gagni
+#   færsla    númer færslunnar í ÍNO (aðeins við velja). Hún má vera færsla annars orðs
+#             sem merkir það sama: *rif* fær skýringuna á *rifbein*.
+#   skýring   við velja: textinn í ÍNO, stafrétt. Honum má ekki breyta (leyfi ÍNO), aðeins
+#             velja annan. Við eigin: stutt og einföld skýring, helst innan við 60 stafi.
+#   dæmi      við velja: autt = fyrsta dæmi ÍNO við þessa merkingu sem orðið stendur í,
+#             2 = annað dæmið, - = ekkert dæmi. Við eigin: heil setning (má vera autt).
+#   ástæða    af hverju línan er hér (má vera autt)
+#
+# Til að sjá allar færslur og merkingar orðs, tilbúnar til að líma hingað:
+#   node tools/ino.mjs sources/islensk_nutimamalsordabok_2026-02.xml --ord villa
+# Eftir breytingu þarf að lesa ÍNO aftur og smíða svo (nýr texti eða nýtt dæmi við eigin
+# þarf aðeins smíðina):
+#   node tools/ino.mjs sources/islensk_nutimamalsordabok_2026-02.xml
+#   ./scripts/build.sh
+# Bæði skrefin stoppa ef texti eða færsla finnst ekki lengur í ÍNO.
+#
+# Skýringar við velja eru úr ÍNO (©Stofnun Árna Magnússonar í íslenskum fræðum, CC BY-SA 4.0).
+#
+# Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru
+# aðskildir með TAB-staf.
+#
+# ---- Athugasemdir forritara (á ensku) / notes for developers ----
+#
+# Applied by tools/ino.mjs when it writes data/ino.json (`chosen` on the entry), so the
+# choice survives the next edition of ÍNO; pipeline/definitions.py reads this file, adds
+# the texts marked eigin and stops the build when data/ino.json does not match it.
+#
+
+orð	flokkur	val	færsla	skýring	dæmi	ástæða
+# ---- eigin skýringar ----
+áþreifanlegur	lo	eigin		sem hægt er að snerta, sjá eða mæla	Lögreglan fann áþreifanlegar sannanir.	ritvilla í skýringu ÍNO
+bangsi	kk	eigin		mjúkt leikfang sem lítur út eins og björn	Barnið sofnaði með bangsann í fanginu.	í stað „gæluorð um bjarndýr“
+bíða	so	eigin		láta tímann líða þar til eitthvað gerist	Við biðum lengi eftir strætó.	í stað „sitja lengi og búast við e-u“
+blæða	so	eigin		missa blóð, t.d. úr sári	Mér blæddi úr nefinu.	ritvilla í skýringu ÍNO
+bomba	kvk	eigin		sprengja		í stað „kynþokkafull kona, kynbomba“
+búð	kvk	eigin		staður þar sem vörur eru seldar, verslun	Ég fór í búðina eftir mjólk.	í stað „bækistöðvar til bráðabirgða, t.d. tjald, skýli eða skúrar“
+bæði	st	eigin		notað með „og“ þegar tvennt er nefnt og hvort tveggja á við	Hún talar bæði íslensku og pólsku.	í stað „fleyguð samtenging (aðaltenging)“
+deild	kvk	eigin		hluti af stærri stofnun, fyrirtæki eða félagi	Hann vinnur á annarri deild á spítalanum.	í stað „starfseining í leikskóla með afmörkuðum hópi barna og starfsfólks“
+diskur	kk	eigin		flatt ílát sem matur er borðaður af	Hann setti diskana á borðið.	í stað „geisladiskur fyrir stafrænt efni“
+ekkja	kvk	eigin		kona sem hefur misst maka sinn	Hún varð ekkja þegar maðurinn hennar dó.	ritvilla í skýringu ÍNO
+fiðla	kvk	eigin		lítið strengjahljóðfæri sem leikið er á með boga	Hún leikur á fiðlu í hljómsveit.	ritvilla í skýringu ÍNO
+fjöður	kvk	eigin		eitt af því létta og mjúka sem þekur líkama fugla	Ég fann hvíta fjöður við tjörnina.	ritvilla í skýringu ÍNO
+fljótlega	ao	eigin		eftir stuttan tíma, bráðum	Ég kem aftur fljótlega.	í stað „innan langs tíma“
+frír	lo	eigin		sem kostar ekki neitt, ókeypis	Aðgangur að safninu er frír.	í stað „(um leikmann í boltaíþrótt) óvaldaður og frjáls“
+gemsi	kk	eigin		farsími (óformlegt)	Gemsinn minn varð rafmagnslaus.	í stað „veturgömul kind, gemlingur“
+gærkvöld	hk	eigin		kvöldið í gær	Við horfðum á mynd í gærkvöldi.	í stað „<við fórum í leikhús> í gærkvöldi / gærkvöld: ... kvöldið í gær“
+hagsmunaárekstur	kk	eigin		það þegar hagsmunir rekast á og fara ekki saman		ritvilla í skýringu ÍNO
+haugur	kk	eigin		stór hrúga, t.d. af mold eða rusli	Fötin lágu í haug á gólfinu.	í stað „hlaðinn legstaður (frá fornöld)“
+herforingjaráð	hk	eigin		hópur herforingja sem stýrir hernaði		ritvilla í skýringu ÍNO
+hjól	hk	eigin		reiðhjól; líka hringurinn sem snýst undir bíl eða kerru	Ég fór á hjóli í skólann.	í stað „hringur sem snýst um miðpunkt sinn, notaður til að færa hluti …“
+horn	hk	eigin		harður oddur sem vex á höfði sumra dýra	Hrúturinn er með stór horn.	ritvilla í skýringu ÍNO
+hrokafullur	lo	eigin		sem telur sig betri en aðra og sýnir það	Hann var hrokafullur og hlustaði ekki á neinn.	í stað „það að telja sig yfir aðra hafinn og sýna það í fasi og framkomu“
+hundur	kk	eigin		gæludýr sem geltir og er skylt úlfum	Hundurinn okkar heitir Kátur.	í stað „ættkvísl dýra af hundaætt (Canidae)“
+íhaldssamur	lo	eigin		sem vill halda í gamla siði og litlu breyta	Afi er íhaldssamur og vill alltaf sama matinn.	ritvilla í skýringu ÍNO
+jafnvel	ao	eigin		meira að segja	Allir hlógu, jafnvel kennarinn.	í stað „kannski, ef til vill, kannski“
+kisa	kvk	eigin		köttur (gæluorð)	Kisa sefur í sófanum.	í stað „sá eða sú sem er viðkvæmur fyrir kulda eða þolir ekki of heitan …“
+komandi	lo	eigin		sem kemur næst, t.d. komandi vika	Þau hlakka til komandi sumars.	í stað „það er ekki við það komandi: það er ekki hægt að fá leyfi til þess“
+krabbamein	hk	eigin		alvarlegur sjúkdómur þar sem frumur fjölga sér of mikið	Hún læknaðist af krabbameini.	ritvilla í skýringu ÍNO
+laða	so	eigin		fá til sín, draga að sér	Blómin laða að sér flugur.	ritvilla í skýringu ÍNO
+naðra	kvk	eigin		slanga, einkum eitruð	Naðran skreið undir steininn.	í stað „illgjarn maður, rógberi“
+nemi	kk	eigin		sá eða sú sem er að læra, nemandi	Hún er nemi í menntaskóla.	í stað „tæki sem nemur breytingar í umhverfi sínu, t.d. hita, …“
+nokkur	fn	eigin		einhver; í fleirtölu: fáeinir, ekki margir	Nokkrir krakkar biðu fyrir utan skólann.	í stað „(um stig) dálítill, talsverður“
+ófær	lo	eigin		sem ekki er hægt að fara um	Vegurinn er ófær vegna snjóa.	ritvilla í skýringu ÍNO
+óhreinn	lo	eigin		ekki hreinn, með skít eða bletti á sér	Óhreinu fötin eru í þvottakörfunni.	í stað „sem stenst ekki ströngustu reglur, ekki góður“
+óreglulega	ao	eigin		ekki reglulega, með misjafnlega löngu millibili	Strætó gengur óreglulega um jólin.	í stað „sjaldan og stutt í einu“
+padda	kvk	eigin		skordýr eða annað smádýr sem skríður	Það var padda undir steininum.	í stað „sá eða sú sem er andstyggilegur í tali, illgjarn maður“
+peningur	kk	eigin		það sem notað er til að borga	Ég á engan pening eftir.	í stað „stök mynt“
+pilla	kvk	eigin		lítil tafla með lyfi sem maður gleypir	Hún gleypti pilluna með vatni.	í stað „sneið eða skensyrði“
+raki	kk	eigin		dálítil bleyta, t.d. í lofti eða veggjum	Það er mikill raki í kjallaranum.	ritvilla í skýringu ÍNO
+samkynhneigður	lo	eigin		sem laðast að fólki af sama kyni	Hann er samkynhneigður og á kærasta.	ritvilla í skýringu ÍNO
+samvist	kvk	eigin		það að vera saman, samvera	Þau nutu samvista við ömmu og afa.	í stað „staðfest samvist: lögformlegt samband tveggja einstaklinga af …“
+sanngirni	kvk	eigin		það að vera sanngjarn og koma jafnt fram við alla	Kennarinn sýndi öllum sanngirni.	ritvilla í skýringu ÍNO
+seinn	lo	eigin		sem kemur eða gerist eftir réttan tíma	Strætó var of seinn í morgun.	í stað „sem er hægur, fer hægt, gerist hægt“
+séns	kk	eigin		tækifæri, möguleiki (óformlegt)	Hún fékk annan séns.	í stað „óformleg náin kynni“
+sérhver	fn	eigin		hver einasti, hver og einn	Sérhver nemandi fékk eina bók.	í stað „hver einstakur af tilgreindu tagi“
+síða	kvk	eigin		önnur hliðin á blaði í bók; einnig vefsíða	Ég er kominn á síðu tíu í bókinni.	í stað „hlið á bolhluta líkama manns eða dýrs“
+skepna	kvk	eigin		dýr, lifandi vera	Bóndinn hugsar vel um skepnurnar.	í stað „hnjóðsyrði um mann, óþokki“
+skítugur	lo	eigin		ekki hreinn, með skít eða óhreinindi á sér	Skórnir voru skítugir eftir gönguna.	í stað „sem stenst ekki ströngustu reglur, ekki góður“
+spyrjandi	kk	eigin		sá eða sú sem spyr spurninga	Spyrjandinn las spurninguna tvisvar.	ritvilla í skýringu ÍNO
+starfsfélagi	kk	eigin		sá eða sú sem vinnur á sama vinnustað og annar	Mamma borðar hádegismat með starfsfélögum sínum.	ritvilla í skýringu ÍNO
+stefna	kvk	eigin		áttin sem farið er í; áætlun um hvað á að gera	Skipið breytti um stefnu.	í stað „sameinkenni í viðhorfum, eitthvað sem mótar eitthvað í heild“
+stríð	hk	eigin		vopnuð átök milli þjóða eða hópa	Stríðið stóð í sex ár.	ritvilla í skýringu ÍNO
+strokkur	kk	eigin		ílát sem rjómi er strokkaður í til að búa til smjör	Á safninu er gamall strokkur.	ritvilla í skýringu ÍNO
+stutt	ao	eigin		ekki lengi eða ekki langt	Við stoppuðum stutt í búðinni.	ritvilla í skýringu ÍNO
+stynja	so	eigin		anda þungt með hljóði, t.d. af sársauka eða þreytu	Hún stundi af þreytu.	ritvilla í skýringu ÍNO
+sveigjanleiki	kk	eigin		það að geta sveigst eða lagað sig að aðstæðum	Fimleikar krefjast sveigjanleika.	ritvilla í skýringu ÍNO
+takmörkun	kvk	eigin		það að setja einhverju mörk eða skorður	Takmörkun á skjátíma getur bætt svefninn.	ritvilla í skýringu ÍNO
+tala	kvk	eigin		það sem segir til um fjölda, t.d. 3, 40 eða 765	Hvaða tala kemur á eftir níu?	ritvilla í skýringu ÍNO
+teppi	hk	eigin		mjúk ábreiða til að hlýja sér með eða hafa á gólfi	Hún vafði teppinu utan um sig.	ritvilla í skýringu ÍNO
+tilbúinn	lo	eigin		sem hefur lokið undirbúningi, klár	Ég er tilbúinn að leggja af stað.	í stað „gerður fyrirfram“
+typpi	hk	eigin		getnaðarlimur, kynfæri karla		í stað „pinni, tittur“
+valur	kk	eigin		fálki, stór ránfugl	Valur sat á klettinum.	í stað „hinir föllnu á orrustuvellinum“
+vinnufélagi	kk	eigin		sá eða sú sem vinnur á sama vinnustað og annar	Pabbi fór í keilu með vinnufélögum sínum.	ritvilla í skýringu ÍNO
+viss	lo	eigin		sem veit eitthvað örugglega, er ekki í vafa	Ég er viss um að þetta er rétt.	í stað „tiltekinn, ákveðinn“
+þótt	st	eigin		þrátt fyrir að, enda þótt	Við fórum út þótt það væri rigning.	í stað „samtenging í aukasetningu (tekur ávallt viðtengingarhátt af …“
+# ---- engin skýring sýnd ----
+armur	kk	sleppa				í stað „hópur sem er í útjaðri e-s“
+austur	kk	sleppa				í stað „það að ausa, t.d. sjó úr bát“
+ár	ao	sleppa				í stað „snemma og seint, alltaf“
+blökkumaður	kk	sleppa				úrelt orð, og skýring ÍNO notar særandi orð
+drag	hk	sleppa				í stað „innsti hluti, upphaf dals þar sem fjöllin eru lág og aflíðandi“
+fenginn	lo	sleppa				í stað „sem aflað hefur verið á óheiðarlegan hátt“ (á aðeins við „illa fenginn“)
+flatt	ao	sleppa				í stað „fara flatt á <viðskiptunum>: fara illa út úr viðskiptunum“
+fyrirfara	so	sleppa				dæmið lýsir sjálfsvígi
+ljóst	ao	sleppa				í stað „ljóst og leynt: á áberandi hátt, án þess að reyna að fela það“
+mannfjandi	kk	sleppa				í stað „mannvera, manneskja“
+mar	kk	sleppa				skáldamál um hest; nemendur þekkja mar (hvorugkyn), marblett
+næsta	ao	sleppa				í stað „táknar veika áherslu: frekar, dálítið“
+óvar	lo	sleppa				í stað „<koma> <honum> að óvörum: koma að honum óviðbúnum“
+rassgat	hk	sleppa				í stað „sagt um barn“
+síð	ao	sleppa				í stað „snemma og seint, alltaf“
+svertingi	kk	sleppa				særandi orð; ÍNO segir það ekki
+til	ao	sleppa				í stað „að <magni> til: þegar miðað er við <magn>“
+van	ao	sleppa				í stað „of mikið eða of lítið“
+vært	ao	sleppa				í stað „<henni> er ekki vært <í þorpinu>: hún getur ekki haldist þar við“
+þetta	ao	sleppa				í stað „um það bil, á að giska“
+öfuguggi	kk	sleppa				níðyrði; skýring ÍNO hæfir ekki nemendum
+# ---- valin merking úr ÍNO ----
+afbrigðilegur	lo	velja	isord_2454	óeðlilegur, óvanalegur	2	fyrsta dæmið hæfir ekki nemendum
+aflögu	ao	velja	isord_2542	afgangs		í stað „sem er ofaukið“
+allavegana	ao	velja	isord_2979	að minnsta kosti		í stað „af mörgum gerðum, fjölbreytilega“
+annmarki	kk	velja	isord_3370	fyrirstaða, galli	-	ritvilla í dæmi ÍNO
+áfangastaður	kk	velja	isord_3988	náttstaður eða endastaður á ferðalagi		í stað „staður á leið eða ferðalagi, þar sem stansað er til hvíldar og …“
+áhlaup	hk	velja	isord_4062	árás		í stað „skyndilegt illviðri“
+árangursríkur	lo	velja	isord_4279	sem skilar góðum árangri eða niðurstöðu	2	fyrsta dæmið er um megrun
+árgangur	kk	velja	isord_4319	hópur (jafngamalla) nemenda sem eru samtíða í skóla		í stað „árið sem vara er framleidd“
+ás	kk	velja	isord_4380	lína í hnitakerfi (x-ás, y-ás, z-ás)		í stað „aflöng, ávöl hæð í landslagi“
+ásýnd	kvk	velja	isord_4485	útlit, yfirbragð, ásjóna		í stað „andlit, ásjóna“
+átak	hk	velja	isord_4494	það að leggja sig fram af krafti í efni eða máli		í stað „það að taka á af afli, (kröftugt) tak“
+bali	kk	velja	isord_4736	stórt ílát undir þvott eða til að þvo þvott í, oftast úr plasti, þvottabali		í stað „dálítil flöt gróin grasi, grasbali“
+bani	kk	velja	isord_4809	dauði	-	dæmið hæfir ekki nemendum
+barmur	kk	velja	isord_4897	brún á íláti, brún á gili eða gjá		í stað „brjóst konu“
+bera	so	velja	isord_53893	flytja (e-ð) í höndunum, halda á (e-u)		í stað „gera (sig) beran, láta sjást í nekt sína“, sem er önnur sögn
+birting	kvk	velja	isord_5561	það að sýna e-ð eða gefa e-ð út	2	í stað „sá tími þegar birtir, dögun“
+bjór	kk	velja	isord_5734	áfengur drykkur búinn til úr gerjuðu korni og oft humlum		í stað „dýr af ættkvísl Castor, nagdýr sem lifir nálægt ám, bifur“
+blindur	lo	velja	isord_5992	sem getur ekki séð, sjónlaus	-	dæmið var um blint veður
+blokk	kvk	velja	isord_6019	fjölbýlishús		í stað „bók með skrifpappír“
+blóta	so	velja	isord_6167	viðhafa ljótt orðbragð, bölva		í stað „dýrka (heiðið goð), sýna (goði) lotningu sína“
+bolur	kk	velja	isord_6334	flík fyrir efri hluta líkamans		í stað „líkaminn án höfuðs og útlima, búkur“
+bóla	kvk	velja	isord_6539	loftfyllt blaðra, loftbóla		í stað „á húðinni“
+bráð	kvk	velja	isord_6709	dýr sem er veitt		í stað „eitthvað sem er bráðið“
+brátt	ao	velja	isord_6753	fljótlega		í stað „innan langs tíma“
+bregða	so	velja	isord_6757	verða hverft við, verða bilt við, kippast til		í stað „gera snögga hreyfingu“
+brot	hk	velja	isord_7022	stykki af hlut sem hefur farið í sundur		í stað „það þegar e-ð brotnar“
+bulla	so	velja	isord_7294	tala vitleysu		í stað „krauma með loftbólum, vella“
+bumba	kvk	velja	isord_7304	vömb, ístra		í stað „stór tromma“
+byrgi	hk	velja	isord_7577	lítil bygging til að veita skepnum og mönnum skjól		í stað „lítil bygging, einkum úr grjóti, til að þurrka og geyma fisk“
+bytta	kvk	velja	isord_7600	lítill og lélegur bátur		í stað „lítið ílát undir blek, blekbytta“
+dalur	kk	velja	isord_7851	nokkuð djúp og aflöng lægð í fjalllendi		í stað „gjaldmiðill Bandaríkjanna, Kanada og fleiri ríkja, dollari“
+dálkur	kk	velja	isord_7995	(mjó) textalengja í bók eða blaði		í stað „langt bein í neðanverðum fótlegg“
+drif	hk	velja	isord_8612	búnaður í tölvu, geislaspilara o.þ.h. sem les og skrifar stafræn gögn		í stað „fjúkandi snjór“
+drífa	so	velja	isord_8626	drífa í <þessu>: gera þetta með hraði		í stað „sýna dugnað, framtakssemi, hraða“
+efni	hk	velja	isord_9201	viðfangsefni, umræðuefni		í stað „mælanleg fyrirbæri eða hlutir, hinn fasti hlutveruleiki“
+einangraður	lo	velja	isord_9468	aðskilinn frá öðru (öðrum)		í stað „lagður einangrunarefni“
+eindregið	ao	velja	isord_9503	ákveðið		í stað „af ákveðni“
+eindreginn	lo	velja	isord_9504	ákveðinn		í stað „stöðugur (um veðráttu, einkum vindátt)“
+einfaldur	lo	velja	isord_9516	ekki flókinn, aðgengilegur og auðveldur, í fáum liðum		í stað „með eitt lag, ekki tvöfaldur“
+elgur	kk	velja	isord_50348	mjög stórt gráleitt hjartardýr, tarfurinn er með mikil horn en kýrin engin, lifir ílendi á norðlægum slóðum í Evrópu, Ameríku og Asíu		í stað „krapkennd bleyta“
+fat	hk	velja	isord_10702	flík, fatnaður		í stað „grunnt ílát, oft úr stáli eða leir“
+fár	lo	velja	isord_10804	ekki margir, nokkrir		í stað „lítið, ekki mikið“
+festa	kvk	velja	isord_11049	ákveðni, marksækni, þrautseigja		í stað „e-ð til að halda í, hald“
+félagsskapur	kk	velja	isord_11128	hópur vina og kunningja	-	í stað „samtök, félag, klúbbur“; dæmið er um drykkju
+fleki	kk	velja	isord_12009	flatur, einfaldur bátur, oft úr samannegldum trjábolum eða spýtum		í stað „stórt spjald úr viði (t.d. til að setja fyrir hurðarop)“
+flóð	hk	velja	isord_12193	mikill vatnavöxtur, t.d. í á		í stað „það þegar sjór stendur hátt við land“
+flókinn	lo	velja	isord_12211	sem getur verið erfitt að skilja, margslunginn		í stað „í flækju, sem erfitt er að greiða úr“
+form	hk	velja	isord_12602	lögun, ytra útlit eða snið		í stað „mót, t.d. fyrir kökur, steypu (eða annað)“
+fólk	hk	velja	isord_12896	manneskjur		í stað „fjölskylda, skyldmenni“
+fótbolti	kk	velja	isord_12998	leikur þar sem tvö lið reyna að sparka bolta í mark hvort hjá öðru á velli, knattspyrna		í stað „bolti sem sparkað er“
+frekar	ao	velja	isord_13461	að vissu leyti, upp að vissu marki		í stað „meira, heldur“
+færsla	kvk	velja	isord_14570	skráning í t.d. dagbók eða samfélagsmiðil		í stað „það að færa hlut úr stað“
+galli	kk	velja	isord_14760	annmarki, ágalli, brestur		í stað „buxur og bolflík í einu lagi, samfestingur“
+geiri	kk	velja	isord_15157	hluti atvinnulífsins		í stað „skiki eða sneið í laginu eins og tertusneið“
+greiddur	lo	velja	isord_60009	borgaður		í stað „lagaður með greiðu“
+gróa	so	velja	isord_16700	fá gróður, spretta	2	ritvilla í dæmi ÍNO
+hafna	so	velja	isord_17323	vísa (e-u) frá, neita (e-u)		í stað „lenda (einhvers staðar)“
+háttur	kk	velja	isord_18308	aðferð, máti		í stað „vani, siðvenja“
+hefja	so	velja	isord_18353	byrja (e-ð)		í stað „lyfta (e-u) upp“
+heimta	so	velja	isord_18829	biðja um (e-ð) með frekju		í stað „fá (e-ð) aftur (í hendur)“
+helga	so	velja	isord_18904	eyða starfskröftum sínum í (e-ð), verja lífi sínu, tímanum (til e-s)	2	annað dæmi hæfir betur
+hemill	kk	velja	isord_18995	bremsa		í stað „hindrun, e-ð sem tefur eða hindrar“
+heyja	so	velja	isord_19302	vinna að heyskap, taka hey af túni		beygist „heyjaði“; að „heyja stríð“ er önnur sögn („háði“)
+hinsegin	lo	velja	isord_19473	ekki gagnkynhneigður	-	í stað „öðru vísi“; dæmið um „hinsegin mjöl“ á ekki við
+hjartaslag	hk	velja	isord_19609	kransæðastífla, hættulegt sjúkdómsástand í slagæð hjartavöðvans (kransæð)		í stað „sláttur hjartans“
+hlaðinn	lo	velja	isord_19811	með rafhleðslu, fylltur rafmagni		í stað „búinn til með hleðslu, byggður upp stein af steini“
+hlakka	so	velja	isord_19815	hlakka til <jólanna>: hugsa með gleði og eftirvæntingu til jólanna		í stað „það hlakkar í <henni>: hún er ánægð með sjálfa sig á kostnað …“
+hland	hk	velja	isord_19818	þvag		í stað „þunnt kaffi eða te“
+hleðsla	kvk	velja	isord_19863	það að hlaða tæki með rafmagni		í stað „það að hlaða (t.d. vegg úr grjóti)“
+hóflegur	lo	velja	isord_20539	mátulegur, hæfilegur	-	dæmið er um áfengi
+hreinlega	ao	velja	isord_20772	í sannleika sagt, beinlínis		í stað „sem ber vott um hreinlæti“
+hringja	so	velja	isord_20935	nota símtæki til að komast í talsímasamband		í stað „láta bjöllu, klukku eða dyrabjöllu hljóma eða klingja“
+hrjóta	so	velja	isord_21018	gefa frá sér hrotur í svefni		í stað „hrökkva, falla“
+hross	hk	velja	isord_21052	hestur		í stað „sá eða sú sem hefur hasta, óþýða framkomu“
+hvati	kk	velja	isord_21739	hvatning		í stað „efni sem hraðar efnahvarfi með návist sinni“
+hyggja	so	velja	isord_21965	álíta, telja (e-ð)		í stað „hyggja að <þessu>: athuga þetta, hafa þetta í huga“
+höndla	so	velja	isord_22274	takast á við (e-ð), ráða við (e-ð)		í stað „versla, stunda viðskipti“
+hörmung	kvk	velja	isord_22297	skelfilegt ástand		í stað „lélegt, illa unnið verk“
+innflytjandi	kk	velja	isord_22573	(útlendur) einstaklingur sem er að flytjast (er nýfluttur) búferlum til annars lands		í stað „sá eða sú sem stundar vöruinnflutning, sem flytur inn vörur“
+innlegg	hk	velja	isord_22638	framlag í umræðu		í stað „laust stykki sem lagt er inn í skó til stuðnings“
+játa	so	velja	isord_23147	viðurkenna afbrot		í stað „segja já“
+kaffi	hk	velja	isord_23288	drykkur af ristuðum og möluðum baunum kaffirunnans		í stað „fræ kaffirunna, kaffibaunir, heilar eða malaðar“
+kappi	kk	velja	isord_23439	frækinn og hraustur maður		í stað „lítið kvenhöfuðfat (oft hvítt), t.d. notað við hjúkrunar- og …“
+keila	kvk	velja	isord_23653	strýtumyndaður hlutur, t.d. umferðarkeila		í stað „strýtumyndaður hóll, hæð eða fjall“
+kerfi	hk	velja	isord_23744	fyrirkomulag sem hlutum er skipað í, t.d. stjórnkerfi, flokkunarkerfi, félagslegt kerfi	-	ritvilla í dæmi ÍNO
+kjör	hk	velja	isord_23994	skilmálar, einkum í viðskiptum		í stað „sem fyrri liður í samsetningum: ágætis-, æskilegur“
+klæði	hk	velja	isord_24268	föt		í stað „ofið fataefni, oft úr ull“
+kreppa	kvk	velja	isord_24636	verulegir örðugleikar í efnahagsmálum, með atvinnuleysi og sölutregðu, efnahagskreppa		í stað „vandræði, klípa“
+kviður	kk	velja	isord_25087	magi		í stað „poki framarlega í meltingarveginum þar sem fæðan byrjar að meltast“
+lag	hk	velja	isord_25382	tónstef, sungið eða spilað		í stað „partur af stafla af tveimur eða fleiri hlutum, efnum eða litum“
+laug	kvk	velja	isord_25734	sundlaug		í stað „ker með volgu vatni“
+lausn	kvk	velja	isord_25829	úrræði, ráðning, ráð		í stað „það að losna frá e-u“
+leggur	kk	velja	isord_25965	fótleggur		í stað „bein úr lærlegg“
+leikmaður	kk	velja	isord_26085	þátttakandi í kappleik		í stað „sá eða sú sem er ekki fagmaður eða sérfræðingur“
+loppa	kvk	velja	isord_26978	fremsti hlutinn á löpp á dýri (ketti, hundi)		í stað „verslun með notaðan varning, einkum fatnað“
+lóð	kvk	velja	isord_59514	svæði sem hús stendur á		í stað „lína (veiðarfæri) með mörgum önglum í röð með ákveðnu millibili“
+lykilorð	hk	velja	isord_27179	runa af stöfum, tölum og táknum sem notandi þarf að slá inn til að komast á vefsíðu, í tölvukerfi o.þ.h., aðgangsorð		í stað „orð sem vísar til aðalatriðis“
+lýsandi	lo	velja	isord_27240	sem lýsir e-u, er til marks um e-ð	2	í stað „sem gefur frá sér birtu“
+lýsing	kvk	velja	isord_27243	frásögn af einhverju, greinargerð um eitthvað		í stað „það að lýsa, veita birtu“
+lægð	kvk	velja	isord_27256	lágþrýstisvæði		í stað „dæld í landslagi“
+mark	hk	velja	isord_27750	net sem andstæðingar reyna að koma boltanum í; áfangastaður hlaupara		í stað „einkenni, merki“
+mál	hk	velja	isord_27879	tungumál, talað eða ritað	-	í stað „vera mál (að pissa): þurfa að pissa“; dæmið er um „að halla réttu máli“
+máta	so	velja	isord_60019	prófa að fara í (flík eða skó), vita hvernig (e-ð) passar		í stað „vinna sigur í skák með því að gera stöðuna óviðráðanlega fyrir …“
+miðill	kk	velja	isord_28373	vettvangur til miðlunar, m.a. fréttaefnis, t.d. útvarp eða vefsíða		í stað „sá eða sú sem flytur skilaboð frá látnu fólki“
+muna	so	velja	isord_28936	hafa (e-ð) fast í minni sér		„það munar litlu“ er önnur sögn
+myndband	hk	velja	isord_29060	stutt kvikmynd eða myndskeið, einkum í tengslum við popptónlist		í stað „segulband sem geymir mynd og hljóð, myndbandsspóla“
+mæla	so	velja	isord_29155	gera mælingu, taka mál af (e-u), t.d. með tommustokk		beygist „mældi“; „mælti“ er önnur sögn
+náttúrlegur	lo	velja	isord_29563	eðlilegur, sjálfsagður	-	dæmið er um dauðann
+neyð	kvk	velja	isord_29744	mjög erfið aðstaða, nauð		í stað „brýn nauðsyn“
+óeirð	kvk	velja	isord_30945	ástand þegar kemur til átaka milli tveggja andstæðra hópa		í stað „eirðarleysi, óróleiki“
+óþokki	kk	velja	isord_31777	illmenni		í stað „óvinátta, óvild“
+pláss	hk	velja	isord_32126	rými		í stað „lítill þéttbýlisstaður, kauptún, þorp“
+port	hk	velja	isord_32182	útisvæði t.d. við skóla, umlukið byggingum		í stað „yfirbyggt, stórt hlið“
+póstur	kk	velja	isord_32230	bréf, blöð og annar varningur sem póstþjónusta flytur		í stað „flutningskerfi póstþjónustunnar, póstþjónusta“
+prjónn	kk	velja	isord_32295	áhald til að prjóna með		í stað „oddmjór hlutur, t.d til að stinga í eitthvað“
+púls	kk	velja	isord_32404	sláttur slagæða		í stað „slagæð á úlnliðnum“
+ranglega	ao	velja	isord_32615	á rangan hátt		ritvilla í fyrri skýringu ÍNO
+raun	kvk	velja	isord_32721	það sem reynt er, reynsla, reynd		í stað „angur, armæða“
+ráðning	kvk	velja	isord_32806	það að ráða einhvern til vinnu		í stað „það að ráða e-ð, það að finna lausn á e-u“
+rás	kvk	velja	isord_32857	ákveðin tíðni útsendingar á útvarpi eða sjónvarpi		í stað „lítill skurður eða renna sem vatn rennur eftir“
+reifa	so	velja	isord_59856	fjalla um (e-ð), ræða (e-ð)		í stað „vefja (e-n/e-ð) í efnislengjur“
+rétta	so	velja	isord_59636	hafa réttarhald (í dómsmáli)		beygist „réttaði“; að „rétta mynd“ er önnur sögn („rétti“)
+rif	hk	velja	isord_33311	eitt af 24 beinum sem mynda grind utan um brjóstholslíffærin		skýringin á rifbein; í stað „ílöng sandbunga í vatni eða sjó“
+ríða	so	velja	isord_33440	fara um á hesti		í stað „bregða eða flétta (net eða körfu)“
+ríkisstjóri	kk	velja	isord_33488	þjóðhöfðingi sambandsríkis (t.d. í Bandaríkjunum)		í stað „handhafi ríkisvalds til bráðabirgða (t.d. í forföllum …“
+samband	hk	velja	isord_34246	tenging milli staða eða aðila svo að færi gefst til samskipta, samskipti		í stað „tenging við rafmagn“
+sem	st	velja	isord_34976	samtenging í upphafi tilvísunarsetningar		í stað „samtenging, táknar jöfnuð í samanburði: eins og“
+sestur	lo	velja	isord_60257	sem hefur sest		í stað „lýsingarháttur þátíðar í miðmynd af setja“
+setning	kvk	velja	isord_35060	röð orða sem mynda heild		í stað „það að setja lög“
+settur	lo	velja	isord_54170	vera <vel> settur: búa við góð kjör, góðar aðstæður		í stað „nær þakinn e-u, alsettur“
+síðla	ao	velja	isord_35425	seint		í stað „eftir langan tíma, ekki fljótt“
+sjónvarp	hk	velja	isord_35792	tæki sem tekur við sendingu og breytir í mynd sem sýnd er á skjá, sjónvarpstæki		í stað „útvarpssending myndar (og hljóðs)“
+skilyrði	hk	velja	isord_36439	kröfur sem e-r gerir sem þarf að uppfylla til að e-ð geti orðið		í stað „aðstæður til e-s ákveðins, ytri aðstæður“
+skipa	so	velja	isord_36478	gefa (e-m) skipun, fyrirmæli		í stað „skipa upp <fiskinum>: afferma skip, taka fisk af skipi“
+skjótt	ao	velja	isord_36725	fljótt		í stað „innan skamms tíma“
+skutla	kvk	velja	isord_37342	lítill sendiferðabíll		í stað „kynþokkafull stúlka“
+snarlega	ao	velja	isord_38070	fljótt		í stað „innan skamms tíma“
+snúra	kvk	velja	isord_38241	leiðsla sem tengir rafmagnstæki saman eða við innstungu, rafmagnssnúra		í stað „snúið band“
+spenna	kvk	velja	isord_38641	eftirvænting, taugatitringur, taugaspenna		í stað „sylgja, t.d. á belti“
+spretta	so	velja	isord_38816	vaxa		í stað „spretta af hestinum: taka reiðtygin af hestinum“
+staða	kvk	velja	isord_38902	ástand, það hvernig e-ð er statt		í stað „það að standa, stelling, einkum standandi stelling“
+staðráðinn	lo	velja	isord_38954	ákveðinn		í stað „sem sýnir festu, einbeittan vilja“
+stafur	kk	velja	isord_38990	leturtákn í bókstafaskrift, bókstafur		í stað „stöng eða prik úr tré eða gerviefni til að styðjast við á göngu“
+stig	hk	velja	isord_39299	punktur í matskerfi eða íþrótt		í stað „áfangi í þróun, þrep í framvindu“
+stilla	so	velja	isord_39332	koma (e-u) í rétt horf		í stað „gera (e-n) rólegan, halda aftur af (e-m)“
+stjórnlaus	lo	velja	isord_39480	sem hefur ekki hemil á sér, hömlulaus		í stað „án ríkisstjórnar eða annarrar stjórnar, sem engar reglur gilda um“
+stríðsmaður	kk	velja	isord_39875	hermaður		í stað „maður meðal frumbyggjaþjóðar sem á í bardaga“
+stuð	hk	velja	isord_39935	fjörugt skap, góð stemning		í stað „högg við að snerta óvarinn rafmagnsvír og slíkt, raflost“
+stuðla	so	velja	isord_39939	stuðla að <framförum>: hjálpa (e-u), koma (e-u) til leiðar		í stað „nota stuðlasetningu í kveðskap“
+stúka	kvk	velja	isord_40015	yfirbyggt áhorfendasvæði með sætum á íþróttaleikvangi		í stað „áhorfendarými í leikhúsi á litlum svölum til hliðar við aðalsal“
+styðja	so	velja	isord_40031	vera (e-m) stoð, vera til styrktar eða stuðnings (e-m/e-u)		í stað „hjálpa (e-m) að ganga“
+sundur	ao	velja	isord_54650	í tvo eða fleiri hluta		í stað „engjast sundur og saman: kippast allur til, hreyfast ákaft“
+súla	kvk	velja	isord_50368	burðarstólpi í byggingu, oftast sívalur		í stað „stór, nær alhvítur sjófugl með gulleitan haus og langa vængi“
+sveppur	kk	velja	isord_40609	lífvera sem tilheyrir svepparíkinu (Fungus) , blaðgrænulaus og ófrumbjarga sem fjölgar sér með gróum, stundum einfrumungur (gersveppur) , stundum sýkill		í stað „frumstæð planta (af ýmsum tegundum) sem er borðuð“
+svíða	so	velja	isord_40721	finna til sviðaverks, t.d. eftir bruna		í stað „láta (e-ð) sviðna“
+særa	so	velja	isord_40973	meiða (e-n), veita (e-m) líkamleg sár		í stað „fremja galdur, beita göldrum“
+sökkva	so	velja	isord_41049	síga lóðrétt ofan í vatn eða mjúkt efni		í stað „láta (e-ð) fara á kaf í vatn (eða annað)“
+tekja	kvk	velja	isord_41408	laun á tilteknu tímabili (t.d. einu ári)		í stað „það að taka e-ð“
+tíð	kvk	velja	isord_41808	partur af beygingarkerfi sagnorða		í stað „veðurlag á ákveðnu tímabili, tíðarfar“
+tímasetning	kvk	velja	isord_41894	tíminn þegar e-ð gerist, tíminn sem er valinn fyrir e-ð		í stað „merki (á hlut) um dag, mánuð, ár, dagsetning“
+tjald	hk	velja	isord_41952	(ýmislega lagað) skýli úr dúki		í stað „dúkur fyrir glugga eða dyrum“
+troða	so	velja	isord_42310	koma (e-u) fyrir í þrengslum, pakka (e-u) þröngt		í stað „ganga á (e-u), þjappa (e-u) með fótunum“
+trú	kvk	velja	isord_42341	tilbeiðsla, átrúnaður		í stað „traust, tiltrú“
+tölvupóstur	kk	velja	isord_49178	skeyti sem sent er um tölvu		í stað „boðskipti um tölvu; tölvupóstskerfi“
+umgjörð	kvk	velja	isord_42911	rammi, ytri mörk		í stað „gleraugu að undanskildum glerjunum“
+unninn	lo	velja	isord_43258	sem búið er að meðhöndla		í stað „sigraður (í keppni)“
+uppfærsla	kvk	velja	isord_43353	það að gera nýrra, t.d. forrit, stýrikerfi tölvu		í stað „það að setja upp leikrit eða óperu“
+upplagður	lo	velja	isord_41738	sem hentar mjög vel til e-s		í stað „vera <illa> upplagður: vera í daufu ástandi eða skapi, líða …“
+upptökuvél	kvk	velja	isord_43634	vél til að taka upp myndefni á		í stað „vél til að taka e-ð upp með t.d. kartöflur“
+útvarp	hk	velja	isord_44241	tæki sem tekur á móti sendingum útvarps, viðtæki		í stað „sending hljóðs með rafsegulbylgjum“
+vandi	kk	velja	isord_44438	vandræðaleg aðstaða, erfið aðstaða, vandamál		í stað „það sem maður er vanur að gera, venja“
+vara	so	velja	isord_44566	vara <hana> við: gera henni viðvart (um e-ð hættulegt)		beygist „varaði“; „óveðrið varði“ er önnur sögn
+vefur	kk	velja	isord_44875	safn vefsíðna um víða veröld, veraldarvefurinn		í stað „það sem er verið að vefa eða er ofið“
+verja	so	velja	isord_45170	skýla (e-u/e-m) (fyrir e-u), vernda (e-n/e-ð)		í stað „eyða, nota (tíma, peninga)“
+verslun	kvk	velja	isord_45272	fyrirtæki þar sem vörur eru seldar, búð		í stað „kaup og sala“
+viðbragð	hk	velja	isord_45487	svörun við áreiti eða snertingu		í stað „snöggur kippur“
+viðskipti	hk	velja	isord_45591	kaup og sala á vörum eða þjónustu		í stað „vera <illur> viðskiptis: vera <illur> viðureignar“
+viður	kk	velja	isord_45612	byggingar- eða smíðaefni úr tré, timbur		í stað „trjágróður, smár og stór“
+villa	kvk	velja	isord_45682	mistök, skekkja, t.d. í útreikningi eða stafsetningu		í stað „stórt og glæsilegt einbýlishús“
+villa	so	velja	isord_45683	villa um fyrir <henni>: blekkja hana		í stað „villa á sér heimildir: þykjast vera annar en maður er“
+vista	so	velja	isord_45923	geyma skrá á diski eða disklingi		í stað „koma (e-m) í vistun (e-s staðar)“
+vit	hk	velja	isord_45939	skynsemi, hyggindi		í stað „munnur og nef“
+vísir	kk	velja	isord_48745	mjór armur á mæliskífu, einkum klukku		í stað „eitthvað smátt sem er nýbyrjað/nýsprottið“
+væminn	lo	velja	isord_46295	úr hófi tilfinningasamur, tilfinningalegur		í stað „sem vekur velgjutilfinningu, smeðjulegur“
+vör	kvk	velja	isord_46391	brún munnops með slímhimnu að innan, húð að utan		í stað „lendingarstaður báta“
+yfirferð	kvk	velja	isord_46466	það að lesa yfir eða fara í gegnum rit eða námsefni		í stað „það að fara yfir land eða fljót“
+yrkja	so	velja	isord_46638	semja (e-ð) í bundnu máli, kvæði eða ljóð		í stað „rækta (akur, land)“
+þjálfun	kvk	velja	isord_47068	æfing til að auka og viðhalda (líkamlegri) getu		í stað „nám og kennsla í nýrri færni, tamning“
+þrár	lo	velja	isord_47392	þrjóskur		í stað „sem hefur þránað“
+þrenging	kvk	velja	isord_47440	erfiðleikar, einkum fjárhagslegir		í stað „það að þrengja e-ð, mjókkun“
+þrífa	so	velja	isord_60113	gera (e-ð) hreint		í stað „taka (e-ð) snöggt, hrifsa (e-ð)“
+þumall	kk	velja	isord_47658	þumalfingur		í stað „tota á vettlingi eða hanska fyrir þumalfingur“
+því	ao	velja	isord_47876	af þeirri ástæðu, þess vegna		í stað „í spurningu: af hvaða ástæðu, af hverju?“
+þyngd	kvk	velja	isord_47948	það hversu þungt e-ð er, það sem mælt er á vigt	2	ritvilla í dæmi ÍNO
+þýðing	kvk	velja	isord_48004	það að þýða bókmennta- eða nytjatexta af einu tungumáli á annað		í stað „mikilvægi, gildi“
+æskilegur	lo	velja	isord_48180	sem þykir best, ákjósanlegur	-	ritvilla í dæmi ÍNO
+önn	kvk	velja	isord_48459	hluti skólaárs, t.d. frá hausti til áramóta		í stað „það að hafa mikið að gera, annríki“

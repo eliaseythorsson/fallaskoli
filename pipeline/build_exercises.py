@@ -144,6 +144,19 @@ def main():
         lemma = lemma.split(":")[0]
         PARA[f"{lemma}|{ofl}"] = paradigm(lemma, ofl)
 
+    def noun_phrase(lemma, ofl, col, poss, where):
+        """{mark: [forms]} of a noun as a frame's group lists it: the noun alone,
+        or with a possessive that agrees with it (`vinur|ET|minn`: *vin minn*,
+        *vini mínum*, *vinar míns*). A phrase holds only the cells of its own
+        column."""
+        if not poss:
+            return paradigm(lemma.split(":")[0], ofl)
+        if col not in ("ET", "FT"):
+            fail(f"{where}: '{lemma} {poss}': only a noun without the article takes a possessive here")
+        return {case + col: [f"{n} {p}" for n in form(lemma, ofl, case + col, where)
+                             for p in form(poss, "fn", f"{ofl.upper()}-{case}{col}", where)]
+                for case in ("NF", "ÞF", "ÞGF", "EF")}
+
     out = {"v": 1}
 
     # ---------------------------------------------------------------- Fornöfn
@@ -651,11 +664,12 @@ def main():
         lvl = sentence_level(t) + 1 + (case == "EF") + bonus
         if lvl > 4: fail(f"{where}: level {lvl} — VERB_CASE stops at 4")
         first = True
-        for noun, col in group:
+        for noun, col, *poss in group:
             g = noun_gender(noun, where)
             if not g: continue
-            a = form(noun, g, case + col, where)
-            cue = form(noun, g, "NF" + col, where)[0]
+            cells = noun_phrase(noun, g, col, poss and poss[0], where)
+            a, cue = cells.get(case + col), (cells.get("NF" + col) or [None])[0]
+            if not a or not cue: fail(f"{where}: BÍN has no {case + col} of '{noun}'"); continue
             if cue in a or (t, noun) in _old: continue
             text = t.replace("___", a[0])
             check_words(text, where)
@@ -663,8 +677,12 @@ def main():
             if first and not parses_once(text): fail(f"{where}: Greynir cannot parse '{text}'")
             first = False
             keep(noun, g)
-            items.append({"t": t, "verb": verb, "case": case, "noun": noun, "g": g,
-                          "m": case + col, "a": a, "cue": cue, "lvl": lvl})
+            item = {"t": t, "verb": verb, "case": case, "noun": noun, "g": g,
+                    "m": case + col, "a": a, "cue": cue, "lvl": lvl}
+            if poss:   # the phrase's own cells, so that another case of it is recognised
+                PARA[f"{cue}|{g}"] = cells
+                item["ph"] = cue
+            items.append(item)
     out["verbCase"] = items
 
     # Impersonal verbs: frames × subjects × tense, every form
@@ -741,10 +759,12 @@ def main():
         for frame, case, nouns in preps:
             if not re.search(r"\b" + w + r" ___", frame): fail(f"{where}: {frame}: '{w}' must stand right before the blank")
             first = True
-            for noun, col in nouns:
+            for noun, col, *poss in nouns:
                 g = noun_gender(noun, where)
                 if not g: continue
-                t = frame.replace("___", form(noun, g, case + col, where)[0])
+                cells = noun_phrase(noun, g, col, poss and poss[0], where)
+                if not cells.get(case + col): fail(f"{where}: BÍN has no {case + col} of '{noun}'"); continue
+                t = frame.replace("___", cells[case + col][0])
                 keep(noun, g)
                 check_words(t, where)
                 if blocked_words(t): fail(f"{where}: {t}: a word on the block list")
@@ -830,27 +850,30 @@ def main():
             # Icelandic, so *ég man ekki þegar …* is not plainly wrong
             remember = " man " in f
             conj_item(f.replace("{C}", c), "hvort", ["ef", "hvort sem", "þótt" if remember else "þegar"],
-                      "Óbein spurning hefst á *hvort*: *" + f.split(" ___")[0].lower() + " hvort …* — "
+                      "Óbein já- eða nei-spurning hefst á *hvort*: *" + f.split(" ___")[0].lower() + " hvort …* — "
                       + ("*ef* táknar skilyrði." if remember else "*ef* táknar skilyrði og *þegar* tíma.")); k += 1
     for t in X.CONJ_RELATIVE:
         noun = t.split(" ___")[0]
         conj_item(t, "sem", rotate(["að", "hvort", "þegar", "nema"], k),
-                  f"*Sem* tengir tilvísunarsetningu við nafnorð: *{noun.lower()} sem …*."); k += 1
+                  f"*Sem* tengir tilvísunarsetningu við nafnorð: *{noun.lower()} sem …*"); k += 1
     for t in X.CONJ_SAID:
         # not *þegar*: *pabbi sagði þegar maturinn væri tilbúinn* is near enough
         # to *sagði til þegar* to be argued over
         conj_item(t, "að", rotate(["sem", "hvort", "nema", "en"], k),
-                  "*Að* tengir það sem er sagt, haldið eða vonað við sögnina: *sagði að …*, *vona að …*."); k += 1
+                  "*Að* tengir það sem er sagt, haldið eða vonað við sögnina: *sagði að …*, *vona að …*"); k += 1
+    # In the explanations each clause stands on its own after a colon: the files
+    # hold them with the subject first, and *þess vegna*, *og því*, *fyrst* and
+    # *svo* want the verb first (*þess vegna fór ég*, never *þess vegna ég fór*).
     for cause, result in X.CONJ_CAUSE:
         conj_item(f"{result} ___ {cause}.", "af því að", rotate(["svo að", "nema", "hvort sem", "til þess að"], k),
-                  f"*Af því að* segir hvers vegna: {cause} — þess vegna {result}.", 1); k += 1
+                  f"*Af því að* segir hvers vegna. Orsök: {cause}. Afleiðing: {result}.", 1); k += 1
         conj_item(f"{cause} ___ {result}.", "svo að", rotate(["af því að", "nema", "hvort", "til þess að"], k),
-                  f"*Svo að* segir hvað leiddi af: {cause}, og því {result}.", 1); k += 1
+                  f"*Svo að* segir hver afleiðingin varð. Orsök: {cause}. Afleiðing: {result}.", 1); k += 1
     for first, then, then2, first2 in X.CONJ_ORDER:
         conj_item(f"{first} ___ {then}.", "áður en", rotate(["eftir að", "nema", "hvort", "þótt"], k),
-                  f"*Áður en* segir hvað gerðist fyrst: fyrst {first}, svo {then}.", 1); k += 1
+                  f"*Áður en* segir í hvaða röð hlutirnir gerðust. Fyrst: {first}. Svo: {then}.", 1); k += 1
         conj_item(f"{then2} ___ {first2}.", "eftir að", rotate(["áður en", "nema", "hvort", "þótt"], k),
-                  f"*Eftir að* segir hvað gerðist á undan: fyrst {first2}, svo {then2}.", 1); k += 1
+                  f"*Eftir að* segir hvað gerðist á undan. Fyrst: {first}. Svo: {then}.", 1); k += 1
     out["conjunction"] = items
 
     # Connectives of cause, time and contrast (issue #28). What can be checked is
@@ -957,6 +980,22 @@ def main():
         ant[pos] = [[vocab_word(w, pos, f"ANTONYMS {p}") for w in p] for p in pairs]
     out["synonyms"] = syn
     out["antonyms"] = ant
+    # Near-synonyms that must not meet as options (content/ordafordi/aldrei-saman.tsv):
+    # {class: {word: [the words it may not stand beside]}}, each pair once.
+    never = {}
+    for pos, pairs in X.NEVER_TOGETHER.items():
+        words = {w["o"] for g in syn.get(pos, []) + ant.get(pos, []) for w in g}
+        apart = {frozenset((x["o"], y["o"])) for g in syn.get(pos, []) + ant.get(pos, []) for x in g for y in g if x is not y}
+        never[pos] = {}
+        for p in pairs:
+            where = f"NEVER_TOGETHER {pos} {p[0]} – {p[1]}"
+            for w in p:
+                if w not in words: fail(f"{where}: '{w}' is in neither samheiti.tsv nor andheiti.tsv")
+            if p[0] == p[1]: fail(f"{where}: the same word twice")
+            if frozenset(p) in apart: fail(f"{where}: the pair is written twice, or is already in samheiti.tsv or andheiti.tsv")
+            apart.add(frozenset(p))
+            never[pos].setdefault(p[0], []).append(p[1])
+    out["neverTogether"] = never
 
     # Which sense of the answer the sentence means. The app
     # printed the word's dictionary definition after the answer, and that is
@@ -981,15 +1020,20 @@ def main():
         """ÍNO's senses of the lexicon's word (o, c): a list of definitions."""
         w = _LEX_BY.get((o, c))
         e = _INO.get(str(w.get("i"))) if w else None
-        if not isinstance(e, dict) or not e.get("def") or e.get("cls") not in (None, c):
+        if not isinstance(e, dict) or e.get("cls") not in (None, c):
             return []
-        return [x["def"] for x in (e.get("senses") or [{"def": e["def"]}]) if x.get("def")]
+        return [x["def"] for x in (e.get("senses") or [e]) if x.get("def")]
 
     def context_def(o, c, sense, where):
         """The definition to print after the answer *o*: sense number `sense`
-    (a string, "1" …), "-" for none, "" for the word's only sense."""
+    (a string, "1" …), "-" for none, "" for the word's only sense or the one
+    content/ordabok/merkingar.tsv gives it."""
         if sense == "-":
             return None
+        w = _LEX_BY.get((o, c))
+        shown = _DEFS.definition(w, _INO.get(str(w.get("i")))) if w else None
+        if not sense and (o, c) in _DEFS.CHOICES:
+            return shown[0] if shown else None
         ss = senses_of(o, c)
         if sense:
             if not sense.isdigit() or not 1 <= int(sense) <= len(ss):
@@ -1001,11 +1045,20 @@ def main():
                  f"(merking, or {o}=N / {o}=- in samhengi-rammar.tsv): "
                  + " | ".join(f"{k}. {d[:50]}" for k, d in enumerate(ss, 1)))
             return None
-        if ss:
-            return ss[0]
-        w = _LEX_BY.get((o, c))
-        hand = _DEFS.D.get(o) if w else None
-        return hand[0] if hand else None
+        return shown[0] if shown else None
+
+    # The definitions printed after a synonym or antonym question: the lexicon's,
+    # ÍNO's first sense, unless the word's line names another ("léttur=2") or none
+    # ("kisa=-": ÍNO's only *kisa* here is one who feels the cold). Then the word
+    # carries that definition as `d` (null: none is printed).
+    for name, lists, senses in (("SYNONYMS", syn, X.SYNONYM_SENSES), ("ANTONYMS", ant, X.ANTONYM_SENSES)):
+        for pos, gs in lists.items():
+            for g, named in zip(gs, senses[pos]):
+                where = f"{name} {[w['o'] for w in g]}"
+                for o, sense in named.items():
+                    w = next((w for w in g if w["o"] == o), None)
+                    if w is None or not sense: fail(f"{where}: merkingar '{o}={sense}' does not name a word of the line and its sense"); continue
+                    w["d"] = context_def(o, w["c"], sense, where)
 
     items = []
     for lvl, t, mark, right, wrong, sense in X.WORD_IN_CONTEXT:
@@ -1349,7 +1402,7 @@ def main():
             if kind == "þolmynd" and not all(f.get("pas") and not f.get("rel") for f in facts):
                 fail(f"{where}: gerðin er þolmynd en sögnin stendur ekki í þolmynd í aðalsetningu"); continue
             if kind == "tilvísun" and not any(f.get("rel") for f in facts):
-                fail(f"{where}: gerðin er tilvísun en engin sögnin stendur í tilvísunarsetningu"); continue
+                fail(f"{where}: gerðin er tilvísun en engin sögn stendur í tilvísunarsetningu"); continue
             people.sort()
             s = {k: rec[k] for k in ("t", "tok", "cl", "ph", "ku") if k in rec}
             s["lvl"] = lvl

@@ -108,7 +108,7 @@ export function tableAdj(lex, view, rng) {
       title: `${adj.o} · ${spec} · ${noun}`,
       sample,
       note: deg === "ESB"
-        ? `Sterkt efsta stig stendur ekki á undan nafnorði heldur eitt, oftast á eftir *er*: *hann er ${(adj.forms["ESB-KK-NFET"] || ["…"])[0]}*. Með nafnorði er það veikt: *${(adj.forms["EVB-KK-NFET"] || ["…"])[0]} maðurinn*.`
+        ? `Sterkt efsta stig stendur yfirleitt ekki á undan nafnorði heldur eitt, oftast á eftir *er*: *hann er ${(adj.forms["ESB-KK-NFET"] || ["…"])[0]}*. Með nafnorði er það oftast veikt: *${(adj.forms["EVB-KK-NFET"] || ["…"])[0]} maðurinn*.`
         : null,
       base: 5, word: wordKey(adj.o, adj.c), lvl: bandFor(view, "lysingarord"),
       paradigm: adj.forms,
@@ -328,6 +328,25 @@ function headSettles(lex, s, i) {
   return new Set(marks.map((a) => a.tala)).size <= 1 && new Set(marks.map((a) => !!a.greinir)).size <= 1;
 }
 
+/* "Þá kemur ___ (grænn) grasið í ljós": a strong adjective before a noun with
+   the article only describes (*grænt grasið*); *græna grasið* is as good, and
+   it is the one the rule in the explanation gives. Never asked. */
+const strongBeforeArticle = (r) => /^FSB-/.test(r.t.m)
+  && /gr$/.test((r.s.tok[r.i + 1] || {}).m || "");
+
+/* "Mér fannst ___ (skrýtinn) að enginn kæmi", "svo að mér yrði ekki ___
+   (kaldur)": the neuter agrees with no word in the sentence, so a question
+   about what the adjective agrees with has no answer there. The clause has
+   neither a subject nor a *sem* that stands for one. */
+function agreesWithNothing(r) {
+  if (!/^FSB-HK-NFET$/.test(r.t.m) || r.t.k === "nafnháttarsetning") return false;
+  const { tok } = r.s;
+  let from = r.i, to = r.i;
+  while (from > 0 && tok[from - 1].k === r.t.k) from--;
+  while (to < tok.length - 1 && tok[to + 1].k === r.t.k) to++;
+  return !tok.slice(from, to + 1).some((t) => t.r === "frumlag" || t.w.toLowerCase() === "sem");
+}
+
 /* ---------- frames × adjectives -----------------
 
    lo_stig built 12-16 different questions at any band, lo_beyging and
@@ -441,7 +460,7 @@ function adjSlot(lex, view, rng, want, { pred = null, frames = true, place = nul
   const asked = (r) => (!fc || r.t.m === fc) && (!fw || (r.w.o === fw.o && r.w.c === fw.c));
   const bank = lex.slotsFor("lýsingarorð").filter((r) => want.test(r.t.m) && firm(r.t)
     && P.level(r.s.lvl) && P.mark(r.t.m) && (!pred || pred(r)) && headSettles(lex, r.s, r.i)
-    && asked(r));
+    && !strongBeforeArticle(r) && asked(r));
   if (fc || fw) {
     if (bank.length) { const r = pick(bank, rng); return { s: r.s, i: r.i, w: r.w, m: r.t.m, lvl: r.s.lvl }; }
     const gen = framedAdjective(lex, view, rng, want, { place, fc, fw });
@@ -506,15 +525,21 @@ function adjGap(slot, opts) {
   });
 }
 
+/* An adjective beside its noun. *Þið munuð læra mikið*, *Margir af krökkunum*,
+   *bíllinn sat fastur* are not predicatives to the parse, but no noun follows
+   that could have an article or not: the rule the hint and the explanation
+   give does not reach them. */
+const besideNoun = (r) => r.t.r !== "sagnfylling" && (r.s.tok[r.i + 1] || {}).c === "nafnorð";
+
 export function loStrongWeak(lex, view, rng) {
-  const slot = adjSlot(lex, view, rng, /^(FSB|FVB)-/, { pred: (r) => r.t.r !== "sagnfylling", place: "attr" });
+  const slot = adjSlot(lex, view, rng, /^(FSB|FVB)-/, { pred: besideNoun, place: "attr" });
   if (!slot) return null;
   return adjGap(slot, (a) => ({
     title: "Sterk eða veik beyging?",
     hint: "Hefur nafnorðið greini — eða stendur *þessi*, *sá* eða *hinn* á undan?",
     why: a.beyging === "veik"
       ? "**Veik beyging**: lýsingarorðið stendur með nafnorði með greini (eða á eftir *þessi, sá, hinn*): *stóri hesturinn*."
-      : "**Sterk beyging**: nafnorðið er án greinis: *stór hestur, stórum hesti*.",
+      : "**Sterk beyging**: enginn greinir er á nafnorðinu og hvorki *þessi*, *sá* né *hinn* stendur á undan: *stór hestur, stórum hesti*.",
     tags: ["adj"],
   }));
 }
@@ -528,8 +553,8 @@ export function loDegree(lex, view, rng) {
     why: a.stig === "miðstig"
       ? "**Miðstig** ber saman tvennt og beygist alltaf veikt: *stærri, stærri, stærra*."
       : a.beyging === "veik"
-        ? "**Efsta stig**, hér **veikt** því nafnorðið hefur greini: *sterkasti strákurinn*. Án nafnorðs, á eftir *er*, er það sterkt: *hann er sterkastur*."
-        : "**Efsta stig**, hér **sterkt** því það stendur eitt á eftir *er / var / verður*: *hann er sterkastur*. Með nafnorði með greini væri það veikt: *sterkasti strákurinn*.",
+        ? "**Efsta stig**, hér **veikt** af því að það stendur með ákveðnu nafnorði: *sterkasti strákurinn*, *besti vinur minn*. Án nafnorðs er það oftast sterkt: *hann er sterkastur*."
+        : "**Efsta stig**, hér **sterkt** af því að ekkert nafnorð stendur með því: *hann er sterkastur*, *mér finnst skemmtilegast*. Með nafnorði með greini væri það veikt: *sterkasti strákurinn*.",
     tags: ["adj"],
   }));
 }
@@ -539,9 +564,9 @@ export function loAgree(lex, view, rng) {
      adjective before a feminine or neuter noun, where the ending shows. */
   const pred = rng() < 0.6;
   const slot = pred
-    ? adjSlot(lex, view, rng, /^FSB-/, { pred: (r) => r.t.r === "sagnfylling", frames: false, place: "pred" })
-    : adjSlot(lex, view, rng, /^FSB-(KVK|HK)-/, { pred: (r) => r.t.r !== "sagnfylling", place: "attr" });
-  const use = slot || adjSlot(lex, view, rng, /^FSB-(KVK|HK)-/, { place: "attr" });
+    ? adjSlot(lex, view, rng, /^FSB-/, { pred: (r) => r.t.r === "sagnfylling" && !agreesWithNothing(r), frames: false, place: "pred" })
+    : adjSlot(lex, view, rng, /^FSB-(KVK|HK)-/, { pred: besideNoun, place: "attr" });
+  const use = slot || adjSlot(lex, view, rng, /^FSB-(KVK|HK)-/, { pred: besideNoun, place: "attr" });
   if (!use) return null;
   return adjGap(use, (a) => ({
     title: "Samræmi lýsingarorðs",

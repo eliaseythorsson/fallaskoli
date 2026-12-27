@@ -105,7 +105,7 @@ without the child switching it on. So, precisely:
 | **One pupil's skill map** (v6.14; `GET /teacher/skillmap`): for every node of the curriculum map the mastery mark and what it rests on (how many recent answers at the child's level, how many right, the step of difficulty), how many reviews are due and waiting there, which error patterns are active; opened, the patterns' figures and the grammatical cells missed ("þágufall, fleirtala") with their counts — **the map the child sees** under *Framvinda*, drawn by the same code from `teacherMap` (`core/skillmap.js`) | To see where one child stands in the curriculum, not only which mistakes they make | When anything was last practised (no date, no "days ago"), the **words** the child missed, XP and stig, the raw histories — and nothing the child typed |
 | For an assignment the teacher set: questions answered, how many right, finished or not | So homework can be set and checked | When it was done, how many tries, how long it took |
 | **Where a pupil stands on Námsleiðin** (`GET /teacher/guide`, `server/guidecontrol.mjs`; only for a pupil who has a record of the guide): the line of the pupil's own map, such as "Kynningaráfangi 7 af 19 · Næst: Fornöfn" (`pupilLine`, core/guide-control.js); or, once everything is open, whether the pupil or an adult opened it; whether the pupil has been put back; the flokkur moved to the front, while it is still ahead. The teacher can move one flokkur to the front (for one pupil or the whole group), open everything for a pupil, put a pupil back on the guide, and let a pupil who was put back choose for themselves again | To lead a new pupil into the program at the class's pace, and to step in for a pupil who opened everything too early | Any day: when the pupil practised, met a question type or opened anything; the pupil's answers; and nothing the child typed |
-| **One pupil's hard words** (issue #17; beside that pupil's skill map, `GET /teacher/skillmap`, `hard`): each word the child has answered wrong three times within fourteen days and not yet put right, with its word class and a reason such as *3 röng svör innan 14 daga, í 2 gerðum spurninga; síðan 1 af 1 svar rétt* (`hardWords`, core/wordknowledge.js) | So the adult can help with the very words a child is stuck on | Any other word the child missed, the day of any answer, the dated history behind the reason, the question asked or what was answered — and nothing the child typed |
+| **One pupil's hard words** (issue #17; beside that pupil's skill map, `GET /teacher/skillmap`, `hard`): each word the child has answered wrong three times within fourteen days and not yet put right, with its word class and a reason such as *3 röng svör innan 14 daga, í 2 tegundum spurninga; síðan 1 af 1 svar rétt* (`hardWords`, core/wordknowledge.js) | So the adult can help with the very words a child is stuck on | Any other word the child missed, the day of any answer, the dated history behind the reason, the question asked or what was answered — and nothing the child typed |
 
 **Lawful basis.** It is still consent, the same consent the account was made
 with — but showing a child's results to a teacher is a new recipient, so
@@ -162,8 +162,7 @@ Stillingar saying an adult has. **A classmate** who tries to challenge a pupil
 whose duels have not opened on Námsleiðin yet is told only that the pupil has
 not come to duels yet (*Þessi nemandi er ekki kominn að einvígjum á
 Námsleiðinni sinni enn*); a pair who have not both met enough of the same
-question types are told only that (*Þið hafið ekki enn lært nógu margar sömu
-tegundir spurninga til að keppa*). Nothing more of the other's progress is
+question types are told only that (*Enn eru of fáar tegundir spurninga komnar hjá ykkur báðum til að þið getið keppt*). Nothing more of the other's progress is
 said. The recipient is the same teacher as for the skill map, so it needs no
 new lawful basis, but it is something new the teacher sees and does: the
 in-app notice (`/personuvernd`) says it, `PRIVACY_VERSION` should move with
@@ -353,9 +352,8 @@ hunt, reading aloud) and nothing else.
   (`localService`); a browser's network voice, which would send the sentence
   to a company to be spoken, is not used, and with no on-device Icelandic
   voice the button is not shown. Nothing is sent anywhere.
-- **The glosses** come from the dictionary bundled in the program (or the
-  server's `/definitions`, which already exists); looking a word up sends
-  nothing new.
+- **The glosses** come from the dictionary bundled in the program; looking a word
+  up sends nothing.
 
 ## 1f. Ritun vikunnar: what a pupil writes (v6.14) — a separate paragraph
 

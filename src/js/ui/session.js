@@ -25,7 +25,7 @@ import { lessonById } from "../core/lessons.js";
 import { weakWords } from "../core/wordhealth.js";
 import { activePatterns, patternById, focusTypes } from "../core/diagnosis.js";
 import { $, esc, fmt, openSheet } from "./dom.js";
-import { pct } from "../core/html.js";
+import { pct, fullStop } from "../core/html.js";
 import { dueNow } from "./progress.js";
 import { dueLine } from "../core/review.js";
 import { todayLine } from "../core/today.js";
@@ -35,6 +35,9 @@ import { answersText, questionsDat } from "../core/wordknowledge.js";
 import { wholeStoryHTML } from "./storyicons.js";
 import { targetName, KIND_NAME, dueText, assignmentPolicy } from "../core/assignment.js";
 import { writingOfferHTML, wireWritingOffer } from "./writing.js";
+
+/* Icelandic agreement with a number: 1, 21, 31 … take the singular, 11 does not. */
+const one = (n) => n % 10 === 1 && n % 100 !== 11;
 
 export const RUN_SIZES = [10, 15, 20];
 
@@ -123,7 +126,7 @@ export function assignmentState(a) {
   if (!m) return "";
   if (m.done) return m.j ? `✓ Lokið: ${m.c} af ${m.j} rétt. Þú mátt gera það aftur til að bæta þig.`
     : "✓ Lokið. Þú mátt gera það aftur ef þú vilt.";
-  return `Byrjað: ${m.i} af ${a.n} spurningum. Byrjaðu aftur til að klára.`;
+  return `Byrjað: ${m.i} af ${a.n} spurningum svarað. Byrjaðu aftur til að klára.`;
 }
 
 /**
@@ -159,7 +162,7 @@ export function assignmentsHTML(list, { usable = () => true, now = Date.now() } 
 export function newTodayText(due) {
   const names = (due.types || []).map((id) => `„${typeName(id)}“`);
   const N = TEXTS.newToday;
-  return { line: fillText(N.line, { list: listText(names) }),
+  return { line: fullStop(fillText(N.line, { list: listText(names) })),
     how: fillText(names.length > 1 ? N.howMany : N.how, { skill: skillName(due.skill) }) };
 }
 
@@ -171,7 +174,7 @@ export function renderPicker(app) {
   const el = $("task");
   if (!list.length) {
     el.innerHTML = `<div class="card"><p class="eyebrow"><span>Ekkert efni valið</span></p>
-      <p class="sentence">Kveiktu á að minnsta kosti einu námsefni undir Stillingar.</p>
+      <p class="sentence">Kveiktu á að minnsta kosti einu námsefni í Stillingum.</p>
       <div class="answer"><button type="button" class="go" id="tosettings">Opna stillingar og námsefni</button></div></div>`;
     $("tosettings").onclick = () => app.openView("settings");
     return;
@@ -276,11 +279,11 @@ export function renderPicker(app) {
     ${dueText ? `<p class="runnote" data-feature="upprifjun">📚 ${esc(dueText)}.</p>` : ""}
     ${act.length ? `<p class="runnote" data-feature="villurnar_minar" data-guide="practice.patterns">🔎 Villumynstur sem fylgst er með: ${act.map((p) =>
       `<b>${esc(p.nm)}</b> <span class="faint">(${p.misses} af síðustu ${p.seen})</span>`).join(", ")}.
-      Spurningar um þau koma oftar þangað til þau lagast.</p>` : ""}
+      Spurningar um ${act.length > 1 ? "þau koma oftar þangað til þau lagast" : "það koma oftar þangað til það lagast"}.</p>` : ""}
     ${recent.length ? `<div class="runhist"><span class="faint">Síðustu lotur:</span> ${recent.map((r) =>
       `<span class="runchip">${topicIco(r.topic)} ${esc(topicName(r.topic))} · ${r.e
         ? `<span aria-hidden="true">∞</span><span class="sr-only">endalaus lota,</span> ${answersText(r.n)}${r.j ? ` · ${r.c} rétt` : ""}`
-        : r.j ? `${r.c}/${r.j} rétt${r.j < r.n ? ` · ${r.n} spurn.` : ""}` : `${r.n} svör`}</span>`).join("")}</div>` : ""}
+        : r.j ? `${r.c}/${r.j} rétt${r.j < r.n ? ` · ${r.n} spurn.` : ""}` : answersText(r.n)}</span>`).join("")}</div>` : ""}
     ${app.runNotice ? `<p class="runnote warn">${esc(app.runNotice)}</p>` : ""}
   </div>`;
   app.runNotice = null;
@@ -554,8 +557,8 @@ export function renderSummary(app) {
   /* What went right */
   const good = [];
   if (allRight) good.push(`<li><b>Allt rétt</b> — ${d.j} af ${d.j}.</li>`);
-  rep.mended.forEach((p) => good.push(`<li><b>${esc(p.nm)}</b>: engin villa í ${p.chances} spurningum — það hefur oft farið úrskeiðis áður. Vel gert!</li>`));
-  rep.clean.slice(0, 3).forEach((p) => good.push(`<li>Allt rétt um <b>${esc(p.ok || p.nm)}</b> (${p.chances} spurningar).</li>`));
+  rep.mended.forEach((p) => good.push(`<li><b>${esc(p.nm)}</b>: engin villa í ${questionsDat(p.chances)} — það hefur oft farið úrskeiðis áður. Vel gert!</li>`));
+  rep.clean.slice(0, 3).forEach((p) => good.push(`<li>Allt rétt um <b>${esc(p.ok || p.nm)}</b> (${p.chances} ${one(p.chances) ? "spurning" : "spurningar"}).</li>`));
   if (!allRight) {
     const byType = {};
     d.items.forEach((it) => {
@@ -563,7 +566,7 @@ export function renderSummary(app) {
       const k = (byType[it.type] ||= { c: 0, n: 0 }); k.n++; if (it.ok) k.c++;
     });
     Object.entries(byType).filter(([, v]) => v.c === v.n && v.n >= 2)
-      .forEach(([id, v]) => good.push(`<li>${esc(typeName(id))}: ${v.c} af ${v.n} rétt.</li>`));
+      .forEach(([id, v]) => good.push(`<li>„${esc(typeName(id))}“: ${v.c} af ${v.n} rétt.</li>`));
   }
   /* "Þrjár í röð" that went well. Not one that did not:
      the pupil chose to do extra work, and that is not a thing to list. */
@@ -571,9 +574,9 @@ export function renderSummary(app) {
     const p = x.w ? { nm: x.w } : patternById(x.p);
     if (p) good.push(`<li>Þrjár í röð um <b>${esc(p.ok || p.nm)}</b>: ${x.c === x.n ? "allar réttar" : `${x.c} af ${x.n} rétt`}.</li>`);
   });
-  if (!good.length && d.c) good.push(`<li>${d.c} ${d.c === 1 ? "rétt svar" : "rétt svör"} — og hvert rangt svar segir okkur hvað á að æfa næst.</li>`);
+  if (!good.length && d.c) good.push(`<li>${d.c} ${one(d.c) ? "rétt svar" : "rétt svör"} — og hvert rangt svar segir okkur hvað á að æfa næst.</li>`);
   const ungraded = !d.j && d.i > 0;
-  if (!good.length && ungraded) good.push(`<li>Þú svaraðir ${d.i} ${d.i === 1 ? "spurningu" : "spurningum"} með eigin orðum.</li>`);
+  if (!good.length && ungraded) good.push(`<li>Þú svaraðir ${questionsDat(d.i)} með eigin orðum.</li>`);
   if (!good.length) good.push(`<li>Þú kláraðir lotuna. Það er fyrsta skrefið.</li>`);
 
   /* The one thing to remember. A session with nothing graded (Orðaforði) has
@@ -612,7 +615,7 @@ export function renderSummary(app) {
   const guideLine = !g ? ""
     : !counted ? S_.quit
     : d.guide.away ? S_.refreshed
-    : metNames.length ? fillText(S_.doneNew, { list: listText(metNames) }) : "";
+    : metNames.length ? fullStop(fillText(S_.doneNew, { list: listText(metNames) })) : "";
   if (g) {
     next.length = 0;
     next.push(`<button type="button" class="go" data-next="guide">${esc(counted ? S_.onward : S_.back)} →</button>`);
@@ -623,8 +626,8 @@ export function renderSummary(app) {
       <th>Í lotunni</th><th>Undanfarið</th></tr></thead><tbody>${rep.found.map((p) => `<tr>
       <td><b>${esc(p.nm)}</b>${p.ex.length ? `<span class="faint diagex">${p.ex.slice(0, 2).map((x) =>
         x.said ? `${esc(x.said)} → ${esc(x.right)}` : esc(x.right)).join(" · ")}</span>` : ""}</td>
-      <td>${p.count} ${p.count === 1 ? "villa" : "villur"}${p.chances > p.count ? ` af ${p.chances}` : ""}</td>
-      <td>${p.standing.misses} af síðustu ${p.standing.seen} ${trendHTML(p.standing.trend)}</td></tr>`).join("")}</tbody></table>`
+      <td>${p.count} ${one(p.count) ? "villa" : "villur"}${p.chances > p.count ? ` af ${p.chances}` : ""}</td>
+      <td>${p.standing.misses} af ${p.standing.seen > 1 ? "síðustu " : ""}${p.standing.seen} ${trendHTML(p.standing.trend)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="faint">Engar villur til að greina í þessari lotu.</p>`;
 
   /* #35: a session with Frásögn in it ends with one whole story */
@@ -635,7 +638,7 @@ export function renderSummary(app) {
       : `${d.early ? TEXTS.sitting.quitHead : TEXTS.sitting.doneHead} · ${topicIco(d.topic)} ${esc(d.label || topicName(d.topic))}`}</span><b>${mins} mín.</b></p>
     ${guideLine ? `<p class="guideline">${esc(guideLine)}</p>` : ""}
     <div class="sumhead">
-      <div class="sumscore"><b>${d.j ? `${d.c}<small>/${d.j}</small>` : d.i}</b><span>${d.j ? `rétt · ${pct(d.c, d.j)}%` : "svör"}</span></div>
+      <div class="sumscore"><b>${d.j ? `${d.c}<small>/${d.j}</small>` : d.i}</b><span>${d.j ? `rétt · ${pct(d.c, d.j)}%` : "fjöldi svara"}</span></div>
       <div class="sumscore xp" data-feature="xp" data-guide="summary.xp"><b>+${d.xp}</b><span>XP</span></div>
       <div class="sumscore" data-feature="merki"><b>${d.badges.length}</b><span>${d.badges.length === 1 ? "nýtt merki" : "ný merki"}</span></div>
     </div>
@@ -643,14 +646,14 @@ export function renderSummary(app) {
     <div class="sumdots" aria-hidden="true">${d.items.map((it) => `<i class="${it.ok === true ? "ok" : it.ok === false ? "no" : "opt"}"></i>`).join("")}</div>
     ${g ? `<div class="answer nextrow guidenext">${next.join("")}</div>` : ""}
     ${d.badges.length ? `<div class="sumbadges" data-feature="merki">${d.badges.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join("")}</div>` : ""}
-    ${(d.earlier || []).length ? `<p class="sumearlier" data-feature="merki">Unnið fyrr, utan lotunnar (t.d. í einvígi eða umferð): ${d.earlier.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join(" ")}</p>` : ""}
+    ${(d.earlier || []).length ? `<p class="sumearlier" data-feature="merki">Merki sem þú vannst fyrr, utan lotunnar (t.d. í einvígi eða umferð): ${d.earlier.map((b) => `<span class="runchip">${b.ico} ${esc(b.nm)}</span>`).join(" ")}</p>` : ""}
     <section class="sumsec"><h3>✓ Það sem gekk vel</h3><ul>${good.join("")}</ul></section>
     ${story ? `<section class="sumsec sumstory"><h3>📖 Sagan sem þú vannst með</h3>${wholeStoryHTML(story)}</section>` : ""}
     <section class="sumsec remember" data-feature="villurnar_minar"><h3>💡 Eitt atriði til að muna</h3>${remember}</section>
     ${g ? "" : `<section class="sumsec"><h3>→ Hvað næst?</h3><div class="answer nextrow">${next.join("")}</div></section>`}
     <section class="sumsec" data-feature="villurnar_minar"><h3>🔎 Villugreining</h3>${diag}
       <p class="faint small">Fylgst er með villumynstrum í öllum æfingum. Spurningar sem prófa
-        þau koma oftar þangað til þau lagast. Yfirlitið er undir <b>Færnikort</b>.</p></section>
+        þau koma oftar þangað til þau lagast. Yfirlitið er á <b>Færnikortinu</b>.</p></section>
   </div>`;
 
   el.querySelectorAll("[data-next]").forEach((b) => {

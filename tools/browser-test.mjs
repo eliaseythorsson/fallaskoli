@@ -997,7 +997,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     ok(got.red.length === 1 && got.red[0] === plan.k && got.green === 0,
       `the retry should mark card ${plan.k} red and nothing green: red ${got.red}, green ${got.green}`);
     ok(got.open && got.focused && got.reveal, "the Setningasmiðja retry: box not open and focused, or no Sýna svarið");
-    ok(/rauðu spjöldunum/.test(got.note) && /orðum rétt beygð/.test(got.text), `the retry prompt: "${got.note}"`);
+    ok(/rauðu spjöldunum/.test(got.note) && /Þú beygðir \d+ af \d+ orðum rétt/.test(got.text), `the retry prompt: "${got.note}"`);
     ok(!got.text.includes(plan.model) && !got.text.toLowerCase().split(/[^\p{L}]+/u).includes(plan.form.toLowerCase()),
       "the Setningasmiðja retry gives the answer away");
     await tap("#reveal");

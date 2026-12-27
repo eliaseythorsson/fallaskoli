@@ -1,6 +1,6 @@
 /* Orðtök, málshættir og föst orðasambönd (#247), three of Orðaforði's types:
 
-     or_ordtak      "Hvað merkir orðtakið *að leggja árar í bát*?" — the idiom
+     or_ordtak      "Hvað merkir orðtakið *leggja árar í bát*?" — the idiom
                     in a sentence, four meanings
      or_malshattur  a proverb: how it ends, or what it says about life
      or_samband     the missing word of a fixed phrase or an idiom, in a sentence
@@ -27,7 +27,7 @@ export function ordIdiom(lex, view, rng) {
   const { s } = textSentence(x.ex);
   return built({
     type: "choice", skill: SKILL, s, i: -1, lesson: "ordtok",
-    title: "Hvað merkir orðtakið?", question: `Hvað merkir orðtakið *að ${x.o}*?`,
+    title: "Hvað merkir orðtakið?", question: `Hvað merkir orðtakið *${x.o}*?`,
     options: shuffle([x.d, ...x.w], rng), answer: x.d,
     why: x.why,
     base: 8, lvl: levelFor(view.policy, x.lvl), cell: "orðtak:merking", word: null, item: x.o,
@@ -60,7 +60,7 @@ export function ordProverb(lex, view, rng) {
     }, [FX.exSeen(key(x))]);
   }
   return built({ ...common, sentOpts: true,
-    title: "Hvað merkir málshátturinn?", question: `Hvað merkir málshátturinn *${whole}*`,
+    title: "Hvað merkir málshátturinn?", question: `Hvað merkir þessi málsháttur? *${whole}*`,
     options: shuffle([x.d, ...x.wd], rng), answer: x.d,
     why: x.why,
   }, [FX.exSeen(key(x))]);
@@ -77,7 +77,7 @@ function phraseGaps() {
     const re = new RegExp(`(^|[^\\p{L}])${x.key}(?![\\p{L}])`, "u");
     if (!re.test(x.ex)) return null;
     return { t: x.ex.replace(re, "$1___"), a: x.key, w: x.kw, lvl: x.lvl, cell: "orðasamband:orðtak",
-      why: `Orðtakið er *að ${x.o}*: ${x.d}. ${x.why}` };
+      why: `Orðtakið er *${x.o}*: ${x.d}. ${x.why}` };
   }).filter(Boolean);
   const fixed = EX.collocations.map((x) => ({ t: x.t, a: x.a, w: x.w, lvl: x.lvl, cell: "orðasamband:fast",
     why: `*${x.o}*: ${x.d}. ${x.why}` }));

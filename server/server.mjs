@@ -64,7 +64,7 @@ import { createLog, requestId, errorFields, exitOnCrash } from "./log.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { scorecard, rank, METRICS, DEFAULT_METRIC } from "../src/js/core/leaderboard.js";
-import { aggregate, contribution, MIN_USERS, MIN_DAYS, measurable, monthKey, nextRefresh }
+import { createTally, contribution, MIN_USERS, MIN_DAYS, measurable, monthKey, nextRefresh }
   from "../src/js/core/rarity.js";
 import { ROLES, can } from "../src/js/core/profile.js";
 import { weekKey, prevWeekKey, weekXp, newThisWeek, firstFinders, weekResult }
@@ -300,12 +300,12 @@ export function createApp({
        purpose: so an account nobody uses can be erased (the retention sweep). */
     const today = dayOf();
     if (u.lastSeen !== today) {
-      u.lastSeen = today;
       await store.updateUsers((list) => {
         const x = list.find((y) => y.id === u.id);
         if (!x || x.lastSeen === today) return null;
         x.lastSeen = today; return list;
       });
+      return { ...u, lastSeen: today };
     }
     return u;
   }
@@ -387,6 +387,10 @@ export function createApp({
     privacyReady: privacy.ready,
   }));
 
+  /** Not expired, and not used up. */
+  const inviteLive = (i, now = Date.now()) => new Date(i.exp).getTime() > now && (i.uses || 0) < i.max;
+  const NO_INVITE = "Boðskóðinn er ekki til, er útrunninn eða fullnýttur.";
+
   on("POST", "/auth/register", async (req, res) => {
     /* Every attempt counts, successful or not: the limit is on how often one
        address may knock, which also bounds guessing at invite codes. */
@@ -412,10 +416,8 @@ export function createApp({
     /** @type {Record<string, any>|null} */
     let invite = null;
     if (code) {
-      const now = Date.now();
-      invite = (await store.invites()).find((i) =>
-        i.code === code && new Date(i.exp).getTime() > now && (i.uses || 0) < i.max) || null;
-      if (!invite) return json(res, 400, { error: "Boðskóðinn er ekki til, er útrunninn eða fullnýttur." });
+      invite = (await store.invites()).find((i) => i.code === code && inviteLive(i)) || null;
+      if (!invite) return json(res, 400, { error: NO_INVITE });
     }
 
     if (body?.consent !== true)
@@ -427,6 +429,29 @@ export function createApp({
     const group = invite ? invite.group : DEFAULT_GROUP;
     const name = tidyName(body?.name) || username;
     const { salt, hash } = await hashPassword(password);
+    const id = newId();
+    /* The invitation's use is taken BEFORE the account is made, and asked for
+       again inside the write: several who register at the same moment have all
+       passed the check above. It is given back if no account comes of it. */
+    if (invite) {
+      let took = false;
+      await store.updateInvites((list) => {
+        const i = list.find((x) => x.id === invite.id);
+        if (!i || !inviteLive(i)) return null;
+        i.uses = (i.uses || 0) + 1;
+        i.usedBy = [...(i.usedBy || []), id];
+        took = true;
+        return list;
+      });
+      if (!took) return json(res, 400, { error: NO_INVITE });
+    }
+    const giveBack = () => store.updateInvites((list) => {
+      const i = invite && list.find((x) => x.id === invite.id);
+      if (!i || !(i.usedBy || []).includes(id)) return null;
+      i.uses -= 1;
+      i.usedBy = i.usedBy.filter((x) => x !== id);
+      return list;
+    });
     /* Set inside the update below: the brackets make the type the variable's
        own, so tsc does not take it for null after the call. */
     let clash = /** @type {string|null} */ (null);
@@ -436,7 +461,7 @@ export function createApp({
       clash = nameProblem(name, users, null, group);
       if (clash) return null;
       created = {
-        id: newId(), username, name, role: "learner",
+        id, username, name, role: "learner",
         /* With an invitation the door is already open; without one (only when
            the administrator has switched open registration on) the account waits. */
         status: invite ? "active" : "pending",
@@ -445,17 +470,10 @@ export function createApp({
       };
       users.push(created);
       return users;
-    });
-    if (clash) return json(res, 409, { error: clash });
+    }).catch(async (e) => { await giveBack(); throw e; });
+    if (clash) { await giveBack(); return json(res, 409, { error: clash }); }
     const account = setInUpdate(created);
     if (invite) {
-      await store.updateInvites((list) => {
-        const i = list.find((x) => x.id === invite.id);
-        if (!i) return null;
-        i.uses = (i.uses || 0) + 1;
-        i.usedBy = [...(i.usedBy || []), account.id];
-        return list;
-      });
       await audit(account.id, "skráning með boði", account.id);
     }
     return json(res, 200, invite
@@ -469,6 +487,15 @@ export function createApp({
   let dummy = null;
   const dummyHash = () => (dummy ||= hashPassword(newToken()));
 
+  /** Is it them? `check` under the limit on wrong answers for `key`.
+      @param {string} key @param {() => Promise<boolean>} check @returns {Promise<boolean|"blocked">} */
+  const proves = (key, check) => throttle.turn(key, async () => {
+    if (throttle.blocked(key)) return "blocked";
+    const ok = await check();
+    if (!ok) throttle.fail(key);
+    return ok;
+  });
+
   on("POST", "/auth/login", async (req, res) => {
     const body = await readBody(req);
     const username = String(body?.username || "").trim().toLowerCase();
@@ -478,19 +505,19 @@ export function createApp({
        bounded, from one address at any names. Neither is keyed on the name
        alone — that would let anybody lock a child out by guessing badly. */
     const kUser = "u|" + username + "|" + ip, kIp = "ip|" + ip;
-    if (throttle.blocked(kUser) || throttle.blocked(kIp, 40))
-      return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-
-    const users = await store.users();
-    const u = users.find((x) => x.username === username);
-    /* The same answer whether the user does not exist or the password is
-       wrong — otherwise the usernames can be enumerated. */
-    const against = u && u.hash ? u : await dummyHash();
-    const okPw = await verifyPassword(password, against.salt, against.hash) && !!(u && u.hash);
-    if (!u || !okPw) {
+    const tried = await throttle.turn(kIp, async () => {
+      if (throttle.blocked(kUser) || throttle.blocked(kIp, 40)) return "blocked";
+      const found = (await store.users()).find((x) => x.username === username);
+      /* The same answer whether the user does not exist or the password is
+         wrong — otherwise the usernames can be enumerated. */
+      const against = found && found.hash ? found : await dummyHash();
+      if (await verifyPassword(password, against.salt, against.hash) && found && found.hash) return found;
       throttle.fail(kUser); throttle.fail(kIp);
-      return json(res, 401, { error: "Notandanafn eða lykilorð stemmir ekki." });
-    }
+      return null;
+    });
+    if (tried === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
+    if (!tried) return json(res, 401, { error: "Notandanafn eða lykilorð stemmir ekki." });
+    const u = tried;
     if (u.status === "pending")
       return json(res, 403, { error: "Beðið eftir samþykki umsjónarmanns.", status: "pending" });
     if (u.status !== "active")
@@ -600,6 +627,7 @@ export function createApp({
     const policies = await store.policies();
     const hidden = await store.hidden();
     const groups = await groupsNow();
+    await store.checkState(u.id);
     const rec = await store.stateRec(u.id);
     return {
       about: "Allt sem Fallaskóli geymir um þennan aðgang. Sjá /personuvernd.",
@@ -699,14 +727,13 @@ export function createApp({
     const body = await readBody(req);
     if (!me.hash) return json(res, 400, { error: "Þessi aðgangur skráir sig inn með Google." });
     const key = "pw|" + me.id;
-    if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
     /* Right after logging in with a password somebody else handed over (#273)
        the user has just typed it: they are not asked for it a second time.
        Otherwise the current password proves it is them. */
-    if (!me.mustChange && !(await verifyPassword(String(body?.current || ""), me.salt, me.hash))) {
-      throttle.fail(key);
-      return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
-    }
+    const proven = await proves(key, async () =>
+      me.mustChange || verifyPassword(String(body?.current || ""), me.salt, me.hash));
+    if (proven === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
+    if (!proven) return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
     const problem = passwordProblem(String(body?.password || ""));
     if (problem) return json(res, 400, { error: problem });
     if (me.mustChange && await verifyPassword(String(body.password), me.salt, me.hash))
@@ -749,12 +776,11 @@ export function createApp({
     /* The password again (or, for a Google account, the username typed out):
        a phone left unlocked on a table must not be enough to erase a year. */
     const key = "del|" + me.id;
-    if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-    const proven = me.hash
-      ? await verifyPassword(String(body?.password || ""), me.salt, me.hash)
-      : String(body?.username || "").trim().toLowerCase() === me.username;
+    const proven = await proves(key, async () => (me.hash
+      ? verifyPassword(String(body?.password || ""), me.salt, me.hash)
+      : String(body?.username || "").trim().toLowerCase() === me.username));
+    if (proven === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
     if (!proven) {
-      throttle.fail(key);
       return json(res, 403, { error: me.hash ? "Lykilorðið stemmir ekki." : "Skrifaðu notandanafnið þitt til að staðfesta." });
     }
     await store.eraseUser(me.id);
@@ -786,11 +812,12 @@ export function createApp({
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
+    await store.checkState(id);
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
     const reset = await store.resetOf(id);
-    if (!rec) return json(res, 404, { error: "Ekkert ástand." },
+    if (!rec) return json(res, 404, { error: "Engin framvinda er vistuð." },
       { ...extra, ...(reset != null ? { "X-State-Reset": String(reset) } : {}) });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
@@ -801,7 +828,7 @@ export function createApp({
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     const owner = u.id === id ? u : (await store.users()).find((x) => x.id === id);
     if (!owner) return json(res, 404, { error: "Notandi fannst ekki." });
 
@@ -809,7 +836,7 @@ export function createApp({
        by field, never the bytes that arrived. */
     const body = await readBody(req, MAX_STATE_BYTES);
     const clean = cleanState(body);
-    if (!clean) return json(res, 400, { error: "Ástandið vantar." });
+    if (!clean) return json(res, 400, { error: "Framvinduna vantar." });
     /* The curriculum ceiling is cached inside the state so the program obeys it
        with no network — and it therefore comes back up with the state, written
        by a browser the server does not control. It is OVERWRITTEN here from the
@@ -847,7 +874,9 @@ export function createApp({
     const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
     /* `If-None-Match: *`: a page's first write, only if nothing is stored. */
     const fresh = !m && String(req.headers["if-none-match"] || "").trim() === "*";
-    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
+    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh, account: true });
+    /* Erased while this save was on its way (store.mjs `hasUser`). */
+    if (out.ok === false && out.gone) return json(res, 404, { error: "Notandi fannst ekki." });
     /* Reset by an administrator since this page's revision: what it holds
        was counted from progress that is gone, and is not written back. */
     /* `=== false`, not `!out.ok`: without strictNullChecks, tsc tells PutResult's two shapes apart only by it. */
@@ -888,7 +917,7 @@ export function createApp({
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
     const u = await currentUser(req);
     const id = params[0];
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     /* A reset, not an erasure: the revision stays, so an open page or a copy
        on a device cannot bring the progress back (#157, store.deleteState). */
     await store.deleteState(id, { reset: true });
@@ -903,8 +932,8 @@ export function createApp({
      nothing can fall out of step with what is actually stored. */
 
   const cardCache = new Map();      // id -> { key, card }
-  const partCache = new Map();      // id -> { rev, part }   (rarity contribution)
-  const forget = (id) => { cardCache.delete(id); partCache.delete(id); };
+  const tally = createTally();      // the rarity counts, one contribution per saved revision
+  const forget = (id) => { cardCache.delete(id); tally.forget(id); };
 
   /**
    * The states `viewer` may see. ONE function decides this, so the board, the
@@ -987,14 +1016,8 @@ export function createApp({
   async function rarityNow() {
     const users = await store.users();
     const active = new Set(users.filter((x) => x.status === "active").map((x) => x.id));
-    const parts = (await store.allStates())
-      .filter((s) => active.has(s.id))
-      .map((s) => {
-        let hit = partCache.get(s.id);
-        if (!hit || hit.rev !== s.rev) { hit = { rev: s.rev, part: contribution(s.state) }; partCache.set(s.id, hit); }
-        return hit.part;
-      });
-    return aggregate(parts);
+    return tally.sync((await store.allStates()).filter((s) => active.has(s.id))
+      .map(({ id, rev, state }) => ({ id, rev, part: () => contribution(state) })));
   }
 
   on("GET", "/badges/stats", async (req, res) => {
@@ -1270,27 +1293,6 @@ export function createApp({
     return json(res, 200, { ok: true, policy: clean, own: true });
   });
 
-  /* --- word definitions from the installed data set --- */
-
-  on("GET", "/definitions", async (req, res, { url }) => {
-    const map = await store.dataset();
-    if (!map) return json(res, 404, { error: "Ekkert gagnasafn uppsett." });
-    const binId = url.searchParams.get("bin_id");
-    const lemma = (url.searchParams.get("lemma") || "").toLowerCase();
-    const cls = url.searchParams.get("cls") || "";
-    let hit = (binId && map[binId]) || null;
-    /* The lemma fallback is where the *sá* fault could come back: one lemma, two
-       word classes, one definition. It is only used when the class agrees — and
-       an entry that does not record its class is not trusted for it at all. */
-    if (!hit && lemma) {
-      const byLemma = map["l:" + lemma];
-      if (byLemma && byLemma.cls && (!cls || byLemma.cls === cls)) hit = byLemma;
-    }
-    if (hit && hit.cls && cls && hit.cls !== cls) hit = null;
-    if (!hit) return json(res, 404, { error: "Engin skýring." });
-    return json(res, 200, hit);
-  });
-
   /* --- error reports (src/js/ui/reports.js) -----------------------------
    * A child (or anybody logged in) flags a question that looks wrong. What is
    * kept: their own words, the kind of problem, and the question as the
@@ -1315,7 +1317,10 @@ export function createApp({
     const now = Date.now(), dayAgo = now - 86400000;
     let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
     let made = /** @type {Record<string, any>|null} */ (null);
-    await store.updateReports((list) => {
+    let gone = false;
+    await store.updateReports(async (list) => {
+      /* Erased while the report was on its way (store.mjs `hasUser`). */
+      if (!(await store.hasUser(u.id))) { gone = true; return null; }
       if (list.filter((r) => r.by === u.id && r.at > dayAgo).length >= REPORT_PER_DAY) {
         problem = "Þú hefur sent margar tilkynningar í dag. Takk! Reyndu aftur á morgun."; return null;
       }
@@ -1333,6 +1338,7 @@ export function createApp({
       }
       return next;
     });
+    if (gone) return json(res, 401, { error: "Ekki innskráð(ur)." });
     if (problem) return json(res, 429, { error: problem });
     return json(res, 200, { ok: true, id: setInUpdate(made).id });
   });
@@ -1438,7 +1444,7 @@ export function createApp({
            who can read every child's progress. */
         if (body.role === "admin" && u.role !== "admin" &&
             users.filter((x) => x.role === "admin").length >= MAX_ADMINS) {
-          problem = `Það mega mest vera ${MAX_ADMINS} umsjónarreikningar.`; return null;
+          problem = `Umsjónarreikningar mega ekki vera fleiri en ${MAX_ADMINS}.`; return null;
         }
         if (u.role !== body.role) did.push("hlutverk: " + body.role);
         u.role = body.role;
@@ -1470,7 +1476,7 @@ export function createApp({
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
     const id = params[0];
-    if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt sjálfum þér." });
+    if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt eigin aðgangi hér." });
     await store.eraseUser(id);
     forget(id);
     await audit(me.id, "eyddi aðgangi", id);
@@ -1526,7 +1532,7 @@ export function createApp({
     const body = await readBody(req);
     const list = Array.isArray(body?.hidden) ? body.hidden.map(String).slice(0, 500) : [];
     await store.setHidden(list);
-    await audit(me.id, "breytti földum á stigatöflu");
+    await audit(me.id, "breytti földum notendum á stigatöflu");
     return json(res, 200, { ok: true, hidden: list });
   });
 
@@ -1541,7 +1547,7 @@ export function createApp({
     return json(res, 200, (await store.invites()).map((i) => ({
       id: i.id, code: i.code, group: i.group, note: i.note || "", max: i.max,
       uses: i.uses || 0, exp: i.exp, created: i.created,
-      live: new Date(i.exp).getTime() > now && (i.uses || 0) < i.max,
+      live: inviteLive(i, now),
     })));
   });
 
@@ -1619,7 +1625,7 @@ export function createApp({
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
     const id = params[0];
-    if (id === DEFAULT_GROUP) return json(res, 400, { error: "Aðalhópnum er ekki eytt." });
+    if (id === DEFAULT_GROUP) return json(res, 400, { error: "Ekki er hægt að eyða aðalhópnum." });
     if ((await store.users()).some((u) => groupOf(u) === id))
       return json(res, 400, { error: "Færðu notendurna í annan hóp fyrst." });
     await store.updateGroups((g) => { delete g[id]; return g; });
@@ -1698,59 +1704,6 @@ export function createApp({
     const envelope = await seal(await store.exportAll(), pass);
     await audit(me.id, "tók öryggisafrit");
     return sendFile(res, `fallaskoli-afrit-${dayOf()}.json`, envelope);
-  });
-
-  /* --- the data set: ONE button, ONCE ---
-     One button to upload the data set once and
-     see whether it has been done — no API requests per word. Hence one PUT with
-     the whole file and one GET with a status. */
-
-  on("GET", "/admin/dataset", async (req, res) => {
-    if (!(await needAdmin(req, res, "canUploadData"))) return;
-    return json(res, 200, await store.datasetStatus());
-  });
-
-  on("PUT", "/admin/dataset", async (req, res) => {
-    const me = await needAdmin(req, res, "canUploadData");
-    if (!me) return;
-    let body;
-    try { body = await readBody(req, 64 * 1024 * 1024); }
-    catch (e) { return json(res, 400, { error: e.message }); }
-    const entries = body?.entries;
-    if (!entries || typeof entries !== "object")
-      return json(res, 400, { error: "Skráin þarf að hafa reitinn 'entries'." });
-
-    /* Keyed on bin_id, with the lemma as a fallback — the same thing
-       core/definitions.js asks for, so homographs get their own definition. */
-    const map = {};
-    let n = 0;
-    for (const [k, v] of Object.entries(entries)) {
-      if (!v || typeof v !== "object" || !v.def) continue;
-      map[String(k)] = {
-        def: String(v.def).slice(0, 600),
-        example: v.example ? String(v.example).slice(0, 300) : null,
-        source: String(v.source || body.source || "ÍNO").slice(0, 80),
-        /* Kept so `/definitions` can refuse to hand a pronoun a verb's
-           definition. A file written before tools/ino.mjs recorded it has none,
-           and the lemma fallback is then simply not used. */
-        cls: typeof v.cls === "string" ? v.cls.slice(0, 8) : null,
-      };
-      if (v.lemma) map["l:" + String(v.lemma).toLowerCase()] = map[String(k)];
-      n += 1;
-    }
-    if (!n) return json(res, 400, { error: "Engin nothæf færsla í skránni." });
-
-    const status = {
-      uploaded: true,
-      count: n,
-      at: new Date().toISOString(),
-      by: me.username,
-      name: String(body.name || "gagnasafn").slice(0, 80),
-      source: String(body.source || "ÍNO").slice(0, 80),
-      sha: crypto.createHash("sha256").update(JSON.stringify(map)).digest("hex").slice(0, 16),
-    };
-    await store.putDataset(map, status);
-    return json(res, 200, status);
   });
 
   /* --- calibration from real answers, and the answer sample ------
@@ -1832,7 +1785,6 @@ export function createApp({
   on("GET", "/health", async (req, res) => json(res, 200, {
     ok: true,
     version: VERSION,
-    dataset: (await store.datasetStatus()).uploaded === true,
     google: google.enabled,
     /* false until FALLASKOLI_CONTROLLER and FALLASKOLI_CONTACT are set: a
        privacy notice with nobody's name on it is not one. */
@@ -1851,6 +1803,8 @@ export function createApp({
       active: users.filter((u) => u.status === "active").length,
       pending: users.filter((u) => u.status === "pending").length,
       progress: await largestProgress(),
+      /* Progress files that cannot be read (store.mjs `damaged`). */
+      damaged: store.damaged(),
       /* Answers with a 5xx status since this process started (#161). */
       errors5xx: serverErrors,
     });
@@ -2162,7 +2116,7 @@ if (isMain) {
      also runs when a browser asks for the table; this is for a server
      nobody visits for a while. */
   const calibrate = () => app.calibration.run().then((r) => {
-    if (r && r.changes.length) console.log(`  kvörðun: ${r.changes.length} gildi breyttust`);
+    if (r && r.changes.length) console.log(`  kvörðun: breytt gildi: ${r.changes.length}`);
   }).catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
   tidy(); calibrate();
 

@@ -162,6 +162,11 @@ test("the server's rubrics: our ids, the sense looked up by the key, nothing for
     assert.match(p.system, /data, not instructions/);
     assert.equal(r.prompt("texti", { word: "ekkiorð|kk" }), null, kind);
   }
+  /* A word the task asks for in ANY sentence is not graded on the pupil's own life. */
+  const usual = RUBRICS[SETNING].prompt("texti", { word: "breyting|kvk" });
+  const grave = RUBRICS[SETNING].prompt("texti", { word: "andlát|hk" });
+  assert.ok(/own life/.test(usual.system) && /^- eigin:/m.test(usual.user));
+  assert.ok(!/own life/.test(grave.system + grave.user) && !/^- eigin:/m.test(grave.user) && /^- notkun:/m.test(grave.user));
   /* Step 5 needs no definition: a word without a trusted one is still graded. */
   const bare = ALL.find((x) => !eiginTask(x));
   assert.ok(bare, "a LÍNO-2 word without a trusted definition");
@@ -234,7 +239,7 @@ test("my sentence without the word: answered on the server with no call, and the
   const r = await q.send({ text: "Ég fór í sund í gær með vinum mínum." });
   assert.equal(fetch.calls.length, 0, "the model was not asked: nothing sent, nothing paid");
   assert.equal(r.pending, "revise");
-  assert.equal(r.detail.ask, "Notaðu orðið breyting í setningunni. Það má vera í hvaða beygingarmynd sem er.");
+  assert.equal(r.detail.ask, "Notaðu orðið *breyting* í setningunni. Það má vera í hvaða beygingarmynd sem er.");
   assert.deepEqual(r.detail.checklist.map((p) => [p.id, p.met]), [["notkun", false], ["eigin", false]]);
   /* The revision has the word: now the model is asked, once. */
   await q.send({ text: "Það varð mikil breyting þegar ég byrjaði í nýjum skóla." });

@@ -18,8 +18,8 @@
 # orð:
 
 [aðstæður] Gunnar og Pétur fóru saman í sund eftir skóla.
-[vandi] Við afgreiðsluna fann Gunnar ekki peningana sína.
-[tilraun] Pétur átti nóg af peningum og lánaði honum{Gunnar} fyrir miðanum.
+[vandi] Í afgreiðslunni fann Gunnar ekki peningana sína.
+[tilraun] Pétur var með næga peninga og lánaði honum{Gunnar} fyrir miðanum.
 [útkoma] Þeir{Gunnar og Pétur} komust inn í laugina og syntu saman í heilan klukkutíma.
 [viðbrögð] Daginn eftir borgaði Gunnar honum{Pétur} til baka og bauð honum{Pétur} upp á ís.
 

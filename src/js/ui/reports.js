@@ -16,6 +16,7 @@
 
 import { esc, openSheet } from "./dom.js";
 import { skillName } from "../core/skills.js";
+import { dayMonth } from "../core/calendar.js";
 
 /* global __APP_VERSION__ */
 const VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "dev";
@@ -195,13 +196,13 @@ export function openReport(app) {
     try {
       await store(app).send({ kind, note, ctx: which === "prev" ? prevSnap : snapCur });
       el.innerHTML = `<p><b>Takk! Tilkynningin er komin til skila.</b></p>
-        <p class="sub">${app.server ? "Umsjónarmaður fer yfir hana." : "Hún er geymd í þessum vafra þar til fullorðinn fer yfir hana undir Stillingar."}</p>
+        <p class="sub">${app.server ? "Umsjónarmaður fer yfir hana." : "Hún er geymd í þessum vafra þar til fullorðinn fer yfir hana í Stillingum."}</p>
         <div class="answer"><button type="button" class="go" id="rpok">Loka</button></div>`;
       el.querySelector("#rpok").onclick = () => sheet.close();
       el.querySelector("#rpok").focus();
     } catch (err) {
       btn.disabled = false;
-      msg.textContent = (err && err.message) || "Tókst ekki að senda. Reyndu aftur.";
+      msg.textContent = (err && err.message) || "Ekki tókst að senda. Reyndu aftur.";
     }
   };
 }
@@ -218,9 +219,14 @@ export function wireReports(app) {
 
 /* ---------- review --------------------------------------------------------
    The same panel for both stores: on a server it sits inside Umsjón; without
-   one, in Stillingar og námsefni for whoever looks after this browser. */
+   one, in Stillingar for whoever looks after this browser. */
 
-const dt = (ms) => { try { return new Date(ms).toLocaleString("is-IS", { dateStyle: "short", timeStyle: "short" }); } catch { return String(ms); } };
+/** "23. desember 2026 kl. 9.05" */
+const dt = (ms) => {
+  const d = new Date(ms);
+  return isNaN(+d) ? String(ms)
+    : `${dayMonth(d)} ${d.getFullYear()} kl. ${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")}`;
+};
 
 function detailHTML(r) {
   const c = r.ctx || {};
@@ -300,14 +306,14 @@ export async function renderReportsPanel(app, el) {
     if (e.target.closest("[data-rpsave]")) {
       const status = item.querySelector("[data-rpstatus]").value;
       const adminNote = item.querySelector("[data-rpnote]").value;
-      try { await st.set(id, { status, adminNote }); await load("Vistað."); } catch (err) { draw(err.message || "Tókst ekki."); }
+      try { await st.set(id, { status, adminNote }); await load("Vistað."); } catch (err) { draw(err.message || "Það tókst ekki."); }
       return;
     }
     const del = e.target.closest("[data-rpdel]");
     if (del) {
       /* No confirm(): it is ignored in a frame. Ask twice on the button. */
       if (!del.dataset.armed) { del.dataset.armed = "1"; del.textContent = "Smelltu aftur til að eyða"; return; }
-      try { await st.remove(id); await load("Eytt."); } catch (err) { draw(err.message || "Tókst ekki."); }
+      try { await st.remove(id); await load("Eytt."); } catch (err) { draw(err.message || "Það tókst ekki."); }
     }
   };
   await load();

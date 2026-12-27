@@ -25,7 +25,7 @@ kill_timeout = 10
 # the Dockerfile, which is why the machine below has 1 GB.
 [build]
   dockerfile = "Dockerfile"
-  target = "greynir"
+  build-target = "greynir"
 
 [env]
   # Whose address a request comes from (server/auth.mjs `clientIp`): Fly's
@@ -80,7 +80,7 @@ kill_timeout = 10
 # Greynir worker about 380 MB once started (measured, #155) — more than 512 MB
 # together. The server peaks at about 375 MB with 150 pupils practising at the
 # same time (docs/SERVER.md §4.4, tools/load-test.mjs). Without the writing
-# check (no `target` under [build]) 512 MB is enough for a family or a couple
+# check (no `build-target` under [build]) 512 MB is enough for a family or a couple
 # of classes.
 #
 # The worker grows as it reads texts: about 470 MB after a few hundred before

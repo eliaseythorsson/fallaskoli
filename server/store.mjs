@@ -141,8 +141,6 @@ export function createStore(root) {
   const file = {
     users: path.join(root, "users.json"),
     sessions: path.join(root, "sessions.json"),
-    dataset: path.join(root, "dataset.json"),
-    datasetStatus: path.join(root, "dataset-status.json"),
     hidden: path.join(root, "hidden.json"),
     policies: path.join(root, "policies.json"),
     rarity: path.join(root, "rarity-history.json"),
@@ -159,16 +157,31 @@ export function createStore(root) {
     writing: path.join(root, "writing.json"),       // server/writing.mjs
   };
 
-  /* One queue for every write. Node is single-threaded, but `await` gives other
+  /* One queue per file. Node is single-threaded, but `await` gives other
      requests a chance to slip in between — two simultaneous users could
      otherwise read the same file, edit their own copy and both write, and the
-     second write would erase the first. */
-  /** @type {Promise<unknown>} */
-  let queue = Promise.resolve();
-  /** @template T @param {() => T|Promise<T>} fn @returns {Promise<T>} */
-  const serial = (fn) => {
-    const run = queue.then(fn, fn);
-    queue = run.catch(() => {});
+     second write would erase the first. Writes to different files do not wait
+     for each other, so a pupil's save does not stand behind somebody else's.
+     No update relies on the order of writes to two files; what must have the
+     whole folder to itself (a restore) goes through `alone`. */
+  /** @type {Map<string, Promise<unknown>>} file -> its last write, while one is queued */
+  const queues = new Map();
+  /** The last `alone`: what a file with nothing queued waits for.
+      @type {Promise<unknown>} */
+  let gate = Promise.resolve();
+  /** @template T @param {string} p  the file @param {() => T|Promise<T>} fn @returns {Promise<T>} */
+  const serial = (p, fn) => {
+    const run = (queues.get(p) || gate).then(fn);
+    const last = run.catch(() => {}).then(() => { if (queues.get(p) === last) queues.delete(p); });
+    queues.set(p, last);
+    return run;
+  };
+  /** After every write queued so far, and before every later one.
+      @template T @param {() => T|Promise<T>} fn @returns {Promise<T>} */
+  const alone = (fn) => {
+    const run = Promise.all([gate, ...queues.values()]).then(fn);
+    gate = run.catch(() => {});
+    queues.clear();
     return run;
   };
 
@@ -186,6 +199,9 @@ export function createStore(root) {
   }
 
   /** A small file kept in memory and re-read only when its timestamp moves.
+      `read` hands out the copy in memory itself, frozen: every request reads
+      the users and the sessions, and copying them each time was the server's
+      largest cost (docs/SERVER.md 4.4). `update` gives `fn` its own to edit.
       @template T @param {string} p @param {T} fallback
       @returns {JsonFile<T> & { write: (next: T) => Promise<void> }} */
   function cached(p, fallback) {
@@ -201,17 +217,17 @@ export function createStore(root) {
     return {
       async read() {
         const now = await stat();
-        if (now !== stamp) { value = await readJSON(p, clone(fallback)); stamp = now; }
-        return clone(value);
+        if (now !== stamp) { value = deepFreeze(await readJSON(p, clone(fallback))); stamp = now; }
+        return value;
       },
       async write(next) {
         await writeJSON(p, next);
-        value = clone(next);
+        value = deepFreeze(clone(next));
         stamp = await stat();
       },
       update(fn) {
-        return serial(async () => {
-          const cur = await this.read();
+        return serial(p, async () => {
+          const cur = clone(await this.read());
           const next = await fn(cur);
           if (next) await this.write(next);
           return next;
@@ -225,7 +241,7 @@ export function createStore(root) {
   /** @template T @param {string} p @param {T} fallback @returns {JsonFile<T>} */
   const smallFile = (p, fallback) => ({
     read: () => readJSON(p, clone(fallback)),
-    update: (fn) => serial(async () => {
+    update: (fn) => serial(p, async () => {
       const cur = await readJSON(p, clone(fallback));
       const next = await fn(cur);
       if (next) await writeJSON(p, next);
@@ -284,6 +300,19 @@ export function createStore(root) {
   let states = null;
   /** @type {Map<string, ResetRecord>|null} id -> a reset progress, no state */
   let resets = null;
+  /** The pupils whose file could not be read. Only they are stopped: nothing
+      is written over such a file (`putState`), and it is tried again when the
+      pupil is asked for, so mending or removing it needs no restart.
+      @type {Set<string>} */
+  const damaged = new Set();
+  /** @param {Map<string, StateRecord>} m @param {Map<string, ResetRecord>} r
+      @param {string} id @param {any} raw */
+  const keep = (m, r, id, raw) => {
+    const rec = unwrap(raw);
+    if (!rec) return;
+    if (rec.state === null) r.set(id, /** @type {ResetRecord} */ (deepFreeze(rec)));
+    else m.set(id, /** @type {StateRecord} */ (deepFreeze(rec)));
+  };
   /** @typedef {{ m: Map<string, StateRecord>, r: Map<string, ResetRecord> }} Loaded */
   /** @type {Promise<Loaded>|null} */
   let loading = null;
@@ -296,18 +325,29 @@ export function createStore(root) {
       /** @type {Map<string, ResetRecord>} */
       const r = new Map();
       let names = [];
-      try { names = await fs.readdir(dir.states); } catch { /* no folder yet */ }
+      try { names = await fs.readdir(dir.states); }
+      catch (e) { if (e.code !== "ENOENT") throw e; /* no folder yet */ }
       for (const n of names.filter((x) => x.endsWith(".json"))) {
-        const rec = unwrap(await readJSON(path.join(dir.states, n), null));
-        if (!rec) continue;
-        if (rec.state === null) r.set(n.replace(/\.json$/, ""), /** @type {ResetRecord} */ (deepFreeze(rec)));
-        else m.set(n.replace(/\.json$/, ""), /** @type {StateRecord} */ (deepFreeze(rec)));
+        const id = n.replace(/\.json$/, "");
+        try { keep(m, r, id, await readJSON(path.join(dir.states, n), null)); }
+        catch { damaged.add(id); }
       }
       resets = r;
       states = m;
       return { m, r };
     })();
+    /* A failure is not remembered: the next request tries again. */
+    loading.catch(() => { loading = null; });
     return loading;
+  }
+  /** Throws if this pupil's file cannot be read; reads it again first.
+      @param {string} id */
+  async function readable(id) {
+    const { m, r } = await loadAll();
+    if (!damaged.has(id)) return;
+    const raw = await readJSON(statePath(id), null);
+    /* Still ours to settle? A save or an erasure may have got there first. */
+    if (damaged.delete(id)) keep(m, r, id, raw);
   }
   /** @returns {Promise<Map<string, StateRecord>>} */
   async function loadStates() { return (await loadAll()).m; }
@@ -321,23 +361,38 @@ export function createStore(root) {
     },
 
     /** Resolves once every write queued so far has finished (`app.settle`). */
-    settle: () => serial(() => {}),
+    settle: () => Promise.all([gate, ...queues.values()]).then(() => {}),
 
     /** Forget everything held in memory — after a restore, and in tests. */
-    forget() { states = null; resets = null; loading = null; },
+    forget() { states = null; resets = null; loading = null; damaged.clear(); },
 
     /* ---------- users ---------- */
     users: () => usersFile.read(),
     /** @param {Account[]} list */
-    saveUsers: (list) => serial(() => usersFile.write(list)),
+    saveUsers: (list) => serial(file.users, () => usersFile.write(list)),
     /** Read-modify-write in one go, so two requests cannot tread on each other. */
     updateUsers: (fn) => usersFile.update(fn),
+    /** Does this account still exist? Asked INSIDE the update that writes
+        something about a person: a request can outlive its own account (a body
+        still arriving, a text being checked), and what it wrote after
+        `eraseUser` would stay for good. `eraseUser` takes the account away
+        first and then cleans each file, so an update that still finds the
+        account is cleaned after, and one that does not writes nothing.
+        @param {string} id @returns {Promise<boolean>} */
+    hasUser: async (id) => (await usersFile.read()).some((u) => u.id === String(id)),
 
     /* ---------- sessions (keyed on the HASH of the token) ---------- */
     sessions: () => sessionsFile.read(),
     updateSessions: (fn) => sessionsFile.update(fn),
 
     /* ---------- the children's state ---------- */
+    /** How many progress files could not be read (/admin/health). */
+    damaged: () => damaged.size,
+    /** Throws if this pupil's progress is there but cannot be read. Whoever
+        hands a pupil their own progress asks first: "none is stored" would
+        make the page start afresh. To everybody else (the class's pages) such
+        a pupil is one without progress. @param {string} id */
+    async checkState(id) { if (safeId(id)) await readable(String(id)); },
     /** @param {string} id @returns {Promise<StateRecord|null>} */
     async stateRec(id) {
       if (!safeId(id)) return null;
@@ -391,13 +446,17 @@ export function createStore(root) {
      * would bring that progress back. A write with no `expectRev` starts
      * afresh; with `fresh` (If-None-Match: *, a page's first write) only if no
      * state is stored, so two first writes cannot overwrite each other.
+     *
+     * With `account`, nothing is written if the account is gone (`hasUser`):
+     * the answer is then `{ ok: false, gone: true }`.
      * @param {string} id @param {State} value
-     * @param {{ expectRev?: number|null, writeId?: string|null, fresh?: boolean }} [opts]
+     * @param {{ expectRev?: number|null, writeId?: string|null, fresh?: boolean, account?: boolean }} [opts]
      * @returns {Promise<PutResult>}
      */
-    async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
+    async putState(id, value, { expectRev = null, writeId = null, fresh = false, account = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
-      return serial(async () => {
+      return serial(statePath(id), async () => {
+        await readable(String(id));
         const { m, r } = await loadAll();
         const cur = m.get(String(id)) || null;
         const tomb = cur ? null : r.get(String(id)) || null;
@@ -405,6 +464,7 @@ export function createStore(root) {
         const was = cur || tomb;
         const curRev = was ? was.rev : 0;
         const reset = was && typeof was.reset === "number" ? was.reset : null;
+        if (account && !(await this.hasUser(id))) return { ok: false, rev: 0, state: null, gone: true };
         if (expectRev != null && (tomb || (reset != null && Number(expectRev) < reset)))
           return { ok: false, rev: curRev, state: null, reset };
         if (expectRev != null && cur && Number(expectRev) !== curRev)
@@ -432,10 +492,10 @@ export function createStore(root) {
      */
     async deleteState(id, { reset = false } = {}) {
       if (!safeId(id)) return;
-      await serial(async () => {
+      await serial(statePath(id), async () => {
         const { m, r } = await loadAll();
         const cur = m.get(String(id)) || r.get(String(id)) || null;
-        m.delete(String(id)); r.delete(String(id));
+        m.delete(String(id)); r.delete(String(id)); damaged.delete(String(id));
         if (reset && cur) {
           /* No write list: the times of a child's writes are activity
              history, and a reset leaves nothing about the pupil. */
@@ -452,16 +512,6 @@ export function createStore(root) {
       return [...(await loadStates())].map(([id, rec]) => ({ id, state: rec.state, rev: rec.rev }));
     },
 
-    /* ---------- the data set (ÍNO and the like) ---------- */
-    dataset: () => readJSON(file.dataset, null),
-    datasetStatus: () => readJSON(file.datasetStatus, { uploaded: false }),
-    putDataset(map, status) {
-      return serial(async () => {
-        await writeJSON(file.dataset, map);
-        await writeJSON(file.datasetStatus, status);
-      });
-    },
-
     /* ---------- the curriculum ceiling (core/policy.js) ----------
      * One small file rather than a field on each user: the DEFAULT lives here
      * too, under the key `*`. `{ "*": {...}, "<userId>": {...} }`. */
@@ -470,7 +520,7 @@ export function createStore(root) {
 
     /* ---------- leaderboard: names the administrator took off it ---------- */
     hidden: () => readJSON(file.hidden, []),
-    setHidden: (list) => serial(() => writeJSON(file.hidden, list)),
+    setHidden: (list) => serial(file.hidden, () => writeJSON(file.hidden, list)),
 
     /* ---------- invitations and groups ---------- */
     invites: () => invitesFile.read(),
@@ -546,7 +596,7 @@ export function createStore(root) {
     /* ---------- the monthly rarity snapshot ---------- */
     rarityHistory: () => readJSON(file.rarity, []),
     appendRarity(entry, keep = 24) {
-      return serial(async () => {
+      return serial(file.rarity, async () => {
         const list = await readJSON(file.rarity, []);
         const rest = list.filter((x) => x.month !== entry.month);
         const next = [...rest, entry].sort((a, b) => (a.month < b.month ? -1 : 1))
@@ -634,6 +684,10 @@ export function createStore(root) {
     /* ---------- backup: everything, as one object ---------- */
     async exportAll() {
       const st = {};
+      await loadAll();
+      for (const id of [...damaged]) await readable(id).catch(() => {});
+      /* Without them the backup would lose them at a restore. */
+      if (damaged.size) throw new Error(`framvinduskrár sem eru ólæsilegar: ${damaged.size}`);
       for (const [id, rec] of await loadStates()) st[id] = rec;
       return {
         v: 1, at: new Date().toISOString(),
@@ -645,16 +699,17 @@ export function createStore(root) {
         teamDuels: await this.teamDuels(),
         calibration: await this.calibration(), samples: await this.samples(),
         writing: await this.writing(),
-        dataset: await this.dataset(), datasetStatus: await this.datasetStatus(),
         states: st,
       };
     },
     /** Replace the data folder's contents with a backup. Sessions are dropped:
-        everybody logs in again, which is the right outcome of a restore. */
+        everybody logs in again, which is the right outcome of a restore. An
+        older backup may also hold uploaded definitions (`dataset`), which
+        the program no longer has (#348): left out. */
     async importAll(all) {
       if (!all || all.v !== 1 || !Array.isArray(all.users)) throw new Error("ógilt afrit");
-      await this.init();
-      await serial(async () => {
+      await alone(async () => {
+        await this.init();
         await usersFile.write(all.users);
         await sessionsFile.write({});
         await writeJSON(file.policies, all.policies || {});
@@ -671,14 +726,13 @@ export function createStore(root) {
         await writeJSON(file.samples, all.samples || { list: [], seen: 0 });
         await writeJSON(file.writing, all.writing || []);
         await fs.rm(file.calibrationQuota, { force: true });
-        if (all.dataset) await writeJSON(file.dataset, all.dataset);
-        if (all.datasetStatus) await writeJSON(file.datasetStatus, all.datasetStatus);
         for (const n of await fs.readdir(dir.states).catch(() => []))
           await fs.rm(path.join(dir.states, n), { force: true });
         for (const [id, rec] of Object.entries(all.states || {}))
           if (safeId(id)) await writeJSON(statePath(id), rec);
+        /* Before a save that waited for this one looks at what is stored. */
+        this.forget();
       });
-      this.forget();
       return { users: all.users.length, states: Object.keys(all.states || {}).length };
     },
   };

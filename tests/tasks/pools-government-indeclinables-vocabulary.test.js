@@ -152,7 +152,7 @@ test("fs_hreyf: each half of a built pair is right with its own answer — þolf
 test("fs_sogn: every noun is BÍN's in the case its verb governs, never the cue, never after a preposition", () => {
   assert.ok(EX.verbCase.length > 500, `${EX.verbCase.length} items`);
   for (const x of EX.verbCase) {
-    assert.deepEqual(x.a, EX.para[`${x.noun}|${x.g}`][x.m], `${x.t} ${x.noun}`);
+    assert.deepEqual(x.a, EX.para[`${x.ph || x.noun}|${x.g}`][x.m], `${x.t} ${x.noun}`);
     assert.ok(x.m.startsWith(x.case), `${x.t}: ${x.m} for ${x.case}`);
     assert.ok(!x.a.includes(x.cue), `${x.t}: ${x.noun}`);
     assert.ok(!/(^|\s)(til|á|í|með|frá|um|af|að|eftir|fyrir)\s+___/.test(x.t), x.t);

@@ -9,7 +9,7 @@
    guard like everything else; the builders read it and infer nothing. */
 
 import { built, FX } from "./effects.js";
-import { pick, wpick, shuffle, bandFor, forcedCell, cellWanted, fresh, PUNCT } from "./shared.js";
+import { pick, wpick, shuffle, bandFor, forcedCell, cellWanted, fresh, PUNCT, FIXED_CONNECTIVES } from "./shared.js";
 
 const CLAUSE_KINDS = ["aðalsetning", "aukasetning", "nafnháttarsetning"];
 
@@ -172,13 +172,17 @@ export function clStart(lex, view, rng) {
   const others = shuffle(s.tok.filter((t, j) => !PUNCT.has(t.w) && (j < span.from || j > span.to) && t.w !== first.w)
     .map((t) => t.w), rng).filter((w, k, a) => a.indexOf(w) === k).slice(0, 3);
   if (others.length < 2) return null;
+  /* The answer is one word; where it is the first of a longer opening the
+     explanation names the whole (*af* in *af því að*). */
+  const opener = openerOf(s, span.from, span.to), w = first.w.toLowerCase();
+  const whole = opener !== w && opener.startsWith(w + " ") ? `: *${opener}*` : "";
   return built({
     type: "choice", skill: "setningagerd", s, i: -1, span, kind: span.kind,
     title: "Hvar hefst setningin?", question: `Á hvaða orði hefst ${span.kind}in?`,
     options: shuffle([first.w, ...others], rng), answer: first.w,
     why: span.kind === "aukasetning"
-      ? `Aukasetningin hefst á *${first.w}*. Aukasetningar hefjast oftast á samtengingu (*að, sem, þegar, ef, af því að …*).`
-      : `Nafnháttarsetningin hefst á *${first.w}*: *að* + sögn í nafnhætti.`,
+      ? `Aukasetningin hefst á *${w}*${whole}. Aukasetningar hefjast oftast á samtengingu (*að, sem, þegar, ef, af því að …*) eða spurnarorði (*hver, hvar, hvenær …*).`
+      : `Nafnháttarsetningin hefst á *${w}*: *að* + sögn í nafnhætti.`,
     base: 12, lvl: s.lvl, cell: "gerd:upphaf", word: null, tags: ["clause"], miss: ["setningagerd"],
   });
 }
@@ -244,14 +248,12 @@ const subStep = (band) => (band >= 6 ? 6 : band >= 4 ? 4 : 1);
 const SUB_TOP_LEVEL = { 1: 5, 4: 6, 6: 7 };
 
 /* The words the clause opens with, for the explanation: the conjunction is
-   what the pupil is to look at. Longest first. */
-const SUB_OPENERS = ["um leið og", "af því að", "vegna þess að", "til þess að", "enda þótt",
-  "þangað til", "áður en", "eftir að", "á meðan", "fyrr en", "þó að", "svo að", "af hverju"];
-function openerOf(s, c) {
+   what the pupil is to look at — all of it, *af því að* and not *af*. */
+function openerOf(s, a, b) {
   const words = [];
-  for (let j = c.a; j <= c.b; j++) words.push(...s.tok[j].w.toLowerCase().split(" "));
+  for (let j = a; j <= b; j++) words.push(...s.tok[j].w.toLowerCase().split(" "));
   const text = words.join(" ") + " ";
-  return SUB_OPENERS.find((o) => text.startsWith(o + " ")) || words[0];
+  return FIXED_CONNECTIVES.find((o) => text.startsWith(o + " ")) || words[0];
 }
 
 /* Every clause of the bank whose kind the build vouches for, once per lexicon. */
@@ -272,7 +274,7 @@ function subSlots(lex) {
 }
 
 function subWhy(x, step) {
-  const opener = openerOf(x.s, x.c);
+  const opener = openerOf(x.s, x.c.a, x.c.b);
   const head = `Aukasetningin hefst á *${opener}*. `;
   if (step === 1) {
     return head + GROUP_WHY[x.kind.grp]

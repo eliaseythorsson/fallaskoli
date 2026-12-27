@@ -1,6 +1,6 @@
 # Lykillinn — stutt saga með öllum sex hlutum sögukortsins (einn þáttur).
-# Skrifuð fyrir Frásögn (mál #35): sagan er líka röðuð og hluti hennar
-# falinn, svo að hver setning á að segja eitt skref og röðin á að sjást
+# Skrifuð fyrir Frásögn (mál #35): setningunum er líka raðað og hluti
+# sögunnar falinn, svo að hver setning á að segja eitt skref og röðin á að sjást
 # af efninu (fornöfn vísa aftur á bak, orsök kemur á undan afleiðingu).
 #
 # Snið textaskráa er útskýrt í README.md, „Efnið“:

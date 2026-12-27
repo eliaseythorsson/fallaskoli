@@ -1,4 +1,4 @@
-/* The switches in the Stillingar og námsefni tab have to mean what they say.
+/* The switches in the Stillingar tab have to mean what they say.
 
    This test came out of a bug: a noun cloze could add an adjective and switch
    itself into the adjective skill, so material that was turned off appeared

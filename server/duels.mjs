@@ -111,7 +111,7 @@ export function createDuels(o) {
       const body = await readBody(req);
       const topic = String(body?.topic || ""), n = Number(body?.n), opp = String(body?.opponent || "");
       if (!validTopic(topic)) return json(res, 400, { error: "Óþekkt efni." });
-      if (!validSize(n)) return json(res, 400, { error: `Einvígi er ${DUEL.sizes.join(", ")} spurningar.` });
+      if (!validSize(n)) return json(res, 400, { error: `Fjöldi spurninga: ${DUEL.sizes.join(", ")}.` });
       if (!shareOf(u).board) return json(res, 403, { error: "Til að skora á aðra þarftu sjálf(ur) að vera á stigatöflunni." });
       if (opp === u.id) return json(res, 400, { error: "Þú getur ekki skorað á sjálfa(n) þig." });
       const target = (await visibleStates(u)).find((x) => x.id === opp);
@@ -182,7 +182,7 @@ export function createDuels(o) {
         side = d && sideOf(d, u.id);
         if (!side) { problem = [404, "Einvígið er ekki til."]; return null; }
         if (duelStatus(d, now) !== "open") { problem = [409, "Einvígið er búið."]; return null; }
-        if (d.res[side]) { problem = [409, "Þú hefur þegar skilað í þessu einvígi."]; return null; }
+        if (d.res[side]) { problem = [409, "Þú hefur þegar spilað þetta einvígi."]; return null; }
         duel = d;
         if (d.keys && d.started && d.started[side]) return null;      // nothing new to write
         /* A duel made before duels had keys has none of its own yet. */
@@ -227,7 +227,7 @@ export function createDuels(o) {
         const side = d && sideOf(d, u.id);
         if (!side) return { problem: [404, "Einvígið er ekki til."] };
         if (duelStatus(d, now) !== "open") return { problem: [409, "Einvígið er búið."] };
-        if (d.res[side]) return { problem: [409, "Þú hefur þegar skilað í þessu einvígi."] };
+        if (d.res[side]) return { problem: [409, "Þú hefur þegar spilað þetta einvígi."] };
         /* Nobody can have answered questions they were never given. */
         if (!d.keys || !d.started || !d.started[side]) return { problem: [409, "Einvígið er ekki hafið."] };
         if (answers.length > d.n) return { problem: [400, "Ógild niðurstaða."] };
@@ -240,7 +240,7 @@ export function createDuels(o) {
         /* The browser asked other questions than these (other data, an old
            tab). Grading its answers against ours would be noise, so nothing is
            stored and the duel can be played again. */
-        return json(res, 409, { error: "Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
+        return json(res, 409, { error: "Spurningarnar stemma ekki við þær sem þjónninn er með. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
       }
       const { c, n } = gradeDuel(q.tasks, answers, judge);
       let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` in server.mjs `/auth/register`)

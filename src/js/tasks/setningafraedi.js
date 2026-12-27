@@ -44,6 +44,10 @@ export function taskSyntax(lex, view, rng) {
 /* ================= Choose and sort ======================================= */
 
 const ROLES = ["frumlag", "umsögn", "andlag", "sagnfylling"];
+/* *Það hefur snjóað*, *Það eru fjögur börn*: this *það* stands for nothing, and
+   the parse does not say which *það* is empty. "Sá eða það sem gerir eitthvað"
+   is not true of it, so *það* is never the word asked about. */
+const emptyIt = (t) => t.c === "fornafn" && lowerW(t.w) === "það" && t.r === "frumlag";
 /* The head of the part, not a word inside it: *miklu* in *miklu máli* carries
    the role of the phrase, and naming it "andlag" on its own teaches the
    wrong thing. A predicative adjective is the head of its part. */
@@ -63,7 +67,7 @@ export function synRole(lex, view, rng) {
   lex.sentences.forEach((s) => {
     if (!P.level(s.lvl) || s.lvl > b) return;
     s.tok.forEach((t, i) => {
-      if (roles.includes(t.r) && roleHead(t, s, i) && (!fc || "setn:" + t.r === fc)) hits.push({ s, i, t });
+      if (roles.includes(t.r) && !emptyIt(t) && roleHead(t, s, i) && (!fc || "setn:" + t.r === fc)) hits.push({ s, i, t });
     });
   });
   if (!hits.length) return null;
@@ -73,9 +77,9 @@ export function synRole(lex, view, rng) {
     title: "Hvaða setningarhluti?", question: `Hvert er hlutverk orðsins *${h.t.w}* í setningunni?`,
     options: roles, answer: h.t.r,
     why: { frumlag: "Frumlagið er sá eða það sem gerir eitthvað eða er eitthvað (*hver/hvað?*).",
-      umsögn: "Umsögnin er sögnin sem segir hvað frumlagið gerir.",
-      andlag: "Andlagið er það sem sögnin beinist að (*hvern/hvað?*), oft í aukafalli.",
-      sagnfylling: "Sagnfylling fylgir sögnum eins og *vera, verða, heita* og lýsir frumlaginu.",
+      umsögn: "Umsögnin er sögnin sem segir hvað frumlagið gerir eða er.",
+      andlag: "Andlagið er það sem sögnin beinist að (*hvern/hvað?*), nær alltaf í aukafalli.",
+      sagnfylling: "Sagnfylling fylgir sögnum eins og *vera*, *verða* og *heita* og lýsir frumlaginu.",
       "óbeint andlag": "Óbeint andlag er sá sem fær eitthvað (*gaf **henni** bókina*), oftast í þágufalli." }[h.t.r],
     base: 10, lvl: h.s.lvl, cell: "setn:" + h.t.r, word: null, tags: ["syn"], miss: ["setningalidir"],
   });
@@ -93,7 +97,7 @@ export function synSort(lex, view, rng) {
     return built({
       type: "sort", skill: "setningafraedi", s, items: idx.map((j) => ({ w: s.tok[j].w, j, cls: s.tok[j].r })),
       buckets: ROLES, title: "Flokkaðu setningarhlutana",
-      question: "Hvert er hlutverk hvers undirstrikaðs orðs?",
+      question: "Hvert er hlutverk undirstrikuðu orðanna í setningunni?",
       base: 4 + 3 * idx.length, lvl: s.lvl, cell: "sort:setn", word: null, tags: ["syn"],
     });
   }
@@ -178,7 +182,7 @@ function phraseWhy(x) {
     const at = toks.findIndex((t) => NOUN_X.has(t.x));
     const head = { w: inText(s, a + at, a + at) };
     return x.sub === "multi"
-      ? `*${text}* er **nafnliður**: aðalorðið er nafnorðið *${head.w}* og hin orðin standa með því. Prófaðu að setja fornafn (*hann, hún, það, þau …*) í staðinn fyrir allan liðinn.`
+      ? `*${text}* er **nafnliður**: aðalorðið er nafnorðið *${head.w}* og allt annað í liðnum stendur með því. Prófaðu að setja fornafn (*hann, hún, það, þau …*) í staðinn fyrir allan liðinn.`
       : `*${text}* er **nafnliður**: nafnorð getur staðið eitt sem nafnliður. Prófaðu að setja fornafn (*hann, hún, það, þau …*) í staðinn.`;
   }
   if (x.t === "fl") {

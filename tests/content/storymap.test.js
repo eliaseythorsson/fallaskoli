@@ -147,7 +147,7 @@ test("marks that do not point at the story stop with the file and the line", { s
   at(story + "+ Laust svar.\n" + SUM, 13, /beint undir spurningu/);
   at(story + "? [aðalatriði] Um hvað?\n+ Um dýr.\n- [vandi] Um hund.\n- Um kött.\n! Skýring.\n", 15, /bara notað í samantekt/);
   const fact = "# þyngd: 1\n# tegund: fræðitexti\n# orð:\n[aðalatriði] Jón sá hund.\n[smáatriði] Jón tók hundinn.\n";
-  at(fact + SUM.replace(/\[útkoma\]|\[röð\]/g, "[röð]"), 6, /bara spurð um sögu/);
+  at(fact + SUM.replace(/\[útkoma\]|\[röð\]/g, "[röð]"), 6, /á bara við um sögu/);
 });
 
 test("EX.textar: the episodes and what each wrong summary breaks reach the app", () => {

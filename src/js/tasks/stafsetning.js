@@ -245,7 +245,7 @@ export function stCapitalSentence(lex, view, rng) {
     type: "tap", skill: SKILL, s: { ...s, t: s.tok.map((t) => t.w).join(" ") }, targets,
     cls: "með stórum staf", whole: true, what: "með stórum staf", unit: "eitt orð",
     title: "Hvar á að vera stór stafur?",
-    question: "Smelltu á **orðin sem eiga að byrja á stórum staf**. Fyrsta orðið er þegar rétt. Smelltu aftur til að afvelja.",
+    question: "Smelltu á **orðin sem eiga að byrja á stórum staf**. Fyrsta orðið er nú þegar rétt. Smelltu aftur til að afvelja.",
     why: `Rétt skrifað: *${x.t}* ${x.why}`,
     base: 6 + 2 * targets.length, lvl: levelFor(view.policy, x.lvl), cell: "stafur:setning", word: null, item: x.t,
     lesson: "stor-stafur", tags: ["sp:stafur"], miss: ["stor_stafur"],

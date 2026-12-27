@@ -329,7 +329,7 @@ export function bonusVerdict(text, entry, seen = []) {
   const key = normalise(text);
   const words = key.split(" ").filter(Boolean);
   if (words.length < 3) return { ok: false, why: "Skrifaðu heila setningu — að minnsta kosti þrjú orð." };
-  if (seen.includes(key)) return { ok: false, why: "Þessa setningu ertu búin(n) að skrifa — prófaðu nýja." };
+  if (seen.includes(key)) return { ok: false, why: "Þú hefur þegar skrifað þessa setningu — prófaðu nýja." };
   if (entry.x && normalise(entry.x) === key) return { ok: false, why: "Þetta er dæmið úr orðabókinni — búðu til þína eigin setningu." };
   const forms = new Set(Object.values(entry.forms || {}).flat().map(normalise).filter((f) => f && !f.includes(" ")));
   forms.add(normalise(entry.o));
@@ -1468,6 +1468,8 @@ export function hideAnswer(text, task, mask = "…") {
     const re = new RegExp(`(^|[^\\p{L}\\p{N}])${reEscape(a)}(?![\\p{L}\\p{N}])`, "giu");
     out = out.replace(re, (_, before) => before + mask);
   }
+  /* Three dots at the end of a sentence take no full stop after them. */
+  if (mask === "…") out = out.replace(/…(\**)\./g, "…$1");
   return out;
 }
 

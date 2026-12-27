@@ -3,8 +3,7 @@
  * The dictionary is Íslensk nútímamálsorðabók (ÍNO), converted once by
  * `tools/ino.mjs` and joined onto the vocabulary on bin_id, so *ljós* the noun
  * and *ljós* the adjective have their own entries. This module is the data set
- * as the program sees it: out of the bundle, or out of a web request with the
- * same shape on a server.
+ * as the program sees it, out of the bundle.
  *
  * For a function word ÍNO gives the grammatical class instead of a meaning
  * ("óákveðið fornafn" for *allur*) — which is also the answer to the analysis
@@ -179,65 +178,21 @@ export function bundledSource() {
 }
 
 /**
- * A server-side source, keyed on `bin_id` so that homographs get their own
- * definitions; lemma and class travel along only as a fallback.
- *
- *   GET {base}/definitions?bin_id=7181&lemma=hommi&cls=kk
- *   -> { def, example, source }   or 404
- */
-export function remoteSource(base, { fetchImpl = globalThis.fetch } = {}) {
-  const cache = new Map();
-  return {
-    name: "remote",
-    async get(entry) {
-      if (!entry) return null;
-      const key = String(entry.i ?? entry.o) + "|" + (entry.c || "");
-      if (cache.has(key)) return cache.get(key);
-      try {
-        const q = new URLSearchParams({
-          bin_id: String(entry.i ?? ""), lemma: entry.o, cls: entry.c || "",
-        });
-        const r = await fetchImpl(`${base}/definitions?${q}`);
-        const v = r.ok ? await r.json() : null;
-        cache.set(key, v);
-        return v;
-      } catch {
-        cache.set(key, null);
-        return null;
-      }
-    },
-  };
-}
-
-/**
- * The sources in order: the first one that answers wins. On a server the order
- * becomes [remote, bundled] — ÍNO first, hand-written as the fallback.
+ * The sources in order: the first one that answers wins. The program has one,
+ * `bundledSource`: ÍNO first, hand-written where it has nothing.
  */
 export function createDefinitions(sources) {
   const list = [].concat(sources).filter(Boolean);
   return {
     sources: list.map((s) => s.name),
-    /** Synchronous lookup — only sources that answer without a web request. */
+    /** The definition, at once: the line is written during a synchronous
+        render, so a source that answers with a promise is passed over. */
     getSync(entry) {
       for (const s of list) {
-        if (s.name === "remote") continue;
         const v = s.get(entry);
         if (v && typeof v.then !== "function") return v;
       }
       return null;
-    },
-    async get(entry) {
-      for (const s of list) {
-        const v = await s.get(entry);
-        if (v) return v;
-      }
-      return null;
-    },
-    /** How many words in the corpus have a definition from the bundle. */
-    coverage(lex) {
-      const total = lex.all.length;
-      const have = lex.all.filter((w) => w.d).length;
-      return { have, total, pct: total ? have / total : 0 };
     },
   };
 }

@@ -1,5 +1,5 @@
 /* The switches themselves — one widget, used by two people: the child sets
- * `chosen` in the Stillingar og námsefni tab, the administrator sets `allowed`
+ * `chosen` in the Stillingar tab, the administrator sets `allowed`
  * under Umsjón on the same tab. A switch the administrator has turned off is drawn off and disabled,
  * with the reason beside it — not hidden, which would look like a bug. */
 
@@ -124,12 +124,12 @@ export function renderPolicyEditor(el, policy, {
 
     <h3 class="sec2">Þyngd</h3>
     <p class="sub">Þyngdin ræður lengd setninga og hversu flókin þau atriði eru sem
-      spurt er um. Slökkt á þyngd 3 og upp úr heldur öllum setningum stuttum.</p>
+      spurt er um. Ef slökkt er á þyngd 3 og hærri verða allar setningar stuttar.</p>
     <div class="polgrid">${LEVELS.map((n) => row("levels", n,
       `Þyngd ${n}`, "", capOn.levels(n))).join("")}</div>
 
     <h3 class="sec2">Beygingaratriði</h3>
-    <p class="sub">Slökktu á því sem barnið er ekki byrjað að læra. Spurning sem
+    <p class="sub">Slökktu á því sem nemandinn er ekki byrjaður að læra. Spurning sem
       snýst um atriði sem er slökkt á birtist ekki — hvorki í eyðufyllingu,
       greiningu né beygingartöflu.</p>
     ${ATTRIBUTES.map((g) => `<div class="polgroup">
@@ -172,14 +172,14 @@ export function renderPolicyEditor(el, policy, {
       <input type="checkbox" id="pol-safevocab" ${policy.safeVocab !== false ? "checked" : ""}>
       <span><b>Sía út gróf orð, niðrandi orð og blótsyrði</b><br>
         <small>Sjálfgefið kveikt. Listinn er í <code>pipeline/vocab_filter.py</code> og
-          ferðast með gögnunum, svo hann er sýnilegur og hægt að ræða hann.</small></span>
+          fylgir gögnunum, svo hann er sýnilegur og hægt að ræða hann.</small></span>
     </label>` : ""}
 
     ${showServerGrading ? `
     <h3 class="sec2">Spurningar sem þjónninn les</h3>
     <p class="sub">Sumar spurningar eru metnar á þjóninum: svar nemandans er sent
-      til yfirlestrar áður en það er dæmt. Þær birtast aðeins nemanda sem
-      kveikt er á hér, og aðeins á vefnum. Sjálfgefið slökkt.</p>
+      til yfirlestrar áður en það er dæmt. Þær birtast nemandanum aðeins ef
+      kveikt er á þeim hér, og aðeins á vefnum. Sjálfgefið slökkt.</p>
     <label class="polsw">
       <input type="checkbox" id="pol-servergrading" ${policy.serverGrading === true ? "checked" : ""}>
       <span><b>Leyfa spurningar sem þjónninn les</b><br>

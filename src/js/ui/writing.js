@@ -295,7 +295,7 @@ export function teacherWritingHTML(info) {
   return `<h3 class="sec2">Ritun vikunnar: yfirlestur</h3>
     <p class="sub">Einu sinni í viku skrifa nemendur þrjár setningar um efni vikunnar. Ef þú kveikir á
       yfirlestri er texti nemanda sendur á þennan netþjón og lesinn yfir með GreynirCorrect, og
-      athugasemdirnar birtast nemandanum til að laga eina í einu. Sjálfgefið er slökkt á þessu: þá skrifa
+      athugasemdirnar birtast nemandanum, ein í einu, svo að hann geti lagað textann. Sjálfgefið er slökkt á þessu: þá skrifa
       nemendur án yfirlestrar og ekkert er sent.</p>
     <p class="sub">Textinn er <b>ekki</b> geymdur eftir yfirlesturinn nema þú kveikir líka á því að geyma hann.
       Þá sérðu textana hér, mest ${esc(lim.keepPerPupil ?? WRITING.keepPerPupil)} frá hverjum nemanda og engan eldri
@@ -309,7 +309,7 @@ export function teacherWritingHTML(info) {
     </div>
     <div id="tc-wr-msg"></div>
     ${info.keep ? (texts.length ? `<div class="wrkept">${texts.map((x) => `<div class="wrkepttext">
-        <p class="faint">${esc(x.name)} · vika ${esc(x.week)} · ${esc(x.topic)} · ${x.n === 1 ? "1 athugasemd" : `${esc(x.n)} athugasemdir`}</p>
+        <p class="faint">${esc(x.name)} · vika ${esc(x.week)} · ${esc(x.topic)} · ${esc(x.n)} ${x.n % 10 === 1 && x.n % 100 !== 11 ? "athugasemd" : "athugasemdir"}</p>
         <p>${esc(x.text)}</p></div>`).join("")}</div>`
       : `<p class="sub faint">Enginn texti hefur verið geymdur enn.</p>`) : ""}`;
 }

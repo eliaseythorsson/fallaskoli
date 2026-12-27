@@ -257,7 +257,7 @@ test("#17: beside the map, the pupil's hard words — the words only, each with 
   const r = await C.kennA("GET", `/teacher/skillmap?pupil=${U.anna.id}`);
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.hard, [{ lemma: "fjörður", cls: "kk",
-    why: "3 röng svör innan 14 daga, í 2 gerðum spurninga; ekkert svar síðan" }]);
+    why: "3 röng svör innan 14 daga, í 2 tegundum spurninga; ekkert svar síðan" }]);
   for (const secret of ["hestur", d1, d2, '"e":', "tbl_no"])
     assert.ok(!r.text.includes(secret), `the teacher's view carries ${secret}`);
   /* Back to what the other tests expect. */
@@ -504,7 +504,7 @@ test("the privacy notice says what the teacher sees, and the version moved", asy
   assert.doesNotMatch(r.text, /Síðast breytt 2026-11-11/);
   /* The teacher can open the skill map, in the same version. */
   assert.match(r.text, /opnað færnikortið þitt/);
-  assert.match(r.text, /ekki hvaða orð\s+fóru úrskeiðis hjá þér/);
+  assert.match(r.text, /aðeins þau sem þú átt erfiðast með núna/);
   assert.ok(PRIVACY_VERSION > "2026-11-11" && r.text.includes(`Síðast breytt ${PRIVACY_VERSION}`));
 });
 

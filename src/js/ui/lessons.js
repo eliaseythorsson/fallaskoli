@@ -9,6 +9,7 @@ import { LESSONS, lessonById, lessonFor, buildTable, markRead, readCount, lesson
 import { QUESTION_TYPES } from "../core/policy.js";
 import { SKILLS, skillName } from "../core/skills.js";
 import { $, esc, fmt, hideTip } from "./dom.js";
+import { fullStop } from "../core/html.js";
 import { setGlossContext } from "../core/glossary.js";
 import { storyMapHTML } from "./storyicons.js";
 import { lessonGuide } from "../core/guide-flow.js";
@@ -57,7 +58,7 @@ function practiceHTML(app, l, where) {
   const btn = `<button type="button" class="${where === "end" ? "go" : "ghost"}" data-practice="${esc(l.id)}">✎ Æfa þetta · ${PRACTICE_SIZE} spurningar</button>`;
   if (where !== "end") return `<div class="answer lsnpractice">${btn}</div>`;
   return `<section class="lsnpractice"><h3 class="lsnh">Æfa þetta</h3>
-    <p class="faint small">${PRACTICE_SIZE} spurningar um efni síðunnar: ${types.map((t) => esc(typeNm(t))).join(" · ")}.</p>
+    <p class="faint small">${PRACTICE_SIZE} spurningar um efni síðunnar: ${esc(fullStop(types.map((t) => typeNm(t)).join(" · ")))}</p>
     <div class="answer">${btn}</div></section>`;
 }
 
@@ -90,7 +91,7 @@ function indexHTML(app, current) {
       `<button type="button" class="lsnitem${l.id === current ? " on" : ""}" data-lesson="${esc(l.id)}"
         aria-current="${l.id === current ? "page" : "false"}">${esc(l.nm)}${read[l.id] ? `<i aria-label="lesið">✓</i>` : ""}</button>`).join("")}</div>`;
   }).join("");
-  return `<p class="sub">${readCount(app.S)} af ${LESSONS.length} síðum lesnar.</p>${groups}`;
+  return `<p class="sub">Þú hefur lesið ${readCount(app.S)} af ${LESSONS.length} síðum.</p>${groups}`;
 }
 
 /** Draw the tab. `id` chooses the page; without it, the last one or the first. */

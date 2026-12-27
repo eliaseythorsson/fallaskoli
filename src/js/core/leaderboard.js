@@ -19,17 +19,18 @@ import { duelTotals } from "./duel.js";
 import { crestOf } from "./profile.js";
 import { weekXp, weekKey, showcaseOf, titleOf, tiersOf } from "./social.js";
 import { framfarir } from "./mending.js";
+import { numText } from "./html.js";
 
 export const METRICS = [
-  { id: "framfarir", nm: "Framfarir", fmt: (v) => v.toLocaleString("is-IS") },
-  { id: "week",    nm: "Vikan",       fmt: (v) => v.toLocaleString("is-IS") + " XP" },
+  { id: "framfarir", nm: "Framfarir", fmt: (v) => numText(v) },
+  { id: "week",    nm: "Vikan",       fmt: (v) => numText(v) + " XP" },
   { id: "level",   nm: "Stig",        fmt: (v) => String(v) },
-  { id: "xp",      nm: "XP",          fmt: (v) => v.toLocaleString("is-IS") },
+  { id: "xp",      nm: "XP",          fmt: (v) => numText(v) },
   { id: "badges",  nm: "Merki",       fmt: (v) => String(v) },
   { id: "words",   nm: "Orð í safni", fmt: (v) => String(v) },
   /* Words found, weighted by how well they are held — a word in trouble
      counts nothing until it is rescued (core/wordhealth.js `vocabScore`). */
-  { id: "vocab",   nm: "Orðaforði",   fmt: (v) => v.toLocaleString("is-IS") },
+  { id: "vocab",   nm: "Orðaforði",   fmt: (v) => numText(v) },
   /* Duels won. */
   { id: "duels",   nm: "Einvígi",     fmt: (v) => String(v) },
   { id: "minutes", nm: "Mínútur",     fmt: (v) => String(v) },

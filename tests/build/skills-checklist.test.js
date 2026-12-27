@@ -101,7 +101,7 @@ test("what is derived from core/skills.js really is", () => {
 test("a skill with nothing filled in is told, file by file, what to add", () => {
   const broken = {
     ...REAL,
-    skills: [...SKILLS, { id: "ritun", nm: "Ritun", cur: "8.b", ico: "📝", ds: "Að skrifa texta" }],
+    skills: [...SKILLS, { id: "ritun", nm: "Ritun", cur: "8. bekkur", ico: "📝", ds: "Að skrifa texta" }],
   };
   const got = skillChecklist("ritun", broken);
   assert.deepEqual(got, [

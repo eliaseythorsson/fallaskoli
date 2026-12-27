@@ -501,11 +501,11 @@ export function sanitisePolicy(raw) {
  */
 export function policyProblem(allowed, chosen) {
   const p = createPolicy(allowed, chosen);
-  if (!SKILLS.some((s) => p.skill(s.id))) return "Að minnsta kosti einn flokkur verður að vera kveiktur.";
-  if (!TYPE_IDS.some((t) => p.type(t))) return "Að minnsta kosti ein tegund spurninga verður að vera kveikt.";
+  if (!SKILLS.some((s) => p.skill(s.id))) return "Það verður að vera kveikt á að minnsta kosti einum flokki.";
+  if (!TYPE_IDS.some((t) => p.type(t))) return "Það verður að vera kveikt á að minnsta kosti einni tegund spurninga.";
   for (const g of ATTRIBUTES) {
     if (!g.keys.some((x) => p.attr(g.id, x.k)))
-      return `Að minnsta kosti eitt atriði verður að vera kveikt undir „${g.nm}“.`;
+      return `Það verður að vera kveikt á að minnsta kosti einu atriði undir „${g.nm}“.`;
   }
   return null;
 }

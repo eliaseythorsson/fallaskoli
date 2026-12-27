@@ -158,7 +158,7 @@ test("or_merking: three sentences, one of them the item's right one, the other t
     assert.equal(t.question, `Í hvaða setningu er orðið *${x.o}* notað rétt?`);
     assert.equal(t.cell, "orð:merking");
     /* the definition, when there is one, is the item's — not the word's first sense */
-    if (x.d) assert.ok(t.why.startsWith(`*${x.o}*: ${x.d}. `), t.why);
+    if (x.d) assert.ok(t.why.startsWith(`*${x.o}*: ${x.d.replace(/\.$/, "")}. `), t.why);
     else assert.doesNotMatch(t.why, /^\*/);
     assert.notEqual(t.counts, false, "it counts");
   }

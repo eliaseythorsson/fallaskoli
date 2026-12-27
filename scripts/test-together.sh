@@ -223,7 +223,7 @@ else
   say "   ./scripts/test-together.sh --internet"
 fi
 say ""
-say " Accounts for testers: log in as admin -> Stillingar og námsefni ->"
+say " Accounts for testers: log in as admin -> Stillingar ->"
 say " Umsjón -> Boðskóðar (invitation code), or in a second Terminal:"
 say "   ./scripts/test-together.sh tester <name>     one named account"
 say "   ./scripts/test-together.sh demo 3            demo1..demo3, passwords saved for you"

@@ -12,9 +12,9 @@
  *   - plús á undan viðskeyti sem hefst á samhljóði og er skynjað sem sérstök
  *     eining: -legur, -lega, -lingur, -leiki, -rænn, -semi, -semd;
  *   - plús í löngu tökuorði þar sem það skiptist eins og samsett orð: per+sóna;
- *   - ekkert plús á undan viðskeyti sem hefst á sérhljóði (-ing, -un, -andi,
+ *   - enginn plús á undan viðskeyti sem hefst á sérhljóði (-ing, -un, -andi,
  *     -ugur): reglan sér um það.
- * Orð sem ekki er augljóst hvernig á að skipta er SLEPPT (þá sýnir kortið
+ * Orði sem ekki er augljóst hvernig á að skipta er SLEPPT (þá sýnir kortið
  * enga atkvæðaskiptingu): hversu, notkun, skráning, tíðni, tækni, virkni.
  *
  * Orðin eru í röð LÍNO-2-listans (algengustu fyrst). Listinn nær yfir fyrstu
