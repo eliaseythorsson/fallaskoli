@@ -348,6 +348,14 @@ export function createStore(root) {
     saveUsers: (list) => serial(file.users, () => usersFile.write(list)),
     /** Read-modify-write in one go, so two requests cannot tread on each other. */
     updateUsers: (fn) => usersFile.update(fn),
+    /** Does this account still exist? Asked INSIDE the update that writes
+        something about a person: a request can outlive its own account (a body
+        still arriving, a text being checked), and what it wrote after
+        `eraseUser` would stay for good. `eraseUser` takes the account away
+        first and then cleans each file, so an update that still finds the
+        account is cleaned after, and one that does not writes nothing.
+        @param {string} id @returns {Promise<boolean>} */
+    hasUser: async (id) => (await usersFile.read()).some((u) => u.id === String(id)),
 
     /* ---------- sessions (keyed on the HASH of the token) ---------- */
     sessions: () => sessionsFile.read(),
@@ -407,11 +415,14 @@ export function createStore(root) {
      * would bring that progress back. A write with no `expectRev` starts
      * afresh; with `fresh` (If-None-Match: *, a page's first write) only if no
      * state is stored, so two first writes cannot overwrite each other.
+     *
+     * With `account`, nothing is written if the account is gone (`hasUser`):
+     * the answer is then `{ ok: false, gone: true }`.
      * @param {string} id @param {State} value
-     * @param {{ expectRev?: number|null, writeId?: string|null, fresh?: boolean }} [opts]
+     * @param {{ expectRev?: number|null, writeId?: string|null, fresh?: boolean, account?: boolean }} [opts]
      * @returns {Promise<PutResult>}
      */
-    async putState(id, value, { expectRev = null, writeId = null, fresh = false } = {}) {
+    async putState(id, value, { expectRev = null, writeId = null, fresh = false, account = false } = {}) {
       if (!safeId(id)) throw new Error("ógilt auðkenni");
       return serial(statePath(id), async () => {
         const { m, r } = await loadAll();
@@ -421,6 +432,7 @@ export function createStore(root) {
         const was = cur || tomb;
         const curRev = was ? was.rev : 0;
         const reset = was && typeof was.reset === "number" ? was.reset : null;
+        if (account && !(await this.hasUser(id))) return { ok: false, rev: 0, state: null, gone: true };
         if (expectRev != null && (tomb || (reset != null && Number(expectRev) < reset)))
           return { ok: false, rev: curRev, state: null, reset };
         if (expectRev != null && cur && Number(expectRev) !== curRev)

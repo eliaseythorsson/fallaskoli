@@ -56,6 +56,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Ekki er lengur hægt að hlaða upp orðskýringum á þjóninn** (#348). Umsjónarsíðan sagði að slík skrá gengi framar
   innbyggðu skýringunum en enginn nemandi sá þær nokkurn tíma. Skýringar úr ÍNO eru í forritinu sjálfu og þeim er breytt
   í `content/ordabok/merkingar.tsv`. Eldra öryggisafrit með slíkri skrá er enn hægt að endurheimta.
+- **Aðgangur sem er eytt kemur ekki aftur.** Ef vistun, villutilkynning eða texti í Ritun vikunnar var á leiðinni þegar
+  aðganginum var eytt skrifaði þjónninn gögnin aftur á diskinn og þau urðu þar eftir. Texti í yfirlestri geymist
+  heldur ekki lengur ef kennarinn slekkur á geymslunni á meðan. Þjónninn gætir að þessu um leið og hann skrifar.
 - **Vistun bíður ekki lengur eftir óskyldum skrifum á þjóninum.** Öll skrif biðu í einni röð; nú hefur hver skrá sína
   röð (`server/store.mjs`). Endurheimt öryggisafrits hefur áfram gagnamöppuna alla fyrir sig á meðan.
 - **Sjaldgæfni merkja er talin jafnóðum á þjóninum** í stað þess að telja upp á nýtt hjá öllum í hvert sinn sem
