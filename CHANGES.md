@@ -48,6 +48,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   horninu er um leið ekki lengur feitletrað, eins og til stóð í upphafi.
 - **„Skrá út“ liggur ekki lengur yfir Leiðarvísi á síma** (#329). Röð nafnsins efst er nú jafn há og hnappurinn, svo
   undirtitillinn og Leiðarvísir byrja fyrir neðan hann.
+- **Takmörkun á fjölda innskráningartilrauna heldur nú líka þegar tilraunirnar koma allar í einu.** Tilraun var ekki
+  talin fyrr en búið var að bera lykilorðið saman, svo 200 ágiskanir á sama augnabliki voru allar prófaðar þótt
+  mörkin séu átta. Nú er ein prófuð í einu frá hverju vistfangi (`turn` í `server/auth.mjs`). Bekkur sem skráir sig
+  inn á sama tíma kemst áfram allur inn. Sama gildir þegar lykilorði er breytt og aðgangi eytt.
 - **Skýring á orði opnast ekki lengur yfir næstu spurningu.** Ef bendillinn var á skýringu þegar næsta spurning kom
   opnaðist stundum glugginn með fyrra orðinu ofan á henni (`src/js/ui/dom.js`). Vafraprófið féll stundum af sömu ástæðu.
 - **Þjónninn svarar hraðar þegar margir æfa sig í einu.** Hver beiðni afritaði allan notendalistann og allar

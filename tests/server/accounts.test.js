@@ -138,6 +138,42 @@ test("an invitation lets a family in, into its group, with the guardian's name a
   assert.equal(third.status, 400, "a used-up invitation still worked");
 });
 
+test("the login limit holds for guesses sent all at once, not only one by one", async () => {
+  await makeUser("agiskun");
+  /* One name: eight wrong answers, then the door is shut, whatever was in line. */
+  const one = client("10.8.0.1");
+  const guesses = await Promise.all(Array.from({ length: 30 }, (_, i) => one.login("agiskun", "rangt-" + i)));
+  assert.equal(guesses.filter((r) => r.status === 401).length, 8, "guesses that were tried");
+  assert.equal(guesses.filter((r) => r.status === 429).length, 22);
+  /* Many names from one address: forty. */
+  const many = client("10.8.0.2");
+  const spread = await Promise.all(Array.from({ length: 60 }, (_, i) => many.login("nafn-" + i, "rangt")));
+  assert.equal(spread.filter((r) => r.status === 401).length, 40);
+  /* Another address is not held up by either. */
+  assert.equal((await client().login("agiskun")).status, 200);
+});
+
+test("a class behind one address logs in at the same moment, and everybody gets in", async () => {
+  const { salt, hash } = await hashPassword(PW);
+  await app.store.updateUsers((users) => [...users, ...Array.from({ length: 50 }, (_, i) =>
+    ({ id: newId(), username: "bekkur-" + i, name: "bekkur-" + i, role: "learner", status: "active", group: "default",
+      salt, hash, lastSeen: today(), consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } }))]);
+  const all = await Promise.all(Array.from({ length: 50 }, (_, i) => client("10.8.0.3").login("bekkur-" + i)));
+  assert.deepEqual(all.map((r) => r.status), Array(50).fill(200));
+});
+
+test("wrong passwords sent at once to change a password or delete an account are limited too", async () => {
+  await makeUser("laestur");
+  const c = client();
+  assert.equal((await c.login("laestur")).status, 200);
+  for (const [p, body] of [["/account/password", { current: "rangt", password: "nyttlykilord" }],
+    ["/account/delete", { password: "rangt" }]]) {
+    const all = await Promise.all(Array.from({ length: 20 }, () => c("POST", p, body)));
+    assert.equal(all.filter((r) => r.status === 403).length, 8, p);
+    assert.equal(all.filter((r) => r.status === 429).length, 12, p);
+  }
+});
+
 test("a made-up invitation code is refused, and guessing is limited per address", async () => {
   const c = client("10.9.9.9");
   let last = null;
