@@ -633,13 +633,17 @@ export function createApp({
 
   /** Everything held about one person, in one object. Used by the child's own
       "Sækja gögnin mín" and by the administrator answering an access request.
-      The pupil's own text (core/slices.js `ownText`) is only in their own. */
+      The pupil's own text (core/slices.js `ownText`) is only in their own.
+      Never in it: the password's hash and salt, and the session tokens. */
   async function dossier(u, { own = false } = {}) {
     const policies = await store.policies();
     const hidden = await store.hidden();
     const groups = await groupsNow();
     await store.checkState(u.id);
     const rec = await store.stateRec(u.id);
+    /** @type {{ day?: string, by?: Record<string, object> }} */
+    const quota = await store.calibrationQuota() || {};
+    const tally = (quota.by || {})[u.id];
     return {
       about: "Allt sem Fallaskóli geymir um þennan aðgang. Sjá /personuvernd.",
       exportedAt: new Date().toISOString(),
@@ -648,6 +652,7 @@ export function createApp({
         group: groupOf(u), groupName: (groups[groupOf(u)] || {}).name || "",
         created: u.created || null, lastSeen: u.lastSeen || null,
         signIn: u.google ? "google" : "password",
+        googleId: u.google || null,
         consent: u.consent || null,
         share: shareOf(u),
         hiddenFromBoardByAdmin: hidden.includes(u.id),
@@ -683,7 +688,13 @@ export function createApp({
       assignments: (await store.assignments()).filter((a) => a.res && a.res[u.id])
         .map((a) => ({ id: a.id, target: a.target, n: a.n, due: a.due, created: a.created,
           result: a.res[u.id] })),
+      /* How much they have added to the anonymous counts today
+         (calibration-quota.json); null when nothing. */
+      calibrationTally: tally ? { day: quota.day, ...tally } : null,
       progressSavedAt: rec ? rec.at : null,
+      /* Each save of the last 30 days, kept with the progress (store.mjs
+         `putState`): the page's own random id for it, "-" when it gave none. */
+      progressSaves: ((rec && rec.w) || []).map((w) => ({ id: w.id, rev: w.rev, at: w.t ? new Date(w.t).toISOString() : null })),
       progress: rec ? (own ? rec.state : withoutOwnText(rec.state)) : null,
     };
   }

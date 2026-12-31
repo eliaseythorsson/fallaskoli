@@ -92,7 +92,12 @@ POST /account/delete     { password } | { username }  -> 204 + cookie cleared
 `teachers` (v6.14) is the nicknames of the guardians of a learner's group —
 the people who see their error patterns and assignment results (below); empty
 for anybody else. The export includes `assignments`: each assignment the user
-has sent a result for, with that result.
+has sent a result for, with that result; `account.googleId`, what Google calls
+the user (null without a Google sign-in); `progressSaves`, `[{ id, rev, at }]`,
+the saves of the last 30 days that are kept with the progress; and
+`calibrationTally`, today's count of what the account has added to the
+anonymous counts (`{ day, posts, q, recs, s, u }`, null when nothing). The
+password hash and the session tokens are left out.
 
 `share` is who sees me, and it starts as nobody: `board` puts the user on the
 leaderboard and roster **of their own group**; `minutes` additionally shows time

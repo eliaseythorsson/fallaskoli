@@ -403,6 +403,7 @@ test("a user can see everything held about them, rename themselves and change th
   assert.equal(exp.data.account.consent.by, "self");
   assert.equal(exp.data.progress.xp, 77);
   assert.equal(JSON.stringify(exp.data).includes(u.hash), false, "the password hash is in the export");
+  assert.equal(exp.data.account.googleId, null);
 
   assert.equal((await c("POST", "/account/name", { name: "Réttindi R" })).status, 200);
   assert.equal((await c("GET", "/auth/me")).data.profile.name, "Réttindi R");
@@ -413,6 +414,33 @@ test("a user can see everything held about them, rename themselves and change th
   assert.equal((await c("GET", "/auth/me")).status, 200, "the device that changed it was logged out");
   assert.equal((await other("GET", "/auth/me")).status, 401, "the other device is still logged in");
   assert.equal((await client().login("rettindi", "nytt-lykilord-1")).status, 200);
+});
+
+test("the export has the saves kept with the progress, today's calibration tally and the Google id, and no secrets", async () => {
+  const u = await makeUser("allt-um-mig", { google: "117-google-sub" });
+  const other = await makeUser("ekki-um-mig");
+  const c = client();
+  await c.login("allt-um-mig");
+  await app.store.putState(u.id, { ...blankState(), xp: 3 }, { writeId: "skrif-numer-1" });
+  await app.store.putState(u.id, { ...blankState(), xp: 4 }, { writeId: "skrif-numer-2" });
+  const tally = { posts: 2, q: 9, recs: 4, s: 0, u: { "T:fallbeyging|2": 9 } };
+  await app.store.updateCalibrationQuota(() => ({ day: "2026-12-31",
+    by: { [u.id]: tally, [other.id]: { ...tally, q: 555 } }, distinct: {} }));
+
+  const mine = (await c("GET", "/account/export")).data;
+  const byAdmin = (await (await admin())("GET", `/admin/users/${u.id}/export`)).data;
+  for (const x of [mine, byAdmin]) {
+    assert.equal(x.account.googleId, "117-google-sub");
+    assert.deepEqual(x.progressSaves.map(({ id, rev }) => [id, rev]), [["skrif-numer-1", 1], ["skrif-numer-2", 2]]);
+    assert.ok(x.progressSaves.every((w) => new Date(w.at).toISOString() === w.at));
+    assert.deepEqual(x.calibrationTally, { day: "2026-12-31", ...tally });
+    const text = JSON.stringify(x);
+    const secrets = [u.hash, u.salt, other.id, ...Object.keys(await app.store.sessions())];
+    for (const secret of secrets) assert.ok(secret && !text.includes(secret), "something secret or somebody else's is in the export");
+  }
+  await app.store.updateCalibrationQuota(() => ({}));
+  const later = (await c("GET", "/account/export")).data;
+  assert.equal(later.calibrationTally, null);
 });
 
 test("deleting an account leaves nothing that names the person", async () => {
