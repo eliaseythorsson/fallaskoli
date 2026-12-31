@@ -92,6 +92,10 @@ export function buildFresh(id, band, n = 1500, seed0 = 1) {
   return out;
 }
 
+/** The same at every band, `n` pupils at each: a type that follows the band
+    shows some of its items only to a pupil who stands there. */
+export const buildEveryBand = (id, n = 300) => [1, 2, 3, 4, 5, 6, 7].flatMap((band) => buildFresh(id, band, n));
+
 /** How many different questions `n` fresh pupils at `band` were asked. */
 export const distinctAt = (id, band, n = 1500) =>
   new Set(buildFresh(id, band, n).map(questionKey)).size;
