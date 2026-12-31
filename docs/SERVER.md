@@ -384,18 +384,20 @@ connections; the server allows 40 rounds and 800 connections at once.
 
 **Námsleiðin.** When a pupil of the group is on Námsleiðin (the guide that
 leads a new pupil in a little at a time), the teacher's part has a section of
-that name: one line per such pupil, "Kynningaráfangi 7 af 19 · Næst: Sagnorð", and three
+that name: one line per such pupil, "Kynningaráfangi 7 af 19 · Næst: Sagnorð", and four
 controls. *Færa flokk fremst* makes one flokkur the pupil's next sitting — for
 one pupil, or for the whole group when the class is studying it now. *Opna
 allt* opens everything at once for a pupil who does not need the guide.
 *Setja aftur á Námsleiðina* is offered for a pupil for whom everything is open
 — also when the pupil opened it themselves, at the bottom of Stillingar, where
-they are warned twice first. Each control asks before anything happens, and a
+they are warned twice first. It holds: the pupil cannot open everything again
+until a teacher or guardian allows it, with *Opna allt* or with *Leyfa
+nemandanum að velja sjálfur aftur*, which is shown for a pupil who was put
+back. Each control asks before anything happens, and a
 decision that changed something is written to the audit trail. The decision is
 kept on the pupil's account (`users.json`, the field `guide`) and reaches the
 pupil **the next time they open the program**, not in the middle of a session.
-A pupil who is put back keeps everything they have done; they may open
-everything again on a later day, and can be put back again. A pupil with
+A pupil who is put back keeps everything they have done. A pupil with
 progress from before the guide existed has no line: the guide is not for them.
 
 As the administrator you also have *Forskoða Námsleiðina* at the very bottom
