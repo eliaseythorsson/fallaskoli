@@ -102,15 +102,16 @@ test("the two types: server-graded, Lesskilningur, on its nodes, and only with s
 /* ---------- 2. the builders ------------------------------------------------------ */
 
 test("the builders: every subject text and every story of þyngd 2+, the text shown, only its id sent", () => {
-  const view = freshView(1, { policy: policy(true) });
+  /* at every band: both follow it since #34 */
+  const views = [1, 2, 3, 4, 5, 6, 7].map((band) => freshView(band, { policy: policy(true) }));
   const want = {
     [KJARNI_EIGIN]: EX.textar.filter((t) => t.k === "fræðitexti").map((t) => t.id),
     [SAGA_EIGIN]: EX.textar.filter((t) => t.k === "saga" && t.lvl >= 2).map((t) => t.id),
   };
   for (const id of TYPES) {
     const seen = new Set();
-    for (let k = 1; k < 300; k++) {
-      const b = typeById(id).build(lex, view, seeded(k));
+    for (let k = 1; k < 900; k++) {
+      const b = typeById(id).build(lex, views[k % views.length], seeded(k));
       assert.ok(b, id);
       const t = b.task;
       const tx = textById(t.read.context.texti);

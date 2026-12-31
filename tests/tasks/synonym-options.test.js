@@ -71,7 +71,9 @@ test("the box after the answer prints that sense, or nothing", () => {
   const all = Object.fromEntries(SKILL_IDS.map((id) => [id, true]));
   const ctx = { lex, S, sess, run: {}, policy: createPolicy(null, { skills: all, types: {}, levels: {}, attrs: {}, safeVocab: null }) };
   let named = 0, none = 0;
-  for (let k = 0; k < 900; k++) {
+  /* Enough draws to meet a word whose sense is "none": few have it, and in the
+     order of #137 the first 900 met none. */
+  for (let k = 0; k < 4000; k++) {
     Object.keys(sess.diff).forEach((s) => { sess.diff[s] = 1 + (k % 5); });
     const t = show(ctx, ordSynAnt);
     if (!t) continue;

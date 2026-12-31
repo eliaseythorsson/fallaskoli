@@ -1,5 +1,5 @@
 {
- "built": "2026-12-22T12:48:01.721Z",
+ "built": "2026-12-31T18:28:29.095Z",
  "from": "islensk_nutimamalsordabok_2026-02.xml",
  "format": 2,
  "read": 56382,
@@ -141,16 +141,46 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
+    "lemma": "nemi",
+    "cls": "kk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
     "lemma": "bangsi",
     "cls": "kk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "nemi",
+    "lemma": "liðsfélagi",
+    "cls": "kk",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "valur",
     "cls": "kk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "haugur",
+    "cls": "kk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "vinnufélagi",
+    "cls": "kk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "fylgjandi",
+    "cls": "kk",
+    "why": "ÍNO says lo",
+    "kind": "wrongClass"
    },
    {
     "lemma": "svertingi",
@@ -171,7 +201,7 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "haugur",
+    "lemma": "starfsfélagi",
     "cls": "kk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
@@ -183,10 +213,10 @@
     "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
-    "lemma": "valur",
+    "lemma": "blökkumaður",
     "cls": "kk",
     "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
+    "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
     "lemma": "mar",
@@ -195,19 +225,19 @@
     "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
-    "lemma": "jógi",
+    "lemma": "strokkur",
     "cls": "kk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
-    "lemma": "liðsfélagi",
-    "cls": "kk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
     "lemma": "norðurpóll",
+    "cls": "kk",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "aðalsalur",
     "cls": "kk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -219,43 +249,7 @@
     "kind": "absent"
    },
    {
-    "lemma": "starfsfélagi",
-    "cls": "kk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
-    "lemma": "blökkumaður",
-    "cls": "kk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
-    "lemma": "vinnufélagi",
-    "cls": "kk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
-    "lemma": "aðalsalur",
-    "cls": "kk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
-    "lemma": "fylgjandi",
-    "cls": "kk",
-    "why": "ÍNO says lo",
-    "kind": "wrongClass"
-   },
-   {
-    "lemma": "mannfjandi",
-    "cls": "kk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
-    "lemma": "sumarskóli",
+    "lemma": "jógi",
     "cls": "kk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -273,25 +267,19 @@
     "kind": "absent"
    },
    {
-    "lemma": "strokkur",
+    "lemma": "sumarskóli",
+    "cls": "kk",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "mannfjandi",
     "cls": "kk",
     "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
+    "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
     "lemma": "tala",
-    "cls": "kvk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
-    "lemma": "búð",
-    "cls": "kvk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
-    "lemma": "skepna",
     "cls": "kvk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
@@ -303,25 +291,49 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "síða",
-    "cls": "kvk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
     "lemma": "deild",
     "cls": "kvk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "padda",
+    "lemma": "búð",
+    "cls": "kvk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "síða",
+    "cls": "kvk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "skepna",
+    "cls": "kvk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "takmörkun",
     "cls": "kvk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
     "lemma": "pilla",
+    "cls": "kvk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "ekkja",
+    "cls": "kvk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "padda",
     "cls": "kvk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
@@ -339,7 +351,7 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "ekkja",
+    "lemma": "bomba",
     "cls": "kvk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
@@ -351,10 +363,10 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "bomba",
+    "lemma": "starfsregla",
     "cls": "kvk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
    },
    {
     "lemma": "heiðursorða",
@@ -363,25 +375,13 @@
     "kind": "absent"
    },
    {
-    "lemma": "takmörkun",
+    "lemma": "ská",
     "cls": "kvk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
    },
    {
     "lemma": "hafmær",
-    "cls": "kvk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
-    "lemma": "starfsregla",
-    "cls": "kvk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
-    "lemma": "rauðka",
     "cls": "kvk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -399,7 +399,7 @@
     "kind": "absent"
    },
    {
-    "lemma": "ská",
+    "lemma": "rauðka",
     "cls": "kvk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -423,16 +423,22 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "rassgat",
+    "lemma": "krabbamein",
     "cls": "hk",
     "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
+    "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
     "lemma": "hjól",
     "cls": "hk",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "rassgat",
+    "cls": "hk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
     "lemma": "typpi",
@@ -447,22 +453,16 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "krabbamein",
-    "cls": "hk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
     "lemma": "föstudagskvöld",
     "cls": "hk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
    },
    {
-    "lemma": "myndver",
+    "lemma": "drag",
     "cls": "hk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
     "lemma": "laugardagskvöld",
@@ -471,7 +471,25 @@
     "kind": "absent"
    },
    {
-    "lemma": "draumalið",
+    "lemma": "herforingjaráð",
+    "cls": "hk",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "myndver",
+    "cls": "hk",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "sunnudagskvöld",
+    "cls": "hk",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "lyfjaeftirlit",
     "cls": "hk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -489,28 +507,10 @@
     "kind": "absent"
    },
    {
-    "lemma": "drag",
-    "cls": "hk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
-    "lemma": "lyfjaeftirlit",
+    "lemma": "draumalið",
     "cls": "hk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
-   },
-   {
-    "lemma": "lokaatriði",
-    "cls": "hk",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
-    "lemma": "herforingjaráð",
-    "cls": "hk",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
     "lemma": "endamark",
@@ -531,19 +531,19 @@
     "kind": "absent"
    },
    {
-    "lemma": "sunnudagskvöld",
+    "lemma": "lokaatriði",
     "cls": "hk",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
    },
    {
-    "lemma": "viss",
+    "lemma": "tilbúinn",
     "cls": "lo",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "tilbúinn",
+    "lemma": "viss",
     "cls": "lo",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
@@ -555,16 +555,22 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
+    "lemma": "örfár",
+    "cls": "lo",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
     "lemma": "skítugur",
     "cls": "lo",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "móttekinn",
+    "lemma": "samkynhneigður",
     "cls": "lo",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
     "lemma": "óvar",
@@ -573,13 +579,13 @@
     "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
-    "lemma": "óhreinn",
+    "lemma": "þrennur",
     "cls": "lo",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
    },
    {
-    "lemma": "örfár",
+    "lemma": "jafnmikill",
     "cls": "lo",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -591,13 +597,19 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "jafnmikill",
+    "lemma": "fjölmargur",
     "cls": "lo",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
    },
    {
-    "lemma": "þrennur",
+    "lemma": "óhreinn",
+    "cls": "lo",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "móttekinn",
     "cls": "lo",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -609,25 +621,13 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "fern",
-    "cls": "lo",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
-    "lemma": "samkynhneigður",
-    "cls": "lo",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: eigin"
-   },
-   {
-    "lemma": "fjölmargur",
-    "cls": "lo",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
     "lemma": "allmargur",
+    "cls": "lo",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "fern",
     "cls": "lo",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -657,16 +657,16 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "fyrirfara",
-    "cls": "so",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
     "lemma": "stynja",
     "cls": "so",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: eigin"
+   },
+   {
+    "lemma": "fyrirfara",
+    "cls": "so",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
     "lemma": "hringsnúa",
@@ -699,16 +699,16 @@
     "kind": "absent"
    },
    {
-    "lemma": "næst",
-    "cls": "fs",
-    "why": "ÍNO says ao",
-    "kind": "wrongClass"
-   },
-   {
     "lemma": "nær",
     "cls": "fs",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
+   },
+   {
+    "lemma": "næst",
+    "cls": "fs",
+    "why": "ÍNO says ao",
+    "kind": "wrongClass"
    },
    {
     "lemma": "eftir",
@@ -759,19 +759,25 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "erfitt",
-    "cls": "ao",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
-   },
-   {
     "lemma": "ár",
     "cls": "ao",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
-    "lemma": "sárt",
+    "lemma": "erfitt",
+    "cls": "ao",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
+    "lemma": "ljóst",
+    "cls": "ao",
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: sleppa"
+   },
+   {
+    "lemma": "lítið",
     "cls": "ao",
     "why": "ÍNO says lo",
     "kind": "wrongClass"
@@ -783,7 +789,7 @@
     "why": "content/ordabok/merkingar.tsv: eigin"
    },
    {
-    "lemma": "lítið",
+    "lemma": "sárt",
     "cls": "ao",
     "why": "ÍNO says lo",
     "kind": "wrongClass"
@@ -795,22 +801,16 @@
     "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
-    "lemma": "ljóst",
+    "lemma": "þungt",
     "cls": "ao",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
    },
    {
     "lemma": "van",
     "cls": "ao",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
-    "lemma": "þungt",
-    "cls": "ao",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
    },
    {
     "lemma": "fremi",
@@ -831,7 +831,7 @@
     "kind": "absent"
    },
    {
-    "lemma": "hlýtt",
+    "lemma": "grunnt",
     "cls": "ao",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
@@ -843,22 +843,34 @@
     "kind": "absent"
    },
    {
+    "lemma": "ýmist",
+    "cls": "ao",
+    "why": "ÍNO only refers to entry isord_46679, which has no definition for this word class",
+    "kind": "pointer"
+   },
+   {
+    "lemma": "hlýtt",
+    "cls": "ao",
+    "why": "no ÍNO entry with this headword",
+    "kind": "absent"
+   },
+   {
     "lemma": "vært",
     "cls": "ao",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
-    "lemma": "grunnt",
+    "lemma": "veikt",
     "cls": "ao",
     "why": "no ÍNO entry with this headword",
     "kind": "absent"
    },
    {
-    "lemma": "veikt",
+    "lemma": "flatt",
     "cls": "ao",
-    "why": "no ÍNO entry with this headword",
-    "kind": "absent"
+    "kind": "chosen",
+    "why": "content/ordabok/merkingar.tsv: sleppa"
    },
    {
     "lemma": "óreglulega",
@@ -871,18 +883,6 @@
     "cls": "ao",
     "kind": "chosen",
     "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
-    "lemma": "flatt",
-    "cls": "ao",
-    "kind": "chosen",
-    "why": "content/ordabok/merkingar.tsv: sleppa"
-   },
-   {
-    "lemma": "ýmist",
-    "cls": "ao",
-    "why": "ÍNO only refers to entry isord_46679, which has no definition for this word class",
-    "kind": "pointer"
    },
    {
     "lemma": "jæja",

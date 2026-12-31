@@ -28,7 +28,7 @@ import { countAnswer, lastStory } from "../../src/js/core/run.js";
 import { storyLinesHTML, wholeStoryHTML } from "../../src/js/ui/storyicons.js";
 import { typeById, enabled } from "../../src/js/tasks/index.js";
 import { FRASOGN_ITEMS } from "../../src/js/tasks/frasogn.js";
-import { buildFresh } from "../pools.js";
+import { buildFresh, buildEveryBand } from "../pools.js";
 import { EXAMPLES } from "../../src/js/content/examples.js";
 import { LESSONS } from "../../src/js/content/lessons.js";
 
@@ -78,7 +78,9 @@ test("the three types are declared in merge order at the end of the catalogue, g
   assert.deepEqual(CATALOGUE_IDS.slice(at, at + 3), TYPES);
   for (const id of TYPES) {
     const c = catalogueEntry(id);
-    assert.deepEqual([c.skill, c.grader, c.recall, c.tags, c.bands], ["frasogn", "app", false, ["fras"], [1]], id);
+    /* they follow the band since #34 (stories at þyngd 1–5) */
+    assert.deepEqual([c.skill, c.grader, c.recall, c.tags, c.bands],
+      ["frasogn", "app", false, ["fras"], [1, 3, 4, 5]], id);
   }
   assert.deepEqual(TYPES.map((id) => catalogueEntry(id).renderer), ["sort", "choice", "choice"]);
 });
@@ -92,7 +94,7 @@ test("the taught stories are not the stories asked about", () => {
 
 test("fr_rod: every story scrambled, each sentence to its place, graded by the story's order", () => {
   const seen = new Set();
-  for (const t of buildFresh("fr_rod", 1, 200)) {
+  for (const t of buildEveryBand("fr_rod", 200)) {
     seen.add(t.item);
     const tx = holdsItsStory(t);
     assert.equal(t.type, "sort");
@@ -112,7 +114,7 @@ test("fr_rod: every story scrambled, each sentence to its place, graded by the s
 
 test("fr_vantar: one part taken out of a story with all six; exactly that part is missing", () => {
   const seen = new Set();
-  for (const t of buildFresh("fr_vantar", 1, 600)) {
+  for (const t of buildEveryBand("fr_vantar", 600)) {
     seen.add(t.item);
     const tx = holdsItsStory(t);
     assert.equal(t.type, "choice");
@@ -139,7 +141,7 @@ test("fr_vantar: one part taken out of a story with all six; exactly that part i
 
 test("fr_setning: the sentence taken out, among sentences of other stories that stand alone", () => {
   const seen = new Set();
-  for (const t of buildFresh("fr_setning", 1, 800)) {
+  for (const t of buildEveryBand("fr_setning", 800)) {
     seen.add(t.item);
     const tx = holdsItsStory(t);
     const gap = t.lines.findIndex((l) => l.gap);

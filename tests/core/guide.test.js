@@ -447,8 +447,10 @@ function pupilWith(P, types, { words, thyngd = null }) {
   if (thyngd) Object.keys(sess.diff).forEach((k) => { sess.diff[k] = thyngd; });
   return makeView({ S, sess, policy: narrowPolicy(P, { types }), today: DAY, inRun: true, mix: null });
 }
-/** Does the real chooser come up with this type for that pupil? */
-function chooserAsks(view, typeId, tries = 1500) {
+/** Does the real chooser come up with this type for that pupil? The rarest
+    (`tbl_fn` for a pupil in year 10) is one question in about 400, before #34
+    and after it: 1500 tries missed it on one seed in forty. */
+function chooserAsks(view, typeId, tries = 6000) {
   const rng = seeded(279);
   for (let k = 0; k < tries; k++) {
     const b = nextTask(lex, view, rng);

@@ -20,7 +20,7 @@
    "icegrams": "2.3.0",
    "icegrams-data": "2026.11.0"
   },
-  "recorded": false,
+  "recorded": true,
   "counted": 127,
   "never": 41
  }

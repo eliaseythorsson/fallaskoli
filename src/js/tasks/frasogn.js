@@ -55,8 +55,9 @@
    box under the prompt, with the story above it (ui/render.js). Each step is unlocked by þyngd like step 3
    (STEP_FROM: 4, 5, 6), and nothing the pupil writes is kept.
 
-   With nine stories none of the types follows the band further (bands: [1],
-   as tasks/lesskilningur.js `FEW`); the policy's levels still apply. */
+   With stories of þyngd 1-5 (#34) steps 1 and 2 follow the band (`FEW`
+   below, as in tasks/lesskilningur.js): the steps in the catalogue are what
+   tests/tasks/registry.test.js measured. */
 
 import { built, FX } from "./effects.js";
 import { pick, shuffle, levelFor, itemsForBand, forcedItem, cellWanted, bandFor } from "./shared.js";
@@ -65,8 +66,17 @@ import { STORY_PART_IDS, storyPart, TEXTS } from "./texts.js";
 /** @typedef {import("../types").View} View */
 
 const SKILL = "frasogn";
-/** Fewer items than this: every one at every band (tasks/shared.js). */
-const FEW = 80;   /* 40 until #36: two more stories gave fr_setning 59 items */
+/** The window round the band is widened until it holds this many items
+    (tasks/shared.js `nearBand`). A question that holds a whole story of its
+    own: eight, as tasks/lesskilningur.js, so that a pupil at band 1 is not
+    asked to order the thirteen sentences of a þyngd-4 story. */
+const FEW = 8;
+/** The missing sentence: one item for each sentence of a story, so eighty
+    items are about ten stories. */
+const FEW_SENTENCES = 80;
+/** Steps 3-6 are behind a door (`door` in the catalogue): shut below a þyngd,
+    and from it up every item, whatever the band. */
+const EVERY = Infinity;
 
 /** The stories: every saga of content/textar/, whole (all its episodes). */
 const STORIES = TEXTS.stories;
@@ -171,7 +181,7 @@ export function taskMissingSentence(lex, view, rng) {
   const want = forcedItem(view);
   const mine = SENTENCE_ITEMS.filter(() => cellWanted(view, "setning"));
   const x = want ? SENTENCE_ITEMS.find((y) => y.key === want)
-    : pick(itemsForBand(view, SKILL, mine, (y) => y.key, FEW), rng);
+    : pick(itemsForBand(view, SKILL, mine, (y) => y.key, FEW_SENTENCES), rng);
   if (!x) return null;
   const wrong = [...shuffle(x.same, rng), ...shuffle(x.rest, rng)].slice(0, 2);
   const part = storyPart(x.s.p);
@@ -226,7 +236,7 @@ function gapTask(view, rng, items, k) {
   const ask = GAP_ASK[k];
   const mine = items.filter(() => cellWanted(view, ask.cell));
   const x = want ? items.find((y) => y.key === want)
-    : pick(itemsForBand(view, SKILL, mine, (y) => y.key, FEW), rng);
+    : pick(itemsForBand(view, SKILL, mine, (y) => y.key, EVERY), rng);
   if (!x) return null;
   const { g } = x;
   return built({
@@ -342,7 +352,7 @@ function writtenItem(view, rng, id, items, cell) {
   if (!want && shut(view, STEP_FROM[id], BEFORE[id])) return null;
   const mine = items.filter(() => cellWanted(view, cell));
   return want ? items.find((y) => y.key === want) || null
-    : pick(itemsForBand(view, SKILL, mine, (y) => y.key, FEW), rng) || null;
+    : pick(itemsForBand(view, SKILL, mine, (y) => y.key, EVERY), rng) || null;
 }
 
 /** What every written step shares: the renderer, the grader, the reader. */

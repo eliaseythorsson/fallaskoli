@@ -28,7 +28,7 @@ import { nodeById } from "../../src/js/core/curriculum.js";
 import { lessonFor } from "../../src/js/core/lessons.js";
 import { typeById } from "../../src/js/tasks/index.js";
 import { GIST_WHY_NOT } from "../../src/js/tasks/lesskilningur.js";
-import { freshView, poolLex, buildFresh } from "../pools.js";
+import { freshView, poolLex, buildFresh, buildEveryBand } from "../pools.js";
 import { EXAMPLES } from "../../src/js/content/examples.js";
 import { LESSONS } from "../../src/js/content/lessons.js";
 
@@ -124,7 +124,8 @@ test("the three types are declared in merge order at the end of the catalogue, o
   assert.deepEqual(TYPES.map((id) => catalogueEntry(id).renderer), ["tap", "tap", "choice"]);
   for (const id of TYPES) {
     const c = catalogueEntry(id);
-    assert.deepEqual([c.skill, c.grader, c.recall, c.tags, c.bands], ["lesskilningur", "app", false, ["les"], [1]]);
+    assert.deepEqual([c.skill, c.grader, c.recall, c.tags, c.bands],
+      ["lesskilningur", "app", false, ["les"], id === "les_smaatridi" ? [1, 4] : [1, 3, 4]]);   // they follow the band since #34
     assert.ok(nodeById("les-adalatridi").types.includes(id));
     assert.ok(EXAMPLES[id]);
   }
@@ -134,7 +135,7 @@ const textOf = (t) => EX.textar.find((x) => t.item.startsWith(`les:${x.id}:`) ||
 
 test("les_setning: every sentence of the text is a button; the [aðalatriði] one is right", () => {
   const seen = new Set();
-  for (const t of buildFresh("les_setning", 1, 200)) {
+  for (const t of buildEveryBand("les_setning", 200)) {
     const tx = textOf(t);
     seen.add(tx.id);
     assert.equal(tx.k, "fræðitexti");
@@ -156,14 +157,15 @@ test("les_setning: every sentence of the text is a button; the [aðalatriði] on
 
 test("les_smaatridi: the main idea shown and not tappable; every [smáatriði] and nothing else is right", () => {
   const seen = new Set();
-  for (const t of buildFresh("les_smaatridi", 1, 200)) {
+  for (const t of buildEveryBand("les_smaatridi", 200)) {
     const tx = textOf(t);
     seen.add(tx.id);
     const main = tx.s.findIndex((s) => s.p === "aðalatriði");
     assert.deepEqual(t.s.tok.map((x) => !!x.still), tx.s.map((_, j) => j === main));
     assert.deepEqual(t.targets, tx.s.flatMap((s, j) => (s.p === "smáatriði" ? [j] : [])));
     assert.ok(t.targets.length >= 2);
-    assert.match(t.question, /tvær|þrjár|fjórar/);
+    assert.match(t.question, /tvær|þrjár|fjórar|fimm|sex|sjö|átta|níu|tíu|ellefu|tólf/);
+    assert.doesNotMatch(t.question, /\d/, "the count as a word");
     assert.equal(judge(t, { sel: t.targets }).ok, true);
     const other = tx.s.findIndex((s) => s.p === "annað");
     assert.ok(other >= 0, "a sentence to leave out");
@@ -176,7 +178,7 @@ test("les_smaatridi: the main idea shown and not tappable; every [smáatriði] a
 
 test("les_kjarni: the text, four summaries, and a wrong one says which kind of wrong it is", () => {
   const seen = new Set(), first = new Set();
-  for (const t of buildFresh("les_kjarni", 1, 200)) {
+  for (const t of buildEveryBand("les_kjarni", 200)) {
     const tx = textOf(t);
     const q = tx.q[+t.item.split("#")[1]];
     seen.add(tx.id);

@@ -743,6 +743,187 @@ upptalningu (gr. 29.3). Upphrópunarmerki er hvergi rétt svar, því að gr. 30
 aldrei skylda. Í spurningunum er skrifað *Ert þú* og *Kemur þú* þar sem unglingur skrifar *Ertu* og *Kemurðu*.
 <!-- #247:end -->
 
+<!-- #34:start -->
+## Fyrstu tuttugu textarnir: almennt (#34)
+Skrá: `content/textar/saga-nestid.txt`, `content/textar/saga-skornir.txt`, `content/textar/fraedi-hjartad.txt`, `content/textar/fraedi-flokkun.txt`, `content/textar/saga-hopverkefnid.txt`, `content/textar/saga-kynningin.txt`, `content/textar/fraedi-eldgos.txt`, `content/textar/fraedi-tunglid.txt`, `content/textar/saga-utilegan.txt`, `content/textar/saga-amma-og-siminn.txt`, `content/textar/fraedi-plast.txt`, `content/textar/fraedi-landnam.txt`, `content/textar/saga-thokan.txt`, `content/textar/saga-nemendarad.txt`, `content/textar/fraedi-samfelagsmidlar.txt`, `content/textar/fraedi-golfstraumurinn.txt`, `content/textar/saga-ovedrid.txt`, `content/textar/saga-brefid.txt`, `content/textar/fraedi-lydraedi.txt`, `content/textar/fraedi-krian.txt`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+**Enginn hefur lesið þessa texta yfir.** Textarnir, spurningarnar, skýringarnar og
+eyðurnar eru samin af gervigreind (Claude), sem er ekki móðurmálshafi, og þeir eru
+komnir í notkun án þess að móðurmálshafi eða kennari hafi lesið þá. Greynir greinir
+hverja setningu og BÍN þekkir hvert orð, en það segir ekkert um hvort málið er
+eðlilegt.
+
+Textarnir eru tíu sögur og tíu fræðitextar, fjórir á hverri þyngd frá 1 upp í 5. Við
+hvern texta þarf að athuga:
+
+1. Er málið eðlilegt fyrir nemendur í 8.–10. bekk, og passar lengdin og efnið við þyngdina?
+2. Segir hvert merki satt: er [vandi] vandinn, [aðalatriði] aðalatriðið, og styður hvert [smáatriði] það?
+3. Er hvert fornafn með vísun ótvírætt (sérstaklega þar sem tvær persónur eru af sama kyni)?
+4. Er rétt svar eitt rétt og hvert rangt svar örugglega rangt?
+5. Kemur röð setninganna í sögunum fram í textanum sjálfum? Þær eru líka notaðar í „Raðaðu sögunni“.
+
+LÍNO-2-orðin í `# orð:` voru valin eftir reglu forritsins um orð í námi
+(`hardReach` í core/difficulty.js): erfiðleikastig orðsins (`irr`) er hæst það sama og
+þyngd textans.
+
+Staðreyndir í fræðitextunum voru bornar saman við heimildir á netinu 31. desember 2026.
+Heimildirnar standa við hvern texta hér á eftir.
+
+## Nestið (þyngd 1)
+Leita: `Ása fékk þá hugmynd að deila samlokunni sinni með honum.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*skildi nestið sitt eftir heima*, *deila samlokunni sinni með honum* og *fékk hálfa
+samloku*: eðlilegt?
+
+## Skórnir hans Bergs (þyngd 1)
+Leita: `Bergur fann ekki fótboltaskóna sína rétt fyrir mikilvægan leik.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Segja unglingar *fótboltaskór* eða *takkaskór*?
+
+## Hjartað (þyngd 1)
+Leita: `Hjartað er vöðvi sem dælir blóði um allan líkamann.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*til allra hluta líkamans* ber LÍNO-orðið *hluti*; er það eðlilegt? Heimild: 1177.se
+(Hjärta och blodomlopp).
+
+## Að flokka rusl (þyngd 1)
+Leita: `Það er því gott fyrir náttúruna að flokka ruslið heima.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*Þá þarf líka að grafa minna rusl í jörðina* segir frá urðun með einföldum orðum: er
+það nógu skýrt? Heimild um urðun á blönduðum úrgangi: reykjavik.is (Spurt og svarað um
+sorphirðu). Setningin um endurvinnslu er almenn vitneskja.
+
+## Hópverkefnið (þyngd 2)
+Leita: `Hildur og Katrín áttu að gera saman hópverkefni um eldfjöll.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*Hún hringdi í Katrínu*: *Hún* vísar til Hildar, og það sést af því að hún hringir í
+Katrínu.
+
+## Kynningin (þyngd 2)
+Leita: `Jakob átti að halda kynningu um hvali fyrir bekkinn sinn.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*kvíðinn og hræddur um að gleyma*, *útskýra hlutina betur* og *stoltur af sjálfum sér
+eftir tímann*: eðlilegt?
+
+## Eldgos á Íslandi (þyngd 2)
+Leita: `Eldgos eru algeng á Íslandi vegna þess að landið liggur á mótum tveggja jarðfleka.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Heimildir: natt.is segir að gos verði að jafnaði á þriggja til sex ára fresti; Páll
+Einarsson (2008) gefur rekhraðann um 19 mm á ári. Er *jarðfleki* orðið sem kennt er í
+skólum, eða *fleki*?
+
+## Tunglið og lífið á jörðinni (þyngd 2)
+Leita: `Tunglið skiptir miklu máli fyrir lífið á jörðinni.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Heimildir: NOAA um flóð og fjöru (tvisvar á tungldegi, 24 klst. og 50 mín., svo *oftast
+tvisvar á sólarhring*) og um kóralla (hrygna sjö til tíu dögum eftir fullt tungl á einum
+stað; dagafjöldinn er ekki alls staðar sá sami), Science News um dýr sem rata eftir
+tunglsljósi.
+
+## Útilegan (þyngd 3)
+Leita: `Marta fór í útilegu með foreldrum sínum um sumarið.`, `_Þess vegna_ gróf pabbi hennar`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*laga súluna með límbandi*, *gróf litla rás í kringum tjaldið* og *hlógu þau öll að því
+hvað nóttin hafði verið skrýtin*: eðlilegt? Í eyðunni falla *En* og *Af því að* á
+orðaröð: sögnin stendur strax á eftir.
+
+## Amma og nýi síminn (þyngd 3)
+Leita: `Mamma Ragnars gaf ömmu hans nýjan síma í afmælisgjöf.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*þau sáu hvort annað á skjánum* (myndsímtal): eðlilegt?
+
+## Plast í hafinu (þyngd 3)
+Leita: `Plast í hafinu er orðið alvarlegt vandamál fyrir dýrin sem þar lifa.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Heimildir: NOAA (dýr halda að plast sé matur, festast í netum og geta dáið, plastagnir),
+bandaríska þjóðgarðastofnunin (milljónir tonna berast í hafið á ári), Science History
+Institute (bakelít 1907). *örlitlar agnir sem dýrin éta líka*: eðlilegt?
+
+## Landnám Íslands (þyngd 3)
+Leita: `Landnámsmennirnir sigldu því yfir hafið frá öðrum löndum til að setjast að á Íslandi.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Textinn segir *landnámsmenn* en ekki *fyrstu íbúar*, því að sagt er að papar hafi verið
+hér á undan. Heimildir: Wikipedia á ensku (landnám um 870, uppruni; Landnámabók nefnir
+435 landnámsmenn), nat.is (kindur, kýr og hestar).
+
+## Þokan á fjallinu (þyngd 4)
+Leita: `Stefán og Arnar fóru saman í gönguferð á fjallið fyrir ofan bæinn einn laugardag í september.`, `_Þess vegna_ stoppuðu þeir`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*skall skyndilega á þoka* og *vera feginn að Stefán skyldi vera með kort*: eðlilegt?
+Stefán og Arnar eru báðir í karlkyni: *sagði honum* á að vera ótvírætt.
+
+## Borðtennisborðið (þyngd 4)
+Leita: `Lilja og Sólveig voru saman í bekk og sátu báðar í nemendaráði skólans.`, `Lilja var _svekkt_`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*söfnuðu sjálfir fyrir helmingnum af verðinu*, *seldust næstum ekki neitt* og *í hverjum
+frímínútum var löng röð við það*: eðlilegt?
+
+## Samfélagsmiðlar og líðan (þyngd 4)
+Leita: `Nú á dögum nota margir unglingar samfélagsmiðla daglega, og notkunin getur haft bæði jákvæð og neikvæð áhrif á líðan þeirra.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Viðkvæmt efni (samanburður, svefn, einelti): er tónninn hlutlaus og hæfir hann
+nemendum? Heimild: ráðgjöf bandaríska landlæknisins um samfélagsmiðla (2023). Íslensk tala um
+daglega notkun fannst ekki, og þess vegna stendur *margir* en ekki *flestir*. Setningin
+um tilkynningar sem trufla heimanámið er almenn vitneskja, ekki úr heimildinni.
+
+## Golfstraumurinn (þyngd 4)
+Leita: `Vegna Golfstraumsins eru skilyrðin til að búa á Íslandi því miklu betri en þau væru annars.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Golfstraumurinn sjálfur nær ekki til Íslands. Textinn segir því að hann byrji í
+Mexíkóflóa og að *aðrir straumar* beri hlýja sjóinn áfram (Norður-Atlantshafsstraumurinn
+og Irmingerstraumurinn). Heimildir: loftslagsskýrsla Veðurstofunnar (4. kafli), climat-tafla
+Veðurstofunnar (meðalhiti í janúar í Reykjavík um 0,7 °C 1991–2020), Iceland Review 2013
+(sjávarhiti). Ekki tókst að finna heimild fyrir því að sjórinn við suðurströndina frjósi *sjaldan*;
+það er ályktun af sjávarhitanum. Er *skilyrðin til að búa á Íslandi* eðlilegt?
+
+## Óveðrið (þyngd 5)
+Leita: `Kári bjó með foreldrum sínum í litlu húsi í gömlu hverfi.`, `_Síðan_ brotnaði rúða`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Í eyðunni falla *Af því að* og *En* á orðaröð. *negldu plötu fyrir gluggann*, *fylgdu
+Guðrúnu heim til sín* og *þegar eitthvað bjátaði á*: eðlilegt?
+
+## Bréfið á háaloftinu (þyngd 5)
+Leita: `Þórdís og Brynja voru að hjálpa ömmu sinni að taka til á háaloftinu þegar þær fundu meira en áttatíu ára gamalt bréf í kassa.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+*Amma táraðist*, *langafi stelpnanna* og *varðveitt fyrir komandi kynslóðir*: eðlilegt?
+
+## Lýðræði á Íslandi (þyngd 5)
+Leita: `Í dag ríkir lýðræði á Íslandi, sem þýðir að þjóðin velur sjálf þá sem stjórna landinu.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Heimildir: althingi.is (63 þingmenn, kosið að jafnaði fjórða hvert ár, átján ára
+kosningaaldur), government.is (kjörtímabil forseta fjögur ár). Kosningarréttur ræðst líka
+af lögheimili; textinn sleppir því. *Eftir kosningar mynda oftast flokkar … ríkisstjórn*:
+eðlileg orðaröð?
+
+## Krían (þyngd 5)
+Leita: `Samt er ekki vitað um neinn fugl sem flýgur lengra á hverju ári en krían.`
+Úr: data/34-first-20-texts-rebased (verk #34)
+
+Heimildir: National Geographic og phys.org (2010: um 71.000 km á ári, þrisvar til tunglsins
+og til baka á ævinni, mælitæki á fuglunum), Wikipedia á ensku (86–127 g, elsta kría sem
+vitað er um 31 árs, étur einkum smáfisk).
+<!-- #34:end -->
+
 # Utan síðunnar
 
 Texti sem er ekki á yfirlitssíðunni. Skráin er nefnd við hvert atriði.

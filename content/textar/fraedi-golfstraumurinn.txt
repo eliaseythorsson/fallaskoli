@@ -1,0 +1,31 @@
+# Golfstraumurinn — fræðitexti (ein löng efnisgrein). Aðalatriðið stendur
+# aftast. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; Hann{Golfstraumurinn} segir til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 4
+# tegund: fræðitexti
+# orð: víða, sjaldan, hitastig, skilyrði
+
+[smáatriði] Ísland er mjög norðarlega, og víða annars staðar í norðri eru vetur miklu kaldari en hér.
+[smáatriði] Í Kanada og Síberíu getur frostið til dæmis orðið meira en þrjátíu stig.
+[smáatriði] Í Reykjavík er meðalhitinn í janúar hins vegar rétt yfir frostmarki.
+[smáatriði] Það er meðal annars af því að sjórinn sunnan og vestan við landið er hlýr.
+[smáatriði] Hlýi sjórinn kemur langt að, með stórum hafstraumi sem heitir Golfstraumurinn.
+[smáatriði] Hann{Golfstraumurinn} byrjar í Mexíkóflóa, og aðrir straumar bera hlýja sjóinn svo áfram norður til Íslands.
+[smáatriði] Suður af landinu er hitastig sjávarins til dæmis fjögur til fimm stig um miðjan vetur.
+[smáatriði] Hitinn berst smám saman úr sjónum upp í loftið, og vindurinn ber hlýja loftið svo inn yfir landið.
+[smáatriði] Sjórinn við suðurströndina frýs líka sjaldan á veturna.
+[annað] Hafís getur samt stundum borist að norðurströndinni frá Grænlandi.
+[smáatriði] Án hlýja sjávarins væri líklega miklu kaldara á Íslandi, og þá væri erfiðara að rækta gras og grænmeti hér.
+[aðalatriði] Vegna Golfstraumsins eru skilyrðin til að búa á Íslandi því miklu betri en þau væru annars.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Hlýr sjór sem kemur með Golfstraumnum gerir veðrið á Íslandi mildara en það væri annars.
+- [þröngt] Sjórinn við suðurströnd Íslands frýs sjaldan á veturna.
+- [vítt] Hafið hefur áhrif á veðrið á jörðinni.
+- [rangt] Golfstraumurinn kemur norðan frá Grænlandi og kælir landið.
+! Allur textinn segir hvernig hlýi sjórinn hefur áhrif á veðrið á Íslandi, og síðasta setningin segir að Golfstraumurinn geri landið betra til að búa á. Setningin um hafísinn segir frá öðru.
