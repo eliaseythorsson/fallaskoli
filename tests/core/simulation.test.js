@@ -182,8 +182,8 @@ const CEILING = {   // measured % of the questions that repeat one asked before,
   obeygjanleg: 0.18,     // 8.8
   fallstjorn: 0.15,      // 6.3
   ordaford: 0.14,        // 3.8 since or_merking (#11): 67 words, and the same word again is a repeat
-  lesskilningur: 0.30,   // 19.4 with #34's 34 texts: les_adal, the heaviest type, has 8 questions written for it
-  frasogn: 0.19,         // 8.8 with #34's 20 stories: every story ordered (fr_rod) has one signature, its title
+  lesskilningur: 0.30,   // 21.3 with #34's 34 texts: les_adal, the heaviest type, has 8 questions written for it
+  frasogn: 0.15,         // 4.4 with #34's 20 stories: every story ordered (fr_rod) has one signature, its title
 };                       // every other category: measured 0–3%; ceiling 8%
 test("item 23: exact repeats in single-topic sessions stay under a ceiling per category", () => {
   for (const s of ASKED) {
@@ -193,7 +193,7 @@ test("item 23: exact repeats in single-topic sessions stay under a ceiling per c
     const ceil = CEILING[s.id] ?? 0.08;
     assert.ok(t.own <= ceil, `${s.id}: ${(100 * t.own).toFixed(1)}% exact repeats (ceiling ${100 * ceil}%)`);
     /* Reviews and re-asks are repeats on purpose, three at most to a session
-       of ten; counting them too, nothing passes a third (measured 26% at most). */
+       of ten; counting them too, nothing passes a third (measured 26%; 32.5% in Lesskilningur, #34). */
     assert.ok(t.all <= 0.36, `${s.id}: ${(100 * t.all).toFixed(1)}% repeats, reviews included`);
   }
 });
