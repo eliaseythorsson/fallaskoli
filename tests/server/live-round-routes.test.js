@@ -77,6 +77,7 @@ function client(ctx) {
     assert.equal(r.status, 200, `${username} could not log in`);
     return call;
   };
+  call.cookie = () => cookie;
   /** An event stream, read as a browser's EventSource would. `until(pred)`
       waits for the first state from now on that `pred` accepts. */
   call.events = (p) => {
@@ -438,6 +439,54 @@ test("the teacher ends a round; the board shows the questions there were", async
   assert.equal(r.data.round.phase, "done");
   assert.equal(r.data.round.end.asked, 1);
   assert.equal((await C.kennA("POST", `/teacher/live/${id}/next`)).status, 409);
+});
+
+/* ---------- several requests at the same moment ---------- */
+
+test("two rounds started at the same moment for one group: one starts, the other is refused", async () => {
+  const { C, app } = M;
+  await start({ n: 5 });   // ends whatever the tests above left running
+  await C.kennA("POST", `/teacher/live/${[...app.live.rounds.values()].find((r) => r.group === "ga").id}/end`);
+  const two = await Promise.all([1, 2].map(() => C.kennA("POST", "/teacher/live", { target: NODE, n: 5, secs: 30 })));
+  assert.deepEqual(two.map((r) => r.status).sort(), [200, 409]);
+  assert.equal([...app.live.rounds.values()].filter((r) => r.group === "ga").length, 1,
+    "the pupils could join another round than the one on the board");
+});
+
+test("a pupil whose page joins several times at once is one player, with one number", async () => {
+  const { C, app } = M;
+  const id = await start({ n: 5 });
+  await Promise.all([1, 2, 3].map(() => C.anna("POST", `/live/${id}/join`)));
+  await C.bjarni("POST", `/live/${id}/join`);
+  assert.deepEqual([...app.live.rounds.get(id).players.values()].map((p) => p.k), [1, 2]);
+});
+
+test("a stream whose connection drops before it opens is not counted, and the pupil gets back in", async () => {
+  const { C, app, base } = M;
+  const id = await start({ n: 5 });
+  await C.anna("POST", `/live/${id}/join`);
+  const before = app.live.streams();
+  /* The lookup of who is asking is held while the connection drops. */
+  const sessions = app.store.sessions;
+  for (let i = 0; i < LIVE.perUser; i++) {
+    /** @type {(v?: any) => void} */ let go = () => {};
+    /** @type {(v?: any) => void} */ let reached = () => {};
+    const hold = new Promise((r) => { go = r; }), atLookup = new Promise((r) => { reached = r; });
+    app.store.sessions = async () => { reached(); await hold; return sessions(); };
+    const closed = new Promise((r) => app.server.once("request", (req) => req.socket.once("close", r)));
+    const away = new AbortController();
+    const gone = fetch(base + `/live/${id}/events`, { headers: { Cookie: C.anna.cookie() }, signal: away.signal }).catch(() => {});
+    await atLookup;
+    away.abort();
+    await gone; await closed;
+    app.store.sessions = sessions;
+    go();
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  assert.equal(app.live.streams(), before, "streams nobody is listening to");
+  const s = watch(C.anna, `/live/${id}/events`);
+  await s.until(() => true, "the pupil's own stream");
+  assert.equal(s.status, 200);
 });
 
 /* ---------- the limits, on a server of their own ---------- */

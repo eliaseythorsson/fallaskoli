@@ -55,6 +55,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   talin fyrr en búið var að bera lykilorðið saman, svo 200 ágiskanir á sama augnabliki voru allar prófaðar þótt
   mörkin séu átta. Nú er ein prófuð í einu frá hverju vistfangi (`turn` í `server/auth.mjs`). Bekkur sem skráir sig
   inn á sama tíma kemst áfram allur inn. Sama gildir þegar lykilorði er breytt og aðgangi eytt.
+- **Lifandi umferð þolir slæmt netsamband.** Ef tenging nemanda datt út á meðan hún var að opnast taldist hún opin til
+  loka umferðarinnar, og eftir þrjár slíkar komst nemandinn ekki aftur inn. Tvær umferðir geta heldur ekki lengur
+  hafist í sama hópi á sama augnabliki (`server/live.mjs`).
 - **Skýring á orði opnast ekki lengur yfir næstu spurningu.** Ef bendillinn var á skýringu þegar næsta spurning kom
   opnaðist stundum glugginn með fyrra orðinu ofan á henni (`src/js/ui/dom.js`). Vafraprófið féll stundum af sömu ástæðu.
 - **Þjónninn svarar hraðar þegar margir æfa sig í einu.** Hver beiðni afritaði allan notendalistann og allar
