@@ -1,0 +1,33 @@
+# Bréfið á háaloftinu — saga í tveimur þáttum með öllum sex hlutum
+# sögukortsins. Samin af gervigreind fyrir mál #34. Þórdís, Brynja og amma
+# eru allar í kvenkyni eintölu, svo að í „Til hvers vísar fornafnið?“
+# segir merkingin hver er átt við.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: = 1. þáttur og
+# = 2. þáttur skipta sögunni í þætti, hver með sinn vanda, tilraun og útkomu;
+# [merki] fremst í hverri setningu er hluti sögukortsins; þær{Þórdís og
+# Brynja}, hún{Brynja} … segja til hvers fornafnið vísar.
+#
+# þyngd: 5
+# tegund: saga
+# orð: varðveita, kynslóð, komandi, faðir
+
+= 1. þáttur
+[aðstæður] Þórdís og Brynja voru að hjálpa ömmu sinni að taka til á háaloftinu þegar þær fundu meira en áttatíu ára gamalt bréf í kassa.
+[markmið] Þær{Þórdís og Brynja} langaði að vita hver hefði skrifað það{bréf} og hvað stæði í því.
+[vandi] En skriftin var svo gamaldags að þær gátu varla lesið eitt einasta orð.
+[tilraun] Þær{Þórdís og Brynja} fóru með bréfið niður í eldhús til ömmu sinnar, sem hafði lært þessa skrift þegar hún var lítil.
+[útkoma] Amma las bréfið upphátt og sagði að langafi stelpnanna hefði skrifað það{bréfið} til konunnar sinnar þegar hann var á sjó.
+= 2. þáttur
+[vandi] En síðasta blaðið vantaði, svo að enginn vissi hvernig bréfið endaði.
+[tilraun] Brynja fór aftur upp á háaloftið og leitaði í öllum kössunum.
+[útkoma] Að lokum fann hún{Brynja} blaðið inni í gamalli sálmabók.
+[viðbrögð] Amma táraðist þegar hún las síðustu línurnar, þar sem faðir hennar lofaði að koma heim fyrir jólin.
+[viðbrögð] Þær voru allar ánægðar þegar bréfið var komið á safn, þar sem það verður varðveitt fyrir komandi kynslóðir.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Þórdís og Brynja fundu gamalt bréf sem þær gátu ekki lesið, amma las það fyrir þær og Brynja fann blaðið sem vantaði.
+- [útkoma] Þórdís og Brynja fundu gamalt bréf, en enginn gat lesið það og þær hentu því.
+- [röð] Brynja fann blaðið í sálmabókinni, og síðan fundu stelpurnar bréfið í kassanum.
+- [viðbrögð] Amma las bréfið fyrir stelpurnar, en henni fannst það leiðinlegt.
+! Í fyrri þættinum geta stelpurnar ekki lesið bréfið og amma les það fyrir þær. Í seinni þættinum vantar síðasta blaðið og Brynja finnur það. Amma tárast og bréfið fer á safn. Rétta samantektin segir frá báðum þáttunum í réttri röð.

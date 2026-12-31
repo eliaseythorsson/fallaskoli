@@ -196,8 +196,12 @@ test("a door type can be reached: the þyngd's range is the full policy's, not t
   const p = guidePupil(8);
   markMet(p.S, ["fr_rod", "fr_vantar", "fr_setning"], "sitting", p.day);
   const door = at(p).path.waiting.find((w) => w.skill === "frasogn");
-  /* The types met in Frásögn all stand at þyngd 1: by them alone it would never move. */
-  assert.ok(levelRanges(effectivePolicy(p.S), TASKS, lex.sentences).frasogn[1] < door.thyngd);
+  /* Until #34 the types met in Frásögn all stood at þyngd 1, and by them alone
+     it would never have moved. The rule is held on such types; the real ones
+     follow the band now. */
+  const flat = TASKS.map((t) => (t.skill === "frasogn" && !t.door ? { ...t, bands: [1] } : t));
+  assert.ok(levelRanges(effectivePolicy(p.S), flat, lex.sentences).frasogn[1] < door.thyngd);
+  assert.ok(levelRanges(fullPolicy(p.S), flat, lex.sentences).frasogn[1] >= door.thyngd);
   assert.ok(levelRanges(fullPolicy(p.S), TASKS, lex.sentences).frasogn[1] >= door.thyngd);
 });
 

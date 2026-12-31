@@ -33,7 +33,7 @@ import { skillById, defaultEnabled } from "../../src/js/core/skills.js";
 import { lessonFor } from "../../src/js/core/lessons.js";
 import { patternsOfNode } from "../../src/js/core/skillmap.js";
 import { typeById, applyEffects } from "../../src/js/tasks/index.js";
-import { freshView, poolLex, buildFresh } from "../pools.js";
+import { freshView, poolLex, buildEveryBand } from "../pools.js";
 import { collect } from "../../tools/review.mjs";
 import { EXAMPLES } from "../../src/js/content/examples.js";
 import { LESSONS } from "../../src/js/content/lessons.js";
@@ -307,12 +307,12 @@ test("les_adal is declared at the end of the catalogue: a choice, graded by the 
   const c = catalogueEntry("les_adal");
   assert.deepEqual([c.skill, c.renderer, c.grader, c.recall], ["lesskilningur", "choice", "app", false]);
   assert.deepEqual(c.tags, ["les"]);
-  assert.deepEqual(c.bands, [1], "three texts do not follow the band");
+  assert.deepEqual(c.bands, [1, 3, 4, 5], "since #34's texts at þyngd 1–5 it follows the band");
 });
 
 test("les_adal: the whole text, the question as written, one right answer among the shuffled ones — on every text", () => {
   const seen = new Set(), first = new Set();
-  for (const t of buildFresh("les_adal", 1, 300)) {
+  for (const t of buildEveryBand("les_adal", 300)) {
     const tx = EX.textar.find((x) => t.item.startsWith(`les:${x.id}#`));
     assert.ok(tx, t.item);
     const q = tx.q[+t.item.split("#")[1]];

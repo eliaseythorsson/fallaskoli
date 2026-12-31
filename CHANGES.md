@@ -6,6 +6,18 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Tuttugu nýir textar í Lesskilningi og Frásögn (#34)
+- 20 nýir textar í `content/textar/`, tíu sögur og tíu fræðitextar, fjórir á hverri þyngd frá 1 upp í 5
+  (áður voru engir textar á þyngd 4 og 5), með merkjum, vísunum fornafna og spurningum. Fjórar sögur hafa
+  eyðu fyrir Frásögn.
+- **Enginn hefur lesið textana yfir.** Þeir eru samdir af gervigreind; hver texti hefur athugasemd í
+  `content/REVIEW-NOTES.md` og er merktur „þarf að athuga“ á yfirlitssíðunni. Staðreyndir í fræðitextunum
+  voru bornar saman við heimildir á netinu, og heimildirnar standa í athugasemdunum.
+- Spurningar á textunum fylgja nú þyngd nemandans. Nemandi á þyngd 1 fær stutta texta en ekki sögu með
+  þrettán setningum til að raða. Áður voru textarnir of fáir til þess. Án yfirlestrar á þjóni nær þyngd í
+  Frásögn nú upp í 5.
+- *Hvað styður aðalatriðið?* skrifar fjölda smáatriða með bókstöfum upp í tólf (átta, níu …).
+
 ### Tíðniröðun orða: ritað mál bætist við skjátextana (#137)
 - Röð orðaforðans (hvaða orð nemandinn sér fyrst) byggði eingöngu á tíðni í skjátextum kvikmynda (OpenSubtitles). Nú er
   hún blönduð tíðni í rituðu máli: talningu Icegrams (Miðeind, MIT), sem er byggð á Risamálheild og fréttum. Röðin er

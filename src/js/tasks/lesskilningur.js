@@ -96,12 +96,13 @@ export function taskMainIdea(lex, view, rng) {
 
 /* ---------- the story map (issue #31) ----------------------------------------
 
-   With few texts, every item at every band: `itemsForBand` would otherwise
-   keep a band-1 pupil to the one or two stories of þyngd 1 and ask them over
-   and over. Until a type has more items than this, it does not follow the
-   band (its catalogue entry says bands: [1]); the policy's levels still
-   apply. */
-const FEW = 24;   /* 12 until #36 and #33: their four stories gave les_hluti 17 items */
+   The texts run from þyngd 1 to 5 (#34), three sentences to a whole page, so
+   every type on them follows the band: a pupil at band 1 is not handed the
+   longest. `itemsForBand` widens the window until it holds this many items,
+   so that nobody is kept to the one or two texts of their own þyngd and
+   asked them over and over. (24 while there were fourteen texts, all of
+   þyngd 1-3: more than any type had, so none followed the band.) */
+const FEW = 8;
 
 /** The stories, each cut into its episodes: [{ tx, ep (1–3, or 0 for a
     story without episodes), s: [{ s, k }] (the sentence and its place in the
@@ -245,8 +246,11 @@ function pickItem(view, rng, items, cell) {
     : pick(itemsForBand(view, "lesskilningur", items, (y) => y.key, FEW), rng) || null;
 }
 
-const ORDINAL_DAT = ["fyrstu", "annarri", "þriðju", "fjórðu", "fimmtu", "sjöttu", "sjöundu", "áttundu", "níundu"];
-const COUNT_FEM = { 2: "tvær", 3: "þrjár", 4: "fjórar" };
+/* As far as a text of þyngd 4–5 goes (#34: up to twelve sentences) */
+const ORDINAL_DAT = ["fyrstu", "annarri", "þriðju", "fjórðu", "fimmtu", "sjöttu", "sjöundu", "áttundu", "níundu",
+  "tíundu", "elleftu", "tólftu"];
+const COUNT_FEM = { 2: "tvær", 3: "þrjár", 4: "fjórar", 5: "fimm", 6: "sex", 7: "sjö", 8: "átta", 9: "níu",
+  10: "tíu", 11: "ellefu", 12: "tólf" };
 
 /** Which sentence is the main idea? The whole text, each sentence a button.
     @param {any} lex @param {View} view @param {() => number} rng */

@@ -3,10 +3,10 @@
 # reynir-correct 4.4.0, reynir 4.4.0, islenska 2.3.0, tokenizer 3.7.0, icegrams 2.3.0
 
 ## Summary
-correct texts: 1520 (bank 1289, reading texts 84, Villuveiðar 133, Ritun prompts 14)
-remarks on correct text: 23 from the worker, 0 shown after the veto
+correct texts: 1670 (bank 1289, reading texts 234, Villuveiðar 133, Ritun prompts 14)
+remarks on correct text: 25 from the worker, 0 shown after the veto
     P_DIR_LOC: 1 → 0
-    P_MOOD_PURP: 18 → 0
+    P_MOOD_PURP: 20 → 0
     P_NT_ÍTölu: 1 → 0
     P_VeraAð: 2 → 0
     S005: 1 → 0
@@ -58,6 +58,10 @@ bank | Brúin var lokuð svo að við fórum aðra leið.
     P_MOOD_PURP «fórum» → færum  dropped: style
 bank | Taskan var þung svo að ég gat varla borið hana.
     P_MOOD_PURP «gat» → gæti  dropped: style
+text | Þar er sumar þegar vetur er á norðurhveli jarðar, svo að krían fær tvö sumur á hverju ári.
+    P_MOOD_PURP «fær» → fái  dropped: style
+text | Bróðir hans spurði margra spurninga, svo að Jakob þurfti að útskýra hlutina betur.
+    P_MOOD_PURP «þurfti» → þyrfti  dropped: style
 hunt | Ekki gera grín að litla bróður þínum.
     P_NT_ÍTölu «gera» → gerir  dropped: infinitive
 

@@ -1,0 +1,29 @@
+# Krían — fræðitexti (ein löng efnisgrein). Aðalatriðið er önnur
+# setningin. Saminn af gervigreind fyrir mál #34.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [aðalatriði] er
+# setningin sem segir um hvað textinn er, [smáatriði] styðja hana, [annað]
+# segir frá öðru; hún{Krían} segir til hvers fornafnið vísar.
+# [kjarni] er spurning um bestu samantektina: + rétt, - [þröngt], [vítt], [rangt].
+#
+# þyngd: 5
+# tegund: fræðitexti
+# orð: vega, vegalengd, ævi, þrisvar
+
+[smáatriði] Krían er lítill og léttur fugl sem vegur aðeins um hundrað grömm.
+[aðalatriði] Samt er ekki vitað um neinn fugl sem flýgur lengra á hverju ári en krían.
+[smáatriði] Á vorin kemur krían til Íslands og annarra landa í norðri til að verpa.
+[smáatriði] Þegar ungarnir eru orðnir fleygir á haustin flýgur hún{krían} alla leið suður að ísnum við Suðurskautslandið.
+[smáatriði] Þar er sumar þegar vetur er á norðurhveli jarðar, svo að krían fær tvö sumur á hverju ári.
+[smáatriði] Vegalengdin sem krían flýgur fram og til baka getur verið um sjötíu þúsund kílómetrar á ári.
+[smáatriði] Þetta kom í ljós þegar vísindamenn settu örlítil mælitæki á kríur og fylgdust með ferðum þeirra.
+[smáatriði] Á leiðinni nær krían sér í æti með því að stinga sér eftir smáfiski í sjónum.
+[smáatriði] Krían getur orðið um þrjátíu ára gömul, og á svo langri ævi getur hún{Krían} flogið jafnlangt og þrisvar til tunglsins og til baka.
+[annað] Margir á Íslandi þekkja kríuna best af því að hún{kríuna} ræðst á fólk sem kemur of nálægt hreiðrinu.
+
+? [kjarni] Hvaða setning segir best í stuttu máli hvað stendur í textanum?
++ Krían er lítill fugl sem flýgur á hverju ári lengra en aðrir fuglar, frá norðurslóðum suður að Suðurskautslandinu og til baka.
+- [þröngt] Krían vegur um hundrað grömm.
+- [vítt] Margir fuglar fljúga til heitari landa á veturna.
+- [rangt] Krían er á Íslandi allt árið og flýgur aldrei langt.
+! Allur textinn segir frá ferðum kríunnar: hvert hún flýgur, hversu langt og hvernig hún fer að því. Setningin um það að krían ráðist á fólk segir frá öðru.
