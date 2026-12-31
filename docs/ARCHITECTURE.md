@@ -360,7 +360,8 @@ src/js/tasks/         the question builders, one file per category:
                       wordcard.js the Orðakort of a word (#15:
                       what the card shows and asks, every option checked
                       or the step dropped; core/wordcard.js keeps the
-                      pupil's answers, ui/wordcard.js draws it)
+                      pupil's answers, ui/wordcard.js draws it;
+                      core/wordform.js finds the word in a sentence, #135)
 src/js/ui/            rendering: render.js (one renderer per task type;
                       render-more.js for gap, choice, tap, sort and the
                       Orðaforði bonus; render-malbeiting.js for Villuleit,
