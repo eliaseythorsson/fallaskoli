@@ -908,6 +908,7 @@ POST   /reports              { kind, note, ctx } -> { ok, id }   kind: villa|set
                              400 unknown kind · 401 not logged in · 429 over 40 today
 GET    /admin/reports        -> [report + byName]                 canAdminUsers
 POST   /admin/reports/:id    { status?, adminNote? } -> { ok, report }   status: ny|villa|ekkivilla|lagad
+                             audited when it changes something: the report's id, never the note
 DELETE /admin/reports/:id    -> { ok }                            audited
 ```
 
@@ -918,7 +919,8 @@ DELETE /admin/reports/:id    -> { ok }                            audited
 ## Administration
 
 Every route here requires the corresponding right; without it the answer is 403.
-Every change is written to the audit trail, by id.
+Every change is written to the audit trail, by id. So are an administrator's
+`PUT` and `DELETE` on another user's `/state/:id`.
 
 ```
 GET    /admin/users                -> [ user, ... ]  with group, lastSeen, consent, needsConsent,

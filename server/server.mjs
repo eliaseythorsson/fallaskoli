@@ -928,6 +928,7 @@ export function createApp({
         await audit("kerfi", "sett í yfirferð", id, why);
       }
     }
+    if (u.id !== id) await audit(u.id, "skrifaði yfir framvindu", id);
     return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean));
   });
 
@@ -940,6 +941,7 @@ export function createApp({
        on a device cannot bring the progress back (#157, store.deleteState). */
     await store.deleteState(id, { reset: true });
     forget(id);
+    if (u.id !== id) await audit(u.id, "núllstillti framvindu", id);
     res.writeHead(204, securityHeaders(req)); res.end();
   });
 
@@ -1320,7 +1322,8 @@ export function createApp({
    * characters, a snapshot of 60 kB, 40 reports per person per day and 3,000
    * kept in all (the oldest reviewed ones go first). */
   const REPORT_KINDS = new Set(["villa", "setning", "skyring", "annad"]);
-  const REPORT_STATUS = new Set(["ny", "villa", "ekkivilla", "lagad"]);
+  /* With the words the audit trail has for them (ui/reports.js REPORT_STATUS). */
+  const REPORT_STATUS = new Map([["ny", "Ný"], ["villa", "Staðfest villa"], ["ekkivilla", "Ekki villa"], ["lagad", "Lagað"]]);
   const REPORT_MAX = 3000, REPORT_PER_DAY = 40;
 
   on("POST", "/reports", async (req, res) => {
@@ -1476,6 +1479,7 @@ export function createApp({
         const name = tidyName(body.name);
         problem = nameProblem(name, users, u.id, groupOf(u));
         if (problem) return null;
+        if (u.name !== name) did.push("breytti nafni");
         u.name = name;
       }
       if (body?.review === false && u.review) { delete u.review; did.push("lauk yfirferð"); }
@@ -1634,8 +1638,10 @@ export function createApp({
     const id = params[0];
     const name = groupName((await readBody(req))?.name);
     if (!name) return json(res, 400, { error: "Heiti hóps: 2–40 stafir." });
-    if (!(await groupsNow())[id]) return json(res, 404, { error: "Hópurinn er ekki til." });
+    const was = (await groupsNow())[id];
+    if (!was) return json(res, 404, { error: "Hópurinn er ekki til." });
     await store.updateGroups((g) => { g[id] = { ...(g[id] || {}), name }; return g; });
+    if (was.name !== name) await audit(me.id, "breytti heiti hóps", null, id);
     return json(res, 200, { ok: true });
   });
 
@@ -1683,9 +1689,12 @@ export function createApp({
     if (status && !REPORT_STATUS.has(status)) return json(res, 400, { error: "Óþekkt staða." });
     const adminNote = typeof body?.adminNote === "string" ? body.adminNote.slice(0, 2000) : null;
     let hit = null;
+    const did = [];
     await store.updateReports((list) => {
       const r = list.find((x) => x.id === params[0]);
       if (!r) return null;
+      if (status && r.status !== status) did.push(["breytti stöðu villutilkynningar", `${r.id}: ${REPORT_STATUS.get(status)}`]);
+      else if (adminNote != null && (r.adminNote || "") !== adminNote) did.push(["breytti athugasemd við villutilkynningu", r.id]);
       if (status) r.status = status;
       if (adminNote != null) r.adminNote = adminNote;
       r.reviewedAt = Date.now(); r.reviewedBy = me.id;
@@ -1693,6 +1702,7 @@ export function createApp({
       return list;
     });
     if (!hit) return json(res, 404, { error: "Tilkynningin er ekki til." });
+    for (const [act, note] of did) await audit(me.id, act, null, note);
     return json(res, 200, { ok: true, report: hit });
   });
 
