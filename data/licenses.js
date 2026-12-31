@@ -156,6 +156,13 @@ export const LICENSES={
    "what": "Tíðniröðun orða — hvaða orð nemandinn sér fyrst. Skráin er í sources/ með sha256."
   },
   {
+   "nm": "Icegrams (tíðni í rituðu máli)",
+   "who": "Miðeind ehf., byggt á Risamálheild (Stofnun Árna Magnússonar í íslenskum fræðum)",
+   "lic": "MIT",
+   "url": "https://github.com/mideind/Icegrams",
+   "what": "Tíðni orða í rituðu máli, blandað við tíðni úr skjátextum í röðun orðanna. Talningin er í sources/ með sha256."
+  },
+  {
    "nm": "Listi yfir íslenskan námsorðaforða í lagi 2 (LÍNO-2), v. 1.0",
    "who": "Sigríður Ólafsdóttir og Auður Pálsdóttir, 2023",
    "lic": "CC BY 4.0",

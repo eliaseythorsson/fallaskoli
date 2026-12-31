@@ -24,8 +24,8 @@
   "pipeline/government.py": "c98846a4c9f21d645484cc18eccb31ac95faef3f95c8927cb5dcc65c99172856",
   "pipeline/parse_guard.py": "9e60788bc2e67f72be235550bf51be266ca81dcdc42a0cdcbdfc36af8bb42718",
   "pipeline/parse_overrides.py": "603f674bd7a95157cba782c80927afcba6386ff18e930e48a210c02dca6caba7",
-  "pipeline/build_freq.py": "2bc544930f52a4be9dd0108b2a92d9671edf8cc2cda9a7fc8f48d2b6ced973af",
-  "pipeline/build_lexicon.py": "80b781609919b061cd114e6434ef44c04ec9004e18dd1978356bc0c53e21da8e",
+  "pipeline/build_freq.py": "60c3ff9a8d199a139f311033ae409899ed8e234a32593614654bb61cf8059390",
+  "pipeline/build_lexicon.py": "31d1f5fac19b4bccac510fbf0fc141673b0eef6c073d5b7569e21a991c6c26c8",
   "pipeline/build_sentences.py": "23cc4409f6b5fd3ab95f8de79eb8c2cb257701639690afa22ad25133711fd9ff",
   "pipeline/build_bundle.py": "02312ec1d815af6e3a9d2799cee5e0a5a6d53f3418e0c18179a8dfc6d2104e1f",
   "pipeline/irregularity.py": "37318f412e77e732a8b5563d373b29cd156eadbf71ce5e7e07496e99af84cf73",
@@ -39,8 +39,9 @@
   "pipeline/clause_shape.py": "c621aff33c85e96bf2a85df4adb288a74d2d07b640f7afeefeb6055b210104f0",
   "sources/lino2.csv": "4e9450d6bd1f6230f9377d61e33b0b49e479dbb24fc94a697d13ed9dbf8378fc",
   "pipeline/lino.py": "d2e791a151c9e1d86dfca4ecbc1b864ba9959300740b3b0453d649540ecdc70e",
+  "sources/igc_forms.tsv": "31540a9976d47f41d2b8cd3994b9ded42e47e25bc65b2ef36e54ee6fd4f03baa",
   "sources/islensk_nutimamalsordabok_2026-02.xml": "30b4f7ca486c4b580358261ce7c42593a49ac5ed38c295582a6e5ebb628ae0a9",
-  "data/ino.json": "8205b19f86f36f1d6db36ae79dc4e3e4a7325f518359973ab033626aa7de1db0",
+  "data/ino.json": "2bb3e867fcd43dc8e5b16a57d692057691600dccd58067692f7d3e438a576197",
   "pipeline/phrases.py": "c3fe07cc0596fd4151fc3942d92561b38890aedae3cc954c5afad73107c97520",
   "pipeline/frame_allow.py": "bcffd1d7de8ab255f2c8add0b70906a60b78ba99ba597b0a9409cc2a344d55dc",
   "pipeline/story_gaps.py": "215e257355aa1cacbb44e066f11f20b2319d7cfa9f113da38991a19d2b033b2c",
@@ -131,11 +132,11 @@
   "content/villuveidar/villur.tsv": "20130864c8d7f58594feab6a1827c6a4a92295455d33d1ef746aa60e75aefea8"
  },
  "artifacts": {
-  "data/freq_lemmas.json": "04e08dc9e6933b597540a06bce8719c0df96d3eb15e6fb55674522001ec5c594",
-  "data/lexicon.json": "55bac9c366360bf1c0e5d8a39c5701b3eaf228ee665b2b80da0a4b0828efeef9",
+  "data/freq_lemmas.json": "6bf6b9f7cfa1d1bcd94cfb66e284a7532f47d9a023e7af7dcea28a359182c411",
+  "data/lexicon.json": "7c73578099f0dbdd23a483326ea27084abede690d177fe5c5e35343a785471de",
   "data/sentences.json": "0205331644e933b5583d219b6eee95fdd81f7f444739d1df2cb9141bf7a2ce94",
-  "data/data_bundle.js": "6c3f3f22d36da6093044240eb626c195c3f0ac9204fadfdf30be1498b7adcb38",
-  "data/exercises.js": "5c39b820e9a2b36167ec7687eeeaed0cfb4e750a18721ae10a38923a821c28d0",
+  "data/data_bundle.js": "66c1339ebc1aac44deaeb58603cb88482542b705b8fdf8e325174ad4d45cb018",
+  "data/exercises.js": "9ee5f79e6013e96cf68dd8df84b0a2b12a625c7d16a2abe95ad672ec590021dd",
   "data/word_parts.js": "d128ad687dc14969c6f6e3a18fdb23233dccfdc50af9a5be30abd98d75f3515c"
  },
  "counts": {

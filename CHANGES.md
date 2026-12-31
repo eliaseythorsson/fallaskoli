@@ -6,6 +6,20 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Tíðniröðun orða: ritað mál bætist við skjátextana (#137)
+- Röð orðaforðans (hvaða orð nemandinn sér fyrst) byggði eingöngu á tíðni í skjátextum kvikmynda (OpenSubtitles). Nú er
+  hún blönduð tíðni í rituðu máli: talningu Icegrams (Miðeind, MIT), sem er byggð á Risamálheild og fréttum. Röðin er
+  margfeldismeðaltal (geometric mean) sætanna tveggja; orð sem er 100. í kvikmyndum og 400. í rituðu máli verður 200.
+  Leiðréttingarnar halda sér og vega jafn mikið og áður: ×3 fyrir orð skólaefnisins og LÍNO-2, ×0,1 fyrir kvikmyndamál.
+- Orð úr skóla og samfélagi færast framar í sínum orðflokki (*rannsókn* úr 160. sæti í 80., *nemandi* úr 135. í 61.,
+  *samfélag* úr 266. í 115.) og kvikmyndaorð aftar (*herra* úr 125. í 491., *byssa* úr 141. í 459.). Orð úr fréttum og
+  dómsmálum færast líka framar (*reglugerð*, *hluthafi*) og nokkur hversdagsleg barnaorð aftar (*risaeðla*, *mörgæs*).
+  Sömu orð og áður eru í orðaforðanum, aðeins í annarri röð, og sjaldgæfni þeirra er óbreytt. *Skella* er tvær sagnir í
+  BÍN og nú er það sú sterka sem er í orðasafninu; hún hefur sína eigin skýringu (*rekast í e-ð af krafti*).
+- Talningin er í `sources/igc_forms.tsv` með sha256, gerð einu sinni með `tools/igc-forms.py`; smíðin þarf ekki 215 MB
+  líkanið. Orðmynd sem fleiri en eitt orð á (*við*, *hafa*, *varð*) er deilt á orðin eftir sömu reglu og í skjátextunum
+  (`pipeline/build_freq.py`).
+
 ### Gögnin smíðuð með Greyni 4.4 (#250)
 - Gögnin eru nú smíðuð með reynir 4.4.0, islenska 2.3.0, islenska-data 5.0.1 og tokenizer 3.7.0
   (`requirements/build.txt` og `requirements/build.lock.txt`, sem smíðagámurinn les), sömu útgáfum
