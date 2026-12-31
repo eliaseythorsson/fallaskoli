@@ -256,6 +256,9 @@ async function finishCard(pg = page) {
       const body = card().querySelector(".wcbody");
       const opts = [...body.querySelectorAll(".wcopts button")];
       if (opts.length) opts[0].click();
+      /* The pupil's own sentence, not judged (#135). */
+      const box = body.querySelector("textarea.wctext");
+      if (box) box.value = `Orðið er ${card().querySelector(".wcword").textContent} hér.`;
       const check = body.querySelector("[data-wc=check]");
       if (check) check.click();
       const next = body.querySelector("[data-wc=next]");
@@ -4570,6 +4573,22 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
       const entry = { id, text: card().innerText, defOnScreen: !!body.querySelector(".wcdef"), options: opts.map((b) => b.textContent) };
       if (id === "lesa") { log.push(entry); next.click(); continue; }
       if (id === "mat") { log.push(entry); opts[1].click(); continue; }
+      if (id === "eigin_setning") {
+        /* #135: first without the word, then with it. */
+        const A = window.FALLASKOLI, box = body.querySelector("textarea"), xp = A.S.xp;
+        const say = (t) => { box.value = t; body.querySelector("[data-wc=check]").click(); return body.querySelector(".wcafter").innerText; };
+        entry.empty = say("  ");
+        entry.absent = say("Hundurinn minn sefur.");
+        entry.skip = !!body.querySelector("[data-wc=skip]");
+        entry.xpBefore = A.S.xp - xp;
+        entry.done = say("Geimskipið LEYNISETNING lenti einnig hér.");
+        entry.colour = body.querySelector(".wcwhy").className;
+        entry.xp = A.S.xp - xp;
+        entry.locked2 = box.disabled;
+        log.push(entry);
+        body.querySelector("[data-wc=next]").click();
+        continue;
+      }
       const multi = !!body.querySelector(".wcopts.multi");
       opts[0].click();
       if (multi) body.querySelector("[data-wc=check]").click();
@@ -4583,12 +4602,20 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
     const A = window.FALLASKOLI;
     return { log, open: !!card(), run: !!A.run, cur: !!A.cur, cards: A.S.wordCards,
       learning: Object.entries(A.S.learning).filter(([, r]) => r.s === "l").map(([k]) => k),
+      leak: JSON.stringify([A.S, A.sess, { ...localStorage }]).includes("LEYNISETNING"),
+      entries: ((A.S.wordKnowledge["einnig|ao"] || {}).e || []).length,
       stored: (JSON.parse(localStorage.getItem("fallaskoli.v5." + A.S.profile.id) || "{}").wordCards) || null };
   });
 
   const first = await walk();
   const ids = first.log.map((x) => x.id);
-  ok(ids.join(",") === "lesa,mat,skyring,skyld,flokkur", "#15: the steps of einnig's card: " + ids.join(","));
+  ok(ids.join(",") === "lesa,mat,skyring,eigin_setning,skyld,flokkur", "#15: the steps of einnig's card: " + ids.join(","));
+  const own = first.log.find((x) => x.id === "eigin_setning") || {};
+  ok(/Skrifaðu svarið/.test(own.empty) && /Notaðu orðið einnig/.test(own.absent) && own.skip && own.xpBefore === 0,
+    "#135: an empty box or a sentence without the word: " + JSON.stringify(own));
+  ok(/Orðið er í setningunni\./.test(own.done) && /hvorki rétt né röng/.test(own.done) && !/\b(ok|no)\b/.test(own.colour)
+    && own.xp === 10 && own.locked2 && !own.defOnScreen, "#135: the sentence with the word: " + JSON.stringify(own));
+  ok(!first.leak && first.entries === 0, "#135: the pupil's sentence was kept, or counted as an answer about the word");
   const explain = first.log.find((x) => x.id === "skyring");
   ok(explain && !explain.defOnScreen && explain.options.length === 3
     && explain.options.filter((o) => o === opened.def).length === 1
@@ -4622,6 +4649,13 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
         const body = card().querySelector(".wcbody");
         const opts = [...body.querySelectorAll(".wcopts button")];
         if (body.dataset.step === "lesa") { body.querySelector("[data-wc=next]").click(); continue; }
+        if (body.dataset.step === "eigin_setning") {
+          /* #135: a pupil who finds no sentence may go on without one. */
+          body.querySelector("textarea").value = "Hundurinn minn sefur.";
+          body.querySelector("[data-wc=check]").click();
+          body.querySelector("[data-wc=skip]").click();
+          continue;
+        }
         opts[opts.length - 1].click();
         const check = body.querySelector("[data-wc=check]");
         if (check) check.click();

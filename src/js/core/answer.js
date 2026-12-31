@@ -147,6 +147,7 @@ import { noteReviewsPassed } from "./mending.js";
 import { afterAnswer, wordRecord } from "./wordknowledge.js";
 import { cardOf } from "./wordcard.js";
 import { graderOf } from "./catalogue.js";
+import { wordInText } from "./wordform.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Session} Session */
@@ -1350,6 +1351,32 @@ export function judgeBonus(task, text, pupil = null) {
       rec({ skill: "ordaford", word: task.word, ok: true, xp, counts: false }),
       count("meanings"),
     ],
+    finish: null, detail: {}, resp: null,
+  };
+}
+
+/**
+ * The Orðakort's own sentence for a pupil without server grading (#135,
+ * docs/adr/0004). Nobody reads the sentence: the page only looks for a form
+ * of the word in it. So a finished one is NOT JUDGED — `ok` null, verdict
+ * `notjudged`, the XP a server-graded sentence earns for finishing — and
+ * with `finish: null`, because no question of any type was answered: no
+ * tally, no word entry, nothing for mastery. Pending, with nothing used up,
+ * when the box is empty or the word is not there (`detail.ask`). A compound
+ * is not enough here, as it is for the server (core/wordform.js): the pupil
+ * is told that the word is there, so it must be.
+ *
+ * @param {Record<string, any>} task  tasks/wordcard.js `stepUnjudged`: { skill, n, base, askAbsent }
+ * @param {string} text @param {?Pupil} [pupil]
+ * @returns {Judgement}
+ */
+export function judgeOwnSentence(task, text, pupil = null) {
+  if (!String(text || "").trim()) return pending("empty");
+  if (wordInText(task.n, text) !== "whole") return pending("absent", { ask: task.askAbsent });
+  const xp = Math.round(task.base * dayMult(historyOf(pupil).streak));
+  return {
+    ok: null, verdict: "notjudged", pending: false, findings: [], xp,
+    effects: [{ do: "seen", skill: task.skill, word: null, xp }],
     finish: null, detail: {}, resp: null,
   };
 }

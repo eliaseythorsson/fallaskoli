@@ -33,7 +33,7 @@ import { saveCard } from "../../src/js/core/wordcard.js";
 import { catalogueEntry, CATALOGUE_IDS } from "../../src/js/core/catalogue.js";
 import { typeById, enabled, makeView } from "../../src/js/tasks/index.js";
 import { serverQuestion } from "../../src/js/control/serverask.js";
-import { buildCard, REPLACES, linksText, setningTask, tengslTask, eiginTask, SETNING, TENGSL, EIGIN, LINKS }
+import { buildCard, REPLACES, linksText, setningTask, tengslTask, eiginTask, SETNING, TENGSL, EIGIN, LINKS, UNJUDGED }
   from "../../src/js/tasks/wordcard.js";
 import { ordMeaningRead } from "../../src/js/tasks/ordaford.js";
 import { typesPolicy } from "../../src/js/core/run.js";
@@ -117,8 +117,9 @@ test("step 5 is never skipped: every card of a switched-on pupil asks for three 
     assert.equal(step.links, LINKS);
     if (!off.steps.some((s) => s.id === "skyld")) without++;
     /* The free text does not take a step that the structured card has no
-       replacement for: whatever is not 3–5 is the same. */
-    const rest = (c) => c.steps.filter((s) => ![...Object.values(REPLACES).flat(), ...Object.keys(REPLACES)].includes(s.id));
+       replacement for: whatever is not 3–5 is the same. (`UNJUDGED` is
+       step 4 for a pupil without the switch, #135; `min` is asked instead.) */
+    const rest = (c) => c.steps.filter((s) => ![...Object.values(REPLACES).flat(), ...Object.keys(REPLACES), UNJUDGED].includes(s.id));
     assert.deepEqual(rest(on), rest(off), key(w));
   }
   assert.ok(without > 0, "some words have no structured step 5 — and get the free one all the same");

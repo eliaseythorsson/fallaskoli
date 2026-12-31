@@ -181,6 +181,7 @@ export function sessionControl() {
            session the pupil chose. */
         ask: (task) => serverQuestion(task, { read: this.serverRead || noReader, pupil: this }),
         settle: (task, j) => settle(this.S, newSession(this.S), task, j),
+        pupil: this,              // the sentence nobody judges (#135) reads the day streak
       });
     },
 
