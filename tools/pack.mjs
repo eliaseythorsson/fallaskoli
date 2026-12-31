@@ -25,6 +25,8 @@ export const INCLUDE = [
      and the generated data; the hand-written content is read by
      pipeline/content_io.py */
   "pipeline", "sources", "content", "data",
+  /* the LÍNO-2 batches waiting for a reader (tools/lino-frames) */
+  "review",
   "tsconfig.json", ".gitattributes",
   /* ./scripts/build.sh runs every test, and they read these */
   ".github", ".gitignore", ".nvmrc", ".editorconfig",

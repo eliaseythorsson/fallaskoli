@@ -1,0 +1,27 @@
+{
+ "id": "1ea0754103aa7832-v1",
+ "status": "parsed",
+ "second": null,
+ "sampleRate": 0.05,
+ "minSample": 20,
+ "sampleSeed": "fallaskoli-lino-22",
+ "redoThreshold": 0.05,
+ "pairs": 139,
+ "counts": {
+  "rejected": 12,
+  "unchecked": 127,
+  "disagree": 0,
+  "unattested": 0,
+  "sample": 0,
+  "agreed": 0
+ },
+ "icegrams": {
+  "versions": {
+   "icegrams": "2.3.0",
+   "icegrams-data": "2026.11.0"
+  },
+  "recorded": true,
+  "counted": 127,
+  "never": 41
+ }
+}

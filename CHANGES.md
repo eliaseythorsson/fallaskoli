@@ -6,6 +6,13 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### LÍNO-2: fyrsta lotan, 300 algengustu orðin — í vinnslu (#24)
+- Allt er tilbúið nema það sem þarf API-lykil að Claude: önnur skoðun á pörunum og viðbótarsetningarnar (#23).
+  Fyrri umferðin var gerð fyrir 151 nafnorð og gaf 139 pör orðs og ramma; 127 þeirra standast þáttun á gögnunum
+  eins og þau eru nú (Greynir 4.4). Skrefin sem eru eftir standa í `review/lino-rammar/1ea0754103aa7832-v1/NAEST.md`.
+- Enginn API-lykill var til, svo Claude Opus 5.5 svaraði fyrirmælum fyrri umferðarinnar í Claude Code-lotu; hvert
+  svar segir það (`opus-agent/answers/`). Engin gögn og engar setningar breytast fyrr en skrefunum er lokið.
+
 ### Tuttugu nýir textar í Lesskilningi og Frásögn (#34)
 - 20 nýir textar í `content/textar/`, tíu sögur og tíu fræðitextar, fjórir á hverri þyngd frá 1 upp í 5
   (áður voru engir textar á þyngd 4 og 5), með merkjum, vísunum fornafna og spurningum. Fjórar sögur hafa

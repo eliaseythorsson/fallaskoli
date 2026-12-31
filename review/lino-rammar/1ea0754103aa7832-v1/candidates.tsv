@@ -1,0 +1,161 @@
+# UPPRUNI (mál #24, 8.12.2026): Þessar tillögur komu EKKI úr API-keyrslu.
+# Enginn ANTHROPIC_API_KEY var til í umhverfinu, svo Claude Opus 5.5 svaraði
+# sömu fyrirmælum (prefix.txt + notandaumferðin) sjálft, í Claude Code-lotu,
+# fyrir 151 LÍNO-2-nafnorð í sætum 1–300. Svörin eru í answers/ (hvert með
+# „_fake“) og þessi skrá var gerð úr þeim með
+#   node tools/lino-frames/run.mjs --fake review/lino-rammar/1ea0754103aa7832-v1/opus-agent/answers \
+#        --words <nafnorðin 151, sjá run.json> --out <mappa>
+# Dálkurinn „líkan“ segir claude-opus-5-5 af því að tólið skrifar hann svo;
+# run.json segir "mode": "fake". Önnur skoðun (Fable 5.2) hefur ekki verið keyrð.
+#
+# Tillögur: LÍNO-2-nafnorð í nafnorðarömmum (tools/lino-frames/run.mjs, mál #21)
+#
+# EKKI yfirfarið. Líkanið taldi að MERKINGIN gengi upp; enginn maður hefur lesið
+# setningarnar. Sjálfsprófunin (#22) og eigandinn ákveða hvað fer í
+# content/setningar/lino-rammar.tsv. Dálkarnir orð og rammi eru skrifaðir
+# nákvæmlega eins og þar.
+#
+# Dálkar: orð, kyn, rammi (setningin úr setningar.tsv), nr (númer rammans í
+# þessari keyrslu), mynd (BÍN-mark eyðunnar), í eyðunni (orðið sem stendur þar
+# núna), rök (líkansins, á ensku), líkan, keyrsla (forskeyti + útgáfa fyrirmæla)
+#
+orð	kyn	rammi	nr	mynd	í eyðunni	rök	líkan	keyrsla
+hluti	kk	Ég fann lykilinn aftur.	75	ÞFETgr	lykilinn	found a missing piece again	claude-opus-5-5	1ea0754103aa7832-v1
+hluti	kk	Ég fann símann undir rúminu.	227	ÞFETgr	símann	a missing piece under the bed	claude-opus-5-5	1ea0754103aa7832-v1
+breyting	kvk	Þetta gerðist allt vegna bílsins.	178	EFETgr	bílsins	a change can cause events	claude-opus-5-5	1ea0754103aa7832-v1
+breyting	kvk	Þetta gerðist allt vegna bílanna.	179	EFFTgr	bílanna	changes can cause events	claude-opus-5-5	1ea0754103aa7832-v1
+breyting	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a change	claude-opus-5-5	1ea0754103aa7832-v1
+einstaklingur	kk	Hamingjan skiptir mestu máli.	24	NFETgr	Hamingjan	the individual matters most	claude-opus-5-5	1ea0754103aa7832-v1
+starf	hk	Skólinn byrjar á morgun.	16	NFETgr	Skólinn	a new job starts tomorrow	claude-opus-5-5	1ea0754103aa7832-v1
+meðferð	kvk	Skólinn byrjar á morgun.	16	NFETgr	Skólinn	treatment starts tomorrow	claude-opus-5-5	1ea0754103aa7832-v1
+heimild	kvk	Við bíðum eftir svari frá skólanum.	335	ÞGFET	svari	waiting for permission from school	claude-opus-5-5	1ea0754103aa7832-v1
+hugmynd	kvk	Bókin er skemmtileg.	36	NFETgr	Bókin	an idea can be fun	claude-opus-5-5	1ea0754103aa7832-v1
+hugmynd	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains the idea	claude-opus-5-5	1ea0754103aa7832-v1
+hlutverk	hk	Ég ætla að læra lagið.	83	ÞFETgr	lagið	an actor learns a role	claude-opus-5-5	1ea0754103aa7832-v1
+þjóð	kvk	Þetta er saga um vináttu.	70	ÞFET	vináttu	a story about a nation	claude-opus-5-5	1ea0754103aa7832-v1
+svið	hk	Blómið er fallegt.	20	NFETgr	Blómið	a stage can be beautiful	claude-opus-5-5	1ea0754103aa7832-v1
+svið	hk	Húsið er stórt.	34	NFETgr	Húsið	a stage is big	claude-opus-5-5	1ea0754103aa7832-v1
+svið	hk	Húsið er minna en ég hélt.	200	NFETgr	Húsið	a stage smaller than expected	claude-opus-5-5	1ea0754103aa7832-v1
+mat	hk	Bókin kom mér á óvart.	149	NFETgr	Bókin	an assessment can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+tillaga	kvk	Ég hef lesið bókina.	80	ÞFETgr	bókina	one has read the proposal	claude-opus-5-5	1ea0754103aa7832-v1
+tillaga	kvk	Stelpan las söguna upphátt.	191	ÞFETgr	söguna	a girl reads a proposal aloud	claude-opus-5-5	1ea0754103aa7832-v1
+tillaga	kvk	Ef ég væri þú myndi ég lesa bókina aftur.	367	ÞFETgr	bókina	advice to reread the proposal	claude-opus-5-5	1ea0754103aa7832-v1
+samningur	kk	Mamma les blaðið núna.	76	ÞFETgr	blaðið	mother reads the contract	claude-opus-5-5	1ea0754103aa7832-v1
+samningur	kk	Ég hef lesið bókina.	80	ÞFETgr	bókina	one has read the contract	claude-opus-5-5	1ea0754103aa7832-v1
+samningur	kk	Þú mátt lesa bókina núna.	81	ÞFETgr	bókina	one may read the contract	claude-opus-5-5	1ea0754103aa7832-v1
+samningur	kk	Ef ég væri þú myndi ég lesa bókina aftur.	367	ÞFETgr	bókina	advice to reread the contract	claude-opus-5-5	1ea0754103aa7832-v1
+þróun	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a development	claude-opus-5-5	1ea0754103aa7832-v1
+svæði	hk	Blómið er fallegt.	20	NFETgr	Blómið	an area can be beautiful	claude-opus-5-5	1ea0754103aa7832-v1
+svæði	hk	Húsið er stórt.	34	NFETgr	Húsið	an area is big	claude-opus-5-5	1ea0754103aa7832-v1
+svæði	hk	Ég sá fjallið úr bílnum.	78	ÞFETgr	fjallið	an area seen from a car	claude-opus-5-5	1ea0754103aa7832-v1
+upphaf	hk	Ég man daginn vel.	71	ÞFETgr	daginn	one remembers the beginning	claude-opus-5-5	1ea0754103aa7832-v1
+tilvik	hk	Við töluðum um ferðina.	84	ÞFETgr	ferðina	people talk about an incident	claude-opus-5-5	1ea0754103aa7832-v1
+tilvik	hk	Við ræddum hugmyndina lengi.	248	ÞFETgr	hugmyndina	an incident discussed at length	claude-opus-5-5	1ea0754103aa7832-v1
+atriði	hk	Ég man daginn vel.	71	ÞFETgr	daginn	one remembers a scene	claude-opus-5-5	1ea0754103aa7832-v1
+atriði	hk	Ég ætla að læra lagið.	83	ÞFETgr	lagið	learning a scene for a show	claude-opus-5-5	1ea0754103aa7832-v1
+atriði	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a point	claude-opus-5-5	1ea0754103aa7832-v1
+atriði	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains a point again	claude-opus-5-5	1ea0754103aa7832-v1
+tilfelli	hk	Við töluðum um ferðina.	84	ÞFETgr	ferðina	people talk about a case	claude-opus-5-5	1ea0754103aa7832-v1
+tilfelli	hk	Við ræddum hugmyndina lengi.	248	ÞFETgr	hugmyndina	a case discussed at length	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	an analysis can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Kennarinn spurði mig um bókina í tímanum.	297	ÞFETgr	bókina	teacher asks about the analysis	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Kennarinn spurði hvort við hefðum lokið verkefninu.	353	ÞGFETgr	verkefninu	finishing an analysis	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Ég ætla að klára verkefnið áður en ég fer út.	361	ÞFETgr	verkefnið	finishing an analysis	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Kennarinn sagði að ritgerðin mætti vera lengri.	366	NFETgr	ritgerðin	an analysis could be longer	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.	396	ÞGFETgr	verkefninu	handing in an analysis late	claude-opus-5-5	1ea0754103aa7832-v1
+greining	kvk	Mamma sagði að við ættum að klára verkefnið áður en við horfðum á myndina.	411	ÞFETgr	verkefnið	finishing an analysis	claude-opus-5-5	1ea0754103aa7832-v1
+samhengi	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains the context	claude-opus-5-5	1ea0754103aa7832-v1
+samhengi	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains the context again	claude-opus-5-5	1ea0754103aa7832-v1
+merking	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a meaning	claude-opus-5-5	1ea0754103aa7832-v1
+tafla	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a table	claude-opus-5-5	1ea0754103aa7832-v1
+vandamál	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a problem	claude-opus-5-5	1ea0754103aa7832-v1
+vandamál	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains a problem again	claude-opus-5-5	1ea0754103aa7832-v1
+umfjöllun	kvk	Ég hef lesið bókina.	80	ÞFETgr	bókina	one has read the review	claude-opus-5-5	1ea0754103aa7832-v1
+umfjöllun	kvk	Við töluðum um ferðina.	84	ÞFETgr	ferðina	people talk about the coverage	claude-opus-5-5	1ea0754103aa7832-v1
+umfjöllun	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	coverage can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+umfjöllun	kvk	Kennarinn sagði að ritgerðin mætti vera lengri.	366	NFETgr	ritgerðin	a review could be longer	claude-opus-5-5	1ea0754103aa7832-v1
+umfjöllun	kvk	Kennarinn spurði hvort einhver hefði lesið kaflann.	370	ÞFETgr	kaflann	has anyone read the review	claude-opus-5-5	1ea0754103aa7832-v1
+umfjöllun	kvk	Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.	400	ÞFET	ritgerð	writing a review of a book	claude-opus-5-5	1ea0754103aa7832-v1
+móðir	kvk	Þetta er saga um vináttu.	70	ÞFET	vináttu	a story about a mother	claude-opus-5-5	1ea0754103aa7832-v1
+faðir	kk	Þetta er saga um vináttu.	70	ÞFET	vináttu	a story about a father	claude-opus-5-5	1ea0754103aa7832-v1
+frásögn	kvk	Ég man daginn vel.	71	ÞFETgr	daginn	one remembers a narrative well	claude-opus-5-5	1ea0754103aa7832-v1
+athugasemd	kvk	Ég hef lesið bókina.	80	ÞFETgr	bókina	one has read the comment	claude-opus-5-5	1ea0754103aa7832-v1
+athugasemd	kvk	Þetta gerðist allt vegna bílsins.	178	EFETgr	bílsins	a comment can cause events	claude-opus-5-5	1ea0754103aa7832-v1
+athugasemd	kvk	Ef ég væri þú myndi ég lesa bókina aftur.	367	ÞFETgr	bókina	advice to reread a comment	claude-opus-5-5	1ea0754103aa7832-v1
+skilgreining	kvk	Stelpan las söguna upphátt.	191	ÞFETgr	söguna	a girl reads a definition aloud	claude-opus-5-5	1ea0754103aa7832-v1
+skilgreining	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a definition	claude-opus-5-5	1ea0754103aa7832-v1
+skilgreining	kvk	Ef ég væri þú myndi ég lesa bókina aftur.	367	ÞFETgr	bókina	advice to reread the definition	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Bókin er skemmtileg.	36	NFETgr	Bókin	a character can be fun	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Við töluðum um ferðina.	84	ÞFETgr	ferðina	people talk about a character	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Við ræddum hugmyndirnar í tímanum.	160	ÞFFTgr	hugmyndirnar	characters discussed in class	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Ég teiknaði mynd af hestinum.	164	ÞGFETgr	hestinum	one draws the character	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Við ræddum hugmyndina lengi.	248	ÞFETgr	hugmyndina	a character discussed at length	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Ég man ekki eftir myndinni.	255	ÞGFETgr	myndinni	one may not remember a character	claude-opus-5-5	1ea0754103aa7832-v1
+persóna	kvk	Kennarinn spurði mig um bókina í tímanum.	297	ÞFETgr	bókina	teacher asks about the character	claude-opus-5-5	1ea0754103aa7832-v1
+heiti	hk	Ég gleymdi alveg bókinni.	170	ÞGFETgr	bókinni	one can forget a name	claude-opus-5-5	1ea0754103aa7832-v1
+heiti	hk	Ég man ekki eftir myndinni.	255	ÞGFETgr	myndinni	one may not remember a name	claude-opus-5-5	1ea0754103aa7832-v1
+heiti	hk	Kennarinn spurði mig um bókina í tímanum.	297	ÞFETgr	bókina	teacher asks about the name	claude-opus-5-5	1ea0754103aa7832-v1
+áætlun	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a plan	claude-opus-5-5	1ea0754103aa7832-v1
+áætlun	kvk	Ég ætla að klára verkefnið áður en ég fer út.	361	ÞFETgr	verkefnið	finishing a plan	claude-opus-5-5	1ea0754103aa7832-v1
+lýsing	kvk	Stelpan las söguna upphátt.	191	ÞFETgr	söguna	a girl reads a description aloud	claude-opus-5-5	1ea0754103aa7832-v1
+lýsing	kvk	Þótt bókin væri löng las ég hana til enda.	358	NFETgr	bókin	a long description read to the end	claude-opus-5-5	1ea0754103aa7832-v1
+lýsing	kvk	Ég ætla að klára verkefnið áður en ég fer út.	361	ÞFETgr	verkefnið	finishing a description	claude-opus-5-5	1ea0754103aa7832-v1
+lýsing	kvk	Kennarinn sagði að ritgerðin mætti vera lengri.	366	NFETgr	ritgerðin	a description could be longer	claude-opus-5-5	1ea0754103aa7832-v1
+lýsing	kvk	Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.	396	ÞGFETgr	verkefninu	handing in a description late	claude-opus-5-5	1ea0754103aa7832-v1
+skráning	kvk	Skólinn byrjar á morgun.	16	NFETgr	Skólinn	registration starts tomorrow	claude-opus-5-5	1ea0754103aa7832-v1
+skráning	kvk	Kennarinn spurði hvort við hefðum lokið verkefninu.	353	ÞGFETgr	verkefninu	finishing the registration	claude-opus-5-5	1ea0754103aa7832-v1
+skráning	kvk	Ég ætla að klára verkefnið áður en ég fer út.	361	ÞFETgr	verkefnið	finishing the registration	claude-opus-5-5	1ea0754103aa7832-v1
+aðstoð	kvk	Við komumst ekki af án vatns.	173	EFET	vatns	cannot manage without help	claude-opus-5-5	1ea0754103aa7832-v1
+aðstoð	kvk	Við bíðum eftir svari frá skólanum.	335	ÞGFET	svari	waiting for help from school	claude-opus-5-5	1ea0754103aa7832-v1
+samvinna	kvk	Við komumst ekki af án vatns.	173	EFET	vatns	cannot manage without cooperation	claude-opus-5-5	1ea0754103aa7832-v1
+viðbragð	hk	Bókin kom mér á óvart.	149	NFETgr	Bókin	a reaction can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+orsök	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a cause	claude-opus-5-5	1ea0754103aa7832-v1
+merki	hk	Húsið er hvítt.	32	NFETgr	Húsið	a sign can be white	claude-opus-5-5	1ea0754103aa7832-v1
+merki	hk	Ég teiknaði mynd af hesti.	162	ÞGFET	hesti	one draws a sign	claude-opus-5-5	1ea0754103aa7832-v1
+merki	hk	Ég sá hönd á myndinni.	313	ÞFET	hönd	a sign seen in a picture	claude-opus-5-5	1ea0754103aa7832-v1
+merki	hk	Ég sá höndina á myndinni.	314	ÞFETgr	höndina	a sign seen in a picture	claude-opus-5-5	1ea0754103aa7832-v1
+viðfangsefni	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a topic	claude-opus-5-5	1ea0754103aa7832-v1
+viðfangsefni	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains a topic again	claude-opus-5-5	1ea0754103aa7832-v1
+stúlka	kvk	Þetta er saga um vináttu.	70	ÞFET	vináttu	a story about a girl	claude-opus-5-5	1ea0754103aa7832-v1
+ályktun	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a conclusion	claude-opus-5-5	1ea0754103aa7832-v1
+mæling	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	a measurement can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+mæling	kvk	Kennarinn spurði hvort við hefðum lokið verkefninu.	353	ÞGFETgr	verkefninu	finishing a measurement	claude-opus-5-5	1ea0754103aa7832-v1
+mæling	kvk	Ég ætla að klára verkefnið áður en ég fer út.	361	ÞFETgr	verkefnið	finishing a measurement	claude-opus-5-5	1ea0754103aa7832-v1
+viðbót	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	an addition can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+yfirborð	hk	Húsið er hvítt.	32	NFETgr	Húsið	a surface can be white	claude-opus-5-5	1ea0754103aa7832-v1
+skipulag	hk	Við komumst ekki af án vatns.	173	EFET	vatns	cannot manage without organisation	claude-opus-5-5	1ea0754103aa7832-v1
+fyrirbæri	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a phenomenon	claude-opus-5-5	1ea0754103aa7832-v1
+fyrirbæri	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains a phenomenon again	claude-opus-5-5	1ea0754103aa7832-v1
+samþykki	hk	Við bíðum eftir svari frá skólanum.	335	ÞGFET	svari	waiting for consent from school	claude-opus-5-5	1ea0754103aa7832-v1
+ferli	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a process	claude-opus-5-5	1ea0754103aa7832-v1
+ferli	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains a process again	claude-opus-5-5	1ea0754103aa7832-v1
+magn	hk	Bókin kom mér á óvart.	149	NFETgr	Bókin	an amount can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+tækni	kvk	Við komumst ekki af án vatns.	173	EFET	vatns	cannot manage without technology	claude-opus-5-5	1ea0754103aa7832-v1
+tækni	kvk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains a technique	claude-opus-5-5	1ea0754103aa7832-v1
+skáld	hk	Þetta er saga um vináttu.	70	ÞFET	vináttu	a story about a poet	claude-opus-5-5	1ea0754103aa7832-v1
+hegðun	kvk	Við töluðum um ferðina.	84	ÞFETgr	ferðina	people talk about behaviour	claude-opus-5-5	1ea0754103aa7832-v1
+hegðun	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	behaviour can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+hegðun	kvk	Við ræddum hugmyndina lengi.	248	ÞFETgr	hugmyndina	behaviour discussed at length	claude-opus-5-5	1ea0754103aa7832-v1
+hegðun	kvk	Við ræddum vandamálið lengi í gærkvöldi.	317	ÞFETgr	vandamálið	behaviour discussed at length	claude-opus-5-5	1ea0754103aa7832-v1
+framhald	hk	Ég hlakka til sumarsins.	127	EFETgr	sumarsins	looking forward to a sequel	claude-opus-5-5	1ea0754103aa7832-v1
+hækkun	kvk	Við töluðum um ferðina.	84	ÞFETgr	ferðina	people talk about a price rise	claude-opus-5-5	1ea0754103aa7832-v1
+hækkun	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	a rise can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+lengd	kvk	Bókin kom mér á óvart.	149	NFETgr	Bókin	a length can surprise	claude-opus-5-5	1ea0754103aa7832-v1
+gagnrýni	kvk	Ég hef lesið bókina.	80	ÞFETgr	bókina	one has read the review	claude-opus-5-5	1ea0754103aa7832-v1
+gagnrýni	kvk	Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.	400	ÞFET	ritgerð	writing a review of a book	claude-opus-5-5	1ea0754103aa7832-v1
+manneskja	kvk	Þarna úti stendur kona.	7	NFET	kona	a person standing outside	claude-opus-5-5	1ea0754103aa7832-v1
+manneskja	kvk	Þarna er hestur.	141	NFET	hestur	there is a person	claude-opus-5-5	1ea0754103aa7832-v1
+manneskja	kvk	Ég teiknaði mynd af hesti.	162	ÞGFET	hesti	one draws a person	claude-opus-5-5	1ea0754103aa7832-v1
+manneskja	kvk	Ég sá hönd á myndinni.	313	ÞFET	hönd	a person seen in a picture	claude-opus-5-5	1ea0754103aa7832-v1
+byrjun	kvk	Bókin er skemmtileg.	36	NFETgr	Bókin	a beginning can be fun	claude-opus-5-5	1ea0754103aa7832-v1
+byrjun	kvk	Ég man daginn vel.	71	ÞFETgr	daginn	one remembers the beginning	claude-opus-5-5	1ea0754103aa7832-v1
+fræðsla	kvk	Skólinn byrjar á morgun.	16	NFETgr	Skólinn	a series of talks starts tomorrow	claude-opus-5-5	1ea0754103aa7832-v1
+fræðsla	kvk	Bókin er skemmtileg.	36	NFETgr	Bókin	a talk can be fun	claude-opus-5-5	1ea0754103aa7832-v1
+námskeið	hk	Kennarinn spurði hvort við hefðum lokið verkefninu.	353	ÞGFETgr	verkefninu	teacher asks if a course is finished	claude-opus-5-5	1ea0754103aa7832-v1
+orðalag	hk	Kennarinn útskýrði dæmið fyrir bekknum í rólegheitum.	328	ÞFETgr	dæmið	teacher explains the wording	claude-opus-5-5	1ea0754103aa7832-v1
+orðalag	hk	Kennarinn útskýrði dæmið aftur svo allir skildu það.	356	ÞFETgr	dæmið	teacher explains the wording again	claude-opus-5-5	1ea0754103aa7832-v1
+atvik	hk	Ég man daginn vel.	71	ÞFETgr	daginn	one remembers an incident	claude-opus-5-5	1ea0754103aa7832-v1
+atvik	hk	Ferðin tafðist vegna bílsins.	135	EFETgr	bílsins	an incident delays a trip	claude-opus-5-5	1ea0754103aa7832-v1
+atvik	hk	Ferðin féll niður vegna veðursins.	343	EFETgr	veðursins	an incident cancels a trip	claude-opus-5-5	1ea0754103aa7832-v1
+handrit	hk	Þetta er saga bæjarins.	128	EFETgr	bæjarins	the history of a manuscript	claude-opus-5-5	1ea0754103aa7832-v1
+handrit	hk	Þetta er saga bæjanna.	132	EFFTgr	bæjanna	the history of manuscripts	claude-opus-5-5	1ea0754103aa7832-v1
