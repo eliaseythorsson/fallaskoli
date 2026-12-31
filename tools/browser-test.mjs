@@ -2177,6 +2177,9 @@ await page.setViewport({ width: 1100, height: 900 });
       const offered = !!document.querySelector("#verdict .streakoffer, #streakgo") || !!A.streakOffer;
       /* As `settle` reports two hard words, through `finish` (core/outcome.js
          keeps them; the question is counted already, so not again). */
+      /* From an empty list: the wrong answers above may have made a word hard
+         by themselves, which depends on the questions the seed drew. */
+      A.run.rescue = [];
       A.finish({ correct: false, findings: [], hard: [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
         { word: "kona|kvk", action: "streak", times: 1, why: "" }] });
       return { diag,
@@ -2220,6 +2223,11 @@ await page.setViewport({ width: 1100, height: 900 });
   ok(mid.endless && mid.i === ENDLESS_N && mid.cur && !mid.summary,
     `Endalaus lota: after ${ENDLESS_N} answers the session is not still going: ` + JSON.stringify(mid));
   ok(mid.line === `${mid.i} svör · ${mid.c} rétt`, "Endalaus lota: the line does not say answers and right answers: " + JSON.stringify(mid));
+  /* Both words are still kept, first; one that the wrong answers of the loop
+     made hard comes after them, and is taken off so that the strip below is
+     the two words whatever the seed drew. */
+  const kept = await page.evaluate(() => { const r = window.FALLASKOLI.run.rescue || []; const all = r.slice(); r.length = Math.min(r.length, 2); return all; });
+  ok(kept.slice(0, 2).join() === "hestur|kk,kona|kvk", "Endalaus lota: the two hard words were not kept to the end: " + JSON.stringify(kept));
   const saves = await page.evaluate(() => { const A = window.FALLASKOLI; const k = A.__saves; A.save = A.__save; return k; });
   const loop = ENDLESS_N - BADGE_N;
   const wrongs = Array.from({ length: ENDLESS_N }, (_, i) => i >= BADGE_N && i % 4 === 1).filter(Boolean).length;
