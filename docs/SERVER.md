@@ -159,6 +159,15 @@ námsefni → Umsjón → Boðskóðar**) you make a code and give it to the par
 the login screen they choose *Ég er með boðskóða*; a child under sixteen gets no
 further until the parent has typed their own name and ticked the box.
 
+> **Inviting a whole class.** The server takes at most **ten registrations an
+> hour from one address**, whatever the code allows, and every attempt counts,
+> also one that failed. (It is what makes guessing at codes hopeless.) A school
+> or a home is usually one address, so a class that registers together in the
+> classroom stops at the tenth with *Of margar tilraunir. Reyndu aftur eftir
+> klukkustund.* Let the families register at home, or make the accounts
+> yourself (below): that has no such limit. Logging in to an account that
+> exists is not affected.
+
 **You make it, on the admin page.** *Notendur → Nýr notandi*. You enter the
 guardian's name (or tick "16 or older") and get a password to hand over. It
 works once: at the first login the child chooses their own, and nothing else
@@ -775,6 +784,7 @@ So that you know what you are putting on the internet, without varnish:
 |---|---|
 | `Forritsskráin fannst ekki` | `./scripts/build.sh` was not run in this folder (or, for an image, before `fly deploy`), or the version in `package.json` has no matching `fallaskoli-v….html` |
 | `Beðið eftir samþykki` | Correct behaviour — admit them under **Umsjón → Notendur** (*Hleypa inn*) |
+| `Of margar tilraunir. Reyndu aftur eftir klukkustund.` when registering | More than ten attempts to register from the same address within an hour, a class in one room for example. See 1.6 |
 | `Hér þarf boðskóða` | Correct: nobody registers without an invitation |
 | A user is missing from the leaderboard | In order: they have not switched themselves on (*Aðgangurinn minn*); they are in another group; you took them off; or the row says *í yfirferð* — the server saw a number practice does not produce, and waits for you (*Meira* → *Ljúka yfirferð*) |
 | The login clears itself and nothing happens, no error | The password was right — the browser threw away the login cookie because the server marked it "https only" while you are on plain `http`. Safari does this; Chrome does not. Fixed in `server/server.mjs`: stop the server with `Ctrl` + `C` and start it again. If it persists, try the same login in Chrome to confirm that is what you are looking at |
