@@ -175,14 +175,21 @@ open to whoever finds the URL.
 
 ### 1.7 Move across the progress that already exists
 
-If the pupil has already practised in the file, this happens **automatically**
-the first time they log in **in the same browser they practised in**: the progress moves
-up to the server and the local copy is left untouched.
+**Progress made in the file is always moved by hand.** A browser keeps the
+progress of a file opened from the disk (`file:`) apart from that of a website,
+so the server's page cannot see it, not even in the same browser. Open the old
+file where the pupil practised, go to **Stillingar → Færa milli tækja** and press
+**Afrita framvindu** (the progress is copied as text; to take it to another
+computer, save it in a file). Then log in on the server, open the same place and
+press **Líma inn framvindu** or **Lesa inn skrá** with it. What is pasted
+replaces the progress that is there, so do it before the pupil has practised on
+the server.
 
-If it is a different browser or a different computer: open the old file there, go
-to **Stillingar → Færa milli tækja** and press **Afrita framvindu**
-(the progress is copied as text; save it in a file), then log in on the server,
-open the same place and press **Líma inn framvindu** or **Lesa inn skrá** with it.
+It happens **by itself** in one case only: the pupil practised, in the same
+browser, **at the same web address** the server now has (the program was there
+as a plain page before the server was). The first time they log in, that progress
+moves up to the server if nothing is saved there yet, and the local copy is left
+untouched.
 
 Do this **before** you start using the server in earnest. Moving progress is the
 only operation in the whole program that can lose data, and it is simple while
