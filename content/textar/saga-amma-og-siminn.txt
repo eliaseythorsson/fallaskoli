@@ -1,0 +1,27 @@
+# Amma og nýi síminn — saga (einn þáttur). Samin af gervigreind fyrir mál
+# #34. Mamma og amma eru báðar í kvenkyni eintölu, svo að í „Til hvers
+# vísar fornafnið?“ segir merkingin hvor er átt við.
+#
+# Snið textaskráa er útskýrt í docs/CONTENT.md, „Texts“: [merki] fremst í
+# hverri setningu er hluti sögukortsins; hans{Ragnars}, hún{Amma} … segja til
+# hvers fornafnið vísar.
+# ? [samantekt] hefur svörin fyrir neðan: + rétt, - [hluti] röng.
+#
+# þyngd: 3
+# tegund: saga
+# orð: atriði, leiðbeining, virka
+
+[aðstæður] Mamma Ragnars gaf ömmu hans{Ragnars} nýjan síma í afmælisgjöf.
+[markmið] Amma vildi geta talað við barnabörnin sín og séð þau um leið.
+[vandi] En hún{Amma} skildi ekki hvernig síminn virkaði.
+[tilraun] Ragnar heimsótti hana{Amma} daglega og kenndi henni{Amma} eitt atriði í einu.
+[tilraun] Hann{Ragnar} skrifaði líka leiðbeiningar á blað handa henni{Amma}.
+[útkoma] Viku seinna hringdi amma í Ragnar og þau sáu hvort annað á skjánum.
+[viðbrögð] Amma var svo ánægð að hún{Amma} hringdi aftur strax daginn eftir.
+
+? [samantekt] Hvaða samantekt passar við söguna?
++ Amma kunni ekki á nýja símann sinn, en Ragnar kenndi henni á hann, og viku seinna gat hún hringt í Ragnar.
+- [vandi] Amma týndi nýja símanum sínum, en Ragnar fann hann aftur.
+- [útkoma] Ragnar kenndi ömmu sinni á símann, en hún lærði aldrei að hringja úr honum.
+- [röð] Amma hringdi í Ragnar, og síðan fékk hún nýjan síma í afmælisgjöf.
+! Amma fær síma en kann ekki á hann (vandi), Ragnar kennir henni og skrifar leiðbeiningar (tilraun) og hún hringir í hann (útkoma). Rétta samantektin fylgir þessu.
