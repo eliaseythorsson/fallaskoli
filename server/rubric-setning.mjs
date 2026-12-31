@@ -10,6 +10,7 @@
  * a finding per point and nothing the pupil sees. */
 
 import { setningTask, SETNING } from "../src/js/tasks/wordcard.js";
+import { wordInText } from "../src/js/core/wordform.js";
 import { ANSWER_RULES, CLASSES, lookupWord, pointLines } from "./rubric-eigin.mjs";
 
 /** What each point means. Same ids as `setningRubric`. */
@@ -23,26 +24,15 @@ export const POINTS = Object.freeze({
     + "textbook does not meet this point.",
 });
 
-/** The words of a text, lower case. */
-const wordsOf = (text) => (String(text).toLowerCase().match(/\p{L}+/gu) || []);
-
 /**
- * Is the word in the sentence at all, in any of its BÍN forms (#135)? The
- * server has every form of every word of the lexicon, so this needs no
- * parser and no model. It errs on the side of asking the model: a word of
- * the sentence that CONTAINS a form of four letters or more counts as the
- * word being there (a compound, *umhverfisvernd* for *vernd*; whether that
- * uses the word is the model's to say), and so does any form met whole.
- * Only a sentence with no trace of the word is answered here.
+ * Is there any trace of the word in the sentence (#135, core/wordform.js)?
+ * It errs on the side of asking the model: a compound counts as the word
+ * being there (*umhverfisvernd* for *vernd*; whether that uses the word is
+ * the model's to say). Only a sentence with no trace is answered here.
  * @param {any} w  the lexicon entry (core/lexicon.js: `forms` by mark)
  * @param {string} text
  */
-export function wordIsThere(w, text) {
-  const forms = new Set([String(w.o).toLowerCase()]);
-  for (const list of Object.values(w.forms || {})) for (const f of /** @type {string[]} */ (list)) forms.add(String(f).toLowerCase());
-  const long = [...forms].filter((f) => f.length >= 4);
-  return wordsOf(text).some((t) => forms.has(t) || long.some((f) => t.includes(f)));
-}
+export const wordIsThere = (w, text) => wordInText(w, text) !== null;
 
 /* The task does not ask for the pupil's own life with every word (a word for
    death or violence: wordcard.js `NOT_OWN_LIFE`), and then neither does this. */
