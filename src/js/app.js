@@ -16,6 +16,7 @@
 
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "./core/lexicon.js";
+import { keepCeiling } from "./core/policy.js";
 import { migrate, blankState, newSession, todayKey, settleDays,
   noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
 import { applyDecay } from "./core/progress.js";
@@ -430,6 +431,9 @@ function wireSettings() {
 
   /* No `confirm()`: a hosted page runs in a frame where dialogs are ignored.
      The button asks twice instead. */
+  /* The progress goes, the administrator's ceiling stays. Without a server
+     there is no administrator, and the ceiling goes and comes with the progress. */
+  const replacing = (S) => (app.server ? keepCeiling(S, app.S) : S);
   const resetBtn = $("reset");
   let armed = null;
   resetBtn.onclick = async () => {
@@ -440,7 +444,7 @@ function wireSettings() {
     }
     clearTimeout(armed); armed = null;
     resetBtn.textContent = "Núllstilla allt";
-    app.S = blankState();
+    app.S = replacing(blankState());
     app.drill = null; app.drillOffer = null; app.drillDone = null;
     app.run = null; app.runDone = null;
     app.reloadPolicy();
@@ -457,7 +461,7 @@ function wireSettings() {
   const box = $("transfer"), text = $("transfertext"), note = $("importnote");
   const importText = async (raw) => {
     try {
-      app.S = migrate(store.importJSON(raw));
+      app.S = replacing(migrate(store.importJSON(raw)));
       app.run = null; app.runDone = null;
       app.reloadPolicy();
       app.next();

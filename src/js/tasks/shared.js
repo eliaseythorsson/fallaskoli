@@ -407,7 +407,7 @@ export function fresh(view, key, list) {
  *
  * What may not be asked is the word the last question asked in this type
  * (the spacing rule, #10, tasks/view.js). Until #10 a gate of days stood
- * here (core/spacing.js: never twice in a day, never within a week, new
+ * here (never twice in a day, never within a week, new
  * words first, kept in `S.vocab`); DLD-PLAN §1 drops it, because a word
  * met again soon is a word learned, not a wasted question.
  *

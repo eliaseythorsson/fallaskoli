@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { createApp, DEFAULT_GROUP } from "../../server/server.mjs";
 import { hashPassword, newId } from "../../server/auth.mjs";
+import { blankState } from "../../src/js/core/state.js";
 
 const PW = "lykilordid-mitt";
 const SERVER = new URL("../../server/", import.meta.url);
@@ -145,4 +146,56 @@ test("an invitation is good for 1 to 40 accounts, and an unknown group means the
     assert.equal(made.group, DEFAULT_GROUP, `group ${group}`);
     assert.equal((await app.store.invites()).find((i) => i.id === made.id).group, DEFAULT_GROUP);
   }
+});
+
+/* What the trail holds after `before` lines, without the times, newest last. */
+const trailSince = async (before) => (await app.store.audit()).slice(before).map(({ at, ...e }) => e);
+const trailLength = async () => (await app.store.audit()).length;
+
+test("resetting or writing somebody else's progress is in the trail; one's own is not", async () => {
+  const me = (await app.store.users()).find((u) => u.username === "umsjon").id;
+  const pupil = await loggedIn("slodi", "learner");
+  const id = (await app.store.users()).find((u) => u.username === "slodi").id;
+  let n = await trailLength();
+  assert.equal((await pupil("PUT", `/state/${id}`, { ...blankState(), xp: 5 })).status, 200);
+  assert.equal((await pupil("DELETE", `/state/${id}`)).status, 204);
+  assert.deepEqual(await trailSince(n), []);
+
+  assert.equal((await admin("PUT", `/state/${id}`, { ...blankState(), xp: 7, nickname: "Leynigestur" })).status, 200);
+  assert.equal((await admin("DELETE", `/state/${id}`)).status, 204);
+  assert.deepEqual(await trailSince(n), [
+    { by: me, act: "skrifaði yfir framvindu", target: id },
+    { by: me, act: "núllstillti framvindu", target: id },
+  ]);
+  /* A refused write changed nothing. */
+  n = await trailLength();
+  assert.equal((await admin("PUT", `/state/${newId()}`, blankState())).status, 404);
+  assert.deepEqual(await trailSince(n), []);
+});
+
+test("a new name for a user or a group is in the trail by id, and never the name", async () => {
+  const u = await makeUser("nafnlaus", "learner");
+  const group = await newGroup("Gamla heitið");
+  const n = await trailLength();
+  assert.equal((await admin("POST", `/admin/users/${u.id}`, { name: "Leynigestur" })).status, 200);
+  assert.equal((await admin("POST", `/admin/users/${u.id}`, { name: "Leynigestur" })).status, 200);
+  assert.equal((await admin("POST", `/admin/groups/${group}`, { name: "Nýja heitið" })).status, 200);
+  assert.equal((await admin("POST", `/admin/groups/${group}`, { name: "Nýja heitið" })).status, 200);
+  const lines = (await trailSince(n)).map(({ by, ...e }) => e);
+  assert.deepEqual(lines, [{ act: "breytti nafni", target: u.id }, { act: "breytti heiti hóps", note: group }],
+    "one line each, and none for a name that was the same");
+});
+
+test("judging an error report is in the trail: which report and what it became, never the note", async () => {
+  const pupil = await loggedIn("tilkynnir", "learner");
+  const { id } = (await pupil("POST", "/reports", { kind: "villa", note: "Leyndarmál" })).data;
+  const n = await trailLength();
+  const say = (body) => admin("POST", `/admin/reports/${id}`, body);
+  assert.equal((await say({ status: "ekkivilla", adminNote: "Trúnaðarmál" })).status, 200);
+  assert.equal((await say({ status: "ekkivilla", adminNote: "Trúnaðarmál" })).status, 200);
+  assert.equal((await say({ adminNote: "Annað trúnaðarmál" })).status, 200);
+  assert.deepEqual((await trailSince(n)).map(({ by, ...e }) => e), [
+    { act: "breytti stöðu villutilkynningar", note: `${id}: Ekki villa` },
+    { act: "breytti athugasemd við villutilkynningu", note: id },
+  ]);
 });

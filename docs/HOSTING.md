@@ -133,7 +133,7 @@ The repository has two GitHub workflows that do everything for you:
   website keeps the previous version. Before the website exists it runs only
   the guards and stays green, with a note that there is no `FLY_API_TOKEN`, or
   no app yet. It can also be run by hand (*Run workflow*) to deploy `main`
-  again.
+  again; on any other branch it fails and deploys nothing.
 
 The pupils' accounts and progress are on the website's own disk and are never
 touched by an update.
@@ -247,8 +247,8 @@ The same as §2.3, typed yourself.
    fly ssh console -C "node server/admin.mjs nyr <your-username> --umsjon"
    ```
 
-   **You should see** three lines; the middle one is your password. Write it down
-   now — it is not shown again. (Lost it later? §6.)
+   **You should see** four lines; the second one is your password. Write it down
+   now — it is not shown again, and you choose your own at the first login. (Lost it later? §6.)
 
 The workflows run these commands in the same form (`flyctl apps create`,
 `volumes create`, `deploy --ha=false`, `ssh console`, `volumes snapshots
@@ -894,6 +894,7 @@ What the server itself says — on start, at the login, in the build — is in
 | *Deploy website* shows the notice *No snapshot: the disk has never been used* (`unable to perform backup against uninitialized volume`) | The disk exists but no machine has mounted it yet: a first setup that stopped half-way, or a new disk made from a snapshot (§3.4). Nothing on it can be lost (it is empty, or made from a snapshot that is still there), so the deploy notes it and goes on without a snapshot (#270, `scripts/fly-snapshot.sh`); deploys after that take their snapshot as usual. Any other snapshot failure still stops the deploy |
 | *No snapshot, no deploy: Expected exactly one disk named fallaskoli_data* | Two disks, or none, of that name. After Case 1 (§3.4) the old one must be destroyed first; `fly volumes list -a <app>` shows them |
 | *Website not set up yet* on a deploy | There is no `FLY_API_TOKEN` secret, or no app of the name in `fly.toml`: §2.3 |
+| *Fly.io did not answer: nothing was deployed*, or *The Fly.io key cannot see the website* | The website keeps the previous version. Fly's own message is in the red step's log. Most often the key has expired or belongs to something else: make a new one (§2.3 step 2), put it in the secret `FLY_API_TOKEN`, and run the workflow again. If Fly itself was down (<https://status.flyio.net>), just run it again |
 | *Backup not set up yet* on the weekly backup | The secrets it names are missing: §3.2 |
 | *No backup* … *is FALLASKOLI_BACKUP_KEY set* | `fly secrets set FALLASKOLI_BACKUP_KEY=…` (§3.2, step 6) |
 | You lost your own administrator password | One command in Terminal, with the Fly tool: `fly ssh console -a <app> -C "node server/admin.mjs lykilord <your-username>"`. It prints *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again. Log in with it, and the website asks you to choose your own straight away (#273). On a machine of your own: the same `node server/admin.mjs lykilord` with `sudo -u` as in 5.6 |

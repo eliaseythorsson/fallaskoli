@@ -8,7 +8,7 @@
 #   ./scripts/build.sh            build and verify
 #   ./scripts/build.sh --accept   accept a reviewed change to the data (manifest)
 #
-# Needs Python 3.10+ (PYTHON=/path/to/python3 to choose one), Node 18+, and
+# Needs Python 3.10+ (PYTHON=/path/to/python3 to choose one), Node 22+, and
 # for the browser checks a Chromium (CHROME_PATH=/path/to/chrome).
 set -euo pipefail
 cd "$(dirname "$0")/.."   # the repository root, wherever this is run from

@@ -1104,6 +1104,19 @@ async function closeWindows(page) {
   const held = await L.page.evaluate(() => { window.FALLASKOLI.openView("settings");
     return { link: !!document.getElementById("guide-bypass"), line: (document.getElementById("guide-bypass-held") || {}).textContent || "" }; });
   ok(!held.link && held.line === GT.control.bypass.held, "Stillingar of a pupil put back: " + JSON.stringify(held));
+  /* "Núllstilla allt" and pasted progress keep the ceiling the server set, without a reload. */
+  const kept = () => L.page.evaluate(() => { const S = window.FALLASKOLI.S; return { xp: S.xp, guide: S.allowed && S.allowed.guide }; });
+  await L.page.evaluate(() => { window.FALLASKOLI.S.xp = 77; document.getElementById("reset").click(); document.getElementById("reset").click(); });
+  await L.page.waitForFunction(() => window.FALLASKOLI.S.xp === 0, { timeout: 5000 });
+  const afterReset = await kept();
+  ok(afterReset.guide && afterReset.guide.back === today, "\"Núllstilla allt\" dropped the ceiling: " + JSON.stringify(afterReset));
+  await L.page.evaluate(() => {
+    document.getElementById("transfertext").value = JSON.stringify({ ...window.FALLASKOLI.S, xp: 55, allowed: null });
+    document.getElementById("transferload").click();
+  });
+  await L.page.waitForFunction(() => window.FALLASKOLI.S.xp === 55, { timeout: 5000 });
+  const afterImport = await kept();
+  ok(afterImport.guide && afterImport.guide.back === today, "pasted progress replaced the ceiling: " + JSON.stringify(afterImport));
   /* At a phone's width the lines and the question still fit. */
   await T.page.setViewport({ width: 390, height: 844 });
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="front"]`);

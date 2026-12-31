@@ -98,19 +98,20 @@ node server/admin.mjs nyr <your-username> --umsjon
 `opna` = admit, `loka` = block, `lykilord` = new password. They are the tool's
 interface, not documentation, so they have been left alone.)
 
-**You should see** three lines, and the middle one is your password:
+**You should see** four lines, and the second one is your password:
 
 ```
 Búinn til: jon  (admin)
-Lykilorð:  hestur-tunga-máfur-diskur
+Lykilorð:  hestur-tunga-máfur-diskur-gluggi-4821
 Skrifaðu það niður — það birtist ekki aftur.
+Við fyrstu innskráningu velur notandinn sér nýtt.
 ```
 
 Write it down **now**. It is not stored anywhere in readable form and it will not
 appear again. If you lose it, make a new one with
 `node server/admin.mjs lykilord <username>`.
 
-> The password is four Icelandic words rather than a random string on purpose:
+> The password is five Icelandic words and a number rather than a random string on purpose:
 > it should be possible to read it aloud down the phone and write it on paper.
 
 ### 1.5 Start the server
@@ -159,6 +160,15 @@ námsefni → Umsjón → Boðskóðar**) you make a code and give it to the par
 the login screen they choose *Ég er með boðskóða*; a child under sixteen gets no
 further until the parent has typed their own name and ticked the box.
 
+> **Inviting a whole class.** The server takes at most **ten registrations an
+> hour from one address**, whatever the code allows, and every attempt counts,
+> also one that failed. (It is what makes guessing at codes hopeless.) A school
+> or a home is usually one address, so a class that registers together in the
+> classroom stops at the tenth with *Of margar tilraunir. Reyndu aftur eftir
+> klukkustund.* Let the families register at home, or make the accounts
+> yourself (below): that has no such limit. Logging in to an account that
+> exists is not affected.
+
 **You make it, on the admin page.** *Notendur → Nýr notandi*. You enter the
 guardian's name (or tick "16 or older") and get a password to hand over. It
 works once: at the first login the child chooses their own, and nothing else
@@ -175,14 +185,21 @@ open to whoever finds the URL.
 
 ### 1.7 Move across the progress that already exists
 
-If the pupil has already practised in the file, this happens **automatically**
-the first time they log in **in the same browser they practised in**: the progress moves
-up to the server and the local copy is left untouched.
+**Progress made in the file is always moved by hand.** A browser keeps the
+progress of a file opened from the disk (`file:`) apart from that of a website,
+so the server's page cannot see it, not even in the same browser. Open the old
+file where the pupil practised, go to **Stillingar → Færa milli tækja** and press
+**Afrita framvindu** (the progress is copied as text; to take it to another
+computer, save it in a file). Then log in on the server, open the same place and
+press **Líma inn framvindu** or **Lesa inn skrá** with it. What is pasted
+replaces the progress that is there, so do it before the pupil has practised on
+the server.
 
-If it is a different browser or a different computer: open the old file there, go
-to **Stillingar → Færa milli tækja** and press **Afrita framvindu**
-(the progress is copied as text; save it in a file), then log in on the server,
-open the same place and press **Líma inn framvindu** or **Lesa inn skrá** with it.
+It happens **by itself** in one case only: the pupil practised, in the same
+browser, **at the same web address** the server now has (the program was there
+as a plain page before the server was). The first time they log in, that progress
+moves up to the server if nothing is saved there yet, and the local copy is left
+untouched.
 
 Do this **before** you start using the server in earnest. Moving progress is the
 only operation in the whole program that can lose data, and it is simple while
@@ -377,18 +394,20 @@ connections; the server allows 40 rounds and 800 connections at once.
 
 **Námsleiðin.** When a pupil of the group is on Námsleiðin (the guide that
 leads a new pupil in a little at a time), the teacher's part has a section of
-that name: one line per such pupil, "Kynningaráfangi 7 af 19 · Næst: Sagnorð", and three
+that name: one line per such pupil, "Kynningaráfangi 7 af 19 · Næst: Sagnorð", and four
 controls. *Færa flokk fremst* makes one flokkur the pupil's next sitting — for
 one pupil, or for the whole group when the class is studying it now. *Opna
 allt* opens everything at once for a pupil who does not need the guide.
 *Setja aftur á Námsleiðina* is offered for a pupil for whom everything is open
 — also when the pupil opened it themselves, at the bottom of Stillingar, where
-they are warned twice first. Each control asks before anything happens, and a
+they are warned twice first. It holds: the pupil cannot open everything again
+until a teacher or guardian allows it, with *Opna allt* or with *Leyfa
+nemandanum að velja sjálfur aftur*, which is shown for a pupil who was put
+back. Each control asks before anything happens, and a
 decision that changed something is written to the audit trail. The decision is
 kept on the pupil's account (`users.json`, the field `guide`) and reaches the
 pupil **the next time they open the program**, not in the middle of a session.
-A pupil who is put back keeps everything they have done; they may open
-everything again on a later day, and can be put back again. A pupil with
+A pupil who is put back keeps everything they have done. A pupil with
 progress from before the guide existed has no line: the guide is not for them.
 
 As the administrator you also have *Forskoða Námsleiðina* at the very bottom
@@ -766,6 +785,7 @@ So that you know what you are putting on the internet, without varnish:
 |---|---|
 | `Forritsskráin fannst ekki` | `./scripts/build.sh` was not run in this folder (or, for an image, before `fly deploy`), or the version in `package.json` has no matching `fallaskoli-v….html` |
 | `Beðið eftir samþykki` | Correct behaviour — admit them under **Umsjón → Notendur** (*Hleypa inn*) |
+| `Of margar tilraunir. Reyndu aftur eftir klukkustund.` when registering | More than ten attempts to register from the same address within an hour, a class in one room for example. See 1.6 |
 | `Hér þarf boðskóða` | Correct: nobody registers without an invitation |
 | A user is missing from the leaderboard | In order: they have not switched themselves on (*Aðgangurinn minn*); they are in another group; you took them off; or the row says *í yfirferð* — the server saw a number practice does not produce, and waits for you (*Meira* → *Ljúka yfirferð*) |
 | The login clears itself and nothing happens, no error | The password was right — the browser threw away the login cookie because the server marked it "https only" while you are on plain `http`. Safari does this; Chrome does not. Fixed in `server/server.mjs`: stop the server with `Ctrl` + `C` and start it again. If it persists, try the same login in Chrome to confirm that is what you are looking at |

@@ -21,7 +21,7 @@ import { buildLexicon } from "../../src/js/core/lexicon.js";
 import { blankState, newSession, effectivePolicy } from "../../src/js/core/state.js";
 import { ask } from "../helpers.js";
 import {
-  createPolicy, featuresOf, sanitisePolicy, policyProblem, blankPolicy,
+  createPolicy, featuresOf, sanitisePolicy, policyProblem, blankPolicy, keepCeiling,
   ATTRIBUTES, QUESTION_TYPES, TYPE_IDS, LEVELS,
 } from "../../src/js/core/policy.js";
 import { SKILLS } from "../../src/js/core/skills.js";
@@ -289,4 +289,14 @@ test("switching the filter on takes the words out of the whole corpus", () => {
   /* Out of the collection totals too, not merely hidden in the exercises. */
   assert.ok(safe.nouns.length <= open.nouns.length);
   assert.deepEqual(safe.hidden.sort(), [...DATA.blocked].sort());
+});
+
+test("the administrator's ceiling outlives a reset and an import", () => {
+  const ceiling = { attrs: { fall: { EF: false } }, guide: { back: "2026-12-01" } };
+  const was = { ...blankState(), allowed: ceiling };
+  assert.deepEqual(keepCeiling(blankState(), was).allowed, ceiling);
+  /* Pasted progress brings another ceiling, or none: neither counts. */
+  assert.deepEqual(keepCeiling({ ...blankState(), allowed: { levels: { 1: false } } }, was).allowed, ceiling);
+  /* No ceiling now: the pasted one is not taken up either. */
+  assert.equal(keepCeiling({ ...blankState(), allowed: ceiling }, blankState()).allowed, null);
 });
