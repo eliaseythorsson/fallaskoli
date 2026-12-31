@@ -150,7 +150,8 @@ export function privacyPage(cfg) {
   <p>Fallaskóli geymir eins lítið um þig og hægt er: notandanafn, gælunafn,
      lykilorð (sem enginn getur lesið) og hvernig þér gengur að æfa þig.</p>
   <p>Það sem þú skrifar í svörin er <b>ekki</b> geymt — bara hvort svarið var rétt —
-     nema þú sendir sjálf(ur) villutilkynningu með 🚩, eða kennari hópsins þíns hafi kveikt á
+     nema þú bætir eigin setningu við orðakort (hana sérð aðeins þú), sendir sjálf(ur)
+     villutilkynningu með 🚩, eða kennari hópsins þíns hafi kveikt á
      nafnlausu sýni af röngum svörum (sjá neðar).</p>
   <p>Í einvígi eru svörin þín send á þjóninn svo hann geti metið þau. Hann geymir aðeins
      hve mörg voru rétt — ekki svörin sjálf.</p>
@@ -196,6 +197,11 @@ ${WRITING_NOTICE}
         útskýringar þú hefur séð og hvort þú opnaðir allt efnið, hvert með sínum degi</td>
     <td>Til að forritið muni hvar þú ert stödd/staddur, velji spurningar við hæfi
         og framvindan fylgi þér milli tækja.</td></tr>
+<tr><td>Orðakortin þín: hve vel þú segist þekkja orðið, hvaða kosti þú valdir á kortinu og
+        setningar sem þú bætir sjálf(ur) við þegar kortið kemur aftur, hvert með sínum degi</td>
+    <td>Svo að þú getir skoðað kortið aftur og bætt við það. Enginn annar sér orðakortin þín
+        í forritinu, hvorki kennari, forsjáraðili né umsjónarmaður. Þau eru í skránni sem þú
+        getur sótt og eyðast með aðganginum þínum.</td></tr>
 <tr><td>Stillingarnar þínar</td><td>Til að þær haldist.</td></tr>
 <tr><td>Ef kennari eða forsjáraðili hópsins þíns breytir Námsleiðinni þinni: hvað hann
         ákvað (til dæmis að opna allt efnið eða setja þig aftur á leiðina) og hvaða dag,
