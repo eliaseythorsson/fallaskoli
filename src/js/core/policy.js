@@ -563,3 +563,12 @@ export const allowedSlice = {
   clean: (value) => value,
   ownText: false,
 };
+
+/**
+ * Progress that takes the place of what was there (a reset, pasted text), under
+ * the ceiling that was there. For a page on a server, where the ceiling is the
+ * administrator's: without this it was gone until the page was reloaded.
+ * @template {{ allowed?: any }} T
+ * @param {T} next @param {{ allowed?: any }} was @returns {T}
+ */
+export const keepCeiling = (next, was) => ({ ...next, allowed: was.allowed || null });
