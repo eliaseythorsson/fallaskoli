@@ -521,15 +521,15 @@ const LIST = [
     bands: [1, 3, 4] },
   /* les_adal (issue #30): the first question type on the texts of
      content/textar/ — what a short story or subject text is mainly about,
-     on a question written with the text. Three texts so far, so it does not
-     follow the band yet (tasks/lesskilningur.js); when there are more than
-     four, tests/tasks/registry.test.js will ask for the bands here. */
+     on a question written with the text. Since #34 (texts at þyngd 1–5) it
+     follows the band; the steps are those tests/tasks/registry.test.js
+     measured. */
   { id: "les_adal", skill: "lesskilningur",
     nm: "Um hvað er textinn?",
     ds: "Lestu stutta sögu eða fræðitexta og veldu aðalatriðið",
     renderer: "choice", weight: 6, recall: false, grader: "app",
     tags: ["les"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   /* #37 (DLD-PLAN §6): the explanation in the pupil's own words, read by
      the server against the ÍNO definition. Only for a pupil whose
      administrator switched server grading on, on a server whose grader is
@@ -542,26 +542,27 @@ const LIST = [
     tags: [],
     bands: [1] },
   /* #31: the story map — MAIN's six parts (content/sogukort/sogukort.tsv, tasks/texts.js) and their
-     icons (ui/storyicons.js), marked in the text files. Few stories yet, so
-     none follows the band (tasks/lesskilningur.js `FEW`). */
+     icons (ui/storyicons.js), marked in the text files. Since
+     #34 (stories at þyngd 1–5) they follow the band: a window of at least
+     tasks/lesskilningur.js `FEW` items round it. */
   { id: "les_hluti", skill: "lesskilningur",
     nm: "Hvar er vandinn?",
     ds: "Í hvaða setningu sögunnar kemur vandinn eða markmiðið fram?",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["sogukort"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   { id: "les_kort", skill: "lesskilningur",
     nm: "Sögukortið",
     ds: "Hver setning sögunnar á sinn stað í sögukortinu: aðstæður, vandi, markmið, tilraun, útkoma, viðbrögð",
     renderer: "sort", weight: 4, recall: false, grader: "app",
     tags: ["sogukort"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   { id: "les_samantekt", skill: "lesskilningur",
     nm: "Samantekt sögunnar",
     ds: "Veldu samantektina sem fylgir sögukortinu",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["sogukort"],
-    bands: [1] },
+    bands: [1, 4, 5] },
   /* #38 (DLD-PLAN §1 "Meaning question", §6): the meaning question
      "Hvað þýðir orðið?" graded — the server reads the explanation against
      the ÍNO definition (the same rubric as or_eigin). Asked about a word
@@ -594,49 +595,49 @@ const LIST = [
   /* #35 (DLD-PLAN §5): Frásögn, steps 1 and 2 — order a story, find the
      part or the sentence that is missing. The stories of content/textar/,
      graded from their story-map marks; every question holds one whole
-     story and shows it, with the icons, once answered. Six stories, so none
-     follows the band (tasks/frasogn.js `FEW`). */
+     story and shows it, with the icons, once answered. Since #34
+     (stories at þyngd 1–5) they follow the band (tasks/frasogn.js `FEW`). */
   { id: "fr_rod", skill: "frasogn",
     nm: "Raðaðu sögunni",
     ds: "Setningar stuttrar sögu í rangri röð: gefðu hverri sitt númer",
     renderer: "sort", weight: 5, recall: false, grader: "app",
     tags: ["fras"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   { id: "fr_vantar", skill: "frasogn",
     nm: "Hvað vantar í söguna?",
     ds: "Einn hluta sögukortsins vantar: aðstæður, vanda, markmið, tilraun, útkomu eða viðbrögð",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["fras"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   { id: "fr_setning", skill: "frasogn",
     nm: "Hvaða setning vantar?",
     ds: "Veldu setninguna sem á heima í eyðunni í sögunni",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["fras"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   /* les_setning, les_smaatridi, les_kjarni (issue #32): subject texts —
      the main-idea sentence, the details that support it, the best gist of
-     four (tasks/lesskilningur.js). Few texts yet, so the band is not
-     followed. les_adal asks what a text is about in a question written for
+     four (tasks/lesskilningur.js). They follow the band since #34.
+     les_adal asks what a text is about in a question written for
      it; les_setning asks which SENTENCE says it, from the marks. */
   { id: "les_setning", skill: "lesskilningur",
     nm: "Hvar er aðalatriðið?",
     ds: "Smelltu á setninguna sem segir aðalatriði fræðitexta",
     renderer: "tap", weight: 4, recall: false, grader: "app",
     tags: ["les"],
-    bands: [1] },
+    bands: [1, 3, 4] },
   { id: "les_smaatridi", skill: "lesskilningur",
     nm: "Hvað styður aðalatriðið?",
     ds: "Smelltu á smáatriðin sem styðja aðalatriði fræðitexta",
     renderer: "tap", weight: 4, recall: false, grader: "app",
     tags: ["les"],
-    bands: [1] },
+    bands: [1, 4] },
   { id: "les_kjarni", skill: "lesskilningur",
     nm: "Besta samantektin",
     ds: "Veldu þá setningu af fjórum sem segir best í stuttu máli hvað stendur í textanum",
     renderer: "choice", weight: 4, recall: false, grader: "app",
     tags: ["les"],
-    bands: [1] },
+    bands: [1, 3, 4] },
   /* #36 (DLD-PLAN §5): Frásögn, step 3 — a connective and a word for an
      inner state, each in a gap marked in a story's file, with the reason
      each wrong option fails. Unlocked by þyngd: nothing below 3
@@ -656,19 +657,19 @@ const LIST = [
   /* #39 (DLD-PLAN §4, §6): the main idea of a subject text, and a story's
      summary, in the pupil's own words — read on the server against the
      text's marks (server/rubric-kjarni.mjs, server/rubric-saga.mjs). Server
-     grading only; few texts, so the band is not followed. */
+     grading only. They follow the band since #34, as the types they repeat. */
   { id: "les_kjarni_eigin", skill: "lesskilningur",
     nm: "Aðalatriðið með þínum orðum",
     ds: "Aðalatriði fræðitexta skrifað í einni setningu með eigin orðum og lesið yfir á þjóninum",
     renderer: "meaning", weight: 3, recall: false, grader: "server",
     tags: [],
-    bands: [1] },
+    bands: [1, 3, 4] },
   { id: "les_saga_eigin", skill: "lesskilningur",
     nm: "Sagan með þínum orðum",
     ds: "Stutt samantekt sögu skrifuð með eigin orðum og lesin yfir á þjóninum",
     renderer: "meaning", weight: 3, recall: false, grader: "server",
     tags: [],
-    bands: [1] },
+    bands: [1, 4, 5] },
   /* les_visun (issue #33): which word a pronoun points at, tapped in the
      text — the answer from the referent mark of the file, the other options
      from the build (pipeline/pronoun_options.py). From þyngd 2 of the TEXT
@@ -679,7 +680,7 @@ const LIST = [
     ds: "Smelltu á orðið sem fornafn eins og hann, hún eða þau vísar til í texta",
     renderer: "tap", weight: 4, recall: false, grader: "app",
     tags: ["visun"],
-    bands: [1] },
+    bands: [1, 3, 4, 5] },
   /* #40 (DLD-PLAN §5, §6): Frásögn, steps 4–6 — the pupil writes, and the
      server reads it against the story map (server/rubric-frasogn.mjs): one
      part into a model story, a new story on a model's frame, their own
