@@ -109,7 +109,7 @@ without the child switching it on. So, precisely:
 
 **Lawful basis.** It is still consent, the same consent the account was made
 with — but showing a child's results to a teacher is a new recipient, so
-the notice of v6.14 (`PRIVACY_VERSION` `2026-11-16`, §3) says it in the child's
+the notice of v6.14 (`2026-11-16`, §3) says it in the child's
 own words. **Tell the families** before the upgrade goes live. If a family does
 not want it, either give them a group of their own, or erase the account; there
 is deliberately no per-child switch to hide from the teacher, because a teacher
@@ -135,9 +135,8 @@ right answers in a row on a later day), and its reasons are built without a
 date (`tests/core/hard-words.test.js`). The child is shown no list and no "hard"
 label. The recipient is the same teacher as for the skill map, the route the
 same, so it needs no new lawful basis — but it is something new the teacher
-sees, so the notice should say it (*orðin sem þú átt erfiðast með*) and
-`PRIVACY_VERSION` move with the release that carries it, and **tell the
-families** as for the map. Nothing new is stored: the list is worked out from
+sees, so the notice of `2026-12-31` (§3) says it (*hvaða orð þú átt erfiðast
+með núna*). **Tell the families** as for the map. Nothing new is stored: the list is worked out from
 the dated history per word the progress already holds (issue #8).
 
 **Námsleiðin.** The line the teacher sees is worked out on the server from the
@@ -164,8 +163,8 @@ not come to duels yet (*Þessi nemandi er ekki enn kominn að einvígjum á Nám
 question types are told only that (*Enn eru of fáar tegundir spurninga komnar hjá ykkur báðum til að þið getið keppt*). Nothing more of the other's progress is
 said. The recipient is the same teacher as for the skill map, so it needs no
 new lawful basis, but it is something new the teacher sees and does: the
-in-app notice (`/personuvernd`) says it, `PRIVACY_VERSION` should move with
-the release that carries it, and **tell the families** as for the map.
+notice of `2026-12-31` (`/personuvernd`, §3) says it. **Tell the families** as
+for the map.
 
 **Who is guardian is your decision.** The role is given by you, per group. A
 parent made guardian of a group of several families sees every child in it.
@@ -569,10 +568,17 @@ teacher (§1f). One message to the families covers all of it. (While v6.14 was
 being built the date was moved for each of these on the branch; none of those
 dates was ever published, so they are folded into this one.)
 
+`2026-12-31` follows it. It says what the group's teacher or guardian sees and
+does on Námsleiðin, what is kept of the guide and of the adult's decisions, and
+what a classmate is told (§1a); that the teacher sees the words that are hard
+for the pupil now (issue #17, §1a); and it names the second cookie, set only during
+a Google sign-in where that is switched on (§1). Nobody is locked out and no
+new consent is asked for: tell the families.
+
 The date is the day the notice's text was settled, not the day you deploy, and
 never a day in the future. `CALIBRATION_NOTICE` in the same file names the
-first version that describes the anonymous count — `2026-11-16` as well — and
-stays where it is when the notice changes again for something else; it must
+first version that describes the anonymous count, `2026-11-16`, and
+stays where it is when the notice changes for something else; it must
 never be later than the notice that is live (a test holds it).
 
 ---

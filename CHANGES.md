@@ -30,7 +30,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Nafnorð með eignarfornafni:** í Fallstjórn er nú spurt um *vinur minn* og *vinkona mín* sem eitt svar (*vini mínum*).
 - **Persónuverndarsíðan** (`server/privacy.mjs`) segir nú rétt frá: kennarinn sér orðin sem nemandinn á erfiðast með
   núna, og texta úr Ritun vikunnar ef hann hefur kveikt á því að geyma þá. Áður stóð að hann sæi ekki hvaða orð
-  fóru úrskeiðis. Dagsetning síðunnar (`PRIVACY_VERSION`) er óbreytt.
+  fóru úrskeiðis. Ný dagsetning síðunnar, 31. desember 2026, nær líka yfir þetta.
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
 ### Lagfæringar
@@ -236,7 +236,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
   hefur séð, hvort hann opnaði allt, hvert með sínum degi) og ákvörðun fullorðins á notandanum.
   `GET /account/export` skilar nú ákvörðuninni sem `account.guideByAdult`, svo að nemandinn fái allt sem er
   geymt um hann. Próf í `tests/server/guide-control.test.js` heldur setningunum og útflutningnum.
-  **`PRIVACY_VERSION` er óbreytt**: eigandinn ákveður útgáfudaginn.
+  Tilkynningin er dagsett 31. desember 2026 (`PRIVACY_VERSION`); eigandinn samþykkti textann þann dag.
 - `docs/PRIVACY.md` §2 og §4 segja nú í nútíð að vikulega afritið sé geymt dulkóðað hjá Cloudflare R2 innan ESB:
   það hefur gengið síðan 9. desember (#162). Áður stóð „once set up“.
 - Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
@@ -657,7 +657,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 ### Persónuverndartilkynningin nefnir Cloudflare (#162)
 - Vikulega afritið er komið í gang (dulkóðað, í Cloudflare R2 innan ESB, 28 daga eyðingarregla).
   `FALLASKOLI_HOSTING` í `fly.toml` segir nú frá því í tilkynningunni. Enginn hefur samþykkt
-  tilkynninguna enn, svo `PRIVACY_VERSION` er óbreytt.
+  tilkynninguna enn. Ný dagsetning hennar, 31. desember 2026, nær líka yfir þetta.
 
 ### Vefsíðan: smíðaða síðan komst ekki í myndina (#156)
 - Fyrsta uppsetningin á Fly.io stöðvaðist á `COPY dist/fallaskoli-v*.html`: línan `dist/*/` í

@@ -77,8 +77,11 @@ export function privacyConfig(env = process.env) {
 }
 
 
-/* The version of the notice. "2026-11-16" covers everything a family must
-   be told of (docs/PRIVACY.md §3 lists it):
+/* The version of the notice. "2026-12-31" (the owner settled the text that
+   day) says what a teacher or guardian sees and does on Námsleiðin and what is
+   kept of it (§1a), that the teacher sees the words that are hard for the
+   pupil now (§1a), and names the second cookie, set only during a Google
+   sign-in. "2026-11-16" before it covers (docs/PRIVACY.md §3 lists both):
      - the group's teacher or guardian sees the error patterns, assignment and
        team-duel results and one pupil's skill map (§1a,
        §1d) — never when or how long a pupil practises;
@@ -95,13 +98,13 @@ export function privacyConfig(env = process.env) {
    branch; none of those versions was ever published, so they are one version.
    Change it again only for a change the families must be told of, and to the
    day of that change — never a day in the future. */
-export const PRIVACY_VERSION = "2026-11-16";
+export const PRIVACY_VERSION = "2026-12-31";
 
 /* The first version of the notice that describes the anonymous counting
    (§1b). With FALLASKOLI_CALIBRATION=strict only consent given to this
-   version or a later one counts (server/calibrate.mjs). It is the same day as
-   PRIVACY_VERSION today, but it is a separate constant on purpose: when the
-   notice changes again for something else, this one must NOT move, or every
+   version or a later one counts (server/calibrate.mjs). It is a separate
+   constant from PRIVACY_VERSION on purpose: when the notice changes for
+   something else, as on 2026-12-31, this one must NOT move, or every
    pupil who consented to the counting would stop being counted. It may never
    be later than PRIVACY_VERSION (a test holds it). */
 export const CALIBRATION_NOTICE = "2026-11-16";
@@ -352,7 +355,7 @@ ${SECOND_LANGUAGE_NOTICE}
 }
 
 /* ---------- Icelandic as a second language — a paragraph of its own ----
- * In force from notice version PRIVACY_VERSION (2026-11-16). docs/PRIVACY.md §1e says the same
+ * In force from notice version 2026-11-16. docs/PRIVACY.md §1e says the same
  * for the person who runs the server. */
 const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
 <p>Ef þú ert að læra íslensku sem annað mál getur þú kveikt á stillingu fyrir það undir
@@ -365,7 +368,7 @@ const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
    og ef tækið á enga íslenska rödd er hnappurinn ekki sýndur.</p>`;
 
 /* ---------- Ritun vikunnar — what a pupil writes, a paragraph of its own ----
- * In force from notice version PRIVACY_VERSION (2026-11-16). Placed straight after the short
+ * In force from notice version 2026-11-16. Placed straight after the short
  * version, because it is the one exception to "what you write is not kept",
  * and a pupil should meet it early. The numbers are the ones
  * server/writing.mjs acts on. docs/PRIVACY.md §1f. */
