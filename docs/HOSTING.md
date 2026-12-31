@@ -133,7 +133,7 @@ The repository has two GitHub workflows that do everything for you:
   website keeps the previous version. Before the website exists it runs only
   the guards and stays green, with a note that there is no `FLY_API_TOKEN`, or
   no app yet. It can also be run by hand (*Run workflow*) to deploy `main`
-  again.
+  again; on any other branch it fails and deploys nothing.
 
 The pupils' accounts and progress are on the website's own disk and are never
 touched by an update.

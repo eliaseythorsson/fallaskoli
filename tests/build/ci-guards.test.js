@@ -378,3 +378,16 @@ printf '%s' "$FAKE_HEALTH"
     assert.match(hidden.all, /^::error title=/m);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("only main is deployed: \"Run workflow\" on another branch fails, and does not push a deploy out of the queue", () => {
+  const text = read(".github/workflows/deploy.yml");
+  const jobs = Object.fromEntries(text.slice(text.indexOf("\njobs:") + 6).split(/\n(?= {2}[\w-]+:\s*$)/m).slice(1)
+    .map((b) => [/^\s*([\w-]+):/.exec(b)[1], b]));
+  assert.deepEqual(Object.keys(jobs).sort(), ["deploy", "not-main"]);
+  assert.match(jobs.deploy, /^ {4}if: github\.ref == 'refs\/heads\/main'$/m);
+  assert.match(jobs["not-main"], /^ {4}if: github\.ref != 'refs\/heads\/main'$/m);
+  assert.match(jobs["not-main"], /::error title=[^\n]*\n\s*exit 1/);
+  assert.doesNotMatch(jobs["not-main"], /secrets\./);
+  /* GitHub keeps one waiting run per group, the newest: a run on a branch gets a group of its own. */
+  assert.match(text, /^ {2}group: deploy-website\$\{\{ github\.ref != 'refs\/heads\/main' && '-not-main' \|\| '' \}\}$/m);
+});
