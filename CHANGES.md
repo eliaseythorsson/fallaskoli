@@ -6,6 +6,26 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 
 ## Unreleased
 
+### Gögnin smíðuð með Greyni 4.4 (#250)
+- Gögnin eru nú smíðuð með reynir 4.4.0, islenska 2.3.0, islenska-data 5.0.1 og tokenizer 3.7.0
+  (`requirements/build.txt` og `requirements/build.lock.txt`, sem smíðagámurinn les), sömu útgáfum
+  og ritunaryfirlesturinn notar. `islenska-data` (BÍN-gögnin, CC BY-SA 4.0) er komið í leyfalistann.
+- Orðasafnið (`data/lexicon.json`) er óbreytt og engin setning datt út. Greining breyttist í 131 setningu
+  bankans og 10 setningum í textunum, og hver breyting var lesin. Margt er réttara en áður: *veðrið*, *tíminn* og
+  *grasið* eru frumlag, *hundurinn gelti* er af *gelta* en ekki *gelda*, *hún* er ekki lengur *húnn*,
+  *taugaóstyrkur* er lýsingarorð og *í vetur* er í eintölu.
+- Rangar nýjar greiningar eru teknar úr umferð í `pipeline/parse_overrides.py`, svo þær kosta spurningar en
+  búa engar rangar til: *hef* sem *hefja*, *liði* sem *liður*, *lundum* (fuglinn) sem *lundur*, *hundrað ár* sem
+  fleirtala af *á*, *á* í *fram á kvöldið* sem atviksorð og fleiri. Færslur um setningar í textunum eru í nýrri töflu, `TEXT_VETO`;
+  færsla sem á ekki lengur við neitt stöðvar smíðina þar eins og í bankanum.
+- Tvær setningar stöðvuðu smíðina (*Hljóðið í vélum bátanna …*, *Við töluðum um gildi …*): forsetningin
+  í þeim er tekin úr umferð, því að andlag hennar er það líka.
+- **Beinar spurningar voru sagðar vera ein aukasetning** (*Hvar er síminn?*). Um átta slíkar setningar segir
+  forritið nú ekkert um setningagerð.
+- Átta atriði í Villuveiðum þurfa ekki lengur „nei“ í dálkinum *greinist*: Greynir 4.4 greinir
+  *hvor öðrum*, *viltu*, *máttu* og *komstu*. *Vegalengd* er komin í orðhlutana (*vega* + *lengd*).
+- Þáttun bankans tekur nokkrar sekúndur í stað rúmrar mínútu.
+
 ### Yfirlestur á allri íslensku í verkefninu
 Öll íslenska í forritinu, efninu og skjölunum var lesin þrisvar og borin saman við BÍN, Íslenska nútímamálsorðabók
 (ÍNO) og ritreglurnar. Þar sem vafi lék á orðalagi skar eigandinn úr (50 atriði, 22. desember).

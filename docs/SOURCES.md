@@ -15,7 +15,7 @@ Not stored in `sources/`, but in the built program:
 
 | Data | Source | Licence | Attribution |
 |---|---|---|---|
-| Every inflected form | Beygingarlýsing íslensks nútímamáls (BÍN), <https://bin.arnastofnun.is/>, read through the `islenska` package | CC BY-SA 4.0 | Stofnun Árna Magnússonar í íslenskum fræðum |
+| Every inflected form | Beygingarlýsing íslensks nútímamáls (BÍN), <https://bin.arnastofnun.is/>, read through the `islenska` package, whose BÍN data is the `islenska-data` package | CC BY-SA 4.0 | Stofnun Árna Magnússonar í íslenskum fræðum |
 
 Because the built program contains material from BÍN and ÍNO, the built file
 as a whole is shared under **CC BY-SA 4.0**: anyone who passes it on, changed

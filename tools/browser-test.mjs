@@ -3557,6 +3557,10 @@ await page.setViewport({ width: 1100, height: 900 });
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }, sel);
     if (!at) { ok(false, "item 45: nothing to tap at " + sel); return; }
+    /* The scroll event of scrollIntoView arrives a few milliseconds later, and
+       a scroll closes an open gloss (ui/dom.js): a tap sent before it opened
+       the window and saw it closed. A pupil taps after the page has stopped. */
+    await sleep(150);
     await page.mouse.click(at.x, at.y);
   };
   /* The tokens the question's text is written from, as the card glosses
