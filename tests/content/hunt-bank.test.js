@@ -191,7 +191,7 @@ X.HUNT = [
     H(3, "Ég fór til [hennar] í gær.", "henni", ("hún", "pfn", "EFET"), "x" * 40, "", gov=("hjá", "ef")),
     H(3, "Ég sá [hestinn] flurbl í gær.", "hesturinn", ("hestur", "kk", "ÞFETgr"), "x" * 40),
     H(3, "Hestinn [sá] ég þeir gær í.", "sér", ("sjá", "so", "GM-FH-ÞT-1P-ET"), "x" * 40),
-    H(3, "Engin hornklofi hér.", "x", ("ég", "pfn", "NFET"), "x" * 40),
+    H(3, "Enginn hornklofi hér.", "x", ("ég", "pfn", "NFET"), "x" * 40),
 ]
 sys.argv = ["build_exercises.py"]
 runpy.run_path("pipeline/build_exercises.py", run_name="__main__")
@@ -209,7 +209,7 @@ runpy.run_path("pipeline/build_exercises.py", run_name="__main__")
       /government\.py has 'hjá' governing/,                           // a false claim about government
       /'flurbl' is not a word BÍN knows/,                             // a word that is not a word
       /Hestinn \[sá\] ég þeir gær í\.: Greynir cannot parse/,         // not a sentence
-      /Engin hornklofi hér\.: exactly one \[target\]/,                // nothing marked
+      /Enginn hornklofi hér\.: exactly one \[target\]/,                // nothing marked
     ]) assert.match(r.stderr, want);
   });
 

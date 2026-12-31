@@ -43,8 +43,10 @@ export const NO_HELPER = new Set([
 ]);
 
 /* Pronouns whose noun takes the article: *hinn maðurinn*, *hvor maðurinn*,
-   *hvorugur maðurinn*, *sjálfur maðurinn*. "Hinn maður" is not Icelandic. */
-export const DEFINITE_HELPER = new Set(["hinn", "hvor", "hvorugur", "sjálfur"]);
+   *hvorugur maðurinn*, *sjálfur maðurinn*, *báðir mennirnir*. "Hinn maður" is
+   not Icelandic, and *báðir* without the article belongs to set phrases
+   (*báðum höndum*). */
+export const DEFINITE_HELPER = new Set(["hinn", "hvor", "hvorugur", "sjálfur", "báðir"]);
 
 /* Pronouns that stand with a countable noun only in the plural: *allir
    menn*, *sumir menn* — but not "allur maður", "sumur maður". In the singular

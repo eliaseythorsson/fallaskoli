@@ -58,7 +58,7 @@
 1	Þetta er ___ {N}.	NFETgr	EVB	ideas
 # not people or rooms: "Hvar er sælasti maðurinn?"
 1	Hvar er ___ {N}?	NFETgr	EVB	animals things vehicles soft fruit drinks
-1	Ég tók ___ {N}.	ÞFETgr	EVB	things soft drinks fruit bedroom
+1	Ég benti á ___ {N}.	ÞFETgr	EVB	things soft drinks fruit bedroom
 2	Þetta er ___ {N} sem ég þekki.	NFETgr	EVB	people
 2	Þetta var ___ {N} í sumar.	NFETgr	EVB	times
 2	Ég sá ___ {N} í búðinni.	ÞFETgr	EVB	shop

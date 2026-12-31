@@ -111,39 +111,42 @@ test("a pool without a word in learning draws exactly as before", () => {
 
 /* ---------- ordinary practice: about one in three ------------------------ */
 
-test("over 2,400 practice questions, 30–40% of those that could be about a word in learning are", slow(), () => {
-  const p = pupil(1);
-  fillLearning(p.S, lex, { level: 1, today: TODAY });
-  const L = wordsInLearning(p.S);
-  assert.equal(L.length, 6);
+test("over 7,200 practice questions, 30–40% of those that could be about a word in learning are", slow(), () => {
   /* Nouns, adjectives and Orðaforði: the categories whose frames and items
      take this pupil's six words (LÍNO-2's commonest: *breyting*, *áhrif*,
      *mikilvægur*, *einnig* …). The sentence bank has almost none of them,
      so the sentence-first types are tested on their own below. */
   const policy = narrowPolicy(POLICY, { skills: ["nafnord", "lysingarord", "ordaford"] });
-  const rng = seeded(13);
   const N = 2400;
   let could = 0, about = 0;
   const types = new Set();
-  for (let q = 0; q < N; q++) {
-    /* þyngd 1 to 5, a fifth of the questions each */
-    Object.keys(p.sess.diff).forEach((k) => { p.sess.diff[k] = 1 + Math.floor((q * 5) / N); });
-    /* "Could": the builder that made the question had a word in learning to
-       choose from, the last time it chose (a builder that tries again after
-       a word fails its frame chooses again). */
-    const had = {};
-    const v0 = makeView({ S: p.S, sess: p.sess, policy, today: TODAY, inRun: true, learning: wordsInLearning(p.S) });
-    const v = Object.freeze({ ...v0, preferLearning(items, isL, r) {
-      had[this.typeId] = items.some(isL);
-      return v0.preferLearning.call(this, items, isL, r);
-    } });
-    const b = nextTask(lex, v, rng);
-    assert.ok(b, `question ${q}`);
-    applyEffects(p, b.effects);
-    if (!had[b.task.typeId]) continue;
-    could++;
-    types.add(b.task.typeId);
-    if (wordsOf(b.task).some((w) => L.includes(w))) about++;
+  /* Three pupils: one alone meets some 550 such questions, where a share of
+     one in three strays outside 30–40% by chance (0.298 with seed 13). */
+  for (const seed of [13, 14, 15]) {
+    const p = pupil(1), rng = seeded(seed);
+    fillLearning(p.S, lex, { level: 1, today: TODAY });
+    const L = wordsInLearning(p.S);
+    assert.equal(L.length, 6);
+    for (let q = 0; q < N; q++) {
+      /* þyngd 1 to 5, a fifth of the questions each */
+      Object.keys(p.sess.diff).forEach((k) => { p.sess.diff[k] = 1 + Math.floor((q * 5) / N); });
+      /* "Could": the builder that made the question had a word in learning to
+         choose from, the last time it chose (a builder that tries again after
+         a word fails its frame chooses again). */
+      const had = {};
+      const v0 = makeView({ S: p.S, sess: p.sess, policy, today: TODAY, inRun: true, learning: wordsInLearning(p.S) });
+      const v = Object.freeze({ ...v0, preferLearning(items, isL, r) {
+        had[this.typeId] = items.some(isL);
+        return v0.preferLearning.call(this, items, isL, r);
+      } });
+      const b = nextTask(lex, v, rng);
+      assert.ok(b, `question ${q}`);
+      applyEffects(p, b.effects);
+      if (!had[b.task.typeId]) continue;
+      could++;
+      types.add(b.task.typeId);
+      if (wordsOf(b.task).some((w) => L.includes(w))) about++;
+    }
   }
   const share = about / could;
   assert.ok(could >= 300, `only ${could} questions could take a word in learning`);

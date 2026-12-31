@@ -170,7 +170,7 @@ export const CONSISTENCY = [
   ["multi_day_7", "multi_all_day"],
   ["multi_all_day", "multi_all_sess"],
   ["multi_all_sess", "multi_streak_2"],
-  /* Meeting one rare word is easier than meeting twenty-five. */
+  /* Meeting one rare word is easier than meeting ten. */
   ["coll_rare", "coll_rare25"],
   /* Everything is easier than everything. */
   ["run100", "all_badges"],
@@ -373,7 +373,8 @@ export function wordTier(q) {
 
 /**
  * The tier a word must reach to count as a rare find for the badges: blue and
- * above, 6% of the vocabulary. Green is a fifth of every word and no find.
+ * above, under 2% of the vocabulary (content/ordabok/algengi.tsv took the
+ * everyday words out). Green is a quarter of every word and no find.
  */
 export const RARE_WORD_TIER = "mjogsjaldgaeft";
 
@@ -402,18 +403,18 @@ export function wordRarity(stats, key) {
 }
 
 /**
- * Readable share: two decimals below ten percent, one above, "<0.01%" when it
- * would round away, trailing zeros trimmed. A full stop as the separator, as
- * everywhere else in the interface.
+ * Readable share: two decimals below ten percent, one above, "<0,01%" when it
+ * would round away, trailing zeros trimmed. A comma as the separator, as in
+ * all Icelandic text.
  */
 export function shareText(share) {
   if (share == null || Number.isNaN(share)) return "óþekkt";
   const pct = share * 100;
   if (pct <= 0) return "0%";
-  if (pct < 0.01) return "<0.01%";
+  if (pct < 0.01) return "<0,01%";
   let s = pct < 10 ? pct.toFixed(2) : pct.toFixed(1);
   if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
-  return s + "%";
+  return s.replace(".", ",") + "%";
 }
 
 /* The monthly snapshot.
@@ -466,8 +467,9 @@ export function contribution(S) {
 }
 
 /**
- * Fold many users' contributions into one set of statistics. Pure, so the
- * server and the tests run the same code. Only qualified users count towards
+ * Fold many users' contributions into one set of statistics: the plain
+ * statement of what the counts are. The server keeps the same counts running
+ * (`createTally`), and a test holds the two together. Only qualified users count towards
  * `badges` and `words`; `users` is the whole group.
  */
 export function aggregate(contributions) {
@@ -479,4 +481,57 @@ export function aggregate(contributions) {
     new Set(c.words || []).forEach((k) => { words[k] = (words[k] || 0) + 1; });
   });
   return { users: list.length, qualified: fit.length, badges, words };
+}
+
+/**
+ * `aggregate`, kept up to date instead of added up afresh: the server is
+ * asked for it on every page load, and one save changes one user. `sync`
+ * takes the users as they are now, each with a revision and a function that
+ * works out their contribution, and asks only for those that changed.
+ * The result is the same as `aggregate` of all the contributions.
+ */
+export function createTally() {
+  /** @type {Map<string, { rev: number, part: ReturnType<typeof contribution> }>} */
+  const parts = new Map();
+  /** @type {Map<string, number>} */
+  const badges = new Map();
+  /** @type {Map<string, number>} */
+  const words = new Map();
+  let qualified = 0;
+
+  /** @param {Map<string, number>} m @param {string[]} keys @param {1|-1} by */
+  const add = (m, keys, by) => {
+    for (const k of new Set(keys)) {
+      const n = (m.get(k) || 0) + by;
+      if (n) m.set(k, n); else m.delete(k);
+    }
+  };
+  /** @param {ReturnType<typeof contribution>} part @param {1|-1} by */
+  const count = (part, by) => {
+    if (part.days < MIN_DAYS) return;
+    qualified += by;
+    add(badges, part.badges, by);
+    add(words, part.words, by);
+  };
+
+  return {
+    /** @param {{ id: string, rev: number, part: () => ReturnType<typeof contribution> }[]} users */
+    sync(users) {
+      const here = new Set();
+      for (const { id, rev, part } of users) {
+        here.add(id);
+        const was = parts.get(id);
+        if (was && was.rev === rev) continue;
+        if (was) count(was.part, -1);
+        const now = { rev, part: part() };
+        parts.set(id, now);
+        count(now.part, 1);
+      }
+      for (const [id, was] of parts) if (!here.has(id)) { count(was.part, -1); parts.delete(id); }
+      return { users: parts.size, qualified,
+        badges: Object.fromEntries(badges), words: Object.fromEntries(words) };
+    },
+    /** Work this user out afresh next time, whatever the revision says. @param {string} id */
+    forget(id) { const was = parts.get(id); if (was) { count(was.part, -1); parts.delete(id); } },
+  };
 }

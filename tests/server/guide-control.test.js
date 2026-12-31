@@ -133,7 +133,7 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
      the pupil's own road, flokkar whose guided sittings are behind left out. */
   const lands = Object.fromEntries(FRONT_SKILLS.map((k) => [k, frontLands(S, fullPolicy(S), k)]).filter(([, n]) => n));
   assert.ok(Object.values(lands).every((n) => n >= 7) && lands.sagnord === 7, JSON.stringify(lands));
-  assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Áfangi 7 af ${st.m} · Næst: ${next}`,
+  assert.deepEqual(by.Anna, { on: true, opened: false, openedBy: null, line: `Kynningaráfangi 7 af ${st.m} · Næst: ${next}`,
     n: 7, m: st.m, finished: false, front: null, held: false });
   /* Where each flokkur would land is worked out only when asked for (the owner's D14). */
   const one = await C.kennA("GET", `/teacher/guide?lands=${U.anna.id}`);
@@ -141,7 +141,7 @@ test("one line per pupil on the guide; nothing for a pupil without a record; no 
   const byOne = Object.fromEntries(one.data.pupils.map((p) => [p.name, p.guide]));
   assert.deepEqual(byOne.Anna.lands, lands);
   assert.equal("lands" in byOne.Bjarni, false, "only the pupil asked for");
-  assert.equal(by.Bjarni.line, `Áfangi 1 af ${st.m} · Næst: Nafnorð`);
+  assert.equal(by.Bjarni.line, `Kynningaráfangi 1 af ${st.m} · Næst: Nafnorð`);
   assert.deepEqual(Object.keys(r.data.pupils[0]).sort(), ["guide", "id", "name"]);
   assert.doesNotMatch(r.text, /\d{4}-\d{2}-\d{2}/, "a day left the pupil's progress");
   /* the administrator, for any group */
@@ -210,7 +210,7 @@ test("one flokkur to the front: for a pupil, replaced by the next choice, cleare
   /* the answer carries the fresh lines */
   const anna = r.data.pupils.find((p) => p.id === U.anna.id).guide;
   assert.equal(anna.front, "stafsetning");
-  assert.match(anna.line, /^Áfangi 7 af \d+ · Næst: Stafsetning$/);
+  assert.match(anna.line, /^Kynningaráfangi 7 af \d+ · Næst: Stafsetning$/);
   let log = await trail();
   assert.equal(log.length, t0 + 1);
   assert.deepEqual([log.at(-1).by, log.at(-1).act, log.at(-1).target, log.at(-1).note],
@@ -450,4 +450,38 @@ test("lands: only with ?lands=, for one pupil of the group or all of it; same ri
     r = await who("GET", `/teacher/guide?group=${GA}&lands=all`);
     assert.ok([401, 403, 404].includes(r.status), String(r.status));
   }
+});
+
+test("the pupil's own export carries what an adult decided, and null when nobody did", async () => {
+  await C.kennA("POST", "/teacher/guide", { pupil: U.bjarni.id, action: "front", skill: "fornofn" });
+  const mine = (await C.bjarni("GET", "/account/export")).data;
+  assert.deepEqual(mine.account.guideByAdult, (await userRec(U.bjarni.id)).guide);
+  assert.deepEqual(mine.account.guideByAdult.front, ["fornofn"]);
+  assert.equal((await C.cecilia("GET", "/account/export")).data.account.guideByAdult, null);
+  await C.kennA("POST", "/teacher/guide", { pupil: U.bjarni.id, action: "front", skill: null });
+});
+
+/* ---------- the notice says it (the owner's D12) ---------- */
+
+test("the privacy notice and docs/PRIVACY.md say what a teacher sees and does on Námsleiðin, what is kept, and what a classmate is told", async () => {
+  const { privacyPage, privacyConfig } = await import("../../server/privacy.mjs");
+  const page = privacyPage(privacyConfig({ FALLASKOLI_CONTROLLER: "X", FALLASKOLI_CONTACT: "x@x.is" })).replace(/\s+/g, " ");
+  /* The short version, and the teacher's part of "Hver sér hvað?". */
+  assert.match(page, /færnikortið þitt og séð hvar þú stendur á Námsleiðinni/);
+  assert.match(page, /„Kynningaráfangi 7 af 19 · Næst: Fornöfn“\) og hvort þú eða fullorðinn hafi opnað allt efnið/);
+  /* The four things an adult can do, each named (ACTIONS, core/guide-control.js). */
+  assert.match(page, /fært einn flokk fremst, opnað allt efnið fyrir þig, sett þig aftur á Námsleiðina og síðar leyft þér að velja sjálf\(ur\) aftur/);
+  assert.match(page, /Á Námsleiðinni sér hann ekkert af svörunum þínum og ekkert sem þú skrifar/);
+  /* What is kept: the pupil's record of the guide, and the adult's decision. */
+  assert.match(page, /verið á Námsleiðinni líka hvaða tegundum spurninga þú hefur kynnst þar/);
+  assert.match(page, /Ef kennari eða forsjáraðili hópsins þíns breytir Námsleiðinni þinni/);
+  /* What a classmate is told: the server's own words, nothing more. */
+  assert.match(page, /aðeins sagt að þú sért ekki komin\(n\) að einvígjum enn/);
+  assert.match(page, /kynnst nógu mörgum sömu tegundum spurninga er honum aðeins sagt það/);
+  const doc = (await fs.readFile(new URL("../../docs/PRIVACY.md", import.meta.url), "utf8")).replace(/\s+/g, " ");
+  assert.match(doc, /\*\*Where a pupil stands on Námsleiðin\*\* \(`GET \/teacher\/guide`/);
+  assert.match(doc, /let a pupil who was put back choose for themselves again/);
+  assert.ok(doc.includes(TEXTS.practiceDuel.notYet.replace(/\.$/, "")), "the doc quotes what the server says");
+  assert.ok(doc.includes(TEXTS.practiceDuel.few.split(". ")[0]), "the doc quotes what the server says");
+  assert.match(doc, /what the group's guardian decided about the learner's Námsleiðin/);
 });

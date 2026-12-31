@@ -427,7 +427,7 @@ export function needsText(st) {
   if (!st || st.locked) return "";
   const bits = [];
   if (st.due) bits.push(`${st.due} atriði ${one(st.due) ? "bíður" : "bíða"} upprifjunar`);
-  if (st.active.length) bits.push(`${st.active.length} villumynstur algengt núna`);
+  if (st.active.length) bits.push(`${st.active.length} villumynstur ${one(st.active.length) ? "algengt" : "algeng"} núna`);
   return bits.join(" · ");
 }
 
@@ -437,7 +437,8 @@ export function needsText(st) {
 export function nodeSentence(node, st, { teacher = false } = {}) {
   if (st.locked) return `${node.nm}. Læst: engar spurningar eru um þetta enn.`;
   const mastery = /** @type {NonNullable<typeof st.mastery>} */ (st.mastery);   // set unless locked
-  const bits = [`${node.nm}${mastery.band ? `, þyngd ${mastery.band}` : ""}. Vald: ${mastery.label}.`];
+  const name = `${node.nm}${mastery.band ? `, þyngd ${mastery.band}` : ""}`;
+  const bits = [`${name}${name.endsWith("?") ? "" : "."} Vald: ${mastery.label}.`];
   if (!teacher) bits.push(st.last == null ? "Ekki æft enn." : `Síðast æft ${lastText(st.lastDays)}.`);
   const needs = needsText(st);
   if (needs) bits.push(`${teacher ? "Bíður nemandans" : "Bíður þín"}: ${needs}.`);
@@ -578,7 +579,7 @@ export function nodeDetail(node, S, now = Date.now()) {
  * carries the one it was laid on, `ungated`): what is switched on is read
  * from the ungated policy, and what only WAITS is said apart
  * (core/guide-flow.js `skillmapGuide`) — a category's `guide` is
- * `{ locked, n, text }` ("Opnast í áfanga N", from the pupil's computed path)
+ * `{ locked, n, text }` ("Opnast í kynningaráfanga N", from the pupil's computed path)
  * or `{ fresh, text }` ("Nýr flokkur"); a node's `later` is true when its
  * question types are still to come. A category the pupil's year does not
  * have is switched off and nothing is promised of it.

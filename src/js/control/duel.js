@@ -13,8 +13,8 @@
 
 import { DATA } from "../../../data/data_bundle.js";
 import { buildLexicon } from "../core/lexicon.js";
-import { blankState, newSession, todayKey, badgeContext, effectivePolicy, grantXp } from "../core/state.js";
-import { checkBadges } from "../core/badges.js";
+import { blankState, newSession, todayKey, effectivePolicy, grantXp } from "../core/state.js";
+import { awardBadges } from "../core/award.js";
 import { windowsFor } from "../core/rarity.js";
 import { lexHardness } from "../core/calibration.js";
 import { createPolicy } from "../core/policy.js";
@@ -84,12 +84,10 @@ export function duelControl() {
         this.duelNews = [...settled, ...this.duelNews].slice(0, 4);
         if (this.duelSent && settled.some((s) => s.view.id === this.duelSent.view.id)) this.duelSent = null;
         const totals = duelTotals(this.S);
-        const won = checkBadges(
-          { ...badgeContext(this.S, this.sess), when: "duel",
+        const won = awardBadges(this.S, this.sess, this.run,
+          { when: "duel",
             duel: { ...totals, perfect: settled.some((s) => s.perfect),
-                    tie: settled.some((s) => s.outcome === "t") } },
-          this.S.badges, this.sess.badgeAwards, undefined, (this.S.periods ||= {}));
-        won.forEach((b) => this.awardBadge(b, todayKey()));
+                    tie: settled.some((s) => s.outcome === "t") } }, todayKey());
         this.save();
         this.refresh();
         if (won.length) {
@@ -170,7 +168,7 @@ export function duelControl() {
       catch (err) {
         this.duelStarting = null;
         return refuse(err && err.status ? err.message
-          : "Náði ekki sambandi við þjóninn. Reyndu aftur eftir smástund.");
+          : "Ekki náðist samband við þjóninn. Reyndu aftur eftir smástund.");
       }
       this.duelStarting = null;
       const view = r.duel || v;
@@ -181,7 +179,7 @@ export function duelControl() {
       /* The server says what it will grade. If this browser built something
          else, better to hear it now than after twenty answers. */
       if (r.sig && r.sig !== sig) {
-        return refuse("Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og reyndu aftur.");
+        return refuse("Spurningarnar stemma ekki við þær sem þjónninn er með. Endurhladdu síðuna (F5) og reyndu aftur.");
       }
       this.drill = null; this.drillOffer = null; this.drillDone = null;
       this.duelSent = null;
@@ -192,7 +190,7 @@ export function duelControl() {
       this.next();
     },
 
-    /** The answer just judged, kept for the server (ui/render.js `conclude`).
+    /** The answer just judged, kept for the server (ui/answer-flow.js `conclude`).
         A copy: the renderers hand over their own live objects. */
     duelAnswer(task, response) {
       const run = this.duelRun;
@@ -301,18 +299,13 @@ export function duelControl() {
       return false;
     },
 
-    /** `finish` (app.js), the duel's turn: one question further; the last
-        one sends the score. A question with no right answer does not count. */
-    duelAnswered(correct) {
-      if (this.duelRun && this.cur && this.cur.duel &&
-          (correct === true || correct === false)) {
-        const run = this.duelRun;
-        run.marks[run.i] = correct ? 1 : 0;
-        if (correct) run.c++;
-        run.i++;
-        renderDuelBar(this);
-        if (run.i >= run.tasks.length) this.endDuel();
-      }
+    /** `finish` (app.js), the duel's turn: counted in core/outcome.js; the
+        bar moves, and the last one sends the score.
+        @param {{ duelStep: boolean, duelOver: boolean }} o */
+    duelAnswered(o) {
+      if (!o.duelStep) return;
+      renderDuelBar(this);
+      if (o.duelOver) this.endDuel();
     },
   };
 }

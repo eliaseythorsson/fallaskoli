@@ -178,7 +178,7 @@
    The same word is never asked in the same question type in two
    consecutive questions. The same word in another type — or another cell
    of it in another type — may come straight after; and there is no wait in
-   days any more (the old gate, core/spacing.js: not the same day, not
+   days any more (the old gate: not the same day, not
    within a week, not within a month after two showings, is gone with
    `S.vocab`).
 

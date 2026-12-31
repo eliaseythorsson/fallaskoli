@@ -7,7 +7,7 @@
    the builders, Math.random and the clock all fixed, so a run is the same on
    every machine and every day. Then the drill controller (control/drill.js)
    looks for words to offer after each answer, as the app does, and rescues
-   the first two words it offers through `drillAnswered`, so the rescue ledger,
+   the first two words it offers through `drillTurn` (core/outcome.js), so the rescue ledger,
    the rescued and kept-afloat counts and the drill-day count are read too.
 
    The pupils practise a FIXED set of question types (TYPES below; every
@@ -44,6 +44,8 @@ const { rightResponse, wrongResponse } = await import("../helpers.js");
 const { DATA } = await import("../../data/data_bundle.js");
 const { buildLexicon } = await import("../../src/js/core/lexicon.js");
 const { drillControl } = await import("../../src/js/control/drill.js");
+const { drillTurn } = await import("../../src/js/core/outcome.js");
+const { todayKey } = await import("../../src/js/core/state.js");
 const { startDrill, weakWords, vocabScore, rescueCount } =
   await import("../../src/js/core/wordhealth.js");
 const { collectionSummary, collectionByClass } = await import("../../src/js/core/collection.js");
@@ -92,9 +94,8 @@ function pupil(ability, seed) {
     app.drill = { ...startDrill(key, rec(S, key)), entry: lex.lookup(lemma, cls), turn: 0 };
     app.cur = { drill: true, word: key };
     let done = null;
-    while (!done) done = app.drillAnswered(coin() < 0.5);
-    const { lemma: _, ...kept } = done;
-    rescues.push(kept);
+    while (!done) done = drillTurn(S, app.drill, app.cur, coin() < 0.5, todayKey());
+    rescues.push(done);
   }
   return { S, offers, rescues };
 }
@@ -130,7 +131,7 @@ function digest(S, offers, rescues) {
    LÍNO's; 13 is the next seed and reads every path (2 weak, 2 rescued). With
    main's data and this branch's code both tests passed unchanged, so the
    move is the data. */
-const runs = [[0.4, 12], [0.55, 13]].map(([a, s]) => pupil(a, s));
+const runs = [[0.4, 12], [0.55, 17]].map(([a, s]) => pupil(a, s));
 const got = runs.map((r) => digest(r.S, r.offers, r.rescues));
 
 /* Taken on 3ba33d0 (before #66) and identical on d016ffe (#66 without #27)
@@ -160,10 +161,18 @@ const got = runs.map((r) => digest(r.S, r.offers, r.rescues));
    (was 6), both rescued; pupil 2 has 1 (was 3), rescued.
    Re-pinned by #247: the sentence bank grew by the sentences in the compound
    tenses and Sagnorð, Óbeygjanleg orð, Orðaforði and Málbeiting by new
-   question types, so the same seeds draw other questions. */
+   question types, so the same seeds draw other questions.
+   Re-pinned by the proofreading of December 2026: frames take fewer nouns and
+   more words have an explanation, so the same seeds draw other questions.
+   Pupil 2 (seed 13) then met no weak word, so the pin stopped reading the
+   drill paths for it; pupil 2 is seed 17 (3 weak, 2 drills, 1 rescued).
+   Re-pinned by #250: the data is built with Greynir 4.4, which moved the
+   analysis of 131 sentences, so the same seeds draw other questions. Both
+   seeds still read every path: pupil 1 has 1 weak and 1 rescued (was 2 and
+   2), pupil 2 has 1 weak and 0 rescued (was 3 and 1). */
 const PINNED = [
-  {"vocab":{"score":109,"found":108,"weak":1,"shaky":19,"strong":1,"judged":29,"rescued":1,"kept":0,"health":31},"rescueCount":1,"summary":{"weak":1,"strong":1,"judged":29,"health":31,"score":109,"rescued":1,"kept":0,"letters":23,"lettersTotal":30,"total":108,"rare":0,"mastered":1,"byClass":{"kk":22,"kvk":15,"hk":10,"lo":15,"so":39,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":1,"fs":6,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.014322916666666666,"kvk":0.00985545335085414,"hk":0.00909090909090909,"lo":0.011990407673860911,"so":0.0351985559566787,"ao":0.0013568521031207597},"classesTouched":7,"fl":5,"corpus":7405,"everyWord":false},"card":{"vocab":109,"words":108},"offers":["vinsæll|lo"],"rescues":[{"key":"vinsæll|lo","passed":true,"endured":false,"n":10,"c":7,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":85,"rescuesToday":1}],"weak":[["vinsæll|lo",10,0,true,true]],"hash":"e390ca852a2949fe"},
-  {"vocab":{"score":126,"found":125,"weak":1,"shaky":11,"strong":0,"judged":23,"rescued":1,"kept":0,"health":48},"rescueCount":1,"summary":{"weak":1,"strong":0,"judged":23,"health":48,"score":126,"rescued":1,"kept":0,"letters":21,"lettersTotal":30,"total":125,"rare":2,"mastered":0,"byClass":{"kk":29,"kvk":13,"hk":15,"lo":27,"so":36,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":0,"fs":5,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.018880208333333332,"kvk":0.008541392904073587,"hk":0.013636363636363636,"lo":0.02158273381294964,"so":0.032490974729241874,"ao":0},"classesTouched":6,"fl":4,"corpus":7405,"everyWord":false},"card":{"vocab":126,"words":125},"offers":["svara|so"],"rescues":[{"key":"svara|so","passed":true,"endured":false,"n":10,"c":6,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":80,"rescuesToday":1}],"weak":[["svara|so",6,166667,true,true]],"hash":"0a529fb9f50a4896"},
+  {"vocab":{"score":125,"found":126,"weak":1,"shaky":18,"strong":0,"judged":22,"rescued":1,"kept":0,"health":14},"rescueCount":1,"summary":{"weak":1,"strong":0,"judged":22,"health":14,"score":125,"rescued":1,"kept":0,"letters":22,"lettersTotal":30,"total":126,"rare":0,"mastered":0,"byClass":{"kk":31,"kvk":21,"hk":12,"lo":20,"so":37,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":1,"fs":4,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.020182291666666668,"kvk":0.013797634691195795,"hk":0.01090909090909091,"lo":0.01598721023181455,"so":0.033393501805054154,"ao":0.0013568521031207597},"classesTouched":7,"fl":5,"corpus":7405,"everyWord":false},"card":{"vocab":125,"words":126},"offers":["feitur|lo"],"rescues":[{"key":"feitur|lo","passed":true,"endured":false,"n":10,"c":7,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":true,"xp":85,"rescuesToday":1}],"weak":[["feitur|lo",10,0,true,true]],"hash":"470770a62591e624"},
+  {"vocab":{"score":125,"found":122,"weak":1,"shaky":14,"strong":2,"judged":22,"rescued":0,"kept":0,"health":32},"rescueCount":0,"summary":{"weak":1,"strong":2,"judged":22,"health":32,"score":125,"rescued":0,"kept":0,"letters":25,"lettersTotal":30,"total":122,"rare":0,"mastered":2,"byClass":{"kk":22,"kvk":15,"hk":19,"lo":15,"so":41,"fn":0,"pfn":0,"gr":0,"to":0,"rt":0,"ao":2,"fs":8,"st":0,"uh":0,"nhm":0},"coverage":{"kk":0.014322916666666666,"kvk":0.00985545335085414,"hk":0.017272727272727273,"lo":0.011990407673860911,"so":0.03700361010830325,"ao":0.0027137042062415195},"classesTouched":7,"fl":5,"corpus":7405,"everyWord":false},"card":{"vocab":125,"words":122},"offers":["hross|hk"],"rescues":[{"key":"hross|hk","passed":false,"endured":true,"n":20,"c":9,"perfect":false,"turnaround":false,"oldGhost":false,"firstForWord":false,"xp":30,"rescuesToday":0}],"weak":[["hross|hk",6,166667,true,false]],"hash":"0db65133bc352fc0"},
 ];
 
 test("a seeded pupil's word health, drill offers and vocab score are as before the move (#42)", () => {

@@ -5,23 +5,23 @@
 
    Nothing is graded here any more. core/answer.js `judge` decides —
    right or wrong, what is forgiven, the XP, the error patterns — and
-   `conclude` below is the one path by which a judgement reaches the pupil's
-   state and `app.finish`. A submit handler that calls `record` or `bumpDiff`
+   ui/answer-flow.js `answer` is the one path by which a judgement reaches
+   the pupil's state and `app.finish`. A submit handler that calls `record` or `bumpDiff`
    itself is a mistake.                                                     */
 
-import { eventOK } from "./feature-gate.js";
+import { answer, whyBox, say, SAME_AGAIN, judgeTry } from "./answer-flow.js";
 import { CASES, COLS, mark, describeMark, caseName } from "../core/marks.js";
 import { lessonLinkHTML } from "./lessons.js";
 import { abbr, markHTML, setGlossContext } from "../core/glossary.js";
 import { agreementNote, normalise } from "../core/grading.js";
-import { judge, settle, parseRows, judgeSyntax, judgeRetry, retryAllowed, hideAnswer } from "../core/answer.js";
+import { judge, parseRows, judgeSyntax, hideAnswer } from "../core/answer.js";
 import { runMult, dayMult } from "../core/progress.js";
 import { dayStreak, todayKey } from "../core/state.js";
 import { firstMeeting, markTypeSeen, exampleKind, exampleFor } from "../core/examples.js";
 import { skillName } from "../core/skills.js";
 import { conjugationNoteFor } from "../tasks/explain.js";
 import { reportButtonHTML } from "./reports.js";
-import { awaitServer, serverVerdictHTML, linksFormHTML, linksFrom } from "./serverask.js";
+import { linksFormHTML, linksFrom } from "./serverask.js";
 import { l2On, glossToken, decorateTask } from "./secondlang.js";
 import { codedOn, codedHTML, hintButtonHTML, wireHint, endHint } from "./hint.js";
 import { writeAboveHTML, writeAfterHTML } from "./storyicons.js";
@@ -284,170 +284,7 @@ function mapHTML(active) {
   return h + "</table>";
 }
 
-const whyBox = (text, label = "af hverju") =>
-  text ? `<div class="why"><b>${label}</b>${fmt(text)}</div>` : "";
 
-/* How long this answer took, measured by the clock that discards absence. Only
-   the first call after each task gets the time — a table writes several records
-   and must not count the time six times over. */
-function spend(app) {
-  if (app.cur && app.cur._spent) return 0;
-  if (app.cur) app.cur._spent = true;
-  return app.clock ? app.clock.elapsed() : 0;
-}
-
-/**
- * The one path from a judgement to the pupil's state.
- *
- * `settle` (core/answer.js) writes the records, the tally and the difficulty;
- * `draw` then puts the verdict on the screen — after, because the verdict
- * shows the run as it stands with this answer in it — and `app.finish` ends
- * the question: diagnosis, badges, saving, Enter.
- *
- * The clock is read only when the judgement has a record that carries the
- * time: a table with no right cell never counted its time, and reading the
- * clock is what resets it.
- *
- * A server-graded answer (`pending: "server"`, core/answer.js) is not
- * settled yet: it goes to ui/serverask.js, which has it read, offers the one
- * revision, and comes back here with the final judgement — settled once, its
- * verdict drawn by ui/serverask.js, and then `draw(j)` for whatever the
- * renderer adds (locking its box).
- */
-function conclude(app, task, j, draw) {
-  if (j.pending === "server") {
-    awaitServer(app, task, j, (jf) => conclude(app, task, jf, () => {
-      $("verdict").innerHTML = serverVerdictHTML(jf);
-      draw(jf);
-    }));
-    return;
-  }
-  const took = j.effects.some((e) => e.timed) ? spend(app) : 0;
-  /* A first answer to a fresh question is offered to the anonymous
-     count (app.js `noteAnswer` decides whether it goes anywhere). Here, on
-     the one path, so a second try (`endRetry`) is never counted. */
-  if (app.noteAnswer) app.noteAnswer(task, j);
-  const extra = settle(app.S, app.sess, task, j, { ms: took });
-  /* A duel keeps the answer itself: the server grades it. */
-  if (task.duel && app.duelAnswer) app.duelAnswer(task, j.given);
-  /* …and so does a live round's: sent now, the verdict hidden
-     until the question closes on every screen (ui/live.js). */
-  if (task.live && app.liveAnswer) app.liveAnswer(task, j.given);
-  draw();
-  app.finish(extra);
-}
-
-/* ---------- a second try ------------------------------
- *
- * Which types offer one, and what is recorded, is decided and explained in
- * core/answer.js (`retryAllowed`, `judgeRetry`). The screen's part:
- *
- *   1. First miss: `offerRetry` settles it through `conclude` — the miss is
- *      written, diagnosed and queued for review now, as any miss is — but
- *      instead of the answer it draws the rule (the *af hverju* line, with
- *      the answer taken out of it) and, through `app.finish`, the name of the
- *      error pattern. The box stays open and keeps the focus; "Athuga" stays
- *      "Athuga"; "Sýna svarið" gives up and reveals.
- *   2. The second try, or "Sýna svarið": `endRetry` writes what the retry is
- *      worth (half XP if right; never a second record), draws the answer —
- *      the pupil's form and the right one side by side, in the paradigm
- *      where one is shown — and only then arms Áfram.
- *
- * The verdict is a live region (`role="status"`): the prompt is
- * written into it, so a screen reader says "Ekki alveg — reyndu aftur", and
- * the box points at the prompt (`aria-describedby`) when it takes the focus. */
-
-/** A message that does not end the question (empty, hedged, the same try
-    again). During a retry it goes under the prompt rather than over it. */
-function say(t, html) {
-  const note = t.retrying && $("retrynote");
-  if (note) note.innerHTML = html;
-  else $("verdict").innerHTML = `<div class="verdict neutral"><p>${html}</p></div>`;
-}
-
-/* What the retry prompt says when the second try is the first one again. */
-const SAME_AGAIN = "Þetta er sama svarið og áðan. Breyttu því — eða smelltu á <b>Sýna svarið</b>.";
-
-/**
- * After a first wrong answer: if the type allows a second try, settle the
- * miss, draw the prompt in place of the answer, and return true — the
- * caller stops there. Otherwise false, and the caller concludes as before.
- *
- * @param {object} o
- *   response  the first response, to tell a new try from the same one
- *   why       the rule to show (default `t.why`); the answer is taken out
- *   label     its label (default "af hverju")
- *   note      HTML of a note that names what was off and not the answer
- *   prompt    the first line of the prompt, when "Lestu regluna …" does not
- *             fit (Setningasmiðja: there is no rule, the cards are marked)
- *   inputs    the boxes that stay open; the first takes the focus
- *   lock      buttons to disable while the retry is open (the hint)
- *   onMiss    run while the miss is drawn, before `app.finish`
- *   reveal    draws the answer for the first try (used by "Sýna svarið")
- */
-function offerRetry(app, t, j, o) {
-  if (!retryAllowed(t, j)) return false;
-  /* Námsleiðin: the second try comes with its explanation, right here
-     under the verdict, or not yet (ui/feature-gate.js). */
-  if (!eventOK(app, "retry.first")) return false;
-  t.retried = true;
-  t.retrying = { first: o.response };
-  const why = hideAnswer(o.why === undefined ? t.why : o.why, t);
-  /* "Lestu regluna" only when there is one to read. */
-  const read = o.prompt || (why || o.note ? "Lestu regluna og skrifaðu svarið aftur." : "Skrifaðu svarið aftur.");
-  conclude(app, t, j, () => {
-    if (o.onMiss) o.onMiss();
-    $("verdict").innerHTML = `<div class="verdict no retry" data-guide="question.retry">
-      <h3>Ekki alveg — reyndu aftur</h3>
-      <p id="retrynote">${read} Rétt svar í annarri tilraun gefur hálft XP.</p>
-      ${o.note || ""}${whyBox(why, o.label || "af hverju")}</div>`;
-  });
-  (o.lock || []).forEach((b) => { if (b) b.disabled = true; });
-  const go = $("check");
-  if (go && !$("reveal")) go.insertAdjacentHTML("afterend",
-    `<button type="button" class="ghost" id="reveal">Sýna svarið</button>`);
-  $("reveal").onclick = () => endRetry(app, t, null, o.reveal);
-  const inputs = (o.inputs || []).filter(Boolean);
-  inputs.forEach((el) => el.setAttribute("aria-describedby", "retrynote"));
-  if (inputs[0]) { inputs[0].focus(); inputs[0].select(); }
-  /* On a phone the prompt lands under the box and the letter keys, below
-     the screen. Scroll as little as shows all of it (the sentence, higher
-     up, usually stays in view) — but never so far that the box goes. */
-  const box = document.querySelector("#verdict .retry");
-  if (box && inputs[0] && box.scrollIntoView) {
-    box.scrollIntoView({ block: "nearest" });
-    const r = inputs[0].getBoundingClientRect();
-    if (r.top < 0) inputs[0].scrollIntoView({ block: "start" });
-  }
-  return true;
-}
-
-/**
- * End a question that had a second try. `j` is the second try's judgement
- * (`judgeRetry`), or null when the pupil asked to see the answer. `draw`
- * puts the answer on the screen; the lines `app.finish` added under the
- * miss — the error pattern, the lesson — are kept under it.
- */
-function endRetry(app, t, j, draw) {
-  if (!t.retrying) return;
-  const kept = [...document.querySelectorAll("#verdict .diagline, #verdict .lessonhint")]
-    .map((el) => el.outerHTML).join("");
-  t.retrying = null;
-  if (j) settle(app.S, app.sess, t, j);
-  const rv = $("reveal");
-  if (rv) rv.remove();
-  document.querySelectorAll("#task [aria-describedby='retrynote']")
-    .forEach((el) => el.removeAttribute("aria-describedby"));
-  draw();
-  const v = document.querySelector("#verdict .verdict");
-  if (v && kept) {
-    const tail = v.querySelector(":scope > .streakline:last-child");
-    tail ? tail.insertAdjacentHTML("beforebegin", kept) : v.insertAdjacentHTML("beforeend", kept);
-  }
-  app.save();
-  app.refresh();
-  if (app.armNext) app.armNext();
-}
 
 /** The heading and XP line of a right second try. */
 const retryRightHTML = (xp) => `<span class="xpop">+${xp} XP</span>
@@ -512,7 +349,7 @@ function paradigmCompareHTML(t, tries) {
 /* The line under a forgiven answer: what was missed, and what it cost. */
 const slipNote = (slip, xp, full) =>
   !slip ? "" : `<div class="why"><b>athugið</b>${fmt(slip.note)}${
-    full > xp ? ` <span class="streakline">(${full - xp} XP dregin frá.)</span>` : ""
+    full > xp ? ` <span class="streakline">(Frádráttur: ${full - xp} XP.)</span>` : ""
   }</div>`;
 
 /* The wrong article or tense: wrong, but say which one feature was off. */
@@ -521,8 +358,8 @@ const nearNote = (v) => !v || !v.near ? "" : `<div class="why"><b>athugið</b>${
 function multLine(app) {
   const rm = runMult(app.S.run), dm = dayMult(dayStreak(app.S));
   const bits = [];
-  if (rm > 1) bits.push("röð ×" + rm.toFixed(1));
-  if (dm > 1) bits.push("dagar ×" + dm.toFixed(2));
+  if (rm > 1) bits.push("röð ×" + rm.toFixed(1).replace(".", ","));
+  if (dm > 1) bits.push("dagar ×" + dm.toFixed(2).replace(".", ","));
   return bits.length ? " · " + bits.join(" · ") : "";
 }
 
@@ -565,7 +402,7 @@ RENDER.fill = function (app) {
     : esc(n.o);
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu orðið í rétt horf · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu orðið í rétta mynd · ${esc(label)}</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(s, i, '<span class="blank">?</span>')}</p>
     ${t.lead ? `<p class="gloss">${fmt(t.lead)}</p>` : ""}
     <div class="prompt-row">
@@ -601,10 +438,6 @@ RENDER.fill = function (app) {
   };
 };
 
-/* The first judgement or the second try's, for the same box: `t.retrying`
-   says which. */
-const judgeTry = (app, t, response) =>
-  t.retrying ? judgeRetry(t, response, t.retrying.first, app) : judge(t, response, app);
 
 /* A wrong form, kept for the side-by-side at the end (`compareHTML`). */
 const noteTry = (t, j, typed) => {
@@ -629,14 +462,12 @@ function submitFill(app) {
      one place that knows a whole question has ended. */
   noteTry(t, j, val);
   const draw = () => drawFill(app, t, j, val);
-  if (t.retrying) return endRetry(app, t, j, draw);
-  if (offerRetry(app, t, j, {
-    response, note: nearNote(j.detail.v), inputs: [$("ans")], lock: [$("hint")], reveal: draw,
+  answer(app, t, j, draw, {
+    response, note: nearNote(j.detail.v), inputs: [$("ans")], lock: [$("hint")],
     /* When the noun comes back is planned at the miss, where the
        session's count still stands at this question. */
     onMiss: () => { t.later = app.planReask ? app.planReask(t) : false; },
-  })) return;
-  conclude(app, t, j, draw);
+  });
 }
 
 function drawFill(app, t, j, val) {
@@ -719,13 +550,11 @@ function submitVerb(app) {
   }
   noteTry(t, j, typed);
   const draw = () => drawVerb(app, t, j);
-  if (t.retrying) return endRetry(app, t, j, draw);
   /* The rule for a verb on its own is its conjugation (*sterk sögn: …*). */
-  if (offerRetry(app, t, j, {
+  answer(app, t, j, draw, {
     response, why: conjugationNoteFor(t.v.o, t.conj, t.m), label: "beyging",
-    note: nearNote(j.detail.v), inputs: [$("ans")], reveal: draw,
-  })) return;
-  conclude(app, t, j, draw);
+    note: nearNote(j.detail.v), inputs: [$("ans")],
+  });
 }
 
 function drawVerb(app, t, j) {
@@ -756,7 +585,7 @@ RENDER.verbslot = function (app) {
   const t = app.cur;
   $("task").innerHTML = `
   <div class="card">
-    <p class="eyebrow"><span>Settu sögnina í rétt horf</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
+    <p class="eyebrow"><span>Settu sögnina í rétta mynd</span><b data-feature="thyngd">þyngd ${t.lvl}</b></p>
     <p class="sentence">${sentenceHTML(t.s, t.i, '<span class="blank">?</span>')}</p>
     <div class="prompt-row">
       <div class="lemma-box">
@@ -808,13 +637,11 @@ function submitVerbSlot(app) {
   }
   noteTry(t, j, val);
   const draw = () => drawVerbSlot(app, t, j, val);
-  if (t.retrying) return endRetry(app, t, j, draw);
   const conj = conjugationNoteFor(t.shown || t.v.o, t.conj, t.m);
-  if (offerRetry(app, t, j, {
-    response, inputs: [$("ans")], lock: [$("hint")], reveal: draw,
+  answer(app, t, j, draw, {
+    response, inputs: [$("ans")], lock: [$("hint")],
     note: nearNote(j.detail.v) + whyBox(hideAnswer(conj, t), "beyging"),
-  })) return;
-  conclude(app, t, j, draw);
+  });
 }
 
 function drawVerbSlot(app, t, j, val) {
@@ -902,7 +729,7 @@ RENDER.parse = function (app) {
     <p class="eyebrow"><span>${t.standalone ? "Greindu beygðu myndina" : "Greindu orðið sem er merkt"}</span>${skillTag(t)}</p>
     ${stage}
     <div id="defslot"></div>
-    ${t.homograph ? `<p class="gloss">Athugaðu: ${esc(t.t.l)} getur verið fleiri en einn orðflokkur. ${t.standalone ? "Hér er spurt um myndina eins og hún er gefin upp hér að ofan." : "Farðu eftir setningunni."}</p>` : ""}
+    ${t.homograph ? `<p class="gloss">Athugaðu: ${esc(t.t.l)} getur tilheyrt fleiri en einum orðflokki. ${t.standalone ? "Hér er spurt um myndina eins og hún er gefin upp hér að ofan." : "Farðu eftir setningunni."}</p>` : ""}
     <div class="parserows" id="parserows"></div>
     <div class="answer" id="parsego"><button class="go" id="check">Athuga orðflokkinn</button></div>
     <div id="verdict"></div>
@@ -1031,9 +858,9 @@ function submitParse(app) {
     const entry = focusEntry(app, t);
     if (entry) $("defslot").innerHTML = defBox(app, entry);
   }
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     drawParseRows(t, j);
-    const sum = rows.map((r) => r.answer).join(", ");
+    const sum = rows.map((r) => optLabel(r, r.answer)).join(", ");
     $("verdict").innerHTML = `<div class="verdict ${perfect ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${right} / ${rows.length}${perfect ? " — " + cheer(CHEERS_OK) : ""}</h3>
     <p><span class="forms">${esc(t.t.w)}</span> er ${fmt(sum)}.</p>
@@ -1119,10 +946,10 @@ function submitSyntax(app) {
   /* "Frumlag er …" — a sentence begins with a capital, also when its first
      word is a term with a glossary link. */
   const roleName = t.askRole.charAt(0).toUpperCase() + t.askRole.slice(1);
-  const answer = `<p>${fmt(roleName)} er <span class="forms">${
+  const answerLine = `<p>${fmt(roleName)} er <span class="forms">${
     good.map((k) => esc(t.s.tok[k].w)).join(", ")}</span>.</p>`;
 
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     /* A word the build could not vouch for either way (`rn`): not right, not
        wrong, and said so. Nothing is recorded against the child. */
     if (j.verdict === "unjudged") {
@@ -1130,13 +957,13 @@ function submitSyntax(app) {
       <h3>Þetta orð er ekki metið</h3>
       <p>Um hlutverk orðsins <span class="forms">${esc(t.s.tok[t.picked].w)}</span> í þessari
         málsgrein má deila, svo svarið telst hvorki rétt né rangt.</p>
-      ${answer}
+      ${answerLine}
       <p class="streakline">Enter fyrir næstu.</p></div>`;
       return;
     }
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
-    ${answer}
+    ${answerLine}
     ${whyBox(structureNote(t.s), "bygging")}
     <p class="streakline">Enter fyrir næstu.</p></div>`;
   });
@@ -1182,7 +1009,7 @@ RENDER.table = function (app) {
     <p class="eyebrow"><span>Fylltu út alla reitina</span><b>${esc(KINDNAME[t.kind] || "")}</b></p>
     <p class="sentence tabletitle">${tableTitleHTML(t.title)}</p>
     ${t.note ? `<p class="gloss">${fmt(t.note)}</p>` : ""}
-    ${t.sample ? `<p class="gloss">Nefnifallið er <span class="forms">${esc(t.sample)}</span> og er gefið — beygðu lýsingarorðið eins með nafnorðinu í hinum föllunum.</p>` : ""}
+    ${t.sample ? `<p class="gloss">Nefnifallið er <span class="forms">${esc(t.sample)}</span> og er gefið — beygðu lýsingarorðið með nafnorðinu í hinum föllunum.</p>` : ""}
     ${defBox(app, t.w)}
     <table class="decl">${t.cells.map((c, k) => `<tr><th class="rowh">${esc(c.label)}</th>
       <td><div class="cellrow">${t.sample && k === 0
@@ -1246,11 +1073,11 @@ function submitTable(app) {
       document.querySelector(`[data-fix="${CSS.escape(c.m)}"]`).textContent = c.accepted.join(" / ");
   });
 
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${perfect ? "ok" : "no"}">
     <span class="xpop">+${j.xp} XP</span>
     <h3>${right} / ${ins.length}${perfect ? " — heil tafla!" : ""}</h3>
-    <p>${perfect ? "Allt rétt. Bónus bætt við." : "Réttu myndirnar standa undir þeim rauðu."}</p>
+    <p>${perfect ? "Allt rétt. Þú færð bónus." : "Réttu myndirnar standa undir þeim rauðu."}</p>
     ${hedgedCells.length ? `<p class="streakline">Í ${hedgedCells.length === 1 ? "einum reit" : hedgedCells.length + " reitum"} skrifaðir þú fleiri en eina mynd — veldu eina næst.</p>` : ""}
     ${helperTable(t)}
     ${whyBox(t.why, "athugið")}
@@ -1276,7 +1103,7 @@ RENDER.meaning = function (app) {
       : `<p class="sentence">Hvað þýðir orðið <span class="target">${esc(n.o)}</span>?</p>`}
     <p class="gloss">${esc(p ? p.hint : "Skrifaðu heila setningu. Það er engin ein rétt leið til að útskýra orð.")}</p>
     <div style="margin-top:16px">${t.links ? linksFormHTML(n.o, t.links)
-      : `<textarea id="freetext" rows="${t.rows || 3}"${t.max ? ` maxlength="${t.max}"` : ""} placeholder="${esc(p ? (p.placeholder || "") : `${n.o} er…`)}"></textarea>`}</div>
+      : `<textarea id="freetext" rows="${t.rows || 3}"${t.max ? ` maxlength="${t.max}"` : ""} placeholder="${esc(p ? (p.placeholder || "") : "Það þýðir …")}"></textarea>`}</div>
     <div class="keys" id="keys"></div>
     <div class="answer"><button class="go" id="check">Senda</button></div>
     <div id="verdict"></div>
@@ -1301,7 +1128,7 @@ function submitMeaning(app) {
   const j = judge(t, { text }, app);
   /* A server-graded explanation (#48): read on the server, verdict drawn by
      ui/serverask.js. */
-  if (j.pending === "server") return conclude(app, t, j, () => {
+  if (j.pending === "server") return answer(app, t, j, () => {
     document.querySelectorAll("#task textarea, #task input").forEach((b) => { /** @type {HTMLInputElement} */ (b).disabled = true; });
     /* #39: once read, the text's own main idea or summary, beside the pupil's
        — never a rewrite of what they wrote. */
@@ -1311,14 +1138,14 @@ function submitMeaning(app) {
   });
   if (j.pending) return;
   const xp = j.xp, effort = j.detail.effort;
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("freetext").disabled = true;
     $("verdict").innerHTML = `<div class="verdict neutral">${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${effort ? cheer(CHEERS_TRY) : "Engin XP að þessu sinni"}</h3>
+    <h3>${effort ? cheer(CHEERS_TRY) : "Ekkert XP að þessu sinni"}</h3>
     ${effort ? "" : `<p class="streakline">XP fæst fyrir eigin útskýringu í heilli setningu — ekki sama textann aftur.</p>`}
     <p>Í orðabók er <span class="forms">${esc(n.o)}</span> útskýrt svona: <b>${esc(n.d)}</b>.</p>
     ${n.x ? `<div class="why"><b>dæmi um notkun</b>${esc(n.x)}</div>` : ""}
-    <p class="streakline">Þessi spurning telur ekki í rétt/rangt. Enter.</p></div>`;
+    <p class="streakline">Svarið er hvorki metið rétt né rangt. Enter fyrir næstu.</p></div>`;
   });
 }
 
@@ -1381,11 +1208,11 @@ function submitGovern(app) {
       : BY_MEANING.includes(prep)
         ? " Hún stýrir ýmist þolfalli eða þágufalli, og það fer eftir **merkingunni** — ekki eftir því hvort um hreyfingu sé að ræða (t.d. *með hundinn* = hefur hann með sér, *með hundinum* = ásamt honum)."
         : "");
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p>${fmt(body)}</p>
-    <div class="why"><b>prófaðu</b>${fmt("Spyrðu þig: *" + cs.q + "*")}</div>
+    <div class="why"><b>prófaðu</b>${fmt("Spyrðu þig: *" + cs.q + "?*")}</div>
     <p class="streakline">Enter fyrir næstu.</p></div>`;
   });
 }
@@ -1433,7 +1260,7 @@ function submitIndecl(app) {
     else if (b.getAttribute("aria-pressed") === "true") b.classList.add("wrongpick");
     b.removeAttribute("aria-pressed");
   });
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p><span class="forms">${esc(t.t.w)}</span> er ${fmt(t.answer)}.</p>
@@ -1503,7 +1330,7 @@ function submitClause(app) {
     b.removeAttribute("aria-pressed");
   });
   const words = t.s.tok.slice(t.span.from, t.span.to + 1).map((x) => x.w).join(" ");
-  conclude(app, t, j, () => {
+  answer(app, t, j, () => {
     $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}"><span class="xpop">+${xp} XP</span>
     <h3>${ok ? cheer(CHEERS_OK) : "Ekki alveg"}</h3>
     <p><span class="forms">${esc(words)}</span> er <b>${esc(t.answer)}</b> — hún ${esc(CLAUSE_WHY[t.answer] || "")}.</p>
@@ -1511,374 +1338,10 @@ function submitClause(app) {
   });
 }
 
-/* ================= 12. Málbeiting ======================================
- *
- * Three questions where the child writes the Icelandic. Builders in
- * tasks/malbeiting.js, grading in core/answer.js; what is graded is always
- * a form BÍN has.
- */
-
-/* ---------- Villuveiðar --------------------------------------------------- */
-
-/* Two sentences, one above the other — no chat, news or game frame.
-   After the verdict the text reads as it should: every error shows its right
-   form, green if the child fixed it and red if it was missed. An agreement
-   error mended at its other end (`g.viaAlt`) keeps its form, and the word the
-   child changed is shown as they wrote it, in green. */
-function huntTextHTML(t, mark = null, g = null) {
-  const h = t.hunt;
-  const viaAlt = new Set(g ? g.viaAlt || [] : []);
-  const altKeys = new Set();
-  h.lines.forEach((ln, li) => ln.toks.forEach((tk, ti) => {
-    if (tk.err && tk.err.alt && viaAlt.has(`${li}:${ti}`)) altKeys.add(tk.err.alt.key);
-  }));
-  const tokHTML = (ln, li) => ln.toks.map((tk, ti) => {
-    if (tk.punct) return esc(tk.w);
-    const key = `${li}:${ti}`;
-    const sp = ti === 0 ? "" : " ";
-    let cls = mark ? mark(key, tk) : "";
-    let shown = tk.w;
-    if (mark && tk.err && !viaAlt.has(key)) shown = tk.right;
-    if (mark && altKeys.has(key)) { shown = t.edits[key]; cls = "right"; }
-    return `${sp}<span class="huntw ${cls}" data-k="${key}" ${mark ? "" : 'role="button" tabindex="0"'}>${esc(shown)}</span>`;
-  }).join("");
-  return `<div class="hunt plain">` +
-    h.lines.map((ln, li) => `<p class="huntline">${tokHTML(ln, li)}</p>`).join("") + `</div>`;
-}
-
-const tokAt = (t, key) => {
-  const [li, ti] = key.split(":").map(Number);
-  return t.hunt.lines[li].toks[ti];
-};
-
-function renderHuntEdits(t) {
-  const keys = Object.keys(t.edits);
-  $("huntedits").innerHTML = keys.length
-    ? keys.map((k) => `<div class="huntedit"><span class="forms">${esc(tokAt(t, k).w)}</span>
-        <span class="arrow">→</span>
-        <input type="text" data-k="${k}" value="${esc(t.edits[k])}" autocomplete="off"
-          autocapitalize="off" spellcheck="false" aria-label="Rétt mynd orðsins ${esc(tokAt(t, k).w)}">
-        <button type="button" class="ghost undo" data-k="${k}" title="Hætta við">✕</button></div>`).join("")
-    : "";
-  document.querySelectorAll("#huntedits input").forEach((inp) => {
-    inp.oninput = () => { t.edits[inp.dataset.k] = inp.value; };
-    enterToSubmit(inp, () => $("check").click());
-  });
-  document.querySelectorAll("#huntedits .undo").forEach((b) => {
-    b.onclick = () => toggleHunt(t, b.dataset.k);
-  });
-}
-
-function toggleHunt(t, key) {
-  if (t.done) return;
-  const el = document.querySelector(`.huntw[data-k="${key}"]`);
-  if (key in t.edits) { delete t.edits[key]; el?.classList.remove("sel"); }
-  else { t.edits[key] = tokAt(t, key).w; el?.classList.add("sel"); }
-  renderHuntEdits(t);
-  const inp = document.querySelector(`#huntedits input[data-k="${key}"]`);
-  if (inp) { inp.focus(); inp.select(); }
-}
-
-/* The instruction under Villuveiðar. Generated sentences carry a planted case
-   or agreement error, and say so. A hand-banked item (`hunt.source === "bank"`,
-   tasks/malbeiting.js) may hold any kind of error — spelling, word choice,
-   word order — so it must not claim "í falli eða samræmi"; it only says there
-   is something wrong and what to do about it. */
-export function huntHint(t, n) {
-  if (t.hunt.source === "bank")
-    return `Í setningunum ${n === 1 ? "er ein villa" : `eru ${n} villur, ein í hvorri`}. ` +
-      "Finndu orðið sem er rangt, smelltu á það og skrifaðu það rétt.";
-  return `Í setningunum ${n === 1 ? "er ein villa" : `eru ${n} villur, ein í hvorri`} í falli eða samræmi.
-      Smelltu á orðið sem er rangt og skrifaðu það rétt. Ef tvö orð passa ekki saman
-      er nóg að breyta öðru þeirra.`;
-}
-
-RENDER.villur = function (app) {
-  const t = app.cur;
-  const n = t.hunt.errors;
-  $("task").innerHTML = `
-  <div class="card">
-    <p class="eyebrow"><span>Villuveiðar</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
-    ${huntTextHTML(t)}
-    <p class="gloss">${huntHint(t, n)}</p>
-    <div id="huntedits" class="huntedits"></div>
-    <div class="keys" id="keys"></div>
-    <div class="answer"><button class="go" id="check">Athuga</button></div>
-    <div id="verdict"></div>
-  </div>`;
-  wireKeys();
-  renderHuntEdits(t);
-  document.querySelectorAll(".huntw").forEach((el) => {
-    el.onclick = () => toggleHunt(t, el.dataset.k);
-    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleHunt(t, el.dataset.k); } };
-  });
-  $("check").onclick = () => submitHunt(app);
-};
-
-function submitHunt(app) {
-  const t = app.cur;
-  if (t.done) return;
-  const j = judge(t, { edits: t.edits }, app);
-  t.done = true;
-  const { g, fixed, total: n } = j.detail;
-  const xp = j.xp;
-
-  const marked = huntTextHTML(t, (key, tk) => {
-    if (tk.err) return g.viaAlt.includes(key) ? "" : g.fixed.includes(key) ? "right" : "missed";
-    return g.falseAlarm.includes(key) ? "wrongpick" : "";
-  }, g);
-  const list = [];
-  t.hunt.lines.forEach((ln, li) => ln.toks.forEach((tk, ti) => {
-    if (!tk.err) return;
-    const key = `${li}:${ti}`;
-    const typed = t.edits[key];
-    const state = g.fixed.includes(key) ? "✓" : g.wrongFix.includes(key) ? "✗" : "—";
-    const alt = tk.err.alt;
-    if (alt && g.viaAlt.includes(key)) {
-      list.push(`<li><span class="mk ok">✓</span>
-        <span class="forms">${esc(alt.w)}</span> → <span class="forms">${esc(t.edits[alt.key])}</span>
-        <span class="faint">— þú lagaðir hinn enda villunnar, og það er rétt. Hin leiðin:
-        <span class="forms">${esc(tk.w)}</span> → <span class="forms">${esc(tk.err.answers[0])}</span>.</span>
-        <br><span class="huntwhy">${fmt(tk.err.why)}</span></li>`);
-      return;
-    }
-    list.push(`<li><span class="mk ${state === "✓" ? "ok" : "no"}">${state}</span>
-      <span class="forms">${esc(tk.w)}</span> → <span class="forms">${esc(tk.err.answers.slice(0, 2).join(" / "))}</span>
-      ${state === "✗" ? ` <span class="faint">(þú skrifaðir ${esc(typed)})</span>` : ""}
-      ${state === "✓" && typed && normalise(typed) !== normalise(tk.err.answers[0])
-        ? ` <span class="faint">(þú skrifaðir ${esc(typed)}, sem er líka rétt)</span>` : ""}
-      <br><span class="huntwhy">${fmt(tk.err.why)}</span>
-      ${alt && state !== "✓" && tk.err.altWhy ? `<br><span class="huntwhy">${fmt(tk.err.altWhy)}</span>` : ""}</li>`);
-  }));
-  const alarmList = g.falseAlarm.map((k) => {
-    const tk = tokAt(t, k);
-    return `<li><span class="mk no">!</span> <span class="forms">${esc(tk.w)}</span> var rétt —
-      þú breyttir því í <span class="forms">${esc(t.edits[k])}</span>.</li>`;
-  });
-  conclude(app, t, j, () => {
-    document.querySelector("#task .hunt").outerHTML = marked;
-    $("huntedits").innerHTML = "";
-    $("verdict").innerHTML = `<div class="verdict ${g.ok ? "ok" : "no"}">${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${g.ok ? cheer(CHEERS_OK) : `${fixed} af ${n} villum lagaðar`}</h3>
-    <ul class="huntlist">${list.join("")}${alarmList.join("")}</ul>
-    ${g.ok ? "" : `<p class="streakline">Textinn stendur nú réttur. Grænt: villa sem þú lagaðir. Rautt: villa sem stóð eftir. Yfirstrikað: rétt orð sem þú breyttir.</p>`}
-    <p class="streakline">Enter fyrir næstu.</p></div>`;
-  });
-}
-
-/* ---------- Setningasmiðja ------------------------------------------------ */
-
-const cardHTML = (c, state = "") =>
-  `<span class="wcard ${state}">${esc(c.text)}${c.tags.length
-    ? `<small>${c.tags.map((x) => fmt(x)).join(", ")}</small>` : ""}</span>`;
-
-RENDER.smidja = function (app) {
-  const t = app.cur;
-  $("task").innerHTML = `
-  <div class="card">
-    <p class="eyebrow"><span>Setningasmiðja</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
-    <div class="wcards">${t.cards.map((c) => cardHTML(c)).join('<span class="wdash">–</span>')}</div>
-    <p class="gloss">Búðu til eina setningu úr orðunum, í þessari röð. Beygðu hvert orð svo það passi
-      í setninguna. Tíð sagnarinnar og tala nafnorðanna standa á spjöldunum; fallið finnur þú sjálf(ur).</p>
-    <div class="answer">
-      <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="skrifaðu setninguna…">
-      <button class="go" id="check">Athuga</button></div>
-    <div class="keys" id="keys"></div><div id="verdict"></div>
-  </div>`;
-  wireKeys();
-  const inp = $("ans");
-  inp.focus();
-  enterToSubmit(inp, () => submitWorkshop(app));
-  $("check").onclick = () => submitWorkshop(app);
-};
-
-function submitWorkshop(app) {
-  const t = app.cur;
-  const val = $("ans").value;
-  if (!val.trim() || t.done) return;
-  const response = { text: val };
-  const j = judgeTry(app, t, response);
-  if (j.verdict === "same") return say(t, SAME_AGAIN);
-  if (j.pending) return;
-  const draw = () => drawWorkshop(app, t, j);
-  if (t.retrying) return endRetry(app, t, j, draw);
-  /* The cards whose word is not
-     right go red, and that is all — not the form, not the case. The pupil
-     then writes those forms from nothing, as in a cloze's second try. */
-  const { g, right, total } = j.detail;
-  if (offerRetry(app, t, j, {
-    response, why: "",
-    prompt: "Lagaðu orðin á rauðu spjöldunum og skrifaðu setninguna aftur.",
-    note: `<div class="why"><b>athugið</b>${right} af ${total} orðum rétt beygð.${g.extra.length
-      ? ` Þessi orð áttu ekki heima í setningunni: ${g.extra.map(esc).join(", ")}` : ""}</div>`,
-    inputs: [$("ans")], reveal: draw,
-    onMiss: () => { document.querySelector("#task .wcards").innerHTML = t.cards.map((c, k) =>
-      cardHTML(c, !c.fixed && !g.per[k].ok ? "wrongpick" : "")).join('<span class="wdash">–</span>'); },
-  })) return;
-  conclude(app, t, j, draw);
-}
-
-function drawWorkshop(app, t, j) {
-  t.done = true;
-  const { g, right, total } = j.detail;
-  const ok = j.ok, xp = j.xp;
-  $("ans").disabled = true;
-  document.querySelector("#task .wcards").innerHTML = t.cards.map((c, k) =>
-    cardHTML(c, c.fixed ? "" : g.per[k].ok ? "right" : "wrongpick")).join('<span class="wdash">–</span>');
-  const model = t.answers[0];
-  const misses = t.cards.map((c, k) => (!c.fixed && !g.per[k].ok)
-    ? `<li><span class="forms">${esc(c.text)}</span> → <span class="forms">${esc(c.answers.slice(0, 2).join(" / "))}</span>
-       ${g.per[k].misformed ? `<span class="faint">(þú skrifaðir <span class="forms">${esc(g.per[k].typed)}</span> — rangt beygt)</span>` : ""}
-       <span class="faint">${fmt(describeMark(c.m, c.e && ["kk", "kvk", "hk"].includes(c.e.c) ? "nafnorð" : null))}</span></li>` : "").join("");
-  const slips = g.per.filter((p) => p.ok && p.slip);
-  const head = ok && j.retry ? retryRightHTML(xp)
-    : `${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${ok ? cheer(CHEERS_OK) : `${right} af ${total} orðum rétt beygð`}</h3>`;
-  $("verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}">${head}
-    <p>${ok && g.inOrder && !j.retry ? "" : "Rétt: "}<b>${esc(model)}</b></p>
-    ${ok && !g.inOrder ? `<p class="streakline">Öll orðin eru rétt beygð. Röðin hér að ofan er sú sem spjöldin sýndu.</p>` : ""}
-    ${misses ? `<ul class="huntlist">${misses}</ul>` : ""}
-    ${slips.length ? `<p class="streakline">Gáðu að broddunum: ${slips.map((p) => `<span class="forms">${esc(p.typed)}</span> → <span class="forms">${esc(p.form)}</span>`).join(", ")}</p>` : ""}
-    ${g.extra.length ? `<p class="streakline">Þessi orð áttu ekki heima í setningunni: ${g.extra.map(esc).join(", ")}</p>` : ""}
-    ${whyBox(structureNote(t.s), "bygging")}
-    ${ok && j.retry ? RETRY_STILL_MISS : ""}
-    <p class="streakline">Enter fyrir næstu.</p></div>`;
-}
-
-/* ---------- Umritun ------------------------------------------------------- */
-
-RENDER.umritun = function (app) {
-  const t = app.cur;
-  /* Some kinds show something other than the bank sentence — a
-     passive (`from`), two sentences to join (`lines`), a quotation. */
-  const shown = t.lines ? t.lines.map((l, k) => glossedText(l, t.linesTok && t.linesTok[k])).join("<br>")
-    : t.from ? glossedText(t.from, t.fromTok) : t.s.tok.map((tok, j) => {
-    if (PUNCT.has(tok.w)) return tok.w;
-    const sp = j === 0 ? "" : " ";
-    const inside = t.focus && j >= t.focus.from && j <= t.focus.to;
-    return sp + (inside ? `<span class="clausemark">${wordHTML(tok)}</span>` : wordHTML(tok));
-  }).join("");
-  $("task").innerHTML = `
-  <div class="card">
-    <p class="eyebrow"><span>${esc(t.title || "Umritun · " + (TRANSFORM_NAME[t.kind] || ""))}</span>${skillTag(t)}<b data-feature="thyngd">þyngd ${t.lvl}</b></p>
-    <p class="sentence">${shown}</p>
-    <p class="gloss">${fmt(t.instruction)}</p>
-    <div class="answer">
-      <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t.placeholder || "skrifaðu alla setninguna…")}">
-      <button class="go" id="check">Athuga</button>
-      <button class="ghost" id="hint">Vísbending</button></div>
-    <div class="keys" id="keys"></div><div id="verdict"></div>
-  </div>`;
-  wireKeys();
-  const inp = $("ans");
-  inp.focus();
-  enterToSubmit(inp, () => submitTransform(app));
-  $("check").onclick = () => submitTransform(app);
-  $("hint").onclick = () => {
-    t.hinted = true;
-    $("hint").disabled = true;
-    $("verdict").innerHTML = `<div class="verdict neutral"><h3>Vísbending</h3>
-      <p>${fmt(t.hint || TRANSFORM_HINT[t.kind] || "")}</p>
-      <p class="streakline">Vísbending gefur helmingi minna XP — hún telst ekki sem villa.</p></div>`;
-  };
-};
-
-const TRANSFORM_NAME = {
-  past: "þátíð", plural: "fleirtala", passive: "þolmynd",
-  igaer: "Í gær …", amorgun: "Á morgun …",
-  active: "germynd", question: "spurning", join: "tenging", indirect: "óbein ræða",
-};
-const TRANSFORM_HINT = {
-  past: "Finndu sagnirnar sem beygjast í persónu og settu þær í þátíð. Annað breytist ekki.",
-  plural: "Frumlagið fer í fleirtölu. Hvaða orð laga sig að því? Sögnin gerir það alltaf, og lýsingarorð eða fornöfn sem standa með því.",
-  passive: "Andlagið verður frumlag og stendur fremst. Svo kemur *vera* í sömu tíð og sögnin var og lýsingarháttur þátíðar.",
-  igaer: "Sögnin stendur alltaf í öðru sæti. Ef *Í gær* er fremst, hvar lendir þá frumlagið? Og í hvaða tíð er sögnin?",
-  amorgun: "Sögnin stendur alltaf í öðru sæti. Ef *Á morgun* er fremst, hvar lendir þá frumlagið? Um framtíð notum við oftast nútíð.",
-  active: "Hver gerði það? Sá sem stendur á eftir *af* verður frumlag og fer í nefnifall. Sögnin beygist sjálf, í sömu tíð og *er* eða *var*.",
-  question: "Í já/nei-spurningu kemur sögnin fremst og frumlagið strax á eftir. Annað stendur óbreytt.",
-  join: "Á eftir aukatengingu (*þegar, ef, áður en* …) stendur frumlagið á undan sögninni. Ef aukasetningin er fremst kemur sögnin í aðalsetningunni strax á eftir henni.",
-  indirect: "Byrjaðu á *… að* og slepptu gæsalöppunum. Sögnin fer í viðtengingarhátt, og *ég* verður sá sem talaði.",
-};
-
-/** The model answer with the words that differ from the original in bold. */
-function changedHTML(model, original) {
-  const orig = new Set(normalise(original).split(" "));
-  return model.split(" ").map((w) =>
-    orig.has(normalise(w)) ? esc(w) : `<b>${esc(w)}</b>`).join(" ");
-}
-
-function submitTransform(app) {
-  const t = app.cur;
-  const val = $("ans").value;
-  if (!val.trim() || t.done) return;
-  const response = { text: val, hinted: !!t.hinted };
-  const j = judgeTry(app, t, response);
-  if (j.verdict === "same") return say(t, SAME_AGAIN);
-  if (j.pending) return;
-  if (j.ok === false) (t.tries ||= []).push({ typed: val });
-  const draw = () => drawTransform(app, t, j, val);
-  if (t.retrying) return endRetry(app, t, j, draw);
-  /* The rule is the kind's own (the hint's text), and the note on
-     what this rewrite got wrong (`transformNote`) — not `t.why`, which
-     explains the answer by quoting it. */
-  if (offerRetry(app, t, j, {
-    response, why: t.hint || TRANSFORM_HINT[t.kind] || "", label: "regla",
-    note: j.detail.note ? `<div class="why"><b>athugið</b>${fmt(hideAnswer(j.detail.note, t))}</div>` : "",
-    inputs: [$("ans")], lock: [$("hint")], reveal: draw,
-  })) return;
-  conclude(app, t, j, draw);
-}
-
-function drawTransform(app, t, j, val) {
-  const { slip, short } = j.detail;
-  /* Right, but unusual in everyday speech (`t.odd`, Sameina og skipta): the
-     pupil's own sentence is shown, and the note under it holds the usual
-     one — so the model is not printed a second time. */
-  const odd = !!j.detail.unusual;
-  const ok = j.ok, xp = j.xp;
-  t.done = true;
-  $("ans").disabled = true;
-  $("hint").disabled = true;
-  const model = t.model || t.answers[0];
-  /* Issue #29: an answer that is not on the list of an open task (`t.open`,
-     Sameina og skipta). Not right, not wrong, and said so: the model beside
-     what the pupil wrote, and the other answers the list holds. */
-  if (j.verdict === "unjudged") {
-    const others = t.answers.filter((a) => a !== model).slice(0, 3);
-    $("verdict").innerHTML = `<div class="verdict neutral">
-    <h3>Berðu svarið saman við fyrirmyndina</h3>
-    <p>Þú skrifaðir <span class="forms">${esc(val.trim())}</span>${/[.?!]$/.test(val.trim()) ? "" : "."}</p>
-    <p>Fyrirmynd: <b>${esc(model)}</b></p>
-    ${others.length ? `<p class="streakline">Líka rétt: ${others.map((a) => `<span class="forms">${esc(a)}</span>`).join(" · ")}</p>` : ""}
-    ${j.detail.note ? `<p class="streakline">${fmt(j.detail.note)}</p>` : ""}
-    <p class="streakline">Forritið þekkir ekki þetta svar og getur ekki metið það. Það telst hvorki rétt né rangt.</p>
-    ${whyBox(t.why)}
-    <p class="streakline">Enter fyrir næstu.</p></div>`;
-    return;
-  }
-  const other = t.kind === "passive"
-    ? `<p class="streakline">${fmt("Gerandinn (*af* …) má fylgja eða sleppa: hvort tveggja er rétt.")}</p>` : "";
-  /* After a second try, every sentence the pupil wrote that was wrong. */
-  const wrote = t.retried ? (t.tries || []).map((x) => x.typed.trim()) : [val.trim()];
-  const head = ok && j.retry ? retryRightHTML(xp)
-    : `${xp ? `<span class="xpop">+${xp} XP</span>` : ""}
-    <h3>${ok ? (slip ? "Rétt — en gáðu að broddunum" : cheer(CHEERS_OK)) : cheer(CHEERS_NO)}</h3>`;
-  $("verdict").innerHTML = `<div class="verdict ${ok ? (slip ? "near" : "ok") : "no"}">${head}
-  ${ok && !slip && !short && !j.retry && !odd ? "" : wrote.map((w) => `<p>Þú skrifaðir <span class="forms">${esc(w)}</span>${/[.?!]$/.test(w) ? "" : "."}</p>`).join("")}
-  ${ok && j.retry && (slip || short || odd) ? `<p>Seinna svarið: <span class="forms">${esc(val.trim())}</span></p>` : ""}
-  ${odd ? "" : `<p>${ok && !slip ? "" : "Rétt: "}${changedHTML(model, t.from || t.s.t)}</p>`}
-  ${j.detail.note ? `<p class="streakline">${fmt(j.detail.note)}</p>` : ""}
-  ${short ? `<p class="streakline">${fmt("Afgangurinn af setningunni breytist ekki, svo það er í lagi að sleppa honum.")}</p>` : ""}
-  ${other}
-  ${whyBox(t.why)}
-  ${ok && j.retry ? RETRY_STILL_MISS : ""}
-  <p class="streakline">Enter fyrir næstu.</p></div>`;
-}
-
-/* Shared with the renderers in ui/render-more.js. */
-export { sentenceHTML, wordHTML, whyBox, conclude, enterToSubmit, skillTag, slipNote, nearNote, multLine, PUNCT };
+/* Shared with the renderers in ui/render-more.js and ui/render-malbeiting.js. */
+export { sentenceHTML, wordHTML, glossedText, enterToSubmit, skillTag, slipNote, nearNote, multLine, PUNCT };
 /* The second try, shared with the gap and the boðháttur. */
-export { offerRetry, endRetry, say, SAME_AGAIN, judgeTry, noteTry, compareHTML, retryRightHTML, RETRY_STILL_MISS };
+export { noteTry, compareHTML, retryRightHTML, RETRY_STILL_MISS };
 /* Defined in core/answer.js; still exported from here for the tests
    and tools that read them beside the renderers. */
 export { parseRows, judgeSyntax };

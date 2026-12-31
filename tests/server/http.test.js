@@ -9,6 +9,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { createApp } from "../../server/server.mjs";
@@ -134,6 +135,54 @@ test("somebody not logged in gets nowhere", async () => {
   assert.equal((await c("GET", "/auth/me")).status, 401);
   assert.equal((await c("GET", "/leaderboard")).status, 401);
   assert.equal((await c("GET", "/admin/users")).status, 401);
+});
+
+test("a path that cannot be decoded is the visitor's mistake: 400, not 500, before any route (#316)", async () => {
+  const c = client();
+  for (const [m, p] of [["GET", "/state/%E0"], ["PUT", "/state/%"], ["DELETE", "/state/%zz"],
+    ["GET", "/admin/users/%E0/policy"], ["POST", "/admin/users/%C0"], ["DELETE", "/admin/groups/%E0%A4"]]) {
+    const r = await c(m, p);
+    assert.equal(r.status, 400, `${m} ${p}`);
+    assert.ok(r.data && r.data.error, `${m} ${p} says why`);
+  }
+  /* A path that decodes is decoded once, in the router: the owner reaches
+     their own progress with one letter of their id written as an escape. */
+  const u = await makeUser("barn-kodun");
+  await c("POST", "/auth/login", { username: "barn-kodun", password: "lykilordid-mitt" });
+  assert.equal((await c("PUT", `/state/${u.id}`, { ...blankState(), xp: 5 })).status, 200);
+  const escaped = "%" + u.id.charCodeAt(0).toString(16) + u.id.slice(1);
+  const got = await c("GET", `/state/${escaped}`);
+  assert.equal(got.status, 200, "an escaped id reaches its own state");
+  assert.equal(got.data.xp, 5);
+});
+
+/* A request exactly as written: `fetch` tidies the address and sets Host
+   itself, so an address it would never send needs a socket. Returns the status. */
+const rawStatus = (target, host) => new Promise((resolve, reject) => {
+  let text = "";
+  const s = net.connect(app.server.address().port, "127.0.0.1", () =>
+    s.write(`GET ${target} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`));
+  s.setEncoding("utf8");
+  s.on("data", (d) => { text += d; });
+  s.on("end", () => resolve(Number(/^HTTP\/1\.1 (\d{3})/.exec(text)?.[1])));
+  s.on("error", reject);
+});
+
+test("an address that cannot be parsed is the visitor's mistake: 400, and not counted as a server error (#334)", async () => {
+  const { id } = await makeUser("slodaumsjon", "admin");
+  const admin = client();
+  await admin("POST", "/auth/login", { username: "slodaumsjon", password: "lykilordid-mitt" });
+  const errors = async () => (await admin("GET", "/admin/health")).data.errors5xx;
+  const before = await errors();
+  assert.equal(typeof before, "number");
+  for (const [target, host] of [["//", "localhost"], ["///x", "localhost"],
+    ["//health", "localhost"], ["/\\x", "localhost"], ["http://[", "localhost"],
+    ["/x", "a b"], ["/x", "["], ["/x", "a%zz"]])
+    assert.equal(await rawStatus(target, host), 400, `GET ${target}, Host: ${host}`);
+  assert.equal(await errors(), before, "a visitor's mistake was counted as the server's");
+  assert.equal(await rawStatus("/health", "localhost"), 200, "an ordinary request still answers");
+  /* A test further down counts the administrators. */
+  await app.store.eraseUser(id);
 });
 
 test("the leaderboard orders and sends nothing the child wrote", async () => {
@@ -276,51 +325,6 @@ test("an administrator cannot lock themselves out", async () => {
   assert.equal((await c("DELETE", `/admin/users/${admin.id}`)).status, 400);
 });
 
-test("the data set goes up in one piece and the status is visible", async () => {
-  const c = client();
-  await c("POST", "/auth/login", { username: "umsjon", password: "lykilordid-mitt" });
-
-  const before = await c("GET", "/admin/dataset");
-  assert.equal(before.data.uploaded, false);
-
-  const up = await c("PUT", "/admin/dataset", {
-    name: "ÍNO-útdráttur", source: "ÍNO",
-    entries: {
-      7181: { def: "karlmaður sem laðast að körlum", lemma: "hommi", cls: "kk" },
-      9999: { def: "tími dagsins eftir sólsetur", lemma: "kvöld", example: "gott kvöld", cls: "hk" },
-      478812: { def: "dreifa fræi, sáðkorni, í jörð", lemma: "sá", cls: "so" },
-      1: { ekkert: true },                       // should be omitted
-    },
-  });
-  assert.equal(up.status, 200);
-  assert.equal(up.data.count, 3, "a malformed entry was counted");
-  assert.equal(up.data.uploaded, true);
-
-  const after = await c("GET", "/admin/dataset");
-  assert.equal(after.data.count, 3);
-  assert.ok(after.data.at, "no date on the upload");
-
-  const d = await c("GET", "/definitions?bin_id=9999");
-  assert.equal(d.status, 200);
-  assert.equal(d.data.example, "gott kvöld");
-  const byLemma = await c("GET", "/definitions?lemma=hommi&cls=kk");
-  assert.equal(byLemma.status, 200);
-  assert.equal((await c("GET", "/definitions?bin_id=404404")).status, 404);
-
-  /* v5.8 — the *sá* fault, at the endpoint this time.
-   *
-   * The lemma fallback is the one route by which a definition can reach a word
-   * of another class: one lemma, two word classes, one entry. It is now refused
-   * unless the class agrees, and refused outright for an entry that does not
-   * say what class it is — which is exactly what a file written by the old
-   * tools/ino.mjs looks like. */
-  assert.equal((await c("GET", "/definitions?lemma=sá&cls=fn")).status, 404,
-    "the verb sá was handed to the pronoun sá");
-  assert.equal((await c("GET", "/definitions?lemma=sá&cls=so")).status, 200);
-  assert.equal((await c("GET", "/definitions?bin_id=478812&cls=fn")).status, 404,
-    "a bin_id hit with the wrong class was served anyway");
-});
-
 test("the curriculum ceiling is the administrator's and only the administrator's", async () => {
   const admin = client();
   await admin("POST", "/auth/login", { username: "umsjon", password: "lykilordid-mitt" });
@@ -386,13 +390,7 @@ test("server grading is switched on per pupil, never in the default (#46, docs/a
   await admin("PUT", "/admin/policy", { policy: {} });
 });
 
-test("a child may not upload a data set", async () => {
-  const c = client();
-  await c("POST", "/auth/login", { username: "jon", password: "lykilordid-mitt" });
-  assert.equal((await c("PUT", "/admin/dataset", { entries: { 1: { def: "x" } } })).status, 403);
-});
-
-test("útskráning ógildir lotuna", async () => {
+test("útskráning ógildir innskráninguna", async () => {
   const c = client();
   await c("POST", "/auth/login", { username: "jon", password: "lykilordid-mitt" });
   assert.equal((await c("GET", "/auth/me")).status, 200);
@@ -653,7 +651,7 @@ test("/health and /heilsa carry no counts", async () => {
   await makeUser("talinn");
   for (const p of ["/health", "/heilsa"]) {
     const h = await (await fetch(base + p)).json();
-    assert.deepEqual(Object.keys(h).sort(), ["dataset", "google", "ok", "privacy", "version"], p);
+    assert.deepEqual(Object.keys(h).sort(), ["google", "ok", "privacy", "version"], p);
   }
 });
 

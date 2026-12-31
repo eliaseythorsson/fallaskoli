@@ -150,7 +150,7 @@ kynþokkafullur kynferðislegur óspjallaður
 # -- Words for women and girls used as insults. *tík* is also the word for a
 #    female dog; in this corpus it is overwhelmingly the insult, and *hundur*,
 #    *hvolpur* and *kisa* cover the animal vocabulary. *drusla* also means a
-#    rag, *herfa* a harrow — the same reasoning. *kerling* is NOT here: it is
+#    rag, the verb *herfa* to harrow — the same reasoning. *kerling* is NOT here: it is
 #    "karl og kerling" in every folk tale.
 """
 tík tæfa dræsa drusla kelling gála herfa hóra mella öfuguggi

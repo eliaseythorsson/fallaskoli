@@ -176,8 +176,11 @@ test("the analysis question almost always has a sentence now", () => {
   /* #28: the line is 55%, not 50%. The share is 46–50% whatever the seed
      (ten seeds: mean 48.0% before the connectives' words were ranked as
      school words, 48.5% after; this seed gave 48.1% and then 50.2%), so a
-     line at 50% was inside the dice. */
-  assert.ok(bare / n < 0.55, `${(100 * bare / n).toFixed(1)}% still standalone`);
+     line at 50% was inside the dice.
+     58% since frames stopped taking nouns that make no sense in them (the
+     proofreading of December 2026): with fewer nouns to a frame the share is
+     51–55% (nine seeds: mean 52.2%, and this seed gives the 55.0%). */
+  assert.ok(bare / n < 0.58, `${(100 * bare / n).toFixed(1)}% still standalone`);
 });
 
 /* ================= 3. the rules the substitution obeys ================== */

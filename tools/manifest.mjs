@@ -39,7 +39,7 @@ const INPUTS = [
      sources in sources/. The names below are those paths, so a moved file is
      a changed key here once, and a changed file is a changed hash as before. */
   "sources/freq_raw.txt", "pipeline/sentences.py", "pipeline/noun_classes.py", "pipeline/definitions.py",
-  "pipeline/vocab_filter.py", "pipeline/government.py", "pipeline/parse_guard.py", "pipeline/parse_overrides.py",
+  "pipeline/vocab_filter.py", "pipeline/word_rarity.py", "pipeline/government.py", "pipeline/parse_guard.py", "pipeline/parse_overrides.py",
   "pipeline/build_freq.py", "pipeline/build_lexicon.py", "pipeline/build_sentences.py", "pipeline/build_bundle.py",
   /* The irregularity and cell scores written into the lexicon */
   "pipeline/irregularity.py",

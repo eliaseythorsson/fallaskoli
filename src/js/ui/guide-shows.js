@@ -26,7 +26,8 @@
    offers) is `AFTER[featureId]`, run once the moment is written down. */
 
 import { TEXTS } from "../core/guide-tuning.js";
-import { fillText } from "../core/guide.js";
+import { numText } from "../core/html.js";
+import { fillText, goalWords } from "../core/guide.js";
 import { overallLevel, skillLevel } from "../core/progress.js";
 import { todayKey, weekStreak, fullPolicy } from "../core/state.js";
 import { standing } from "../core/guide-record.js";
@@ -48,7 +49,6 @@ function spot(feature, key, target, values = {}, more = {}) {
 }
 
 const q = (sel) => (typeof document !== "undefined" ? /** @type {?HTMLElement} */ (document.querySelector(sel)) : null);
-const num = (n) => Number(n || 0).toLocaleString("is-IS");
 
 /**
  * @param {any} app
@@ -99,9 +99,9 @@ export function createShows(app, h) {
       const L = overallLevel(app.S.xp || 0);
       const earned = app.runDone ? app.runDone.xp : null;
       return [
-        ...(earned != null ? [spot("xp", "earned", "summary.xp", { xp: num(earned) }, { open: false })] : []),
-        spot("xp", "total", "header.xp", { total: num(app.S.xp) }, { open: false }),
-        spot("xp", "level", "header.level", { level: L.level, next: L.level + 1, left: num(L.need - L.into) }, { open: false }),
+        ...(earned != null ? [spot("xp", "earned", "summary.xp", { xp: numText(earned) }, { open: false })] : []),
+        spot("xp", "total", "header.xp", { total: numText(app.S.xp) }, { open: false }),
+        spot("xp", "level", "header.level", { level: L.level, next: L.level + 1, left: numText(L.need - L.into) }, { open: false }),
       ];
     },
 
@@ -129,7 +129,7 @@ export function createShows(app, h) {
     dagsmarkmid() {
       const d = (app.S.days || {})[todayKey()] || { a: 0 };
       return [
-        spot("dagsmarkmid", "goal", "practice.goal", { goal: app.S.goal, done: d.a || 0 }, { open: false, prepare: view("practice") }),
+        spot("dagsmarkmid", "goal", "practice.goal", goalWords(app.S.goal, d.a || 0), { open: false, prepare: view("practice") }),
         spot("dagsmarkmid", "weeks", "header.weeks", { days: app.S.weekGoal || 4, n: weekStreak(app.S) }, { open: false }),
       ];
     },

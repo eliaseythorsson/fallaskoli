@@ -13,6 +13,11 @@
  *             THE SCREEN while this step is open (the card shows one step at
  *             a time, and only `lesa` holds the definition)
  *   setning   choose the sentence that uses the word correctly
+ *   eigin_setning
+ *             (#135) a sentence of the pupil's own with the word. NOT JUDGED:
+ *             the page checks only that a form of the word is there and says
+ *             only that, and the text is neither sent nor kept. On every card
+ *             without server grading; with it, `min` below asks the same
  *   skyld     choose the words that mean nearly the same, from a list
  *   stofn     (#139) choose the words of the same stem: a compound's parts
  *   flokkur   the word class
@@ -110,7 +115,8 @@
  *
  * A step is one entry in STEPS: `{ id, build(ctx) }`, where `build` returns
  * the step or null when the word has no material for it. `kind` says how it
- * is drawn and answered (ui/wordcard.js KINDS): "read", "rate", "choice".
+ * is drawn and answered (ui/wordcard.js KINDS): "read", "rate", "choice",
+ * "unjudged", "server".
  * A free-text step graded by the server is a new kind there and a new entry
  * here, placed before the structured step it replaces; core/wordcard.js keeps
  * any step's answer by its id.
@@ -136,6 +142,13 @@ const NOUN = new Set(["kk", "kvk", "hk"]);
 /** The lists of content/ordafordi/ a word class is in. */
 const posOf = (c) => (NOUN.has(c) ? "no" : c);
 const first = (w, m) => ((w.forms && w.forms[m]) || [])[0] || null;
+
+/* Neuter nouns BÍN gives a singular, but ÍNO lists in the plural only and
+   nobody uses otherwise (*áhrif*, never *áhrifið*): the card shows their
+   plural and nothing else. */
+const PLURAL_IN_USE = new Set(("áhrif skrif þrot heyrnartól handjárn umskipti öryggismál húsverk útbrot heilindi "
+  + "almannatengsl kynfæri systkini unglingsár lokaorð tvímæli fullorðinsár viðskipti").split(" "));
+const pluralInUse = (w) => w.c === "hk" && PLURAL_IN_USE.has(w.o);
 
 /* A generator that is the same for the same word, on every machine. */
 function rngFor(key) {
@@ -197,8 +210,9 @@ export function shortTable(w) {
   if (NOUN.has(w.c)) {
     const plural = ["NFFT", "ÞFFT", "ÞGFFT", "EFFT"].every((m) => first(w, m));
     const rows = [["nf.", "NF"], ["þf.", "ÞF"], ["þgf.", "ÞGF"], ["ef.", "EF"]]
-      .map(([label, k]) => row(label, plural ? [k + "ET", k + "FT"] : [k + "ET"]));
-    return rows.every(Boolean) ? { head: plural ? ["", "eintala", "fleirtala"] : ["", "eintala"], rows } : null;
+      .map(([label, k]) => row(label, plural && pluralInUse(w) ? [k + "FT"] : plural ? [k + "ET", k + "FT"] : [k + "ET"]));
+    if (!rows.every(Boolean)) return null;
+    return { head: plural && pluralInUse(w) ? ["", "fleirtala"] : plural ? ["", "eintala", "fleirtala"] : ["", "eintala"], rows };
   }
   if (w.c === "lo") {
     const rows = [["frumstig", "FSB"], ["miðstig", "MST"], ["efsta stig", "ESB"]]
@@ -264,9 +278,9 @@ export const eiginRubric = (lemma) => ({
   main: "merking",
   points: [
     { id: "merking", label: "Merkingin er rétt",
-      ask: `Hvert er aðalatriðið í merkingu orðsins ${lemma}?` },
+      ask: `Hvert er aðalatriðið í merkingu orðsins *${lemma}*?` },
     { id: "eigin", label: "Með þínum eigin orðum",
-      ask: `Geturðu sagt þetta á annan hátt, án þess að nota orðið ${lemma} sjálft?` },
+      ask: `Geturðu sagt þetta á annan hátt, án þess að nota orðið *${lemma}* sjálft?` },
   ],
 });
 
@@ -306,6 +320,14 @@ function stepOwn({ w, ex, free }) {
 
 /* ---------- min, tengsl: my sentence, three related words (#38) ------------ */
 
+/* A sentence "about your own life" is not asked of a pupil with a word for
+   death, violence or deep distress: whoever has met it should not be made to
+   write about it. These words are still asked — in any sentence. */
+const NOT_OWN_LIFE = new Set(("andlát dauðsfall bani dauði dauður látinn deyja drepa myrða morð fórnarlamb ofbeldi nauðga "
+  + "nauðgun neyða þvinga kúga kúgun misnota misnotkun vanræksla þjá þjáning kvelja pína neyðarástand hörmung blæðing áverki "
+  + "eitur hóta hótun ógna ógn ræna glæpur afbrot refsiverður fremja verknaður hefnd hefna styrjöld orrusta innrás sprenging særa "
+  + "lífshættulegur slasaður sorg áfall depurð vanlíðan kulnun").split(" "));
+
 /** The type ids of the card's other two free-text steps (core/catalogue.js). */
 export const SETNING = "or_setning";
 export const TENGSL = "or_tengsl";
@@ -314,16 +336,18 @@ export const TENGSL = "or_tengsl";
  * The rubric of the pupil's own sentence. `notkun` is the main point: the
  * word is used with its meaning. Our words, as for `eiginRubric`.
  * @param {string} lemma
+ * @param {{inflects?: boolean, ownLife?: boolean}} [o]  `inflects`: the word has more
+ *   than one form; `ownLife`: the sentence is asked to be about the pupil's life
  */
-export const setningRubric = (lemma) => ({
+export const setningRubric = (lemma, { inflects = true, ownLife = true } = {}) => ({
   main: "notkun",
   points: [
     { id: "notkun", label: "Orðið er notað rétt",
-      ask: `Hvað merkir orðið ${lemma}? Geturðu notað það þannig að merkingin sjáist í setningunni?`,
+      ask: `Hvað merkir orðið *${lemma}*? Geturðu notað það þannig að merkingin sjáist í setningunni?`,
       /* The server found no form of the word in the sentence (#135). */
-      askAbsent: `Notaðu orðið ${lemma} í setningunni. Það má vera í hvaða beygingarmynd sem er.` },
-    { id: "eigin", label: "Setningin er um þitt eigið líf",
-      ask: "Geturðu tengt setninguna við eitthvað úr þínu eigin lífi, til dæmis eitthvað sem þú hefur gert eða séð?" },
+      askAbsent: `Notaðu orðið *${lemma}* í setningunni.` + (inflects ? " Það má vera í hvaða beygingarmynd sem er." : "") },
+    ...(ownLife ? [{ id: "eigin", label: "Setningin er um þitt eigið líf",
+      ask: "Geturðu tengt setninguna við eitthvað úr þínu eigin lífi, til dæmis eitthvað sem þú hefur gert eða séð?" }] : []),
   ],
 });
 
@@ -336,9 +360,9 @@ export const tengslRubric = (lemma) => ({
   main: "tengsl",
   points: [
     { id: "tengsl", label: "Orðin þrjú tengjast orðinu",
-      ask: `Hvaða orð tengjast orðinu ${lemma} í raun og veru? Hugsaðu um orð sem merkja svipað, hið gagnstæða eða eru af sama stofni.` },
+      ask: `Hvaða orð tengjast orðinu *${lemma}* í raun og veru? Hugsaðu um orð sem merkja svipað, hið gagnstæða eða eru af sama stofni.` },
     { id: "hvernig", label: "Þú segir hvernig hvert orð tengist",
-      ask: `Hvernig tengist hvert orðanna þriggja orðinu ${lemma}? Skrifaðu það við hvert orð.` },
+      ask: `Hvernig tengist hvert orðanna þriggja orðinu *${lemma}*? Skrifaðu það við hvert orð.` },
   ],
 });
 
@@ -361,6 +385,13 @@ export function linksText(rows) {
   return list.map((r, k) => `${k + 1}. ${r.word}${r.how ? ` – ${r.how}` : ""}`).join("\n");
 }
 
+/** What finishing a sentence of one's own earns, read or not. */
+const SENTENCE_XP = 10;
+/** What the step asks: the same words whether the server reads it or nobody does. */
+const sentenceAsk = (w, ownLife) =>
+  `Skrifaðu setningu ${ownLife ? "um þitt eigið líf " : ""}þar sem þú notar orðið *${w.o}*.`;
+const ANY_TOPIC = "Setningin má vera um hvað sem er. ";
+
 /**
  * The pupil's own sentence with the word, graded against the card's sense:
  * null without a trusted ÍNO definition, as `eiginTask`.
@@ -369,11 +400,13 @@ export function linksText(rows) {
 export function setningTask(w, { ex = EX } = {}) {
   const t = eiginTask(w, { ex });
   if (!t) return null;
-  return { ...t, typeId: SETNING, base: 10,
+  const ownLife = !NOT_OWN_LIFE.has(w.o);
+  return { ...t, typeId: SETNING, base: SENTENCE_XP,
     read: { kind: SETNING, context: { word: t.word } },
-    rubric: setningRubric(w.o),
-    prompt: { eyebrow: "Mín setning", question: `Skrifaðu setningu um þitt eigið líf þar sem þú notar orðið *${w.o}*.`,
-      hint: "Þú þarft ekki að nefna nein nöfn.", placeholder: "" } };
+    rubric: setningRubric(w.o, { inflects: !sameEverywhere(w), ownLife }),
+    prompt: { eyebrow: "Mín setning",
+      question: sentenceAsk(w, ownLife),
+      hint: (ownLife ? "" : ANY_TOPIC) + "Þú þarft ekki að nefna nein nöfn.", placeholder: "" } };
 }
 
 /**
@@ -402,6 +435,27 @@ export function tengslTask(w, { ex = EX } = {}) {
 function stepMine({ w, ex, free }) {
   const task = free ? setningTask(w, { ex }) : null;
   return task ? { id: "min", kind: "server", task, def: task.def, question: task.prompt.question, note: task.prompt.hint } : null;
+}
+
+/** The step id of the pupil's own sentence that nobody judges (#135). */
+export const UNJUDGED = "eigin_setning";
+
+/* For a pupil without server grading (docs/adr/0004): the same sentence as
+   `min`, checked on the page for a form of the word and nothing else
+   (core/answer.js `judgeOwnSentence`). Its task is not of a question type:
+   there is nothing to read, to grade or to send. Beside `setning`, not in
+   its place: that one is judged, and teaches how the word is used. Every
+   word has the step, for it needs no material. */
+function stepUnjudged({ w, free, sense }) {
+  if (free) return null;
+  const ownLife = !NOT_OWN_LIFE.has(w.o);
+  const point = setningRubric(w.o, { inflects: !sameEverywhere(w) }).points[0];
+  return { id: UNJUDGED, kind: "unjudged",
+    task: { skill: "ordaford", n: w, base: SENTENCE_XP, askAbsent: point.askAbsent },
+    def: sense.ino ? sense.def : null,
+    question: sentenceAsk(w, ownLife),
+    note: (ownLife ? "" : ANY_TOPIC)
+      + "Forritið athugar aðeins hvort orðið er í setningunni. Setningin er hvorki send né geymd." };
 }
 
 function stepLinks({ w, ex, free }) {
@@ -585,7 +639,7 @@ function stepRelated({ lex, w, ex, rng }) {
     question: `Hvaða orð merkja nánast það sama og *${w.o}*? Veldu öll sem passa.`,
     options: shuffle([...shown, ...wrong], rng).map((y) => ({ id: y.o, text: y.o })),
     answer: shown.map((y) => y.o),
-    why: `*${cap1(w.o)}* og ${names} merkja nánast það sama.`,
+    why: `*${cap1(w.o)}* merkir nánast það sama og ${names}.`,
   };
 }
 
@@ -658,7 +712,7 @@ function stepClass({ lex, w }) {
 
 function stepGender({ lex, w }) {
   if (!NOUN.has(w.c) || !oneWord(lex, w)) return null;
-  const withArticle = first(w, "NFETgr");
+  const withArticle = first(w, pluralInUse(w) ? "NFFTgr" : "NFETgr");
   return {
     id: "kyn", kind: "choice", multi: false,
     question: `Í hvaða kyni er nafnorðið *${w.o}*?`,
@@ -679,6 +733,7 @@ export const STEPS = [
   { id: "skyring", build: stepExplain },
   { id: "min", build: stepMine },
   { id: "setning", build: stepSentence },
+  { id: UNJUDGED, build: stepUnjudged },
   { id: "tengsl", build: stepLinks },
   { id: "skyld", build: stepRelated },
   { id: "stofn", build: stepStem },

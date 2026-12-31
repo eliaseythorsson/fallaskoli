@@ -71,7 +71,7 @@ fails on any difference. Every stage is described in `docs/BUILDING.md`.
 | Node.js, [esbuild](https://github.com/evanw/esbuild), TypeScript, puppeteer-core | build, type check, browser tests | MIT / Apache-2.0 |
 | Bricolage Grotesque, Public Sans, IBM Plex Mono | the typefaces, bundled | SIL OFL 1.1 |
 
-The full list, with versions, is in `data/licenses.js`, and the app shows it under *Stillingar og námsefni*.
+The full list, with versions, is in `data/licenses.js`, and the app shows it under *Stillingar*.
 
 ## Repository layout
 
@@ -148,8 +148,8 @@ before a pull request is merged. The rest is held by mechanisms:
 ## Status
 
 Fallaskóli is in active development. `main` is always releasable, and releases are tags whose built file is attached
-on GitHub. Once the website is set up ([#156](https://github.com/eliaseythorsson/fallaskoli/issues/156)), every merge
-to `main` is tested and deployed to it automatically. Progress and changes are tracked in
+on GitHub. The [website](https://fallaskoli-elias.fly.dev) has been online since 9 December 2026: every merge to
+`main` is tested and deployed to it automatically. Progress and changes are tracked in
 [Issues](https://github.com/eliaseythorsson/fallaskoli/issues) and `CHANGES.md`.
 
 ## Licence

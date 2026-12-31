@@ -63,7 +63,7 @@ house	hús
 # never sees it, so it is not translated). It is a group of ONE noun on purpose —
 # the room one picks or gets: *stærsta herbergið*, not "bjartasta ganginn" —
 # for the two frames in rammar.tsv that list it (*Hún fékk ___ {N} en ég.*,
-# *Ég tók ___ {N}.*).
+# *Ég benti á ___ {N}.*).
 bedroom	herbergi
 # what a town has the biggest of
 town	hús, bíll, hundur, kisa

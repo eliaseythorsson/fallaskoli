@@ -17,7 +17,7 @@
 .env.*
 
 # ── Dependencies and caches ─────────────────────────────────────────────────
-node_modules/
+node_modules
 __pycache__/
 *.py[cod]
 .venv/

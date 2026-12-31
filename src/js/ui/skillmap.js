@@ -33,6 +33,7 @@
 
 import { featureOn } from "./feature-gate.js";
 import { $, esc, fmt, openSheet } from "./dom.js";
+import { numText } from "../core/html.js";
 import { CASES, COLS, mark } from "../core/marks.js";
 import { abbr } from "../core/glossary.js";
 import { nodeById } from "../core/curriculum.js";
@@ -93,7 +94,6 @@ export function masteryHTML(m) {
 /* ---------- one node on the trail ---------------------------------------------- */
 
 const one = (k) => k % 10 === 1 && k % 100 !== 11;
-const num = (x) => Number(x || 0).toLocaleString("is-IS");
 
 function flagHTML(st, teacher = false) {
   if (st.locked || !st.needsWork) return "";
@@ -123,7 +123,7 @@ function nodeHTML(n, { teacher, rise = null }) {
      nothing about answers it cannot have (core/guide-flow.js `skillmapGuide`). */
   if (n.later) {
     return `<li><button type="button" class="smnode later" data-node="${esc(n.id)}" data-level="${lvl}"
-        aria-label="${esc(`${n.nm}. ${G.laterSaid}`)}">
+        aria-label="${esc(`${n.nm}${/\?$/.test(n.nm) ? "" : "."} ${G.laterSaid}`)}">
       <span class="smglyph">${ringSVG(0, 32)}</span>
       <span class="smtext"><b>${esc(n.nm)}</b><small>${esc(G.later)}</small></span></button></li>`;
   }
@@ -141,12 +141,12 @@ function laneHTML(c, opts) {
   const s = c.skill, m = c.mastery;
   const pct = s ? Math.round(100 * s.into / Math.max(1, s.need)) : 0;
   /* The way to the next stig: the bar, and in words for whoever asks it. */
-  const toNext = s ? `${num(s.need - s.into)} XP í stig ${s.level + 1}` : "";
+  const toNext = s ? `${numText(s.need - s.into)} XP í stig ${s.level + 1}` : "";
   const head = c.planned
     ? `<p class="smmeta">Ekki komið í forritið enn.</p>`
     : `${s ? `<div class="skbar" role="img" aria-label="${esc(toNext)}" title="${esc(toNext)}"><i style="width:${pct}%"></i></div>
         <p class="smmeta">${esc(s.rank)} · ${s.answers
-          ? `${num(s.xp)} XP · ${Math.round(100 * s.acc)}% rétt af ${num(s.answers)}` : "ekkert svarað enn"}</p>` : ""}
+          ? `${numText(s.xp)} XP · ${Math.round(100 * s.acc)}% rétt af ${numText(s.answers)}` : "ekkert svarað enn"}</p>` : ""}
       ${m ? `<p class="smmark">${masteryHTML(m)}${s && s.strong ? `<i class="tagstrong">sterkasta</i>` : ""}
         <span class="mline">${esc(masteryLine(m))}</span></p>` : ""}`;
   const rise = !opts.teacher && c.rise ? c.rise : null;
@@ -216,7 +216,7 @@ function legendHTML({ teacher, wide = true }) {
       <span><b>Undir nafninu</b> stendur hvenær þú æfðir efnið síðast</span></li>`}
     <li><span class="smflag" aria-hidden="true"><i>2</i></span>
       <span><b>Guli depillinn</b>: ${teacher ? "eitthvað bíður nemandans þar" : "eitthvað bíður þín þar"} —
-        talan er upprifjanir í dag, „!“ er villa sem kemur oft fyrir núna</span></li>
+        talan er fjöldi upprifjana í dag, „!“ merkir villu sem kemur oft fyrir núna</span></li>
     <li><span aria-hidden="true">${ringSVG("locked", 20)}</span>
       <span><b>Lás</b>: engar spurningar eru um þetta enn</span></li>
   </ul></details>`;
@@ -300,7 +300,7 @@ function gridHTML(grid) {
   return h + "</table>";
 }
 
-const svor = (k) => `${num(k)} ${one(k) ? "svar" : "svör"}`;
+const svor = (k) => `${numText(k)} ${one(k) ? "svar" : "svör"}`;
 
 /**
  * The inside of an opened node.
@@ -372,7 +372,7 @@ export function nodePanelHTML(node, d, { teacher = false, cat = null, canPractis
       }).join("")}</div>` : "";
 
   const actions = teacher
-    ? `<p class="smhint smprivacy">Kennari sér tölurnar um efnið, ekki hvenær nemandinn æfði sig, hvaða orð fóru úrskeiðis né neitt sem hann skrifaði.</p>`
+    ? `<p class="smhint smprivacy">Kennari sér tölurnar um efnið og orðin sem nemandinn á erfiðast með núna — ekki hvenær hann æfði sig og ekkert sem hann skrifaði.</p>`
     : `<div class="answer smactions">
         ${canPractise
           ? `<button type="button" class="go" data-nodego="${esc(node.id)}">✎ Æfa þetta · ${NODE_RUN} spurningar</button>`

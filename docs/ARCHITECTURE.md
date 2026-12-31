@@ -51,7 +51,10 @@ pipeline/             the Python half of the build, run from the
                       parse says otherwise is refused by build_exercises.py
   clause_shape.py     what Greynir says about the clauses of a sentence: the
                       check every pair of Sameina og skipta passes (issue #29)
-  definitions.py      a handful of hand-written definitions; the rest are ÍNO
+  definitions.py      which definition a word is shown with: ÍNO's (data/ino.json), or
+                      as content/ordabok/merkingar.tsv says
+  word_rarity.py      raises the rarity score of the everyday words listed in
+                      content/ordabok/algengi.tsv (kaffi, mínúta, ofsalega …)
   exercises.py        reads the hand-written items for the v6.11 question types
                       (pronouns, numerals, dates, government, synonyms …) and
                       the frames build_exercises.py fills in from BÍN (v6.14)
@@ -122,8 +125,8 @@ src/js/core/guide-record.js  Námsleiðin for one pupil (#280): the record
                       draw only from met types, and `featureOpen`. No
                       record, no guide. core/today.js `planSitting` plans a
                       guided sitting; tasks/session.js asks a session's new
-                      types first and limits new kinds. No pupil gets a
-                      record yet: the screens (#282) switch it on
+                      types first and limits new kinds. A new pupil gets
+                      the record when the welcome opens (ui/sitting.js)
 src/js/ui/guide.js    Námsleiðin's player (#281): the one module that shows
                       the guide — a spotlight (a ring round a real element,
                       the explanation beside it), a card (with a real
@@ -143,7 +146,7 @@ src/js/core/guide-control.js  Námsleiðin's controls (#285, spec section 6), th
                       the guide, one flokkur to the front, everything opened)
                       applied to what the pupil's account keeps, and whether
                       it changed anything; the line a teacher is shown
-                      ("Áfangi 7 af 19 · Næst: …"); when the pupil is offered
+                      ("Kynningaráfangi 7 af 19 · Næst: …"); when the pupil is offered
                       "Opna allt efni núna"; and `throwawayPupil(year, n)`, a
                       pupil made at any point of any year's path. The server's
                       routes are server/guidecontrol.mjs; the decision reaches
@@ -187,7 +190,7 @@ src/js/core/mending.js  getting better, counted: an error
 src/js/core/classgoal.js  the class goal: a weekly target the
                       group's teacher sets ("2.000 rétt svör saman", "Allir
                       ljúka þremur lotum"), the group's total (never who put
-                      in what; nothing below three pupils) and the week whose
+                      in what; nothing below five pupils) and the week whose
                       badge a pupil is owed; routes in server/classgoal.mjs,
                       the bar in ui/classgoal.js
 src/js/core/examples.js  the worked example on the first card of a type a
@@ -211,7 +214,7 @@ src/js/core/guide-flow.js  what a sitting shows, worked out (#282):
                       Lesefni page offered, the new types, the moment after,
                       a refresher after a long break), `momentBeats`,
                       `homeModel` (what waits, with the sitting that opens
-                      it), `skillmapGuide` (the Færnikort's "Opnast í áfanga
+                      it), `skillmapGuide` (the Færnikort's "Opnast í kynningaráfanga
                       N" and "Nýr flokkur", the teacher's copy too)
 src/js/ui/sitting.js  Námsleiðin, played (#282): a new pupil's first run
                       (welcome → year → the map → the first sitting) and the
@@ -357,10 +360,13 @@ src/js/tasks/         the question builders, one file per category:
                       wordcard.js the Orðakort of a word (#15:
                       what the card shows and asks, every option checked
                       or the step dropped; core/wordcard.js keeps the
-                      pupil's answers, ui/wordcard.js draws it)
+                      pupil's answers, ui/wordcard.js draws it;
+                      core/wordform.js finds the word in a sentence, #135)
 src/js/ui/            rendering: render.js (one renderer per task type;
                       render-more.js for gap, choice, tap, sort and the
-                      Orðaforði bonus),
+                      Orðaforði bonus; render-malbeiting.js for Villuleit,
+                      Setningasmiðja and Umritun), answer-flow.js (where a judged
+                      answer goes: a second try, or the end of the question),
                       session.js (the Æfa picker, a session, its summary),
                       skillmap.js (Merki og framvinda), teacher.js, live.js,
                       teamduel.js, duel.js, classgoal.js (Skólastofan),
@@ -383,16 +389,24 @@ src/fonts/            the three typefaces, inlined into the built file
 server/               the optional multi-user server (Node, JSON files on disk):
                       server.mjs (routes), store.mjs (files, cache, erasure),
                       auth.mjs, guard.mjs (what is stored and believed),
+                      csp.mjs (the page's Content-Security-Policy), static.mjs
+                      (the program, compressed once), log.mjs (what may be
+                      logged), shutdown.mjs (stopping without losing a save),
                       privacy.mjs (the notice), backup.mjs, admin.mjs (CLI),
                       calibrate.mjs (anonymous counts of answers → a weekly
                       table of adjustments; the opt-in sample of wrong answers),
-                      classgoal.mjs, guidecontrol.mjs (Námsleiðin: what a
+                      teacher.mjs (the class's patterns, a pupil's skill map,
+                      assignments), duels.mjs (duels between two pupils),
+                      secondlang.mjs (the second-language mode, set by the
+                      teacher), classgoal.mjs, guidecontrol.mjs (Námsleiðin: what a
                       teacher or guardian decides for a pupil, kept on the
                       user record), live.mjs (in memory, server-sent events),
                       teamduel.mjs, privs.mjs (give up root), writing.mjs
                       (Ritun vikunnar), reader.mjs (the text reader: limits,
                       timeout, forgetting, the quote check, for every plug;
-                      plugs reader-greynir.mjs and reader-fake.mjs;
+                      plugs reader-greynir.mjs, reader-claude.mjs and
+                      reader-fake.mjs; rubrics.mjs lists what Claude is
+                      asked, one rubric-*.mjs per kind of answer;
                       greynir-veto.mjs drops GreynirCorrect's remarks on
                       correct Icelandic, measured by tools/greynir-corpus.mjs),
                       grading.mjs (server-graded questions: the reader's
@@ -448,7 +462,7 @@ Every status the program gives a word comes with its reason, in plain Icelandic
 `statusOf`) returns, for example, `{ status: "shaky", why: "3 af síðustu 7 rétt, undir 50%" }`.
 To see one word as a pupil's progress has it — without the server — take their
 exported progress (Stillingar → "Sækja gögnin mín", or an administrator's
-"Sækja gögn"; the bare progress from "Flytja framvindu" works too) and run
+"Sækja gögn"; the bare progress from "Afrita framvindu" works too) and run
 
 ```
 node tools/word-history.mjs fallaskoli-<username>.json "hestur|kk"

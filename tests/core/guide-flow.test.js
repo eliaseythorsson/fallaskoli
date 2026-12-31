@@ -48,8 +48,8 @@ test("the first sitting's script: label, button and note come from the path", ()
   const st = standing(p.S, P(p), p.day);
   assert.equal(sc.n, 1);
   assert.equal(sc.m, st.path.m);
-  assert.equal(sc.label, `Áfangi 1 af ${st.path.m}`);
-  assert.equal(sc.button, `Áfangi 1 af ${st.path.m}: ${sc.what}`);
+  assert.equal(sc.label, `Kynningaráfangi 1 af ${st.path.m}`);
+  assert.equal(sc.button, `Kynningaráfangi 1 af ${st.path.m}: ${sc.what}`);
   assert.equal(sc.what, SKILLS.find((s) => s.id === st.path.sittings[0].skill).nm);
   assert.equal(sc.types.length, LIMITS.newTypesFirstSitting);
   assert.ok(sc.note.includes(sc.types[0].name), sc.note);
@@ -202,7 +202,7 @@ test("the map reads the record: done, next, later", () => {
   const st = standing(p.S, P(p), p.day);
   const m = mapModel(st.path, mapStanding(p.S, st));
   assert.deepEqual([m.done, m.n, m.finished], [2, 3, false]);
-  assert.equal(m.label, `Áfangi 3 af ${st.m}`);
+  assert.equal(m.label, `Kynningaráfangi 3 af ${st.m}`);
 });
 
 test("the year is due when the first three flokkar are done, and is offered once", () => {
@@ -441,7 +441,7 @@ test("the closing card, the picker and the map promise only what is really ahead
   const end = throwawayPupil(8, pts.m, DAY).S;
   let st = standing(end, fullPolicy(end), DAY);
   assert.ok(st.finished && st.queue.length > 0);
-  assert.deepEqual(closingText(st), [C.text[0].replace("{m}", String(st.m)), C.more, C.text[1]]);
+  assert.deepEqual(closingText(st), [C.text[0], C.more, C.text[1]]);
   let map = mapModel(st.path, mapStanding(end, st));
   assert.equal(map.nextText, fillText(TEXTS.map.next, { what: TEXTS.labels.newToday }));
   assert.equal(map.afterText, TEXTS.map.after);
@@ -450,7 +450,7 @@ test("the closing card, the picker and the map promise only what is really ahead
   const all = throwawayPupil(8, pts.max, DAY).S;
   st = standing(all, fullPolicy(all), DAY);
   assert.equal(st.queue.length, 0);
-  assert.deepEqual(closingText(st), [C.text[0].replace("{m}", String(st.m)), C.all, C.text[1]]);
+  assert.deepEqual(closingText(st), [C.text[0], C.all, C.text[1]]);
   map = mapModel(st.path, mapStanding(all, st));
   assert.equal(map.nextText, "", `the map says nothing is next: ${map.line}`);
   assert.equal(map.afterText, "");

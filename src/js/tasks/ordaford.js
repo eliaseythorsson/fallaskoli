@@ -104,8 +104,31 @@ export function antonymsOf(o, pos) {
   return [...new Set([...direct, ...direct.flatMap((w) => synonymsOf(w, pos))])];
 }
 
+/** Near-synonyms of a word that are in no group with it, so that neither may
+    be a wrong option beside the other (content/ordafordi/aldrei-saman.tsv). */
+export function neverWith(o, pos) {
+  const m = (EX.neverTogether || {})[pos] || {};
+  return [...(m[o] || []), ...Object.keys(m).filter((w) => m[w].includes(o))];
+}
+
+/** Every word that may be a wrong option beside the asked word `x` and the
+    right answer `right`. */
+export function synAntPool(pos, x, right) {
+  const all = [...(EX.synonyms[pos] || []).flat(), ...(EX.antonyms[pos] || []).flat()];
+  const ban = new Set([x.o, right.o, ...synonymsOf(x.o, pos), ...synonymsOf(right.o, pos),
+    ...antonymsOf(x.o, pos), ...antonymsOf(right.o, pos),
+    ...synonymsOf(x.o, pos).flatMap((w) => antonymsOf(w, pos)),
+    ...synonymsOf(right.o, pos).flatMap((w) => antonymsOf(w, pos)),
+    ...neverWith(x.o, pos), ...neverWith(right.o, pos),
+    /* A word built from the asked one with ó- is its antonym even where no
+       list says so (kurteis – ókurteis). */
+    "ó" + x.o, x.o.replace(/^ó/, "")]);
+  return [...new Map(all.filter((w) => !ban.has(w.o)).map((w) => [w.o, w])).values()];
+}
+
 /** Synonym or antonym, four options. Wrong options never come from the
-    word's own group or from any group that is its opposite. */
+    word's own group or from any group that is its opposite, and none is a
+    near-synonym of the asked word or of the right answer (`neverWith`). */
 export function ordSynAnt(lex, view, rng) {
   const P = view.policy;
   const ant = rng() < 0.5;
@@ -131,15 +154,7 @@ export function ordSynAnt(lex, view, rng) {
   }
   const { pos, x } = it;
   const right = ant ? it.right : pick(items.filter((y) => y.x === x), rng).right;
-  const all = [...(EX.synonyms[pos] || []).flat(), ...(EX.antonyms[pos] || []).flat()];
-  const ban = new Set([x.o, right.o, ...synonymsOf(x.o, pos), ...synonymsOf(right.o, pos),
-    ...antonymsOf(x.o, pos), ...antonymsOf(right.o, pos),
-    ...synonymsOf(x.o, pos).flatMap((w) => antonymsOf(w, pos)),
-    ...synonymsOf(right.o, pos).flatMap((w) => antonymsOf(w, pos)),
-    /* A word built from the asked one with ó- is its antonym even where no
-       list says so (kurteis – ókurteis). */
-    "ó" + x.o, x.o.replace(/^ó/, "")]);
-  const pool = [...new Map(all.filter((w) => !ban.has(w.o)).map((w) => [w.o, w])).values()];
+  const pool = synAntPool(pos, x, right);
   /* Wrong options near the right one in rarity, so the rare word is not
      the odd one out by its look alone. */
   const r0 = pairRank(right);
@@ -147,15 +162,19 @@ export function ordSynAnt(lex, view, rng) {
   const wrong = shuffle(near, rng).slice(0, 3);
   if (wrong.length < 3) return null;
   const xe = lex.lookup(x.o, x.c), re = lex.lookup(right.o, right.c);
+  /* The definition of the sense the pair means. A word of the lists that
+     carries a `d` names its own (samheiti.tsv, andheiti.tsv `merkingar`), null
+     for none; otherwise the lexicon's, ÍNO's first sense. */
+  const defOf = (w, e) => (w.d === undefined ? e : e && { ...e, d: w.d });
   return built({
     /* `kind` chooses the worked example (core/examples.js, issue #149) */
     type: "choice", skill: "ordaford", s: null, kind: ant ? "andheiti" : "samheiti",
     title: ant ? "Andheiti" : "Samheiti",
     question: ant ? `Hvaða orð merkir **hið gagnstæða** við *${x.o}*?` : `Hvaða orð merkir **það sama** og *${x.o}*?`,
     options: shuffle([right.o, ...wrong.map((w) => w.o)], rng), answer: right.o,
-    why: ant ? `*${x.o}* og *${right.o}* eru **andheiti**: þau merkja hið gagnstæða.`
+    why: ant ? `*${x.o}* og *${right.o}* eru **andheiti**: þau hafa gagnstæða merkingu.`
       : `*${x.o}* og *${right.o}* eru **samheiti**: þau merkja nánast það sama.`,
-    defs: [xe, re].filter((e) => e && e.d),
+    defs: [defOf(x, xe), defOf(right, re)].filter((e) => e && e.d),
     base: 8, lvl: levelFor(P, Math.min(5, bandFor(view, "ordaford"))), cell: ant ? "orð:andheiti" : "orð:samheiti",
     word: xe ? wordKey(xe.o, xe.c) : null, tags: ["vocab"], miss: ["merking"],
     bonus: xe || re || null,
@@ -255,14 +274,14 @@ export function ordMeaning(lex, view, rng) {
   const x = v.x;
   const wrong = shuffle(x.w, rng).slice(0, 2);
   const entry = lex.lookup(x.o, x.c);
-  const notHere = `Hér stendur *${x.o}* þar sem annað orð á heima, svo að setningin gefur enga merkingu.`;
+  const notHere = `Hér stendur *${x.o}* þar sem annað orð á heima, svo að setningin verður merkingarlaus.`;
   return built({
     type: "choice", skill: "ordaford", s: null,
     title: "Merking orðs", question: `Í hvaða setningu er orðið *${x.o}* notað rétt?`,
     options: shuffle([x.r, ...wrong], rng), answer: x.r,
     /* The definition is the item's own (`x.d`, the sense the right sentence
        means), never the word's first sense — as in `ordContext`. */
-    why: (x.d ? `*${x.o}*: ${x.d}. ` : "") + "Í hinum tveimur setningunum passar orðið ekki.",
+    why: (x.d ? `*${x.o}*: ${x.d}${/[.!?]$/.test(x.d) ? "" : "."} ` : "") + "Í hinum tveimur setningunum passar orðið ekki.",
     whyNot: Object.fromEntries(wrong.map((w) => [w, notHere])),
     base: 8, lvl: levelFor(P, x.lvl), cell: "orð:merking", word: wordKey(x.o, x.c),
     tags: ["vocab"], miss: ["merking"], bonus: entry || null,
@@ -373,7 +392,7 @@ export function ordFormation(lex, view, rng) {
     type: "gap", skill: "ordaford", mode: "free", kind, s: null, i: -1, prompt: text[0],
     cue: null, answers, m: null, paradigm: null,
     title: "Orðmyndun", hint: null, tip: text[1],
-    why: `${text[2]}${entry.d ? ` *${entry.o}*: ${entry.d}` : ""}`
+    why: `${text[2]}${entry.d ? ` *${entry.o}*: ${entry.d}${/[.!?]$/.test(entry.d) ? "" : "."}` : ""}`
       + (others.length ? ` Líka rétt: ${others.map((o) => `*${o}*`).join(", ")}.` : ""),
     /* labelled by how rare the rarer word of the pair is in its class */
     base: 9, lvl: levelFor(P, lvlOf(x)), cell: "orð:myndun-" + kind,
@@ -454,12 +473,6 @@ const ODD_SKIP = Object.fromEntries(Object.entries({
     + "flóðbylgja hlýja ylur",
   building: "bygging heimili safn skýli blokk sumarskóli",
 }).map(([k, v]) => [k, new Set(v.split(" ").filter(Boolean))]));
-/* Words that may be the odd one out but whose dictionary definition (the
-   first sense, all the lexicon has) is another word: *kisa* "sá eða sú sem
-   er viðkvæmur fyrir kulda", *hross* "… hasta, óþýða framkomu", *vör*
-   "lendingarstaður báta", *búð* "bækistöðvar til bráðabirgða". No
-   definition is printed for them. */
-const ODD_NO_DEF = new Set(("kaffi verslun búð blóm hjól bolur kisa hross þumall vör kviður").split(" "));
 /** Whether noun `w` may stand in this question as one of kind `k`. */
 export const oddMember = (w, k) => !!KIND[k] && w.s === k && !w.nx && !ODD_SKIP[k].has(w.o)
   && !!(w.forms && w.forms.NFET);
@@ -470,7 +483,8 @@ export const ODD_KINDS = Object.keys(KIND);
    rank (its place among the nouns) never goes above about 1,400 — so from
    þyngd 2 on every question drew from all of them alike.
    The windows are counted among the nouns of the eleven kinds themselves
-   (#9): the commonest 70, 151, 220, 300 of them, then all. They used to be
+   (#9): the commonest 82, 151, 220, 300 of them, then all (70 until the
+   nouns' groups were gone over in December 2026). They used to be
    ranks among all nouns (shared.js `CLASS_RANK_CAP`, 150/350/600/950), which
    held exactly those numbers of kind nouns until LÍNO-2 lifted academic
    nouns — none of them of a kind — into the same ranks, and the commonest
@@ -479,7 +493,7 @@ export const ODD_KINDS = Object.keys(KIND);
    the kind nouns, a
    window no longer moves when an unclassed word is lifted. The question is
    labelled by its rarest word, on the same count. */
-export const ODD_WINDOW = [0, 70, 151, 220, 300, Infinity];
+export const ODD_WINDOW = [0, 82, 151, 220, 300, Infinity];
 /** The kind nouns of the lexicon, commonest first, with their place: a Map
     word → 1, 2, … Ties on rank are broken by lemma and class, so the order
     is the same on every run. Kept per lexicon. */
@@ -527,11 +541,11 @@ export function ordOdd(lex, view, rng) {
     const odd = pick(!first && rare(B).length ? rare(B) : B, rng);
     return built({
       type: "choice", skill: "ordaford", s: null,
-      title: "Hvert á ekki heima í hópnum?", question: "Þrjú orðanna eiga eitthvað sameiginlegt. Hvert á **ekki** heima í hópnum?",
+      title: "Hvert orðanna sker sig úr?", question: "Þrjú orðanna eiga eitthvað sameiginlegt. Hvert á **ekki** heima í hópnum?",
       options: shuffle([...three, odd].map((w) => w.o), rng), answer: odd.o,
       why: `*${three[0].o}*, *${three[1].o}* og *${three[2].o}*: þetta ${KIND[A].all}. `
         + `*${cap1(odd.o)}* er ekki ${KIND[A].sg}.`,
-      defs: [odd].filter((e) => e.d && !ODD_NO_DEF.has(e.o)),
+      defs: [odd].filter((e) => e.d),
       base: 7, lvl: levelFor(P, oddLevel(Math.max(...[odd, ...three].map((w) => place.get(w))))),
       cell: "orð:útundan", word: wordKey(odd.o, odd.c),
       tags: ["vocab"], miss: ["merking"], bonus: odd,

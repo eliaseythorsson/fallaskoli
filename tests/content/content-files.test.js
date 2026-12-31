@@ -69,6 +69,7 @@ out = {k: len(getattr(X, k)) for k in dir(X) if k.isupper() and isinstance(getat
 out["S"] = len(S.S)
 out["SYNONYM_GROUPS"] = sum(len(v) for v in X.SYNONYMS.values())
 out["ANTONYM_PAIRS"] = sum(len(v) for v in X.ANTONYMS.values())
+out["NEVER_TOGETHER_PAIRS"] = sum(len(v) for v in X.NEVER_TOGETHER.values())
 out["CONJ_COMPARE_PAIRS"] = sum(len(p) for _, p in X.CONJ_COMPARE)
 out["ADV_PREP_LINES"] = sum(len(p) + len(a) for _, p, a in X.ADV_PREP_FRAMES)
 out["MOTION_SET_LINES"] = sum(len(g) + len(s) + 1 for _, _, g, s, _ in X.MOTION_SETS)
@@ -120,6 +121,7 @@ print(json.dumps(out))`);
     CONNECTIVE_SENSE: lines("obeygjanleg/tengiord-skilningur.tsv"),
     SYNONYM_GROUPS: lines("ordafordi/samheiti.tsv"),
     ANTONYM_PAIRS: lines("ordafordi/andheiti.tsv"),
+    NEVER_TOGETHER_PAIRS: lines("ordafordi/aldrei-saman.tsv"),
     WORD_IN_CONTEXT: lines("ordafordi/samhengi.tsv"),
     WORD_IN_CONTEXT_FRAMES: lines("ordafordi/samhengi-rammar.tsv"),
     MEANING_CHOICE: lines("ordafordi/merking.tsv"),
@@ -151,7 +153,7 @@ print(json.dumps(out))`);
   /* 1131 with "Bókin fjallar um eldfjall."; 1289 with the 158 sentences in
      the compound tenses (#247) */
   assert.equal(got.S, 1289);
-  assert.equal(got.HUNT, 134);
+  assert.equal(got.HUNT, 133);
   /* the VC_* groups the builders know by name are all still there */
   for (const k of ["VC_FAMILY", "VC_OTHERS", "VC_PEOPLE", "VC_ANIMALS", "VC_PETS", "VC_VISITED", "VC_THINGS",
     "VC_STOLEN", "VC_THROWN", "VC_SHUT", "VC_RUBBISH", "VC_PUSHED", "VC_AWAITED", "VC_FETCHED"])

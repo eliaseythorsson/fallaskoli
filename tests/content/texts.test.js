@@ -126,7 +126,7 @@ test("a good text: the marks, the words, the referent's place, the question", { 
   assert.deepEqual(text.spurningar.map((q) => [q.mark, q.q, q.a, q.w, q.why]),
     [["aðalatriði", "Um hvað er sagan?", "Um hund.", ["Um kött.", "Um hest."], "Sagan er um hund."]]);
   /* the two names of one part: kveikja is vandi, tilfinning is viðbrögð */
-  const two = readOne(HEAD + "[kveikja] Jón sá hund.\n[útkoma] Jón tók hundinn.\n[tilfinning] Jón sá konan.\n" + Q);
+  const two = readOne(HEAD + "[kveikja] Jón sá hund.\n[útkoma] Jón tók hundinn.\n[tilfinning] Jón sá konuna.\n" + Q);
   assert.deepEqual(two.text.setningar.map((s) => [s.mark, s.part]),
     [["kveikja", "vandi"], ["útkoma", "útkoma"], ["tilfinning", "viðbrögð"]]);
   /* a referent of several words, and another form of the same noun */
@@ -289,7 +289,7 @@ test("the story map is whole in one sample, so the six marks are all in use", ()
 test("Lesskilningur is a skill of year 8, on by default, on the map and in every year's preset", () => {
   const s = skillById("lesskilningur");
   assert.equal(s.nm, "Lesskilningur");
-  assert.equal(s.cur, "8.b");
+  assert.equal(s.cur, "8. bekkur");
   assert.equal(defaultEnabled().lesskilningur, true);
   for (const y of [8, 9, 10]) {
     assert.ok(presetContent(y).skills.includes("lesskilningur"), y + ". bekkur");

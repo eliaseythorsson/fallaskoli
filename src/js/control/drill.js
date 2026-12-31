@@ -14,19 +14,18 @@
    `streakNext`, `streakAnswered` and `drillAnswered` at their turn. */
 
 import { featureOn, eventOK } from "../ui/feature-gate.js";
-import { notePractice } from "../core/guide-record.js";
-import { todayKey, effectivePolicy, grantXp } from "../core/state.js";
+import { todayKey, effectivePolicy } from "../core/state.js";
 import { drillTask, makeView, applyEffects, streakTasks, wordStreakTasks } from "../tasks/index.js";
 import { queuePattern } from "../core/review.js";
 import { STREAK_N, streakPattern, startStreak, startWordStreak, stepStreak, streakEntry, streakLine } from "../core/streak.js";
-import { statusOf, weakWords, drillable, startDrill, drillStep, settleDrill } from "../core/wordhealth.js";
+import { statusOf, weakWords, drillable, startDrill } from "../core/wordhealth.js";
 import { renderTask } from "../ui/render.js";
 import { renderDrillBar } from "../ui/drill.js";
 import { renderRunBar, usable, showStreakOffer, renderStreakIntro } from "../ui/session.js";
 import { showStreakEnd } from "../ui/verdict.js";
 import { rng } from "./rng.js";
 import { wordRecord } from "../core/wordknowledge.js";
-import { streaksOffered, noteRescueWords } from "../core/run.js";
+import { streaksOffered } from "../core/run.js";
 
 export function drillControl() {
   return {
@@ -134,29 +133,17 @@ export function drillControl() {
     },
 
     /**
-     * `finish` (app.js), the drill's turn: one question further, and settled
-     * when it is over. A question with no right answer (`correct: null`) does
-     * not count.
-     * @returns the settled drill (core/wordhealth.js `settleDrill`) when this
-     *   answer ended one, for the badges; otherwise null
+     * `finish` (app.js), the drill's turn: when this answer ended the drill
+     * (settled in core/outcome.js), its result card, under which the rescue
+     * offer comes back.
+     * @param {{ drill: any }} o
      */
-    drillAnswered(correct) {
-      let drill = null;
-      if (this.drill && this.cur && this.cur.drill &&
-          (correct === true || correct === false)) {
-        drillStep(this.drill, correct);
-        if (this.drill.done) {
-          drill = settleDrill(this.S, this.drill, wordRecord(this.S, this.drill.key), todayKey());
-          grantXp(this.S, drill.xp);
-          /* A day with a drill in it is a day with practice (Námsleiðin's 14-day rule). */
-          notePractice(this.S, todayKey());
-          this.drillDone = { ...drill, lemma: this.drill.entry.o };
-          this.drill = null;
-          /* Under the result, until it is closed (ui/drill.js). */
-          this.restoreRescue();
-        }
-      }
-      return drill;
+    drillAnswered(o) {
+      if (!o.drill || !this.drill) return;
+      this.drillDone = { ...o.drill, lemma: this.drill.entry.o };
+      this.drill = null;
+      /* Under the result, until it is closed (ui/drill.js). */
+      this.restoreRescue();
     },
 
     /* ---- "Þrjár í röð" (core/streak.js) ---------------- */
@@ -311,8 +298,9 @@ export function drillControl() {
       const st = this.streak;
       /* #150: Endalaus lota offers no "Þrjár í röð". The pattern's name is
          under the verdict already (ui/verdict.js `showFindings`); a word hard
-         for the first time is kept for the rescue offer after quit. */
-      if (r && r.endless) { noteRescueWords(r, hard); return; }
+         for the first time is kept for the rescue offer after quit
+         (core/outcome.js). */
+      if (r && r.endless) return;
       if (st && this.cur && this.cur.streak && !this.cur.closed &&
           (correct === true || correct === false)) {
         this.cur.closed = true;

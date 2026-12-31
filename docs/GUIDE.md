@@ -10,7 +10,7 @@ it**. Nobody writes the path down; it is worked out by `core/guide.js` from
 - the order, the limits and the words in `core/guide-tuning.js`, the one file to edit when tuning,
 - and the pupil's policy: the year, the administrator's ceiling and the pupil's own switches.
 
-In the program a sitting is an **áfangi** ("Áfangi 3 af 19"); "lota" is any practice session (Lota dagsins,
+In the program a sitting is a **kynningaráfangi** ("Kynningaráfangi 3 af 19"); "lota" is any practice session (Lota dagsins,
 Blandað, a session on one skill), including the practice inside a sitting.
 
 The tables below are generated. After changing any of the above, run
@@ -30,10 +30,10 @@ tests fail while this file is out of date.
 - A type is placed only where it can be built: a type that needs the pupil's words in learning waits for Orðin mín.
 - A skill gets its `guided` types, then the next skill begins. When every skill has had them, the sittings go on,
   one from each skill in turn, until every feature with a place on the path has been explained. That is the end
-  of the guided part; the number of sittings is the M of "Áfangi N af M".
+  of the guided part; the number of sittings is the M of "Kynningaráfangi N af M".
 - Every sitting has a new question type. If the types run out before the features (a narrow ceiling), the guided
   part ends there and the features left are explained one after another at rest after the last sitting (the
-  path's tail), up to `momentsPerSitting` a day, in no "Áfangi".
+  path's tail), up to `momentsPerSitting` a day, in no "Kynningaráfangi".
 - A sitting carries the first feature of `FEATURE_ORDER` that has not been explained and whose needs are met
   there, in its own beat: before the practice or after it. The order is a priority, not a timetable.
 - What remains arrives as Ný tegund í dag, in groups made by the same rules: one group a session, exactly one row
@@ -70,9 +70,9 @@ the path computed for them by the same rules.
 <!-- guide:years:start -->
 ### 8. bekkur: 19 sittings, then 20 sessions of Ný tegund í dag after the guide
 
-| Áfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
+| Kynningaráfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétt horf (`fill`) | `fill` | Færnikort |
+| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétta mynd (`fill`) | `fill` | Færnikort |
 | 2 of 19 | Nafnorð | Fliparnir and Lesefni; Lesefni: Nafnorð | Veldu rétt fall (`no_val`) | `choice` |  |
 | 3 of 19 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 19 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
@@ -106,10 +106,10 @@ the path computed for them by the same rules.
 | 8 | Töluorð | Dagsetningar (`to_dags`); Veldu mynd töluorðs (`to_val`) |  |
 | 9 | Óbeygjanleg orð | Veldu tengiorðið (`ob_tengiord`); Hvað segir setningin? (`ob_skilja`) |  |
 | 10 | Frásögn | Hvaða setning vantar? (`fr_setning`) |  |
-| 11 | Málbeiting | Villuveiðar (`villur`); Sameina og skipta setningum (`sameina`) | `villur` |
+| 11 | Málbeiting | Villuveiðar (`villur`); Sameina setningar og skipta þeim (`sameina`) | `villur` |
 | 12 | Lesskilningur | Besta samantektin (`les_kjarni`); Hvar er aðalatriðið? (`les_setning`) |  |
 | 13 | Stafsetning | n eða nn í greininum (`st_nn_greinir`); Hvaða setning er rétt skrifuð? (`st_setning`) |  |
-| 14 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert á ekki heima? (`or_utundan`) |  |
+| 14 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert orðanna sker sig úr? (`or_utundan`) |  |
 | 15 | Töluorð | Töluorð með fleirtöluorðum (`to_flt`) |  |
 | 16 | Óbeygjanleg orð | Flokkaðu óbeygjanleg orð (`ob_flokka`) |  |
 | 17 | Lesskilningur | Hvað styður aðalatriðið? (`les_smaatridi`); Til hvers vísar fornafnið? (`les_visun`) |  |
@@ -123,9 +123,9 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
 ### 9. bekkur: 19 sittings, then 29 sessions of Ný tegund í dag after the guide
 
-| Áfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
+| Kynningaráfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétt horf (`fill`) | `fill` | Færnikort |
+| 1 of 19 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétta mynd (`fill`) | `fill` | Færnikort |
 | 2 of 19 | Nafnorð | Fliparnir and Lesefni; Lesefni: Nafnorð | Veldu rétt fall (`no_val`) | `choice` |  |
 | 3 of 19 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 19 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
@@ -163,10 +163,10 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 12 | Sagnorð | Sterk eða veik sögn? (`so_beyging`); Boðháttur (`so_bodhattur`) | `slots` |
 | 13 | Fornöfn og greinir | Afturbeygt eða ekki (`fn_aftur`) |  |
 | 14 | Fallstjórn | Ópersónulegar sagnir (`fs_operson`) |  |
-| 15 | Málbeiting | Villuveiðar (`villur`); Sameina og skipta setningum (`sameina`) | `villur` |
+| 15 | Málbeiting | Villuveiðar (`villur`); Sameina setningar og skipta þeim (`sameina`) | `villur` |
 | 16 | Lesskilningur | Besta samantektin (`les_kjarni`); Hvar er aðalatriðið? (`les_setning`) |  |
 | 17 | Stafsetning | n eða nn í greininum (`st_nn_greinir`); Hvaða setning er rétt skrifuð? (`st_setning`) |  |
-| 18 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert á ekki heima? (`or_utundan`) |  |
+| 18 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert orðanna sker sig úr? (`or_utundan`) |  |
 | 19 | Töluorð | Töluorð með fleirtöluorðum (`to_flt`) |  |
 | 20 | Óbeygjanleg orð | Veldu samtenginguna (`ob_st`); Hvað segir setningin? (`ob_skilja`) |  |
 | 21 | Sagnorð | Samsett tíð (`so_samsett`) |  |
@@ -185,9 +185,9 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 
 ### 10. bekkur: 20 sittings, then 35 sessions of Ný tegund í dag after the guide
 
-| Áfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
+| Kynningaráfangi | Skill (flokkur) | Before | New question types | New answer layout | After |
 | --- | --- | --- | --- | --- | --- |
-| 1 of 20 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétt horf (`fill`) | `fill` | Færnikort |
+| 1 of 20 | Nafnorð (opens) | Námsleiðin | Settu orðið í rétta mynd (`fill`) | `fill` | Færnikort |
 | 2 of 20 | Nafnorð | Fliparnir and Lesefni; Lesefni: Nafnorð | Veldu rétt fall (`no_val`) | `choice` |  |
 | 3 of 20 | Nafnorð (guided types done) |  | Beygingartafla — nafnorð (`tbl_no`) | `table` | XP og stig |
 | 4 of 20 | Lýsingarorð (opens) | Lesefni: Lýsingarorð | Samræmi lýsingarorðs (`lo_samr`); Sterk eða veik beyging (`lo_beyging`) | `gap` | Þyngd |
@@ -229,11 +229,11 @@ Never asked inside a session: Hvað þýðir orðið? (`meaning`).
 | 15 | Sagnorð | Sterk eða veik sögn? (`so_beyging`); Boðháttur (`so_bodhattur`) | `slots` |
 | 16 | Fornöfn og greinir | Afturbeygt eða ekki (`fn_aftur`) |  |
 | 17 | Fallstjórn | Ópersónulegar sagnir (`fs_operson`) |  |
-| 18 | Málbeiting | Villuveiðar (`villur`); Sameina og skipta setningum (`sameina`) | `villur` |
+| 18 | Málbeiting | Villuveiðar (`villur`); Sameina setningar og skipta þeim (`sameina`) | `villur` |
 | 19 | Setningafræði | Finndu forsetningarliðinn (`lid_finna`); Hver gerði hvað? (`hver_gerdi`) | `hver` |
 | 20 | Lesskilningur | Besta samantektin (`les_kjarni`); Hvar er aðalatriðið? (`les_setning`) |  |
 | 21 | Stafsetning | n eða nn í greininum (`st_nn_greinir`); Hvaða setning er rétt skrifuð? (`st_setning`) |  |
-| 22 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert á ekki heima? (`or_utundan`) |  |
+| 22 | Orðaforði | Hvað merkir orðtakið? (`or_ordtak`); Hvert orðanna sker sig úr? (`or_utundan`) |  |
 | 23 | Töluorð | Töluorð með fleirtöluorðum (`to_flt`) |  |
 | 24 | Óbeygjanleg orð | Veldu samtenginguna (`ob_st`); Hvað segir setningin? (`ob_skilja`) |  |
 | 25 | Sagnorð | Samsett tíð (`so_samsett`) |  |

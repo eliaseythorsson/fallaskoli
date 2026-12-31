@@ -25,7 +25,7 @@
    the guide plays for it exactly as for a pupil (ui/sitting.js `guided`):
    the welcome at point 0, the moments before and after, explanations
    triggered by events, what waits for rest, the closing card, the gates.
-   Only saving is off. "Spila lotuna" starts the sitting that is next from
+   Only saving is off. "Spila næsta kynningaráfanga" starts the sitting that is next from
    its first beat (or, past the guided part, a mixed session carrying the
    day's new types).
 
@@ -102,7 +102,7 @@ export function targetBeats() {
 
 /** What a point is called in the list: the step that is next there. */
 export function pointLabel(n, { m, max }) {
-  if (n < m) return `Áfangi ${n + 1} af ${m}`;
+  if (n < m) return `Kynningaráfangi ${n + 1} af ${m}`;
   if (n >= max) return "Allt komið (ekkert nýtt eftir)";
   return `Ný tegund í dag, ${n - m + 1}. hópur af ${max - m}`;
 }
@@ -186,7 +186,7 @@ export function wireGuidePreview(app) {
     return true;
   }
 
-  /** The line of the pupil the program now holds ("Áfangi 5 af 19 · Næst: …"). */
+  /** The line of the pupil the program now holds ("Kynningaráfangi 5 af 19 · Næst: …"). */
   function lineNow() {
     const st = standing(app.S, fullPolicy(app.S), todayKey());
     if (!st.on || !st.path) return "";
@@ -244,13 +244,16 @@ export function wireGuidePreview(app) {
       : "Þín eigin framvinda er á skjánum.";
     enterBtn.textContent = active ? "Færa prufunemanda hingað" : "Setja prufunemanda hér";
     playBtn.hidden = !active;
+    /* What it starts: a guided sitting, or past the guided part a lota (the
+       owner's D8: a guided sitting is never called a lota). */
+    playBtn.textContent = active && active.n >= active.m ? "Spila næstu lotu" : "Spila næsta kynningaráfanga";
     leaveBtn.hidden = !active;
   }
 
   const showMap = () => { if (!state.path) compute(); return guide.map({ path: state.path, standing: state.standing, next: TEXTS.player.close }); };
   const showCard = () => (typeSel || open()) && guide.card({
     title: (catalogueEntry(typeSel.value) || {}).nm || typeSel.value,
-    text: "Svona lítur ný tegund spurninga út. Sýnidæmið sýnir hvernig hún er leyst.",
+    text: "Svona lítur ný tegund spurninga út. Í sýnidæminu sést hvernig slíkri spurningu er svarað.",
     preview: { type: typeSel.value }, next: TEXTS.player.read, alt: TEXTS.player.skip,
   });
 
@@ -274,7 +277,7 @@ export function wireGuidePreview(app) {
       enterBtn.disabled = false;
       if (!r.ok) status.textContent = WHY[r.why] || "Þetta gekk ekki.";
     }, "go gpv-enter");
-    playBtn = btn("Spila lotuna", play, "ghost gpv-play");
+    playBtn = btn("", play, "ghost gpv-play");
     leaveBtn = btn("Hætta forskoðun", leave, "ghost gpv-leave");
     /* Folded, the panel is a small chip in the corner — its name and the
        button that unfolds it — so that a phone's screen is the pupil's

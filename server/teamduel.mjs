@@ -260,7 +260,7 @@ export function createTeamDuels(o) {
         const d = list.find((x) => x.id === params[0]);
         if (!d || !teamOf(d, u.id) || !d.accepted) { problem = [404, "Einvígið er ekki til."]; return null; }
         if (teamStatus(d, now) !== "open") { problem = [409, "Einvígið er búið."]; return null; }
-        if (d.res[u.id]) { problem = [409, "Þú hefur þegar skilað í þessu einvígi."]; return null; }
+        if (d.res[u.id]) { problem = [409, "Þú hefur þegar spilað þetta einvígi."]; return null; }
         duel = d;
         if (d.started[u.id]) return null;
         d.started[u.id] = now;
@@ -287,7 +287,7 @@ export function createTeamDuels(o) {
         const d = list.find((x) => x.id === params[0]);
         if (!d || !teamOf(d, u.id) || !d.accepted) return { problem: [404, "Einvígið er ekki til."] };
         if (teamStatus(d, now) !== "open") return { problem: [409, "Einvígið er búið."] };
-        if (d.res[u.id]) return { problem: [409, "Þú hefur þegar skilað í þessu einvígi."] };
+        if (d.res[u.id]) return { problem: [409, "Þú hefur þegar spilað þetta einvígi."] };
         if (!d.started[u.id]) return { problem: [409, "Einvígið er ekki hafið."] };
         if (answers.length > d.n) return { problem: [400, "Ógild niðurstaða."] };
         return { d };
@@ -296,7 +296,7 @@ export function createTeamDuels(o) {
       if (first.problem) return json(res, first.problem[0], { error: first.problem[1] });
       const q = questionsFor(first.d, u.id);
       if (sig !== q.sig) {
-        return json(res, 409, { error: "Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
+        return json(res, 409, { error: "Spurningarnar stemma ekki við þær sem þjónninn er með. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
       }
       const { c, n } = gradeDuel(q.tasks, answers, judge);
       let problem = /** @type {[number, string]|null} */ (null);

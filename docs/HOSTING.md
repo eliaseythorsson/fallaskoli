@@ -30,7 +30,7 @@ there and open its address.
 
 - **Progress lives in each browser** (`localStorage`). The host stores nothing
   about the pupils. For one child on several devices this is the simplest
-  way: open the same link everywhere; **Stillingar og námsefni → Færa milli
+  way: open the same link everywhere; **Stillingar → Færa milli
   tækja** moves the progress between devices as a small JSON file.
 - **To install it as an app** on a phone or a Chromebook, put the contents of
   `dist/web/` on the host instead of the single file (each release also has it
@@ -81,9 +81,9 @@ swap as well (`swap_size_mb`), so a busy moment is slower, not killed.
 
 | If | Then |
 |---|---|
-| No teacher will switch the writing check on | Delete the `target` line under `[build]` in `fly.toml`: 512 MB (≈ 3.70 USD always on) is enough for a family or a couple of classes |
+| No teacher will switch the writing check on | Delete the `build-target` line under `[build]` in `fly.toml`: 512 MB (≈ 3.70 USD always on) is enough for a family or a couple of classes |
 | More than about 150 pupils practise at the same time, or the log shows the machine swapping often | `memory = "2gb"` under `[[vm]]` in `fly.toml`, then deploy |
-| Your `fly.toml` has no `target` line and you want the writing check | Put `target = "greynir"` under `[build]` and `memory = "1gb"` under `[[vm]]` (for one deploy by hand: `fly deploy --build-target greynir`, and `fly scale memory 1024`; the next deploy from `fly.toml` undoes them) |
+| Your `fly.toml` has no `build-target` line and you want the writing check | Put `build-target = "greynir"` under `[build]` and `memory = "1gb"` under `[[vm]]` (for one deploy by hand: `fly deploy --build-target greynir`, and `fly scale memory 1024`; the next deploy from `fly.toml` undoes them) |
 
 ### 2.2 Fill in `fly.toml`
 
@@ -133,7 +133,7 @@ The repository has two GitHub workflows that do everything for you:
   website keeps the previous version. Before the website exists it runs only
   the guards and stays green, with a note that there is no `FLY_API_TOKEN`, or
   no app yet. It can also be run by hand (*Run workflow*) to deploy `main`
-  again.
+  again; on any other branch it fails and deploys nothing.
 
 The pupils' accounts and progress are on the website's own disk and are never
 touched by an update.
@@ -247,8 +247,8 @@ The same as §2.3, typed yourself.
    fly ssh console -C "node server/admin.mjs nyr <your-username> --umsjon"
    ```
 
-   **You should see** three lines; the middle one is your password. Write it down
-   now — it is not shown again. (Lost it later? §6.)
+   **You should see** four lines; the second one is your password. Write it down
+   now — it is not shown again, and you choose your own at the first login. (Lost it later? §6.)
 
 The workflows run these commands in the same form (`flyctl apps create`,
 `volumes create`, `deploy --ha=false`, `ssh console`, `volumes snapshots
@@ -261,15 +261,18 @@ the server in them has been run and tested exactly as the container runs it.
 
 ### 2.5 Before you invite anybody
 
-1. Open `https://<app>.fly.dev`, log in, and go to **Stillingar og námsefni →
+1. Open `https://<app>.fly.dev`, log in, and go to **Stillingar →
    Umsjón**. Everything else — inviting families, making accounts, groups,
-   backups — is done from there (`docs/SERVER.md` §4.1, which also says why
-   to make a second administrator now).
-2. Work through the list at the top of `docs/PRIVACY.md`. The two that cannot
+   backups — is done from there (`docs/SERVER.md` §4.1).
+2. Decide whether there is to be a second administrator, and write the answer
+   in the list at the top of `docs/PRIVACY.md`. A second one is optional:
+   `docs/SERVER.md` §4.1 says what it is for and what you accept without one.
+   (The owner's own website has none: §7.)
+3. Work through the rest of that list. The two that cannot
    wait: read `https://<app>.fly.dev/personuvernd` (the privacy notice pupils
    and parents see) and check it is true for you, and sign Fly's data
    processing agreement (`docs/PRIVACY.md` §4).
-3. Set up the weekly copy outside Fly (§3.2) and the check that the website
+4. Set up the weekly copy outside Fly (§3.2) and the check that the website
    is up (§4.1).
 
 ### 2.6 Day to day
@@ -327,10 +330,19 @@ or two while the machine wakes. To keep it awake always, change two lines in
 
 ## 3. Backup and restore
 
-**Not yet rehearsed (see #164):** neither restore below has been carried out
-on the live website yet, and the commands of Case 1 are written from Fly's
-documentation — run both once while only test accounts exist, and correct this
-section if a step differs.
+**What has been rehearsed, and what has not (#164).**
+
+- **Done, 9 December 2026: the rehearsal of §3.3 with a real file from R2.**
+  On the owner's website a test pupil (`profun`) played a round, a backup was
+  run by hand, and the file it put in the bucket was downloaded and opened on
+  the owner's Mac with `mac/Restore drill.command` and the passphrase written
+  down offline; `profun` logged in at `http://localhost:8099` and the progress
+  was there. That proves the weekly copy and its passphrase work, and it is
+  step 1 of Case 2. The rest of Case 2 (§3.5, steps 2–4: putting the file on a
+  new Fly app) has not been run against a real Fly account.
+- **Not yet done: Case 1 (§3.4).** Its commands are written from Fly's
+  documentation and have not been run. Run it once on the live website while
+  only test accounts exist, and correct that section if a step differs.
 
 A backup nobody has restored is a hope, not a backup. "Disk" below is what Fly
 calls a *volume*: the one place the accounts and the progress are kept
@@ -552,6 +564,10 @@ On a machine of your own: §5.9.
 - **Did an update go through?** The repository's *Actions* page: a green ✓ under
   *Deploy website* means that version is live.
 - **On Fly.io:** <https://fly.io/dashboard> → your app → *Monitoring*.
+- **Progress files that cannot be read:** `/admin/health` (`damaged`, normally 0).
+  Only those pupils are stopped, and nothing is written over the file. Put a
+  whole copy in its place in `states/` (the server reads it again by itself),
+  or reset the pupil's progress. No backup is made until it is settled.
 - **Errors since the last start:** `/admin/health` (`errors5xx`), when you are
   logged in as administrator. It counts every answer the server could not give,
   including the writing check's "too many at once, try again" (busy) and "took
@@ -878,6 +894,7 @@ What the server itself says — on start, at the login, in the build — is in
 | *Deploy website* shows the notice *No snapshot: the disk has never been used* (`unable to perform backup against uninitialized volume`) | The disk exists but no machine has mounted it yet: a first setup that stopped half-way, or a new disk made from a snapshot (§3.4). Nothing on it can be lost (it is empty, or made from a snapshot that is still there), so the deploy notes it and goes on without a snapshot (#270, `scripts/fly-snapshot.sh`); deploys after that take their snapshot as usual. Any other snapshot failure still stops the deploy |
 | *No snapshot, no deploy: Expected exactly one disk named fallaskoli_data* | Two disks, or none, of that name. After Case 1 (§3.4) the old one must be destroyed first; `fly volumes list -a <app>` shows them |
 | *Website not set up yet* on a deploy | There is no `FLY_API_TOKEN` secret, or no app of the name in `fly.toml`: §2.3 |
+| *Fly.io did not answer: nothing was deployed*, or *The Fly.io key cannot see the website* | The website keeps the previous version. Fly's own message is in the red step's log. Most often the key has expired or belongs to something else: make a new one (§2.3 step 2), put it in the secret `FLY_API_TOKEN`, and run the workflow again. If Fly itself was down (<https://status.flyio.net>), just run it again |
 | *Backup not set up yet* on the weekly backup | The secrets it names are missing: §3.2 |
 | *No backup* … *is FALLASKOLI_BACKUP_KEY set* | `fly secrets set FALLASKOLI_BACKUP_KEY=…` (§3.2, step 6) |
 | You lost your own administrator password | One command in Terminal, with the Fly tool: `fly ssh console -a <app> -C "node server/admin.mjs lykilord <your-username>"`. It prints *Nýtt lykilorð fyrir <your-username>: …*, with the new password at the end; it is not shown again. Log in with it, and the website asks you to choose your own straight away (#273). On a machine of your own: the same `node server/admin.mjs lykilord` with `sudo -u` as in 5.6 |
@@ -909,7 +926,16 @@ has been done, and how changes from the Mac reach it.
   EU jurisdiction, its four GitHub secrets, `FALLASKOLI_BACKUP_KEY` set with
   `fly secrets set` and written down offline, and one run by hand.
 - **The watcher** (#163): UptimeRobot checks `/health` every hour, as in §4.1.
-- **Not yet done** (#164): rehearsing the two restores of §3.
+- **The restore rehearsal on the Mac** (#164), 9 December 2026: a backup of
+  the live website, with the test pupil `profun` in it, downloaded from R2 and
+  opened with `mac/Restore drill.command` (§3.3); `profun` logged in at
+  `localhost:8099` with the progress intact.
+- **No second administrator**, decided 6 December 2026 (`docs/PRIVACY.md` §0):
+  the owner alone. If you are away or locked out, nobody else can reset a
+  password or erase a family's data; answer requests when you are back, within
+  the month the law allows (`docs/PRIVACY.md` §5).
+- **Not yet done** (#164): Case 1 (§3.4), a new disk from a Fly snapshot, on
+  the live website while only test accounts exist.
 
 **The direct links.**
 
@@ -952,7 +978,7 @@ Claude's — *Deploy website* (§2.3) puts it on the website in about 10 minutes
 |---|---|
 | Put changes from your Mac on the website | Double-click **mac/Update website.command** in the project folder, then **Squash and merge** on the page it opens once the check is green |
 | Get Claude's/GitHub's latest changes into your Mac folder | The same double-click (it does both directions) |
-| Let a family in, a forgotten password, anything about accounts | **Stillingar og námsefni → Umsjón** (`docs/SERVER.md` §4.1) |
+| Let a family in, a forgotten password, anything about accounts | **Stillingar → Umsjón** (`docs/SERVER.md` §4.1) |
 
 **The `gh` tool** opens your pull requests for you. Install it once with
 `brew install gh` (or from <https://cli.github.com>). **If it, or

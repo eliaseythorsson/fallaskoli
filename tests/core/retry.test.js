@@ -362,7 +362,7 @@ test("Setningasmiðja (review S7): one card wrong, then right — the card's mis
 
 test("hideAnswer takes out the answer, whole words only, in any capitals", () => {
   const t = { answers: ["tvennar", "fyrir utan"] };
-  assert.equal(hideAnswer("Töluorðið líka: **tvennar**.", t), "Töluorðið líka: **…**.");
+  assert.equal(hideAnswer("Töluorðið líka: **tvennar**.", t), "Töluorðið líka: **…**", "no full stop after three dots");
   assert.equal(hideAnswer("Tvennar buxur, ekki tvær.", t), "… buxur, ekki tvær.");
   assert.equal(hideAnswer("Orðið tvennarnir er ekki til.", t), "Orðið tvennarnir er ekki til.");
   assert.equal(hideAnswer("Hann stóð fyrir utan húsið.", t), "Hann stóð … húsið.");

@@ -16,16 +16,16 @@
 
 import { DATA } from "../../data/data_bundle.js";
 import { buildLexicon } from "./core/lexicon.js";
-import { migrate, blankState, newSession, todayKey, badgeContext, settleDays,
-  noteQuestion, noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
+import { keepCeiling } from "./core/policy.js";
+import { migrate, blankState, newSession, todayKey, settleDays,
+  noteLogin, effectivePolicy, fullPolicy, cleanWeekGoal } from "./core/state.js";
 import { applyDecay } from "./core/progress.js";
 import { badgesWait } from "./core/run.js";
-import { checkBadges, checkLogin, celebrate, noteAccidents } from "./core/badges.js";
-import { collectionSummary } from "./core/collection.js";
+import { awardBadges, writeBadge } from "./core/award.js";
 import { renderDrillBar } from "./ui/drill.js";
 import { createStore } from "./storage/index.js";
 import { createClock } from "./core/timing.js";
-import { createDefinitions, bundledSource, remoteSource } from "./core/definitions.js";
+import { createDefinitions, bundledSource } from "./core/definitions.js";
 import { serverMode, createServer, serverDriver, liftLocalState, recoverAll, asksFor } from "./core/server.js";
 import { createUnsaved, claimTab } from "./storage/unsaved.js";
 import { createQuietLine } from "./ui/saving.js";
@@ -34,12 +34,13 @@ import { CAL, eventOf, cleanTable, tableIsEmpty, lexHardness } from "./core/cali
 import { SAMPLE, samplesOf } from "./core/classifiercheck.js";
 import { $, esc, wireGlossary, queueBadges, hideTip, wirePrivacyLinks,
   setKeypadPref, keypadOn, keypadEnv, wireKeys, applyComfort } from "./ui/dom.js";
-import { measurable, badgeWindows, windowsFor } from "./core/rarity.js";
+import { badgeWindows, windowsFor } from "./core/rarity.js";
 import { socialContext } from "./core/social.js";
 import { DEFAULT_METRIC } from "./core/leaderboard.js";
 import { revealTopic } from "./ui/render.js";
 import { l2On, wireSecondLanguage } from "./ui/secondlang.js";
 import "./ui/render-more.js";
+import "./ui/render-malbeiting.js";
 import "./ui/hver.js";
 import { wireReports, captureCard, renderReportsPanel } from "./ui/reports.js";
 import { renderHeader, renderStats } from "./ui/progress.js";
@@ -58,9 +59,8 @@ import { renderLessons, suggestLesson, wireLessons } from "./ui/lessons.js";
 import { renderDuelRoom } from "./ui/duel.js";
 import { levelRanges, applyRanges } from "./core/difficulty.js";
 import { TASKS } from "./tasks/index.js";
-import { diagnose, noteDiagnosis, activePatterns } from "./core/diagnosis.js";
 import { eventOK } from "./ui/feature-gate.js";
-import { noteMending } from "./core/mending.js";
+import { questionOutcome } from "./core/outcome.js";
 import { syncSessionLayout } from "./ui/session.js";
 import { LESSONS, readCount } from "./core/lessons.js";
 import { showFindings, showReview, showMended, armNext } from "./ui/verdict.js";
@@ -163,11 +163,8 @@ const app = {
   /** A Lesefni page was opened for the first time (ui/lessons.js). */
   onRead() {
     if (!this.sess) return;
-    const won = checkBadges(
-      { ...badgeContext(this.S, this.sess), when: "read",
-        read: readCount(this.S), readTotal: LESSONS.length },
-      this.S.badges, this.sess.badgeAwards, undefined, (this.S.periods ||= {}));
-    won.forEach((b) => this.awardBadge(b, todayKey()));
+    const won = awardBadges(this.S, this.sess, this.run,
+      { when: "read", read: readCount(this.S), readTotal: LESSONS.length }, todayKey());
     this.save();
     if (!won.length) return;
     this.refresh();
@@ -248,30 +245,8 @@ const app = {
     this.runNext();
   },
 
-  /**
-   * Did the answer land on a word no other qualified user has met? Only the
-   * server knows, and only once rarity is measurable; otherwise `false` and
-   * the badge never fires.
-   */
-  foundRareWord() {
-    const stats = this.badgeStats;
-    const word = this.cur && this.cur.word;
-    if (!word || !measurable(stats)) return false;
-    return ((stats.words || {})[word] ?? 0) === 0;
-  },
-
-  /** Write one badge into the state, dated. */
-  awardBadge(b, date) {
-    if (this.run && !this.run.badges.some((x) => x.id === b.id)) this.run.badges.push(b);
-    const rec = this.S.badges[b.id];
-    const dates = [...(rec?.dates || []), date].slice(-80);
-    this.S.badges[b.id] = {
-      n: (rec?.n || 0) + 1,
-      dates,
-      first: rec?.first || date,   // the first time is always kept
-      last: date,
-    };
-  },
+  /** Write one badge into the state, dated (core/award.js). */
+  awardBadge(b, date) { writeBadge(this.S, this.run, b, date); },
 
   /**
    * Every submit handler ends here: badges, save, and arm Enter.
@@ -281,94 +256,46 @@ const app = {
    * (`record()` runs once per table cell).
    */
   finish(extra = {}) {
-    /* What went wrong, and which of the child's error patterns it
-       belongs to (core/diagnosis.js). Now the judge has already made the
-       findings (core/answer.js) and they arrive here; a caller that still
-       hands over the raw `resp` gets it diagnosed as before. Neither goes
-       further than here — the badge context below is built from `extra`. */
-    const { resp, findings: judged, review, hard, ...rest } = extra;
-    extra = rest;
-    const findings = judged || diagnose(this.cur, resp);
-    const chances = noteDiagnosis(this.S, this.cur, findings, extra.correct ?? null, todayKey());
-    /* An active pattern now right ten times in a row, on a
-       later day than it went wrong, is mended (core/mending.js) — before the
-       badge context below is built, so the badge comes with this answer. */
-    const mendedNow = noteMending(this.S, chances, todayKey());
+    /* What the answer means — patterns, the session's count, a duel's or a
+       drill's step, the badges — is worked out in core/outcome.js before
+       anything here is drawn; this is the drawing, in the order it is seen. */
+    const o = questionOutcome(this.S, this.sess, this.cur, extra, {
+      today: todayKey(), run: this.run, duel: this.duelRun, drill: this.drill,
+      live: !!this.liveRun, lex: this.lex, stats: this.badgeStats,
+    });
     /* Námsleiðin: the first error pattern that is being followed brings the
        explanation of Villurnar mínar (ui/feature-gate.js; shown at rest). */
-    if (extra.correct === false && activePatterns(this.S, 1).length) eventOK(this, "pattern.first");
-    showFindings(findings, extra.correct);
-    showReview(review);
-    showMended(mendedNow);
-    /* A question of the session: counted once (control/session.js). */
-    const runQuestion = this.runAnswered(extra.correct, findings, chances);
+    if (o.patternFirst) eventOK(this, "pattern.first");
+    showFindings(o.findings, o.correct);
+    showReview(o.review);
+    showMended(o.mended);
+    /* A question of the session: the bar moves (control/session.js). */
+    this.runAnswered(o);
     /* One of "Þrjár í röð" answered — or a diagnosed miss in the
        session, which may offer them (control/drill.js); #17: so may a word
        that this miss made hard (`hard`, core/answer.js). */
-    this.streakAnswered(extra.correct, findings, runQuestion, hard);
-    const comeback = noteQuestion(this.sess, extra.correct ?? null);
-    const accidents = noteAccidents(this.S, this.sess, this.cur, extra);
-
-    /* A duel: one question further; the last one sends the score
-       (control/duel.js). */
-    this.duelAnswered(extra.correct);
-
-    /* The rescue drill: one question further, and settled when it is over
-       (control/drill.js); otherwise perhaps one is offered. */
-    const drill = this.drillAnswered(extra.correct);
-    if (!this.drill && !drill) this.considerOffer();
+    this.streakAnswered(o.correct, o.findings, o.counted, o.hard);
+    /* A duel: the bar, and the last one sends the score (control/duel.js). */
+    this.duelAnswered(o);
+    /* The rescue drill's result, when this answer ended it (control/drill.js);
+       otherwise perhaps one is offered. */
+    this.drillAnswered(o);
+    if (!this.drill && !o.drill) this.considerOffer();
     /* Lesefni: a wrong answer points at the page that teaches it. */
     revealTopic(this);
-    if (extra.correct === false) suggestLesson(this);
-    const ctx = badgeContext(this.S, this.sess, {
-      ...accidents,
-      skill: this.cur ? this.cur.skill : null,
-      collection: collectionSummary(this.S, this.lex),
-      foundRareWord: this.foundRareWord(),
-      ...extra,
-      comeback,
-      drill,
-    });
-    const won = checkBadges(ctx, this.S.badges, this.sess.badgeAwards,
-      undefined, (this.S.periods ||= {}));
-    const today = todayKey();
-    won.forEach((b) => this.awardBadge(b, today));
-    this.S.lastSessionSkills = (this.sess.skillsOk || []).length;
+    if (o.correct === false) suggestLesson(this);
     this.save();
     this.refresh();
     renderDrillBar(this);
-    /* A wrong written answer may be tried once more (ui/render.js
+    /* A wrong written answer may be tried once more (ui/answer-flow.js
        `offerRetry`); the box stays open and Áfram waits for the reveal. */
     const rearm = this.cur && this.cur.retrying ? () => {} : armNext(this);
     /* Námsleiðin: on the first question of the first sitting the last
        pointer is at the explanation (ui/sitting.js). */
     if (!(this.cur && this.cur.retrying)) this.sitting.questionEnded();
-    /* Every badge above is already in the cabinet, dated. What is bounded here
-       is how many of them stop the child on the way to the next question —
-       core/rarity.js `badgeWindows`, and the long note above it for why the
-       award and the celebration are two different decisions. */
-    /* Celebration follows success. A badge earned on a WRONG answer (a
-       first word met, the time of day, a collection threshold crossed by the
-       word just missed) is already in the cabinet above, but its window and
-       its confetti wait for the next answer that is right. Two pop-ups on a
-       child's first two answers, both wrong, read as a reward for missing. */
-    /* Inside a session NO window opens between questions. Everything
-       won is already in the cabinet and in `run.badges` (`awardBadge`); the
-       summary lists it and celebrates it once (`endRun`). That covers "Þrjár í
-       röð" and the worked example too, which are parts of a session. The
-       rule above still governs a rescue drill, which has no summary —
-       and Endalaus lota (#147), which has none either (core/run.js
-       `badgesWait`). */
-    if (badgesWait(this.run)) return;
-    /* A live round: no window over a question while the clock runs. They
-       wait, as after a wrong answer, for the next one that is right. */
-    if (this.liveRun) { this.sess.heldBadges = celebrate(this.sess.heldBadges, won, false).held; return; }
-    const c = celebrate(this.sess.heldBadges, won, extra.correct ?? null);
-    this.sess.heldBadges = c.held;
-    if (!c.show.length) return;
-    const { show, quiet } = badgeWindows(c.show, this.badgeStats);
-    /* The badges that did not get their own window are named on the last one
-       that did, so nothing arrives in the cabinet unannounced. */
+    /* The badges whose windows open now (core/outcome.js says which, and why
+       most wait). */
+    const { show, quiet } = o.windows;
     if (show.length) queueBadges(show, rearm, quiet);
   },
 };
@@ -504,6 +431,9 @@ function wireSettings() {
 
   /* No `confirm()`: a hosted page runs in a frame where dialogs are ignored.
      The button asks twice instead. */
+  /* The progress goes, the administrator's ceiling stays. Without a server
+     there is no administrator, and the ceiling goes and comes with the progress. */
+  const replacing = (S) => (app.server ? keepCeiling(S, app.S) : S);
   const resetBtn = $("reset");
   let armed = null;
   resetBtn.onclick = async () => {
@@ -514,7 +444,7 @@ function wireSettings() {
     }
     clearTimeout(armed); armed = null;
     resetBtn.textContent = "Núllstilla allt";
-    app.S = blankState();
+    app.S = replacing(blankState());
     app.drill = null; app.drillOffer = null; app.drillDone = null;
     app.run = null; app.runDone = null;
     app.reloadPolicy();
@@ -531,7 +461,7 @@ function wireSettings() {
   const box = $("transfer"), text = $("transfertext"), note = $("importnote");
   const importText = async (raw) => {
     try {
-      app.S = migrate(store.importJSON(raw));
+      app.S = replacing(migrate(store.importJSON(raw)));
       app.run = null; app.runDone = null;
       app.reloadPolicy();
       app.next();
@@ -541,7 +471,7 @@ function wireSettings() {
       note.textContent = "Framvinda flutt inn.";
       box.hidden = true;
     } catch (err) {
-      note.textContent = "Tókst ekki að lesa framvinduna: " + err.message;
+      note.textContent = "Ekki tókst að lesa framvinduna: " + err.message;
     }
   };
   $("export").onclick = async () => {
@@ -711,10 +641,7 @@ function judgeSocial() {
     goal: app.classGoal,
   });
   app.S.social = memo;
-  const won = checkBadges(
-    { ...badgeContext(app.S, app.sess), when: "social", social: ctx },
-    app.S.badges, app.sess.badgeAwards, undefined, (app.S.periods ||= {}));
-  won.forEach((b) => app.awardBadge(b, todayKey()));
+  const won = awardBadges(app.S, app.sess, app.run, { when: "social", social: ctx }, todayKey());
   app.save();
   if (!won.length) return;
   app.refresh();
@@ -815,10 +742,7 @@ async function init() {
   const hardness = lexHardness(app.cal);
   if (hide || hardness) app.lex = buildLexicon(DATA, { hide, hardness });
 
-  app.defs = createDefinitions([
-    ...(app.server ? [remoteSource("")] : []),
-    bundledSource(app.lex),
-  ]);
+  app.defs = createDefinitions([bundledSource()]);
   const report = applyDecay(app.S, todayKey());
   /* Before `newSession`, which reads `idleDaysOf` off `lastActive`. */
   noteLogin(app.S);
@@ -902,10 +826,7 @@ async function init() {
    * nobody was here, written in with THEIR dates. Both run after `app.next()`
    * so the child is looking at a question when the windows open, and the queue
    * hands the keyboard back to the question when it drains. */
-  const loginWon = checkLogin(
-    badgeContext(app.S, app.sess), app.S.badges, app.sess.badgeAwards,
-    undefined, (app.S.periods ||= {}));
-  loginWon.forEach((b) => app.awardBadge(b, todayKey()));
+  const loginWon = awardBadges(app.S, app.sess, app.run, { when: "login" }, todayKey());
 
   const settled = settleDays(app.S);
   settled.forEach(({ badge, date }) => app.awardBadge(badge, date));

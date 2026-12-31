@@ -17,11 +17,13 @@
  *     orðsins „bjartsýnn“ við „jákvæður“, „tún“ við „svæði“, „undirstaða“ við
  *     „rót“, „fræða“ við „endurspegla“.)
  *   - Orðin þrjú eru í sama orðflokki og öll á LÍNO-2-listanum.
- *   - Orði er SLEPPT (þá er skrefið ekki á kortinu) ef fyrsta skýring ÍNO er
- *     ekki sú merking sem nemandinn þekkir eða þarf: „vandi“ (venja),
- *     „þýðing“ (mikilvægi), „hefja“ (lyfta upp), „heimild“ (leyfi), „raun“,
- *     „mark“, „lýsing“, „verja“, „hafna“, „persóna“, „einfaldur“, „greina“,
- *     „viðbragð“, „utan“, „undan“, „megin“, „líkja“, „hugsanlega“.
+ *   - Orði er SLEPPT (þá er skrefið ekki á kortinu) ef skýringin sem er sýnd er
+ *     ekki sú merking sem nemandinn þekkir eða þarf: „heimild“ (leyfi),
+ *     „persóna“, „greina“, „utan“, „undan“, „megin“, „líkja“, „hugsanlega“;
+ *     líka ef hún er ekki úr ÍNO („stefna“, „takmörkun“). Önnur orð sem var sleppt hafa nú
+ *     fengið rétta skýringu í content/ordabok/merkingar.tsv og mega koma hingað:
+ *     „vandi“, „þýðing“, „hefja“, „raun“, „mark“, „lýsing“, „verja“, „hafna“,
+ *     „einfaldur“, „viðbragð“.
  *
  * Forritið stakk upp á pörunum (tasks/wordcard.js `proposeFar`) og þau voru
  * síðan lesin eitt og eitt. Listinn nær yfir fyrstu 330 orðin sem nemandi
@@ -29,16 +31,16 @@
  * tests/tasks/wordcard.test.js les hverja línu.
  */
 export const EXPLAIN_LIST = `
-einnig|ao fyrrum|ao stundum|ao
+einnig|ao fyrrum|ao loksins|ao
 hluti|kk kollur|kk blettur|kk
 áhrif|hk innihald|hk framför|kvk
 breyting|kvk óhapp|hk kynning|kvk
-mikilvægur|lo ókunnugur|lo tvöfaldur|lo
+mikilvægur|lo ókunnugur|lo eigin|lo
 einstaklingur|kk keppinautur|kk nágranni|kk
 starf|hk svið|hk styrkur|kk
 síðan|ao beinlínis|ao ríflega|ao
 auka|so umlykja|so stara|so
-meðferð|kvk skilyrði|hk framför|kvk
+meðferð|kvk útskrift|kvk framför|kvk
 sérstaklega|ao nýlega|ao eingöngu|ao
 tengja|so streyma|so rísa|so
 hugmynd|kvk erfiðleiki|kk eyðing|kvk
@@ -46,7 +48,7 @@ bæta|so hefja|so frétta|so
 almennur|lo undarlegur|lo næmur|lo
 hlutverk|hk aðskilnaður|kk afl|hk
 þjóð|kvk ávöxtur|kk framlenging|kvk
-aðili|kk nágranni|kk varamaður|kk
+aðili|kk nágranni|kk veruleiki|kk
 nýta|so hægja|so greina|so
 svið|hk aðskilnaður|kk aðalhlutverk|hk
 tillaga|kvk flétta|kvk alvara|kvk
@@ -66,20 +68,19 @@ aðferð|kvk hræðsla|kvk samruni|kk
 svæði|hk byrjun|kvk laug|kvk
 upphaf|hk furða|kvk hvatning|kvk
 hljóta|so kólna|so ljúga|so
-árangur|kk móttaka|kvk villa|kvk
+árangur|kk móttaka|kvk truflun|kvk
 grundvöllur|kk mynstur|hk aðferð|kvk
 tilvik|hk vænting|kvk viðbót|kvk
 starfsemi|kvk eiginleiki|kk ályktun|kvk
 erlendur|lo skriflegur|lo öflugur|lo
-skilyrði|hk aðskilnaður|kk afrakstur|kk
-atriði|hk tíðni|kvk staðhæfing|kvk
+skilyrði|hk vinátta|kvk afrakstur|kk
+atriði|hk tíðni|kvk samvinna|kvk
 einungis|ao ævinlega|ao tvímælalaust|ao
 tilfelli|hk illska|kvk skjálfti|kk
 ábyrgð|kvk fyrirmynd|kvk andstaða|kvk
 greining|kvk skemmtun|kvk missir|kk
 skilningur|kk lækning|kvk landslag|hk
 virðulegur|lo óhefðbundinn|lo gildur|lo
-stefna|kvk streita|kvk vinátta|kvk
 samhengi|hk máttur|kk fall|hk
 þátttakandi|kk vörður|kk hetja|kvk
 yfirleitt|ao ella|ao eflaust|ao
@@ -94,19 +95,19 @@ forsenda|kvk þjáning|kvk vitnisburður|kk
 íbúi|kk heimildarmaður|kk sjálfboðaliði|kk
 vandamál|hk játning|kvk þrýstingur|kk
 kjölfar|hk skemmtun|kvk stoð|kvk
-rit|hk seta|kvk síða|kvk
+rit|hk seta|kvk sorg|kvk
 félagslegur|lo dýrmætur|lo óskýr|lo
 reyndar|ao aðallega|ao undan|ao
-afar|ao fljótlega|ao ofan|ao
+afar|ao loksins|ao ofan|ao
 viðhorf|hk blæðing|kvk undrun|kvk
-menntun|kvk samningur|kk miðja|kvk
+menntun|kvk samningur|kk sekt|kvk
 heild|kvk lækning|kvk svipur|kk
 gæta|so hýsa|so dreifa|so
 móðir|kvk útlendingur|kk seljandi|kk
 brot|hk lokun|kvk kollur|kk
 sjónarmið|hk jafnvægi|hk hótun|kvk
 semja|so teygja|so endurgreiða|so
-leysa|so efna|so sökkva|so
+leysa|so efna|so giska|so
 afleiðing|kvk hugsun|kvk staðreynd|kvk
 mögulegur|lo viðstaddur|lo rökréttur|lo
 faðir|kk óvinur|kk stuðningsmaður|kk
@@ -129,7 +130,7 @@ styrkur|kk hefnd|kvk afrakstur|kk
 fjölga|so fæla|so útrýma|so
 styrkja|so skemma|so girða|so
 hve|ao innanlands|ao tiltölulega|ao
-hvetja|so tilheyra|so hirða|so
+hvetja|so tilheyra|so glata|so
 lesandi|kk náungi|kk gerandi|kk
 móta|so halla|so dreifa|so
 skilgreining|kvk hella|kvk myndataka|kvk
@@ -148,7 +149,7 @@ staðfesta|so kveikja|so forða|so
 samvinna|kvk játning|kvk vandamál|hk
 óska|so hóta|so flýja|so
 einkenna|so gleypa|so halla|so
-fjölmiðill|kk forgangur|kk afbrigði|hk
+fjölmiðill|kk streita|kvk afbrigði|hk
 áhugaverður|lo ódýr|lo svolítill|lo
 vettvangur|kk tóm|hk vinsæld|kvk
 tilefni|hk grunnur|kk innsæi|hk
@@ -175,19 +176,18 @@ viðbót|kvk þjáning|kvk andrúmsloft|hk
 yfirborð|hk áhætta|kvk brot|hk
 daglegur|lo heilmikill|lo hræðilegur|lo
 frjáls|lo merkilegur|lo ömurlegur|lo
-skipulag|hk hörmung|kvk minni|hk
-heilsa|kvk skráning|kvk yfirburður|kk
+skipulag|hk hörmung|kvk endir|kk
+heilsa|kvk skráning|kvk umheimur|kk
 fyrirbæri|hk málefni|hk varningur|kk
 leiðbeining|kvk andlát|hk framhald|hk
 endurspegla|so dreifa|so móta|so
 samþykki|hk áhyggjuefni|hk aðferð|kvk
-áhætta|kvk brot|hk félagsskapur|kk
+áhætta|kvk brot|hk yfirborð|hk
 eiginleiki|kk seta|kvk meðvitund|kvk
 rót|kvk vídd|kvk miðbær|kk
-ferli|hk staðsetning|kvk lýsing|kvk
+ferli|hk staðsetning|kvk skjálfti|kk
 magn|hk töf|kvk galdur|kk
 skortur|kk vinsæld|kvk afsláttur|kk
-takmörkun|kvk sjálfstraust|hk dvöl|kvk
 sennilega|ao einkar|ao loksins|ao
 skipti|hk starfsemi|kvk andstaða|kvk
 frelsi|hk söfnun|kvk aðstoð|kvk
@@ -213,7 +213,7 @@ sögulegur|lo myndarlegur|lo stífur|lo
 kynslóð|kvk stjórn|kvk fyrirmynd|kvk
 álag|hk sómi|kk bakgrunnur|kk
 útskýra|so þjálfa|so efa|so
-vísbending|kvk yfirburður|kk varningur|kk
+vísbending|kvk skjól|hk varningur|kk
 gagnrýni|kvk tíðni|kvk staðhæfing|kvk
 ábending|kvk útkoma|kvk sprunga|kvk
 augljós|lo skelfilegur|lo dýrmætur|lo
@@ -239,7 +239,7 @@ list|kvk agi|kk miðja|kvk
 ætt|kvk ávöxtur|kk heili|kk
 handrit|hk hæfileiki|kk afleiðing|kvk
 dreifa|so hindra|so springa|so
-skrif|hk samkennd|kvk fortíð|kvk
+skrif|hk dvöl|kvk fortíð|kvk
 varla|ao reglulega|ao aðallega|ao
 yfirvald|hk kjölfar|hk greining|kvk
 svolítið|ao reyndar|ao milli|ao
@@ -248,7 +248,7 @@ nútími|kk forsenda|kvk byrjun|kvk
 frægur|lo klár|lo vænn|lo
 sameina|so giska|so þrýsta|so
 nákvæmur|lo óhjákvæmilegur|lo einlægur|lo
-snemma|ao svolítið|ao greinilega|ao
+snemma|ao ofan|ao greinilega|ao
 drengur|kk ferli|hk hetja|kvk
 stöðugur|lo ólöglegur|lo listrænn|lo
 kjarni|kk samkomulag|hk leiðsögn|kvk

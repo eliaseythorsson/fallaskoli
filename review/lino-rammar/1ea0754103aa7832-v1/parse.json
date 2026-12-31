@@ -312,14 +312,6 @@
   "why": ""
  },
  {
-  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
-  "text": "Kennarinn spurði hvort við hefðum lokið greiningunni.",
-  "lemma": "greining",
-  "mark": "ÞGFETgr",
-  "ok": true,
-  "why": ""
- },
- {
   "frame": "Ég ætla að klára verkefnið áður en ég fer út.",
   "text": "Ég ætla að klára greininguna áður en ég fer út.",
   "lemma": "greining",
@@ -332,14 +324,6 @@
   "text": "Kennarinn sagði að greiningin mætti vera lengri.",
   "lemma": "greining",
   "mark": "NFETgr",
-  "ok": true,
-  "why": ""
- },
- {
-  "frame": "Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.",
-  "text": "Ég spurði kennarann hvort ég mætti skila greiningunni seinna en hinir.",
-  "lemma": "greining",
-  "mark": "ÞGFETgr",
   "ok": true,
   "why": ""
  },
@@ -428,22 +412,6 @@
   "text": "Kennarinn sagði að umfjöllunin mætti vera lengri.",
   "lemma": "umfjöllun",
   "mark": "NFETgr",
-  "ok": true,
-  "why": ""
- },
- {
-  "frame": "Kennarinn spurði hvort einhver hefði lesið kaflann.",
-  "text": "Kennarinn spurði hvort einhver hefði lesið umfjöllunina.",
-  "lemma": "umfjöllun",
-  "mark": "ÞFETgr",
-  "ok": true,
-  "why": ""
- },
- {
-  "frame": "Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.",
-  "text": "Kennarinn sagði að við ættum að skrifa umfjöllun um bók sem við höfum lesið.",
-  "lemma": "umfjöllun",
-  "mark": "ÞFET",
   "ok": true,
   "why": ""
  },
@@ -580,16 +548,16 @@
   "text": "Ég gleymdi alveg heitinu.",
   "lemma": "heiti",
   "mark": "ÞGFETgr",
-  "ok": true,
-  "why": ""
+  "ok": false,
+  "why": "„heitinu“ er lesið sem „heit“ (nafnorð), ekki sem nafnorðið „heiti“"
  },
  {
   "frame": "Ég man ekki eftir myndinni.",
   "text": "Ég man ekki eftir heitinu.",
   "lemma": "heiti",
   "mark": "ÞGFETgr",
-  "ok": true,
-  "why": ""
+  "ok": false,
+  "why": "„heitinu“ er lesið sem „heit“ (nafnorð), ekki sem nafnorðið „heiti“"
  },
  {
   "frame": "Kennarinn spurði mig um bókina í tímanum.",
@@ -648,26 +616,10 @@
   "why": ""
  },
  {
-  "frame": "Ég spurði kennarann hvort ég mætti skila verkefninu seinna en hinir.",
-  "text": "Ég spurði kennarann hvort ég mætti skila lýsingunni seinna en hinir.",
-  "lemma": "lýsing",
-  "mark": "ÞGFETgr",
-  "ok": true,
-  "why": ""
- },
- {
   "frame": "Skólinn byrjar á morgun.",
   "text": "Skráningin byrjar á morgun.",
   "lemma": "skráning",
   "mark": "NFETgr",
-  "ok": true,
-  "why": ""
- },
- {
-  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
-  "text": "Kennarinn spurði hvort við hefðum lokið skráningunni.",
-  "lemma": "skráning",
-  "mark": "ÞGFETgr",
   "ok": true,
   "why": ""
  },
@@ -788,14 +740,6 @@
   "text": "Mælingin kom mér á óvart.",
   "lemma": "mæling",
   "mark": "NFETgr",
-  "ok": true,
-  "why": ""
- },
- {
-  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
-  "text": "Kennarinn spurði hvort við hefðum lokið mælingunni.",
-  "lemma": "mæling",
-  "mark": "ÞGFETgr",
   "ok": true,
   "why": ""
  },
@@ -976,14 +920,6 @@
   "why": ""
  },
  {
-  "frame": "Kennarinn sagði að við ættum að skrifa ritgerð um bók sem við höfum lesið.",
-  "text": "Kennarinn sagði að við ættum að skrifa gagnrýni um bók sem við höfum lesið.",
-  "lemma": "gagnrýni",
-  "mark": "ÞFET",
-  "ok": true,
-  "why": ""
- },
- {
   "frame": "Þarna úti stendur kona.",
   "text": "Þarna úti stendur manneskja.",
   "lemma": "manneskja",
@@ -1044,14 +980,6 @@
   "text": "Fræðslan er skemmtileg.",
   "lemma": "fræðsla",
   "mark": "NFETgr",
-  "ok": true,
-  "why": ""
- },
- {
-  "frame": "Kennarinn spurði hvort við hefðum lokið verkefninu.",
-  "text": "Kennarinn spurði hvort við hefðum lokið námskeiðinu.",
-  "lemma": "námskeið",
-  "mark": "ÞGFETgr",
   "ok": true,
   "why": ""
  },

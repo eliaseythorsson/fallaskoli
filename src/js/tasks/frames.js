@@ -126,6 +126,36 @@ const BOUND_ADJECTIVES = new Set(["næstur", "síðastur", "fyrstur", "sami"]);
 /** The adjectives that may be added to, or shown with, a noun of this class. */
 export const fittingAdjectives = (cls) => FIT_SETS[FIT_OF_CLASS[cls]] || [];
 
+/* An adjective ADDED to a sentence that was written without one is a
+ * different matter from one put in the place of another adjective: nothing in
+ * the sentence asks for it. "Góða fundinum hafði verið aflýst" and "Hófar
+ * skemmtilegs hests eru harðir" agree perfectly and mean nothing. What can be
+ * added is a word that says WHICH one is meant — its size, or that it is new
+ * or old. Praise (*góður*, *skemmtilegur*, *fallegur*) and length cannot, so
+ * events, texts, food, time and abstract nouns get no adjective here. */
+const SIZE = ["stór", "lítill"];
+const AGE_AND_SIZE = ["nýr", "gamall", "stór", "lítill"];
+const ADDED_OF_CLASS = {
+  person: SIZE, animal: SIZE, group: SIZE, job: ["nýr", "gamall"],
+  object: SIZE, plant: SIZE, settlement: SIZE, struct: SIZE,
+  clothing: AGE_AND_SIZE, furniture: AGE_AND_SIZE, vehicle: AGE_AND_SIZE, book: AGE_AND_SIZE,
+  building: AGE_AND_SIZE, room: AGE_AND_SIZE,
+};
+
+/** May a word be put in front of the noun in this sentence's slot? Only where
+    the sentence is a frame (any noun of the class can stand there, so it says
+    nothing that an added word could contradict), never before a predicative
+    ("Pabbi minn er lítill kennari"), and not where the sentence already
+    describes something with an adjective ("Litla húsið er stórt"). */
+export const mayAddModifier = (s) =>
+  substitutable(s) && s.tok[s.slot].r !== "sagnfylling"
+  && !s.tok.some((t) => t.c === "lýsingarorð" && t.r === "sagnfylling");
+
+/** The adjectives that may be added in front of this noun. None for a kin
+    term used like a name (*mamma*) or a noun with no plural (*fólk*). */
+export const addedAdjectives = (word) =>
+  (!word || word.na || word.np ? [] : ADDED_OF_CLASS[word.s] || []);
+
 /** The noun an adjective token describes, as a lexicon entry: the noun right
     after it, or for a predicative the subject of its clause. Null when the
     sentence does not make it plain. */

@@ -7,7 +7,7 @@ import { eventOK } from "./feature-gate.js";
 import { DRILL, recentOf } from "../core/wordhealth.js";
 import { $, esc } from "./dom.js";
 import { pct } from "../core/html.js";
-import { wordRecord } from "../core/wordknowledge.js";
+import { answersText, wordRecord } from "../core/wordknowledge.js";
 
 
 function dots(marks) {
@@ -52,8 +52,8 @@ export function renderDrillBar(app) {
   if (d) {
     const left = Math.max(0, DRILL.min - d.n);
     const need = d.n >= DRILL.min
-      ? `Meira en helmingur rétt og orðinu er bjargað — í síðasta lagi eftir ${DRILL.max} spurningar.`
-      : `${left} ${left === 1 ? "spurning" : "spurningar"} í viðbót að minnsta kosti. Meira en helmingur rétt bjargar orðinu.`;
+      ? `Orðinu er bjargað ef meira en helmingur svaranna er réttur — í síðasta lagi eftir ${DRILL.max} spurningar.`
+      : `${left} ${left === 1 ? "spurning" : "spurningar"} í viðbót að minnsta kosti. Orðinu er bjargað ef meira en helmingur svaranna er réttur.`;
     el.innerHTML = `<div class="drillstrip active" role="status">
       <span class="drillico">🛟</span>
       <div class="drilltext"><b>Björgun: <em>${esc(d.entry.o)}</em></b>
@@ -74,7 +74,7 @@ export function renderDrillBar(app) {
           <span class="drillneed">Það telur aftur í <b>Orðaforða</b> á stigatöflunni. Haltu því við og það gefur meira.</span></div>
           <button type="button" class="ghost" id="drillclose">Loka</button></div>`
       : `<div class="drillstrip endure" role="status"><span class="drillico">🪨</span>
-          <div class="drilltext"><b>Seigla — ${r.n} spurningar á <em>${esc(r.lemma)}</em></b>
+          <div class="drilltext"><b>Seigla — ${r.n} spurningar um <em>${esc(r.lemma)}</em></b>
           <span class="drillnums">${r.c} rétt af ${r.n} · +${r.xp} XP fyrir að gefast ekki upp</span>
           <span class="drillneed">Orðið er enn erfitt. Reyndu aftur á morgun — það verður léttara.</span></div>
           <button type="button" class="ghost" id="drillclose">Loka</button></div>`;
@@ -104,7 +104,7 @@ export function renderDrillBar(app) {
     const r = recentOf(rec);
     el.innerHTML = `<div class="drillstrip offer" data-guide="practice.rescue" role="status"><span class="drillico">⚠️</span>
       <div class="drilltext"><b><em>${esc(o.lemma)}</em> er orð í hættu</b>
-        <span class="drillnums">${r.seen} svör, ${pct(r.acc)}% rétt nýlega</span>
+        <span class="drillnums">${answersText(r.seen)}, ${pct(r.acc)}% rétt nýlega</span>
         <span class="drillneed">Björgunaræfing: ${DRILL.min}–${DRILL.max} spurningar um þetta eina orð.
           Bjargaðu því og fáðu XP, merki og stig í <b>Orðaforða</b>.</span></div>
       <button type="button" class="go" id="drillgo">Bjarga orðinu</button>

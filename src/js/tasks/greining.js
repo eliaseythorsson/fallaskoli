@@ -12,7 +12,7 @@ import { readMark } from "../core/marks.js";
 import { wordKey } from "../core/state.js";
 import { built } from "./effects.js";
 import { tapTask } from "./tap.js";
-import { pick, wpick, shuffle, askable, bandFor, levelFor, sentPool, tokenKey } from "./shared.js";
+import { pick, wpick, shuffle, askable, bandFor, levelFor, sentPool, tokenKey, fixedPhraseAt } from "./shared.js";
 
 /* ================= Greining ============================================== */
 
@@ -31,7 +31,7 @@ export function taskParse(lex, view, rng) {
   const { S } = view;
   const candsOf = (s) => s.tok
     .map((t, j) => ({ t, j }))
-    .filter(({ t }) => t.c && !t.rj && (!view.policy.wordClass || view.policy.wordClass(t.c)) &&
+    .filter(({ t, j }) => t.c && !t.rj && !fixedPhraseAt(s, j) && (!view.policy.wordClass || view.policy.wordClass(t.c)) &&
       !isAmbiguousForm(lex, t) && askable(view.policy, t.m));
   const learning = ({ t }) => view.inLearning(tokenKey(lex, t));
   for (let k = 0; k < 80; k++) {
@@ -95,7 +95,7 @@ function isAmbiguousForm(lex, t) {
 export function taskParseWord(lex, view, rng, entry) {
   const P = view.policy;
   const occ = lex.occurrencesOf(entry.o, entry.c).filter((r) =>
-    askable(P, r.t.m) && !(r.t.u || []).length && !r.t.rj && P.level(r.s.lvl) &&
+    askable(P, r.t.m) && !(r.t.u || []).length && !r.t.rj && P.level(r.s.lvl) && !fixedPhraseAt(r.s, r.i) &&
     !isAmbiguousForm(lex, r.t));
   if (!occ.length) return null;
   const r = pick(occ, rng);

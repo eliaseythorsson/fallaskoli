@@ -42,8 +42,10 @@ import { drawTeacherGuide } from "./guide-teacher.js";
 
 const verdict = (text, kind = "bad") =>
   (text ? `<div class="verdict ${kind}"><p>${esc(text)}</p></div>` : "");
+/* Icelandic agreement with a number: 1, 21, 31 … take the singular, 11 not. */
+const one = (n) => n % 10 === 1 && n % 100 !== 11;
 const TREND = { betra: "▲", verra: "▼", jafnt: "●" };
-const TREND_WORD = { betra: "á uppleið", verra: "á niðurleið", jafnt: "svipað" };
+const TREND_WORD = { betra: "betra en áður", verra: "verra en áður", jafnt: "svipað og áður" };
 
 /* ---------- the pattern table (pure) ------------------------------------- */
 
@@ -52,7 +54,7 @@ function cellHTML(pu, id) {
   const f = (pu.diag || {})[id];
   const p = patternById(id) || { nm: id };
   if (!f || !f.seen) return `<td class="cpcell none" title="${esc(`${pu.name}: ${p.nm} — ekki komið fyrir undanfarið`)}">–</td>`;
-  const title = `${pu.name}: ${p.nm} — ${f.misses} rangt af síðustu ${f.seen} (${pct(f.rate)}%), `
+  const title = `${pu.name}: ${p.nm} — röng svör: ${f.misses} af síðustu ${f.seen} (${pct(f.rate)}%), `
     + `alls ${f.w} af ${f.n}${f.trend ? `, ${TREND_WORD[f.trend]}` : ""}${f.active ? ", algengt núna" : ""}`;
   /* The shade is the rate itself: 0 % white, 50 % and more the full tint. */
   const a = Math.min(1, f.rate * 2).toFixed(2);
@@ -65,7 +67,7 @@ function cellHTML(pu, id) {
     wrong answers. Not an error of the pupil's; a count. */
 function unreadHTML(pu) {
   const u = (pu.diag || {})[UNREAD];
-  return u && u.n ? `<td class="cpcell unread" title="${esc(`${pu.name}: ${u.w} af ${u.n} röngum svörum ógreind`)}">${u.w} af ${u.n}</td>`
+  return u && u.n ? `<td class="cpcell unread" title="${esc(`${pu.name}: ógreind röng svör: ${u.w} af ${u.n}`)}">${u.w} af ${u.n}</td>`
     : `<td class="cpcell none">–</td>`;
 }
 
@@ -87,7 +89,7 @@ export function patternTableHTML(pupils, columns, { unread = true } = {}) {
   const rows = pupils.map((pu) => `<tr><th scope="row" class="cpname">${esc(pu.name)}</th>${
     Object.keys(pu.diag || {}).length
       ? columns.map((id) => cellHTML(pu, id)).join("") + (unread ? unreadHTML(pu) : "")
-      : `<td class="cpcell none" colspan="${columns.length + (unread ? 1 : 0)}">hefur ekki svarað neinu sem er greint enn</td>`
+      : `<td class="cpcell none" colspan="${columns.length + (unread ? 1 : 0)}">hefur engu svarað enn sem hægt er að greina</td>`
   }</tr>`).join("");
   return `<div class="cpwrap"><table class="classpat">
     <thead><tr><th scope="col" class="cpname">Nemandi</th>${head}${unread
@@ -99,7 +101,7 @@ export function patternTableHTML(pupils, columns, { unread = true } = {}) {
 
 const resultText = (r, n) => !r ? `<span class="faint">ekki byrjað</span>`
   : r.done ? "lokið" : `byrjað: ${r.i} af ${n}`;
-const scoreText = (r) => !r ? "" : r.j ? `${r.c} af ${r.j} (${pct(r.c / r.j)}%)` : `${r.i} svör`;
+const scoreText = (r) => !r ? "" : r.j ? `${r.c} af ${r.j} (${pct(r.c / r.j)}%)` : `svör: ${r.i}`;
 
 /** An assignment as the teacher sees it: what, when, who has done it, and
     the class's patterns on its material. `pupils` carries the figures. */
@@ -112,7 +114,7 @@ export function assignmentCardHTML(a, pupils, now = Date.now()) {
       <div><b>${esc(targetName(a.target))}</b>
         <span class="faint">${esc(KIND_NAME[a.target.kind] || "")} · ${a.n} spurningar · skil ${esc(dueText(a.due, now))}${a.open ? "" : " (skiladagurinn er liðinn)"}</span>
         ${a.note ? `<span class="assignnote">${esc(a.note)}</span>` : ""}</div>
-      <div class="assigncount"><b>${done} af ${a.results.length}</b> hafa lokið${avg != null ? ` · meðaltal ${avg}% rétt` : ""}</div>
+      <div class="assigncount"><b>${done} af ${a.results.length}</b> ${one(done) ? "hefur" : "hafa"} lokið${avg != null ? ` · meðaltal ${avg}% rétt` : ""}</div>
       <button type="button" class="ghost small danger" data-adel="${esc(a.id)}">Eyða</button>
     </div>
     <details><summary>Niðurstöður og villumynstur</summary>
@@ -153,12 +155,12 @@ export function targetOptionsHTML(worst = []) {
 export function samplesCardHTML(info) {
   if (!info || !info.available) return "";
   return `<h3 class="sec2">Sýni af röngum svörum</h3>
-    <p class="sub">Fallaskóli geymir annars aldrei það sem nemendur skrifa. Ef þú kveikir á þessu geymir
+    <p class="sub">Fallaskóli geymir annars aldrei svörin sem nemendur skrifa. Ef þú kveikir á þessu geymir
       þjónninn lítið, <b>nafnlaust</b> sýni af röngum beygingarmyndum úr þessum hópi: orðið sem spurt var um,
       myndina sem átti að skrifa, myndina sem nemandinn skrifaði og hvernig villugreiningin flokkaði
-      villuna. Hvergi er skráð hver skrifaði eða hvenær, og aðeins stök orð sem líkjast beygingarmynd
+      villuna. Hvergi er skráð hver skrifaði svarið eða hvenær, og aðeins stök orð sem líkjast beygingarmynd
       orðsins eru geymd. Sýnið er eingöngu notað til að prófa sjálfkrafa hvort villugreiningin flokkar
-      villur rétt. Nemandi getur sleppt því að vera með undir <b>Aðgangurinn minn</b>.
+      villur rétt. Undir <b>Aðgangurinn minn</b> getur nemandi valið að vera ekki með.
       Láttu nemendur og forsjáraðila vita áður en þú kveikir á þessu.</p>
     <div class="filters"><label><input type="checkbox" id="tc-samples-on"${info.on ? " checked" : ""}>
       Geyma nafnlaust sýni af röngum svörum úr þessum hópi</label></div>
@@ -272,10 +274,10 @@ export async function renderTeacher(app) {
   const last = dayOf(Date.now() + ASSIGN.maxDays * 86400000);
 
   box.innerHTML = `<h2 class="sec first">Fyrir kennarann</h2>
-    <p class="sub">Aðeins kennari eða forsjáraðili hópsins sér þennan hluta, og umsjónarmaður.
+    <p class="sub">Aðeins kennari eða forsjáraðili hópsins og umsjónarmaður sjá þennan hluta.
       Hér setur þú hópnum markmið vikunnar og verkefni og stýrir lifandi umferð og
-      bekkjareinvígjum. Neðar sést hvernig nemendum hópsins gengur í villumynstrum og verkefnum,
-      og færnikort hvers og eins — tölur, ekki það sem þeir skrifa.</p>
+      bekkjareinvígjum. Neðar sjást villumynstur hópsins, árangur í verkefnum
+      og færnikort hvers nemanda — tölur, ekki svörin sem nemendurnir skrifa.</p>
     ${list.length > 1 ? `<div class="polactions"><label class="lbl" for="tc-group">Hópur</label>
       <select id="tc-group">${list.map((g) => `<option value="${esc(g.id)}"${g.id === group ? " selected" : ""}>${
         esc(g.name)} (${g.pupils})</option>`).join("")}</select></div>` : ""}
@@ -305,19 +307,19 @@ export async function renderTeacher(app) {
     <div id="tc-team"></div>
 
     <h3 class="sec2">Villumynstur hópsins</h3>
-    <p class="sub">Nemendur niður, villumynstur þvert, algengasta villa hópsins fremst. Í hverjum reit:
-      hve oft svarið var rangt af síðustu svörum sem prófa mynstrið — sömu tölur og nemandinn sér
-      sjálfur undir <b>Færnikort</b>. ⚠ merkir „algengt núna“ og ▲ betra, ● svipað
+    <p class="sub">Nemendur eru í línum og villumynstur í dálkum, algengasta villa hópsins fremst. Í hverjum reit
+      sést hve mörg af síðustu svörum sem prófa mynstrið voru röng — sömu tölur og nemandinn sér
+      sjálfur í flipanum <b>Færnikort</b>. ⚠ merkir „algengt núna“ og ▲ betra, ● svipað
       og ▼ verra en áður. <b>Ógreint</b> er hve mörg röng svör villugreiningin kunni ekki að
       flokka — það er ekki villa nemandans.</p>
     <div id="tc-table"><p class="sub faint">Sæki töfluna…</p></div>
     <p><a class="ghost filelabel" id="tc-csv" href="${esc(app.server.classPatternsCsvUrl(group))}" download>Sækja töfluna (CSV)</a></p>
     <div id="tc-guide"></div>
     <h3 class="sec2">Færnikort nemanda</h3>
-    <p class="sub">Sama kort og nemandinn sér sjálfur undir <b>Færnikort</b>: hvert
+    <p class="sub">Sama kort og nemandinn sér sjálfur í flipanum <b>Færnikort</b>: hvert
       efnisatriði námskrárinnar, hve gott vald nemandinn hefur á því og hvað bíður hans þar. Þú sérð
-      tölurnar um efnið — ekki hvenær nemandinn æfði sig, ekki hvaða orð fóru úrskeiðis og ekkert sem
-      hann skrifaði.</p>
+      tölurnar um efnið og orðin sem nemandinn á erfiðast með núna — ekki hvenær hann æfði sig og ekkert
+      sem hann skrifaði.</p>
     <div class="polactions"><label class="lbl" for="tc-pupil">Nemandi</label>
       <select id="tc-pupil"><option value="">Veldu nemanda…</option></select></div>
     <div id="tc-map" aria-live="polite"></div>

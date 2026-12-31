@@ -181,6 +181,7 @@ export function sessionControl() {
            session the pupil chose. */
         ask: (task) => serverQuestion(task, { read: this.serverRead || noReader, pupil: this }),
         settle: (task, j) => settle(this.S, newSession(this.S), task, j),
+        pupil: this,              // the sentence nobody judges (#135) reads the day streak
       });
     },
 
@@ -332,20 +333,18 @@ export function sessionControl() {
     },
 
     /**
-     * Part of `finish` (app.js): a question of the session has ended. It is
-     * counted once (core/run.js `countAnswer`), the bar moves, and the last
-     * one turns Áfram into the way to the summary.
-     * @returns {boolean} was it a question of the session, counted now
+     * Part of `finish` (app.js): a question of the session has ended and
+     * was counted (core/outcome.js); the bar moves, and the last one turns
+     * Áfram into the way to the summary.
+     * @param {{ counted: boolean, runOver: boolean }} o
      */
-    runAnswered(correct, findings, chances) {
-      const r = this.run;
-      if (!RUN.countAnswer(r, this.cur, correct, chances, findings)) return false;
+    runAnswered(o) {
+      if (!o.counted) return;
       renderRunBar(this);
-      if (r.i >= r.n) {
+      if (o.runOver) {
         const b = $("check");
         if (b) queueMicrotask(() => { if (b.textContent.startsWith("Áfram")) b.textContent = "Sjá samantekt →"; });
       }
-      return true;
     },
 
     /** A session is over: write it down and show the summary. */
@@ -361,7 +360,7 @@ export function sessionControl() {
       if (!r.i) {
         this.runDone = null;
         if (empty) this.runNotice = "Engin spurning fannst í þessu efni með þeim stillingum sem eru á. " +
-          "Kveiktu á fleiri tegundum spurninga eða þyngdarstigum undir Stillingar.";
+          "Kveiktu á fleiri tegundum spurninga eða þyngdarstigum í Stillingum.";
         this.next();
         /* Badges put into it are in the cabinet already; with no summary
            to show them, their windows open now. */

@@ -19,7 +19,7 @@
    is right again with its first message.
 
    THE PUPIL'S CARD. The question is drawn by the ordinary renderer and
-   answered through the ordinary path (ui/render.js `conclude`), so the
+   answered through the ordinary path (ui/answer-flow.js `conclude`), so the
    answer counts as practice in the pupil's own state, as a duel's does. The
    answer itself goes to the server (`liveAnswer`), which grades it. The
    verdict the renderer draws is hidden until the question closes on every
@@ -424,7 +424,7 @@ function showQuestion(app, v) {
 
 /** The pupil's answer, judged on this device and sent to the server, which
     grades it again — its verdict is the one that counts. Called by
-    ui/render.js `conclude` before the verdict is drawn. */
+    ui/answer-flow.js `conclude` before the verdict is drawn. */
 export function liveAnswer(app, task, response) {
   const run = app.liveRun;
   if (!run || !task || !task.live || task.liveQ !== run.q || run.answered) return;
@@ -445,7 +445,7 @@ function coverCard() {
   const box = $("task");
   if (!box) return;
   if (!box.querySelector(":scope > .livewaitmsg")) {
-    box.insertAdjacentHTML("afterbegin", `<div class="livewaitmsg" role="status"><p><b>Svarið þitt er komið.</b></p>
+    box.insertAdjacentHTML("afterbegin", `<div class="livewaitmsg" role="status"><p><b>Svarið þitt er skráð.</b></p>
       <p>Rétta svarið birtist þegar tíminn er búinn eða allir hafa svarað.</p></div>`);
   }
   box.classList.add("livewait");
@@ -468,7 +468,7 @@ function revealCard(app, v) {
   const mine = v.result.mine;
   box.innerHTML = `<div class="card"><p class="eyebrow">Spurning ${q + 1} af ${v.n}</p>
     <div class="verdict ${mine && mine.ok ? "good" : "bad"}"><p><b>${mine ? (mine.ok ? "Rétt!" : "Ekki rétt.") : "Tíminn rann út."}</b>${
-      v.result.answer ? ` Rétt svar: <b>${esc(v.result.answer)}</b>.` : ""}</p></div></div>`;
+      v.result.answer ? ` Rétt svar: <b>${esc(v.result.answer)}</b>${/[.?!]“?$/.test(v.result.answer) ? "" : "."}` : ""}</p></div></div>`;
 }
 
 /** The strip above the question (#livebar). */
@@ -506,12 +506,12 @@ export function renderLiveBar(app) {
     need = `Þú ert með. Bíddu eftir að kennarinn byrji. ${as}`;
   } else if (v.phase === "open") {
     title = `Spurning ${v.q + 1} af ${v.n} · <span class="lbclock">${secsLeft(run.clock)}</span> sek.`;
-    nums = run.answered ? "Svarið þitt er komið. Bíddu eftir hinum…" : "Svaraðu áður en tíminn rennur út.";
+    nums = run.answered ? "Svarið þitt er skráð. Bíddu eftir hinum…" : "Svaraðu áður en tíminn rennur út.";
     need = run.error ? esc(run.error) : place;
   } else if (v.phase === "shown") {
     const m = v.result && v.result.mine;
     title = m ? (m.ok ? `Rétt! +${pts(m.points)}` : "Ekki rétt") : "Ekkert svar";
-    nums = v.result ? `${v.result.right} af ${v.result.of} svöruðu rétt` : "";
+    nums = v.result ? `${v.result.right} af ${v.result.of} ${one(v.result.right) ? "svaraði" : "svöruðu"} rétt` : "";
     need = `${place} Næsta spurning kemur frá kennaranum.`;
   } else {
     const e = v.end || {};

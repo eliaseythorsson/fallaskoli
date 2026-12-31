@@ -4,9 +4,10 @@
 #
 # This is the check's WHOLE set of packages, and it goes into a Python of its
 # own. GreynirCorrect works with one minor version of Greynir (reynir-correct
-# 4.4.0 with reynir 4.4.x), and the data is built with reynir 3.8.0
-# (requirements/build.txt), so the two cannot share an environment: installing
-# one over the other would move the parser under the build or break the check.
+# 4.4.0 with reynir 4.4.x). The data is built with the same reynir, islenska,
+# islenska-data and tokenizer (requirements/build.txt, #250), but the build's
+# Greynir moves only with a reviewed change to the data, so the two keep
+# environments of their own.
 #
 #   python3 -m venv ~/.venvs/fallaskoli-writing
 #   ~/.venvs/fallaskoli-writing/bin/pip install -r requirements/writing.txt

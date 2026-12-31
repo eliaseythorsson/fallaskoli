@@ -44,16 +44,25 @@
    lower one, and at most one year higher. It is offered once, as a card,
    and the pupil chooses (ui/sitting.js).
 
-   Pure: no DOM, no clock (the caller passes `now`), no random numbers.        */
+   Pure: no DOM, no clock (the caller passes `now`), no random numbers.
+
+   ---- the interface ----------------------------------------------------------
+
+   The app uses four names, all from ui/sitting.js: `isNewPupil`,
+   `beginPlacing`, `endPlacing` and `yearOffer`. The other exports (the
+   starting levels, `placeStart`, `generalLevel`, `evidenceOf`,
+   `suggestYear` …) are this module's inner steps, exported for its own
+   tests (tests/core/placement.test.js), which pin each rule more exactly
+   than the four could. tests/core/placement.test.js holds the app to the
+   four. The staircase itself (FAST, UP, DOWN, `placeStep`) is
+   core/difficulty.js's, where `bumpDiff` uses it.                          */
 
 import { SKILL_IDS } from "./skills.js";
-import { MIN, MAX, clamp, setSkillLevel, levelRecord, FAST, UP, DOWN, placeStep } from "./difficulty.js";
+import { MIN, MAX, clamp, setSkillLevel, levelRecord } from "./difficulty.js";
 import { YEARS } from "./curriculum.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Session} Session */
-
-export { FAST, UP, DOWN, placeStep };
 
 /** Where the first skill begins, by the year the pupil said (null: did not say). */
 export const START = /** @type {Readonly<Record<number, number>>} */ (Object.freeze({ 8: 2, 9: 2.5, 10: 3 }));

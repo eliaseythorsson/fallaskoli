@@ -37,8 +37,12 @@ a working folder — `git worktree add ../fallaskoli-78 -b fix/78-git-setup`.
 npm ci                         # once per clone/worktree
 npm test                       # the quick run, about 4 min on two cores
 npm run typecheck              # tsc over the // @ts-check modules (docs/TYPES.md)
+npm run lint                   # ESLint; CI stops on it
 node tools/build.mjs           # → dist/fallaskoli-v<version>.html
 ```
+
+When you touch a `*.py` file, run Ruff as well, which CI also stops on:
+`docs/BUILDING.md`, "Lint", has the commands.
 
 `npm test` skips the few dozen tests marked `slow()` — sweeps and statistics over
 thousands of questions, each 2 s or more on its own (`tests/slow.js` has the
@@ -71,7 +75,9 @@ data in that container and fails on any difference.
   Write your change under `## Unreleased` at the top of `CHANGES.md` instead.
 - **Do not run `./scripts/build.sh --accept` to make a failing manifest pass.** The
   manifest stopping is the point: a data change must be explained in the PR,
-  with the parse-diff it printed.
+  with the parse-diff it printed. `--accept` is for a change to the data that was
+  the purpose of the work, after its parse-diff has been read. An agent runs it only
+  when its task says it may; otherwise it stops there and gives the owner the diff.
 - **Do not resolve conflicts in generated files by hand** (`data/*.js`,
   `data/manifest.json`, `data/lexicon.json`, `data/sentences.json`, `data/freq_lemmas.json`).
   Take main's version and re-run `./scripts/build.sh`.
@@ -135,8 +141,8 @@ describes the format; each file's header describes its columns in Icelandic.
   up there. `tests/tools/greynir-corpus.test.js` runs only where reynir-correct is
   installed (not in CI), so run `node tools/greynir-corpus.mjs --check` locally
   before such a PR. reynir-correct lives in a Python of its own, named by
-  `FALLASKOLI_WRITING_PYTHON` (`requirements/writing.txt` says how): it needs a
-  newer Greynir than the build's.
+  `FALLASKOLI_WRITING_PYTHON` (`requirements/writing.txt` says how): it is on
+  the build's Greynir, but needs packages the build does not.
 
 ## Files many branches touch
 
@@ -146,13 +152,41 @@ the PR if you had to restructure one of them.
 
 ## Releasing (owner)
 
-```
-# on main, with everything for the release merged
-# 1. set "version" in package.json, rename "## Unreleased" in CHANGES.md
-git commit -am "Release vX.Y.Z"
-git tag -a vX.Y.Z -m "vX.Y.Z"
-git push && git push --tags      # → GitHub builds it and attaches the HTML
-```
+A release is a pull request like any other, then a tag. `main` is protected
+(below), so the version change goes in by pull request too; only the tag is
+pushed by hand.
+
+1. **The release PR**, when everything for the release is merged: a branch
+   from the newest main that sets `"version"` in `package.json` to `X.Y.Z` and
+   renames `## Unreleased` at the top of `CHANGES.md` to `## vX.Y.Z`
+   (and nothing else):
+
+   ```
+   git switch main && git pull
+   git switch -c chore/release-vX.Y.Z
+   # edit package.json and CHANGES.md
+   git commit -am "Release vX.Y.Z"
+   git push -u origin chore/release-vX.Y.Z      # then open the PR
+   ```
+
+2. **Merge it** with *Squash and merge* once CI is green. Like every merge, it
+   puts that version on the website (`deploy.yml`, below).
+3. **Tag the merged commit on main and push only the tag:**
+
+   ```
+   git fetch && git checkout main && git pull && git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
+   ```
+
+The tag starts `.github/workflows/release.yml` (the tag push does not deploy
+anything). It refuses the release if the tag is not `v` + the `version` in
+`package.json` of the tagged commit, then runs every test (the `slow()` ones
+too), builds, and creates the GitHub release named after the tag, with the
+notes "See CHANGES.md.", and attaches three files: `dist/fallaskoli-vX.Y.html`, the
+source zip from `tools/pack.mjs` (`fallaskoli-vX.Y-src.zip`) and the web folder
+(`fallaskoli-vX.Y-vefur.zip`); the file names carry only the first two parts of
+the version. If it fails, nothing is released: fix it on main by PR, delete the
+tag (`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`) and tag again.
+The repository's rules (11 December 2026) cover the branch `main`, not tags.
 
 The website deploys itself: every change to `main` is tested and, if the tests
 pass, sent to Fly.io by `.github/workflows/deploy.yml` (`docs/HOSTING.md` §2.3). So
@@ -163,7 +197,8 @@ The owner works from `~/Projects/fallaskoli` and syncs it with GitHub by
 double-clicking `mac/Update website.command`: it brings GitHub's changes down,
 and sends the owner's up as a pull request like anyone else's (`docs/HOSTING.md` §7).
 `main` is protected: only a pull request with green CI reaches it. The owner can
-bypass that in an emergency, and nobody else can.
+bypass that in an emergency, and nobody else can; a release does not need the
+bypass (the steps above).
 
 ## Licence
 

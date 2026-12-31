@@ -77,8 +77,11 @@ export function privacyConfig(env = process.env) {
 }
 
 
-/* The version of the notice. "2026-11-16" covers everything a family must
-   be told of (docs/PRIVACY.md §3 lists it):
+/* The version of the notice. "2026-12-31" (the owner settled the text that
+   day) says what a teacher or guardian sees and does on Námsleiðin and what is
+   kept of it (§1a), that the teacher sees the words that are hard for the
+   pupil now (§1a), and names the second cookie, set only during a Google
+   sign-in. "2026-11-16" before it covers (docs/PRIVACY.md §3 lists both):
      - the group's teacher or guardian sees the error patterns, assignment and
        team-duel results and one pupil's skill map (§1a,
        §1d) — never when or how long a pupil practises;
@@ -95,13 +98,13 @@ export function privacyConfig(env = process.env) {
    branch; none of those versions was ever published, so they are one version.
    Change it again only for a change the families must be told of, and to the
    day of that change — never a day in the future. */
-export const PRIVACY_VERSION = "2026-11-16";
+export const PRIVACY_VERSION = "2026-12-31";
 
 /* The first version of the notice that describes the anonymous counting
    (§1b). With FALLASKOLI_CALIBRATION=strict only consent given to this
-   version or a later one counts (server/calibrate.mjs). It is the same day as
-   PRIVACY_VERSION today, but it is a separate constant on purpose: when the
-   notice changes again for something else, this one must NOT move, or every
+   version or a later one counts (server/calibrate.mjs). It is a separate
+   constant from PRIVACY_VERSION on purpose: when the notice changes for
+   something else, as on 2026-12-31, this one must NOT move, or every
    pupil who consented to the counting would stop being counted. It may never
    be later than PRIVACY_VERSION (a test holds it). */
 export const CALIBRATION_NOTICE = "2026-11-16";
@@ -147,7 +150,8 @@ export function privacyPage(cfg) {
   <p>Fallaskóli geymir eins lítið um þig og hægt er: notandanafn, gælunafn,
      lykilorð (sem enginn getur lesið) og hvernig þér gengur að æfa þig.</p>
   <p>Það sem þú skrifar í svörin er <b>ekki</b> geymt — bara hvort svarið var rétt —
-     nema þú sendir sjálf(ur) villutilkynningu með 🚩, eða kennari hópsins þíns hafi kveikt á
+     nema þú bætir eigin setningu við orðakort (hana sérð aðeins þú), sendir sjálf(ur)
+     villutilkynningu með 🚩, eða kennari hópsins þíns hafi kveikt á
      nafnlausu sýni af röngum svörum (sjá neðar).</p>
   <p>Í einvígi eru svörin þín send á þjóninn svo hann geti metið þau. Hann geymir aðeins
      hve mörg voru rétt — ekki svörin sjálf.</p>
@@ -156,9 +160,10 @@ export function privacyPage(cfg) {
   <p>Enginn annar nemandi sér neitt um þig nema þú kveikir sjálf(ur) á stigatöflunni.</p>
   <p>Ef kennarinn setur hópnum sameiginlegt markmið sjá allir í hópnum eina samtölu fyrir
      vikuna, og þín svör teljast með. Enginn sér hvað þú lagðir til.</p>
-  <p>Kennari eða forsjáraðili hópsins þíns sér hvernig þér gengur í villumynstrum,
-     verkefnum og bekkjareinvígjum, svo hann geti hjálpað þér — en aldrei það sem þú skrifar í svörin.
-     Hann getur líka skoðað færnikortið þitt.</p>
+  <p>Kennari eða forsjáraðili hópsins þíns sér hvaða villumynstur koma fram
+     hjá þér, hvaða orð þú átt erfiðast með núna og hvernig þér gengur í verkefnum og
+     bekkjareinvígjum, svo hann geti hjálpað þér — en aldrei það sem þú skrifar í svörin.
+     Hann getur líka skoðað færnikortið þitt og séð hvar þú stendur á Námsleiðinni.</p>
   <p>Textinn sem þú skrifar í Ritun vikunnar er aðeins sendur ef kennarinn hefur kveikt á
      yfirlestri, og aðeins geymdur ef kennarinn hefur líka kveikt á því að geyma hann.
      Það stendur á skjánum áður en þú sendir (sjá næsta kafla).</p>
@@ -173,7 +178,8 @@ ${WRITING_NOTICE}
 
 <h2>Hver ber ábyrgð?</h2>
 <p>${who} rekur þennan Fallaskóla og ber ábyrgð á gögnunum (er „ábyrgðaraðili“).
-   Ef þú hefur spurningu eða vilt að eitthvað sé lagað eða því eytt:
+   Ef þú ert með spurningu eða vilt láta leiðrétta eitthvað eða eyða því skaltu hafa
+   samband við ábyrgðaraðilann:
    ${how}.</p>
 
 <h2>Hvað er geymt um þig?</h2>
@@ -186,16 +192,27 @@ ${WRITING_NOTICE}
     <td>Til að kanna að lykilorðið sé rétt. Lykilorðið sjálft er hvergi til og
         enginn getur lesið það, ekki heldur umsjónarmaður.</td></tr>
 <tr><td>Framvindan þín: XP, stig, merki, hvaða orð og beygingar þú hefur æft,
-        hve mörg svör voru rétt og röng hvern dag og hve lengi þú æfðir þig</td>
+        hve mörg svör voru rétt og röng hvern dag og hve lengi þú æfðir þig. Ef þú hefur
+        verið á Námsleiðinni líka hvaða tegundum spurninga þú hefur kynnst þar, hvaða
+        útskýringar þú hefur séð og hvort þú opnaðir allt efnið, hvert með sínum degi</td>
     <td>Til að forritið muni hvar þú ert stödd/staddur, velji spurningar við hæfi
         og framvindan fylgi þér milli tækja.</td></tr>
+<tr><td>Orðakortin þín: hve vel þú segist þekkja orðið, hvaða kosti þú valdir á kortinu og
+        setningar sem þú bætir sjálf(ur) við þegar kortið kemur aftur, hvert með sínum degi</td>
+    <td>Svo að þú getir skoðað kortið aftur og bætt við það. Enginn annar sér orðakortin þín
+        í forritinu, hvorki kennari, forsjáraðili né umsjónarmaður. Þau eru í skránni sem þú
+        getur sótt og eyðast með aðganginum þínum.</td></tr>
 <tr><td>Stillingarnar þínar</td><td>Til að þær haldist.</td></tr>
+<tr><td>Ef kennari eða forsjáraðili hópsins þíns breytir Námsleiðinni þinni: hvað hann
+        ákvað (til dæmis að opna allt efnið eða setja þig aftur á leiðina) og hvaða dag,
+        eða hvaða flokk hann færði fremst</td>
+    <td>Svo að breytingin berist í tækin þín. Þetta eyðist með aðganginum þínum.</td></tr>
 <tr><td>Verkefni sem kennari eða forsjáraðili hópsins setur, og niðurstaðan þín í
         hverju þeirra: hve mörgum spurningum þú svaraðir, hve mörg svör voru rétt og hvort
         þú laukst verkefninu</td>
     <td>Svo sá sem setti verkefnið sjái hver hefur lokið því og hvernig gekk. Verkefni
         eyðist ${ASSIGN_KEEP_DAYS} dögum eftir skiladag, með niðurstöðunum.</td></tr>
-<tr><td>Nafnlaus talning: hve oft hverri gerð spurninga, á hverri þyngd og í hverri
+<tr><td>Nafnlaus talning: hve oft hverri tegund spurninga, á hverri þyngd og í hverri
         beygingarmynd, er svarað rétt og rangt — lagt saman fyrir alla notendur. Þar stendur
         hvorki hver svaraði, í hvaða hópi né hvenær, og ekkert sem þú skrifaðir</td>
     <td>Til að forritið stilli sjálfkrafa hve erfiðar spurningarnar eru. Þú getur slökkt á
@@ -214,7 +231,7 @@ ${WRITING_NOTICE}
         þínum, og ef þú slekkur á talningunni þar er ekkert geymt frá þér. Svar í sýninu er
         ekki merkt þér. Þess vegna er ekki hægt að finna það aftur til að eyða því
         sérstaklega, en það eyðist sjálfkrafa eftir ${SAMPLE.months} mánuði.</td></tr>
-<tr><td>Einvígi: við hvern þú kepptir, um hvaða efni og hve mörg svör voru rétt hjá hvoru
+<tr><td>Einvígi: við hvern þú kepptir, í hvaða efni og hve mörg svör voru rétt hjá hvoru
         ykkar. Svörin þín í einvígi eru send á þjóninn til að hann meti þau, en þau eru
         <b>ekki</b> geymd</td>
     <td>Svo úrslitin séu rétt hjá ykkur báðum og enginn geti sent inn stig sem hann vann
@@ -258,12 +275,15 @@ ${WRITING_NOTICE}
 <ul>
   <li><b>Þú</b> sérð allt sem er geymt um þig.</li>
   <li><b>Aðrir nemendur í hópnum þínum</b> sjá ekkert um þig nema þú kveikir á
-      stigatöflunni undir <i>Stillingar og námsefni → Aðgangurinn minn</i>. Þá sjá þeir
+      stigatöflunni undir <i>Stillingar → Aðgangurinn minn</i>. Þá sjá þeir
       gælunafnið, stig, XP, merkin þín og titilinn sem þú velur. Mínútur sjást
       aðeins ef þú kveikir sérstaklega á þeim. Þú getur slökkt aftur hvenær sem er.
       Notendur í öðrum hópum sjá þig aldrei. Í lifandi umferð á skjávarpanum sést
       gælunafnið þitt aðeins ef þú ert á stigatöflunni; annars heitir þú þar „Leikmaður“
-      og númer.</li>
+      og númer. Ef bekkjarfélagi reynir að skora á þig í einvígi áður en einvígin hafa
+      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki komin(n) að
+      einvígjum enn. Ef þið hafið ekki enn kynnst nógu mörgum sömu tegundum spurninga er
+      honum aðeins sagt það.</li>
   <li><b>Allur hópurinn, ef kennarinn setur sameiginlegt markmið</b> — sér eina samtölu
       fyrir vikuna: hve mörg rétt svör hópurinn hefur gefið, eða hve margir hafa lokið
       tilteknum fjölda lota. Þín svör teljast með, líka þótt þú sért ekki á stigatöflunni,
@@ -273,14 +293,20 @@ ${WRITING_NOTICE}
   <li><b>Kennari eða forsjáraðili hópsins þíns</b> — sá sem umsjónarmaður hefur gert
       að forsjáraðila í hópnum — sér gælunafnið þitt, villumynstrin þín (hve oft svar
       var rangt af síðustu svörum sem prófa hvert mynstur, eins og þú sérð sjálf(ur)
-      undir <i>Framvinda</i>), niðurstöður verkefna sem hann setur og hve mörg svör voru
+      á <i>Færnikortinu</i>), niðurstöður verkefna sem hann setur og hve mörg svör voru
       rétt hjá þér í bekkjareinvígi. Hann getur líka
-      opnað færnikortið þitt, sama kort og þú sérð undir <i>Framvinda</i>: hvert
+      opnað færnikortið þitt, sama kort og þú sérð undir <i>Færnikort</i>: hvert
       efnisatriði, hve gott vald þú hefur á því, hve margt bíður upprifjunar þar og
       hvaða málfræðiatriði hafa farið úrskeiðis (til dæmis „þágufall, fleirtala“).
-      Þetta er til þess að hann geti séð hvað hópurinn þarf að æfa og hjálpað þér. Hann sér
-      <b>ekki</b> það sem þú skrifar í svörin, því það er aldrei geymt, ekki hvaða orð
-      fóru úrskeiðis hjá þér og ekki hvenær eða hve lengi þú æfir þig. Undir <i>Aðgangurinn minn</i> stendur hver það er.
+      Þetta er til þess að hann geti séð hvað hópurinn þarf að æfa og hjálpað þér. Af
+      orðunum sem þú svarar rangt sér hann aðeins þau sem þú átt erfiðast með núna. Hann sér
+      <b>ekki</b> það sem þú skrifar í svörin og ekki hvenær eða hve lengi þú æfir þig. Texta
+      úr Ritun vikunnar sér hann aðeins ef hann hefur kveikt á því að geyma þá. Undir <i>Aðgangurinn minn</i> stendur hver það er.
+      Ef þú ert eða hefur verið á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
+      „Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
+      Hann getur fært einn flokk fremst, opnað allt efnið fyrir þig, sett þig aftur á
+      Námsleiðina og síðar leyft þér að velja sjálf(ur) aftur. Breytingin berst þér næst þegar þú
+      opnar forritið. Á Námsleiðinni sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.
       Forsjáraðilar í öðrum hópum sjá ekkert um þig.</li>
   <li><b>Umsjónarmaður</b> sér notendalistann og getur skoðað framvinduna þína ef
       þess þarf, til dæmis til að laga villu. Hann sér aldrei lykilorðið. Hann sér líka
@@ -308,11 +334,11 @@ ${SECOND_LANGUAGE_NOTICE}
 </ul>
 
 <h2>Réttindin þín</h2>
-<p>Allt þetta er undir <i>Stillingar og námsefni → Aðgangurinn minn</i>:</p>
+<p>Allt þetta er undir <i>Stillingar → Aðgangurinn minn</i>:</p>
 <ul>
   <li><b>Sjá og sækja</b> allt sem er geymt um þig, í einni skrá.</li>
   <li><b>Leiðrétta</b> gælunafnið og skipta um lykilorð.</li>
-  <li><b>Ráða</b> hvort þú sést á stigatöflunni.</li>
+  <li><b>Ráða</b> hvort þú sjáist á stigatöflunni.</li>
   <li><b>Ráða</b> hvort svörin þín eru talin með í nafnlausu talningunni.</li>
   <li><b>Eyða</b> aðganginum og öllu sem honum fylgir.</li>
 </ul>
@@ -324,8 +350,10 @@ ${SECOND_LANGUAGE_NOTICE}
 <h2>Vefkökur</h2>
 <p>Ein kaka, <code>fallaskoli</code>, sem man að þú ert skráð(ur) inn. Hún gildir
    í ${RETENTION.sessionDays} daga eða þar til þú skráir þig út. Hún er nauðsynleg
-   til að forritið virki og þess vegna er ekki spurt um leyfi fyrir henni. Engar
-   aðrar kökur eru notaðar.</p>
+   til að forritið virki og þess vegna er ekki spurt um leyfi fyrir henni. Ef þú
+   skráir þig inn með Google er önnur kaka, <code>fallaskoli_oauth</code>, sett í
+   tíu mínútur á meðan: hún tryggir að innskráningunni ljúki aðeins í vafranum
+   sem hóf hana. Engar aðrar kökur eru notaðar.</p>
 
 <h2>Ef eitthvað fer úrskeiðis</h2>
 <p>Ef gögn leka eða komast í rangar hendur lætur ábyrgðaraðili Persónuvernd vita
@@ -335,11 +363,11 @@ ${SECOND_LANGUAGE_NOTICE}
 }
 
 /* ---------- Icelandic as a second language — a paragraph of its own ----
- * In force from notice version PRIVACY_VERSION (2026-11-16). docs/PRIVACY.md §1e says the same
+ * In force from notice version 2026-11-16. docs/PRIVACY.md §1e says the same
  * for the person who runs the server. */
 const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
-<p>Ef íslenska er annað tungumálið þitt getur þú kveikt á því undir <i>Stillingar</i>, eða
-   kennari hópsins þíns kveikt á því fyrir þig. Þá er geymt eitt já eða nei: með stillingunum
+<p>Ef þú ert að læra íslensku sem annað mál getur þú kveikt á stillingu fyrir það undir
+   <i>Stillingar</i>, eða kennari hópsins þíns gert það fyrir þig. Þá er geymt eitt já eða nei: með stillingunum
    þínum ef þú kveiktir á því, eða með aðganginum þínum ef kennarinn gerði það. Það er aðeins
    notað til að sýna skýringar á orðum, láta þyngdina hækka hægar og velja villuveiðar við hæfi.
    Aðrir nemendur sjá það aldrei. Kennarinn sér það aðeins fyrir nemendur í sínum hópi.
@@ -348,7 +376,7 @@ const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
    og ef tækið á enga íslenska rödd er hnappurinn ekki sýndur.</p>`;
 
 /* ---------- Ritun vikunnar — what a pupil writes, a paragraph of its own ----
- * In force from notice version PRIVACY_VERSION (2026-11-16). Placed straight after the short
+ * In force from notice version 2026-11-16. Placed straight after the short
  * version, because it is the one exception to "what you write is not kept",
  * and a pupil should meet it early. The numbers are the ones
  * server/writing.mjs acts on. docs/PRIVACY.md §1f. */

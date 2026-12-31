@@ -35,12 +35,12 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 
-import { createStore } from "./store.mjs";
+import { createStore, setInUpdate } from "./store.mjs";
 import {
   hashPassword, verifyPassword, passwordProblem, newToken, newId, hashToken,
   cookieHeader, clearCookie, readCookie, createThrottle, SESSION_DAYS, clientIp,
   makePassword, makeInviteCode,
-  googleConfig, googleAuthUrl, googleExchange,
+  googleConfig, googleAuthUrl, googleExchange, OAUTH_COOKIE, OAUTH_MINUTES, oauthCookie,
 } from "./auth.mjs";
 import { cleanState, suspicion, MAX_STATE_BYTES, progressSizeWatch, formatOf } from "./guard.mjs";
 import { withoutOwnText, keepOwnText, STATE_VERSION } from "../src/js/core/slices.js";
@@ -48,6 +48,8 @@ import { privacyConfig, privacyPage, CONSENT_AGE, PRIVACY_VERSION } from "./priv
 import { createCalibration } from "./calibrate.mjs";
 import { createLive } from "./live.mjs";
 import { createTeamDuels } from "./teamduel.mjs";
+import { createDuels } from "./duels.mjs";
+import { createTeacher } from "./teacher.mjs";
 import { teamOf } from "../src/js/core/teamduel.js";
 import { utcDay } from "../src/js/core/calendar.js";
 import { createClassGoal } from "./classgoal.mjs";
@@ -62,26 +64,14 @@ import { createLog, requestId, errorFields, exitOnCrash } from "./log.mjs";
 import { DATA } from "../data/data_bundle.js";
 import { buildLexicon } from "../src/js/core/lexicon.js";
 import { scorecard, rank, METRICS, DEFAULT_METRIC } from "../src/js/core/leaderboard.js";
-import { aggregate, contribution, MIN_USERS, MIN_DAYS, measurable, monthKey, nextRefresh }
+import { createTally, contribution, MIN_USERS, MIN_DAYS, measurable, monthKey, nextRefresh }
   from "../src/js/core/rarity.js";
 import { ROLES, can } from "../src/js/core/profile.js";
 import { weekKey, prevWeekKey, weekXp, newThisWeek, firstFinders, weekResult }
   from "../src/js/core/social.js";
 import { sanitisePolicy, createPolicy } from "../src/js/core/policy.js";
-import { chosenPolicy, effectivePolicy, migrate, blankState, newSession } from "../src/js/core/state.js";
-/* Námsleiðin (#283): whether a pupil's duels are open, and what they have met. */
-import { featureOpen, metTypes } from "../src/js/core/guide-record.js";
-import { TEXTS as GUIDE_TEXTS } from "../src/js/core/guide-tuning.js";
-import { pupilStandings, classColumns, patternCSV, byName } from "../src/js/core/classview.js";
-import { teacherMap } from "../src/js/core/skillmap.js";
-import { hardWords } from "../src/js/core/wordknowledge.js";
-import { ASSIGN, cleanTarget, patternsOf, dueProblem, isOpen, prune as pruneAssignments,
-         openCount as openAssignments, cleanResult, recordResult, viewForPupil }
-  from "../src/js/core/assignment.js";
-import { TASKS } from "../src/js/tasks/registry.js";
-import { DUEL, validTopic, validSize, duelSkills, duelTypes, duelLevel, topicLevel, dataPrint, sideOf, duelStatus,
-         openCount, prune as pruneDuels, viewFor, duelTasks, gradeDuel, signature, ANSWER_LIMITS }
-  from "../src/js/core/duel.js";
+import { blankState, newSession } from "../src/js/core/state.js";
+import { dataPrint } from "../src/js/core/duel.js";
 /* Grading a duel: the same builders and the same judge as the browser. */
 import { judge } from "../src/js/core/answer.js";
 import { nextTask, buildTask, makeView, applyEffects } from "../src/js/tasks/index.js";
@@ -95,9 +85,6 @@ import { accepts, precompress, sendStatic } from "./static.mjs";
 import { appPolicy, inlineScriptHashes } from "./csp.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** The question types of a category, from the registry — for the patterns an
-    assignment on a whole category tests (core/assignment.js `patternsOf`). */
-const typesOfSkill = (id) => new Set(TASKS.filter((t) => t.skill === id || (t.anyOf || []).includes(id)).map((t) => t.id));
 
 export const DEFAULT_GROUP = "default";
 export const MAX_ADMINS = 2;
@@ -118,6 +105,9 @@ export function createApp({
   graderPlugs = null,
   /* Where the one-line JSON events go (server/log.mjs, #161). */
   log = createLog(),
+  /* For the tests: what exchanges Google's code (server/auth.mjs
+     `googleExchange`), so the callback can be tested without Google. */
+  googleFetch = globalThis.fetch,
 } = {}) {
   const store = createStore(dataDir);
   const lex = buildLexicon(DATA);
@@ -127,7 +117,7 @@ export function createApp({
   const google = googleConfig(env);
   const privacy = privacyConfig(env);
   const openRegistration = env.FALLASKOLI_OPEN_REGISTRATION === "1";
-  const pendingOAuth = new Map();     // state -> expires after 10 min
+  const pendingOAuth = new Map();     // state -> expires after OAUTH_MINUTES
 
   /* ---------- help ---------- */
 
@@ -313,12 +303,12 @@ export function createApp({
        purpose: so an account nobody uses can be erased (the retention sweep). */
     const today = dayOf();
     if (u.lastSeen !== today) {
-      u.lastSeen = today;
       await store.updateUsers((list) => {
         const x = list.find((y) => y.id === u.id);
         if (!x || x.lastSeen === today) return null;
         x.lastSeen = today; return list;
       });
+      return { ...u, lastSeen: today };
     }
     return u;
   }
@@ -373,14 +363,6 @@ export function createApp({
     }, null];
   }
 
-  /** What a store update's callback set whenever it reported no problem.
-      tsc cannot see into the callback; this checks it at run time.
-      @template T @param {T|null|undefined} v @returns {T} */
-  const setInUpdate = (v) => {
-    if (v == null) throw new Error("a store update did not set what it should have");
-    return v;
-  };
-
   /* ---------- routes ---------- */
 
   const routes = [];
@@ -408,6 +390,10 @@ export function createApp({
     privacyReady: privacy.ready,
   }));
 
+  /** Not expired, and not used up. */
+  const inviteLive = (i, now = Date.now()) => new Date(i.exp).getTime() > now && (i.uses || 0) < i.max;
+  const NO_INVITE = "Boðskóðinn er ekki til, er útrunninn eða fullnýttur.";
+
   on("POST", "/auth/register", async (req, res) => {
     /* Every attempt counts, successful or not: the limit is on how often one
        address may knock, which also bounds guessing at invite codes. */
@@ -433,10 +419,8 @@ export function createApp({
     /** @type {Record<string, any>|null} */
     let invite = null;
     if (code) {
-      const now = Date.now();
-      invite = (await store.invites()).find((i) =>
-        i.code === code && new Date(i.exp).getTime() > now && (i.uses || 0) < i.max) || null;
-      if (!invite) return json(res, 400, { error: "Boðskóðinn er ekki til, er útrunninn eða fullnýttur." });
+      invite = (await store.invites()).find((i) => i.code === code && inviteLive(i)) || null;
+      if (!invite) return json(res, 400, { error: NO_INVITE });
     }
 
     if (body?.consent !== true)
@@ -448,6 +432,29 @@ export function createApp({
     const group = invite ? invite.group : DEFAULT_GROUP;
     const name = tidyName(body?.name) || username;
     const { salt, hash } = await hashPassword(password);
+    const id = newId();
+    /* The invitation's use is taken BEFORE the account is made, and asked for
+       again inside the write: several who register at the same moment have all
+       passed the check above. It is given back if no account comes of it. */
+    if (invite) {
+      let took = false;
+      await store.updateInvites((list) => {
+        const i = list.find((x) => x.id === invite.id);
+        if (!i || !inviteLive(i)) return null;
+        i.uses = (i.uses || 0) + 1;
+        i.usedBy = [...(i.usedBy || []), id];
+        took = true;
+        return list;
+      });
+      if (!took) return json(res, 400, { error: NO_INVITE });
+    }
+    const giveBack = () => store.updateInvites((list) => {
+      const i = invite && list.find((x) => x.id === invite.id);
+      if (!i || !(i.usedBy || []).includes(id)) return null;
+      i.uses -= 1;
+      i.usedBy = i.usedBy.filter((x) => x !== id);
+      return list;
+    });
     /* Set inside the update below: the brackets make the type the variable's
        own, so tsc does not take it for null after the call. */
     let clash = /** @type {string|null} */ (null);
@@ -457,7 +464,7 @@ export function createApp({
       clash = nameProblem(name, users, null, group);
       if (clash) return null;
       created = {
-        id: newId(), username, name, role: "learner",
+        id, username, name, role: "learner",
         /* With an invitation the door is already open; without one (only when
            the administrator has switched open registration on) the account waits. */
         status: invite ? "active" : "pending",
@@ -466,17 +473,10 @@ export function createApp({
       };
       users.push(created);
       return users;
-    });
-    if (clash) return json(res, 409, { error: clash });
+    }).catch(async (e) => { await giveBack(); throw e; });
+    if (clash) { await giveBack(); return json(res, 409, { error: clash }); }
     const account = setInUpdate(created);
     if (invite) {
-      await store.updateInvites((list) => {
-        const i = list.find((x) => x.id === invite.id);
-        if (!i) return null;
-        i.uses = (i.uses || 0) + 1;
-        i.usedBy = [...(i.usedBy || []), account.id];
-        return list;
-      });
       await audit(account.id, "skráning með boði", account.id);
     }
     return json(res, 200, invite
@@ -490,6 +490,15 @@ export function createApp({
   let dummy = null;
   const dummyHash = () => (dummy ||= hashPassword(newToken()));
 
+  /** Is it them? `check` under the limit on wrong answers for `key`.
+      @param {string} key @param {() => Promise<boolean>} check @returns {Promise<boolean|"blocked">} */
+  const proves = (key, check) => throttle.turn(key, async () => {
+    if (throttle.blocked(key)) return "blocked";
+    const ok = await check();
+    if (!ok) throttle.fail(key);
+    return ok;
+  });
+
   on("POST", "/auth/login", async (req, res) => {
     const body = await readBody(req);
     const username = String(body?.username || "").trim().toLowerCase();
@@ -499,19 +508,19 @@ export function createApp({
        bounded, from one address at any names. Neither is keyed on the name
        alone — that would let anybody lock a child out by guessing badly. */
     const kUser = "u|" + username + "|" + ip, kIp = "ip|" + ip;
-    if (throttle.blocked(kUser) || throttle.blocked(kIp, 40))
-      return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-
-    const users = await store.users();
-    const u = users.find((x) => x.username === username);
-    /* The same answer whether the user does not exist or the password is
-       wrong — otherwise the usernames can be enumerated. */
-    const against = u && u.hash ? u : await dummyHash();
-    const okPw = await verifyPassword(password, against.salt, against.hash) && !!(u && u.hash);
-    if (!u || !okPw) {
+    const tried = await throttle.turn(kIp, async () => {
+      if (throttle.blocked(kUser) || throttle.blocked(kIp, 40)) return "blocked";
+      const found = (await store.users()).find((x) => x.username === username);
+      /* The same answer whether the user does not exist or the password is
+         wrong — otherwise the usernames can be enumerated. */
+      const against = found && found.hash ? found : await dummyHash();
+      if (await verifyPassword(password, against.salt, against.hash) && found && found.hash) return found;
       throttle.fail(kUser); throttle.fail(kIp);
-      return json(res, 401, { error: "Notandanafn eða lykilorð stemmir ekki." });
-    }
+      return null;
+    });
+    if (tried === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
+    if (!tried) return json(res, 401, { error: "Notandanafn eða lykilorð stemmir ekki." });
+    const u = tried;
     if (u.status === "pending")
       return json(res, 403, { error: "Beðið eftir samþykki umsjónarmanns.", status: "pending" });
     if (u.status !== "active")
@@ -550,10 +559,12 @@ export function createApp({
     if (!google.enabled)
       return json(res, 501, { error: "Google-innskráning er ekki stillt á þessum þjóni." });
     const state = newToken();
-    pendingOAuth.set(state, Date.now() + 10 * 60000);
+    pendingOAuth.set(state, Date.now() + OAUTH_MINUTES * 60000);
     for (const [k, exp] of pendingOAuth) if (exp < Date.now()) pendingOAuth.delete(k);
     const redirect = publicOrigin(req) + "/auth/google/callback";
-    res.writeHead(302, { Location: googleAuthUrl(google, redirect, state) });
+    /* The same state in this browser (#323): the callback checks the two match. */
+    res.writeHead(302, { Location: googleAuthUrl(google, redirect, state),
+      "Set-Cookie": oauthCookie(state, cookieSecure(req)) });
     res.end();
   }, { head: false });   // mints an OAuth state
 
@@ -561,16 +572,22 @@ export function createApp({
     const state = url.searchParams.get("state");
     const exp = pendingOAuth.get(state);
     pendingOAuth.delete(state);
+    /* Every answer from here clears the state cookie: it is spent either way. */
+    const spent = { "Set-Cookie": oauthCookie("", cookieSecure(req)) };
     if (!exp || exp < Date.now())
-      return json(res, 400, { error: "Innskráningin rann út. Reyndu aftur." });
+      return json(res, 400, { error: "Innskráningin rann út. Reyndu aftur." }, spent);
+    /* Only the browser that started this sign-in may finish it (#323): a
+       link to this callback opened anywhere else signs nobody in. */
+    if (readCookie(req.headers.cookie, OAUTH_COOKIE) !== state)
+      return json(res, 400, { error: "Innskráningin hófst ekki í þessum vafra. Reyndu aftur." }, spent);
     const code = url.searchParams.get("code");
-    if (!code) return json(res, 400, { error: "Google skilaði engum kóða." });
+    if (!code) return json(res, 400, { error: "Google skilaði engum kóða." }, spent);
 
     let profile;
     try {
-      profile = await googleExchange(google, code, publicOrigin(req) + "/auth/google/callback");
+      profile = await googleExchange(google, code, publicOrigin(req) + "/auth/google/callback", googleFetch);
     } catch (e) {
-      return json(res, 502, { error: e.message });
+      return json(res, 502, { error: e.message }, spent);
     }
 
     let user = /** @type {import("./types").Account|null|undefined} */ (null);   // set in the update (see `clash` above)
@@ -592,13 +609,13 @@ export function createApp({
     user = setInUpdate(user);
 
     if (user.status !== "active") {
-      res.writeHead(302, { Location: "/?bid=1" });
+      res.writeHead(302, { Location: "/?bid=1", ...spent });
       return res.end();
     }
     const token = await startSession(user);
     res.writeHead(302, {
       Location: "/",
-      "Set-Cookie": cookieHeader(token, { secure: cookieSecure(req) }),
+      "Set-Cookie": [cookieHeader(token, { secure: cookieSecure(req) }), spent["Set-Cookie"]],
     });
     res.end();
   }, { head: false });   // spends the state, may create an account
@@ -616,12 +633,17 @@ export function createApp({
 
   /** Everything held about one person, in one object. Used by the child's own
       "Sækja gögnin mín" and by the administrator answering an access request.
-      The pupil's own text (core/slices.js `ownText`) is only in their own. */
+      The pupil's own text (core/slices.js `ownText`) is only in their own.
+      Never in it: the password's hash and salt, and the session tokens. */
   async function dossier(u, { own = false } = {}) {
     const policies = await store.policies();
     const hidden = await store.hidden();
     const groups = await groupsNow();
+    await store.checkState(u.id);
     const rec = await store.stateRec(u.id);
+    /** @type {{ day?: string, by?: Record<string, object> }} */
+    const quota = await store.calibrationQuota() || {};
+    const tally = (quota.by || {})[u.id];
     return {
       about: "Allt sem Fallaskóli geymir um þennan aðgang. Sjá /personuvernd.",
       exportedAt: new Date().toISOString(),
@@ -630,6 +652,7 @@ export function createApp({
         group: groupOf(u), groupName: (groups[groupOf(u)] || {}).name || "",
         created: u.created || null, lastSeen: u.lastSeen || null,
         signIn: u.google ? "google" : "password",
+        googleId: u.google || null,
         consent: u.consent || null,
         share: shareOf(u),
         hiddenFromBoardByAdmin: hidden.includes(u.id),
@@ -639,6 +662,9 @@ export function createApp({
         heldForReview: u.review || null,
         /* The teacher switched the second-language mode on. */
         secondLanguageByTeacher: u.l2 === true,
+        /* Námsleiðin (#285): what a teacher or guardian decided for them
+           (server/guidecontrol.mjs); null when nobody decided anything. */
+        guideByAdult: guideControl.controlOf(u),
       },
       curriculumCeiling: policies[u.id] || null,
       /* Texts they wrote that their teacher keeps (none unless the
@@ -662,7 +688,13 @@ export function createApp({
       assignments: (await store.assignments()).filter((a) => a.res && a.res[u.id])
         .map((a) => ({ id: a.id, target: a.target, n: a.n, due: a.due, created: a.created,
           result: a.res[u.id] })),
+      /* How much they have added to the anonymous counts today
+         (calibration-quota.json); null when nothing. */
+      calibrationTally: tally ? { day: quota.day, ...tally } : null,
       progressSavedAt: rec ? rec.at : null,
+      /* Each save of the last 30 days, kept with the progress (store.mjs
+         `putState`): the page's own random id for it, "-" when it gave none. */
+      progressSaves: ((rec && rec.w) || []).map((w) => ({ id: w.id, rev: w.rev, at: w.t ? new Date(w.t).toISOString() : null })),
       progress: rec ? (own ? rec.state : withoutOwnText(rec.state)) : null,
     };
   }
@@ -717,14 +749,13 @@ export function createApp({
     const body = await readBody(req);
     if (!me.hash) return json(res, 400, { error: "Þessi aðgangur skráir sig inn með Google." });
     const key = "pw|" + me.id;
-    if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
     /* Right after logging in with a password somebody else handed over (#273)
        the user has just typed it: they are not asked for it a second time.
        Otherwise the current password proves it is them. */
-    if (!me.mustChange && !(await verifyPassword(String(body?.current || ""), me.salt, me.hash))) {
-      throttle.fail(key);
-      return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
-    }
+    const proven = await proves(key, async () =>
+      me.mustChange || verifyPassword(String(body?.current || ""), me.salt, me.hash));
+    if (proven === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
+    if (!proven) return json(res, 403, { error: "Núverandi lykilorð stemmir ekki." });
     const problem = passwordProblem(String(body?.password || ""));
     if (problem) return json(res, 400, { error: problem });
     if (me.mustChange && await verifyPassword(String(body.password), me.salt, me.hash))
@@ -767,12 +798,11 @@ export function createApp({
     /* The password again (or, for a Google account, the username typed out):
        a phone left unlocked on a table must not be enough to erase a year. */
     const key = "del|" + me.id;
-    if (throttle.blocked(key)) return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
-    const proven = me.hash
-      ? await verifyPassword(String(body?.password || ""), me.salt, me.hash)
-      : String(body?.username || "").trim().toLowerCase() === me.username;
+    const proven = await proves(key, async () => (me.hash
+      ? verifyPassword(String(body?.password || ""), me.salt, me.hash)
+      : String(body?.username || "").trim().toLowerCase() === me.username));
+    if (proven === "blocked") return json(res, 429, { error: "Of margar tilraunir. Bíddu í kortér." });
     if (!proven) {
-      throttle.fail(key);
       return json(res, 403, { error: me.hash ? "Lykilorðið stemmir ekki." : "Skrifaðu notandanafnið þitt til að staðfesta." });
     }
     await store.eraseUser(me.id);
@@ -782,9 +812,13 @@ export function createApp({
     res.end();
   });
 
-  /* --- state --- */
+  /* --- state ---
+     Nobody logged in is 401 (`needUser`), somebody else's progress 403. The
+     page tells them apart (core/server.js `refusal`): after 401 it keeps the
+     pupil's answers and goes to the login; 403 means there is no account to
+     save to, and it lets them go. */
 
-  const ownsState = (u, id) => u && (u.id === id || can(u, "canAdminUsers"));
+  const ownsState = (u, id) => (u.id === id || can(u, "canAdminUsers"));
   /* With the revision, the state format held and the build running (#157):
      the page uses them to tell a deploy and a newer state (core/server.js). */
   /** @param {number} rev @param {any} state @param {number|null} [reset] */
@@ -802,13 +836,15 @@ export function createApp({
     .filter((n) => Number.isInteger(n) && n > 0).slice(0, 16);
 
   on("GET", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
-    const u = await currentUser(req);
-    const id = decodeURIComponent(params[0]);
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    const u = await needUser(req, res);
+    if (!u) return;
+    const id = params[0];
+    if (!ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
+    await store.checkState(id);
     const rec = await store.stateRec(id);
     const extra = { ...(await writesHeader(id, asked(req))) };
     const reset = await store.resetOf(id);
-    if (!rec) return json(res, 404, { error: "Ekkert ástand." },
+    if (!rec) return json(res, 404, { error: "Engin framvinda er vistuð." },
       { ...extra, ...(reset != null ? { "X-State-Reset": String(reset) } : {}) });
     /* An administrator reading a pupil's progress does not get the pupil's
        own text (core/slices.js `ownText`, ADR 0003). */
@@ -817,9 +853,10 @@ export function createApp({
   });
 
   on("PUT", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
-    const u = await currentUser(req);
-    const id = decodeURIComponent(params[0]);
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    const u = await needUser(req, res);
+    if (!u) return;
+    const id = params[0];
+    if (!ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     const owner = u.id === id ? u : (await store.users()).find((x) => x.id === id);
     if (!owner) return json(res, 404, { error: "Notandi fannst ekki." });
 
@@ -827,7 +864,7 @@ export function createApp({
        by field, never the bytes that arrived. */
     const body = await readBody(req, MAX_STATE_BYTES);
     const clean = cleanState(body);
-    if (!clean) return json(res, 400, { error: "Ástandið vantar." });
+    if (!clean) return json(res, 400, { error: "Framvinduna vantar." });
     /* The curriculum ceiling is cached inside the state so the program obeys it
        with no network — and it therefore comes back up with the state, written
        by a browser the server does not control. It is OVERWRITTEN here from the
@@ -865,7 +902,9 @@ export function createApp({
     const wid = /^[A-Za-z0-9_-]{8,32}$/.exec(String(req.headers["x-write-id"] || ""));
     /* `If-None-Match: *`: a page's first write, only if nothing is stored. */
     const fresh = !m && String(req.headers["if-none-match"] || "").trim() === "*";
-    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh });
+    const out = await store.putState(id, clean, { expectRev: m ? Number(m[1]) : null, writeId: wid ? wid[0] : null, fresh, account: true });
+    /* Erased while this save was on its way (store.mjs `hasUser`). */
+    if (out.ok === false && out.gone) return json(res, 404, { error: "Notandi fannst ekki." });
     /* Reset by an administrator since this page's revision: what it holds
        was counted from progress that is gone, and is not written back. */
     /* `=== false`, not `!out.ok`: without strictNullChecks, tsc tells PutResult's two shapes apart only by it. */
@@ -900,17 +939,20 @@ export function createApp({
         await audit("kerfi", "sett í yfirferð", id, why);
       }
     }
+    if (u.id !== id) await audit(u.id, "skrifaði yfir framvindu", id);
     return json(res, 200, { ok: true, rev: out.rev }, revHeaders(out.rev, clean));
   });
 
   on("DELETE", /^\/state\/([^/]+)$/, async (req, res, { params }) => {
-    const u = await currentUser(req);
-    const id = decodeURIComponent(params[0]);
-    if (!u || !ownsState(u, id)) return json(res, 403, { error: "Ekki þitt ástand." });
+    const u = await needUser(req, res);
+    if (!u) return;
+    const id = params[0];
+    if (!ownsState(u, id)) return json(res, 403, { error: "Þetta er ekki þín framvinda." });
     /* A reset, not an erasure: the revision stays, so an open page or a copy
        on a device cannot bring the progress back (#157, store.deleteState). */
     await store.deleteState(id, { reset: true });
     forget(id);
+    if (u.id !== id) await audit(u.id, "núllstillti framvindu", id);
     res.writeHead(204, securityHeaders(req)); res.end();
   });
 
@@ -921,8 +963,8 @@ export function createApp({
      nothing can fall out of step with what is actually stored. */
 
   const cardCache = new Map();      // id -> { key, card }
-  const partCache = new Map();      // id -> { rev, part }   (rarity contribution)
-  const forget = (id) => { cardCache.delete(id); partCache.delete(id); };
+  const tally = createTally();      // the rarity counts, one contribution per saved revision
+  const forget = (id) => { cardCache.delete(id); tally.forget(id); };
 
   /**
    * The states `viewer` may see. ONE function decides this, so the board, the
@@ -1005,14 +1047,8 @@ export function createApp({
   async function rarityNow() {
     const users = await store.users();
     const active = new Set(users.filter((x) => x.status === "active").map((x) => x.id));
-    const parts = (await store.allStates())
-      .filter((s) => active.has(s.id))
-      .map((s) => {
-        let hit = partCache.get(s.id);
-        if (!hit || hit.rev !== s.rev) { hit = { rev: s.rev, part: contribution(s.state) }; partCache.set(s.id, hit); }
-        return hit.part;
-      });
-    return aggregate(parts);
+    return tally.sync((await store.allStates()).filter((s) => active.has(s.id))
+      .map(({ id, rev, state }) => ({ id, rev, part: () => contribution(state) })));
   }
 
   on("GET", "/badges/stats", async (req, res) => {
@@ -1087,19 +1123,9 @@ export function createApp({
     return json(res, 200, { week, lastWeek: weekResult(last, scores) });
   });
 
-  /* --- duels (core/duel.js) ---------------------------------------------
-   * Who may be challenged is the leaderboard's own rule: `visibleStates`, so
-   * only somebody in the same group who has chosen to be shown — and only by
-   * somebody who has chosen the same. The tidy-up (`pruneDuels`) runs inside
-   * every read and write: a void duel is gone the next time anybody looks,
-   * and no job has to run at midnight. The only limit is `DUEL.maxOpen`
-   * open duels per person, which is what keeps the file small.
-   *
-   * THE SERVER GRADES. A browser gets its seeds when the pupil presses
-   * play (`/start`), builds its questions, and posts its ANSWERS; the server
-   * builds the same questions from the same seeds and judges them with the
-   * same code. What the browser says the score was is not asked for. What
-   * this does and does not stop is written out in docs/API.md. */
+  /* --- duels — server/duels.mjs -----------------------------------------
+   * Two pupils, the same plan, the server grades. Routes: GET + POST /duels,
+   * POST /duels/:id/start, POST /duels/:id/result. */
 
   /* The lexicon duels are built from: the filtered vocabulary, for everyone —
      exactly what `lexForDuels` in src/js/app.js gives a browser. Built on the
@@ -1110,245 +1136,13 @@ export function createApp({
     ? buildLexicon(DATA, { hide: new Set(DATA.blocked) }) : lex);
   const DUEL_DEPS = { nextTask, buildTask, makeView, applyEffects, blankState, newSession, createPolicy };
 
-  /* One player's questions, with their signature. Building them is a few
-     hundred builder calls, so the last ones are remembered: built when the
-     pupil starts, used again when the answers arrive. Nothing depends on the
-     memory — after a restart they are simply built again. */
-  const duelBuilt = new Map();
-  const DUEL_BUILT_MAX = 200;
-  function questionsFor(d, side) {
-    const k = `${d.id}/${side}`;
-    let q = duelBuilt.get(k);
-    if (!q) {
-      const tasks = duelTasks(lexForDuels(), { ...d, side, key: d.keys[side] }, DUEL_DEPS);
-      q = { tasks, sig: signature(tasks) };
-      duelBuilt.set(k, q);
-      if (duelBuilt.size > DUEL_BUILT_MAX) duelBuilt.delete(duelBuilt.keys().next().value);
-    }
-    return q;
-  }
-  const newSeed = () => crypto.randomBytes(4).readUInt32BE(0);
+  createDuels({ store, lexFor: lexForDuels, deps: DUEL_DEPS, judge, groupOf, visibleStates, shareOf,
+    ceilingFor, dataPrint: DUEL_DATA }).routes({ on, json, readBody, needUser });
 
-  async function duelNames(viewer) {
-    const users = await store.users();
-    const out = {};
-    users.filter((x) => groupOf(x) === groupOf(viewer)).forEach((x) => { out[x.id] = x.name || x.username; });
-    return out;
-  }
-
-  async function myDuels(u, now = Date.now()) {
-    let list = await store.duels();
-    const kept = pruneDuels(list, now);
-    if (kept.length !== list.length) {
-      list = (await store.updateDuels((cur) => {
-        const k = pruneDuels(cur, now);
-        return k.length !== cur.length ? k : null;
-      })) || kept;
-    }
-    const names = await duelNames(u);
-    /* viewFor is null exactly for a duel `u` is not in (sideOf). */
-    return list.flatMap((d) => { const v = viewFor(d, u.id, names, now); return v ? [v] : []; })
-      .sort((x, y) => y.created - x.created);
-  }
-
-  /* A pupil's progress as the guide reads it: the stored state with the
-     ceiling (and the teacher's decisions in it) the server holds. */
-  /** @returns {Promise<any>} */
-  const guideView = async (id, st) => ({ guide: (st && st.guide) || null, allowed: await ceilingFor(id) });
-
-  on("GET", "/duels", async (req, res) => {
-    const u = await needUser(req, res);
-    if (!u) return;
-    const share = shareOf(u).board;
-    const others = [];
-    if (share) for (const x of (await visibleStates(u)).filter((y) => y.id !== u.id)) {
-      /* Not somebody whose duels have not opened on Námsleiðin yet. */
-      if (!featureOpen(await guideView(x.id, x.state), "einvigi")) continue;
-      others.push({ id: x.id, name: x.user.name || x.user.username });
-    }
-    return json(res, 200, {
-      duels: await myDuels(u), canChallenge: others, shown: share, review: !!u.review,
-      sizes: DUEL.sizes, hours: DUEL.hours, maxOpen: DUEL.maxOpen,
-    });
-  });
-
-  on("POST", "/duels", async (req, res) => {
-    const u = await needUser(req, res);
-    if (!u) return;
-    const body = await readBody(req);
-    const topic = String(body?.topic || ""), n = Number(body?.n), opp = String(body?.opponent || "");
-    if (!validTopic(topic)) return json(res, 400, { error: "Óþekkt efni." });
-    if (!validSize(n)) return json(res, 400, { error: `Einvígi er ${DUEL.sizes.join(", ")} spurningar.` });
-    if (!shareOf(u).board) return json(res, 403, { error: "Til að skora á aðra þarftu sjálf(ur) að vera á stigatöflunni." });
-    if (opp === u.id) return json(res, 400, { error: "Þú getur ekki skorað á sjálfa(n) þig." });
-    const target = (await visibleStates(u)).find((x) => x.id === opp);
-    if (!target) return json(res, 404, { error: "Þessi notandi er ekki á stigatöflunni í hópnum þínum." });
-    const mine = await store.stateRec(u.id);
-    /* Only what BOTH players have on: each one's ceiling AND choice. */
-    const polOf = async (id, st) => createPolicy(await ceilingFor(id), st ? chosenPolicy(st) : null);
-    let skills = duelSkills(topic, await polOf(u.id, mine && mine.state), await polOf(opp, target.state));
-    if (!skills.length) return json(res, 400, { error: "Þetta efni er ekki í námsefni ykkar beggja." });
-    /* Námsleiðin (#283): nobody is challenged before duels have been
-       explained to them — no duel is made, so nothing is forfeited — and a
-       duel draws only on the question types BOTH have met, read here from
-       each one's stored progress (core/duel.js `duelTypes`). A pupil with
-       no guide record has met them all. */
-    const meG = await guideView(u.id, mine && mine.state), themG = await guideView(opp, target.state);
-    if (!featureOpen(meG, "einvigi")) return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.notYetMe, reason: "guide" });
-    if (!featureOpen(themG, "einvigi")) return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.notYet, reason: "guide" });
-    const both = duelTypes(skills, metTypes(meG), metTypes(themG));
-    if (both.common < DUEL.minCommon || (both.types && !both.types.length))
-      return json(res, 409, { error: GUIDE_TEXTS.practiceDuel.few, reason: "common" });
-    skills = both.skills;
-    const now = Date.now();
-    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
-    let made = /** @type {Record<string, any>|null} */ (null);
-    await store.updateDuels((cur) => {
-      const list = pruneDuels(cur, now);
-      if (openCount(list, u.id, now) >= DUEL.maxOpen) {
-        problem = `Þú ert með ${DUEL.maxOpen} opin einvígi. Kláraðu eitthvert þeirra fyrst.`; return null;
-      }
-      if (openCount(list, opp, now) >= DUEL.maxOpen) {
-        problem = "Þessi notandi er með of mörg opin einvígi í augnablikinu."; return null;
-      }
-      made = {
-        id: crypto.randomBytes(9).toString("base64url"), a: u.id, b: opp, topic, n, skills,
-        ...(both.types ? { types: both.types } : {}),
-        /* `seed` makes the plan both share; `keys` each player's own
-           questions. None of the three leaves the server before its player
-           presses play. */
-        seed: newSeed(), keys: { a: newSeed(), b: newSeed() },
-        level: duelLevel(mine ? mine.state : null, target.state, topic),
-        /* Each player's own level, for the handicap (core/duel.js). */
-        lv: { a: topicLevel(mine ? mine.state : null, topic), b: topicLevel(target.state, topic) },
-        data: DUEL_DATA,
-        created: now, deadline: now + DUEL.hours * 3600000,
-        res: { a: null, b: null },
-      };
-      return [...list, made];
-    });
-    if (problem) return json(res, 409, { error: problem });
-    return json(res, 200, { ok: true, duel: viewFor(made, u.id, await duelNames(u), now) });
-  });
-
-  /* A pupil presses play: the seeds of THEIR questions, and no sooner. The
-     moment is written down (`started`), once; pressing play again — after a
-     reload, on another device — gives the same seeds and the same questions. */
-  on("POST", /^\/duels\/([A-Za-z0-9_-]{6,40})\/start$/, async (req, res, { params }) => {
-    const u = await needUser(req, res);
-    if (!u) return;
-    const id = params[0];
-    const now = Date.now();
-    /* Set in the update (see `clash` above). */
-    let problem = /** @type {[number, string]|null} */ (null);
-    let duel = /** @type {Record<string, any>|null} */ (null);
-    let side = /** @type {string|null|undefined} */ (null);
-    await store.updateDuels((cur) => {
-      const list = pruneDuels(cur, now);
-      const d = list.find((x) => x.id === id);
-      side = d && sideOf(d, u.id);
-      if (!side) { problem = [404, "Einvígið er ekki til."]; return null; }
-      if (duelStatus(d, now) !== "open") { problem = [409, "Einvígið er búið."]; return null; }
-      if (d.res[side]) { problem = [409, "Þú hefur þegar skilað í þessu einvígi."]; return null; }
-      duel = d;
-      if (d.keys && d.started && d.started[side]) return null;      // nothing new to write
-      /* A duel made before duels had keys has none of its own yet. */
-      d.keys ||= { a: newSeed(), b: newSeed() };
-      (d.started ||= {})[side] ||= now;
-      return list;
-    });
-    if (problem) return json(res, problem[0], { error: problem[1] });
-    const started = setInUpdate(duel), mySide = setInUpdate(side);
-    const q = questionsFor(started, mySide);
-    return json(res, 200, {
-      ok: true, duel: viewFor(started, u.id, await duelNames(u), now),
-      seed: started.seed, key: started.keys[mySide],
-      /* What the server will grade. A browser that built something else
-         (an old tab after an update) can say so before the first question. */
-      sig: q.sig,
-    });
-  });
-
-  /* The answers. `{ answers: [response | null, …], sig }` — one response per
-     question, in order, in the shapes core/answer.js lists; `sig` is the
-     signature of the questions the browser asked. The score is worked out
-     here and nowhere else. The answers are graded and dropped, never stored. */
-  on("POST", /^\/duels\/([A-Za-z0-9_-]{6,40})\/result$/, async (req, res, { params }) => {
-    const u = await needUser(req, res);
-    if (!u) return;
-    const id = params[0];
-    /* Twenty answers of at most ANSWER_LIMITS.bytes each, and the wrapping. */
-    const body = await readBody(req, 20 * ANSWER_LIMITS.bytes + 4096);
-    const answers = body?.answers;
-    const sig = typeof body?.sig === "string" ? body.sig.slice(0, 40) : null;
-    if (!Array.isArray(answers) || !sig) {
-      /* A browser still running a program from before the server graded duels sends a score. */
-      return json(res, 400, { error: "Ógild niðurstaða. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
-    }
-    const now = Date.now();
-    /** @param {Record<string, any>[]} list
-        @returns {{ problem: [number, string], d?: undefined, side?: undefined }
-          |{ problem?: undefined, d: Record<string, any>, side: "a"|"b" }} */
-    const open = (list) => {
-      const d = list.find((x) => x.id === id);
-      const side = d && sideOf(d, u.id);
-      if (!side) return { problem: [404, "Einvígið er ekki til."] };
-      if (duelStatus(d, now) !== "open") return { problem: [409, "Einvígið er búið."] };
-      if (d.res[side]) return { problem: [409, "Þú hefur þegar skilað í þessu einvígi."] };
-      /* Nobody can have answered questions they were never given. */
-      if (!d.keys || !d.started || !d.started[side]) return { problem: [409, "Einvígið er ekki hafið."] };
-      if (answers.length > d.n) return { problem: [400, "Ógild niðurstaða."] };
-      return { d, side };
-    };
-    const first = open(pruneDuels(await store.duels(), now));
-    if (first.problem) return json(res, first.problem[0], { error: first.problem[1] });
-    const q = questionsFor(first.d, first.side);
-    if (sig !== q.sig) {
-      /* The browser asked other questions than these (other data, an old
-         tab). Grading its answers against ours would be noise, so nothing is
-         stored and the duel can be played again. */
-      return json(res, 409, { error: "Spurningarnar stemma ekki við þjóninn. Endurhladdu síðuna (F5) og spilaðu einvígið aftur." });
-    }
-    const { c, n } = gradeDuel(q.tasks, answers, judge);
-    let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` above)
-    let view = /** @type {Record<string, any>|null} */ (null);
-    await store.updateDuels((cur) => {
-      const list = pruneDuels(cur, now);
-      /* Asked again inside the write: the other tab may have got here first. */
-      const again = open(list);
-      if (again.problem) { problem = again.problem; return null; }
-      again.d.res[again.side] = { c, n, at: now };
-      view = again.d;
-      return list;
-    });
-    if (problem) return json(res, problem[0], { error: problem[1] });
-    duelBuilt.delete(`${id}/${first.side}`);
-    return json(res, 200, { ok: true, duel: viewFor(view, u.id, await duelNames(u), now) });
-  });
-
-  /* --- the teacher: the class's patterns and assignments ----------
-   *
-   * Two things a teacher needs: the error patterns of the whole class on one
-   * screen, and homework they can set and check.
-   *
-   * WHO: a guardian of the group (`canTeach`, the group's own adult — the
-   * teacher of a class, the parent of a family), and the administrator, for
-   * any group. `needTeacher` is the one check, and the group a guardian asks
-   * about must be their own: another group's guardian gets 403, a pupil 403,
-   * nobody logged in 401.
-   *
-   * WHAT the teacher sees of a pupil: the nickname, the figures of each error
-   * pattern (`pupilStandings`, core/classview.js — the very numbers the pupil
-   * sees under Framvinda, by the same function), and the result of each
-   * assignment as numbers. Only learners who are active and in the group.
-   * Not the examples a pattern keeps, not a date, not whether they are on the
-   * board, and nothing they typed: the state does not hold it. The privacy
-   * notice says so (server/privacy.mjs), and the pupil's own account page
-   * names the group's teachers.
-   *
-   * Views are not written to the audit trail — a teacher looks every day, and
-   * 2,000 lines of "looked" would bury what the trail is for. Setting and
-   * removing an assignment is written there. */
+  /* --- the teacher: patterns and assignments — server/teacher.mjs
+   * Who may act as teacher of a group: `needTeacher`, the one check, here
+   * because every teacher module shares it. The routes and what a teacher
+   * sees of a pupil are in server/teacher.mjs. */
 
   /** May this request act as teacher of `groupId` (default: their own)?
       Answers the request itself if not, and returns `{ me, group, name }`. */
@@ -1367,231 +1161,8 @@ export function createApp({
     return { me, group, name: groups[group].name };
   }
 
-  /** The learners of a group, each with the figures of their patterns. */
-  async function pupilsOf(group) {
-    const users = (await store.users()).filter((u) =>
-      u.role === "learner" && u.status === "active" && groupOf(u) === group);
-    const out = [];
-    for (const u of users) {
-      const rec = await store.stateRec(u.id);
-      out.push({ id: u.id, name: u.name || u.username, practised: !!rec,
-        diag: rec ? pupilStandings(rec.state) : {} });
-    }
-    return out.sort(byName);
-  }
-
-  /* The list of assignments, tidied: a closed one is erased `keepDays` after
-     its deadline, the next time anybody looks (as duels are). */
-  async function assignmentsNow(now = Date.now()) {
-    let list = await store.assignments();
-    const kept = pruneAssignments(list, now);
-    if (kept.length !== list.length) {
-      list = (await store.updateAssignments((cur) => {
-        const k = pruneAssignments(cur, now);
-        return k.length !== cur.length ? k : null;
-      })) || kept;
-    }
-    return list;
-  }
-
-  /** Which groups this user teaches: their own, or every group for the
-      administrator. For the group picker in Skólastofan. */
-  on("GET", "/teacher/groups", async (req, res) => {
-    const t = await needTeacher(req, res);
-    if (!t) return;
-    const users = await store.users();
-    const groups = await groupsNow();
-    const ids = can(t.me, "canAdminUsers") ? Object.keys(groups) : [t.group];
-    return json(res, 200, {
-      mine: groupOf(t.me),
-      groups: ids.map((id) => ({ id, name: groups[id].name,
-        pupils: users.filter((u) => u.role === "learner" && u.status === "active" && groupOf(u) === id).length })),
-    });
-  });
-
-  /* The class's error patterns. `columns` is the class's worst
-     first (core/classview.js `classColumns`); "Ógreint" rides in each
-     pupil's `diag` under its own id and is drawn last. */
-  on("GET", "/teacher/patterns", async (req, res, { url }) => {
-    const t = await needTeacher(req, res, url.searchParams.get("group"));
-    if (!t) return;
-    const pupils = await pupilsOf(t.group);
-    return json(res, 200, { group: { id: t.group, name: t.name }, pupils,
-      columns: classColumns(pupils).map((c) => c.id) });
-  });
-
-  /* The same table as a file, for a spreadsheet. */
-  on("GET", "/teacher/patterns.csv", async (req, res, { url }) => {
-    const t = await needTeacher(req, res, url.searchParams.get("group"));
-    if (!t) return;
-    const buf = Buffer.from(patternCSV(await pupilsOf(t.group)), "utf8");
-    res.writeHead(200, {
-      "Content-Type": "text/csv; charset=utf-8", "Content-Length": buf.length,
-      "Cache-Control": "no-store",
-      "Content-Disposition": `attachment; filename="villumynstur-${dayOf()}.csv"`,
-      ...securityHeaders(req),
-    });
-    res.end(buf);
-  });
-
-  /* The skill map of ONE pupil, for their teacher — the same
-     map the pupil has under Framvinda, drawn by the same code from what
-     `teacherMap` (core/skillmap.js) leaves in: per curriculum node the
-     mastery mark and the counts it rests on, reviews due and waiting, the
-     active error patterns, and the cells missed, as grammar. Not when
-     anything was practised, no XP — see `teacherMap`. Not the words missed
-     either, except the words that are HARD (#17, docs/PRIVACY.md §1a):
-     their list is beside the map, never inside it.
-
-     Authorised exactly as the class table: `needTeacher` holds a guardian to
-     their own group, and the pupil must be an active learner OF THAT GROUP.
-     A pupil of another group, a guardian, somebody pending or blocked and an
-     id that does not exist all get the same 404, so the answer cannot be
-     used to learn who exists. Not audited, as the table is not. */
-  on("GET", "/teacher/skillmap", async (req, res, { url }) => {
-    const t = await needTeacher(req, res, url.searchParams.get("group"));
-    if (!t) return;
-    const id = String(url.searchParams.get("pupil") || "");
-    const u = (await store.users()).find((x) => x.id === id);
-    if (!u || u.role !== "learner" || u.status !== "active" || groupOf(u) !== t.group)
-      return json(res, 404, { error: "Nemandinn er ekki í þessum hópi." });
-    const rec = await store.stateRec(u.id);
-    /* `migrate` gives every field its shape; a pupil who has not practised
-       gets the map of a blank state — every node "Of fá svör". */
-    const S = migrate(rec ? rec.state : null);
-    /* The ceiling as the server holds it NOW, with the teacher's decisions
-       about Námsleiðin in it: the copy saved with the progress is the one
-       the pupil's browser last had. For a pupil on the guide the policy
-       below is gated and carries the one it was laid on (`ungated`), from
-       which `teacherMap` reads what is switched on, and says apart what
-       only waits for its sitting. */
-    S.allowed = await ceilingFor(u.id);
-    return json(res, 200, { group: { id: t.group, name: t.name },
-      pupil: { id: u.id, name: u.name || u.username, practised: !!rec },
-      map: teacherMap(S, Date.now(), effectivePolicy(S)),
-      /* #17: the words that are hard for this pupil, each with its reason,
-         which never names a day (core/wordknowledge.js `hardWords`). */
-      hard: hardWords(S).map(({ lemma, word, why }) => ({ lemma, cls: word.slice(lemma.length + 1), why })) });
-  });
-
-  /* The assignments of a group, with who has done them, their
-     scores, and the class's patterns on each one's material. */
-  on("GET", "/teacher/assignments", async (req, res, { url }) => {
-    const t = await needTeacher(req, res, url.searchParams.get("group"));
-    if (!t) return;
-    const now = Date.now();
-    const pupils = await pupilsOf(t.group);
-    const list = (await assignmentsNow(now)).filter((a) => a.group === t.group)
-      .sort((x, y) => y.created - x.created)
-      .map((a) => {
-        const only = patternsOf(a.target, typesOfSkill);
-        return {
-          id: a.id, target: a.target, n: a.n, due: a.due, note: a.note || "",
-          created: a.created, open: isOpen(a, now),
-          results: pupils.map((p) => {
-            const r = (a.res || {})[p.id];
-            return { id: p.id, name: p.name,
-              /* Numbers only: not when it was done, nor how many tries —
-                 the notice promises the teacher does not see when or how
-                 long a pupil practises. */
-              res: r ? { i: r.i, j: r.j, c: r.c, done: !!r.done } : null };
-          }),
-          columns: classColumns(pupils, only).map((c) => c.id),
-        };
-      });
-    return json(res, 200, { group: { id: t.group, name: t.name }, limits: ASSIGN,
-      assignments: list,
-      /* The figures behind `columns`, once for all the assignments. */
-      pupils: pupils.map((p) => ({ id: p.id, name: p.name, diag: p.diag })) });
-  });
-
-  on("POST", "/teacher/assignments", async (req, res) => {
-    const body = await readBody(req, 4096);
-    const t = await needTeacher(req, res, body?.group);
-    if (!t) return;
-    const target = cleanTarget(body?.target);
-    if (!target) return json(res, 400, { error: "Veldu efni verkefnisins." });
-    const n = Number(body?.n);
-    if (!ASSIGN.sizes.includes(n))
-      return json(res, 400, { error: `Fjöldi spurninga: ${ASSIGN.sizes.join(", ")}.` });
-    const now = Date.now();
-    const bad = dueProblem(body?.due, now);
-    if (bad) return json(res, 400, { error: bad });
-    const note = tidyName(body?.note).slice(0, ASSIGN.noteMax);
-    if (/[<>]/.test(note)) return json(res, 400, { error: "Athugasemdin má ekki innihalda < eða >." });
-    let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
-    let made = /** @type {Record<string, any>|null} */ (null);
-    await store.updateAssignments((cur) => {
-      const list = pruneAssignments(cur, now);
-      if (openAssignments(list, t.group, now) >= ASSIGN.maxOpen) {
-        problem = `Hópurinn er með ${ASSIGN.maxOpen} opin verkefni. Eyddu einhverju þeirra fyrst.`;
-        return null;
-      }
-      made = { id: crypto.randomBytes(9).toString("base64url"), group: t.group, by: t.me.id,
-        target, n, due: body.due, note, created: now, res: {} };
-      return [...list, made];
-    });
-    if (problem) return json(res, 409, { error: problem });
-    await audit(t.me.id, "setti verkefni", null, `${t.group}: ${target.kind} ${target.id}`);
-    return json(res, 200, { ok: true, assignment: viewForPupil(made, null, now) });
-  });
-
-  on("DELETE", /^\/teacher\/assignments\/([A-Za-z0-9_-]{6,40})$/, async (req, res, { params }) => {
-    const a = (await store.assignments()).find((x) => x.id === params[0]);
-    /* The group is the assignment's own: a teacher of another group gets the
-       same 403 as for asking about that group, and learns nothing more. */
-    const t = await needTeacher(req, res, a ? a.group : null);
-    if (!t) return;
-    if (!a) return json(res, 404, { error: "Verkefnið er ekki til." });
-    await store.updateAssignments((list) => {
-      const rest = list.filter((x) => x.id !== a.id);
-      return rest.length !== list.length ? rest : null;
-    });
-    await audit(t.me.id, "eyddi verkefni", null, t.group);
-    res.writeHead(204, securityHeaders(req)); res.end();
-  });
-
-  /* The pupil's side. Only a learner has assignments; an open one is listed
-     until its deadline has passed. */
-  on("GET", "/assignments", async (req, res) => {
-    const u = await needUser(req, res);
-    if (!u) return;
-    if (u.role !== "learner") return json(res, 200, { assignments: [] });
-    const now = Date.now();
-    const list = (await assignmentsNow(now))
-      .filter((a) => a.group === groupOf(u) && isOpen(a, now))
-      .sort((x, y) => x.due.localeCompare(y.due) || x.created - y.created)
-      .map((a) => viewForPupil(a, u.id, now));
-    return json(res, 200, { assignments: list });
-  });
-
-  on("POST", /^\/assignments\/([A-Za-z0-9_-]{6,40})\/result$/, async (req, res, { params }) => {
-    const u = await needUser(req, res);
-    if (!u) return;
-    const body = await readBody(req, 4096);
-    const now = Date.now();
-    let problem = /** @type {[number, string]|null} */ (null);   // set in the update (see `clash` above)
-    let view = /** @type {ReturnType<typeof viewForPupil>|null} */ (null);
-    await store.updateAssignments((cur) => {
-      const list = pruneAssignments(cur, now);
-      const a = list.find((x) => x.id === params[0]);
-      if (!a || a.group !== groupOf(u) || u.role !== "learner") {
-        problem = [404, "Verkefnið er ekki til."]; return null;
-      }
-      if (!isOpen(a, now)) { problem = [409, "Skiladagurinn er liðinn."]; return null; }
-      const r = cleanResult(body, a.n);
-      if (!r) { problem = [400, "Ógild niðurstaða."]; return null; }
-      const prev = (a.res ||= {})[u.id] || null;
-      if (prev && (prev.tries || 0) >= ASSIGN.maxTries) {
-        problem = [429, "Þú hefur sent þetta verkefni mjög oft. Niðurstaðan þín er geymd."]; return null;
-      }
-      a.res[u.id] = recordResult(prev, r, a.n, now);
-      view = viewForPupil(a, u.id, now);
-      return list;
-    });
-    if (problem) return json(res, problem[0], { error: problem[1] });
-    return json(res, 200, { ok: true, assignment: view });
-  });
+  createTeacher({ store, groupOf, groupsNow, can, ceilingFor, audit, tidyName })
+    .routes({ on, json, readBody, needUser, needTeacher, securityHeaders });
 
   /* --- the class goal --------------------------
    * A weekly target the group reaches together, set by its teacher; one bar
@@ -1723,14 +1294,14 @@ export function createApp({
   });
 
   on("GET", /^\/admin\/users\/([^/]+)\/policy$/, async (req, res, { params }) => {
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     if (!(await needCeilingRight(req, res, id))) return;
     const all = await store.policies();
     return json(res, 200, { policy: await ceilingFor(id), own: !!all[id] });
   });
 
   on("PUT", /^\/admin\/users\/([^/]+)\/policy$/, async (req, res, { params }) => {
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const me = await needCeilingRight(req, res, id);
     if (!me) return;
     const body = await readBody(req);
@@ -1753,27 +1324,6 @@ export function createApp({
     return json(res, 200, { ok: true, policy: clean, own: true });
   });
 
-  /* --- word definitions from the installed data set --- */
-
-  on("GET", "/definitions", async (req, res, { url }) => {
-    const map = await store.dataset();
-    if (!map) return json(res, 404, { error: "Ekkert gagnasafn uppsett." });
-    const binId = url.searchParams.get("bin_id");
-    const lemma = (url.searchParams.get("lemma") || "").toLowerCase();
-    const cls = url.searchParams.get("cls") || "";
-    let hit = (binId && map[binId]) || null;
-    /* The lemma fallback is where the *sá* fault could come back: one lemma, two
-       word classes, one definition. It is only used when the class agrees — and
-       an entry that does not record its class is not trusted for it at all. */
-    if (!hit && lemma) {
-      const byLemma = map["l:" + lemma];
-      if (byLemma && byLemma.cls && (!cls || byLemma.cls === cls)) hit = byLemma;
-    }
-    if (hit && hit.cls && cls && hit.cls !== cls) hit = null;
-    if (!hit) return json(res, 404, { error: "Engin skýring." });
-    return json(res, 200, hit);
-  });
-
   /* --- error reports (src/js/ui/reports.js) -----------------------------
    * A child (or anybody logged in) flags a question that looks wrong. What is
    * kept: their own words, the kind of problem, and the question as the
@@ -1783,7 +1333,8 @@ export function createApp({
    * characters, a snapshot of 60 kB, 40 reports per person per day and 3,000
    * kept in all (the oldest reviewed ones go first). */
   const REPORT_KINDS = new Set(["villa", "setning", "skyring", "annad"]);
-  const REPORT_STATUS = new Set(["ny", "villa", "ekkivilla", "lagad"]);
+  /* With the words the audit trail has for them (ui/reports.js REPORT_STATUS). */
+  const REPORT_STATUS = new Map([["ny", "Ný"], ["villa", "Staðfest villa"], ["ekkivilla", "Ekki villa"], ["lagad", "Lagað"]]);
   const REPORT_MAX = 3000, REPORT_PER_DAY = 40;
 
   on("POST", "/reports", async (req, res) => {
@@ -1798,7 +1349,10 @@ export function createApp({
     const now = Date.now(), dayAgo = now - 86400000;
     let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` above)
     let made = /** @type {Record<string, any>|null} */ (null);
-    await store.updateReports((list) => {
+    let gone = false;
+    await store.updateReports(async (list) => {
+      /* Erased while the report was on its way (store.mjs `hasUser`). */
+      if (!(await store.hasUser(u.id))) { gone = true; return null; }
       if (list.filter((r) => r.by === u.id && r.at > dayAgo).length >= REPORT_PER_DAY) {
         problem = "Þú hefur sent margar tilkynningar í dag. Takk! Reyndu aftur á morgun."; return null;
       }
@@ -1816,6 +1370,7 @@ export function createApp({
       }
       return next;
     });
+    if (gone) return json(res, 401, { error: "Ekki innskráð(ur)." });
     if (problem) return json(res, 429, { error: problem });
     return json(res, 200, { ok: true, id: setInUpdate(made).id });
   });
@@ -1884,7 +1439,7 @@ export function createApp({
   on("POST", /^\/admin\/users\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const body = await readBody(req);
     const groups = await groupsNow();
     let problem = /** @type {string|null} */ (null);   // set in the update (see `clash` in /auth/register)
@@ -1921,7 +1476,7 @@ export function createApp({
            who can read every child's progress. */
         if (body.role === "admin" && u.role !== "admin" &&
             users.filter((x) => x.role === "admin").length >= MAX_ADMINS) {
-          problem = `Það mega mest vera ${MAX_ADMINS} umsjónarreikningar.`; return null;
+          problem = `Umsjónarreikningar mega ekki vera fleiri en ${MAX_ADMINS}.`; return null;
         }
         if (u.role !== body.role) did.push("hlutverk: " + body.role);
         u.role = body.role;
@@ -1935,6 +1490,7 @@ export function createApp({
         const name = tidyName(body.name);
         problem = nameProblem(name, users, u.id, groupOf(u));
         if (problem) return null;
+        if (u.name !== name) did.push("breytti nafni");
         u.name = name;
       }
       if (body?.review === false && u.review) { delete u.review; did.push("lauk yfirferð"); }
@@ -1952,8 +1508,8 @@ export function createApp({
   on("DELETE", /^\/admin\/users\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
-    if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt sjálfum þér." });
+    const id = params[0];
+    if (id === me.id) return json(res, 400, { error: "Þú getur ekki eytt eigin aðgangi hér." });
     await store.eraseUser(id);
     forget(id);
     await audit(me.id, "eyddi aðgangi", id);
@@ -1962,11 +1518,11 @@ export function createApp({
 
   /* A forgotten password. There is no email in this program, on purpose, so
      the way back in goes through a person: the administrator presses a button
-     and reads four words to the family. Every device is logged out. */
+     and reads five words and a number to the family. Every device is logged out. */
   on("POST", /^\/admin\/users\/([^/]+)\/password$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const password = makePassword();
     const { salt, hash } = await hashPassword(password);
     let found = false;
@@ -1988,7 +1544,7 @@ export function createApp({
   on("GET", /^\/admin\/users\/([^/]+)\/export$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const u = (await store.users()).find((x) => x.id === decodeURIComponent(params[0]));
+    const u = (await store.users()).find((x) => x.id === params[0]);
     if (!u) return json(res, 404, { error: "Notandi fannst ekki." });
     await audit(me.id, "sótti gögn notanda", u.id);
     return sendFile(res, `fallaskoli-${u.username}.json`, await dossier(u));
@@ -2009,7 +1565,7 @@ export function createApp({
     const body = await readBody(req);
     const list = Array.isArray(body?.hidden) ? body.hidden.map(String).slice(0, 500) : [];
     await store.setHidden(list);
-    await audit(me.id, "breytti földum á stigatöflu");
+    await audit(me.id, "breytti földum notendum á stigatöflu");
     return json(res, 200, { ok: true, hidden: list });
   });
 
@@ -2024,7 +1580,7 @@ export function createApp({
     return json(res, 200, (await store.invites()).map((i) => ({
       id: i.id, code: i.code, group: i.group, note: i.note || "", max: i.max,
       uses: i.uses || 0, exp: i.exp, created: i.created,
-      live: new Date(i.exp).getTime() > now && (i.uses || 0) < i.max,
+      live: inviteLive(i, now),
     })));
   });
 
@@ -2051,7 +1607,7 @@ export function createApp({
   on("DELETE", /^\/admin\/invites\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     await store.updateInvites((list) => list.filter((i) => i.id !== id));
     await audit(me.id, "afturkallaði boðskóða");
     res.writeHead(204, securityHeaders(req)); res.end();
@@ -2090,19 +1646,21 @@ export function createApp({
   on("POST", /^\/admin\/groups\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
+    const id = params[0];
     const name = groupName((await readBody(req))?.name);
     if (!name) return json(res, 400, { error: "Heiti hóps: 2–40 stafir." });
-    if (!(await groupsNow())[id]) return json(res, 404, { error: "Hópurinn er ekki til." });
+    const was = (await groupsNow())[id];
+    if (!was) return json(res, 404, { error: "Hópurinn er ekki til." });
     await store.updateGroups((g) => { g[id] = { ...(g[id] || {}), name }; return g; });
+    if (was.name !== name) await audit(me.id, "breytti heiti hóps", null, id);
     return json(res, 200, { ok: true });
   });
 
   on("DELETE", /^\/admin\/groups\/([^/]+)$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;
-    const id = decodeURIComponent(params[0]);
-    if (id === DEFAULT_GROUP) return json(res, 400, { error: "Aðalhópnum er ekki eytt." });
+    const id = params[0];
+    if (id === DEFAULT_GROUP) return json(res, 400, { error: "Ekki er hægt að eyða aðalhópnum." });
     if ((await store.users()).some((u) => groupOf(u) === id))
       return json(res, 400, { error: "Færðu notendurna í annan hóp fyrst." });
     await store.updateGroups((g) => { delete g[id]; return g; });
@@ -2142,9 +1700,12 @@ export function createApp({
     if (status && !REPORT_STATUS.has(status)) return json(res, 400, { error: "Óþekkt staða." });
     const adminNote = typeof body?.adminNote === "string" ? body.adminNote.slice(0, 2000) : null;
     let hit = null;
+    const did = [];
     await store.updateReports((list) => {
       const r = list.find((x) => x.id === params[0]);
       if (!r) return null;
+      if (status && r.status !== status) did.push(["breytti stöðu villutilkynningar", `${r.id}: ${REPORT_STATUS.get(status)}`]);
+      else if (adminNote != null && (r.adminNote || "") !== adminNote) did.push(["breytti athugasemd við villutilkynningu", r.id]);
       if (status) r.status = status;
       if (adminNote != null) r.adminNote = adminNote;
       r.reviewedAt = Date.now(); r.reviewedBy = me.id;
@@ -2152,6 +1713,7 @@ export function createApp({
       return list;
     });
     if (!hit) return json(res, 404, { error: "Tilkynningin er ekki til." });
+    for (const [act, note] of did) await audit(me.id, act, null, note);
     return json(res, 200, { ok: true, report: hit });
   });
 
@@ -2181,59 +1743,6 @@ export function createApp({
     const envelope = await seal(await store.exportAll(), pass);
     await audit(me.id, "tók öryggisafrit");
     return sendFile(res, `fallaskoli-afrit-${dayOf()}.json`, envelope);
-  });
-
-  /* --- the data set: ONE button, ONCE ---
-     One button to upload the data set once and
-     see whether it has been done — no API requests per word. Hence one PUT with
-     the whole file and one GET with a status. */
-
-  on("GET", "/admin/dataset", async (req, res) => {
-    if (!(await needAdmin(req, res, "canUploadData"))) return;
-    return json(res, 200, await store.datasetStatus());
-  });
-
-  on("PUT", "/admin/dataset", async (req, res) => {
-    const me = await needAdmin(req, res, "canUploadData");
-    if (!me) return;
-    let body;
-    try { body = await readBody(req, 64 * 1024 * 1024); }
-    catch (e) { return json(res, 400, { error: e.message }); }
-    const entries = body?.entries;
-    if (!entries || typeof entries !== "object")
-      return json(res, 400, { error: "Skráin þarf að hafa reitinn 'entries'." });
-
-    /* Keyed on bin_id, with the lemma as a fallback — the same thing
-       core/definitions.js asks for, so homographs get their own definition. */
-    const map = {};
-    let n = 0;
-    for (const [k, v] of Object.entries(entries)) {
-      if (!v || typeof v !== "object" || !v.def) continue;
-      map[String(k)] = {
-        def: String(v.def).slice(0, 600),
-        example: v.example ? String(v.example).slice(0, 300) : null,
-        source: String(v.source || body.source || "ÍNO").slice(0, 80),
-        /* Kept so `/definitions` can refuse to hand a pronoun a verb's
-           definition. A file written before tools/ino.mjs recorded it has none,
-           and the lemma fallback is then simply not used. */
-        cls: typeof v.cls === "string" ? v.cls.slice(0, 8) : null,
-      };
-      if (v.lemma) map["l:" + String(v.lemma).toLowerCase()] = map[String(k)];
-      n += 1;
-    }
-    if (!n) return json(res, 400, { error: "Engin nothæf færsla í skránni." });
-
-    const status = {
-      uploaded: true,
-      count: n,
-      at: new Date().toISOString(),
-      by: me.username,
-      name: String(body.name || "gagnasafn").slice(0, 80),
-      source: String(body.source || "ÍNO").slice(0, 80),
-      sha: crypto.createHash("sha256").update(JSON.stringify(map)).digest("hex").slice(0, 16),
-    };
-    await store.putDataset(map, status);
-    return json(res, 200, status);
   });
 
   /* --- calibration from real answers, and the answer sample ------
@@ -2315,7 +1824,6 @@ export function createApp({
   on("GET", "/health", async (req, res) => json(res, 200, {
     ok: true,
     version: VERSION,
-    dataset: (await store.datasetStatus()).uploaded === true,
     google: google.enabled,
     /* false until FALLASKOLI_CONTROLLER and FALLASKOLI_CONTACT are set: a
        privacy notice with nobody's name on it is not one. */
@@ -2334,6 +1842,8 @@ export function createApp({
       active: users.filter((u) => u.status === "active").length,
       pending: users.filter((u) => u.status === "pending").length,
       progress: await largestProgress(),
+      /* Progress files that cannot be read (store.mjs `damaged`). */
+      damaged: store.damaged(),
       /* Answers with a 5xx status since this process started (#161). */
       errors5xx: serverErrors,
     });
@@ -2456,7 +1966,13 @@ export function createApp({
   };
 
   const handler = async (req, res) => {
-    const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+    /* An address that cannot be parsed (`GET //`, a malformed Host) is the
+       visitor's mistake too: 400, not a TypeError and a 500 (#334). So is one
+       that begins with two slashes: `new URL` reads `///x` as the HOST x. */
+    const unreadable = () => json(res, 400, { error: "Slóðin er ekki rétt kóðuð." });
+    if (/^[/\\]{2}/.test(req.url)) return unreadable();
+    let url;
+    try { url = new URL(req.url, "http://" + (req.headers.host || "localhost")); } catch { return unreadable(); }
     if (foreign(req)) return json(res, 403, { error: "Beiðnin kom annars staðar frá." });
     for (const r of routes) {
       if (r.method !== req.method) continue;
@@ -2464,7 +1980,15 @@ export function createApp({
         if (r.pattern === url.pathname) { req.route = r.pattern; return r.fn(req, res, { url, params: [] }); }
       } else {
         const m = url.pathname.match(r.pattern);
-        if (m) { req.route = String(r.pattern); return r.fn(req, res, { url, params: m.slice(1) }); }
+        if (!m) continue;
+        req.route = String(r.pattern);
+        /* The captured parts are decoded here, once, for every route (#316).
+           A `%` that is not an escape is the visitor's mistake: 400, before
+           any route sees it — not a URIError, a 500 and a stack in the log. */
+        let params;
+        try { params = m.slice(1).map((s) => decodeURIComponent(s)); }
+        catch { return json(res, 400, { error: "Slóðin er ekki rétt kóðuð." }); }
+        return r.fn(req, res, { url, params });
       }
     }
     const get = req.method === "GET" || req.method === "HEAD";
@@ -2631,7 +2155,7 @@ if (isMain) {
      also runs when a browser asks for the table; this is for a server
      nobody visits for a while. */
   const calibrate = () => app.calibration.run().then((r) => {
-    if (r && r.changes.length) console.log(`  kvörðun: ${r.changes.length} gildi breyttust`);
+    if (r && r.changes.length) console.log(`  kvörðun: breytt gildi: ${r.changes.length}`);
   }).catch((e) => log("error", { area: "calibration", ...errorFields(e) }));
   tidy(); calibrate();
 

@@ -135,6 +135,9 @@ test("lesa: the definition is a meaning, each sentence holds a BÍN form of the 
 });
 
 test("lesa: the short table by word class", () => {
+  /* BÍN gives *áhrif* a singular nobody uses: the card shows the plural only */
+  assert.deepEqual(shortTable(entry("áhrif|hk")), { head: ["", "fleirtala"],
+    rows: [["nf.", "áhrif"], ["þf.", "áhrif"], ["þgf.", "áhrifum"], ["ef.", "áhrifa"]] });
   assert.deepEqual(shortTable(entry("breyting|kvk")), { head: ["", "eintala", "fleirtala"], rows: [
     ["nf.", "breyting", "breytingar"], ["þf.", "breytingu", "breytingar"],
     ["þgf.", "breytingu", "breytingum"], ["ef.", "breytingar", "breytinga"]] });
@@ -149,15 +152,13 @@ test("lesa: the short table by word class", () => {
 });
 
 test("lesa: an ÍNO entry whose own example does not hold the word is not trusted", () => {
-  /* *jafnvel* carries the text of the entry ÍNO sends the reader on to, and
-     *mæla* (the verb that measures: mældi) the definition of the verb that
-     speaks (mælti). */
-  for (const k of ["jafnvel|ao", "mæla|so"]) {
-    const w = entry(k);
-    assert.ok(w.d && w.x && !formIn(w, w.x), `${k}: the data changed, pick another example`);
-    assert.equal(step(CARDS.get(k), "lesa").def, null, k);
-    assert.equal(step(CARDS.get(k), "skyring"), null, k);
-  }
+  /* The data has none left (tests/content/word-choices.test.js), but a card
+     must not lean on that: *jafnvel* was shown with "kannski, ef til vill" and
+     an example of *hugsanlega*. */
+  const w = { ...entry("mikilvægur|lo"), x: "hugsanlega má læra eitthvað af þessum mistökum" };
+  assert.ok(w.d && w.ds === "ino" && !formIn(w, w.x));
+  assert.equal(senseOf(w).def, null);
+  assert.ok(senseOf(entry("mikilvægur|lo")).def);
 });
 
 test("skyring: the right explanation is ÍNO's; the two wrong ones are read pairs, far from the word", () => {
@@ -233,7 +234,7 @@ test("skyld: the right options are the word's synonyms in the hand-written list,
   assert.equal(step(CARDS.get("breyting|kvk"), "skyld"), null, "a word in no synonym group has no such step");
   const m = step(CARDS.get("mikilvægur|lo"), "skyld");
   assert.deepEqual(m.answer, ["þýðingarmikill"]);
-  assert.equal(m.why, "*Mikilvægur* og *þýðingarmikill* merkja nánast það sama.");
+  assert.equal(m.why, "*Mikilvægur* merkir nánast það sama og *þýðingarmikill*.");
 });
 
 test("stofn (#139): the right options are the compound's two parts, the wrong ones share nothing with it", () => {

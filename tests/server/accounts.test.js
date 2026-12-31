@@ -138,6 +138,42 @@ test("an invitation lets a family in, into its group, with the guardian's name a
   assert.equal(third.status, 400, "a used-up invitation still worked");
 });
 
+test("the login limit holds for guesses sent all at once, not only one by one", async () => {
+  await makeUser("agiskun");
+  /* One name: eight wrong answers, then the door is shut, whatever was in line. */
+  const one = client("10.8.0.1");
+  const guesses = await Promise.all(Array.from({ length: 30 }, (_, i) => one.login("agiskun", "rangt-" + i)));
+  assert.equal(guesses.filter((r) => r.status === 401).length, 8, "guesses that were tried");
+  assert.equal(guesses.filter((r) => r.status === 429).length, 22);
+  /* Many names from one address: forty. */
+  const many = client("10.8.0.2");
+  const spread = await Promise.all(Array.from({ length: 60 }, (_, i) => many.login("nafn-" + i, "rangt")));
+  assert.equal(spread.filter((r) => r.status === 401).length, 40);
+  /* Another address is not held up by either. */
+  assert.equal((await client().login("agiskun")).status, 200);
+});
+
+test("a class behind one address logs in at the same moment, and everybody gets in", async () => {
+  const { salt, hash } = await hashPassword(PW);
+  await app.store.updateUsers((users) => [...users, ...Array.from({ length: 50 }, (_, i) =>
+    ({ id: newId(), username: "bekkur-" + i, name: "bekkur-" + i, role: "learner", status: "active", group: "default",
+      salt, hash, lastSeen: today(), consent: { by: "self", over16: true, at: new Date().toISOString(), how: "admin" } }))]);
+  const all = await Promise.all(Array.from({ length: 50 }, (_, i) => client("10.8.0.3").login("bekkur-" + i)));
+  assert.deepEqual(all.map((r) => r.status), Array(50).fill(200));
+});
+
+test("wrong passwords sent at once to change a password or delete an account are limited too", async () => {
+  await makeUser("laestur");
+  const c = client();
+  assert.equal((await c.login("laestur")).status, 200);
+  for (const [p, body] of [["/account/password", { current: "rangt", password: "nyttlykilord" }],
+    ["/account/delete", { password: "rangt" }]]) {
+    const all = await Promise.all(Array.from({ length: 20 }, () => c("POST", p, body)));
+    assert.equal(all.filter((r) => r.status === 403).length, 8, p);
+    assert.equal(all.filter((r) => r.status === 429).length, 12, p);
+  }
+});
+
 test("a made-up invitation code is refused, and guessing is limited per address", async () => {
   const c = client("10.9.9.9");
   let last = null;
@@ -150,16 +186,46 @@ test("a made-up invitation code is refused, and guessing is limited per address"
   assert.equal((await app.store.users()).some((u) => u.username.startsWith("giskari")), false);
 });
 
+test("an invitation for one lets one in, also when several register at the same moment", async () => {
+  const a = await admin();
+  const made = (await a("POST", "/admin/invites", { max: 1, days: 7 })).data.invite;
+  const invite = async () => (await app.store.invites()).find((i) => i.id === made.id);
+  const register = (username, name = username) => client()("POST", "/auth/register",
+    { invite: made.code, username, name, password: "langtlykilord", over16: true, consent: true });
+
+  /* A nickname that is taken costs the family nothing: the code still works. */
+  await makeUser("upptekid", { name: "Upptekin" });
+  assert.equal((await register("ny-1", "Upptekin")).status, 409);
+  assert.deepEqual([(await invite()).uses, (await invite()).usedBy], [0, []]);
+
+  const all = await Promise.all(["samtimis-1", "samtimis-2", "samtimis-3", "samtimis-4"].map((n) => register(n)));
+  assert.deepEqual(all.map((r) => r.status).sort(), [200, 400, 400, 400]);
+  const inn = (await app.store.users()).filter((u) => u.username.startsWith("samtimis-"));
+  assert.equal(inn.length, 1);
+  assert.deepEqual([(await invite()).uses, (await invite()).usedBy], [1, [inn[0].id]]);
+});
+
+test("an invitation is given back when the account could not be written", async () => {
+  const a = await admin();
+  const made = (await a("POST", "/admin/invites", { max: 1, days: 7 })).data.invite;
+  const register = () => client()("POST", "/auth/register",
+    { invite: made.code, username: "diskur", password: "langtlykilord", over16: true, consent: true });
+  const real = app.store.updateUsers;
+  app.store.updateUsers = async () => { throw new Error("diskurinn er fullur"); };
+  try { assert.equal((await register()).status, 500); } finally { app.store.updateUsers = real; }
+  assert.equal((await register()).status, 200);
+});
+
 test("the administrator makes an account from the page; a learner needs consent recorded", async () => {
   const a = await admin();
   const bad = await a("POST", "/admin/users", { username: "ekkert-samthykki" });
   assert.equal(bad.status, 400);
 
-  const ok = await a("POST", "/admin/users", { username: "kari", name: "Kári", guardian: "Sigga pabbi" });
+  const ok = await a("POST", "/admin/users", { username: "kari", name: "Kári", guardian: "Siggi pabbi" });
   assert.equal(ok.status, 200);
   assert.match(ok.data.password, /^\S+-\S+-\S+-\S+$/, "a generated, readable password");
   assert.equal(ok.data.user.hash, undefined);
-  assert.equal(ok.data.user.consent.by, "Sigga pabbi");
+  assert.equal(ok.data.user.consent.by, "Siggi pabbi");
   assert.equal((await client().login("kari", ok.data.password)).status, 200);
 });
 
@@ -337,6 +403,7 @@ test("a user can see everything held about them, rename themselves and change th
   assert.equal(exp.data.account.consent.by, "self");
   assert.equal(exp.data.progress.xp, 77);
   assert.equal(JSON.stringify(exp.data).includes(u.hash), false, "the password hash is in the export");
+  assert.equal(exp.data.account.googleId, null);
 
   assert.equal((await c("POST", "/account/name", { name: "Réttindi R" })).status, 200);
   assert.equal((await c("GET", "/auth/me")).data.profile.name, "Réttindi R");
@@ -347,6 +414,33 @@ test("a user can see everything held about them, rename themselves and change th
   assert.equal((await c("GET", "/auth/me")).status, 200, "the device that changed it was logged out");
   assert.equal((await other("GET", "/auth/me")).status, 401, "the other device is still logged in");
   assert.equal((await client().login("rettindi", "nytt-lykilord-1")).status, 200);
+});
+
+test("the export has the saves kept with the progress, today's calibration tally and the Google id, and no secrets", async () => {
+  const u = await makeUser("allt-um-mig", { google: "117-google-sub" });
+  const other = await makeUser("ekki-um-mig");
+  const c = client();
+  await c.login("allt-um-mig");
+  await app.store.putState(u.id, { ...blankState(), xp: 3 }, { writeId: "skrif-numer-1" });
+  await app.store.putState(u.id, { ...blankState(), xp: 4 }, { writeId: "skrif-numer-2" });
+  const tally = { posts: 2, q: 9, recs: 4, s: 0, u: { "T:fallbeyging|2": 9 } };
+  await app.store.updateCalibrationQuota(() => ({ day: "2026-12-31",
+    by: { [u.id]: tally, [other.id]: { ...tally, q: 555 } }, distinct: {} }));
+
+  const mine = (await c("GET", "/account/export")).data;
+  const byAdmin = (await (await admin())("GET", `/admin/users/${u.id}/export`)).data;
+  for (const x of [mine, byAdmin]) {
+    assert.equal(x.account.googleId, "117-google-sub");
+    assert.deepEqual(x.progressSaves.map(({ id, rev }) => [id, rev]), [["skrif-numer-1", 1], ["skrif-numer-2", 2]]);
+    assert.ok(x.progressSaves.every((w) => new Date(w.at).toISOString() === w.at));
+    assert.deepEqual(x.calibrationTally, { day: "2026-12-31", ...tally });
+    const text = JSON.stringify(x);
+    const secrets = [u.hash, u.salt, other.id, ...Object.keys(await app.store.sessions())];
+    for (const secret of secrets) assert.ok(secret && !text.includes(secret), "something secret or somebody else's is in the export");
+  }
+  await app.store.updateCalibrationQuota(() => ({}));
+  const later = (await c("GET", "/account/export")).data;
+  assert.equal(later.calibrationTally, null);
 });
 
 test("deleting an account leaves nothing that names the person", async () => {

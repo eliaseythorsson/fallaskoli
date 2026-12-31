@@ -15,7 +15,7 @@
  *                                  simulation can play whole sessions.
  *
  * A renderer now only collects the response, calls `judge`, hands the result
- * to the one shared path (`conclude` in ui/render.js → `settle` here →
+ * to the one shared path (`answer` in ui/answer-flow.js → `settle` here →
  * `app.finish`) and draws it.
  *
  * The grading rules themselves are NOT here and are not copied here: a
@@ -147,6 +147,7 @@ import { noteReviewsPassed } from "./mending.js";
 import { afterAnswer, wordRecord } from "./wordknowledge.js";
 import { cardOf } from "./wordcard.js";
 import { graderOf } from "./catalogue.js";
+import { wordInText } from "./wordform.js";
 
 /** @typedef {import("../types").State} State */
 /** @typedef {import("../types").Session} Session */
@@ -329,7 +330,7 @@ export function bonusVerdict(text, entry, seen = []) {
   const key = normalise(text);
   const words = key.split(" ").filter(Boolean);
   if (words.length < 3) return { ok: false, why: "Skrifaðu heila setningu — að minnsta kosti þrjú orð." };
-  if (seen.includes(key)) return { ok: false, why: "Þessa setningu ertu búin(n) að skrifa — prófaðu nýja." };
+  if (seen.includes(key)) return { ok: false, why: "Þú hefur þegar skrifað þessa setningu — prófaðu nýja." };
   if (entry.x && normalise(entry.x) === key) return { ok: false, why: "Þetta er dæmið úr orðabókinni — búðu til þína eigin setningu." };
   const forms = new Set(Object.values(entry.forms || {}).flat().map(normalise).filter((f) => f && !f.includes(" ")));
   forms.add(normalise(entry.o));
@@ -1354,6 +1355,32 @@ export function judgeBonus(task, text, pupil = null) {
   };
 }
 
+/**
+ * The Orðakort's own sentence for a pupil without server grading (#135,
+ * docs/adr/0004). Nobody reads the sentence: the page only looks for a form
+ * of the word in it. So a finished one is NOT JUDGED — `ok` null, verdict
+ * `notjudged`, the XP a server-graded sentence earns for finishing — and
+ * with `finish: null`, because no question of any type was answered: no
+ * tally, no word entry, nothing for mastery. Pending, with nothing used up,
+ * when the box is empty or the word is not there (`detail.ask`). A compound
+ * is not enough here, as it is for the server (core/wordform.js): the pupil
+ * is told that the word is there, so it must be.
+ *
+ * @param {Record<string, any>} task  tasks/wordcard.js `stepUnjudged`: { skill, n, base, askAbsent }
+ * @param {string} text @param {?Pupil} [pupil]
+ * @returns {Judgement}
+ */
+export function judgeOwnSentence(task, text, pupil = null) {
+  if (!String(text || "").trim()) return pending("empty");
+  if (wordInText(task.n, text) !== "whole") return pending("absent", { ask: task.askAbsent });
+  const xp = Math.round(task.base * dayMult(historyOf(pupil).streak));
+  return {
+    ok: null, verdict: "notjudged", pending: false, findings: [], xp,
+    effects: [{ do: "seen", skill: task.skill, word: null, xp }],
+    finish: null, detail: {}, resp: null,
+  };
+}
+
 /* ========================================================================
  * 8. A second try
  * ======================================================================
@@ -1468,6 +1495,8 @@ export function hideAnswer(text, task, mask = "…") {
     const re = new RegExp(`(^|[^\\p{L}\\p{N}])${reEscape(a)}(?![\\p{L}\\p{N}])`, "giu");
     out = out.replace(re, (_, before) => before + mask);
   }
+  /* Three dots at the end of a sentence take no full stop after them. */
+  if (mask === "…") out = out.replace(/…(\**)\./g, "…$1");
   return out;
 }
 
@@ -1514,14 +1543,18 @@ export const firstSaid = (response) =>
  *
  * Changes `S` and `sess`, and nothing else — no DOM, no storage. `ms` is the
  * time the answer took (the renderer's clock; a simulation passes what it
- * likes). Returns what `app.finish` is to be told, or null for a result that
- * does not end a question (`pending`, the bonus sentence).
+ * likes); `today` is the day the review queue, word knowledge and
+ * `lastActive` are written on (the clock's, unless a test or a simulation
+ * fixes it). The day's own record (`S.days`, `record`) still takes the clock's
+ * day. Returns what `app.finish` is to be told
+ * (core/outcome.js `questionOutcome` takes it from there), or null for a
+ * result that does not end a question (`pending`, the bonus sentence).
  *
  * @param {State} S @param {Session} sess @param {Task} task
- * @param {?Judgement} j @param {{ms?: number}} [opts]
+ * @param {?Judgement} j @param {{ms?: number, today?: string}} [opts]
  * @returns {?Record<string, any>}
  */
-export function settle(S, sess, task, j, { ms = 0 } = {}) {
+export function settle(S, sess, task, j, { ms = 0, today = todayKey() } = {}) {
   if (!j || j.pending) return null;
   /* The step the pupil was at in this skill BEFORE the answer
      moves it — the level the question was asked at (core/mastery.js). */
@@ -1556,7 +1589,7 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
         S.xp += e.xp || 0;
         day.xp += e.xp || 0;
         if (e.skill) (S.skills[e.skill] ||= { xp: 0, c: 0, w: 0, bestRun: 0 }).xp += e.xp || 0;
-        S.lastActive = todayKey();
+        S.lastActive = today;
         break;
       }
       default: throw new Error("Óþekkt áhrif: " + /** @type {any} */ (e).do);
@@ -1577,11 +1610,11 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      answer on an entry that is due moves it out. Here, on the one path every
      answer takes, so that a new question type cannot forget it. `review`
      says what happened, for the line under the verdict. */
-  const review = noteReview(S, task, j, todayKey());
+  const review = noteReview(S, task, j, today);
   /* Reviews passed, by day — this week's "Framfarir"
      (core/mending.js). A duel's answers count too: a due entry answered
      right is a review passed wherever it happens. */
-  noteReviewsPassed(S, review.passed.length + review.done.length, todayKey());
+  noteReviewsPassed(S, review.passed.length + review.done.length, today);
   /* Word knowledge (core/wordknowledge.js `afterAnswer`, #8, #132): one
      entry per word the question was about, then the learned rule (a word
      that has earned it joins the review queue; the new word comes in at the
@@ -1591,7 +1624,7 @@ export function settle(S, sess, task, j, { ms = 0 } = {}) {
      answered question; a second try and the bonus sentence returned above
      (no `finish`), so only a first try is an entry. A duel's and a live
      round's answers count. */
-  const { met, learned, hard } = afterAnswer(S, task, j, todayKey(),
+  const { met, learned, hard } = afterAnswer(S, task, j, today,
     { cardsDone: (w) => { const c = cardOf(S, w); return c ? c.n : 0; } });
   noteNewWords(S, sess, met);
   /** @type {Record<string, any>} */

@@ -2,7 +2,7 @@
    button that leads on (moved here from app.js, which calls
    them from `finish`, so that app.js only wires the parts together). The
    verdict itself is the renderer's
-   (ui/render.js `conclude`); these add a line to it. */
+   (ui/answer-flow.js `conclude`); these add a line to it. */
 
 import { $, esc, freshEnter } from "./dom.js";
 import { patternById } from "../core/diagnosis.js";

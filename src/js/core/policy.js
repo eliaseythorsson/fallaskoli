@@ -501,11 +501,11 @@ export function sanitisePolicy(raw) {
  */
 export function policyProblem(allowed, chosen) {
   const p = createPolicy(allowed, chosen);
-  if (!SKILLS.some((s) => p.skill(s.id))) return "Að minnsta kosti einn flokkur verður að vera kveiktur.";
-  if (!TYPE_IDS.some((t) => p.type(t))) return "Að minnsta kosti ein tegund spurninga verður að vera kveikt.";
+  if (!SKILLS.some((s) => p.skill(s.id))) return "Það verður að vera kveikt á að minnsta kosti einum flokki.";
+  if (!TYPE_IDS.some((t) => p.type(t))) return "Það verður að vera kveikt á að minnsta kosti einni tegund spurninga.";
   for (const g of ATTRIBUTES) {
     if (!g.keys.some((x) => p.attr(g.id, x.k)))
-      return `Að minnsta kosti eitt atriði verður að vera kveikt undir „${g.nm}“.`;
+      return `Það verður að vera kveikt á að minnsta kosti einu atriði undir „${g.nm}“.`;
   }
   return null;
 }
@@ -563,3 +563,12 @@ export const allowedSlice = {
   clean: (value) => value,
   ownText: false,
 };
+
+/**
+ * Progress that takes the place of what was there (a reset, pasted text), under
+ * the ceiling that was there. For a page on a server, where the ceiling is the
+ * administrator's: without this it was gone until the page was reloaded.
+ * @template {{ allowed?: any }} T
+ * @param {T} next @param {{ allowed?: any }} was @returns {T}
+ */
+export const keepCeiling = (next, was) => ({ ...next, allowed: was.allowed || null });

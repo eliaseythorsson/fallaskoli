@@ -86,8 +86,8 @@ function* strings(x, at = "") {
   else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) yield* strings(v, at ? `${at}.${k}` : k);
 }
 
-test("a guided sitting is an „áfangi“, a practice session a „lota“: never „Lota {n} af {m}“ or „í lotu {n}“ (the owner's D8)", () => {
-  assert.equal(TEXTS.labels.sitting, "Áfangi {n} af {m}");
+test("a guided sitting is a „kynningaráfangi“, a practice session a „lota“: never „Lota {n} af {m}“ or „í lotu {n}“ (the owner's D8)", () => {
+  assert.equal(TEXTS.labels.sitting, "Kynningaráfangi {n} af {m}");
   for (const [at, s] of strings(TEXTS))
     assert.doesNotMatch(s, /Lot[au] \{n\} af \{m\}|í lotu \{n\}/i, `TEXTS.${at} speaks of a guided sitting as a „lota“: ${s}`);
   /* … and no guided sitting is numbered as a session anywhere else either. */

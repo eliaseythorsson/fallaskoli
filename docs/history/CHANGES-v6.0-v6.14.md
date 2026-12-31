@@ -24,9 +24,9 @@ taken away.
   nafnorða“ greinir nú aðeins nafnorð (var öll orð). Viðtengingarháttur, miðmynd og
   fallhættir koma á hvaða þyngd sem er þegar beðið er um þá með nafni — áður gaf
   lota á þyngd 1–2 engar spurningar og endaði strax.
-- **Fallhættirnir í „Greindu orðið“.** Nafnháttur, sagnbót og lýsingarháttur þátíðar
-  voru aldrei spurðir (orðmyndin er eins og mynd með tölu, *koma*, *komið*); setningin
-  sker úr og þeir eru nú spurðir. Fallhættir á færnikortinu fá „Greindu orðið“ á sagnir.
+- **Fallhættirnir í „Greindu orðið“.** Aldrei var spurt um nafnhátt, sagnbót og lýsingarhátt
+  þátíðar (orðmyndin er eins og mynd með tölu, *koma*, *komið*); setningin sker úr og nú
+  er spurt um þá. Fallhættir á færnikortinu fá „Greindu orðið“ á sagnir.
 - **Þyngd:** „Greindu orðið“ á lýsingarorð og „Forsetning eða atviksorð?“ sóttu
   stundum setningar á þyngd 6–7 handa nemanda á þyngd 1; nú fyrst setningar nærri þyngdinni.
 - **Prófun á eigin tölvu:** `./test-together.sh` opnar nú fjóra prufunemendur hlið við

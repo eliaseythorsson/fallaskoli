@@ -154,6 +154,10 @@ export function createLive(o) {
 
     /** An event stream on this request, for `role` ("board" | "pupil"). */
     function stream(req, res, r, role, uid) {
+      /* The connection dropped while the server looked up who is asking: its
+         "close" has passed, so nothing would ever count this stream off, and
+         three such would keep the pupil out for the rest of the round. */
+      if (res.destroyed || req.socket.destroyed) return;
       if (open >= L.maxStreams) return json(res, 503, { error: "Of margir tengdir í augnablikinu. Reyndu aftur eftir smástund." });
       if (role === "pupil" && [...r.streams].filter((s) => s.uid === uid).length >= L.perUser)
         return json(res, 429, { error: "Umferðin er þegar opin í of mörgum gluggum hjá þér." });
@@ -221,13 +225,18 @@ export function createLive(o) {
       if (!validSize(n)) return json(res, 400, { error: `Fjöldi spurninga: ${L.sizes.join(", ")}.` });
       if (!validSecs(secs)) return json(res, 400, { error: `Tími á spurningu: ${L.secs.join(", ")} sekúndur.` });
       tick();
-      const old = roundOfGroup(t.group);
-      if (old && old.phase !== "done" && body?.replace !== true) {
-        return json(res, 409, { error: "Hópurinn er þegar með umferð í gangi.", running: old.id });
-      }
-      if (!old && rounds.size >= L.maxRounds) {
-        return json(res, 503, { error: "Of margar umferðir eru í gangi á þjóninum. Reyndu aftur eftir smástund." });
-      }
+      /** Why no round can start now, answered; or false. */
+      const refused = () => {
+        const old = roundOfGroup(t.group);
+        if (old && old.phase !== "done" && body?.replace !== true) {
+          json(res, 409, { error: "Hópurinn er þegar með umferð í gangi.", running: old.id }); return true;
+        }
+        if (!old && rounds.size >= L.maxRounds) {
+          json(res, 503, { error: "Of margar umferðir eru í gangi á þjóninum. Reyndu aftur eftir smástund." }); return true;
+        }
+        return false;
+      };
+      if (refused()) return;
       /* The questions, built now: a material with nothing to ask is said at
          once, not after the class has joined. At the class's level — the
          mean of every pupil of the group — and within the server's default
@@ -243,6 +252,10 @@ export function createLive(o) {
       const allowed = await ceiling();
       const tasks = roundTasks(lexFor(), { seed, n, level, skills: scope.skills, types: scope.types, allowed }, deps);
       if (!tasks.length) return json(res, 400, { error: "Það tókst ekki að búa til spurningar úr þessu efni. Veldu annað." });
+      /* Asked again: another start may have got here while the class was
+         looked up. From here to `rounds.set` nothing waits. */
+      if (refused()) return;
+      const old = roundOfGroup(t.group);
       if (old) drop(old);
       const r = {
         id: crypto.randomBytes(9).toString("base64url"), group: t.group, by: t.me.id,
@@ -312,12 +325,15 @@ export function createLive(o) {
       const x = await pupilRound(req, res, params[0]);
       if (!x) return;
       const { u, r } = x;
+      /* Looked up first: from the check to the place in the round nothing
+         waits, so a page that joins twice at once is one player. */
+      const shown = !!(await shownOf(u));
       if (r.phase === "done") return json(res, 409, { error: "Umferðinni er lokið." });
       if (!r.players.has(u.id)) {
         if (r.players.size >= L.maxPupils) return json(res, 409, { error: "Umferðin er full." });
         /* A pupil who joins late starts with nothing for the questions they
            missed, and plays the rest. */
-        r.players.set(u.id, { id: u.id, name: u.name || u.username, shown: !!(await shownOf(u)),
+        r.players.set(u.id, { id: u.id, name: u.name || u.username, shown,
           k: ++r.k, right: 0, points: 0, marks: [] });
         changed(r);
       }

@@ -22,7 +22,7 @@
 import { EX } from "../../../data/exercises.js";
 import { built, FX } from "./effects.js";
 import { pick, shuffle, bandFor, levelFor, nearBand, pickItem, fresh, forcedCell, lexWord, classRankLevel,
-         cap1, pairOf, PAIR_LEAD_TWO } from "./shared.js";
+         cap1, pairOf } from "./shared.js";
 import { verbKind } from "./sagnord.js";
 
 const SKILL = "ordaford";
@@ -70,8 +70,8 @@ export function ordCompound(lex, view, rng) {
     const near = nearBand(others, (y) => y.lvl, bandFor(view, SKILL), 30);
     if (!near.length) return null;
     const y = pick(fresh(view, (z) => z.o, near), rng);
-    return built({ ...pairOf({ ...common, kind: "tala", title: "Eintala eða fleirtala í fyrri lið?", ...half(x),
-      cell: numberCell(x) }, half(y)), lead: PAIR_LEAD_TWO }, [FX.exSeen(x.o), FX.exSeen(y.o)]);
+    return built(pairOf({ ...common, kind: "tala", title: "Eintala eða fleirtala í fyrri lið?", ...half(x),
+      cell: numberCell(x) }, half(y), "Tvær spurningar. Bæði svörin þurfa að vera rétt."), [FX.exSeen(x.o), FX.exSeen(y.o)]);
   }
   return built({ ...common, kind: "gerd",
     title: "Hvers konar samsetning?", question: `Hvers konar samsetning er orðið *${x.o}*?`,
@@ -130,12 +130,14 @@ export function ordWordPart(lex, view, rng) {
 
 const CHANGES = ["i-hljóðvarp", "u-hljóðvarp", "klofning", "hljóðskipti"];
 const CHANGE_RULE = {
-  "i-hljóðvarp": "Við **i-hljóðvarp** breytist sérhljóð í stofni: *a → e, á → æ, o → e/y, ó → æ, u → y, ú → ý, jú/jó → ý, au → ey*.",
+  "i-hljóðvarp": "Við **i-hljóðvarp** breytist sérhljóð í stofni: *a → e, á → æ, e → i, o → e/y, ó → æ, u → y, ú → ý, jú/jó → ý, au → ey*.",
   "u-hljóðvarp": "Við **u-hljóðvarp** verður *a* að *ö* þegar *u* fylgir í endingunni (eða fylgdi einu sinni): *barn – börn*.",
   "klofning": "Við **klofningu** klofnar *e* í *ja* eða *jö*: *fell – fjall*, *gefa – gjöf*.",
   "hljóðskipti": "**Hljóðskipti** eru sérhljóðaskipti í kennimyndum sterkra sagna og orðum sem af þeim eru mynduð: *bíta – beit – bitum – bitið*.",
 };
-const stressed = (w) => (/^[^aáeéiíoóuúyýæö]*(au|ei|ey|[aáeéiíoóuúyýæö])/i.exec(w) || [])[1] || "";
+/* *jó* and *jú* are vowels of the hljóðskiptaraðir as they stand (*bjóða – bauð*,
+   *fljúga – flaug*), so the j is taken along. */
+const stressed = (w) => (/^[^aáeéiíoóuúyýæö]*?(au|ei|ey|j?[óú]|[aáeéiíoóuúyýæö])/i.exec(w) || [])[1] || "";
 
 /* infinitive > past singular in the six classes (Málvísir, the hljóðskiptaraðir) */
 const ABLAUT_PAIRS = new Set(["í>ei", "jó>au", "jú>au", "ú>au", "e>a", "i>a", "a>ó", "e>ó"]);
@@ -157,7 +159,7 @@ function ablautPairs(lex) {
        pair up in the lesson's list */
     if (!va || !vb || !ABLAUT_PAIRS.has(`${va}>${vb}`)) continue;
     list.push({ a, b, k: "hljóðskipti", v: `${va}>${vb}`, lvl: classRankLevel(v.r), verb: v,
-      why: `*${a} – ${b}*: sérhljóðið skiptist í kennimyndum sterkrar sagnar (*${va}* – *${vb}*).` });
+      why: `*${a} – ${b}*: sérhljóðið breytist í kennimyndum sterkrar sagnar (*${va}* – *${vb}*).` });
   }
   ABLAUT.set(lex, list);
   return list;
@@ -208,12 +210,11 @@ export function ordRelated(lex, view, rng) {
   const like = (w) => (w[0].toLowerCase() === x.a[0].toLowerCase() ? 0 : w[0].toLowerCase() === x.b[0].toLowerCase() ? 1 : 2);
   const ranked = shuffle(others, rng).sort((p, q) => like(p) - like(q));
   if (ranked.length < 3) return null;
-  const [from, to] = x.v.split(">");
   return built({
     type: "choice", skill: SKILL, s: null, lesson: "hljodbreytingar",
     title: "Skyld orð", question: `Hvaða orð er **skylt** orðinu *${x.b}*?`,
     options: shuffle([x.a, ...ranked.slice(0, 3)], rng), answer: x.a,
-    why: `*${x.b}* er skylt *${x.a}*: *${from}* verður *${to}* (${x.k}). ${x.why}`,
+    why: `*${x.b}* er skylt *${x.a}*. ${x.why}`,
     base: 8, lvl: levelFor(view.policy, x.lvl), cell: "hljóð:skylt", word: null, item: key(x),
     tags: ["hljodbr"], miss: ["hljodbreyting"],
   }, [FX.exSeen(key(x))]);

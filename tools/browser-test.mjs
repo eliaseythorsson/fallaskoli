@@ -256,6 +256,9 @@ async function finishCard(pg = page) {
       const body = card().querySelector(".wcbody");
       const opts = [...body.querySelectorAll(".wcopts button")];
       if (opts.length) opts[0].click();
+      /* The pupil's own sentence, not judged (#135). */
+      const box = body.querySelector("textarea.wctext");
+      if (box) box.value = `Orðið er ${card().querySelector(".wcword").textContent} hér.`;
       const check = body.querySelector("[data-wc=check]");
       if (check) check.click();
       const next = body.querySelector("[data-wc=next]");
@@ -997,7 +1000,7 @@ await page.waitForFunction("document.querySelector('#task .card')", { timeout: 4
     ok(got.red.length === 1 && got.red[0] === plan.k && got.green === 0,
       `the retry should mark card ${plan.k} red and nothing green: red ${got.red}, green ${got.green}`);
     ok(got.open && got.focused && got.reveal, "the Setningasmiðja retry: box not open and focused, or no Sýna svarið");
-    ok(/rauðu spjöldunum/.test(got.note) && /orðum rétt beygð/.test(got.text), `the retry prompt: "${got.note}"`);
+    ok(/rauðu spjöldunum/.test(got.note) && /Þú beygðir \d+ af \d+ orðum rétt/.test(got.text), `the retry prompt: "${got.note}"`);
     ok(!got.text.includes(plan.model) && !got.text.toLowerCase().split(/[^\p{L}]+/u).includes(plan.form.toLowerCase()),
       "the Setningasmiðja retry gives the answer away");
     await tap("#reveal");
@@ -1667,6 +1670,24 @@ await openTab("progress");
   ok(!rumour.plainClass.includes("rumour") && rumour.plainTitle.includes("heildarstigi"),
     "an ordinary badge lost its description on somebody else's shelf");
   ok(rumour.title === "Hlaupár", `a badge title shows as "${rumour.title}"`);
+
+  /* A name stands where it is written (#331). The header's corner once shared
+     the names' class, and its `position:absolute` lifted every name out of its
+     card and its row, to the top right corner of the page. */
+  const names = await page.evaluate(() => {
+    const inside = (el, box) => {
+      if (!el || !box) return null;
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      return a.width > 0 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+    };
+    const row = document.querySelector("#roster .rosterwho");
+    const roster = inside(row && row.querySelector(".who"), row);
+    document.querySelector('nav.tabs button[data-view="progress"]').click();
+    const mine = document.querySelector("#mycard .myname");
+    return { roster, card: inside(mine && mine.querySelector(".who"), mine) };
+  });
+  ok(names.roster === true, "a name in the roster is drawn outside its row");
+  ok(names.card === true, "the pupil's name is drawn outside the card");
 }
 
 /* ---------- 5. A switch really does turn material off ---------- */
@@ -2132,7 +2153,7 @@ await page.setViewport({ width: 1100, height: 900 });
   /* #150: a diagnosed miss shows the pattern's name under the verdict and
      offers no "Þrjár í röð"; a word hard for the first time (#17) offers
      nothing either, and is kept for the rescue offer after quit. The hard
-     detections go through the controller as `finish` hands them over —
+     detections go through `finish` as `settle` hands them over —
      making two words hard by real answers would take nine misses. */
   if (!(await forceNounCloze())) problems.push(`Endalaus lota: could not draw a noun cloze on ${TEST_NOUN} — cannot test a diagnosed miss`);
   else {
@@ -2150,10 +2171,16 @@ await page.setViewport({ width: 1100, height: 900 });
     const miss = await page.evaluate(() => {
       const A = window.FALLASKOLI;
       A.drillOffered = new Set(); A.rescueOffered = new Set();
-      A.streakAnswered(false, [], true, [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
-        { word: "kona|kvk", action: "streak", times: 1, why: "" }]);
-      return { diag: document.querySelector("#verdict .diagline")?.textContent || "",
-        offer: !!document.querySelector("#verdict .streakoffer, #streakgo"), streakOffer: !!A.streakOffer,
+      /* The pattern's name, read before the stand-in answer below redraws
+         the findings. */
+      const diag = document.querySelector("#verdict .diagline")?.textContent || "";
+      const offered = !!document.querySelector("#verdict .streakoffer, #streakgo") || !!A.streakOffer;
+      /* As `settle` reports two hard words, through `finish` (core/outcome.js
+         keeps them; the question is counted already, so not again). */
+      A.finish({ correct: false, findings: [], hard: [{ word: "hestur|kk", action: "streak", times: 1, why: "" },
+        { word: "kona|kvk", action: "streak", times: 1, why: "" }] });
+      return { diag,
+        offer: offered || !!document.querySelector("#verdict .streakoffer, #streakgo"), streakOffer: !!A.streakOffer,
         rescue: (A.run.rescue || []).slice(), drillOffer: !!A.drillOffer };
     });
     ok(/Villugreining/.test(miss.diag) && /\S/.test(miss.diag.replace(/.*Villugreining:/, "")),
@@ -3530,6 +3557,10 @@ await page.setViewport({ width: 1100, height: 900 });
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }, sel);
     if (!at) { ok(false, "item 45: nothing to tap at " + sel); return; }
+    /* The scroll event of scrollIntoView arrives a few milliseconds later, and
+       a scroll closes an open gloss (ui/dom.js): a tap sent before it opened
+       the window and saw it closed. A pupil taps after the page has stopped. */
+    await sleep(150);
     await page.mouse.click(at.x, at.y);
   };
   /* The tokens the question's text is written from, as the card glosses
@@ -4546,6 +4577,22 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
       const entry = { id, text: card().innerText, defOnScreen: !!body.querySelector(".wcdef"), options: opts.map((b) => b.textContent) };
       if (id === "lesa") { log.push(entry); next.click(); continue; }
       if (id === "mat") { log.push(entry); opts[1].click(); continue; }
+      if (id === "eigin_setning") {
+        /* #135: first without the word, then with it. */
+        const A = window.FALLASKOLI, box = body.querySelector("textarea"), xp = A.S.xp;
+        const say = (t) => { box.value = t; body.querySelector("[data-wc=check]").click(); return body.querySelector(".wcafter").innerText; };
+        entry.empty = say("  ");
+        entry.absent = say("Hundurinn minn sefur.");
+        entry.skip = !!body.querySelector("[data-wc=skip]");
+        entry.xpBefore = A.S.xp - xp;
+        entry.done = say("Geimskipið LEYNISETNING lenti einnig hér.");
+        entry.colour = body.querySelector(".wcwhy").className;
+        entry.xp = A.S.xp - xp;
+        entry.locked2 = box.disabled;
+        log.push(entry);
+        body.querySelector("[data-wc=next]").click();
+        continue;
+      }
       const multi = !!body.querySelector(".wcopts.multi");
       opts[0].click();
       if (multi) body.querySelector("[data-wc=check]").click();
@@ -4559,12 +4606,20 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
     const A = window.FALLASKOLI;
     return { log, open: !!card(), run: !!A.run, cur: !!A.cur, cards: A.S.wordCards,
       learning: Object.entries(A.S.learning).filter(([, r]) => r.s === "l").map(([k]) => k),
+      leak: JSON.stringify([A.S, A.sess, { ...localStorage }]).includes("LEYNISETNING"),
+      entries: ((A.S.wordKnowledge["einnig|ao"] || {}).e || []).length,
       stored: (JSON.parse(localStorage.getItem("fallaskoli.v5." + A.S.profile.id) || "{}").wordCards) || null };
   });
 
   const first = await walk();
   const ids = first.log.map((x) => x.id);
-  ok(ids.join(",") === "lesa,mat,skyring,skyld,flokkur", "#15: the steps of einnig's card: " + ids.join(","));
+  ok(ids.join(",") === "lesa,mat,skyring,eigin_setning,skyld,flokkur", "#15: the steps of einnig's card: " + ids.join(","));
+  const own = first.log.find((x) => x.id === "eigin_setning") || {};
+  ok(/Skrifaðu svarið/.test(own.empty) && /Notaðu orðið einnig/.test(own.absent) && own.skip && own.xpBefore === 0,
+    "#135: an empty box or a sentence without the word: " + JSON.stringify(own));
+  ok(/Orðið er í setningunni\./.test(own.done) && /hvorki rétt né röng/.test(own.done) && !/\b(ok|no)\b/.test(own.colour)
+    && own.xp === 10 && own.locked2 && !own.defOnScreen, "#135: the sentence with the word: " + JSON.stringify(own));
+  ok(!first.leak && first.entries === 0, "#135: the pupil's sentence was kept, or counted as an answer about the word");
   const explain = first.log.find((x) => x.id === "skyring");
   ok(explain && !explain.defOnScreen && explain.options.length === 3
     && explain.options.filter((o) => o === opened.def).length === 1
@@ -4598,6 +4653,13 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
         const body = card().querySelector(".wcbody");
         const opts = [...body.querySelectorAll(".wcopts button")];
         if (body.dataset.step === "lesa") { body.querySelector("[data-wc=next]").click(); continue; }
+        if (body.dataset.step === "eigin_setning") {
+          /* #135: a pupil who finds no sentence may go on without one. */
+          body.querySelector("textarea").value = "Hundurinn minn sefur.";
+          body.querySelector("[data-wc=check]").click();
+          body.querySelector("[data-wc=skip]").click();
+          continue;
+        }
         opts[opts.length - 1].click();
         const check = body.querySelector("[data-wc=check]");
         if (check) check.click();
@@ -4664,12 +4726,17 @@ for (const [w, h] of [[390, 844], [1100, 900]]) {
     let tries = 0, marked = 0, reviews = 0;
     /* Whether a review brings the card back is decided by the entry itself
        (its day due and stage, tasks/review.js): the same review is moved a
-       day earlier until it is one that does. */
+       day earlier until it is one that does. Each try is a session of its
+       own: within one, a word does not come twice running in the same type
+       and a sentence is not used twice, so without the reset only nine of
+       the forty days were ever drawn, and on some dates none of the nine
+       brings the card back (#333). */
     const item = A.S.review.items[0];
     for (; tries < 40; tries++) {
       const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - tries);
       item.due = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
       A.run = null; A.runDone = null; A.cur = null;
+      A.sess.lastAsked = null; A.sess.frames = [];
       A.startRun("blandad", 5);
       if (A.cur && A.cur.review === k) reviews++;
       if (A.cur && A.cur.review === k && A.cur.revisit === WORD) { marked++; break; }

@@ -260,7 +260,6 @@ async function closeWindows(page) {
 
   const text = await page.$eval("#admin", (e) => e.innerText);
   ok(/bidur/.test(text), "a pending user is not visible in the admin page");
-  ok(/Gagnasafn/.test(text), "the data-set section is missing from the admin page");
 
   /* Admit somebody with a button, and check on the SERVER that it happened. */
   await page.click(`#admin-users button[data-act="open"][data-id="${bidur.id}"]`);
@@ -270,19 +269,6 @@ async function closeWindows(page) {
   const after = (await app.store.users()).find((u) => u.id === bidur.id);
   ok(after.status === "active", "the button did not actually admit anybody");
 
-  /* The data set: one file, one button, a status afterwards. */
-  const file = path.join(dir, "ino.json");
-  await fs.writeFile(file, JSON.stringify({
-    name: "prófsafn", source: "ÍNO",
-    entries: { 9999: { def: "tími dagsins eftir sólsetur", lemma: "kvöld" } },
-  }));
-  const input = await page.$("#ds-file");
-  await input.uploadFile(file);
-  await page.waitForFunction(
-    () => /1 skýring|Uppsett/.test(document.getElementById("admin-dataset").innerText),
-    { timeout: 10000 });
-  const status = await app.store.datasetStatus();
-  ok(status.uploaded === true && status.count === 1, "the data set did not go in through the button");
   await ctx.close();
 }
 
@@ -482,12 +468,12 @@ async function closeWindows(page) {
     `the weekly order is ${seen.three.join()}, not anna,ceci,bui`);
   ok(seen.title === "Spegilorð", `anna's chosen title shows as "${seen.title}"`);
   ok(seen.shelf === 1, `anna's shelf shows ${seen.shelf} badges, not the one she pinned`);
-  ok(/XP.*fram úr anna/.test(seen.weekline), "the week line does not say how far it is to the next person");
+  ok(/anna.*XP/.test(seen.weekline), "the week line does not say how far it is to the next person");
   ok(/bui/.test(seen.weekline) && /Vikumeistari/.test(seen.weekline),
     "last week's champion (bui) is not announced");
   ok(seen.rumourText && seen.rumourText.includes("Spegilorð") && seen.rumourText.includes("???"),
     "a secret badge on somebody else's shelf is not shown as a rumour");
-  ok(seen.rumourTitle && !seen.rumourTitle.includes("fram og aftur"),
+  ok(seen.rumourTitle && !seen.rumourTitle.includes("aftur á bak"),
     "the rumour gives away how the secret badge is won");
   ok(seen.rumourTitle && /1 af \d+ hér/.test(seen.rumourTitle),
     "the rumour does not say how many here have found it");
@@ -758,7 +744,7 @@ async function closeWindows(page) {
 
   /* Play. A question with one text box is answered through the box and the
      button, as a pupil does — that is the path that keeps the answer for the
-     server (ui/render.js `conclude`). The other kinds are answered through
+     server (ui/answer-flow.js `conclude`). The other kinds are answered through
      the same two calls `conclude` makes. */
   const play = (page, answers, right) => page.evaluate(async (answers, right) => {
     const app = window.FALLASKOLI;
@@ -978,7 +964,7 @@ async function closeWindows(page) {
   await T.page.waitForSelector("#tc-list .assigncard:not([data-stale])", { timeout: 10000 });
   await T.page.evaluate(() => { document.querySelector("#tc-list .assigncard details").open = true; });
   const seen = await T.page.$eval("#tc-list .assigncard", (e) => e.innerText);
-  ok(/1 af 2/.test(seen) && /hafa lokið/.test(seen), "the teacher does not see who finished: " + seen);
+  ok(/1 af 2/.test(seen) && /hefur lokið/.test(seen), "the teacher does not see who finished: " + seen);
   ok(/4 af 5 \(80%\)/.test(seen), "the teacher does not see the score");
   ok(/ekki byrjað/.test(seen), "the pupil who has not started is not shown as such");
   ok(/Þolfall og þágufall ruglast/.test(seen), "the class's patterns on the material are missing");
@@ -995,7 +981,7 @@ async function closeWindows(page) {
     label: document.querySelector('#tc-map .smtrail .smnode[data-node="no-foll"]')?.getAttribute("aria-label") || "",
     dates: document.querySelectorAll("#tc-map .smlast").length,
     /* The nodes and the heads of the trails — not the legend, which says
-       what the number on a yellow disc counts ("upprifjanir í dag"). */
+       what the number on a yellow disc counts ("fjöldi upprifjana í dag"). */
     text: [...document.querySelectorAll("#tc-map .smnode, #tc-map .smhead, #tc-map .smnext")].map((e) => e.innerText).join(" | "),
     legend: document.querySelector("#tc-map .smlegend")?.innerText || "",
     overflow: document.documentElement.scrollWidth - innerWidth,
@@ -1012,7 +998,7 @@ async function closeWindows(page) {
     text: p.innerText.replace(/\s+/g, " "), go: !!p.querySelector("[data-nodego]"), facts: p.querySelectorAll(".smfact").length }; });
   ok(/Þolfall og þágufall ruglast/.test(tnode.text) && /Bíður nemandans/.test(tnode.text) && tnode.facts === 2 && !tnode.go,
     `the node the teacher opened should show the pattern and no session button: ${tnode.text.slice(0, 200)}`);
-  ok(!/hestur|Síðast æft/.test(tnode.text) && /ekki hvenær nemandinn æfði sig/.test(tnode.text), "the teacher's node shows a word or a date, or does not say what is left out");
+  ok(!/hestur|Síðast æft/.test(tnode.text) && /ekki hvenær hann æfði sig/.test(tnode.text), "the teacher's node shows a word or a date, or does not say what is left out");
   if (process.env.BT_SHOT) await T.page.screenshot({ path: process.env.BT_SHOT + "-node.png" });
   await T.page.keyboard.press("Escape");
   /* A pupil is refused the route, for a classmate and for themselves. */
@@ -1041,7 +1027,7 @@ async function closeWindows(page) {
     front: (r.querySelector(".tgd-front") || {}).textContent || "",
     acts: [...r.querySelectorAll(".tgd-acts button")].map((b) => b.dataset.act).join(","), ask: r.querySelector(".tgd-ask").childElementCount })));
   let g = await rows();
-  ok(g.length === 2 && g[0].name === "leid" && /^Áfangi 7 af \d+ · Næst: \S/.test(g[0].line) && g[0].acts === "front,open",
+  ok(g.length === 2 && g[0].name === "leid" && /^Kynningaráfangi 7 af \d+ · Næst: \S/.test(g[0].line) && g[0].acts === "front,open",
     "the teacher's line for a pupil on Námsleiðin: " + JSON.stringify(g));
   ok(g[1] && g[1].name === "opin" && g[1].line === GT.control.teacher.openedPupil && g[1].acts === "back",
     "a pupil who opened everything: only the way back is offered: " + JSON.stringify(g[1]));
@@ -1060,7 +1046,7 @@ async function closeWindows(page) {
   await T.page.waitForSelector(`${row} .tgd-ask .tgd-pick`);
   const asked = await T.page.evaluate((sel) => { const r = document.querySelector(sel); return { q: r.querySelector(".tgd-q").textContent,
     options: r.querySelectorAll(".tgd-pick option").length, first: r.querySelector(".tgd-pick option").textContent, focus: document.activeElement.className }; }, row);
-  ok(/Hvaða flokkur á að koma næst hjá leid\?/.test(asked.q) && asked.options > 10 && asked.first === GT.control.teacher.noFront && asked.focus === "tgd-pick",
+  ok(/Hvaða flokk á leid að fá næst\?/.test(asked.q) && asked.options > 10 && asked.first === GT.control.teacher.noFront && asked.focus === "tgd-pick",
     "\"Færa flokk fremst\" does not ask which flokkur: " + JSON.stringify(asked));
   await T.page.click(`${row} .tgd-no`);
   await sleep(200);
@@ -1072,33 +1058,33 @@ async function closeWindows(page) {
   await T.page.waitForFunction((sel) => (document.querySelector(sel + " .tgd-land") || {}).textContent, { timeout: 10000 }, row);
   const land = await T.page.$eval(`${row} .tgd-land`, (e) => e.textContent);
   ok(landAsks.length >= 1 && landAsks.every((x) => x === leid.id), "where the flokkur lands was not asked for this pupil alone: " + JSON.stringify(landAsks));
-  ok(land === "Stafsetning verður næsti áfangi hjá leid, áfangi 7.", "the question does not say where the flokkur will come: " + land);
+  ok(land === "leid fær flokkinn Stafsetning í næsta kynningaráfanga, númer 7.", "the question does not say where the flokkur will come: " + land);
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-front.png` });
   await T.page.click(`${row} .tgd-yes`);
   await T.page.waitForFunction((sel) => !!document.querySelector(sel + " .tgd-front"), { timeout: 10000 }, row);
   g = await rows();
-  ok(g[0].front === "Fremst: Stafsetning" && /^Áfangi 7 af \d+ · Næst: Stafsetning$/.test(g[0].line) && posts.length === 1,
+  ok(g[0].front === "Fremst: Stafsetning" && /^Kynningaráfangi 7 af \d+ · Næst: Stafsetning$/.test(g[0].line) && posts.length === 1,
     "the flokkur moved to the front is not what comes next: " + JSON.stringify(g[0]));
   ok(JSON.stringify((await app.store.users()).find((u) => u.id === leid.id).guide) === '{"front":["stafsetning"]}', "the decision is not on the pupil's account");
   ok(/Breytingin er vistuð/.test(await T.page.$eval("#tc-guide-msg", (e) => e.innerText)), "the teacher is not told the change was saved");
   /* "Opna allt" asks; confirmed, the row offers the way back, which asks too. */
   await T.page.click(`${row} [data-act="open"]`);
-  ok(/Opna allt efni fyrir leid\?/.test(await T.page.$eval(`${row} .tgd-q`, (e) => e.textContent)) && posts.length === 1, "\"Opna allt\" did not ask first");
+  ok(/Á leid að fá aðgang að öllu efni\?/.test(await T.page.$eval(`${row} .tgd-q`, (e) => e.textContent)) && posts.length === 1, "\"Opna allt\" did not ask first");
   if (process.env.GUIDE_SHOTS) await (await T.page.$("#tc-guide")).screenshot({ path: `${process.env.GUIDE_SHOTS}/1280-teacher-ask-open.png` });
   await T.page.click(`${row} .tgd-yes`);
   await T.page.waitForFunction((sel) => !!document.querySelector(sel + ' [data-act="back"]'), { timeout: 10000 }, row);
   g = await rows();
   ok(g[0].line === GT.control.teacher.openedTeacher && g[0].acts === "back", "after \"Opna allt\": " + JSON.stringify(g[0]));
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="back"]`);
-  ok(/Setja opin aftur á Námsleiðina\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Setja aftur\" did not ask first");
+  ok(/Á opin að fara aftur á Námsleiðina\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Setja aftur\" did not ask first");
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-yes`);
-  await T.page.waitForFunction((id) => /^Áfangi 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
+  await T.page.waitForFunction((id) => /^Kynningaráfangi 3 af/.test(document.querySelector(`#tc-guide .tgd-row[data-pupil="${id}"] .tgd-line`).textContent), { timeout: 10000 }, opin.id);
   ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "the pupil was not put back on the guide");
   /* Put back, the pupil can be let choose again (the owner's D6): only for her, and it asks first. */
   const freeBtn = `#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="free"]`;
   ok(!!(await T.page.$(freeBtn)) && !(await T.page.$(`${row} [data-act="free"]`)), "\"Leyfa nemandanum að velja sjálfur aftur\" is not shown for exactly the pupil put back");
   await T.page.click(freeBtn);
-  ok(/Leyfa opin að velja sjálfur aftur\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Leyfa … aftur\" did not ask first");
+  ok(/Á opin að fá að velja aftur\?/.test(await T.page.$eval(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-q`, (e) => e.textContent)), "\"Leyfa … aftur\" did not ask first");
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] .tgd-no`);
   await sleep(200);
   ok((await app.store.users()).find((u) => u.id === opin.id).guide.back === today, "\"Hætta við\" lifted the way back");
@@ -1118,6 +1104,19 @@ async function closeWindows(page) {
   const held = await L.page.evaluate(() => { window.FALLASKOLI.openView("settings");
     return { link: !!document.getElementById("guide-bypass"), line: (document.getElementById("guide-bypass-held") || {}).textContent || "" }; });
   ok(!held.link && held.line === GT.control.bypass.held, "Stillingar of a pupil put back: " + JSON.stringify(held));
+  /* "Núllstilla allt" and pasted progress keep the ceiling the server set, without a reload. */
+  const kept = () => L.page.evaluate(() => { const S = window.FALLASKOLI.S; return { xp: S.xp, guide: S.allowed && S.allowed.guide }; });
+  await L.page.evaluate(() => { window.FALLASKOLI.S.xp = 77; document.getElementById("reset").click(); document.getElementById("reset").click(); });
+  await L.page.waitForFunction(() => window.FALLASKOLI.S.xp === 0, { timeout: 5000 });
+  const afterReset = await kept();
+  ok(afterReset.guide && afterReset.guide.back === today, "\"Núllstilla allt\" dropped the ceiling: " + JSON.stringify(afterReset));
+  await L.page.evaluate(() => {
+    document.getElementById("transfertext").value = JSON.stringify({ ...window.FALLASKOLI.S, xp: 55, allowed: null });
+    document.getElementById("transferload").click();
+  });
+  await L.page.waitForFunction(() => window.FALLASKOLI.S.xp === 55, { timeout: 5000 });
+  const afterImport = await kept();
+  ok(afterImport.guide && afterImport.guide.back === today, "pasted progress replaced the ceiling: " + JSON.stringify(afterImport));
   /* At a phone's width the lines and the question still fit. */
   await T.page.setViewport({ width: 390, height: 844 });
   await T.page.click(`#tc-guide .tgd-row[data-pupil="${opin.id}"] [data-act="front"]`);
@@ -1723,8 +1722,9 @@ async function closeWindows(page) {
  * pupil writes three sentences, presses "Lesa yfir", and GreynirCorrect —
  * the real one, in its Python worker — marks "Mér langar"; "Laga í
  * textanum" selects it and typing the fix deals with it. Nothing of the text
- * is stored on the server (keeping is off). Skipped, with a note, where
- * reynir-correct is not installed. */
+ * is stored on the server (keeping is off). Where reynir-correct is not
+ * installed the read-over is skipped, with a note, and the check is instead
+ * that the pupil is not offered it. */
 {
   const { execFileSync } = await import("node:child_process");
   const { WRITING_PYTHON } = await import("../server/reader-greynir.mjs");
@@ -1765,7 +1765,8 @@ async function closeWindows(page) {
   ok(!(await P.page.$(".writebox .wrselfonly")), "review S14: on a server the offer says there is no read-over");
   await P.page.click("#writego");
   await P.page.waitForFunction(() => { const b = document.getElementById("wr-check"); return b && !b.hidden; }, { timeout: 10000 })
-    .catch(() => ok(false, "item 46: 'Lesa yfir' did not appear for a group with the check on"));
+    .catch(() => ok(!haveGC, "item 46: 'Lesa yfir' did not appear for a group with the check on"));
+  if (!haveGC) ok(await P.page.$eval("#wr-check", (b) => b.hidden), "item 46: 'Lesa yfir' is offered on a server without GreynirCorrect");
   ok(/ekki<\/b> geymdur|ekki geymdur/.test(await P.page.$eval("#wr-mode", (e) => e.innerHTML)), "item 46: the pupil is not told the text is not kept");
   if (!haveGC) {
     console.log("  (item 46: reynir-correct is not installed here — the read-over round trip was not run)");

@@ -6,7 +6,7 @@
 #   þyngd    1–5
 #   rammi    setningin; ___ er töluorðið, {N} nafnorðið
 #   fall     fall nafnorðsins: NF, ÞF, ÞGF eða EF
-#   tölur    hvaða tölur má spyrja um (1 tekur eintölu)
+#   tölur    hvaða tölur má spyrja um (með 1 er líka fleirtala: einar buxur)
 #   nafnorð  nafnorðin, aðskilin með kommu
 #
 # Línur sem byrja á # eru athugasemdir; forritið les þær ekki. Dálkarnir eru

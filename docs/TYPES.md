@@ -78,11 +78,14 @@ The pure modules, where the shared shapes matter most:
 | `core/days.js` | the slices `days`, `goal`, `weekGoal`, `lastActive`; `cleanWeekGoal` |
 | `core/settings.js` | the `settings` slice |
 | `core/runlog.js` | the `runs` slice, the log of practice sessions |
+| `core/award.js` | awarding badges: `awardBadges`, `writeBadge` |
+| `core/outcome.js` | the end of a question: `questionOutcome` (`Outcome`) |
 | `core/frametally.js` | the `frames` slice, `cleanFrames` |
 | `core/answer.js` | `judge`, `judgeRetry`, `judgeBonus`, `settle`, and the effects |
 | `core/review.js` | the review queue: `ReviewEntry`, `noteReview`, `dueEntries`, `dayOf` |
 | `core/wordknowledge.js` | one history per word (`WordKnowledge`, `WordEntry`): `noteWords`, `entriesOf`, `totalsOf`, the slice; a status with its reason (`WordStatus`, `because`) — `tools/word-history.mjs` prints both for one word (README) |
 | `core/wordcard.js` | the pupil's word cards (`WordCards`, `WordCardRecord`, `WordCardAnswer`): `saveCard`, `cardDone`, sanitise, merge, the slice (`ownText: true`, #15) |
+| `core/wordform.js` | is a word in a text, in any of its BÍN forms: `wordInText` (#135) |
 | `core/syllables.js` | syllables from hand-written joints: `syllabify`, `syllablesOf`, `syllableCount` (#15) |
 | `core/servergrader.js` | is the server's grader up for this visit (#48): `serverGraderUp`, `serverGraderLost` |
 | `control/serverask.js` | a server-graded question from first answer to its one settle (#48): `serverQuestion`, `readWithRetry` |
@@ -136,6 +139,8 @@ in the list (the test fails for one that is not):
 | `server/server.mjs` | the HTTP server: every route and who may use it, sessions and cookies, the request handler (`Request`: the route pattern it matched, for the log), `settle` |
 | `server/live.mjs` | a live class round: rounds, the clock, the event streams |
 | `server/teamduel.mjs` | team duels |
+| `server/duels.mjs` | duels between two pupils: the routes, the questions remembered between `/start` and `/result` (#318) |
+| `server/teacher.mjs` | the teacher: the class's error patterns, one pupil's skill map, assignments (#320) |
 | `server/classgoal.mjs` | the class goal |
 | `server/guidecontrol.mjs` | Námsleiðin: a teacher's or guardian's decisions for a pupil (#285) |
 | `server/secondlang.mjs` | the second-language mode, set by the teacher |

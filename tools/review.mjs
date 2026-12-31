@@ -70,6 +70,7 @@ export const KINDS = [
   ["fallstjorn", "Fallstjórn"],
   ["obeygjanleg", "Óbeygjanleg orð"],
   ["ordafordi", "Orðaforði"],
+  ["ordabok", "Orðabók: valdar skýringar"],
   ["setningafraedi", "Setningafræði"],
   ["stafsetning", "Stafsetning og greinarmerki"],
   ["textar", "Textar: Lesskilningur"],
@@ -336,8 +337,8 @@ export function fillinNote(items) {
   return {
     title: "Ný LÍNO-2-setning sem bíður dóms", find: [], files: [], outside: false,
     from: "viðbót við LÍNO-2-orðin (mál #23)",
-    body: "Fable 5.2 skrifaði setninguna fyrir orð sem var í færri en fimm setningum. Greynir og "
-      + "parse_guard stóðust hana, en enginn hefur lesið hana. Skrifaðu **já** eða **nei** í dálkinn "
+    body: "Fable 5.2 skrifaði setninguna fyrir orð sem var í færri en fimm setningum. Setningin "
+      + "stóðst Greyni og parse_guard, en enginn hefur lesið hana. Skrifaðu **já** eða **nei** í dálkinn "
       + "„dómur“ í skránni sem er nefnd hér fyrir neðan (línunúmerið stendur þar líka). Efst í skránni "
       + "stendur hvað tekur við. Merkingarnar „Í lagi“ og „Athuga“ á þessari síðu geymast aðeins í "
       + "vafranum og koma ekki í stað dómsins í skránni.",

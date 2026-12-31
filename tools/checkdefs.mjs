@@ -1,6 +1,6 @@
 /* Where did the definitions stop?
  *
- *   node tools/check-defs.mjs
+ *   node tools/checkdefs.mjs
  *
  * A definition has to survive four hand-offs before a child sees it:
  *
@@ -112,18 +112,6 @@ if (!stopped) {
   console.log(`    ${none.toLocaleString("is-IS")} of ${lex.all.length.toLocaleString("is-IS")} words would still say "skýring ekki komin"`);
   console.log("    Those three words are worth trying in the program: if THEY say");
   console.log("    it too, the browser is showing an older file.");
-}
-
-console.log("\n5. the server's own copy, if one was uploaded on the Gögn tab");
-{
-  const raw = await read(p("server", "data", "dataset.json"));
-  const st = await read(p("server", "data", "dataset-status.json"));
-  if (!raw) console.log("  – none uploaded (that is fine if the definitions are in the file above)");
-  else {
-    const map = JSON.parse(raw);
-    ok(`${Object.keys(map).length.toLocaleString("is-IS")} keys in server/data/dataset.json`);
-    if (st) console.log("    status: " + st.trim().slice(0, 160));
-  }
 }
 
 console.log(stopped

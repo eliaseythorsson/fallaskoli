@@ -22,13 +22,13 @@
 [markmið] Elísa ætlaði að baka köku handa henni{Mamma}.
 [vandi] En _þegar_ hún{Elísa} opnaði skápinn var ekkert hveiti til.
 ~ [tengiorð] *Þegar* segir hvenær: Elísa sá að það vantaði hveiti um leið og hún opnaði skápinn.
-~ af því að | *Af því að* segir hvers vegna. En það vantaði ekki hveiti af því að Elísa opnaði skápinn.
+~ af því að | *Af því að* segir hvers vegna. Elísa opnaði skápinn, en það er ekki ástæðan fyrir því að hveitið vantaði.
 ~ þess vegna | Á eftir *þess vegna* kemur sögnin strax (*þess vegna opnaði hún*). Hér kemur *hún* á undan sögninni.
 [tilraun] Elísa hljóp út í búð og keypti hveiti.
 [útkoma] Hún{Elísa} kom heim og bakaði kökuna.
 = 2. þáttur
 [vandi] Kakan var of lengi í ofninum og brann.
-[tilraun] Elísa skar brunna hlutann af og setti krem yfir kökuna.
+[tilraun] Elísa skar brennda hlutann af og setti krem yfir kökuna.
 [útkoma] Enginn sá að kakan hafði brunnið.
 [viðbrögð] Mamma hennar{Elísa} varð mjög _glöð_ og sagði að kakan væri frábær.
 ~ [hugarástand] *Glöð* passar: mamma Elísu sagði að kakan væri frábær, og enginn sá að hún hafði brunnið.

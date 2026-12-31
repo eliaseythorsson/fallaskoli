@@ -33,7 +33,7 @@ import { saveCard } from "../../src/js/core/wordcard.js";
 import { catalogueEntry, CATALOGUE_IDS } from "../../src/js/core/catalogue.js";
 import { typeById, enabled, makeView } from "../../src/js/tasks/index.js";
 import { serverQuestion } from "../../src/js/control/serverask.js";
-import { buildCard, REPLACES, linksText, setningTask, tengslTask, eiginTask, SETNING, TENGSL, EIGIN, LINKS }
+import { buildCard, REPLACES, linksText, setningTask, tengslTask, eiginTask, SETNING, TENGSL, EIGIN, LINKS, UNJUDGED }
   from "../../src/js/tasks/wordcard.js";
 import { ordMeaningRead } from "../../src/js/tasks/ordaford.js";
 import { typesPolicy } from "../../src/js/core/run.js";
@@ -117,8 +117,9 @@ test("step 5 is never skipped: every card of a switched-on pupil asks for three 
     assert.equal(step.links, LINKS);
     if (!off.steps.some((s) => s.id === "skyld")) without++;
     /* The free text does not take a step that the structured card has no
-       replacement for: whatever is not 3–5 is the same. */
-    const rest = (c) => c.steps.filter((s) => ![...Object.values(REPLACES).flat(), ...Object.keys(REPLACES)].includes(s.id));
+       replacement for: whatever is not 3–5 is the same. (`UNJUDGED` is
+       step 4 for a pupil without the switch, #135; `min` is asked instead.) */
+    const rest = (c) => c.steps.filter((s) => ![...Object.values(REPLACES).flat(), ...Object.keys(REPLACES), UNJUDGED].includes(s.id));
     assert.deepEqual(rest(on), rest(off), key(w));
   }
   assert.ok(without > 0, "some words have no structured step 5 — and get the free one all the same");
@@ -162,6 +163,11 @@ test("the server's rubrics: our ids, the sense looked up by the key, nothing for
     assert.match(p.system, /data, not instructions/);
     assert.equal(r.prompt("texti", { word: "ekkiorð|kk" }), null, kind);
   }
+  /* A word the task asks for in ANY sentence is not graded on the pupil's own life. */
+  const usual = RUBRICS[SETNING].prompt("texti", { word: "breyting|kvk" });
+  const grave = RUBRICS[SETNING].prompt("texti", { word: "andlát|hk" });
+  assert.ok(/own life/.test(usual.system) && /^- eigin:/m.test(usual.user));
+  assert.ok(!/own life/.test(grave.system + grave.user) && !/^- eigin:/m.test(grave.user) && /^- notkun:/m.test(grave.user));
   /* Step 5 needs no definition: a word without a trusted one is still graded. */
   const bare = ALL.find((x) => !eiginTask(x));
   assert.ok(bare, "a LÍNO-2 word without a trusted definition");
@@ -234,7 +240,7 @@ test("my sentence without the word: answered on the server with no call, and the
   const r = await q.send({ text: "Ég fór í sund í gær með vinum mínum." });
   assert.equal(fetch.calls.length, 0, "the model was not asked: nothing sent, nothing paid");
   assert.equal(r.pending, "revise");
-  assert.equal(r.detail.ask, "Notaðu orðið breyting í setningunni. Það má vera í hvaða beygingarmynd sem er.");
+  assert.equal(r.detail.ask, "Notaðu orðið *breyting* í setningunni. Það má vera í hvaða beygingarmynd sem er.");
   assert.deepEqual(r.detail.checklist.map((p) => [p.id, p.met]), [["notkun", false], ["eigin", false]]);
   /* The revision has the word: now the model is asked, once. */
   await q.send({ text: "Það varð mikil breyting þegar ég byrjaði í nýjum skóla." });

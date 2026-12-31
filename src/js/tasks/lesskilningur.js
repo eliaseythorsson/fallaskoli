@@ -116,7 +116,7 @@ const inEpisode = (x) => (x.ep ? ` í ${x.ep}. þætti` : "");
 /** Why a sentence is the part it is: the part's name and its question. */
 const partNote = (p) => {
   const part = storyPart(p);
-  return part ? `Í sögukortinu er þessi setning **${part.nm.toLowerCase()}**: ${part.ask}`
+  return part ? `Í sögukortinu er þetta hlutinn **${part.nm.toLowerCase()}**: ${part.ask}`
     : "Þessi setning er ekki einn af hlutum sögukortsins.";
 };
 
@@ -256,14 +256,14 @@ export function taskMainSentence(lex, view, rng) {
   const at = mainIdeaAt(x.tx);
   const where = at === x.tx.s.length - 1 ? "Hér stendur það aftast og dregur textann saman."
     : at === 0 ? "Hér stendur það fremst."
-    : `Hér stendur það í ${ORDINAL_DAT[at]} setningunni.`;
+    : `Hér stendur það í ${ORDINAL_DAT[at]} setningu.`;
   return built({
     type: "tap", skill: "lesskilningur", i: -1, readtext: true,
     s: tappableText(x.tx), targets: [at],
     cls: "aðalatriði", whole: true, what: "Aðalatriðið", unit: "eina setningu",
     title: "Hvar er aðalatriðið?",
     question: "Smelltu á setninguna sem segir aðalatriði textans: það sem allur textinn fjallar um.",
-    why: `Aðalatriðið er setningin sem hinar setningarnar segja nánar frá. Það stendur oft fremst, en ekki alltaf. ${where}`,
+    why: `Aðalatriðið er það sem hinar setningarnar segja nánar frá. Það stendur oft fremst, en ekki alltaf. ${where}`,
     base: 10, lvl: levelFor(view.policy, x.lvl), cell: "adalsetning", word: null,
     item: x.key, tags: ["les"], miss: ["adalatridi"],
   }, [FX.exSeen(x.key)]);
@@ -421,7 +421,7 @@ export function taskOwnSummary(lex, view, rng) {
       hint: "Tvær til fjórar setningar: hver vandinn var, hvað persónurnar gerðu og hvernig fór. Ekki afrita setningar úr sögunni.",
       placeholder: "",
     },
-    after: model ? { label: "Ein leið til að segja söguna stutt", text: model.a } : null,
+    after: model ? { label: "Ein leið til að segja söguna í stuttu máli", text: model.a } : null,
   });
 }
 

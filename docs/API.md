@@ -92,7 +92,12 @@ POST /account/delete     { password } | { username }  -> 204 + cookie cleared
 `teachers` (v6.14) is the nicknames of the guardians of a learner's group —
 the people who see their error patterns and assignment results (below); empty
 for anybody else. The export includes `assignments`: each assignment the user
-has sent a result for, with that result.
+has sent a result for, with that result; `account.googleId`, what Google calls
+the user (null without a Google sign-in); `progressSaves`, `[{ id, rev, at }]`,
+the saves of the last 30 days that are kept with the progress; and
+`calibrationTally`, today's count of what the account has added to the
+anonymous counts (`{ day, posts, q, recs, s, u }`, null when nothing). The
+password hash and the session tokens are left out.
 
 `share` is who sees me, and it starts as nobody: `board` puts the user on the
 leaderboard and roster **of their own group**; `minutes` additionally shows time
@@ -108,7 +113,9 @@ GET    /state/:id   [X-Ask-Writes: <rev>,…]
                                                       + X-State-Version, X-Build, [X-State-Reset]
                                                       + [X-Writes: <rev>=<id>,…] if asked
                     -> 404 no state yet               + [X-State-Reset: <n>] if it was reset
-                    -> 403 not yours
+                    -> 401 nobody is logged in (PUT and DELETE too): the page keeps its
+                       answers and goes to the login
+                    -> 403 not yours: the page lets its unsaved copy go
 PUT    /state/:id   <- the whole state  [If-Match: "<n>"]  [X-Write-Id: <8–32 of A-Za-z0-9_->]
                     -> 200 { ok: true, rev }          + X-State-Rev
                     -> 409 { error, rev, state }      somebody else wrote since revision n
@@ -136,7 +143,7 @@ upload).
 field by field: unknown keys are dropped, numbers are bounded, badge ids must
 exist, days must be dates not in the future, and `profile` and `allowed` are
 overwritten from the server's own records. Separately, a state whose numbers
-practice does not produce (4,000 XP in a day; XP rising without a day to account
+practice does not produce (over 36,000 XP in a day, `LIMITS` in `server/guard.mjs`; XP rising without a day to account
 for it; a day from last spring growing) is still stored, but its owner gets
 `review` set and is left off the board until an administrator clears it.
 
@@ -185,6 +192,7 @@ GET /social                                           -> { week, lastWeek: { wee
 GET /badges/stats                                     -> { users, qualified, badges,
                                                            words, measurable,
                                                            minUsers, minDays }
+GET /badges/history                                   -> [ { month, at, users, qualified } ]
 ```
 
 The default metric is `framfarir` (v6.14): what got better this week
@@ -239,6 +247,11 @@ days), and `measurable` is true once there are at least `minUsers` of them. Belo
 that threshold the app falls back to the base rarity computed in
 `src/js/core/rarity.js`, and says so. The aggregation itself is
 `aggregate()` in that module, imported by the server, so the two cannot drift.
+
+`/badges/history` is the monthly record of that count, oldest first, at most 24
+months: `at` is when the month was last counted, `users` and `qualified` how
+many there were. A month is filed only once the figures are `measurable`.
+Anybody logged in may ask; no names, and no badges.
 
 ## Duels (v6.7; graded by the server since v6.14)
 
@@ -372,7 +385,8 @@ exist. One function, `needTeacher` in `server/server.mjs`, decides it.
 GET    /teacher/groups              -> { mine, groups: [ { id, name, pupils } ] }
 GET    /teacher/patterns            -> { group: { id, name }, pupils: [ pupil ], columns: [ patternId ] }
 GET    /teacher/patterns.csv        -> the same table as text/csv (attachment)
-GET    /teacher/skillmap?pupil=ID   -> { group, pupil: { id, name, practised }, map }
+GET    /teacher/skillmap?pupil=ID   -> { group, pupil: { id, name, practised }, map, hard }
+                                    hard: the words hard for the pupil now, [ { lemma, cls, why } ]
                                     404 not an active learner of the group (one answer for every such case)
 GET    /teacher/assignments         -> { group, limits, assignments: [ teacherView ], pupils: [ pupil ] }
 POST   /teacher/assignments         { group?, target: { kind, id }, n, due, note? }
@@ -409,17 +423,17 @@ a formula is prefixed with `'`.
 `GET /teacher/guide` lists the active learners of the group by name. `guide` is `null` for a pupil
 with no record of Námsleiðin (nothing is shown for them), otherwise
 `{ on, opened, openedBy, line, n, m, finished, front, held }`: `line` is the line of the pupil's own map,
-"Áfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
+"Kynningaráfangi 7 af 19 · Næst: Sagnorð", computed from the pupil's progress under the ceiling the server
 holds; `opened` says everything is open and `openedBy` who opened it (`"pupil"` or `"teacher"`);
 `front` is the flokkur moved to the front while it is still ahead; `held` says a teacher or
 guardian has put the pupil back and it holds (the action `"free"` is offered for them). Only when
 asked with `lands=` (a pupil id of the group, or `all`) does a pupil's `guide` also carry `lands`:
-for each flokkur that can be moved, the number of the sitting ("Áfangi N") it would come in if
+for each flokkur that can be moved, the number of the sitting ("Kynningaráfangi N") it would come in if
 moved to the front now, worked out on the pupil's own road (`core/guide-control.js`
 `frontLands`; a flokkur with nothing ahead is left out, `{}` for a pupil with everything open).
 It is a road per flokkur per pupil, so the teacher's page asks for it only when the "Færa flokk
 fremst" picker opens, for that pupil or the group; the plain GET and the POST never work it out.
-The line itself still says where the flokkur in front comes ("· Frásögn í áfanga 3"). Same
+The line itself still says where the flokkur in front comes ("· Frásögn í kynningaráfanga 3"). Same
 rights as the plain GET. No day leaves the pupil's
 progress, and nothing they wrote. `may` is the actions the caller may take.
 
@@ -442,7 +456,8 @@ before that day does not stand again by itself. The decision is kept on the pupi
 (days, and a list of one flokkur), never in a ceiling, and reaches the pupil's device **with the
 ceiling**: `GET /policy` and every stored state carry it as `policy.guide` / `allowed.guide`. A
 `guide` in a stored ceiling or in a state a device sends up is dropped. So a decision takes
-effect when the pupil next opens the program. `changed` is how many accounts the decision
+effect when the pupil next opens the program. The pupil's own export (`/account/export`) carries it
+as `account.guideByAdult` (`null` when nobody decided anything). `changed` is how many accounts the decision
 changed; the audit trail gets one line (for a whole group too) **only when `changed` is not 0**.
 The server has one role for the adult of a group, so a class's teacher and a family's guardian
 may take the same four actions.
@@ -535,7 +550,8 @@ line breaks and runs of spaces become one space), or both null when a remark
 could not be placed. `available` is true (the worker is up), false (it cannot
 start, or `FALLASKOLI_WRITING=off`) or null (not started yet; GET starts it).
 `texts` (only while keeping is on, only pupils now in the group):
-`{ id, name, week, topic, text, n, at }`. Kept texts live in `writing.json`
+`{ id, name, week, topic, text, n }`. When a text was sent (`at`) is kept to
+prune it by age and is not in the answer: the teacher sees the week only. Kept texts live in `writing.json`
 and are in the export as `keptTexts`; `docs/PRIVACY.md` §1f.
 
 ## Server-graded questions: the grader reads, the browser judges (#48)
@@ -543,10 +559,12 @@ and are in the export as `keptTexts`; `docs/PRIVACY.md` §1f.
 Only for a pupil whose **own** ceiling has `serverGrading: true` (the
 administrator's per-pupil switch; the default `*` never lends it,
 docs/adr/0004), and only on a server with a reader for the question's kind
-(none on a real server yet; Claude comes with #37). `server/grading.mjs`.
+(Claude, when `ANTHROPIC_API_KEY` is set, #37; without it none).
+`server/grading.mjs`.
 
 ```
-GET  /grader                  -> { up }      anybody logged in; the app asks once at start-up
+GET  /grader                  -> { up, kinds }   anybody logged in; the app asks once at start-up
+                              kinds: the question kinds it has a reader for; [] when not up
 POST /grader/read             { kind, text, context } -> { findings }
                               401 not logged in · 403 { fault: "off" } not switched on, or no such reader
                               502 { fault: "failed" } empty text, over 1200 characters, or the reader failed
@@ -905,6 +923,7 @@ POST   /reports              { kind, note, ctx } -> { ok, id }   kind: villa|set
                              400 unknown kind · 401 not logged in · 429 over 40 today
 GET    /admin/reports        -> [report + byName]                 canAdminUsers
 POST   /admin/reports/:id    { status?, adminNote? } -> { ok, report }   status: ny|villa|ekkivilla|lagad
+                             audited when it changes something: the report's id, never the note
 DELETE /admin/reports/:id    -> { ok }                            audited
 ```
 
@@ -912,21 +931,11 @@ DELETE /admin/reports/:id    -> { ok }                            audited
 `src/js/ui/reports.js`) at 60 kB. Reports are in `/account/export` as
 `errorReports`, are erased with the account, and are part of the backup.
 
-## Word definitions
-
-```
-GET /definitions?bin_id=7181&lemma=hommi -> 200 { def, example, source }
-                                         -> 404 no data set / no definition
-```
-
-See `docs/DEFINITIONS.md`. The endpoint takes `bin_id` rather than the lemma, so
-that homographs (*ljós* the noun and *ljós* the adjective) get their own
-definitions. `lemma` is only a fallback.
-
 ## Administration
 
 Every route here requires the corresponding right; without it the answer is 403.
-Every change is written to the audit trail, by id.
+Every change is written to the audit trail, by id. So are an administrator's
+`PUT` and `DELETE` on another user's `/state/:id`.
 
 ```
 GET    /admin/users                -> [ user, ... ]  with group, lastSeen, consent, needsConsent,
@@ -953,8 +962,6 @@ GET    /admin/policy               -> the default ceiling            (administra
 PUT    /admin/policy               { policy }                        (administrator only)
 GET    /admin/users/:id/policy     -> that user's ceiling
 PUT    /admin/users/:id/policy     { policy | null }
-GET    /admin/dataset              -> { uploaded, entries?, uploadedAt? }
-PUT    /admin/dataset              <- the whole definition map -> 200 { ok, entries }
 ```
 
 An administrator cannot block, demote or delete themselves, and there are at
@@ -971,9 +978,6 @@ another group. Until v6.3 a guardian could change the default for everybody.
 Taking a user off the leaderboard touches the display only, and works in one
 direction: the administrator can hide somebody, and cannot show somebody who
 has not chosen to be shown.
-
-The data set goes up in **one** PUT with the whole map, and its status comes back
-from **one** GET: one button, used once, and no request per word.
 
 ## Retention
 
@@ -1033,9 +1037,9 @@ every route module for it.
 ## Health
 
 ```
-GET /health         -> { ok, version, dataset, google, privacy }
+GET /health         -> { ok, version, google, privacy }
 GET /heilsa         -> the same (the original name, kept so existing monitoring works)
-GET /admin/health   -> { users, active, pending, progress }       canAdminUsers
+GET /admin/health   -> { users, active, pending, progress, damaged, errors5xx }  canAdminUsers
 ```
 
 `/health` requires no session, so it says whether the server is well and

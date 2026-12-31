@@ -22,7 +22,7 @@ export function liveControl() {
     liveNote: null,
     /** Is there a round to join? (ui/live.js `pollLive`) */
     loadLive() { return pollLive(this); },
-    /** The answer just judged, for the server (ui/render.js `conclude`). */
+    /** The answer just judged, for the server (ui/answer-flow.js `conclude`). */
     liveAnswer(task, response) { sendLiveAnswer(this, task, response); },
 
     /**

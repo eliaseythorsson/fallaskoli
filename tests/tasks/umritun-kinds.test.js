@@ -153,7 +153,7 @@ const ACTIVE = [
   ["Kennarinn skrifaði nafnið mitt á töfluna.", "Nafnið mitt var skrifað á töfluna af kennaranum."],
 ];
 const QUESTION = [
-  ["Hesturinn borðar gras.", "Borðar hesturinn gras?"],
+  ["Hesturinn étur gras.", "Étur hesturinn gras?"],
   ["Hann keypti nýjan bíl í fyrra.", "Keypti hann nýjan bíl í fyrra?"],
   ["Pabbi minn er kennari.", "Er pabbi minn kennari?"],
   ["Mamma talaði við kennarann.", "Talaði mamma við kennarann?"],
@@ -278,11 +278,11 @@ test("the graders accept every right variant", () => {
   const leit = transformIndirect(lex, bank("Ég er að leita að lykli."));
   assert.match(transformFeedback(leit.model.replace(/ sagði að /, " sagði "), leit, "correct") || "", /má sleppa/);
 
-  const q = transformQuestion(lex, bank("Hesturinn borðar gras."));
-  assert.equal(gradeTransform("Borðar hesturinn gras?", q), "correct");
-  assert.equal(gradeTransform("borðar hesturinn gras", q), "correct");
-  assert.match(transformFeedback("Borðar hesturinn gras.", q, "correct"), /spurningarmerki/);
-  assert.equal(transformFeedback("Borðar hesturinn gras?", q, "correct"), null);
+  const q = transformQuestion(lex, bank("Hesturinn étur gras."));
+  assert.equal(gradeTransform("Étur hesturinn gras?", q), "correct");
+  assert.equal(gradeTransform("étur hesturinn gras", q), "correct");
+  assert.match(transformFeedback("Étur hesturinn gras.", q, "correct"), /spurningarmerki/);
+  assert.equal(transformFeedback("Étur hesturinn gras?", q, "correct"), null);
 
   const j = transformJoin(lex, bank("Ég ætlaði að hringja í ömmu í gærkvöldi en ég gleymdi því alveg."));
   for (const a of ["Ég ætlaði að hringja í ömmu í gærkvöldi en ég gleymdi því alveg.",
@@ -316,10 +316,10 @@ test("the graders refuse the common wrong answers, and say why", () => {
   wrong(ind3, "Hún segir að hún á rauðan bíl.", /viðtengingarhátt/);
 
   /* The question: the subject left first; *hvort*; the subject not next. */
-  const q = transformQuestion(lex, bank("Hesturinn borðar gras."));
-  wrong(q, "Hesturinn borðar gras?", /fremst/);
-  wrong(q, "Hvort borðar hesturinn gras?", /Hvort/);
-  wrong(q, "Borðar gras hesturinn?", /strax á eftir sögninni/);
+  const q = transformQuestion(lex, bank("Hesturinn étur gras."));
+  wrong(q, "Hesturinn étur gras?", /fremst/);
+  wrong(q, "Hvort étur hesturinn gras?", /Hvort/);
+  wrong(q, "Étur gras hesturinn?", /strax á eftir sögninni/);
 
   /* The join: no inversion after a clause that opens the sentence; an
      inversion after the conjunction; the halves the wrong way round. */
@@ -344,12 +344,12 @@ test("the graders refuse the common wrong answers, and say why", () => {
 
 test("judge: the note travels with the verdict; the diagnosis knows the new kinds", () => {
   const S = blankState();
-  const q = transformQuestion(lex, bank("Hesturinn borðar gras."));
+  const q = transformQuestion(lex, bank("Hesturinn étur gras."));
   const tq = { type: "umritun", skill: "malbeiting", kind: "question", base: 11, cell: "umritun:question", ...q };
-  const right = judge(tq, { text: "Borðar hesturinn gras" }, { S });
+  const right = judge(tq, { text: "Étur hesturinn gras" }, { S });
   assert.equal(right.ok, true);
   assert.match(right.detail.note, /spurningarmerki/);
-  const bad = judge(tq, { text: "Hesturinn borðar gras?" }, { S });
+  const bad = judge(tq, { text: "Hesturinn étur gras?" }, { S });
   assert.equal(bad.ok, false);
   assert.match(bad.detail.note, /fremst/);
   assert.ok(bad.findings.some((f) => f.p === "v2"), JSON.stringify(bad.findings));

@@ -239,7 +239,7 @@ test("the pupil's own text reaches the pupil, and nobody else", async () => {
   assert.equal((await umsjon("GET", `/admin/users/${id}/export`)).status, 200);
   assert.equal((await mani("GET", "/leaderboard")).data.length, 2);
   assert.equal((await kennari("GET", `/teacher/skillmap?pupil=${id}`)).status, 200);
-  assert.match((await kennari("GET", "/teacher/guide")).data.pupils.find((p) => p.id === id).guide.line, /^Áfangi \d+ af \d+/);
+  assert.match((await kennari("GET", "/teacher/guide")).data.pupils.find((p) => p.id === id).guide.line, /^Kynningaráfangi \d+ af \d+/);
 
   /* An administrator's write can neither replace nor erase it. */
   const adminCopy = (await umsjon("GET", `/state/${id}`));
@@ -275,9 +275,10 @@ test("every place in server/ that reads progress is called by the test above", (
      route was added or changed: call it in the test above, as whoever may
      use it, then update the count. */
   const KNOWN = {
-    "server/server.mjs": 8,      // dossier (both exports), GET and PUT /state, visibleStates (board,
-                                 // roster, social, duels), rarity (/badges/stats), POST /duels,
-                                 // pupilsOf (patterns, assignments), /teacher/skillmap
+    "server/server.mjs": 5,      // dossier (both exports), GET and PUT /state, visibleStates (board,
+                                 // roster, social, duels), rarity (/badges/stats)
+    "server/duels.mjs": 1,       // POST /duels: both players' levels and what they have met
+    "server/teacher.mjs": 2,     // pupilsOf (patterns, assignments), /teacher/skillmap
     "server/guard.mjs": 1,       // /health: the size of the largest file, no content (#44)
     "server/classgoal.mjs": 1,   // GET /classgoal, /teacher/classgoal
     "server/guidecontrol.mjs": 1, // GET and POST /teacher/guide: the pupil's line of Námsleiðin
@@ -292,4 +293,14 @@ test("every place in server/ that reads progress is called by the test above", (
   }
   assert.deepEqual(found, KNOWN,
     "a place that reads pupils' progress was added or removed in server/: call its route in tests/server/own-text-privacy.test.js, then update KNOWN");
+});
+
+test("the notice and docs/PRIVACY.md say that what a pupil writes on a word card is kept, and that only the pupil sees it", async () => {
+  const { privacyPage, privacyConfig } = await import("../../server/privacy.mjs");
+  const page = privacyPage(privacyConfig({})).replace(/\s+/g, " ");
+  assert.match(page, /<b>ekki<\/b> geymt — bara hvort svarið var rétt — nema þú bætir eigin setningu við orðakort \(hana sérð aðeins þú\)/);
+  assert.match(page, /setningar sem þú bætir sjálf\(ur\) við þegar kortið kemur aftur/);
+  assert.match(page, /Enginn annar sér orðakortin þín í forritinu, hvorki kennari, forsjáraðili né umsjónarmaður/);
+  const doc = fsSync.readFileSync(path.join(ROOT, "docs/PRIVACY.md"), "utf8").replace(/\s+/g, " ");
+  assert.doesNotMatch(doc, /Answers are never stored|Nothing typed is stored unless|still needs its paragraph/);
 });
