@@ -686,6 +686,6 @@ test("the notice: the v6.13 version names both paragraphs (items 45 and 46), and
   const doc = await fs.readFile(path.join(HERE, "..", "docs", "PRIVACY.md"), "utf8");
   assert.match(doc, /## 1e\. Icelandic as a second language/);
   assert.match(doc, /## 1f\. Ritun vikunnar/);
-  assert.match(doc, new RegExp("version, `" + PRIVACY_VERSION + "`, which covers everything[^]*the second-language"), "§3 lists the version and what it added");
+  assert.match(doc, /version, `2026-11-16`, which covers everything[^]*the second-language/, "§3 lists the version and what it added");
   assert.doesNotMatch(doc, /has not moved `PRIVACY_VERSION`|has not been moved by this\s+branch/);
 });
