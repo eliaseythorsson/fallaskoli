@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { DATA } from "../../data/data_bundle.js";
+import { EX } from "../../data/exercises.js";
 import { buildLexicon } from "../../src/js/core/lexicon.js";
 import { blankState, newSession } from "../../src/js/core/state.js";
 import { SKILL_IDS } from "../../src/js/core/skills.js";
@@ -16,7 +17,7 @@ import { tableNumeral } from "../../src/js/tasks/toluord.js";
 import { show } from "../helpers.js";
 import { candidateNouns, frameIndex, substitutable, repeatsNoun } from "../../src/js/tasks/frames.js";
 import { phrase, wantsHelper } from "../../src/js/core/helpers.js";
-import { parseRows } from "../../src/js/ui/render.js";
+import { parseRows, structureNote } from "../../src/js/ui/render.js";
 import { readMark } from "../../src/js/core/marks.js";
 import { TERMS } from "../../src/js/core/glossary.js";
 import { slow } from "../slow.js";
@@ -242,4 +243,26 @@ test("a pronoun is not described as standing without the article", () => {
   assert.equal(describeMark("NFFT", "fornafn"), "nefnifall, fleirtala");
   assert.equal(describeMark("NFFT", "nafnorð"), "nefnifall, fleirtala, án greinis");
   assert.equal(describeMark("ÞGFETgr"), "þágufall, eintala, með greini");
+});
+
+/* ---------- the parse the data is built with (#250) ----------------------- */
+
+test("a sentence is never called one subordinate clause: a direct question says nothing of its clauses", () => {
+  const whole = lex.sentences.filter((s) => !s.tok.some((t) => t.k === "aðalsetning" && /\p{L}/u.test(t.w)));
+  assert.ok(whole.length, "no sentence to test: the parse of direct questions has changed");
+  for (const s of whole) assert.equal(structureNote(s), null, s.t);
+});
+
+test("a wrong lemma of Greynir 4.4 carries no analysis, in the bank or in a text", () => {
+  const wrong = [["hef", "hefja"], ["liði", "liður"], ["lukum", "lúka"], ["rekur", "rekja"], ["hádegi", "hádagur"],
+    ["systkina", "systkin"], ["lundum", "lundur"], ["ár", "á"], ["muna", "muni"], ["erfiðara", "erfiðari"],
+    ["vélum", "véli"], ["gildi", "gildir"]];
+  const all = [...lex.sentences, ...EX.textar.flatMap((t) => t.s)];
+  let seen = 0;
+  for (const s of all) for (const t of s.tok) {
+    if (!wrong.some(([w, l]) => t.w.toLowerCase() === w && t.l === l)) continue;
+    seen++;
+    assert.ok(t.rj && !t.m && !t.r, `${t.w} (${t.l}): ${s.t}`);
+  }
+  assert.ok(seen, "none of them is in the data any more: this test and the entries in pipeline/parse_overrides.py can go");
 });
