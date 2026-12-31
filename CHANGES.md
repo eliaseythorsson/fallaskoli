@@ -94,6 +94,20 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   og hún hefur verið löguð og `/admin/health` segir hve margar þær eru (`damaged`).
 - Þjónsprófið (`tools/server-test.mjs`) féll alltaf þar sem GreynirCorrect er ekki uppsett. Nú prófar það þar að
   „Lesa yfir“ sé ekki í boði.
+- **„Núllstilla allt“ og innlesin framvinda fella ekki lengur niður þakið.** Það sem umsjónarmaður eða kennari hafði
+  ákveðið um námsefni nemandans gilti ekki fyrr en síðan var opnuð aftur. Þakið helst nú óbreytt. Án þjóns er allt
+  eins og áður.
+- **Fleira er skráð í Atburðaskrá:** þegar umsjónarmaður núllstillir framvindu annars notanda eða skrifar yfir hana,
+  breytir nafni notanda eða heiti hóps, og þegar hann breytir stöðu villutilkynningar eða athugasemd við hana. Aðeins
+  auðkenni eru skráð, aldrei nöfn eða texti.
+- **„Sækja gögnin mín“ skilar þremur atriðum sem vantaði:** vistunum síðustu 30 daga, því sem notandinn hefur
+  lagt til nafnlausu talningarinnar þann daginn og auðkenninu frá Google ef hann skráir sig inn þannig.
+- **Uppfærsla vefsins verður rauð ef Fly svarar ekki eins og búist er við.** Ef lykillinn var útrunninn varð keyrslan
+  græn þótt ekkert færi á vefinn. Aðeins `main` fer nú á vefinn, líka þegar smellt er á „Run workflow“.
+- **Zip-skráin með kóðanum nægir til að smíða forritið** (`tools/pack.mjs`). Í hana vantaði skrár sem prófin lesa, svo
+  `./scripts/build.sh` stöðvaðist.
+- `docs/SERVER.md` segir nú rétt frá því hvernig framvinda úr skránni er flutt á þjóninn (alltaf með því að afrita og
+  líma) og að aðeins tíu geti skráð sig á klukkustund frá sama neti.
 
 ### Námsleiðin: yfirlestur eigandans á fyrstu textunum
 - **Viðtengingarháttur á eftir „þú ræður hvort“** (ákvörðun eigandans 22. desember): „Þú ræður hvort þú lesir hana
