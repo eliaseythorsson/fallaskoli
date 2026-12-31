@@ -30,7 +30,7 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Nafnorð með eignarfornafni:** í Fallstjórn er nú spurt um *vinur minn* og *vinkona mín* sem eitt svar (*vini mínum*).
 - **Persónuverndarsíðan** (`server/privacy.mjs`) segir nú rétt frá: kennarinn sér orðin sem nemandinn á erfiðast með
   núna, og texta úr Ritun vikunnar ef hann hefur kveikt á því að geyma þá. Áður stóð að hann sæi ekki hvaða orð
-  fóru úrskeiðis. Dagsetning síðunnar (`PRIVACY_VERSION`) er óbreytt.
+  fóru úrskeiðis. Ný dagsetning síðunnar, 31. desember 2026, nær líka yfir þetta.
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
 ### Lagfæringar
@@ -234,10 +234,21 @@ ber ekki saman við þessa lýsingu gildir þessi.
   sem síða kennarans sendir þegar „Færa flokk fremst“ er opnað fyrir einn nemanda eða hópinn; línan undir
   spurningunni uppfærist áfram þegar valinu er breytt. Lína kennarans eftir færslu („· Frásögn í áfanga 3“)
   reiknar aðeins flokk þess nemanda.
-- **Persónuvernd: drög um Námsleiðina** (ákvörðun eiganda D12; `docs/PRIVACY-namsleidin-draft.md`). Drög að
-  viðbót við tilkynninguna og `docs/PRIVACY.md`: hvað kennari eða forsjáraðili sér og gerir á Námsleiðinni og
-  hvað bekkjarfélaga er sagt. **Tilkynningin sjálf og `PRIVACY_VERSION` eru óbreytt** þar til eigandinn hefur
-  lesið drögin.
+- **Persónuvernd: Námsleiðin er komin í tilkynninguna** (ákvörðun eiganda D12; `server/privacy.mjs`,
+  `docs/PRIVACY.md` §1a og skrá vinnslunnar). Drögin eru felld inn og skjalinu með þeim eytt. Tilkynningin segir
+  nú að kennari eða forsjáraðili hópsins sjái hvar nemandi stendur á Námsleiðinni
+  („Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort nemandinn eða fullorðinn hafi opnað allt; að hann geti fært einn flokk fremst, opnað allt,
+  sett nemandann aftur á leiðina og síðar leyft honum að velja sjálfur aftur (fjórða aðgerðin vantaði í
+  drögin); að hann sjái ekkert af svörum nemandans eða því sem hann skrifar; og að bekkjarfélaga sem skorar á
+  nemanda sé aðeins sagt að hann sé ekki kominn að einvígjum enn, eða að þeir hafi ekki kynnst nógu mörgum sömu
+  tegundum spurninga. Undir „Hvað er geymt um þig?“ stendur nú líka það sem drögin sögðu ranglega að væri ekki
+  geymt: skrá nemandans yfir Námsleiðina í framvindunni (tegundir sem hann hefur kynnst, útskýringar sem hann
+  hefur séð, hvort hann opnaði allt, hvert með sínum degi) og ákvörðun fullorðins á notandanum.
+  `GET /account/export` skilar nú ákvörðuninni sem `account.guideByAdult`, svo að nemandinn fái allt sem er
+  geymt um hann. Próf í `tests/server/guide-control.test.js` heldur setningunum og útflutningnum.
+  Tilkynningin er dagsett 31. desember 2026 (`PRIVACY_VERSION`); eigandinn samþykkti textann þann dag.
+- `docs/PRIVACY.md` §2 og §4 segja nú í nútíð að vikulega afritið sé geymt dulkóðað hjá Cloudflare R2 innan ESB:
+  það hefur gengið síðan 9. desember (#162). Áður stóð „once set up“.
 - Lokaspjald Námsleiðarinnar heitir nú „Til hamingju!“ (ákvörðun eiganda D10); kortið fyrir neðan það heldur
   fyrirsögninni „Námsleiðinni er lokið“, svo að sama setningin standi ekki tvisvar.
 - **Áfangi, ekki lota** (ákvörðun eiganda D8). Orðið „lota“ þýddi bæði skref á Námsleiðinni og hverja
@@ -656,7 +667,7 @@ ber ekki saman við þessa lýsingu gildir þessi.
 ### Persónuverndartilkynningin nefnir Cloudflare (#162)
 - Vikulega afritið er komið í gang (dulkóðað, í Cloudflare R2 innan ESB, 28 daga eyðingarregla).
   `FALLASKOLI_HOSTING` í `fly.toml` segir nú frá því í tilkynningunni. Enginn hefur samþykkt
-  tilkynninguna enn, svo `PRIVACY_VERSION` er óbreytt.
+  tilkynninguna enn. Ný dagsetning hennar, 31. desember 2026, nær líka yfir þetta.
 
 ### Vefsíðan: smíðaða síðan komst ekki í myndina (#156)
 - Fyrsta uppsetningin á Fly.io stöðvaðist á `COPY dist/fallaskoli-v*.html`: línan `dist/*/` í

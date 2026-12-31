@@ -77,8 +77,11 @@ export function privacyConfig(env = process.env) {
 }
 
 
-/* The version of the notice. "2026-11-16" covers everything a family must
-   be told of (docs/PRIVACY.md §3 lists it):
+/* The version of the notice. "2026-12-31" (the owner settled the text that
+   day) says what a teacher or guardian sees and does on Námsleiðin and what is
+   kept of it (§1a), that the teacher sees the words that are hard for the
+   pupil now (§1a), and names the second cookie, set only during a Google
+   sign-in. "2026-11-16" before it covers (docs/PRIVACY.md §3 lists both):
      - the group's teacher or guardian sees the error patterns, assignment and
        team-duel results and one pupil's skill map (§1a,
        §1d) — never when or how long a pupil practises;
@@ -95,13 +98,13 @@ export function privacyConfig(env = process.env) {
    branch; none of those versions was ever published, so they are one version.
    Change it again only for a change the families must be told of, and to the
    day of that change — never a day in the future. */
-export const PRIVACY_VERSION = "2026-11-16";
+export const PRIVACY_VERSION = "2026-12-31";
 
 /* The first version of the notice that describes the anonymous counting
    (§1b). With FALLASKOLI_CALIBRATION=strict only consent given to this
-   version or a later one counts (server/calibrate.mjs). It is the same day as
-   PRIVACY_VERSION today, but it is a separate constant on purpose: when the
-   notice changes again for something else, this one must NOT move, or every
+   version or a later one counts (server/calibrate.mjs). It is a separate
+   constant from PRIVACY_VERSION on purpose: when the notice changes for
+   something else, as on 2026-12-31, this one must NOT move, or every
    pupil who consented to the counting would stop being counted. It may never
    be later than PRIVACY_VERSION (a test holds it). */
 export const CALIBRATION_NOTICE = "2026-11-16";
@@ -159,7 +162,7 @@ export function privacyPage(cfg) {
   <p>Kennari eða forsjáraðili hópsins þíns sér hvaða villumynstur koma fram
      hjá þér, hvaða orð þú átt erfiðast með núna og hvernig þér gengur í verkefnum og
      bekkjareinvígjum, svo hann geti hjálpað þér — en aldrei það sem þú skrifar í svörin.
-     Hann getur líka skoðað færnikortið þitt.</p>
+     Hann getur líka skoðað færnikortið þitt og séð hvar þú stendur á Námsleiðinni.</p>
   <p>Textinn sem þú skrifar í Ritun vikunnar er aðeins sendur ef kennarinn hefur kveikt á
      yfirlestri, og aðeins geymdur ef kennarinn hefur líka kveikt á því að geyma hann.
      Það stendur á skjánum áður en þú sendir (sjá næsta kafla).</p>
@@ -188,10 +191,16 @@ ${WRITING_NOTICE}
     <td>Til að kanna að lykilorðið sé rétt. Lykilorðið sjálft er hvergi til og
         enginn getur lesið það, ekki heldur umsjónarmaður.</td></tr>
 <tr><td>Framvindan þín: XP, stig, merki, hvaða orð og beygingar þú hefur æft,
-        hve mörg svör voru rétt og röng hvern dag og hve lengi þú æfðir þig</td>
+        hve mörg svör voru rétt og röng hvern dag og hve lengi þú æfðir þig. Ef þú hefur
+        verið á Námsleiðinni líka hvaða tegundum spurninga þú hefur kynnst þar, hvaða
+        útskýringar þú hefur séð og hvort þú opnaðir allt efnið, hvert með sínum degi</td>
     <td>Til að forritið muni hvar þú ert stödd/staddur, velji spurningar við hæfi
         og framvindan fylgi þér milli tækja.</td></tr>
 <tr><td>Stillingarnar þínar</td><td>Til að þær haldist.</td></tr>
+<tr><td>Ef kennari eða forsjáraðili hópsins þíns breytir Námsleiðinni þinni: hvað hann
+        ákvað (til dæmis að opna allt efnið eða setja þig aftur á leiðina) og hvaða dag,
+        eða hvaða flokk hann færði fremst</td>
+    <td>Svo að breytingin berist í tækin þín. Þetta eyðist með aðganginum þínum.</td></tr>
 <tr><td>Verkefni sem kennari eða forsjáraðili hópsins setur, og niðurstaðan þín í
         hverju þeirra: hve mörgum spurningum þú svaraðir, hve mörg svör voru rétt og hvort
         þú laukst verkefninu</td>
@@ -265,7 +274,10 @@ ${WRITING_NOTICE}
       aðeins ef þú kveikir sérstaklega á þeim. Þú getur slökkt aftur hvenær sem er.
       Notendur í öðrum hópum sjá þig aldrei. Í lifandi umferð á skjávarpanum sést
       gælunafnið þitt aðeins ef þú ert á stigatöflunni; annars heitir þú þar „Leikmaður“
-      og númer.</li>
+      og númer. Ef bekkjarfélagi reynir að skora á þig í einvígi áður en einvígin hafa
+      opnast hjá þér á Námsleiðinni er honum aðeins sagt að þú sért ekki komin(n) að
+      einvígjum enn. Ef þið hafið ekki enn kynnst nógu mörgum sömu tegundum spurninga er
+      honum aðeins sagt það.</li>
   <li><b>Allur hópurinn, ef kennarinn setur sameiginlegt markmið</b> — sér eina samtölu
       fyrir vikuna: hve mörg rétt svör hópurinn hefur gefið, eða hve margir hafa lokið
       tilteknum fjölda lota. Þín svör teljast með, líka þótt þú sért ekki á stigatöflunni,
@@ -284,6 +296,11 @@ ${WRITING_NOTICE}
       orðunum sem þú svarar rangt sér hann aðeins þau sem þú átt erfiðast með núna. Hann sér
       <b>ekki</b> það sem þú skrifar í svörin og ekki hvenær eða hve lengi þú æfir þig. Texta
       úr Ritun vikunnar sér hann aðeins ef hann hefur kveikt á því að geyma þá. Undir <i>Aðgangurinn minn</i> stendur hver það er.
+      Ef þú ert eða hefur verið á Námsleiðinni sér hann líka hvar þú stendur á henni (til dæmis
+      „Kynningaráfangi 7 af 19 · Næst: Fornöfn“) og hvort þú eða fullorðinn hafi opnað allt efnið.
+      Hann getur fært einn flokk fremst, opnað allt efnið fyrir þig, sett þig aftur á
+      Námsleiðina og síðar leyft þér að velja sjálf(ur) aftur. Breytingin berst þér næst þegar þú
+      opnar forritið. Á Námsleiðinni sér hann ekkert af svörunum þínum og ekkert sem þú skrifar.
       Forsjáraðilar í öðrum hópum sjá ekkert um þig.</li>
   <li><b>Umsjónarmaður</b> sér notendalistann og getur skoðað framvinduna þína ef
       þess þarf, til dæmis til að laga villu. Hann sér aldrei lykilorðið. Hann sér líka
@@ -315,7 +332,7 @@ ${SECOND_LANGUAGE_NOTICE}
 <ul>
   <li><b>Sjá og sækja</b> allt sem er geymt um þig, í einni skrá.</li>
   <li><b>Leiðrétta</b> gælunafnið og skipta um lykilorð.</li>
-  <li><b>Ráða</b> hvort þú sést á stigatöflunni.</li>
+  <li><b>Ráða</b> hvort þú sjáist á stigatöflunni.</li>
   <li><b>Ráða</b> hvort svörin þín eru talin með í nafnlausu talningunni.</li>
   <li><b>Eyða</b> aðganginum og öllu sem honum fylgir.</li>
 </ul>
@@ -340,7 +357,7 @@ ${SECOND_LANGUAGE_NOTICE}
 }
 
 /* ---------- Icelandic as a second language — a paragraph of its own ----
- * In force from notice version PRIVACY_VERSION (2026-11-16). docs/PRIVACY.md §1e says the same
+ * In force from notice version 2026-11-16. docs/PRIVACY.md §1e says the same
  * for the person who runs the server. */
 const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
 <p>Ef þú ert að læra íslensku sem annað mál getur þú kveikt á stillingu fyrir það undir
@@ -353,7 +370,7 @@ const SECOND_LANGUAGE_NOTICE = `<h2>Íslenska sem annað mál</h2>
    og ef tækið á enga íslenska rödd er hnappurinn ekki sýndur.</p>`;
 
 /* ---------- Ritun vikunnar — what a pupil writes, a paragraph of its own ----
- * In force from notice version PRIVACY_VERSION (2026-11-16). Placed straight after the short
+ * In force from notice version 2026-11-16. Placed straight after the short
  * version, because it is the one exception to "what you write is not kept",
  * and a pupil should meet it early. The numbers are the ones
  * server/writing.mjs acts on. docs/PRIVACY.md §1f. */
