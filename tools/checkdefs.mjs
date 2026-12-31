@@ -1,6 +1,6 @@
 /* Where did the definitions stop?
  *
- *   node tools/check-defs.mjs
+ *   node tools/checkdefs.mjs
  *
  * A definition has to survive four hand-offs before a child sees it:
  *

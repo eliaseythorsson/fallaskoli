@@ -61,9 +61,9 @@ say()  { printf '%s\n' "$*"; }
 fail() { printf '\nSTOPP: %s\n' "$*" >&2; exit 1; }
 
 # ---- checks ------------------------------------------------------------------
-command -v node >/dev/null 2>&1 || fail "Node is not installed. Get version 20+ from https://nodejs.org and open a NEW Terminal window."
+command -v node >/dev/null 2>&1 || fail "Node is not installed. Get version 22+ from https://nodejs.org and open a NEW Terminal window."
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-[ "$NODE_MAJOR" -ge 20 ] 2>/dev/null || fail "Node $(node --version) is too old. Version 20 or newer is needed (https://nodejs.org)."
+[ "$NODE_MAJOR" -ge 22 ] 2>/dev/null || fail "Node $(node --version) is too old. Version 22 or newer is needed (https://nodejs.org)."
 
 HTML="dist/$(node -e 'import("./lib/version.mjs").then(m=>console.log(m.HTML_NAME))')"
 [ -f "$HTML" ] || fail "$HTML is missing. Run ./scripts/build.sh first."

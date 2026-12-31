@@ -98,19 +98,20 @@ node server/admin.mjs nyr <your-username> --umsjon
 `opna` = admit, `loka` = block, `lykilord` = new password. They are the tool's
 interface, not documentation, so they have been left alone.)
 
-**You should see** three lines, and the middle one is your password:
+**You should see** four lines, and the second one is your password:
 
 ```
 Búinn til: jon  (admin)
-Lykilorð:  hestur-tunga-máfur-diskur
+Lykilorð:  hestur-tunga-máfur-diskur-gluggi-4821
 Skrifaðu það niður — það birtist ekki aftur.
+Við fyrstu innskráningu velur notandinn sér nýtt.
 ```
 
 Write it down **now**. It is not stored anywhere in readable form and it will not
 appear again. If you lose it, make a new one with
 `node server/admin.mjs lykilord <username>`.
 
-> The password is four Icelandic words rather than a random string on purpose:
+> The password is five Icelandic words and a number rather than a random string on purpose:
 > it should be possible to read it aloud down the phone and write it on paper.
 
 ### 1.5 Start the server

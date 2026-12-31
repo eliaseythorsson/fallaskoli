@@ -1518,7 +1518,7 @@ export function createApp({
 
   /* A forgotten password. There is no email in this program, on purpose, so
      the way back in goes through a person: the administrator presses a button
-     and reads four words to the family. Every device is logged out. */
+     and reads five words and a number to the family. Every device is logged out. */
   on("POST", /^\/admin\/users\/([^/]+)\/password$/, async (req, res, { params }) => {
     const me = await needAdmin(req, res, "canAdminUsers");
     if (!me) return;

@@ -125,8 +125,8 @@ src/js/core/guide-record.js  Námsleiðin for one pupil (#280): the record
                       draw only from met types, and `featureOpen`. No
                       record, no guide. core/today.js `planSitting` plans a
                       guided sitting; tasks/session.js asks a session's new
-                      types first and limits new kinds. No pupil gets a
-                      record yet: the screens (#282) switch it on
+                      types first and limits new kinds. A new pupil gets
+                      the record when the welcome opens (ui/sitting.js)
 src/js/ui/guide.js    Námsleiðin's player (#281): the one module that shows
                       the guide — a spotlight (a ring round a real element,
                       the explanation beside it), a card (with a real
@@ -190,7 +190,7 @@ src/js/core/mending.js  getting better, counted: an error
 src/js/core/classgoal.js  the class goal: a weekly target the
                       group's teacher sets ("2.000 rétt svör saman", "Allir
                       ljúka þremur lotum"), the group's total (never who put
-                      in what; nothing below three pupils) and the week whose
+                      in what; nothing below five pupils) and the week whose
                       badge a pupil is owed; routes in server/classgoal.mjs,
                       the bar in ui/classgoal.js
 src/js/core/examples.js  the worked example on the first card of a type a
@@ -462,7 +462,7 @@ Every status the program gives a word comes with its reason, in plain Icelandic
 `statusOf`) returns, for example, `{ status: "shaky", why: "3 af síðustu 7 rétt, undir 50%" }`.
 To see one word as a pupil's progress has it — without the server — take their
 exported progress (Stillingar → "Sækja gögnin mín", or an administrator's
-"Sækja gögn"; the bare progress from "Flytja framvindu" works too) and run
+"Sækja gögn"; the bare progress from "Afrita framvindu" works too) and run
 
 ```
 node tools/word-history.mjs fallaskoli-<username>.json "hestur|kk"

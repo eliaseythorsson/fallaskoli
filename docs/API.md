@@ -143,7 +143,7 @@ upload).
 field by field: unknown keys are dropped, numbers are bounded, badge ids must
 exist, days must be dates not in the future, and `profile` and `allowed` are
 overwritten from the server's own records. Separately, a state whose numbers
-practice does not produce (4,000 XP in a day; XP rising without a day to account
+practice does not produce (over 36,000 XP in a day, `LIMITS` in `server/guard.mjs`; XP rising without a day to account
 for it; a day from last spring growing) is still stored, but its owner gets
 `review` set and is left off the board until an administrator clears it.
 
@@ -192,6 +192,7 @@ GET /social                                           -> { week, lastWeek: { wee
 GET /badges/stats                                     -> { users, qualified, badges,
                                                            words, measurable,
                                                            minUsers, minDays }
+GET /badges/history                                   -> [ { month, at, users, qualified } ]
 ```
 
 The default metric is `framfarir` (v6.14): what got better this week
@@ -246,6 +247,11 @@ days), and `measurable` is true once there are at least `minUsers` of them. Belo
 that threshold the app falls back to the base rarity computed in
 `src/js/core/rarity.js`, and says so. The aggregation itself is
 `aggregate()` in that module, imported by the server, so the two cannot drift.
+
+`/badges/history` is the monthly record of that count, oldest first, at most 24
+months: `at` is when the month was last counted, `users` and `qualified` how
+many there were. A month is filed only once the figures are `measurable`.
+Anybody logged in may ask; no names, and no badges.
 
 ## Duels (v6.7; graded by the server since v6.14)
 
@@ -379,7 +385,8 @@ exist. One function, `needTeacher` in `server/server.mjs`, decides it.
 GET    /teacher/groups              -> { mine, groups: [ { id, name, pupils } ] }
 GET    /teacher/patterns            -> { group: { id, name }, pupils: [ pupil ], columns: [ patternId ] }
 GET    /teacher/patterns.csv        -> the same table as text/csv (attachment)
-GET    /teacher/skillmap?pupil=ID   -> { group, pupil: { id, name, practised }, map }
+GET    /teacher/skillmap?pupil=ID   -> { group, pupil: { id, name, practised }, map, hard }
+                                    hard: the words hard for the pupil now, [ { lemma, cls, why } ]
                                     404 not an active learner of the group (one answer for every such case)
 GET    /teacher/assignments         -> { group, limits, assignments: [ teacherView ], pupils: [ pupil ] }
 POST   /teacher/assignments         { group?, target: { kind, id }, n, due, note? }
@@ -543,7 +550,8 @@ line breaks and runs of spaces become one space), or both null when a remark
 could not be placed. `available` is true (the worker is up), false (it cannot
 start, or `FALLASKOLI_WRITING=off`) or null (not started yet; GET starts it).
 `texts` (only while keeping is on, only pupils now in the group):
-`{ id, name, week, topic, text, n, at }`. Kept texts live in `writing.json`
+`{ id, name, week, topic, text, n }`. When a text was sent (`at`) is kept to
+prune it by age and is not in the answer: the teacher sees the week only. Kept texts live in `writing.json`
 and are in the export as `keptTexts`; `docs/PRIVACY.md` §1f.
 
 ## Server-graded questions: the grader reads, the browser judges (#48)
@@ -551,10 +559,12 @@ and are in the export as `keptTexts`; `docs/PRIVACY.md` §1f.
 Only for a pupil whose **own** ceiling has `serverGrading: true` (the
 administrator's per-pupil switch; the default `*` never lends it,
 docs/adr/0004), and only on a server with a reader for the question's kind
-(none on a real server yet; Claude comes with #37). `server/grading.mjs`.
+(Claude, when `ANTHROPIC_API_KEY` is set, #37; without it none).
+`server/grading.mjs`.
 
 ```
-GET  /grader                  -> { up }      anybody logged in; the app asks once at start-up
+GET  /grader                  -> { up, kinds }   anybody logged in; the app asks once at start-up
+                              kinds: the question kinds it has a reader for; [] when not up
 POST /grader/read             { kind, text, context } -> { findings }
                               401 not logged in · 403 { fault: "off" } not switched on, or no such reader
                               502 { fault: "failed" } empty text, over 1200 characters, or the reader failed

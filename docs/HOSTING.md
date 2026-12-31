@@ -247,8 +247,8 @@ The same as §2.3, typed yourself.
    fly ssh console -C "node server/admin.mjs nyr <your-username> --umsjon"
    ```
 
-   **You should see** three lines; the middle one is your password. Write it down
-   now — it is not shown again. (Lost it later? §6.)
+   **You should see** four lines; the second one is your password. Write it down
+   now — it is not shown again, and you choose your own at the first login. (Lost it later? §6.)
 
 The workflows run these commands in the same form (`flyctl apps create`,
 `volumes create`, `deploy --ha=false`, `ssh console`, `volumes snapshots
