@@ -412,6 +412,12 @@ pupil can read it**:
 | **Rights** | In the pupil's own export, and erased with the account, like the rest of the progress. In backups for as long as a backup lives (§6). An access request answered by the administrator (§5) leaves it out: the pupil gets it with their own export. |
 | **Held by** | `tests/server/own-text-privacy.test.js`: a fixture slice with a marker in it is saved for a pupil, every server route that reads other pupils' progress is called as a classmate, a guardian and the administrator, and the marker must be in no answer, no log line and no file but the pupil's own progress, and gone when the account is. A new place in `server/` that reads progress fails that test until its route is called there. |
 
+**A pupil without server grading** also writes a sentence with the word on a
+new card (#135). That sentence is not part of the progress: the page checks
+that the word is in it, says so, and forgets it. It is not sent to the server,
+not saved in the browser, and nothing is recorded about it but the XP for
+finishing.
+
 Opening any of this up — letting a guardian or a teacher read word cards —
 would be a deliberate, separate decision, with its own line in the notice.
 

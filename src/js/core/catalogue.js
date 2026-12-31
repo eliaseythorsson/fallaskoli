@@ -576,7 +576,9 @@ const LIST = [
     bands: [1], reads: "or_eigin" },
   /* #38: the Orðakort's other two free-text steps, also asked in practice
      (DLD-PLAN §1 "The intensive phase": the pupil's own sentence). Server
-     grading only. The word is shown: not recall. */
+     grading only. The word is shown: not recall. (Without it the Orðakort
+     asks for the sentence all the same, and nobody judges it: #135,
+     tasks/wordcard.js `stepUnjudged`. That is no question type.) */
   { id: "or_setning", skill: "ordaford",
     nm: "Mín setning",
     ds: "Setning um eigið líf með orðinu, lesin yfir á þjóninum",

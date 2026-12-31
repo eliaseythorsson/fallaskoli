@@ -58,7 +58,7 @@ A question whose answer is read on the server (by Claude) before it can be judge
 _Avoid_: LLM question, AI question
 
 **Not judged**:
-The outcome of a server-graded question when the grader could not answer: the pupil gets credit for finishing, and the answer counts as neither right nor wrong.
+The outcome of a server-graded question when the grader could not answer, and of the own sentence on the word card of a pupil without server grading, where the program only checks that the word is there: the pupil gets credit for finishing, and the answer counts as neither right nor wrong.
 
 ## The guide
 

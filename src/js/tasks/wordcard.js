@@ -13,6 +13,11 @@
  *             THE SCREEN while this step is open (the card shows one step at
  *             a time, and only `lesa` holds the definition)
  *   setning   choose the sentence that uses the word correctly
+ *   eigin_setning
+ *             (#135) a sentence of the pupil's own with the word. NOT JUDGED:
+ *             the page checks only that a form of the word is there and says
+ *             only that, and the text is neither sent nor kept. On every card
+ *             without server grading; with it, `min` below asks the same
  *   skyld     choose the words that mean nearly the same, from a list
  *   stofn     (#139) choose the words of the same stem: a compound's parts
  *   flokkur   the word class
@@ -110,7 +115,8 @@
  *
  * A step is one entry in STEPS: `{ id, build(ctx) }`, where `build` returns
  * the step or null when the word has no material for it. `kind` says how it
- * is drawn and answered (ui/wordcard.js KINDS): "read", "rate", "choice".
+ * is drawn and answered (ui/wordcard.js KINDS): "read", "rate", "choice",
+ * "unjudged", "server".
  * A free-text step graded by the server is a new kind there and a new entry
  * here, placed before the structured step it replaces; core/wordcard.js keeps
  * any step's answer by its id.
@@ -379,6 +385,13 @@ export function linksText(rows) {
   return list.map((r, k) => `${k + 1}. ${r.word}${r.how ? ` – ${r.how}` : ""}`).join("\n");
 }
 
+/** What finishing a sentence of one's own earns, read or not. */
+const SENTENCE_XP = 10;
+/** What the step asks: the same words whether the server reads it or nobody does. */
+const sentenceAsk = (w, ownLife) =>
+  `Skrifaðu setningu ${ownLife ? "um þitt eigið líf " : ""}þar sem þú notar orðið *${w.o}*.`;
+const ANY_TOPIC = "Setningin má vera um hvað sem er. ";
+
 /**
  * The pupil's own sentence with the word, graded against the card's sense:
  * null without a trusted ÍNO definition, as `eiginTask`.
@@ -388,12 +401,12 @@ export function setningTask(w, { ex = EX } = {}) {
   const t = eiginTask(w, { ex });
   if (!t) return null;
   const ownLife = !NOT_OWN_LIFE.has(w.o);
-  return { ...t, typeId: SETNING, base: 10,
+  return { ...t, typeId: SETNING, base: SENTENCE_XP,
     read: { kind: SETNING, context: { word: t.word } },
     rubric: setningRubric(w.o, { inflects: !sameEverywhere(w), ownLife }),
     prompt: { eyebrow: "Mín setning",
-      question: `Skrifaðu setningu ${ownLife ? "um þitt eigið líf " : ""}þar sem þú notar orðið *${w.o}*.`,
-      hint: (ownLife ? "" : "Setningin má vera um hvað sem er. ") + "Þú þarft ekki að nefna nein nöfn.", placeholder: "" } };
+      question: sentenceAsk(w, ownLife),
+      hint: (ownLife ? "" : ANY_TOPIC) + "Þú þarft ekki að nefna nein nöfn.", placeholder: "" } };
 }
 
 /**
@@ -422,6 +435,27 @@ export function tengslTask(w, { ex = EX } = {}) {
 function stepMine({ w, ex, free }) {
   const task = free ? setningTask(w, { ex }) : null;
   return task ? { id: "min", kind: "server", task, def: task.def, question: task.prompt.question, note: task.prompt.hint } : null;
+}
+
+/** The step id of the pupil's own sentence that nobody judges (#135). */
+export const UNJUDGED = "eigin_setning";
+
+/* For a pupil without server grading (docs/adr/0004): the same sentence as
+   `min`, checked on the page for a form of the word and nothing else
+   (core/answer.js `judgeOwnSentence`). Its task is not of a question type:
+   there is nothing to read, to grade or to send. Beside `setning`, not in
+   its place: that one is judged, and teaches how the word is used. Every
+   word has the step, for it needs no material. */
+function stepUnjudged({ w, free, sense }) {
+  if (free) return null;
+  const ownLife = !NOT_OWN_LIFE.has(w.o);
+  const point = setningRubric(w.o, { inflects: !sameEverywhere(w) }).points[0];
+  return { id: UNJUDGED, kind: "unjudged",
+    task: { skill: "ordaford", n: w, base: SENTENCE_XP, askAbsent: point.askAbsent },
+    def: sense.ino ? sense.def : null,
+    question: sentenceAsk(w, ownLife),
+    note: (ownLife ? "" : ANY_TOPIC)
+      + "Forritið athugar aðeins hvort orðið er í setningunni. Setningin er hvorki send né geymd." };
 }
 
 function stepLinks({ w, ex, free }) {
@@ -699,6 +733,7 @@ export const STEPS = [
   { id: "skyring", build: stepExplain },
   { id: "min", build: stepMine },
   { id: "setning", build: stepSentence },
+  { id: UNJUDGED, build: stepUnjudged },
   { id: "tengsl", build: stepLinks },
   { id: "skyld", build: stepRelated },
   { id: "stofn", build: stepStem },

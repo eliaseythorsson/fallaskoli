@@ -48,7 +48,7 @@ if (propose) {
         console.log(`  beyging:  ${s.table ? s.table.rows.map((r) => r.join(" ")).join(" | ") : s.note || "—"}`);
       } else {
         console.log(`  [${s.id}] ${s.question}`);
-        for (const o of s.options) console.log(`      ${s.answer ? (s.answer.includes(o.id) ? "✓" : "✗") : "·"} ${o.text}`);
+        for (const o of s.options || []) console.log(`      ${s.answer ? (s.answer.includes(o.id) ? "✓" : "✗") : "·"} ${o.text}`);
         if (s.why) console.log(`      → ${s.why}`);
       }
     }

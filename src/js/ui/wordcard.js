@@ -24,10 +24,18 @@
  * three related words (`tengsl`, #38) are three rows of a word and how it
  * connects, sent as one text, and "Senda" waits until all three words are
  * there.
+ *
+ * "unjudged" (#135) is my sentence for a pupil without server grading: the
+ * page looks for a form of the word and says only whether it is there
+ * (core/answer.js `judgeOwnSentence`). Neither right nor wrong, no colour of
+ * either; the text goes nowhere and is not kept (`done(null)`). A pupil who
+ * was asked for the word and still does not find a sentence may go on
+ * without one ("Sleppa"), with no XP.
  */
 
 import { esc, fmt, hideTip } from "./dom.js";
 import { RATINGS } from "../core/wordcard.js";
+import { judgeOwnSentence } from "../core/answer.js";
 import { judgeStep } from "../tasks/wordcard.js";
 import { checklistHTML, linksFormHTML, linksFrom, serverAnswer, SAY } from "./serverask.js";
 
@@ -57,6 +65,24 @@ function ownVerdictHTML(j, step) {
   return `<div class="why wcwhy ${j.verdict === "notjudged" ? "" : j.ok ? "ok" : "no"}">${xp}${head}
     ${checklistHTML(d.checklist)}
     ${step.def ? `<p>Í orðabók: <b>${esc(step.def)}</b></p>` : ""}</div>`;
+}
+
+/** What is said of a sentence nobody judges (#135): the word is there, and
+    that is all. The dictionary's words, below it, are for the pupil to
+    compare with. */
+export const UNJUDGED_SAYS = Object.freeze({
+  head: "Orðið er í setningunni.",
+  note: "Setningin var ekki lesin yfir og telst hvorki rétt né röng. Þú færð XP fyrir að ljúka skrefinu.",
+});
+
+/** Our own text with *words* in italics, as `text` writes it, put into `el`. */
+function putText(el, s) {
+  el.replaceChildren(...String(s).split("*").map((part, k) => {
+    if (k % 2 === 0) return part;
+    const em = document.createElement("em");
+    em.textContent = part;
+    return em;
+  }));
 }
 
 const KINDS = {
@@ -124,6 +150,40 @@ const KINDS = {
     if (check) check.onclick = settle;
   },
 
+  /* My sentence, not judged (#135): checked here, sent nowhere, not kept. */
+  unjudged(el, step, done, { last, pupil, settle }) {
+    el.innerHTML = `<p class="wcq"></p>
+      <p class="wcnote">${esc(step.note)}</p>
+      <textarea class="wctext" rows="3" maxlength="200" aria-label="Setningin þín"></textarea>
+      <div class="answer"><button type="button" class="go" data-wc="check">Athuga</button></div>
+      <div class="wcafter" aria-live="polite"></div>`;
+    putText(el.querySelector(".wcq"), step.question);
+    const box = /** @type {HTMLTextAreaElement} */ (el.querySelector("textarea"));
+    const check = /** @type {HTMLButtonElement} */ (el.querySelector("[data-wc=check]"));
+    const after = el.querySelector(".wcafter");
+    check.onclick = () => {
+      const j = judgeOwnSentence(step.task, box.value, pupil);
+      if (j.pending) {
+        after.innerHTML = `<p class="wcmsg"></p><button type="button" class="ghost" data-wc="skip">Sleppa</button>`;
+        putText(after.querySelector(".wcmsg"), j.detail.ask || SAY.empty);
+        const skip = /** @type {HTMLButtonElement} */ (after.querySelector("[data-wc=skip]"));
+        if (j.detail.ask) skip.onclick = () => done(null); else skip.remove();
+        box.focus();
+        return;
+      }
+      settle(step.task, j);
+      box.disabled = true;
+      check.parentElement.remove();
+      after.innerHTML = `<div class="why wcwhy"><span class="xpop">+${esc(j.xp)} XP</span><b>${esc(UNJUDGED_SAYS.head)}</b>
+          <p>${esc(UNJUDGED_SAYS.note)}</p><p class="wcind">Í orðabók: <b>${esc(step.def)}</b></p></div>
+        <div class="answer"><button type="button" class="go" data-wc="next">${esc(last ? "Ljúka orðakorti →" : "Áfram →")}</button></div>`;
+      if (!step.def) after.querySelector(".wcind").remove();
+      const next = /** @type {HTMLButtonElement} */ (after.querySelector("[data-wc=next]"));
+      next.onclick = () => done(null);
+      next.focus();
+    };
+  },
+
   /* Free text read by the server (#37, #38). */
   server(el, step, done, { last, ask, settle, lemma }) {
     const rows = step.links || 0;
@@ -184,8 +244,8 @@ const KINDS = {
  * Show a card. Returns `{ el }`, the window's element (for a test).
  * @param {{word: string, lemma: string, steps: any[]}} card  tasks/wordcard.js `buildCard`
  * @param {(done: {rating: number, answers: Record<string, {c: string[], ok: boolean, t?: string}>}) => void} onDone
- * @param {{ask?: (task: any) => any, settle?: (task: any, j: any) => void}} [opts]  for a
- *   "server" step: control/session.js `withCard`
+ * @param {{ask?: (task: any) => any, settle?: (task: any, j: any) => void, pupil?: any}} [opts]  for a
+ *   "server" step and an "unjudged" one (`pupil`: read for its XP): control/session.js `withCard`
  */
 export function openWordCard(card, onDone, opts = {}) {
   hideTip();
@@ -201,7 +261,7 @@ export function openWordCard(card, onDone, opts = {}) {
   document.addEventListener("keydown", key, true);
 
   const body = scrim.querySelector(".wcbody");
-  const steps = card.steps.filter((s) => KINDS[s.kind] && (s.kind !== "server" || (opts.ask && opts.settle)));
+  const steps = card.steps.filter((s) => KINDS[s.kind] && (s.kind !== "server" || opts.ask) && (!s.task || opts.settle));
   const result = { rating: 0, answers: {} };
   let i = 0;
   const show = () => {
@@ -216,7 +276,7 @@ export function openWordCard(card, onDone, opts = {}) {
       document.removeEventListener("keydown", key, true);
       scrim.remove();
       onDone(result);
-    }, { last: i === steps.length - 1, ask: opts.ask, settle: opts.settle, lemma: card.lemma });
+    }, { last: i === steps.length - 1, ask: opts.ask, settle: opts.settle, pupil: opts.pupil, lemma: card.lemma });
     body.scrollTop = 0;
     const first = body.querySelector("button:not([disabled])");
     if (first) first.focus();

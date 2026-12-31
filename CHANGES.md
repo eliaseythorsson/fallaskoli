@@ -36,6 +36,14 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   í stuttu útgáfunni og í töflunni um hvað er geymt; `docs/PRIVACY.md` segir það sama.
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
+### Eigin setning á Orðakorti fyrir alla (#135)
+- **Nemandi sem fær ekki svör sín lesin yfir skrifar nú líka eigin setningu á Orðakortinu.** Forritið athugar aðeins
+  hvort orðið er í setningunni, í hvaða beygingarmynd sem er, og segir ekkert annað um hana: hún telst hvorki rétt né
+  röng og nemandinn fær XP fyrir að ljúka skrefinu (ákvörðun eigandans 31. desember, `docs/adr/0004`). Sé orðið ekki
+  í setningunni er nemandinn beðinn um að nota það, og þá má líka sleppa skrefinu.
+- Setningin er hvorki send né geymd og ekkert er skráð um orðið. Skrefið þar sem nemandinn velur rétta setningu er
+  áfram á kortinu. „Mín setning“ í æfingum er óbreytt: aðeins fyrir þá sem umsjónarmaður hefur kveikt á yfirlestri hjá.
+
 ### Lagfæringar
 - **Yfirlestur í Ritun vikunnar virkar nú á vefnum.** Rangt heiti á stillingu í `fly.toml` (`target` í stað
   `build-target`) olli því að Fly setti upp þjóninn án GreynirCorrect, svo kennarar fengu þau skilaboð að

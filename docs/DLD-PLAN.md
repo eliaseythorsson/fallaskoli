@@ -111,6 +111,14 @@ model is not asked, nothing leaves the server, and the follow-up says so
 plainly, *Notaðu orðið … í setningunni* (`wordIsThere` in
 `server/rubric-setning.mjs`, from the lexicon's BÍN forms).
 
+*My sentence without server grading (#135, the owner, 31 December 2026).* The
+structured card has the step too (`eigin_setning`, after the sentence to
+choose): the pupil writes a sentence, the page looks for a form of the word in
+it (`core/wordform.js`) and says only that the word is there. **Not judged**: XP
+for finishing, no entry about the word, and the sentence is neither sent nor
+kept. Without the word the pupil is asked to use it, and may then go on
+without a sentence and without XP (docs/adr/0004).
+
 *The card back in a review, as built (#18).* One review in three of a learned word
 (`REVISIT_RATE`, drawn from a generator seeded by the review entry, `tasks/review.js`) is
 followed, after its answer, by the pupil's own card: the definition, what they
