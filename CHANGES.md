@@ -42,6 +42,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   þau. Öll 468 orðin á þremur sjaldgæfustu þrepunum voru lesin og 348 færð á algengara þrep; 120 teljast áfram sjaldgæfur fundur. Listinn er í
   `content/ordabok/algengi.tsv` og er auðvelt að breyta. Orð sem nemandi hefur þegar safnað fylgja nýja þrepinu.
   Merkið „Safn af sjaldgæfum“ fæst nú fyrir 10 mjög sjaldgæf orð í stað 25.
+- **Ef innskráning rennur út í miðri æfingu fer nemandinn á innskráninguna og heldur svörunum sínum.** Þjónninn svaraði
+  eins og aðgangurinn væri ekki til, svo síðan henti óvistuðum svörum, sagði ekkert og nemandinn hélt áfram án þess að
+  neitt vistaðist á þjóninum. Innskráning gildir í 30 daga og fellur líka niður þegar nýtt lykilorð er sett.
 - **Nafn nemandans er aftur á skírteininu** (#331). Hornið með nafni og „Skrá út“ efst til hægri (#272) notaði sama
   heiti í útlitsreglunum og nöfn nemenda, svo nafnið á skírteininu undir „Merki og framvinda“ og nöfnin í
   Skólastofunni voru teiknuð efst í hægra horni síðunnar en ekki á sínum stað. Hornið hefur nú eigið heiti; nafnið í
@@ -52,6 +55,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   talin fyrr en búið var að bera lykilorðið saman, svo 200 ágiskanir á sama augnabliki voru allar prófaðar þótt
   mörkin séu átta. Nú er ein prófuð í einu frá hverju vistfangi (`turn` í `server/auth.mjs`). Bekkur sem skráir sig
   inn á sama tíma kemst áfram allur inn. Sama gildir þegar lykilorði er breytt og aðgangi eytt.
+- **Lifandi umferð þolir slæmt netsamband.** Ef tenging nemanda datt út á meðan hún var að opnast taldist hún opin til
+  loka umferðarinnar, og eftir þrjár slíkar komst nemandinn ekki aftur inn. Tvær umferðir geta heldur ekki lengur
+  hafist í sama hópi á sama augnabliki (`server/live.mjs`).
 - **Skýring á orði opnast ekki lengur yfir næstu spurningu.** Ef bendillinn var á skýringu þegar næsta spurning kom
   opnaðist stundum glugginn með fyrra orðinu ofan á henni (`src/js/ui/dom.js`). Vafraprófið féll stundum af sömu ástæðu.
 - **Þjónninn svarar hraðar þegar margir æfa sig í einu.** Hver beiðni afritaði allan notendalistann og allar
@@ -96,6 +102,10 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
   „Spila næstu lotu“ eftir hana.
 
 ### Kóðarýni 12. desember (#315)
+- **Innskráning með Google lýkur aðeins í vafranum sem hóf hana** (#323). Áður gat einhver hafið innskráningu með
+  eigin Google-aðgangi, stöðvað við endurkomuna og sent nemanda tengilinn, sem var þá skráður inn á aðgang hins.
+  Nú geymir vafrinn auðkenni innskráningarinnar í tíu mínútna köku og þjónninn ber það saman. Persónuverndar-
+  yfirlýsingin nefnir kökuna. Á aðeins við þar sem kveikt er á Google-innskráningu (slökkt sjálfgefið).
 - **Röng slóð er villa gestsins, ekki þjónsins** (#316). Slóð með `%` sem er ekki rétt kóðun (t.d. `/state/%E0`)
   gaf villu 500 á þjóninum, áður en athugað var hver bað um hana, og bætti við villutalninguna á `/admin/health`.
   Nú svarar þjónninn 400 áður en nokkur leið sér beiðnina; slóðarhlutar eru afkóðaðir á einum stað.

@@ -108,7 +108,9 @@ GET    /state/:id   [X-Ask-Writes: <rev>,…]
                                                       + X-State-Version, X-Build, [X-State-Reset]
                                                       + [X-Writes: <rev>=<id>,…] if asked
                     -> 404 no state yet               + [X-State-Reset: <n>] if it was reset
-                    -> 403 not yours
+                    -> 401 nobody is logged in (PUT and DELETE too): the page keeps its
+                       answers and goes to the login
+                    -> 403 not yours: the page lets its unsaved copy go
 PUT    /state/:id   <- the whole state  [If-Match: "<n>"]  [X-Write-Id: <8–32 of A-Za-z0-9_->]
                     -> 200 { ok: true, rev }          + X-State-Rev
                     -> 409 { error, rev, state }      somebody else wrote since revision n
