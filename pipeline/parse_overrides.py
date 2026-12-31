@@ -56,6 +56,21 @@ REJECT_LEMMA = {
     # "höfðum beðið lengi": *bíða* and *biðja* share this supine, and the
     # parse cannot know which is meant
     ("beðið", "biðja"),
+    # Greynir 4.4 (#250). "Ég hef áhuga á …", "Ég hef gaman af …": *hafa*.
+    ("hef", "hefja"),
+    # "æfa handbolta með sama liði": *lið*, not *liður* (a joint)
+    ("liði", "liður"),
+    # Three the frequency test already withdraws, written down so that they
+    # stay withdrawn if the frequency list changes: "Við lukum verkefninu"
+    # (*ljúka*), "eftir hádegi" (*hádegi*), "konan sem rekur bókabúðina" (*reka*).
+    ("lukum", "lúka"),
+    ("hádegi", "hádagur"),
+    ("rekur", "rekja"),
+    # "bækur systkina minna": *systkini*, the word the program teaches (and
+    # has in its lexicon), not BÍN's rarer *systkin*
+    ("systkina", "systkin"),
+    # "myndir af lundum": the puffin, *lundi*, not *lundur* (a grove)
+    ("lundum", "lundur"),
 }
 
 
@@ -106,11 +121,15 @@ CLASS_VETO = {
     # *einn* before a noun: numeral or indefinite pronoun, by the book
     ("einu", "fornafn"): "töluorð eða óákveðið fornafn",
     ("einum", "fornafn"): "töluorð eða óákveðið fornafn",
+    # passive participles Greynir 4.4 reads as adjectives (*æfur*, *notaður*), #250
+    ("æft", "lýsingarorð"): "lýsingarháttur þátíðar af *æfa*, ekki lýsingarorðið *æfur*",
+    ("notuð", "lýsingarorð"): "lýsingarháttur þátíðar af *nota* í þolmynd",
 }
 
 # One token in one sentence: (sentence, surface form) -> why. The form must
 # occur exactly once in the sentence with an analysis, so the entry cannot
-# drift onto another word.
+# drift onto another word. Where the form stands twice, the class the parser
+# gave is added as a third part, and picks the one that is meant.
 TOKEN_VETO = {
     ("Við sáum þá koma inn í stofuna.", "þá"):
         "persónufornafn (þeir, þolfall), þáttað sem atviksorð",
@@ -135,6 +154,56 @@ TOKEN_VETO = {
         "hvorugkyn af *ónýtur*, þáttað sem *ónýttur*",
     ("Ég hef borðað nóg.", "nóg"):
         "atviksorð eða hvorugkyn af *nógur*; ýmist greint",
+    # Greynir 4.4 (#250): readings that are asked about and are wrong
+    ("Ég sá að einhver hafði skilið gluggann eftir opinn.", "eftir"):
+        "ögn með sögninni *skilja eftir*, stýrir engu falli",
+    ("Embla hafði skilið símann eftir heima.", "eftir"):
+        "ögn með sögninni *skilja eftir*, stýrir engu falli",
+    ("Verð hjólanna hækkaði mikið.", "mikið"):
+        "atviksorð eða hvorugkyn af *mikill*; ýmist greint",
+    ("Báðar eldri systur mínar æfa handbolta með sama liði og frænka okkar.", "sama"):
+        "stendur með *liði* (hvorugkyn), þáttað sem karlkyn með *liður*",
+    ("Mér finnst að við ættum að fara heim.", "finnst"):
+        "ópersónuleg sögn í 3. persónu, þáttuð sem 1. persóna",
+    ("Ég setti á mig húfu svo að mér yrði ekki kalt.", "svo"):
+        "hluti af samtengingunni *svo að*",
+    ("Ég setti á mig húfu svo að mér yrði ekki kalt.", "að"):
+        "hluti af samtengingunni *svo að*, þáttað sem forsetning",
+    ("Þótt mér hefði verið ráðlagt að byrja snemma á ritgerðinni beið ég með hana fram á kvöldið "
+     "áður en ég átti að skila henni.", "á", "atviksorð"):
+        "forsetning með *kvöldið* (*fram á kvöldið*), þáttuð sem atviksorð",
+    # Greynir 4.4 (#250) reads the noun after the preposition as a lemma BÍN
+    # does not have for that form (*vélum* as *véli*, *gildi* as *gildir*);
+    # the lemma check withdraws the noun, and the preposition's case is then
+    # looked for on the genitive after it. Its object is not known, so
+    # neither is its case.
+    ("Hljóðið í vélum bátanna heyrðist um allan bæinn.", "í"):
+        "andlagið *vélum* er tekið úr umferð (lesið sem *véli*), svo fallið er óstaðfest",
+    ("Við töluðum um gildi þessara hugmynda.", "um"):
+        "andlagið *gildi* er tekið úr umferð (lesið sem *gildir*), svo fallið er óstaðfest",
+}
+
+# The same for one token in a sentence of the texts (content/textar/). They are
+# parsed by pipeline/build_exercises.py and not with the bank, so an entry here
+# is looked for, and has to match, there.
+TEXT_VETO = {
+    # Greynir 4.4 (#250): *ár* is read as the plural of *á* (a river) and the
+    # whole phrase as the object of *minnka*; it says how long.
+    ("Jöklarnir á Íslandi hafa minnkað mikið síðustu hundrað ár.", "síðustu"):
+        "stendur með *ár* (hvorugkyn) í tímaákvörðun, þáttað sem kvenkyn og andlag",
+    ("Jöklarnir á Íslandi hafa minnkað mikið síðustu hundrað ár.", "hundrað"):
+        "stendur með *ár* (hvorugkyn) í tímaákvörðun, þáttað sem kvenkyn og andlag",
+    ("Jöklarnir á Íslandi hafa minnkað mikið síðustu hundrað ár.", "ár"):
+        "fleirtala af *ár*, þáttað sem *á* (fljót)",
+    ("Flestir unglingar þurfa að sofa í átta til tíu tíma á hverri nóttu.", "til"):
+        "forsetning milli tveggja talna, þáttuð sem atviksorð",
+    # Withdrawn here and not by the lemma check alone, so that the two are no
+    # nouns to pipeline/pronoun_options.py either: *Hún* in this text would
+    # have offered them as something it could point at.
+    ("Þess vegna á þreyttur nemandi erfiðara með að læra og muna.", "erfiðara"):
+        "miðstig af *erfiður*, þáttað sem nafnorðið *erfiðari*",
+    ("Þess vegna á þreyttur nemandi erfiðara með að læra og muna.", "muna"):
+        "nafnháttur sagnarinnar *muna*, þáttað sem nafnorðið *muni*",
 }
 
 # Conjunctions written as two or three words. A schoolbook lists *áður en*,
@@ -184,20 +253,27 @@ def withdrawn(sentence, index, toks):
     conj = _in_multiword_conjunction(index, toks)
     if conj:
         return "hluti af samtengingunni *%s*" % conj
-    key = (sentence, tk["w"])
-    if key in TOKEN_VETO:
-        same = [t for t in toks if t["w"] == tk["w"]]
-        if len(same) != 1:
-            raise SystemExit("parse_overrides.TOKEN_VETO: %r kemur %d sinnum fyrir í %r"
-                             % (tk["w"], len(same), sentence))
-        _used.add(key)
-        return TOKEN_VETO[key]
+    for name, table in (("TOKEN_VETO", TOKEN_VETO), ("TEXT_VETO", TEXT_VETO)):
+        for key in ((sentence, tk["w"]), (sentence, tk["w"], tk["c"])):
+            if key not in table:
+                continue
+            same = [t for t in toks if (t["w"], t["c"])[:len(key) - 1] == key[1:]]
+            if len(same) != 1:
+                raise SystemExit("parse_overrides.%s: %r kemur %d sinnum fyrir í %r"
+                                 % (name, tk["w"], len(same), sentence))
+            _used.add(key)
+            return table[key]
     return None
 
 
 def unused_vetoes():
     """Entries that matched nothing in this build — stale, and stopped on."""
     return [k for k in list(CLASS_VETO) + list(TOKEN_VETO) if k not in _used]
+
+
+def unused_text_vetoes():
+    """The same for TEXT_VETO, asked once the texts have been parsed."""
+    return [k for k in TEXT_VETO if k not in _used]
 
 
 # Lookup: (sentence, index, surface form) -> reason

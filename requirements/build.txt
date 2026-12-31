@@ -3,6 +3,12 @@
 # reparsed "Kennarinn útskýrði fyrir okkur" from þolfall to þágufall without
 # anything failing. Bumping either of these is a deliberate act that must be
 # followed by `./scripts/build.sh --accept` and a read of the parse-diff report.
-islenska==1.3.2
-reynir==3.8.0
-tokenizer==3.6.4
+#
+# Greynir 4.x (#250): reynir 4.4.0 needs islenska 2.x, and islenska 2.x keeps
+# BÍN in a package of its own, islenska-data, pinned here too because the data
+# is BÍN. These are the very versions the writing check runs on
+# (requirements/writing.txt).
+islenska==2.3.0
+islenska-data==5.0.1
+reynir==4.4.0
+tokenizer==3.7.0

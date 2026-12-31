@@ -1534,7 +1534,7 @@ def main():
 
 
     def text_items():
-        import build_sentences as BS
+        import build_sentences as BS, parse_overrides
         _g, _b, guard = BS.engines()
         try:
             read = CIO.texts(bin_words)
@@ -1611,6 +1611,9 @@ def main():
                   % (tx["þyngd"], tx["tegund"], tx["id"], len(sents), len(tx["spurningar"]),
                      sum(len(o.get("ref", [])) for o, _a, _s in sents), sum("g" in o for o, _a, _s in sents),
                      ", ".join(tx["orð"]) or "—"))
+        for sent, word, *_c in parse_overrides.unused_text_vetoes():
+            fail(f"parse_overrides.TEXT_VETO: {word!r} í {sent!r} á ekki lengur við neitt tákn. "
+                 "Fjarlægðu færsluna / this entry matches no token any more; remove it")
         return items
 
     out["textar"] = text_items()
