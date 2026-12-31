@@ -294,3 +294,13 @@ test("every place in server/ that reads progress is called by the test above", (
   assert.deepEqual(found, KNOWN,
     "a place that reads pupils' progress was added or removed in server/: call its route in tests/server/own-text-privacy.test.js, then update KNOWN");
 });
+
+test("the notice and docs/PRIVACY.md say that what a pupil writes on a word card is kept, and that only the pupil sees it", async () => {
+  const { privacyPage, privacyConfig } = await import("../../server/privacy.mjs");
+  const page = privacyPage(privacyConfig({})).replace(/\s+/g, " ");
+  assert.match(page, /<b>ekki<\/b> geymt — bara hvort svarið var rétt — nema þú bætir eigin setningu við orðakort \(hana sérð aðeins þú\)/);
+  assert.match(page, /setningar sem þú bætir sjálf\(ur\) við þegar kortið kemur aftur/);
+  assert.match(page, /Enginn annar sér orðakortin þín í forritinu, hvorki kennari, forsjáraðili né umsjónarmaður/);
+  const doc = fsSync.readFileSync(path.join(ROOT, "docs/PRIVACY.md"), "utf8").replace(/\s+/g, " ");
+  assert.doesNotMatch(doc, /Answers are never stored|Nothing typed is stored unless|still needs its paragraph/);
+});

@@ -31,6 +31,9 @@ eigandann og íslenska lesendur. Eldri útgáfur, v6.0 til v6.14, eru á ensku �
 - **Persónuverndarsíðan** (`server/privacy.mjs`) segir nú rétt frá: kennarinn sér orðin sem nemandinn á erfiðast með
   núna, og texta úr Ritun vikunnar ef hann hefur kveikt á því að geyma þá. Áður stóð að hann sæi ekki hvaða orð
   fóru úrskeiðis. Ný dagsetning síðunnar, 31. desember 2026, nær líka yfir þetta.
+- **Persónuverndarsíðan nefnir orðakortin.** Hún sagði að það sem nemandi skrifar í svörin væri ekki geymt, en setning
+  sem hann bætir við orðakort þegar það kemur aftur er geymd í framvindunni og aðeins hann sér hana. Nú stendur það bæði
+  í stuttu útgáfunni og í töflunni um hvað er geymt; `docs/PRIVACY.md` segir það sama.
 - Próf: `tests/tasks/proofreading-fixes.test.js`, `tests/tasks/synonym-options.test.js` og fleiri.
 
 ### Lagfæringar
