@@ -14,6 +14,8 @@
  *   - Every stage of both Dockerfiles is on the pinned images, by digest.
  *   - #270: the snapshot before a deploy lets through only Fly's refusal to
  *     snapshot a disk that has never been used; any other failure stops it.
+ *   - Only Fly's own "Could not find App" means "not set up yet"; any other
+ *     failure to ask is red. Only main can be deployed.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -225,6 +227,14 @@ test("the ignore files carry no dead lines", () => {
   }
 });
 
+/** The shell script of a step's `run: |`. */
+function runOf(block) {
+  const lines = block.split("\n");
+  const body = lines.slice(lines.findIndex((l) => /^\s*run: \|\s*$/.test(l)) + 1);
+  const indent = /^\s*/.exec(body.find((l) => l.trim()))[0].length;
+  return body.map((l) => l.slice(indent)).join("\n");
+}
+
 /* #270 — the snapshot before a deploy. Fly cannot snapshot a disk no machine
  * has mounted yet ("uninitialized volume": a first setup that stopped half-way,
  * or a new disk from a restore), and such a disk holds nothing to protect, so
@@ -297,12 +307,7 @@ test("deploy.yml's snapshot step, run as GitHub runs it, deploys on a fresh disk
   assert.ok(block, "deploy.yml has the snapshot step");
   assert.doesNotMatch(block, /continue-on-error/);
   assert.doesNotMatch(block, /^\s*flyctl volumes snapshots create/m, "the create goes through scripts/fly-snapshot.sh");
-  const lines = block.split("\n");
-  const at = lines.findIndex((l) => /^\s*run: \|\s*$/.test(l));
-  const body = lines.slice(at + 1);
-  const indent = /^\s*/.exec(body.find((l) => l.trim()))[0].length;
-  const script = body.map((l) => l.slice(indent)).join("\n")
-    .replaceAll("${{ steps.app.outputs.name }}", "fallaskoli-test");
+  const script = runOf(block).replaceAll("${{ steps.app.outputs.name }}", "fallaskoli-test");
   withFakeFly((run) => {
     /* GitHub runs a step's `run:` with `bash -e {0}` when it names no shell. */
     const step = (out, status) => run("bash", ["-e", "-c", script], out, status);
@@ -321,4 +326,55 @@ test("deploy.yml's snapshot step, run as GitHub runs it, deploys on a fresh disk
     assert.match(bad.stdout, /::error title=No snapshot, no deploy::/);
     assert.doesNotMatch(bad.calls, /snapshots list/);
   });
+});
+
+test("deploy.yml takes only Fly's \"Could not find App\" for a website that is not set up", (t) => {
+  if (spawnSync("bash", ["--version"]).status !== 0) return t.skip("no bash here");
+  const block = steps(read(".github/workflows/deploy.yml")).find((b) => /name: Does the app exist on Fly\?/.test(b));
+  assert.ok(block, "deploy.yml asks whether the app exists");
+  assert.doesNotMatch(block, /continue-on-error/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fallaskoli-status-"));
+  const out = path.join(dir, "output");
+  fs.writeFileSync(path.join(dir, "flyctl"), `#!/usr/bin/env bash
+[ "$1 $2 $3" = "status -a $APP_NAME" ] || { echo "unexpected: $*" >&2; exit 99; }
+printf '%s\\n' "$FAKE_OUT" >&2; exit "$FAKE_STATUS"
+`, { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, "curl"), `#!/usr/bin/env bash
+[ -n "$FAKE_HEALTH" ] || exit 6
+printf '%s' "$FAKE_HEALTH"
+`, { mode: 0o755 });
+  const app = /^app = "(.*)"/m.exec(read("fly.toml"))[1];
+  const ask = (said, status, health = "") => {
+    fs.writeFileSync(out, "");
+    const r = spawnSync("bash", ["-e", "-c", runOf(block)], { cwd: ROOT, encoding: "utf8",
+      env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, GITHUB_OUTPUT: out, APP_NAME: app,
+        FAKE_OUT: said, FAKE_STATUS: String(status), FAKE_HEALTH: health, FLY_API_TOKEN: "fake-secret-token" } });
+    return { status: r.status, all: r.stdout + r.stderr, set: fs.readFileSync(out, "utf8") };
+  };
+  const NONE = `Error: failed to get app: Could not find App "${app}"`;
+  try {
+    const there = ask("App\n  Name = " + app, 0);
+    assert.equal(there.status, 0, there.all);
+    assert.match(there.set, /^ok=true$/m);
+    assert.match(there.set, new RegExp(`^name=${app}$`, "m"));
+
+    const none = ask(NONE, 1);
+    assert.equal(none.status, 0, none.all);
+    assert.match(none.set, /^ok=false$/m);
+    assert.match(none.all, /::notice title=Website not set up yet::/);
+
+    for (const said of ["Error: failed to get app: You must be authenticated to view this.",
+      "Error: failed to get app: unauthorized", "Error: token expired", "Error: could not reach api.fly.io: connection reset",
+      "Error: Could not find App \"another-app\"", "Error: command not found", ""]) {
+      const bad = ask(said, 1);
+      assert.equal(bad.status, 1, `${JSON.stringify(said)}: ${bad.all}`);
+      assert.match(bad.all, /^::error title=/m);
+      assert.doesNotMatch(bad.set, /^ok=/m);
+      assert.ok(bad.all.includes(said), "Fly's own words are in the log");
+    }
+    /* Fly says the same to a key that may not see the app: a website that answers is set up. */
+    const hidden = ask(NONE, 1, '{"ok":true,"privacy":true}');
+    assert.equal(hidden.status, 1, hidden.all);
+    assert.match(hidden.all, /^::error title=/m);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
